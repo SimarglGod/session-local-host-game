@@ -104,7 +104,7 @@ input:focus, select:focus { border-color:var(--acc); }
 #class-action { color:#b9c9df; text-align:right; }
 #control-notice { position:absolute; bottom:calc(100% + 10px); left:0; right:0; padding:7px 10px;
   border:1px solid var(--line); background:#101624ed; border-radius:8px; text-align:center; font-size:12px; }
-#reward-button { position:fixed; z-index:6; top:92px; left:50%; transform:translateX(-50%); background:#171d32; color:#f8eab9; }
+#reward-button { position:fixed; z-index:12; top:92px; left:50%; transform:translateX(-50%); background:#171d32; color:#f8eab9; }
 .ab { position:relative; width:92px; min-width:0; min-height:59px; display:grid; grid-template-columns:minmax(0,1fr) auto;
   grid-template-rows:22px 1fr; gap:4px; padding:5px 6px 7px; background:#111926;
   border:1px solid #2c3c4d; border-radius:7px; overflow:hidden; }
@@ -135,7 +135,7 @@ input:focus, select:focus { border-color:var(--acc); }
 #chatinput { pointer-events:auto; width:100%; margin-top:4px; }
 
 /* Карточки улучшений */
-#cards { position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); z-index:5; width:min(900px,calc(100vw - 24px));
+#cards { position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); z-index:11; width:min(900px,calc(100vw - 24px));
   max-height:calc(100vh - 26px); max-height:calc(100dvh - 26px); overflow:auto; pointer-events:auto; text-align:center;
   padding:clamp(12px,2.4vw,25px); background:#111720; border:1px solid #334354; border-radius:21px; box-shadow:0 18px 62px #020508d9; }
 #card-title { margin:0; font-size:clamp(19px,2.6vw,27px); }
@@ -221,3 +221,6 @@ input:focus, select:focus { border-color:var(--acc); }
   #ann-main { font-size:28px; }
   .card { min-height:0; }
 }
+
+#cards .close-cards { display:block; margin:12px auto 0; }
+#cards { max-height:90vh; overflow:auto; }

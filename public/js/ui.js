@@ -64,8 +64,8 @@
     $('startbtn').onclick = () => { G.audio.init(); G.net.send({ t: 'start' }); };
     $('setbtn').onclick = () => U.toggleSettings();
     $('again').onclick = () => { U.end = null; G.net.send({ t: 'restart' }); };
-    ['mode', 'map', 'bots'].forEach((id) => $(id).addEventListener('change', () => {
-      if (U.host === G.net.me) G.net.send({ t: 'cfg', mode: $('mode').value, map: $('map').value, bots: +$('bots').value });
+    ['mode', 'map', 'bots', 'difficulty'].forEach((id) => $(id).addEventListener('change', () => {
+      if (U.host === G.net.me) G.net.send({ t: 'cfg', mode: $('mode').value, map: $('map').value, bots: +$('bots').value, difficulty: $('difficulty').value });
     }));
     $('cls').addEventListener('click', (e) => {
       const el = e.target.closest('.cls');
@@ -79,7 +79,10 @@
       if (!el || el.classList.contains('taken')) return;
       G.net.send({ t: 'cls', cls: el.dataset.c });
     });
-    $('cards').addEventListener('click', (e) => { const el = e.target.closest('.card'); if (el) U.pickCard(+el.dataset.i); });
+    $('cards').addEventListener('click', (e) => {
+      if (e.target.closest('.close-cards')) { U.toggleCards(); return; }
+      const el = e.target.closest('.card'); if (el) U.pickCard(+el.dataset.i);
+    });
     $('reward-button').onclick = () => U.toggleCards();
     $('shop-button').onclick = () => { U.shopOpen = true; U.renderBreak(G.world.players.get(G.net.me)); $('shop-button').classList.add('hidden'); };
     $('break').addEventListener('click', (e) => {
@@ -125,7 +128,7 @@
       else if (cmd === 'close') { U.toggleSandbox(); return; }
       G.net.send(m);
     });
-    fetch('/defs').then((r) => r.json()).then((d) => { U.defs = d; U.buildDefs(); }).catch(() => {});
+    fetch('/defs').then((r) => r.json()).then((d) => { if (!U.joined) { U.defs = d; U.buildDefs(); } }).catch(() => {});
     U.applySet();
   };
 
@@ -150,6 +153,8 @@
     $('mode').innerHTML = d.modes.map((m) => '<option value="' + m[0] + '">' + esc(m[1]) + '</option>').join('');
     $('map').innerHTML = d.maps.map((m) => '<option value="' + m[0] + '">' + esc(m[1]) + '</option>').join('');
     $('bots').innerHTML = [0, 1, 2, 3, 4, 5, 6, 7].map((n) => '<option value="' + n + '">' + n + '</option>').join('');
+    const names = {easy:'Лёгкая', normal:'Обычная', hard:'Сложная', nightmare:'Кошмар'};
+    $('difficulty').innerHTML = (d.difficulties || ['normal']).map(k => '<option value="' + esc(k) + '">' + esc(names[k] || k) + '</option>').join('');
     if ($('sbEt')) {
       $('sbEt').innerHTML = d.et.filter((e) => !(e[6] & 2)).map((e) => '<option value="' + e[0] + '">' + esc(e[2]) + '</option>').join('');
       $('sbBoss').innerHTML = d.et.filter((e) => e[6] & 2).map((e) => '<option value="' + (e[3] + 1) + '">' + esc(e[2]) + '</option>').join('');
@@ -182,8 +187,11 @@
       G.world.INTERP = Math.max(0.03, G.world.DT * 1.5);
     }
     U.miniBg = null;
-    G.world.projs.clear();
-    G.world.cpx.clear();
+    G.world.clear();
+    G.world.time = 0; G.world.tick = 0; G.world.phase = 0;
+    G.net.minOff = Infinity;
+    U.reward = null; U.showCards(null); U.cardPhase = null;
+    U.syncCombatHud();
     G.world.setMap(m.world);
     for (const decal of m.world.decals) G.atlas.decal(decal[2]);
     U.buildDefs();
@@ -198,6 +206,9 @@
   };
   G.net.on.lobby = (m) => {
     U.lobby = m.players; U.host = m.host; U.cfg = m.cfg; U.paused = m.paused;
+    const phase = G.world.PH.indexOf(m.phase);
+    if (phase >= 0) G.world.phase = phase;
+    if (phase === 0) { G.world.clear(); G.world.time = 0; U.syncCombatHud(); }
     U.ready = {};
     for (const p of U.lobby) U.ready[p.id] = !!p.ready;
     const me = U.lobby.find((p) => p.id === G.net.me);
@@ -215,13 +226,10 @@
     U.renderUps();
   };
   G.net.on.cards = (m) => {
-    const same = U.reward?.s === m.s;
     U.reward = m.c?.length ? m : null;
     const phase = G.world.phase;
-    if (!same || !U.reward) {
-      if (U.cardsOpen || (phase === 3 && U.reward)) U.openCards();
-      else U.showCards(null);
-    }
+    if (U.cardsOpen || (phase === 3 && U.reward)) U.openCards();
+    else U.showCards(null);
     U.rewardButton();
   };
   G.net.on.control_notice = (m) => {
@@ -255,6 +263,7 @@
     }
     if (document.activeElement && !document.activeElement.getClientRects().length) document.activeElement.blur();
     U.rewardButton();
+    U.syncCombatHud();
     if (ended) U.renderEnd();
   };
 
@@ -265,7 +274,8 @@
       (p.id === G.net.me ? ' (ты)' : '') + '</span><em>' + esc(clsName(p.cls)) + (p.bot ? ' · бот' : (p.id === U.host ? ' · хост' : '')) +
       (p.online ? '' : ' · отключился') + '</em></div>').join('');
     $('mode').value = U.cfg.mode; $('map').value = U.cfg.map; $('bots').value = String(U.cfg.bots);
-    $('mode').disabled = $('map').disabled = $('bots').disabled = !isHost;
+    $('difficulty').value = U.cfg.difficulty || 'normal';
+    $('mode').disabled = $('map').disabled = $('bots').disabled = $('difficulty').disabled = !isHost;
     $('startbtn').classList.toggle('hidden', !isHost);
     $('wait').textContent = isHost ? 'Ты хост: выбери режим и карту, нажми «Начать», когда все соберутся.' : 'Ждём, пока хост начнёт игру. Класс можно сменить кликом ниже.';
     const urls = G.net.lan.map((ip) => 'http://' + ip + ':' + G.net.port);
@@ -302,13 +312,14 @@
           '<span class="rar">' + RARN[u[3]] + '</span><img class="card-icon" src="' + iconPath(upgradeIcon(u)) + '" alt="">' +
           '<span class="name">' + esc(u[1]) + '</span><span class="desc">' + desc + '</span>' +
           (meta ? '<span class="lv">' + meta + '</span>' : '') + '<kbd class="key">' + (i + 1) + '</kbd></button>';
-      }).join('') + '</div><p class="card-hint">Выбор мышью или клавишами ' + c.map((_, i) => i + 1).join(', ') + '</p>';
+      }).join('') + '</div><p class="card-hint">Выбор мышью или клавишами ' + c.map((_, i) => i + 1).join(', ') + '</p><button type="button" class="ghost close-cards">Закрыть</button>';
     G.audio.play('card');
   };
   U.rewardButton = function () {
     const button = $('reward-button');
-    const active = U.joined && (G.world.phase === 2 || G.world.phase === 3);
+    const active = U.joined && G.world.phase >= 1 && G.world.phase <= 3;
     button.classList.toggle('hidden', !active);
+    button.setAttribute('aria-expanded', String(U.cardsOpen));
     set('reward-button', (U.cardsOpen ? 'Свернуть' : 'Улучшения · ' + (U.reward ? 1 + (U.reward.queued || 0) : 0))
       + ' [' + G.input.keyName(G.input.bind.reward) + ']');
   };
@@ -321,22 +332,29 @@
       U.cards = null; U.cardsOpen = true;
       const box = $('cards');
       box.classList.remove('hidden');
-      box.innerHTML = '<h2 id="card-title">Улучшения</h2><p class="card-hint">Пока нет наград. Заверши волну, проект, победи преподавателя или купи пакет в магазине.</p>';
+      box.innerHTML = '<h2 id="card-title">Улучшения</h2><p class="card-hint">Пока нет наград. Заверши волну, проект, победи преподавателя или купи пакет в магазине.</p><button type="button" class="ghost close-cards">Закрыть</button>';
     }
   };
   U.toggleCards = function () {
-    if (!U.joined || (G.world.phase !== 2 && G.world.phase !== 3)) return;
+    if (!U.joined || G.world.phase < 1 || G.world.phase > 3) return;
     if (U.cardsOpen) U.showCards(null);
-    else U.openCards();
+    else {
+      if (U.setOn) U.toggleSettings();
+      if (U.sbxOn) U.toggleSandbox();
+      if (U.statsOn) U.showStats(false);
+      document.activeElement?.blur();
+      U.openCards();
+      G.net.send({t: 'cards_state'}); // сервер — источник истины о наградах
+    }
     U.rewardButton();
   };
   U.pickCard = function (i) {
     if (!U.cards || !U.cards[i]) return;
     const k = U.cards[i][0], s = U.cardSet;
+    if (!G.net.send({ t: 'pick', k: k, s: s })) { U.sys('Нет связи с сервером'); return; }
     U.reward = null;
     U.showCards(null);
     U.rewardButton();
-    G.net.send({ t: 'pick', k: k, s: s });
   };
 
   // ------------------------------------------------------------------ объявления и чат
@@ -394,6 +412,25 @@
     }
   }
 
+  // HUD должен обновляться из авторитетного снимка, даже если отрисовка мира дала ошибку.
+  U.syncCombatHud = function () {
+    const W = G.world, me = W.players.get(G.net.me);
+    const active = W.phase >= 1 && W.phase <= 3;
+    const down = active && me && (me.fl & 3);
+    $('downed').classList.toggle('hidden', !down);
+    if (down) set('downed', me.fl & 2 ? 'Возрождение будет в новой волне'
+      : 'Ты лежишь! Союзник может спасти (E рядом). Осталось ' + Math.ceil(me.bleed / 255 * 30) + ' с');
+    else set('downed', '');
+    let h = '';
+    if (active) for (const e of W.enemies.values()) {
+      if (!(e.fl & 2) || e.hpf <= 0) continue;
+      const ed = U.defs?.et[e.type];
+      h += '<div class="boss" data-boss="' + e.id + '"><b>' + esc(ed ? ed[2].toUpperCase() : 'ПРЕПОДАВАТЕЛЬ') + '</b><div class="bar"><i style="width:' +
+        (e.hpf * 100).toFixed(1) + '%"></i></div></div>';
+    }
+    html('bosses', h);
+  };
+
   U.update = function (now) {
     if (U.annUntil && now > U.annUntil) { $('announce').classList.remove('show'); U.annUntil = 0; }
     if (U.perfOn && now - (U.lastPerf || 0) > 250) { U.lastPerf = now; $('perf').textContent = G.perf.text(); }
@@ -406,7 +443,7 @@
         U.shopOpen = true;
         if (U.reward && !U.cardsOpen) U.openCards();
       }
-      if (ph !== 2 && ph !== 3) U.showCards(null);
+      if (ph < 1 || ph > 3) U.showCards(null);
       if (ph !== 3 && U.cfg.mode !== 'sandbox') U.shopOpen = false;
       U.cardPhase = ph;
       U.rewardButton();
@@ -437,14 +474,6 @@
         Math.floor(p.wallet) + '</span></div>';
     }
     html('team', h);
-    // преподаватели
-    h = '';
-    for (const e of W.enemies.values()) {
-      if (!(e.fl & 2)) continue;
-      const ed = U.defs.et[e.type];
-      h += '<div class="boss"><b>' + esc(ed ? ed[2].toUpperCase() : 'ПРЕПОДАВАТЕЛЬ') + '</b><div class="bar"><i style="width:' + (e.hpf * 100).toFixed(1) + '%"></i></div></div>';
-    }
-    html('bosses', h);
     // защищаемые объекты и проект
     h = '';
     for (const d of W.devs) {
@@ -490,10 +519,7 @@
       $('ab-shift').querySelector('kbd').textContent = G.input.keyName(G.input.bind.shift);
       $('ab-q').querySelector('kbd').textContent = G.input.keyName(G.input.bind.q);
       set('wallet', 'Ресурсы ' + Math.floor(me.wallet));
-      const down = me.fl & 3;
-      $('downed').classList.toggle('hidden', !down);
-      if (down) set('downed', me.fl & 2 ? 'Ты погиб до конца волны. Награды и улучшения всё равно приходят.'
-        : 'Ты лежишь! Союзник может спасти (E рядом). Осталось ' + Math.ceil(me.bleed / 255 * 30) + ' с');
+
     }
     $('vignette').style.opacity = String(Math.max(G.fx.hurt * 0.8 * U.set.flashes, me && (me.fl & 1) ? 0.5 : 0));
     U.drawMini();

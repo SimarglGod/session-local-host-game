@@ -11,7 +11,7 @@
     ev: [], PH: ['lobby', 'countdown', 'wave', 'break', 'victory', 'defeat'],
     grid: null, gw: 0, gh: 0, mapW: 0, mapH: 0, cell: 40, rects: [], wallEdges: [], decals: [],
     pred: { x: 0, y: 0, ex: 0, ey: 0, inputs: [], speed: 240, ok: false },
-    DT: 1 / 30, INPUT_DT: 1 / 30, INTERP: 0.06,
+    DT: 1 / 32, INPUT_DT: 1 / 64, INTERP: 0.05,
   });
   const TD = new TextDecoder('utf-8');
   const P = 0.125;
@@ -235,7 +235,11 @@
       const seq = dv.getUint32(o + 51, true);
       e.mode = dv.getUint8(o + 55); e.modes = dv.getUint16(o + 56, true);
       e.limit = dv.getUint16(o + 58, true); e.spacing = dv.getFloat32(o + 60, true);
-      if (id === me) { if (W.pred.ok) W.predAck(seq, e.x, e.y); else W.predReset(e.x, e.y); }
+      if (id === me) {
+        if (e.fl & 7) { W.pred.inputs.length = 0; W.pred.ok = false; }
+        else if (W.pred.ok) W.predAck(seq, e.x, e.y);
+        else W.predReset(e.x, e.y);
+      }
       o += 64;
     }
     sweep(W.players);
@@ -459,14 +463,16 @@
       W.stat.tickMs = dv.getFloat32(o, true); W.stat.snapMs = dv.getFloat32(o + 4, true); W.stat.kbps = dv.getFloat32(o + 8, true);
       W.stat.proj = dv.getFloat32(o + 12, true); W.stat.pdone = dv.getFloat32(o + 16, true);
     }
-    G.onEvents(ev);
+    if (G.ui) G.ui.syncCombatHud();
+    if (G.onEvents) G.onEvents(ev);
   };
 
   /** Обновляет позиции снарядов на момент rt и удаляет исчезнувшие. */
   W.stepProjectiles = function (rt) {
     const projs = W.projs, cpx = W.cpx, pool = W.pool;
+    const recycle = (id, p) => { projs.delete(id); if (pool.length < 4096) pool.push(p); };
     for (const [id, p] of projs) {
-      if (rt > p.tEnd) { projs.delete(id); pool.push(p); continue; }
+      if (rt >= p.tEnd) { recycle(id, p); continue; }
       const c = cpx.get(id);
       if (c !== undefined) {
         if (c.pt < c.t && rt < c.t) {
@@ -477,10 +483,10 @@
           p.x = c.x + c.vx * dt; p.y = c.y + c.vy * dt;
         }
       } else if (p.authoritative) {
-        if (p.tEnd === 1e9) { projs.delete(id); pool.push(p); }
+        if (p.tEnd === 1e9) { recycle(id, p); }
         else { p.x = p.x0; p.y = p.y0; }
       } else {
-        const dt = rt - p.t0;
+        const dt = Math.max(0, rt - p.t0); // не экстраполировать снаряд назад за его точку появления
         p.x = p.x0 + p.vx * dt; p.y = p.y0 + p.vy * dt;
       }
     }
@@ -489,7 +495,7 @@
   W.clear = function () {
     W.players.clear(); W.enemies.clear(); W.agents.clear(); W.structs.clear();
     W.projs.clear(); W.cpx.clear(); W.devs = []; W.zones = []; W.areas = []; W.links = []; W.fronts = []; W.beams = [];
-    W.attachedBeams.clear();
-    W.pred.ok = false;
+    W.attachedBeams.clear(); W.marks = []; W.ev.length = 0; W.pool.length = 0;
+    W.pred.inputs.length = 0; W.pred.ex = W.pred.ey = 0; W.pred.ok = false;
   };
 })();

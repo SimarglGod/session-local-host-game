@@ -552,7 +552,8 @@
       if (!s) continue;
       const off = p.fl & 4, down = p.fl & 1, dead = p.fl & 2;
       const cls = U.defs?.cls[p.cls]?.[0];
-      const aim = W.attachedBeams.get(p.id) ?? p.aim;
+      const cursor = p.id === me && !(p.fl & 7) ? G.input.cursor() : null;
+      const aim = W.attachedBeams.get(p.id) ?? (cursor ? Math.atan2(cursor[1] - y, cursor[0] - x) : p.aim);
       const ca = Math.cos(aim), sa = Math.sin(aim);
       const paint = pcol(p.id), pulse = (off || dead || down) ? 0 : p.attack * p.attack;
       const channel = !off && !dead && !down && (p.fl & 8) && CHANNELS.has(cls);
@@ -1063,10 +1064,11 @@
     N.tick(now);
     G.input.send(dt);
     const cam = G.cam;
-    cam.vw = innerWidth / cam.zoom;
-    cam.vh = innerHeight / cam.zoom;
+    const bounds = R.canvas.getBoundingClientRect();
+    cam.vw = Math.max(1, bounds.width) / cam.zoom;
+    cam.vh = Math.max(1, bounds.height) / cam.zoom;
     const me = W.players.get(N.me);
-    G.rt = N.serverNow() - W.INTERP;
+    G.rt = Math.min(W.time + W.DT, N.serverNow() - W.INTERP);
     if (me) {
       const p = W.pred, decay = Math.exp(-dt * 18);
       if (me.fl & 7) p.ok = false;
@@ -1086,9 +1088,9 @@
       if (lastPhase !== -1) U.sync();
       lastPhase = W.phase;
     }
+    U.update(now); // HUD не зависит от успешности отрисовки эффектов
     draw(G.rt, now, dt);
     F.update(dt);
-    U.update(now);
   }
 
   function init() {
