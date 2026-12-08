@@ -272,7 +272,7 @@
   U.showCards = function (c, s, src) {
     const box = $('cards');
     if (!c || !c.length) { U.cards = null; box.classList.add('hidden'); box.innerHTML = ''; return; }
-    if (!U.cards) I.reset();
+    if (!U.cards) G.input.reset();
     U.cards = c; U.cardSet = s;
     box.classList.remove('hidden');
     box.innerHTML = '<h2 id="card-title">Выбери улучшение</h2>' + (SRC[src] ? '<p class="card-source">' + esc(SRC[src]) + '</p>' : '') +
@@ -560,7 +560,13 @@
   U.toggleSandbox = function () {
     U.sbxOn = !U.sbxOn;
     $('sandbox').classList.toggle('hidden', !U.sbxOn);
-    if (U.sbxOn && !$('sbUp')) U.renderSandbox();
+    if (U.sbxOn) {
+      G.input.reset();
+      if (!$('sbUp')) U.renderSandbox();
+      $('sbUpCls').value = U.myCls;
+    } else if (document.activeElement?.closest('#sandbox')) {
+      document.activeElement.blur();
+    }
   };
 
   U.renderSandbox = function () {
@@ -568,7 +574,7 @@
       '<fieldset><legend>Улучшения</legend><div class="row"><input id="sbUp" placeholder="id улучшения (например sp_l_domino)">' +
       '<input id="sbLevels" type="number" value="1" min="1" max="100" aria-label="Уровни улучшения">' +
       '<button data-cmd="give">Выдать</button></div><div class="row"><input id="sbN" type="number" value="10" min="1" max="500">' +
-      '<button data-cmd="rand">Случайных</button><select id="sbUpCls"></select><button data-cmd="upall">Все таланты класса</button></div></fieldset>' +
+      '<button data-cmd="rand">Случайных</button><select id="sbUpCls" disabled aria-label="Текущий класс"></select><button data-cmd="upall">Все таланты класса</button></div></fieldset>' +
       '<fieldset><legend>Противники</legend><div class="row"><select id="sbEt"></select><input id="sbCnt" type="number" value="20" min="1" max="2000">' +
       '<button data-cmd="enemy">Создать</button></div><div class="row"><select id="sbBoss"></select>' +
       '<select id="sbAttack" aria-label="Первая атака преподавателя"></select><button data-cmd="boss">Преподаватель</button></div>' +

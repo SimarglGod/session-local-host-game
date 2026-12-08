@@ -483,7 +483,10 @@ def handle_msg(w, p, m, is_host):
     elif t == 'pause' and is_host and w.phase == 'break':
         w.paused = not w.paused
         return True
-    elif t == 'sbx' and w.sbx is not None and is_host:
+    elif t == 'sbx':
+        if w.sbx is None or not is_host:
+            p.msgs.append({'t': 'nope', 'msg': 'Команды F2 доступны хосту в запущенной песочнице'})
+            return False
         players = len(w.plist)
         w.sbx.command(p, m)
         return len(w.plist) != players

@@ -960,6 +960,40 @@ async function visuals(browser) {
   if (failures.length) throw new AggregateError(failures, 'Browser effect comparisons failed');
 }
 
+async function upgradePlaytest(browser) {
+  await game(browser, 'upgrade-playtest', 'complex', 'spammer', async page => {
+    // Exercise the real F2 controls rather than sending grants directly.
+    const hp = await page.evaluate(() => G.ui.you.stats.find(s => s[0] === 'max_hp')[1]);
+    await page.keyboard.press('F2');
+    await page.locator('#sbUp').fill('u_hp');
+    await page.locator('#sbLevels').fill('2');
+    await page.locator('#sandbox [data-cmd="give"]').click();
+    await page.waitForFunction(() => G.ui.you.ups.some(u => u[0] === 'u_hp' && u[3] === 2));
+    assert.equal(await page.evaluate(() => G.ui.you.stats.find(s => s[0] === 'max_hp')[1]), hp + 50);
+    assert.equal(await page.locator('#sbUpCls').inputValue(), 'spammer');
+    await page.locator('#sandbox [data-cmd="upall"]').click();
+    await page.waitForFunction(() => G.ui.you.ups.some(u => u[0] === 'sp_l_domino'));
+    await page.locator('#sandbox [data-cmd="close"]').click();
+
+    // A real boss reward must open with C and be accepted by the server.
+    await send(page, { cmd: 'boss', stage: 1 });
+    await page.waitForFunction(() => [...G.world.enemies.values()].some(e => e.fl & 2));
+    const boss = await page.evaluate(() => [...G.world.enemies.values()].find(e => e.fl & 2).id);
+    await send(page, { cmd: 'defeat_enemy', id: boss });
+    await page.waitForFunction(() => G.ui.reward?.c?.length > 0);
+    const choice = await page.evaluate(() => {
+      const id = G.ui.reward.c[0][0];
+      return { id, level: (G.ui.you.ups.find(u => u[0] === id)?.[3] || 0) + 1 };
+    });
+    await page.locator('#reward-button').click();
+    await page.locator('#cards .card').first().waitFor({ state: 'visible' });
+    await page.locator('#cards .card').first().click();
+    await page.waitForFunction(({ id, level }) =>
+      G.ui.you.ups.some(u => u[0] === id && u[3] === level), choice);
+    report.mechanics.push({ scene: 'upgrade-playtest', directGrant: true, talents: true, reward: true });
+  });
+}
+
 async function main() {
   await fs.mkdir(output, { recursive: true });
   const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
@@ -972,6 +1006,7 @@ async function main() {
     const specialized = ['--enemies', '--visuals', '--talents', '--phases'].some(flag => switches.has(flag));
     if (!switches.has('--controls') && !specialized) await bosses(browser);
     if (!switches.has('--bosses') && !specialized) {
+      await upgradePlaytest(browser);
       await deployer(browser);
       await orchestrator(browser);
     }
