@@ -199,6 +199,20 @@ async function bossPhases(browser) {
       if (outcome === 'dodge') await page.setViewportSize({ width: 600, height: 720 });
       const currentHp = () => page.evaluate(() => G.world.players.get(G.net.me).hp);
       const hp = await currentHp();
+      await page.evaluate(() => {
+        window.fallPhases = new Map();
+        const w = G.world, decode = w.onSnapshot;
+        w.onSnapshot = function (...args) {
+          decode.apply(w, args);
+          const player = w.players.get(G.net.me);
+          if (!player) return;
+          for (const z of w.zones) {
+            if (z.team !== 1 || z.state === 0) continue;
+            const key = `${z.id}:${z.state}`;
+            if (!fallPhases.has(key)) fallPhases.set(key, { hp: player.hp });
+          }
+        };
+      });
       await send(page, { cmd: 'boss', stage: 1, attack: 'fall' });
       const telegraph = await page.waitForFunction(() => {
         const p = G.world.players.get(G.net.me);
@@ -227,8 +241,8 @@ async function bossPhases(browser) {
         await shot(page, 'fall-01-warning');
       }
       const state = outcome === 'death' ? 2 : 1;
-      await page.waitForFunction(([id, state]) => G.world.zones.some(z => z.id === id && z.state === state), [id, state]);
-      const after = await currentHp();
+      const observed = await page.waitForFunction(key => fallPhases.get(key), `${id}:${state}`);
+      const { hp: after } = await observed.jsonValue();
       assert.equal(after < hp, outcome === 'hit');
       await shot(page, 'fall-02-' + outcome);
       await page.waitForFunction(id => !G.world.zones.some(z => z.id === id), id);
