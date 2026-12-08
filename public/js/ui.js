@@ -175,6 +175,12 @@
   G.net.on.welcome = (m) => {
     G.net.me = m.id; G.net.lan = m.lan || []; G.net.port = m.port;
     U.defs = m.defs; U.world = m.world;
+    const timing = m.defs.timing;
+    if (timing?.simulationHz > 0 && timing.snapshotHz > 0) {
+      G.world.INPUT_DT = 1 / timing.simulationHz;
+      G.world.DT = 1 / timing.snapshotHz;
+      G.world.INTERP = Math.max(0.03, G.world.DT * 1.5);
+    }
     U.miniBg = null;
     G.world.projs.clear();
     G.world.cpx.clear();
@@ -204,6 +210,7 @@
     U.tx = Math.max(U.tx, m.tx || 0);
     for (const u of m.ups) U.names.set(u[0], [u[1], u[2]]);
     for (const k in STAT) { const v = m.stats.find((s) => s[0] === k); U.you.stat = U.you.stat || {}; if (v) U.you.stat[k] = v[1]; }
+    if (U.you.stat?.speed > 0) G.world.pred.speed = U.you.stat.speed;
     if (U.statsOn) U.renderStats();
     U.renderUps();
   };

@@ -11,6 +11,11 @@ from ..entities import Ctx, Dev, Enemy, Player
 from ..util import atan2, cos, sin, sqrt
 from ..hazards import Z_CIRCLE, Z_RECT, Z_SECTOR
 
+KNOCKBACK_DECAY = 0.8 ** (DT * 30)
+SEPARATION_PUSH = 1 - 0.75 ** (DT * 30)
+RETARGET_EVERY = max(1, round(0.8 / DT))
+LOS_EVERY = max(1, round((8 / 30) / DT))
+
 ETYPES = []
 ETYPE_BY_KEY = {}
 
@@ -449,7 +454,7 @@ class EnemyMixin:
             elif t is None or ((t.downed or t.dead or not t.online) if type(t) is Player else t.dead):
                 t = e.tgt = self.pick_target(e)
                 e.los = bool(t) and nav.los(e.x, e.y, t.x, t.y)
-            elif (tick + e.id) % 24 == 0:
+            elif (tick + e.id) % RETARGET_EVERY == 0:
                 candidate = self.pick_target(e)
                 if candidate is not None and candidate is not t:
                     old_d2 = (e.x - t.x) ** 2 + (e.y - t.y) ** 2
@@ -457,7 +462,7 @@ class EnemyMixin:
                     if new_d2 < old_d2 * 0.72:
                         t = e.tgt = candidate
                         e.los = nav.los(e.x, e.y, t.x, t.y)
-            if t is not None and (tick + e.id) % 8 == 0:
+            if t is not None and (tick + e.id) % LOS_EVERY == 0:
                 e.los = nav.los(e.x, e.y, t.x, t.y)
             spd = e.spd * (1.0 - slow) * support_speed
             if stun:
@@ -484,8 +489,8 @@ class EnemyMixin:
             if kx or ky:
                 e.x += kx * dt
                 e.y += ky * dt
-                e.kbx = kx * 0.8
-                e.kby = ky * 0.8
+                e.kbx = kx * KNOCKBACK_DECAY
+                e.kby = ky * KNOCKBACK_DECAY
                 if -2.0 < e.kbx < 2.0 and -2.0 < e.kby < 2.0:
                     e.kbx = e.kby = 0.0
             e.x += e.vx * dt
@@ -515,7 +520,7 @@ class EnemyMixin:
                         d2 = dx * dx + dy * dy
                         if 0.01 < d2 < rr * rr:
                             dd = sqrt(d2)
-                            push = (rr - dd) * 0.25
+                            push = (rr - dd) * SEPARATION_PUSH
                             e.x += dx / dd * push
                             e.y += dy / dd * push
                         n += 1

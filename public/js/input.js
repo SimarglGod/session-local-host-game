@@ -107,11 +107,12 @@
 
   /** Формирует и отправляет команду ввода; движение предсказывается локально. */
   I.send = function (dt) {
-    I.acc += dt;
-    if (I.acc < 1 / 30) return;
-    I.acc = Math.min(I.acc - 1 / 30, 1 / 30);
     const W = G.world, b = I.bind, k = I.keys, N = G.net;
-    if (!N.connected || !N.me || W.phase === 0) return;
+    if (!N.connected || !N.me || W.phase === 0) { I.acc = 0; return; }
+    I.acc += dt;
+    if (I.acc + 0.0005 < W.INPUT_DT) return;
+    const elapsed = Math.min(0.1, I.acc);
+    I.acc = 0;
     const blocked = I.chat || (G.ui && G.ui.modal());
     let mx = 0, my = 0;
     if (!blocked) {
@@ -129,10 +130,10 @@
     }
     N.send(m);
     const me = W.players.get(N.me);
-    if (me && !(me.fl & 3)) {
-      W.pred.inputs.push({ seq: m.seq, mx: mx, my: my });
-      if (W.pred.inputs.length > 120) W.pred.inputs.shift();
-      W.predStep(mx, my);
+    if (me && !(me.fl & 7) && !W.paused && W.pred.ok) {
+      W.pred.inputs.push({ seq: m.seq, mx: mx, my: my, dt: elapsed });
+      if (W.pred.inputs.length > 240) W.pred.inputs.shift();
+      W.predStep(mx, my, elapsed);
     }
   };
 })();

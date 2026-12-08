@@ -13,7 +13,7 @@ import heapq
 import struct
 
 from .classes.base import CLASSES, CLASS_ORDER
-from .config import ATTACK_VISUAL_TIME
+from .config import ATTACK_VISUAL_TIME, TICK_HZ, SNAP_EVERY, SUBTICKS
 from .economy import valid_tx
 from .defs import EF_BOSS, EF_DEAD, EF_ELITE, EF_GHOST, EF_SHIELD, EF_SUMMONED, PKINDS
 from .units import AS_GUARD
@@ -431,6 +431,7 @@ def static_defs():
         'stages': 9,
         'ups': len(UP_LIST),
         'ver': VERSION,
+        'timing': {'simulationHz': TICK_HZ, 'snapshotHz': TICK_HZ / SNAP_EVERY, 'subticks': SUBTICKS},
     }
 
 

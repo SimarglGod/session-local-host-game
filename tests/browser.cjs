@@ -80,8 +80,8 @@ async function game(browser, id, map, cls, test) {
 const send = (page, message) => page.evaluate(m => G.net.send({ t: 'sbx', ...m }), message);
 
 async function waitTicks(page, n) {
-  const until = await page.evaluate(n => G.world.tick + n, n);
-  await page.waitForFunction(t => G.world.tick >= t, until);
+  const until = await page.evaluate(n => G.world.time + n / 30, n);
+  await page.waitForFunction(t => G.world.time >= t, until);
 }
 
 async function give(page, id, n = 1) {
@@ -962,6 +962,9 @@ async function visuals(browser) {
 
 async function upgradePlaytest(browser) {
   await game(browser, 'upgrade-playtest', 'complex', 'spammer', async page => {
+    const timing = await page.evaluate(() => G.ui.defs.timing);
+    assert.deepEqual(timing, { simulationHz: 60, snapshotHz: 30, subticks: 2 });
+    assert.equal(await page.evaluate(() => G.world.INPUT_DT), 1 / 60);
     await page.keyboard.press('c');
     await page.locator('#cards').waitFor({ state: 'visible' });
     assert.match(await page.locator('#cards').innerText(), /Пока нет наград/);

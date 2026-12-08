@@ -10,7 +10,8 @@ from .stats import init_mods, recalc_stats
 from .util import num
 
 STATUS_EVERY = max(1, int(round(STATUS_TICK / DT)))
-HIST_EVERY = 6          # тиков между записями истории позиций (Откат версии)
+HIST_EVERY = max(1, round(0.2 / DT))  # сохраняем интервалы истории при подтиках
+KNOCKBACK_DECAY = 0.8 ** (DT * 30)
 HIST_LEN = 48           # ~9.6 с при 30 Гц
 
 
@@ -137,7 +138,7 @@ class PlayerMixin:
             inp['reload'] = True
         if m.get('x'):
             inp['dismantle'] = True
-        inp['seq'] = p.seq = seq
+        inp['seq'] = seq  # ACK только после применения ввода в симуляции
 
     # ------------------------------------------------------------------ шаг
     def step_players(self):
@@ -170,6 +171,7 @@ class PlayerMixin:
             if p.prevent_cd > 0.0:
                 p.prevent_cd -= dt
             inp = p.inp
+            p.seq = max(0, inp['seq'])
             fire_press = inp['fire_press']
             alt_press = inp['alt_press']
             dismantle = inp['dismantle']
@@ -252,8 +254,8 @@ class PlayerMixin:
             if p.kvx or p.kvy:
                 vx += p.kvx
                 vy += p.kvy
-                p.kvx *= 0.8
-                p.kvy *= 0.8
+                p.kvx *= KNOCKBACK_DECAY
+                p.kvy *= KNOCKBACK_DECAY
                 if -2.0 < p.kvx < 2.0 and -2.0 < p.kvy < 2.0:
                     p.kvx = p.kvy = 0.0
             if stun or 'root' in st:

@@ -15,7 +15,7 @@
 Берётся направление с наименьшей стоимостью; если оно всё равно ведёт к скорому попаданию —
 нажимается рывок (или классовая защитная способность).
 """
-from .config import CELL, PACK_COST
+from .config import CELL, PACK_COST, DT
 from .defs import EF_DEAD, EF_GHOST, ENEMY
 from .enemies.core import bomber
 from .hazards import in_zone, seg_dist2
@@ -92,13 +92,13 @@ class Bots:
                 w.pick(p, p.cards[rnd.randrange(len(p.cards))])
                 self.pick_t[p.id] = w.time + rnd.uniform(0.3, 1.5)
             if w.phase == 'break':
-                if p.wallet >= PACK_COST[0] and rnd.random() < 0.08:
+                if p.wallet >= PACK_COST[0] and rnd.random() < 1 - 0.92 ** (DT * 30):
                     w.eco.buy(p, 0)
-                elif p.wallet >= PACK_COST[1] and rnd.random() < 0.03:
+                elif p.wallet >= PACK_COST[1] and rnd.random() < 1 - 0.97 ** (DT * 30):
                     w.eco.buy(p, 1)
                 p.ready = True
             # под огромной нагрузкой (стресс-тесты) боты думают вдвое реже
-            every = 6 if (len(w.enemies) > 300 or len(w.eb) > 1500) else 3
+            every = max(1, round((0.2 if (len(w.enemies) > 300 or len(w.eb) > 1500) else 0.1) / DT))
             if (w.tick + p.id) % every == 0:
                 self.think(p)
 

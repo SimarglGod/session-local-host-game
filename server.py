@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """Сервер «Сессии»: HTTP (статика клиента) + WebSocket, лобби, игровой цикл.
 
-    python server.py [порт] [--tick 30] [--snap 1] [--bots N] [--mode session|endless|sandbox]
+    python server.py [порт] [--tick 30] [--subtick 2] [--snap 1] [--bots N] [--mode session|endless|sandbox]
                     [--map campus|twin|complex] [--autostart]
 
 Зависимостей нет — только стандартная библиотека Python 3.8+. Игроки открывают в браузере
@@ -23,8 +23,9 @@ import sgame.config as C
 # ---------------------------------------------------------------- аргументы (до импорта остальных модулей)
 ap = argparse.ArgumentParser(description='Сервер игры «Сессия»')
 ap.add_argument('port', nargs='?', type=int, default=C.DEFAULT_PORT)
-ap.add_argument('--tick', type=int, default=C.TICK_HZ, help='частота симуляции, тиков/с')
-ap.add_argument('--snap', type=int, default=C.SNAP_EVERY, help='снимок состояния раз в N тиков')
+ap.add_argument('--tick', type=int, default=C.BASE_TICK_HZ, help='базовая частота сетевых тиков')
+ap.add_argument('--subtick', type=int, choices=(1, 2, 4), default=2, help='шагов симуляции на сетевой тик')
+ap.add_argument('--snap', type=int, default=C.SNAP_EVERY, help='снимок состояния раз в N базовых тиков')
 ap.add_argument('--bots', type=int, default=0, help='сколько ботов добавить в команду')
 ap.add_argument('--mode', default='session', choices=('session', 'endless', 'sandbox'))
 ap.add_argument('--map', default='campus')
@@ -34,9 +35,11 @@ ap.add_argument('--port-scan', type=int, default=20, help='сколько сле
 ap.add_argument('--bind', default='0.0.0.0', help='интерфейс сервера, 127.0.0.1 для локальных проверок')
 args = ap.parse_args()
 
-C.TICK_HZ = max(10, min(120, args.tick))
+C.BASE_TICK_HZ = max(10, min(120, args.tick))
+C.SUBTICKS = args.subtick
+C.TICK_HZ = C.BASE_TICK_HZ * C.SUBTICKS
 C.DT = 1.0 / C.TICK_HZ
-C.SNAP_EVERY = max(1, args.snap)
+C.SNAP_EVERY = max(1, args.snap) * C.SUBTICKS
 
 from sgame import net  # noqa: E402
 from sgame.bots import Bots  # noqa: E402
@@ -347,7 +350,8 @@ async def http_reply(writer, code, body, ctype='text/plain; charset=utf-8'):
 
 def status_obj():
     ns = WORLD.netstat
-    return {'tick_hz': C.TICK_HZ, 'tick_ms': round(ns['tick_ms'], 3), 'tick_max_ms': round(ns['tick_max'], 3),
+    return {'tick_hz': C.TICK_HZ, 'base_tick_hz': C.BASE_TICK_HZ, 'subticks': C.SUBTICKS,
+            'snapshot_hz': C.TICK_HZ / C.SNAP_EVERY, 'tick_ms': round(ns['tick_ms'], 3), 'tick_max_ms': round(ns['tick_max'], 3),
             'snap_ms': round(ns['snap_ms'], 3), 'kbps': round(ns['kbps'], 1), 'clients': len(CLIENTS),
             'sample': {k: ns[k] for k in ('ticks', 'snapshots', 'ticks_total_ms', 'snapshots_total_ms')},
             'phase_seconds': {k: v for k, v in WORLD.prof.items() if k not in ('max', 'n')},
@@ -419,6 +423,7 @@ async def game_loop():
         acc += now - last
         last = now
         n = 0
+        snapshot_due = False
         while acc >= dt and n < 4:
             t0 = time.perf_counter()
             try:
@@ -439,6 +444,9 @@ async def game_loop():
                 ns['tick_max'] = el
             acc -= dt
             n += 1
+            snapshot_due |= WORLD.tick % C.SNAP_EVERY == 0
+            if acc >= dt and n < 4:
+                await asyncio.sleep(0)  # принять свежий ввод между подшагами
         if acc > dt * 4.0:
             acc = 0.0
         # личные сообщения игрокам
@@ -450,7 +458,7 @@ async def game_loop():
                             send(cl, m)
                 p.msgs.clear()
         # снимок состояния
-        if WORLD.phase != 'lobby' and WORLD.tick % C.SNAP_EVERY == 0 and n > 0 and CLIENTS:
+        if WORLD.phase != 'lobby' and snapshot_due and CLIENTS:
             t0 = time.perf_counter()
             data = frame(net.build_snapshot(WORLD))
             ns = WORLD.netstat
@@ -479,7 +487,7 @@ async def game_loop():
             WORLD.netstat['kbps'] = sent / 1024.0 / (now - t_sent)
             sent = 0
             t_sent = now
-        await asyncio.sleep(max(0.0, dt - (time.perf_counter() - now)))
+        await asyncio.sleep(max(0.0, dt - acc - (time.perf_counter() - now)))
 
 
 async def run_server():
@@ -500,7 +508,7 @@ async def run_server():
         WORLD.start()
     ips = lan_ips() if args.bind == '0.0.0.0' else [args.bind]
     print('=' * 60)
-    print('  СЕССИЯ — сервер запущен (%d тиков/с, снимок раз в %d тик.)' % (C.TICK_HZ, C.SNAP_EVERY))
+    print('  СЕССИЯ — сервер запущен (%d подтиков/с, %g снимков/с)' % (C.TICK_HZ, C.TICK_HZ / C.SNAP_EVERY))
     print('  Игроки открывают в браузере (с любого компьютера в сети):')
     for ip in ips:
         print('     http://%s:%d' % (ip, PORT))

@@ -11,7 +11,7 @@
     ev: [], PH: ['lobby', 'countdown', 'wave', 'break', 'victory', 'defeat'],
     grid: null, gw: 0, gh: 0, mapW: 0, mapH: 0, cell: 40, rects: [], wallEdges: [], decals: [],
     pred: { x: 0, y: 0, ex: 0, ey: 0, inputs: [], speed: 240, ok: false },
-    DT: 1 / 30, INTERP: 0.06,
+    DT: 1 / 30, INPUT_DT: 1 / 30, INTERP: 0.06,
   });
   const TD = new TextDecoder('utf-8');
   const P = 0.125;
@@ -170,16 +170,16 @@
   // ------------------------------------------------------------------ предсказание своего движения
   W.predReset = function (x, y) { const p = W.pred; p.x = x; p.y = y; p.ex = p.ey = 0; p.inputs.length = 0; p.ok = true; };
 
-  W.predMove = function (x, y, mx, my) {
+  W.predMove = function (x, y, mx, my, dt = W.INPUT_DT) {
     const l = Math.hypot(mx, my);
     if (l > 1) { mx /= l; my /= l; }
-    const step = W.pred.speed * W.DT;
+    const step = W.pred.speed * dt;
     return W.resolve(x + mx * step, y + my * step, 16);
   };
 
-  W.predStep = function (mx, my) {
+  W.predStep = function (mx, my, dt) {
     const p = W.pred;
-    const q = W.predMove(p.x, p.y, mx, my);
+    const q = W.predMove(p.x, p.y, mx, my, dt);
     p.x = q[0]; p.y = q[1];
   };
 
@@ -188,7 +188,7 @@
     while (inp.length && inp[0].seq <= seq) inp.shift();
     let x = ax, y = ay;
     for (let i = 0; i < inp.length; i++) {
-      const q = W.predMove(x, y, inp[i].mx, inp[i].my);
+      const q = W.predMove(x, y, inp[i].mx, inp[i].my, inp[i].dt);
       x = q[0]; y = q[1];
     }
     const ex = x - p.x + p.ex, ey = y - p.y + p.ey;
