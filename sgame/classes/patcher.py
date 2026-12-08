@@ -16,7 +16,7 @@ Shift — «Откат версии»: возврат в позицию неск
 позиции проверяется через w.teleport.
 """
 from ..config import DT
-from ..defs import ALLY, EF_DEAD, P_SYRINGE, PF_PIERCE, STATUS
+from ..defs import ALLY, EF_DEAD, P_SYRINGE, PF_PIERCE, STATUS, pk
 from ..util import cos, num, sin
 from .base import ClassDef, cast, ctx, register_class, volley_angles
 
@@ -43,6 +43,7 @@ PT_ROLL_CD = 8.0         # перезарядка «Отката версии»,
 PT_ROLL_T = 4.0          # глубина отката, с
 PT_ROLL_HEAL = 0.6       # доля восстановленного здоровья
 PT_FF_DMG = 3.0          # множитель дружественного огня («Побочные эффекты»)
+P_PT_EXPERIMENT = pk('pt_experiment', 6, 'capsule', '#bfff6b')
 # положительные эффекты, которые Патчер даёт союзнику уколом
 PT_ALLY_BUFFS = (('dmg_up', 0.05), ('rate_up', 0.05), ('regen_up', 0.5), ('armor_up', 3.0))
 # отрицательные эффекты, которые Патчер накладывает на противника
@@ -191,7 +192,6 @@ class Patcher(ClassDef):
         c['tox'] = {}                # id противника -> число наложений отравления
         c['react'] = {}              # id противника -> время следующей токсической реакции
         c['rot'] = {}                # id противника -> цель (для «Разрушения организма»)
-        c['clouds'] = []             # живые облака препаратов
         c['drug'] = None             # остаточное облако, следующее за Патчером
         c['s_tick'] = self._syr_tick
         _reg(p, 'phit', self._on_phit)
@@ -310,11 +310,12 @@ class Patcher(ClassDef):
         r = 5.0 * c['size']
         spread = c['spread']
         tick_cb = c['s_tick']
+        kind = P_PT_EXPERIMENT if c['exp_t'] > 0.0 else P_SYRINGE
         for da in volley_angles(used, 0.07):
             a = p.aim + da + w.rnd.uniform(-spread, spread)
             ca = cos(a)
             sa = sin(a)
-            w.fire(P_SYRINGE, p.x + ca * 18.0, p.y + sa * 18.0, ca * sp, sa * sp, dmg, cx,
+            w.fire(kind, p.x + ca * 18.0, p.y + sa * 18.0, ca * sp, sa * sp, dmg, cx,
                    r=r, life=c['life'], fl=fl, pierce=pierce,
                    d={'tick': tick_cb, 'ah': set()})
         if p.hooks.get('attack'):
@@ -348,16 +349,15 @@ class Patcher(ClassDef):
         w.add_status(p, 'rate_up', PT_EXP_RATE, dur, p, set=True)
         w.add_status(p, 'speed_up', PT_EXP_SPD, dur, p, set=True)
         w.add_status(p, 'cdr_up', 0.2, dur, p, set=True)
-        w.fx.append(('boom', p.x, p.y, 100, 1))
 
     # ------------------------------------------------------------------ Shift: Откат версии
     def shift(self, w, p):
         c = p.c
+        if not p.hist:
+            return
         if not cast(w, p, 'shift', c['roll_cd']):
             return
         h = p.hist
-        if not h:
-            return
         target = w.time - c['roll_t']
         cands = []
         for (t, x, y, hp) in h:
@@ -378,6 +378,11 @@ class Patcher(ClassDef):
             for (kind, power, dur) in saved:
                 w.add_status(p, kind, power, dur, p, set=True)
         w.fx.append(('text', p.x, p.y, 'ОТКАТ ВЕРСИИ', 0))
+
+    def visuals(self, w, p):
+        c = p.c
+        if c['exp_t'] > 0.0:
+            w.mark(p, 'patcher_experiment', p.x, p.y, 35.0, min(1.0, c['exp_t'] * 1.8))
 
     def _save_buffs(self, w, p):
         """Снимок действующих положительных эффектов Патчера (для «Идеальной версии»)."""
@@ -535,18 +540,8 @@ class Patcher(ClassDef):
 
     def _cloud(self, w, p, x, y, factor, life, r, tox):
         """Облако препарата на месте попадания (аэрозоль / токсины)."""
-        c = p.c
-        lst = c['clouds']
-        i = 0
-        while i < len(lst):
-            if lst[i].life <= 0.0:
-                del lst[i]
-            else:
-                i += 1
-        if len(lst) >= 10:
-            return
-        lst.append(w.area('drug', x, y, r, life, 0.4, ALLY, _aerosol_fn, power=factor, owner=p,
-                          src=ctx(w, p, 'aura'), d={'tox': 1 if tox else 0}))
+        w.area('toxic_aerosol' if tox else 'aerosol', x, y, r, life, 0.4, ALLY, _aerosol_fn,
+               power=factor, owner=p, src=ctx(w, p, 'aura'), d={'tox': 1 if tox else 0})
 
     def _drug(self, w, p):
         """Остаточное облако препаратов, следующее за Патчером."""

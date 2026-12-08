@@ -477,6 +477,10 @@ class CombatMixin:
         d.hp -= dmg
         d.flash = 0.12
         d.hit_t = self.time
+        if d.kind == 'dev':
+            for p in self.plist:
+                if p.mods['dev_syn']:
+                    p.dirty = True
         if self.time - self.dev_dirty_t > 0.5:
             self.dev_dirty_t = self.time
             for p in self.plist:

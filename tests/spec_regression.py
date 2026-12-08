@@ -17,6 +17,7 @@ from sgame.entities import make_ctx
 from sgame.hazards import Z_RECT
 from sgame.maps import MAP_ORDER
 from sgame.units import AS_FOLLOW, AS_ROAM, ST_ARTY, ST_TURRET
+from sgame.upgrades import give
 from sgame.world import World
 
 
@@ -33,6 +34,222 @@ def scenario(cls, map_name='campus', party=1):
 
 
 class FinalSpecRegressions(unittest.TestCase):
+    def test_health_cards_change_real_health_and_barrier_synergy(self):
+        w, p = scenario('deployer')
+        self.assertEqual(p.max_hp, 140.0)
+        w.hurt_player(p, 30)
+        loss = p.max_hp - p.hp
+        give(w, p, 'u_hp')
+        self.assertEqual(p.max_hp, 165.0)
+        self.assertAlmostEqual(p.hp, p.max_hp - loss)
+        base_regen = p.s['regen']
+        give(w, p, 'l_endurance')
+        self.assertAlmostEqual(p.s['regen'], base_regen * 1.0165)
+        self.assertAlmostEqual(w.add_barrier(p, 100.0), 101.65)
+        give(w, p, 'u_barrier')
+        self.assertAlmostEqual(w.add_barrier(p, 100.0), 101.65 * 1.25)
+
+    def test_devotion_uses_most_damaged_critical_developer(self):
+        w, p = scenario('spammer', 'twin')
+        give(w, p, 'l_devotion')
+        self.assertEqual(p.s['dmg'], 1.0)
+        d = [target for target in w.devs if target.kind == 'dev'][1]
+        w.hurt_dev(d, d.max_hp * 0.5)
+        w.step()
+        self.assertAlmostEqual(p.s['dmg'], 1.3)
+        self.assertTrue(any(mark[1] == 'devotion' for mark in w.marks))
+
+    def test_snowball_stacks_expire_individually(self):
+        from sgame.enemies.core import ETYPE_BY_KEY
+        from sgame.entities import make_ctx
+
+        w, p = scenario('spammer', 'complex')
+        give(w, p, 'l_snowball')
+        for expected in (1.02, 1.04):
+            enemy = w.spawn_enemy(ETYPE_BY_KEY['reptiloid'].id, p.x + 120.0, p.y)
+            w.hurt_enemy(enemy, 999, make_ctx(p, 'primary'))
+            for _ in range(3):
+                w.step()
+            self.assertAlmostEqual(p.s['dmg'], expected)
+            for _ in range(60):
+                w.step()
+        while w.time < 7.0:
+            w.step()
+        self.assertAlmostEqual(p.s['dmg'], 1.02)
+        while w.time < 9.0:
+            w.step()
+        self.assertAlmostEqual(p.s['dmg'], 1.0)
+
+    def test_last_chance_prevents_one_lethal_hit_and_has_reuse_time(self):
+        w, p = scenario('spammer')
+        give(w, p, 'l_last_chance')
+        w.hurt_player(p, 10000)
+        self.assertFalse(p.dead or p.downed)
+        self.assertAlmostEqual(p.hp, p.max_hp * 0.3)
+        self.assertEqual(p.prevent_cd, 90.0)
+        self.assertEqual(p.inv, 2.0)
+        self.assertTrue(any(fx[0] == 'pulse' for fx in w.fx))
+        for _ in range(62):
+            w.step()
+        w.hurt_player(p, 10000)
+        self.assertTrue(p.dead or p.downed)
+
+    def test_double_efficiency_counts_distinct_buffs_and_they_expire(self):
+        w, p = scenario('spammer')
+        give(w, p, 'l_double')
+        w.add_status(p, 'armor_up', 10, 0.1, p)
+        w.add_status(p, 'armor_up', 10, 0.1, p)
+        w.add_status(p, 'speed_up', 0.15, 2, p)
+        w.step()
+        self.assertEqual(p.s['buff_count'], 2)
+        self.assertAlmostEqual(p.s['rate'], 1.06)
+        self.assertTrue(any(mark[1] == 'buff_synergy' for mark in w.marks))
+        for _ in range(7):
+            w.step()
+        self.assertAlmostEqual(p.s['rate'], 1.03)
+
+    def test_quiz_and_attack_announcements_have_typed_wire_events(self):
+        from sgame.net import _pack_fx
+
+        self.assertEqual(_pack_fx(('boss_atk', 512, 'fan')), b'\x12\x00\x02\x00\x00\x03fan')
+        text = _pack_fx(('text', 1.0, 2.0, 'Q', 3))
+        self.assertEqual(text[0], 15)
+        self.assertEqual(text[-3:], b'\x03\x01Q')
+        quiz = _pack_fx(('quiz', 1.0, 2.0, 50.0, '2 + 2', ['4', '8'], 0, 0.0))
+        self.assertEqual(quiz[0], 28)
+        self.assertIn(b'\x052 + 2\x02\x014\x018', quiz)
+
+    def test_much_uses_range_and_line_of_sight(self):
+        from sgame.enemies.fam1_english import MUCH, beh_much
+
+        w, p = scenario('spammer', 'complex')
+        e = w.spawn_enemy(MUCH.id, p.x + 420, p.y)
+        e.tgt, e.los, e.d = p, True, {'cd': 0.0}
+        beh_much(w, e, w.dt)
+        self.assertFalse(w.zones)
+        e.x = p.x + 145
+        e.los = False
+        beh_much(w, e, w.dt)
+        self.assertFalse(w.zones)
+        e.los = True
+        beh_much(w, e, w.dt)
+        self.assertEqual(len(w.zones), 1)
+        self.assertEqual(w.zones[0].r, MUCH.params['rad'])
+
+    def test_quick_alt_press_survives_release_before_the_tick(self):
+        w, p = scenario('context', 'complex')
+        w.set_input(p, {'seq': 1, 'ap': 1})
+        w.set_input(p, {'seq': 2, 'alt': False})
+        w.step()
+        self.assertGreater(p.c['ovf_t'], 0)
+        overflow = next(mark for mark in w.marks if mark[1] == 'aura_overflow')
+        self.assertAlmostEqual(overflow[4], p.c['radius'])
+        self.assertFalse(p.inp['alt_press'])
+
+    def test_deployer_overclock_changes_output_and_visual_only_while_active(self):
+        w, p = scenario('deployer', 'complex')
+        s = w.spawn_struct(p, ST_TURRET, p.x + 150, p.y)
+        w.step()
+        base_damage = s.dmg
+        give(w, p, 'dp_t_overclock')
+        w.step()
+        self.assertAlmostEqual(s.dmg, base_damage)
+        self.assertEqual(s.d['boost_glow'], 0)
+        p.cdef.secondary(w, p)
+        w.step()
+        self.assertAlmostEqual(s.dmg / base_damage, 2.68)
+        self.assertGreater(s.d['boost_glow'], 0)
+
+    def test_antilev_dies_before_its_telegraphed_explosion(self):
+        from sgame.enemies.fam0_physics import ANTILEV
+        from sgame.enemies.core import bomber
+
+        w, p = scenario('spammer', 'complex')
+        e = w.spawn_enemy(ANTILEV.id, p.x + 30.0, p.y)
+        e.tgt, e.los = p, True
+        bomber(w, e, w.dt)
+        self.assertEqual(w.zones[0].r, ANTILEV.params['rad'])
+        self.assertEqual(w.zones[0].follow, e)
+        w.kill_enemy(e, make_ctx(p, 'primary'))
+        w.step_hazards()
+        self.assertEqual(w.zone_aftermath[-1][1], 2)
+        self.assertEqual(p.hp, p.max_hp)
+
+    def test_circuit_detonations_do_not_share_a_slot_budget(self):
+        w, p = scenario('pusher', 'complex')
+        give(w, p, 'pusher_l_circuit')
+        w.rnd.random = lambda: 0.0
+        source = make_ctx(p, 'wave')
+        source.chain = 1
+        for i in range(32):
+            enemy = w.spawn_enemy(ETYPE_BY_KEY['reptiloid'].id, p.x + 130.0 + i, p.y, hp_mul=100)
+            p.cdef._pd(enemy)['sched'] = 1
+            p.cdef._on_res(w, p, source, enemy, 0, 0)
+        self.assertEqual(len(w.fronts), 32)
+        self.assertTrue(all(front.kind == 'wave_circuit' for front in w.fronts))
+
+    def test_echo_can_continue_past_two_generations(self):
+        w, p = scenario('pusher', 'complex')
+        give(w, p, 'pu_echo')
+        give(w, p, 'pusher_l_echo')
+        w.rnd.random = lambda: 0.0
+        p.cdef.primary(w, p)
+        for _ in range(60):
+            w.step()
+        self.assertTrue(any(f.d['gen'] >= 3 and f.kind == 'wave_echo' for f in w.fronts))
+
+    def test_mixed_orchestrator_modules_keep_attack_and_support(self):
+        from sgame.units import AS_HEAVY, AS_MEDIC, AS_BUFFER
+
+        w, p = scenario('orchestrator', 'complex', party=2)
+        ally = w.plist[1]
+        ally.x, ally.y, ally.hp = p.x + 20, p.y, ally.max_hp / 2
+        for card in ('or_up_spec_hv', 'or_up_spec_md', 'or_up_spec_bf'):
+            give(w, p, card)
+        unit = p.cdef._spawn(w, p, p.x, p.y, p.c['spec'])
+        self.assertEqual(unit.kind, AS_HEAVY | AS_MEDIC | AS_BUFFER)
+        self.assertGreater(unit.dmg, 0)
+        unit.cd = 0.8
+        w.step_agents()
+        self.assertGreater(ally.hp, ally.max_hp / 2)
+        self.assertIn('rate_up', ally.st)
+        self.assertGreater(unit.cd, 0)
+
+    def test_compiler_retains_fixed_energy_and_legendary_decay_only_above_it(self):
+        w, p = scenario('compiler', 'complex')
+        give(w, p, 'cp_store')
+        p.c['energy'] = 1.0
+        p.cdef._stop_beam(w, p)
+        for _ in range(10):
+            w.step()
+        self.assertAlmostEqual(p.c['energy'], 0.25)
+
+        give(w, p, 'compiler_l_saved')
+        p.c['energy'] = 1.0
+        p.cdef._stop_beam(w, p)
+        self.assertAlmostEqual(p.c['energy'], 1.0)
+        for _ in range(15):
+            w.step()
+        self.assertAlmostEqual(p.c['energy'], 0.7)
+        for _ in range(60):
+            w.step()
+        self.assertAlmostEqual(p.c['energy'], 0.25)
+
+    def test_probability_previews_three_areas_and_selects_only_one(self):
+        from sgame.bosses.b9_zlo import Zlo, atk_probability
+
+        w, p = scenario('spammer', 'complex')
+        e = w.spawn_enemy(ETYPE_BY_KEY[Zlo.key].id, p.x + 260, p.y, hp_mul=4600)
+        e.d, e.tgt = {'rep': {}}, p
+        atk_probability(w, e, 0.09, w.dt)
+        self.assertEqual(len([area for area in w.areas if area.kind == 'probability_hint']), 3)
+        self.assertFalse(w.zones)
+        self.assertFalse(w.eb)
+        atk_probability(w, e, 1.05, w.dt)
+        self.assertEqual(len(w.zones), 1)
+        self.assertIn((w.zones[0].x, w.zones[0].y), e.d['rep']['probability'])
+        self.assertEqual(len(w.eb), 1)
+
     def test_d01_fifo_and_dismantle_on_three_maps(self):
         for map_name in MAP_ORDER:
             with self.subTest(map=map_name):

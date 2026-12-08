@@ -12,7 +12,8 @@
   const linkEnd = { x: 0, y: 0 };
   const trans = [];               // временные эффекты от событий
   let quiz = null, last = performance.now(), lastPhase = -1;
-  const AG_SPEC = [4, 8, 16, 32, 64, 128, 256, 512];
+  const AG_SPEC = [4, 8, 16, 256, 512, 32, 64, 128];
+  const AG_SUPPORT = [32, 64, 128];
   const ST_R = [18, 22, 18, 20, 20, 18, 18, 26];
   const UPGRADE_GLOW = ['#d3d9e8', '#5ee6a0', '#5aa9ff', '#c77dff', '#ffd24a'];
   const UPGRADE_ART = ['blast', 'softRing', 'hit_flash', 'shield', 'softRing', 'toxin'];
@@ -97,6 +98,15 @@
           break;
         }
         case 3: {
+          if (e.kind === 6) {
+            const light = col('#c4fff2'), teal = col('#36dac9');
+            F.ring(e.x, e.y, e.r * 0.18, e.r * 1.1, 0.52, teal, 0, true, 'softRing');
+            F.ring(e.x, e.y, e.r * 0.1, e.r, 0.32, light, 4);
+            F.ring(e.x, e.y, e.r * 0.94, e.r * 0.54, 0.4, teal, 3);
+            F.burst(e.x, e.y, 12, light, 210, 14, 0.44);
+            au.play('boom', vol(e.x, e.y));
+            break;
+          }
           const c = e.kind === 1 ? col('#ff7a3c') : e.kind === 2 ? col('#7df9ff') : e.kind === 3 ? col('#8ee06a') : e.kind === 5 ? col('#ff3d6e') : col('#ffb347');
           F.burst(e.x, e.y, 14, c, 280, 20, 0.4);
           F.ring(e.x, e.y, e.r * 0.3, e.r, 0.3, c, 7);
@@ -129,7 +139,7 @@
         case 8: { const p = W.players.get(e.id); if (p) F.ring(p.x, p.y, 10, 90, 0.5, col('#5ee6a0'), 6); au.play('revive', e.id === N.me ? 1 : 0.5); if (e.id !== N.me) U.sys(U.pname(e.id) + ' снова в строю'); break; }
         case 9: if (e.id === N.me) au.play('cast', 1); break;
         case 10: if (e.id === N.me) au.play('dash', 0.7); break;
-        case 11: trans.push({ kind: 'cone', id: e.id, r: e.r, arc: e.arc, t: 0.28, max: 0.28 }); au.play('cast', 0.6 * vol(0, 0)); break;
+        case 11: trans.push({ kind: 'cone', id: e.id, r: e.r, arc: e.arc, t: 0.42, max: 0.42 }); au.play('cast', 0.6 * vol(0, 0)); break;
         case 12: F.ring(e.x, e.y, e.r * 0.2, e.r, 0.35, e.kind ? col('#b388ff') : col('#ffd24a'), 6); break;
         case 13: trans.push({ kind: 'link', x0: e.x0, y0: e.y0, x1: e.x1, y1: e.y1, c: col(e.kind === 2 ? '#ffb55e' : e.kind ? '#5ee6a0' : '#9be7ff'), t: 0.25, max: 0.25 }); break;
         case 14: U.sys(e.s); U.announce(e.s, ''); break;
@@ -156,13 +166,21 @@
         }
         case 26: au.play('hurt', 0.4 * vol(0, 0)); break;
         case 27: F.ring(e.x, e.y, e.r * 0.3, e.r, 0.5, col('#ffd24a'), 6); au.play('warn', 0.5 * vol(e.x, e.y)); break;
-        case 28: quiz = { x: e.x, y: e.y, r: e.r, q: e.q, ans: e.ans, ok: e.ok, off: e.off, t: 3.3, id: ++quizId }; break;
-        case 29:
-          F.ring(e.x0, e.y0, 6, 50, 0.3, col('#9be7ff'), 5);
-          F.ring(e.x1, e.y1, 6, 70, 0.35, col('#9be7ff'), 6);
+        case 28: quiz = { x: e.x, y: e.y, r: e.r, q: e.q, ans: e.ans, off: e.off, t: 3.3 }; break;
+        case 29: {
+          const c = pcol(e.id);
+          const cls = U.defs?.cls[W.players.get(e.id)?.cls]?.[0];
+          F.ring(e.x0, e.y0, cls === 'patcher' ? 50 : 6, cls === 'patcher' ? 8 : 50, 0.36, c, 5);
+          F.ring(e.x1, e.y1, 6, 70, 0.42, c, 6, true, 'softRing');
+          if (cls === 'orchestrator') {
+            trans.push({ kind: 'link', x0: e.x0, y0: e.y0, x1: e.x1, y1: e.y1, c, t: 0.31, max: 0.31 });
+          } else if (cls === 'autocomplete') {
+            trans.push({ kind: 'skip', x0: e.x0, y0: e.y0, x1: e.x1, y1: e.y1, c, t: 0.42, max: 0.42 });
+          }
           if (e.id === N.me) W.predReset(e.x1, e.y1);
           au.play('dash', e.id === N.me ? 1 : 0.4);
           break;
+        }
         case 30: if (e.id === N.me) au.play('pick', 1); break;
         case 31: if (e.id === N.me) au.play('pick', 0.8); break;
         case 32: U.sys(U.pname(e.a) + ' передаёт ' + e.n + ' ресурсов игроку ' + U.pname(e.b)); break;
@@ -181,16 +199,8 @@
     }
     if (trans.length > 64) trans.splice(0, trans.length - 64);
   };
-  let quizId = 0;
 
   // ------------------------------------------------------------------ отрисовка
-  function sector(x, y, r, ang, arc, c, a) {
-    const n = Math.max(3, Math.ceil(arc / 0.13)), st = arc / n;
-    for (let j = 0; j < n; j++) {
-      const an = ang - arc / 2 + (j + 0.5) * st;
-      R.spr(A.sprites.white, x + Math.cos(an) * r * 0.5, y + Math.sin(an) * r * 0.5, r, r * st * 1.3, an, c, a, 0);
-    }
-  }
   function arcLine(x, y, r, a0, a1, c, a) {
     const n = Math.max(4, Math.ceil((a1 - a0) / 0.2));
     let px = x + Math.cos(a0) * r, py = y + Math.sin(a0) * r;
@@ -229,7 +239,7 @@
         const p = [[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh]].map((q) => [z.x + q[0] * ca - q[1] * sa, z.y + q[0] * sa + q[1] * ca]);
         for (let j = 0; j < 4; j++) R.line(p[j][0], p[j][1], p[(j + 1) % 4][0], p[(j + 1) % 4][1], 5, c, edge);
       } else if (z.shape === 2) {
-        sector(z.x, z.y, z.r, z.ang, z.arc, c, a);
+        R.sector(z.x, z.y, z.r, z.ang, z.arc, c, a);
         arcLine(z.x, z.y, z.r, z.ang - z.arc / 2, z.ang + z.arc / 2, c, edge);
         R.line(z.x, z.y, z.x + Math.cos(z.ang - z.arc / 2) * z.r, z.y + Math.sin(z.ang - z.arc / 2) * z.r, 5, c, edge);
         R.line(z.x, z.y, z.x + Math.cos(z.ang + z.arc / 2) * z.r, z.y + Math.sin(z.ang + z.arc / 2) * z.r, 5, c, edge);
@@ -255,9 +265,29 @@
     const edge = Math.min(1, 22 / Math.max(1, areas.length));
     for (const a of areas) {
       const name = U.ak[a.kind] || '';
-      const c = col(a.team === 1 ? (AREAD[name] || '#ff3d6e') : (AREAD[name] || '#5ee6a0'));
+      if (name === 'probability_hint') {
+        R.spr(S.ring, a.x, a.y, a.r * 2, a.r * 2, 0, col('#dbbdff'), 0.64 * edge, 0);
+        continue;
+      }
+      if (name === 'singularity') {
+        const tint = col('#65f3dc'), fade = Math.min(1, a.a * 3);
+        R.spr(S.glow, a.x, a.y, a.r * 1.8, a.r * 1.8, 0, col('#166c77'), 0.55 * fade * fill, 0);
+        R.spr(S.auraEdge, a.x, a.y, a.r * 2, a.r * 2, 0, tint, 0.76 * fade * edge, 0);
+        for (let i = 0; i < 3; i++) {
+          const progress = 1 - ((now * 0.0014 + i / 3) % 1);
+          const radius = a.r * progress;
+          const angle = -(now * 0.003 + i * TAU / 3);
+          const px = a.x + Math.cos(angle) * radius, py = a.y + Math.sin(angle) * radius;
+          R.spr(S.glow, px, py, 22, 22, 0, tint, 0.72 * fade * progress * fill, 0);
+        }
+        continue;
+      }
+      const aerosol = name === 'aerosol' || name === 'toxic_aerosol' || name === 'drug';
+      const c = col(name === 'aerosol' ? '#b7fff1' : name === 'toxic_aerosol' ? '#d4f373' :
+        AREAD[name] || (a.team === 1 ? '#ff3d6e' : '#5ee6a0'));
       const al = (0.16 + 0.1 * Math.sin(now * 0.006 + a.id)) * (0.4 + 0.6 * a.a);
-      R.spr(name === 'drug' && S.toxin ? S.toxin : S.zone, a.x, a.y, a.r * 2, a.r * 2, 0, c, al * fill, 0);
+      R.spr(aerosol && S.toxin ? S.toxin : S.zone, a.x, a.y, a.r * 2, a.r * 2,
+        aerosol ? now * (name === 'toxic_aerosol' ? -0.0014 : 0.0007) : 0, c, al * fill, 0);
       R.spr(S.auraEdge, a.x, a.y, a.r * 2, a.r * 2, 0, c, 0.56 * a.a * edge, 0);
     }
   }
@@ -277,13 +307,19 @@
     }
   }
 
-  function drawStructs() {
+  function drawStructs(now) {
     const S = A.sprites;
     for (const s of W.structs.values()) {
       W.ipos(s, G.rt, tmp);
       const r = ST_R[s.kind] || 20, sp = S['st' + s.kind];
       if (!sp) continue;
       R.spr(S.shadow, tmp.x, tmp.y + r * 0.8, r * 2.2, r * 0.9, 0, WHITE, 0.7, 0);
+      if (s.boost > 0) {
+        const grow = 0.5 + 0.5 * Math.sin(now * 0.014 + s.id * 0.45);
+        const diameter = r * (3.4 + grow * 1.2);
+        R.spr(S.glow, tmp.x, tmp.y, diameter * 1.28, diameter * 1.28, 0, col('#fb438f'), s.boost * 0.82, 0);
+        R.spr(S.softRing || S.ring, tmp.x, tmp.y, diameter, diameter, 0, col('#ffd6eb'), s.boost * (1 - 0.4 * grow), 0);
+      }
       R.spr(sp, tmp.x, tmp.y, r * 2.2, r * 2.2, 0, WHITE, s.fl & 2 ? 0.7 : 1, s.fl & 1 ? 0.7 : 0);
       const barrel = S['barrel' + s.kind];
       if (barrel) R.spr(barrel, tmp.x, tmp.y, r * 2.2, r * 2.2, s.ang, WHITE, s.fl & 2 ? 0.7 : 1, 0);
@@ -384,11 +420,21 @@
         R.rect(tmp.x - r, tmp.y - r - 9, d, 4, col('#10131c'), 0.8);
         R.rect(tmp.x - r, tmp.y - r - 9, d * e.hpf, 4, col('#ff5c7a'), 1);
       }
-      if (e.sb & 64) R.spr(S.softRing || S.ring, tmp.x, tmp.y, d * 1.47, d * 1.47, 0, col('#2dd4bf'), 0.48, 0);
+      if (e.resonance) {
+        const strength = e.resonance / (e.resonance + 3);
+        const frequency = 0.006 + strength * 0.014;
+        const count = Math.min(F.q > 0.4 ? 4 : 2, e.resonance);
+        for (let i = 0; i < count; i++) {
+          const progress = (now * frequency + i / count + e.id * 0.09) % 1;
+          const size = d * (1.17 + progress * (0.32 + strength * 0.52));
+          R.spr(S.softRing || S.ring, tmp.x, tmp.y, size, size, 0, col(i % 2 ? '#c1ffe9' : '#2dd4bf'),
+            (0.28 + strength * 0.72) * (1 - progress * 0.64), 0);
+        }
+      }
     }
   }
 
-  function drawAgents() {
+  function drawAgents(now) {
     const S = A.sprites;
     for (const a of W.agents.values()) {
       W.ipos(a, G.rt, tmp);
@@ -400,10 +446,29 @@
         : a.fl & 1 ? S.superAgent : S.agent) || S['ag' + spec];
       if (!s) continue;
       const d = a.fl & 1 ? 34 : 24;
+      if (a.fl & 8) {
+        R.spr(S.glow, tmp.x, tmp.y, d * 2.8, d * 2.8, 0, col('#78ccff'), 0.85, 0);
+        R.spr(S.ring, tmp.x, tmp.y, d * 1.52, d * 1.52, 0, col('#d0f0ff'), 0.79, 0);
+      }
+      if (cls === 'orchestrator' && (a.fl & 1)) {
+        R.spr(S.glow, tmp.x, tmp.y, d * 2.85, d * 2.85, 0, col('#ffc83a'), 0.66, 0);
+        for (let i = 0; i < 3; i++) {
+          const angle = now * 0.004 + i * TAU / 3;
+          const px = tmp.x + Math.cos(angle) * d * 0.74, py = tmp.y + Math.sin(angle) * d * 0.74;
+          R.spr(S.glow, px, py, 18, 18, 0, col('#fff3bc'), 0.86, 0);
+        }
+      }
       R.spr(S.shadow, tmp.x, tmp.y + 9, d, d * 0.4, 0, WHITE, 0.6, 0);
       R.spr(s, tmp.x, tmp.y, d, d, 0, WHITE, 1, a.fl & 2 ? 0.8 : 0);
       if (cls === 'orchestrator' && S['ag' + spec] && s !== S['ag' + spec]) {
         R.spr(S['ag' + spec], tmp.x, tmp.y, d * 0.44, d * 0.44, 0, WHITE, 0.9, 0);
+        for (let i = 0; i < AG_SUPPORT.length; i++) {
+          const module = AG_SUPPORT[i];
+          if (a.kind & module && module !== spec && S['ag' + module]) {
+            R.spr(S['ag' + module], tmp.x + (i - 1) * d * 0.44, tmp.y + d * 0.55,
+              d * 0.36, d * 0.36, 0, WHITE, 0.94, 0);
+          }
+        }
       }
     }
   }
@@ -425,6 +490,11 @@
       const sway = Math.sin(now * (Math.abs(p.vx) + Math.abs(p.vy) > 10 ? 0.026 : 0.005) + p.id);
       const opacity = off ? 0.35 : dead ? 0.3 : down ? 0.64 : 1;
       if (!off) R.spr(S.shadow, x, y + 14, 32, 12, 0, WHITE, 0.7, 0);
+      if (cls === 'spammer' && p.fl & 16) {
+        const heading = Math.atan2(p.vy, p.vx);
+        R.spr(S.line, x - Math.cos(heading) * 29, y - Math.sin(heading) * 29,
+          70, 29, heading, col('#ff526e'), 0.74, 0);
+      }
       if (!off && !dead) R.spr(S.glow, x, y, 78 + 16 * pulse, 78 + 16 * pulse, 0, paint,
         (p.id === me ? 0.48 : 0.24) + 0.28 * pulse + (channel ? 0.07 * (1 + sway) : 0), 0);
       if (p.id === me) R.spr(S.ring, x, y, 46, 46, 0, col('#ffffff'), 0.55, 0);
@@ -468,6 +538,7 @@
 
   function drawMarks(now) {
     const S = A.sprites, mk = W.marks;
+    const orbitLinks = new Map();
     for (let i = 0; i < mk.length; i++) {
       const m = mk[i], name = U.ak[m.kind] || '', c = pcol(m.owner);
       W.markPosition(m, name, G.rt, tmp);
@@ -480,11 +551,49 @@
         R.spr(S.auraEdge, x, y, size, size, 0, c, 0.94 * alpha, 0);
       } else if (name === 'aura_core') {
         const size = m.r * 2;
-        R.spr(S.disc, x, y, size, size, 0, col('#a566ff'), 0.23 * alpha, 0);
-        R.spr(S.auraEdge, x, y, size, size, 0, col('#e1b5ff'), 0.94 * alpha, 0);
+        const glow = 0.76 + Math.sin(now * 0.009) * 0.14;
+        R.spr(S.glow, x, y, size * 1.55, size * 1.55, 0, col('#bb6bff'), glow * alpha, 0);
+        R.spr(S.disc, x, y, size, size, 0, col('#aa55ff'), 0.28 * alpha, 0);
+        R.spr(S.auraEdge, x, y, size, size, 0, col('#ebccff'), alpha, 0);
+      } else if (name === 'aura_expand' || name === 'aura_overflow') {
+        const active = name === 'aura_overflow';
+        const strength = active ? Math.min(1, m.a * 5) : 0.68;
+        const opacity = m.owner === N.me ? 1 : F.set.ally;
+        const size = m.r * 2, tint = col(active ? '#e5afff' : '#b66cf8');
+        R.spr(S.softRing || S.ring, x, y, size * 1.29, size * 1.29, 0, tint, strength * opacity * 0.7, 0);
+        R.spr(S.auraEdge, x, y, size, size, 0, tint, strength * opacity, 0);
+        if (active) for (let pulse = 0; pulse < 2; pulse++) {
+          const progress = (now * 0.0025 + pulse / 2) % 1;
+          const wave = size * (0.25 + 0.75 * progress);
+          R.spr(S.softRing || S.ring, x, y, wave, wave, 0, col('#a855f7'), (1 - progress) * strength * opacity, 0);
+        }
+      } else if (name === 'aura_cleanse' || name === 'pusher_reverse') {
+        const size = m.r * 2, reverse = name === 'pusher_reverse';
+        const tint = col(reverse ? '#9dfff3' : '#e5c7ff');
+        const wave = size * (reverse ? 0.46 + m.a * 0.54 : 1 - m.a * 0.72);
+        R.spr(S.softRing || S.ring, x, y, wave, wave, 0, tint, 0.95 * alpha, 0);
+        R.spr(S.auraEdge, x, y, size, size, 0, tint, 0.64 * alpha, 0);
+      } else if (name === 'compiler_unbound' || name === 'patcher_experiment') {
+        const lab = name === 'patcher_experiment', size = m.r * 2;
+        const tint = col(lab ? '#a2ff77' : '#ffae62');
+        const phase = now * (lab ? -0.003 : 0.007);
+        R.spr(S.glow, x, y, size * 1.8, size * 1.8, 0, tint, 0.68 * alpha, 0);
+        R.spr(S.auraEdge, x, y, size, size, 0, tint, 0.72 * alpha, 0);
+        for (let i = 0; i < (lab ? 3 : 2); i++) {
+          const angle = phase + i * TAU / (lab ? 3 : 2);
+          R.spr(S.glow, x + Math.cos(angle) * m.r, y + Math.sin(angle) * m.r, 29, 29, 0, tint, alpha, 0);
+        }
       } else if (name === 'aura_guard') {
         R.spr(S.shield || S.ring, x, y, m.r * 2, m.r * 2, 0, col('#dfbcff'), 0.95 * alpha, 0);
-      } else if (name === 'orb') {
+      } else if (name === 'snowball' || name === 'buff_synergy' || name === 'devotion') {
+        const tint = name === 'snowball' ? '#b5edff' : name === 'buff_synergy' ? '#ffe19f' : '#ff987b';
+        R.spr(S.auraEdge, x, y, m.r * 2, m.r * 2, 0, col(tint), alpha, 0);
+      } else if (name === 'orb' || name === 'orb_linked') {
+        if (name === 'orb_linked') {
+          const previous = orbitLinks.get(m.owner);
+          if (previous) R.line(previous.x, previous.y, x, y, 4, col('#dea6ff'), 0.6 * alpha);
+          orbitLinks.set(m.owner, {x, y});
+        }
         R.spr(S.glow, x, y, m.r * 3.4, m.r * 3.4, 0, c, 0.95 * alpha, 0);
         R.spr(S.disc, x, y, m.r * 0.76, m.r * 0.76, 0, WHITE, 0.95 * alpha, 0);
       } else {
@@ -513,7 +622,9 @@
       R.line(tmp.x, tmp.y, linkEnd.x, linkEnd.y, 4 + Math.sin(now * 0.02 + l.id), c, linkAlpha);
     }
     for (const f of W.fronts) {
-      const ca = Math.cos(f.ang), sa = Math.sin(f.ang), c = f.team === 1 ? col('#ff3d6e') : col('#3fe0d0');
+      const ca = Math.cos(f.ang), sa = Math.sin(f.ang), kind = U.ak[f.kind];
+      const c = col(f.team === 1 ? '#ff3d6e' : kind === 'wave_echo' ? '#83baff' :
+        kind === 'wave_circuit' ? '#aaffd6' : '#3fe0d0');
       const k = 1 - f.dist / (f.maxd || 1);
       if (f.width > 200) {      // круговой фронт
         R.spr(S.ring, f.x, f.y, f.dist * 2, f.dist * 2, 0, c, 0.4 + 0.5 * k, 0);
@@ -526,7 +637,8 @@
     }
     if (W.beams.length) R.blend(true);
     for (const b of W.beams) {
-      const c = b.team === 1 ? col('#ff3d6e') : col('#ffb347');
+      const beamKind = U.defs?.pk[b.kind]?.[0];
+      const c = col(b.team === 1 ? '#ff3d6e' : beamKind === 'cpbigbeam' ? '#ffe095' : '#ffb347');
       W.beamPosition(b, G.rt, tmp);
       const dx = b.x1 - tmp.x, dy = b.y1 - tmp.y;
       if (dx * (b.x1 - b.x0) + dy * (b.y1 - b.y0) <= 0) continue;
@@ -567,7 +679,10 @@
         const p = W.players.get(t.id);
         if (!p) continue;
         const x = p.id === N.me && W.pred.ok ? W.pred.x : p.x, y = p.id === N.me && W.pred.ok ? W.pred.y : p.y;
-        sector(x, y, t.r, p.aim, t.arc, col('#ff8a8a'), 0.35 * a);
+        R.sector(x, y, t.r, p.aim, t.arc, col('#ff8a8a'), 0.35 * a);
+        const front = t.r * (1 - 0.84 * a);
+        R.sector(x, y, front, p.aim, t.arc, col('#ff524d'), 0.22 * a);
+        arcLine(x, y, front, p.aim - t.arc / 2, p.aim + t.arc / 2, col('#ff795f'), a);
         arcLine(x, y, t.r, p.aim - t.arc / 2, p.aim + t.arc / 2, col('#ffd0d0'), 0.9 * a);
       } else if (t.kind === 'dissolve') {
         const scale = t.size * (1.12 - 0.43 * (1 - a));
@@ -575,6 +690,12 @@
         R.spr(S.glow, t.x, t.y, scale * 2.4, scale * 2.4, 0, t.c, a * 0.55, 0);
       } else if (t.kind === 'link') {
         R.line(t.x0, t.y0, t.x1, t.y1, 6, t.c, a, true);
+      } else if (t.kind === 'skip') {
+        const heading = Math.atan2(t.y1 - t.y0, t.x1 - t.x0);
+        for (let i = 1; i < 6; i++) {
+          const px = t.x0 + (t.x1 - t.x0) * i / 6, py = t.y0 + (t.y1 - t.y0) * i / 6;
+          R.spr(S.glow, px, py, 21 + i * 4, 17, heading, t.c, a * i / 6, 0);
+        }
       } else if (t.kind === 'ping') {
         const ph = (now * 0.0015) % 1;
         R.spr(S.ring, t.x, t.y, 40 + ph * 180, 40 + ph * 180, 0, t.c, 1 - ph, 0);
@@ -582,20 +703,29 @@
         R.spr(s, t.x, t.y - 44, s.w, s.h, 0, WHITE, 1, 0);
       }
     }
-    if (quiz) {
-      quiz.t -= dt;
-      if (quiz.t <= 0) quiz = null;
-      else {
-        const q = quiz, al = Math.min(1, q.t * 2);
-        R.spr(S.ring, q.x, q.y, q.r * 2, q.r * 2, 0, col('#ffd24a'), 0.5 * al, 0);
-        const qs = S['qzq' + q.id] || A.text('qzq' + q.id, q.q, 22, '#ffd24a');
-        R.spr(qs, q.x, q.y - q.r - 34, qs.w, qs.h, 0, WHITE, al, 0);
-        for (let i = 0; i < q.ans.length; i++) {
-          const an = q.off + i * Math.PI / 2;
-          const s = S['qza' + q.id + '_' + i] || A.text('qza' + q.id + '_' + i, q.ans[i], 20, '#ffffff');
-          R.spr(s, q.x + Math.cos(an) * q.r * 0.62, q.y + Math.sin(an) * q.r * 0.62, s.w, s.h, 0, WHITE, al, 0);
-        }
-      }
+  }
+
+  function drawQuiz(dt) {
+    if (!quiz) return;
+    quiz.t -= dt;
+    if (quiz.t <= 0) { quiz = null; return; }
+    const q = quiz, alpha = Math.min(1, q.t * 2), S = A.sprites, cam = G.cam;
+    const xMin = cam.x + 14, xMax = cam.x + cam.vw - 14;
+    const yMin = cam.y + cam.vh * 0.18, yMax = cam.y + cam.vh * 0.76;
+    const label = (id, value, x, y, size, tint) => {
+      const sprite = S[id] || A.text(id, value, size, tint);
+      const width = Math.min(sprite.w, cam.vw * 0.8), height = sprite.h * width / sprite.w;
+      const sx = Math.max(xMin + width / 2, Math.min(xMax - width / 2, x));
+      const sy = Math.max(yMin + height / 2, Math.min(yMax - height / 2, y));
+      R.rect(sx - width / 2 - 5, sy - height / 2 - 3, width + 10, height + 6, col('#111522'), 0.88 * alpha);
+      R.spr(sprite, sx, sy, width, height, 0, WHITE, alpha, 0);
+    };
+    R.spr(S.ring, q.x, q.y, q.r * 2, q.r * 2, 0, col('#ffd24a'), 0.5 * alpha, 0);
+    label('qzq' + q.q, q.q, cam.x + cam.vw / 2, yMin + 12, 22, '#ffd24a');
+    for (let i = 0; i < q.ans.length; i++) {
+      const angle = q.off + i * Math.PI / 2;
+      label('qza' + q.ans[i], q.ans[i], q.x + Math.cos(angle) * q.r * 0.48,
+        q.y + Math.sin(angle) * q.r * 0.48, 20, '#ffffff');
     }
   }
 
@@ -640,9 +770,9 @@
     drawAreas(now, false);
     drawMarks(now);
     drawDevs(now);
-    drawStructs();
+    drawStructs(now);
     drawEnemies(now, x0, y0, x1, y1);
-    drawAgents();
+    drawAgents(now);
     drawPlayers(now, x0, y0, x1, y1);
     U.controlHint = '';
     drawClassSelection();
@@ -653,6 +783,7 @@
     drawAreas(now, true);
     drawZones(zoneTime, true);
     drawProjs(x0, y0, x1, y1, 1);
+    drawQuiz(dt);
     drawIndicators();
     R.flush();
   }

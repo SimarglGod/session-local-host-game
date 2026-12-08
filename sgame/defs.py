@@ -66,6 +66,10 @@ STATUS = {
     'res': ('debuff', 999, None),       # резонанс Пушера
     'dmg_up': ('buff', 999, None),
     'aura_dmg': ('buff', 1, None),        # обновляемый бонус урона (ауры, низкое здоровье)
+    'near_dmg': ('buff', 1, None),
+    'far_dmg': ('buff', 1, None),
+    'lowhp_dmg': ('buff', 1, None),
+    'snowball_dmg': ('buff', 999, None),
     'resist': ('buff', 1, 0.9),            # снижение получаемого урона (у противников)
     'rate_up': ('buff', 999, None),
     'speed_up': ('buff', 999, None),

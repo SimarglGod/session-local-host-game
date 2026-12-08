@@ -197,8 +197,9 @@ def atk_labdefense(w, e, at, dt):
     """Защита лабораторной: экзамен с вопросом; безопасный сектор каждый рад меняется."""
     d = e.d
     if 'lb' not in d:
-        q, ans = QUIZ[w.rnd.randrange(len(QUIZ))]
-        ok = w.rnd.randrange(4)
+        from .core import quiz_choices
+
+        q, ans, ok = quiz_choices(w, QUIZ)
         off = w.rnd.random() * 6.283
         d['lb'] = [off, ok, 0, q, ans]
         e.vx = e.vy = 0.0

@@ -1,0 +1,74 @@
+name: Session regression checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      full_boss_review:
+        description: Record every registered boss attack
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  simulation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: python -X utf8 tests/checks.py
+      - run: python -X utf8 tests/spec_regression.py
+      - run: node tests/client_visuals.js
+
+  webgl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci --prefix tests --ignore-scripts
+      - run: node tests/node_modules/playwright/cli.js install --with-deps chromium --only-shell
+      - run: node tests/browser.cjs --controls --video
+        env:
+          SESSION_QA_OUTPUT: tests/_browser/controls
+      - run: node tests/browser.cjs --visuals --video
+        env:
+          SESSION_QA_OUTPUT: tests/_browser/visuals
+      - if: ${{ !inputs.full_boss_review }}
+        run: node tests/browser.cjs --bosses
+        env:
+          SESSION_QA_OUTPUT: tests/_browser/bosses
+      - if: ${{ inputs.full_boss_review }}
+        run: node tests/browser.cjs --bosses --all-attacks --video
+        env:
+          SESSION_QA_OUTPUT: tests/_browser/bosses
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: gameplay-evidence
+          path: tests/_browser
+          if-no-files-found: warn
+          retention-days: 14

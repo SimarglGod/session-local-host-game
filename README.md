@@ -4,9 +4,9 @@ Top-down кооперативный bullet hell на 1–8 игроков: ст�
 противников и девяти преподавателей. Сервер — Python без сторонних библиотек, клиент — браузер
 (WebGL2 с запасным вариантом Canvas 2D).
 
-Сборка от 8 декабря 2026 года, сетевой протокол 6. Текущий статус приёмки описан в [SPEC_TRACE.md](docs/SPEC_TRACE.md).
+Ветка разработки использует сетевой протокол 7. Текущий статус приёмки описан в [SPEC_TRACE.md](docs/SPEC_TRACE.md).
 
-Готовый ZIP для Windows доступен в разделе [Releases](https://github.com/SimarglGod/session-local-host-game/releases).
+Собранные ZIP доступны в разделе [Releases](https://github.com/SimarglGod/session-local-host-game/releases).
 
 ## Запуск
 
@@ -79,6 +79,8 @@ python tests/soak.py --minutes 30               # длительный тест:
 Замер клиентской отрисовки: `http://localhost:<порт>/bench.html` (WebGL2) и
 `http://localhost:<порт>/bench.html?mode=2d` (Canvas 2D); результат — `window.RESULT`.
 Последний замер сохранён в `docs/bench-results.json`.
+
+Команды графической проверки, парной ревизии карточек и записи коротких сцен приведены в [материалах проверки](evidence/README.md).
 
 ## Структура
 

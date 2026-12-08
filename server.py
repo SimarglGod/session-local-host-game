@@ -31,6 +31,7 @@ ap.add_argument('--map', default='campus')
 ap.add_argument('--seed', type=int, help='начальное число генератора для воспроизводимого теста')
 ap.add_argument('--autostart', action='store_true', help='начать забег сразу после запуска')
 ap.add_argument('--port-scan', type=int, default=20, help='сколько следующих портов пробовать, если занятый')
+ap.add_argument('--bind', default='0.0.0.0', help='интерфейс сервера, 127.0.0.1 для локальных проверок')
 args = ap.parse_args()
 
 C.TICK_HZ = max(10, min(120, args.tick))
@@ -63,6 +64,8 @@ PORT = args.port
 
 
 def lan_ips():
+    if args.bind != '0.0.0.0':
+        return [args.bind]
     ips = []
     try:
         s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
@@ -213,12 +216,20 @@ def on_join(cl, m):
         p.off_t = 0.0
         p.name = name
         p.inp.update(mx=0.0, my=0.0, fire=False, alt=False, shift=False, q=False, reload=False,
-                     use=False, fire_press=False, dismantle=False, seq=-1)
+                     use=False, fire_press=False, alt_press=False, dismantle=False, seq=-1)
         p.seq = 0
     cl.pid = p.id
     cl.name = name
     send(cl, {'t': 'welcome', 'id': p.id, 'lan': lan_ips(), 'port': PORT, 'world': net.world_defs(WORLD),
               'defs': STATIC})
+    send(cl, net.kind_msg())
+    if WORLD.phase != 'lobby':
+        # A rejoining client has missed spawn deltas. Seed the current positions before the next snapshot.
+        for team, projectiles in enumerate((WORLD.pb, WORLD.eb)):
+            for start in range(0, len(projectiles), 512):
+                send(cl, {'t': 'projectiles', 'time': WORLD.time, 'team': team,
+                          'items': [[pr.id, pr.kind, round(pr.x, 3), round(pr.y, 3), round(pr.vx, 3),
+                                     round(pr.vy, 3), pr.r] for pr in projectiles[start:start + 512]]})
     send(cl, WORLD.you_msg(p))
     if p.cards:
         send(cl, WORLD.pending_cards(p))
@@ -448,7 +459,7 @@ async def game_loop():
                     pass
             if len(net.KIND_IDS) > ak_sent[0]:
                 ak_sent[0] = len(net.KIND_IDS)
-                broadcast({'t': 'ak', 'k': [''] + [k for k, _ in sorted(net.KIND_IDS.items(), key=lambda kv: kv[1])]})
+                broadcast(net.kind_msg())
             if WORLD.phase in ('victory', 'defeat') and last_phase[0] != WORLD.phase:
                 broadcast({'t': 'end', 'win': WORLD.phase == 'victory', 'reason': WORLD.defeat_reason, 'wave': WORLD.dir.wave,
                            'time': WORLD.time,
@@ -468,8 +479,8 @@ async def run_server():
     server = None
     for p in range(args.port, args.port + max(1, args.port_scan)):
         try:
-            server = await asyncio.start_server(handle, '0.0.0.0', p)
-            PORT = p
+            server = await asyncio.start_server(handle, args.bind, p)
+            PORT = server.sockets[0].getsockname()[1]
             break
         except OSError:
             continue
@@ -479,7 +490,7 @@ async def run_server():
     sync_bots()
     if args.autostart:
         WORLD.start()
-    ips = lan_ips()
+    ips = lan_ips() if args.bind == '0.0.0.0' else [args.bind]
     print('=' * 60)
     print('  СЕССИЯ — сервер запущен (%d тиков/с, снимок раз в %d тик.)' % (C.TICK_HZ, C.SNAP_EVERY))
     print('  Игроки открывают в браузере (с любого компьютера в сети):')

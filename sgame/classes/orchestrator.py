@@ -95,6 +95,7 @@ OR_MERGE_MAX = 1.0
 OR_SPEC_MASK = (AS_ASSAULT | AS_HEAVY | AS_SNIPER | AS_MEDIC | AS_GUARD | AS_BUFFER | AS_SABOTAGE | AS_BOMB)
 # боевые специализации задают профиль агента, поддерживающие — добавляются поверх него
 OR_ATK_MASK = AS_ASSAULT | AS_HEAVY | AS_SNIPER | AS_SABOTAGE | AS_BOMB
+OR_ATTACK_PROFILES = (AS_ASSAULT, AS_HEAVY, AS_SNIPER, AS_SABOTAGE, AS_BOMB)
 OR_SUP_MASK = AS_MEDIC | AS_BUFFER
 # теги агентов, которые не входят в обычный лимит отряда
 OR_FREE_TAGS = ('scale', 'queue', 'cascade', 'assist', 'super')
@@ -142,6 +143,7 @@ class Orchestrator(ClassDef):
         c['chg'] = [0.0] * max(1, int(p.s.get('charges', OR_CHARGES)))
         c['mode'] = AS_ROAM
         c['spec'] = AS_ASSAULT
+        c['profile_index'] = 0
         c['fcd'] = 0.0
         c['agents'] = []
         c['focus'] = None
@@ -356,9 +358,14 @@ class Orchestrator(ClassDef):
     def _spawn(self, w, p, x, y, kind, mode=AS_ROAM, follow=None, life=0.0, sup=False, hpmul=1.0,
                lvl=0, gen=0, tag='', elite=False):
         """Создание агента Оркестратора с сохранением базовых характеристик."""
+        profiles = [profile for profile in OR_ATTACK_PROFILES if kind & profile]
+        if len(profiles) > 1:
+            kind = (kind & ~OR_ATK_MASK) | profiles[p.c['profile_index'] % len(profiles)]
         a = w.spawn_agent(p, kind, x, y, mode=mode, follow=follow, life=life, sup=sup, hp_mul=hpmul)
         if a is None:
             return None
+        if len(profiles) > 1:
+            p.c['profile_index'] += 1
         d = a.d
         d['lvl'] = lvl
         d['gen'] = gen
@@ -564,7 +571,8 @@ class Orchestrator(ClassDef):
                 d['grd_t'] = t
                 continue
             d['grd_t'] = OR_GUARD_IV
-            w.clear_enemy_bullets(a.x, a.y, OR_GUARD_R, a.d['ctx'])
+            if w.clear_enemy_bullets(a.x, a.y, OR_GUARD_R, a.d['ctx']):
+                w.fx.append(('pulse', a.x, a.y, OR_GUARD_R, 0))
 
     def _focus(self, w, p, mine):
         """Общая цель: самая частая цель агентов рядом с Оркестратором, иначе ближайший противник.

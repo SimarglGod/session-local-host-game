@@ -361,9 +361,10 @@ class Deployer(ClassDef):
         m = p.mods
         boost = c['boost_t'] > 0.0
         k = 1.0 + m['dp_boost_pow'] / 100.0
-        bdmg = (DP_BOOST_DMG if boost else 1.0) * k
-        brate = (DP_BOOST_RATE if boost else 1.0) * k
-        brng = (DP_BOOST_RNG if boost else 1.0) * k
+        bdmg = 1.0 + (DP_BOOST_DMG - 1.0) * k if boost else 1.0
+        brate = 1.0 + (DP_BOOST_RATE - 1.0) * k if boost else 1.0
+        brng = 1.0 + (DP_BOOST_RNG - 1.0) * k if boost else 1.0
+        glow = min(1.0, (0.56 + 0.22 * (k - 1.0)) * min(1.0, c['boost_t'] / 0.65))
         nets = w.nets
         netn = {}
         for s in mine:
@@ -373,6 +374,7 @@ class Deployer(ClassDef):
         infra = 0.0
         for s in mine:
             d = s.d
+            d['boost_glow'] = glow
             kind = s.kind
             lvl = s.lvl
             dmg_mul = 1.0

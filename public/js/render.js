@@ -17,7 +17,13 @@
     ' gl_Position = vec4(p.x, -p.y, 0.0, 1.0);\n v_uv = mix(a_uv.xy, a_uv.zw, a_corner + 0.5);\n v_col = a_col; v_fl = a_misc.y;\n}\n';
   const FS = '#version 300 es\nprecision mediump float;\nuniform sampler2D u_tex;\n' +
     'in vec2 v_uv; in vec4 v_col; in float v_fl;\nout vec4 o;\n' +
-    'void main() {\n vec4 t = texture(u_tex, v_uv);\n vec4 c = vec4(t.rgb * v_col.rgb * v_col.a, t.a * v_col.a);\n c.rgb = mix(c.rgb, vec3(c.a), v_fl);\n o = c;\n}\n';
+    'void main() {\n' +
+    ' if (v_fl <= -1.0) {\n' +
+    '  float r = length(v_uv);\n  float edge = v_uv.x - r * cos(-1.0 - v_fl);\n' +
+    '  float mask = (1.0 - smoothstep(0.985, 1.0, r)) * smoothstep(0.0, 0.012, edge);\n' +
+    '  o = vec4(v_col.rgb, 1.0) * (v_col.a * mask);\n  return;\n }\n' +
+    ' vec4 t = texture(u_tex, v_uv);\n vec4 c = vec4(t.rgb * v_col.rgb * v_col.a, t.a * v_col.a);\n' +
+    ' c.rgb = mix(c.rgb, vec3(c.a), v_fl);\n o = c;\n}\n';
   const WHITE = { r: 1, g: 1, b: 1, css: '#fff' };
   const surfaces = {
     floor: { size: 256, path: 'floor_tile', base: '#11141c', tex: null, pattern: null },
@@ -250,6 +256,24 @@
   /** Залитый прямоугольник (без поворота) по левому верхнему углу. */
   R.rect = function (x, y, w, h, col, a) {
     R.spr(G.atlas.sprites.white, x + w / 2, y + h / 2, w, h, 0, col, a === undefined ? 1 : a, 0);
+  };
+
+  const sectorCoordinates = { u0: -1, v0: -1, u1: 1, v1: 1 };
+  R.sector = function (x, y, radius, angle, arc, color, alpha) {
+    if (R.mode === 'webgl2') {
+      // The negative flash value selects the analytic mask and carries the half-angle.
+      R.spr(sectorCoordinates, x, y, radius * 2, radius * 2, angle, color, alpha, -1 - arc / 2);
+      return;
+    }
+    const c = R.ctx;
+    c.beginPath();
+    c.moveTo(x, y);
+    c.arc(x, y, radius, angle - arc / 2, angle + arc / 2);
+    c.closePath();
+    c.fillStyle = color.css;
+    c.globalAlpha = alpha;
+    c.fill();
+    c.globalAlpha = 1;
   };
 
   /** Линия от (x0, y0) до (x1, y1) заданной толщины. */

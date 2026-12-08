@@ -168,23 +168,28 @@ def atk_matrix(w, e, at, dt):
 
 # ------------------------------------------------------------------ Теория вероятностей
 def atk_probability(w, e, at, dt):
-    """Теория вероятностей: случайное число выстрелов и случайные опасные области."""
-    d = e.d
-    if at < 0.05:
-        q, ans = PROB_QUESTIONS[w.rnd.randrange(len(PROB_QUESTIONS))]
-        d['pq'] = q
-        w.announce('Вопрос: ' + q)
+    """Три возможных области, затем выбранная зона и случайный по длине залп."""
+    d = e.d['rep']
+    if 'probability' not in d:
+        q, _ = w.rnd.choice(PROB_QUESTIONS)
+        w.announce('Вероятность: три возможные области')
         w.fx.append(('text', e.x, e.y - 60.0, q, 1))
-        n = w.rnd.randint(5, 11)
-        d['pn'] = n
-        for i in range(3):
-            a = w.rnd.random() * 6.283
-            r = w.rnd.uniform(180.0, 420.0)
-            x = e.x + cos(a) * r
-            y = e.y + sin(a) * r
-            zone_circle(w, e, x, y, 105.0, 1.2, e.dmg * 0.85, kind=2)
-            _warn(w, x, y, 105.0, 2)
-    if rep(e, 'pr', 0.55, at):
+        target = e.tgt or e
+        angle = w.rnd.random() * math.tau
+        candidates = [(target.x + cos(angle + i * math.tau / 3) * 145.0,
+                       target.y + sin(angle + i * math.tau / 3) * 145.0) for i in range(3)]
+        d['probability'] = candidates
+        for x, y in candidates:
+            w.area('probability_hint', x, y, 105.0, 1.0, 1.0, ENEMY, None)
+        d['remaining'] = w.rnd.randint(5, 11)
+        d['interval'] = 2.65 / d['remaining']
+        d['revealed'] = False
+    if at >= 1.0 and not d['revealed']:
+        d['revealed'] = True
+        x, y = w.rnd.choice(d['probability'])
+        zone_circle(w, e, x, y, 105.0, 1.05, e.dmg * 0.85, kind=2)
+    if d['revealed'] and d['remaining'] > 0 and rep(e, 'pr', d['interval'], at - 1.0):
+        d['remaining'] -= 1
         t = e.tgt
         if t is not None:
             a = atan2(t.y - e.y, t.x - e.x)

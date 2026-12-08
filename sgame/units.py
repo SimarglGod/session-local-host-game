@@ -33,7 +33,7 @@ _AG = {
 
 
 def _main_spec(kind):
-    for k in (AS_ASSAULT, AS_HEAVY, AS_SNIPER, AS_MEDIC, AS_GUARD, AS_BUFFER, AS_SABOTAGE, AS_BOMB):
+    for k in (AS_ASSAULT, AS_HEAVY, AS_SNIPER, AS_SABOTAGE, AS_BOMB, AS_MEDIC, AS_GUARD, AS_BUFFER):
         if kind & k:
             return k
     return AS_ASSAULT
@@ -170,30 +170,37 @@ class UnitMixin:
                     a.vx *= 0.8
                     a.vy *= 0.8
             # ---- поддержка
-            if kind & AS_MEDIC and a.cd <= 0.0:
-                a.cd = 1.0 / max(0.1, a.rate)
+            if kind & AS_MEDIC:
+                a.d['medic_cd'] = a.d.get('medic_cd', 0.0) - dt
+            if kind & AS_MEDIC and a.d['medic_cd'] <= 0.0:
+                heal, rate, reach, *_ = _AG[AS_MEDIC]
                 best = None
                 bf = 1.0
                 for q in self.plist:
                     if q.downed or q.dead or not q.online:
                         continue
-                    if (q.x - a.x) ** 2 + (q.y - a.y) ** 2 > a.rng * a.rng:
+                    if (q.x - a.x) ** 2 + (q.y - a.y) ** 2 > reach * reach:
                         continue
                     f_ = q.hp / q.max_hp
                     if f_ < bf:
                         bf = f_
                         best = q
                 if best is not None:
-                    self.heal_player(best, a.dmg, o)
+                    a.d['medic_cd'] = 1.0 / rate
+                    self.heal_player(best, heal * (2.0 if a.super else 1.0), o)
                     self.fx.append(('link', a.x, a.y, best.x, best.y, 1))
-            if kind & AS_BUFFER and a.cd <= 0.0:
-                a.cd = 3.0
+            if kind & AS_BUFFER:
+                a.d['buffer_cd'] = a.d.get('buffer_cd', 0.0) - dt
+            if kind & AS_BUFFER and a.d['buffer_cd'] <= 0.0:
+                a.d['buffer_cd'] = 3.0
+                reach = _AG[AS_BUFFER][2]
                 for q in self.plist:
                     if q.downed or q.dead or not q.online:
                         continue
-                    if (q.x - a.x) ** 2 + (q.y - a.y) ** 2 < a.rng * a.rng:
+                    if (q.x - a.x) ** 2 + (q.y - a.y) ** 2 < reach * reach:
                         self.add_status(q, 'dmg_up', 0.12 * (2.0 if a.super else 1.0), 4.0, o)
                         self.add_status(q, 'rate_up', 0.08 * (2.0 if a.super else 1.0), 4.0, o)
+                        self.fx.append(('link', a.x, a.y, q.x, q.y, 1))
             if kind & AS_BOMB and not (kind & (AS_ASSAULT | AS_HEAVY | AS_SNIPER | AS_SABOTAGE)) and a.tgt is None:
                 # «камикадзе» без цели просто ждёт
                 pass

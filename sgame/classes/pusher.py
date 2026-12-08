@@ -26,18 +26,10 @@ Shift — «Реверс»: отражает вражеские снаряды �
 зарядов, отталкивание, притягивание, замедление, столкновения врагов со стенами и друг с
 другом, уничтожение снарядов, усиление союзников волнами) открываются улучшениями.
 
-Бюджеты производных объектов. Прямые волны (ЛКМ игрока) не ограничены. Ограничены только
-ПРОИЗВОДНЫЕ объекты — те, что порождаются сами: эхо, боковые и вторичные волны, волны от
-детонаций («Замкнутый контур») и области пересечений («Стоячая волна»). Без этого связка
-«детонация → волна → попадание → детонация» в плотной толпе неумирающих противников
-размножается лавинообразно (десятки тысяч фронтов и областей за секунду игрового времени,
-тик в секунды). Поэтому: не больше PU_DERIVED_MAX живых производных волн,
-не чаще PU_CIRCUIT_IV секунд между волнами от детонаций, не больше
-PU_CIRCUIT_GEN поколений контура в одной цепочке. Производные волны наследуют глубину
-цепной реакции. Стоячие волны объединяются на одной позиции без вытеснения других зон.
+Прямые, боковые, вторичные и уже запланированные эхо-волны выполняются полностью.
+Шанс продолжения эха и контура снижается с поколением. Стоячие волны объединяются
+на одной позиции без вытеснения других зон.
 """
-from collections import deque
-
 from ..config import DT, MAX_CHAIN_DEPTH
 from ..defs import ALLY, EF_DEAD
 from ..hazards import area_damage, area_pull
@@ -79,17 +71,10 @@ PU_REFLECT_DMG = 0.7      # урон отражённой от стены вол
 PU_CIRCLE_DMG = 0.7       # урон волны, созданной детонацией (доля)
 PU_FAR = 60000.0          # «бесконечная» дальность фронта (окно скользит само)
 
-# ---------------------------------------------------------------------- бюджеты производных объектов
-# Прямые волны (ЛКМ игрока) бюджетами не ограничиваются. Ограничиваются только ПРОИЗВОДНЫЕ
-# объекты — те, что рождаются сами: эхо, боковые и вторичные волны, волны от детонаций
-# («Замкнутый контур») и области пересечений («Стоячая волна»). Без этих бюджетов связка
-# «детонация → волна → попадание → детонация» в плотной толпе неумирающих противников
-# размножается лавинообразно (тысячи фронтов и областей за секунду игрового времени).
-PU_DERIVED_MAX = 24       # максимум одновременно живых производных волн на игрока
-PU_DERIVED_PENDING = 64   # отложенные эхо, боковые и вторичные волны
-PU_CIRCUIT_MAX = 12       # максимум одновременно живых волн от детонаций на игрока
-PU_CIRCUIT_IV = 0.10      # минимальный интервал между волнами от детонаций, с
-PU_CIRCUIT_GEN = 3        # максимум поколений «замкнутого контура» внутри одной цепочки
+PU_ECHO_CHANCE = 0.75
+PU_ECHO_DECAY = 0.65
+PU_CIRCUIT_CHANCE = 0.35
+PU_CIRCUIT_DECAY = 0.55
 PU_STAND_CELL = 64        # шаг центров стоячих волн в мировых координатах
 PU_STAND_LIFE = 1.4       # время жизни области «стоячей волны», с
 PU_OVERLAP_CELL = 128.0
@@ -152,16 +137,11 @@ class Pusher(ClassDef):
         c['chain'] = 0          # счётчик цепочек реакций
         c['chcnt'] = {}         # число детонаций по цепочкам
         c['tmr'] = []           # отложенные действия (эхо, импульсы, повторные взрывы)
-        c['pending'] = deque()
+        c['reverse_visual_until'] = 0.0
         c['kb'] = {}            # отброшенные враги (для столкновений)
         c['wid'] = 0            # счётчик волн
         c['wvs'] = []           # активные волны
         c['q'] = []             # рабочий буфер обхода противников
-        # бюджеты производных объектов
-        c['nd'] = 0             # живые производные волны (эхо, боковые, вторичные, от детонаций)
-        c['nc'] = 0             # живые волны от детонаций («Замкнутый контур»)
-        c['ct'] = -99.0         # время последней волны от детонации
-        c['cg'] = {}            # поколение «замкнутого контура» по цепочкам реакций
         c['sa'] = {}            # стоячие волны по клеткам
         c['pair_zones'] = {}    # одна реакция конкретной пары фронтов в одной клетке
         c['ov'] = None          # кэш кандидатов на пересечение волн (на тик)
@@ -226,9 +206,6 @@ class Pusher(ClassDef):
         if (w.tick + p.id) % 30 == 0:
             c['sa'] = {cell: area for cell, area in c['sa'].items() if area.life > 0.0}
             c['pair_zones'] = {key: expiry for key, expiry in c['pair_zones'].items() if expiry > w.time}
-        pending = c['pending']
-        while pending and c['nd'] < PU_DERIVED_MAX:
-            self._wave(w, p, *pending.popleft())
         self._timers(w, p, dt)
         if m['pu_clear'] > 0.0:
             self._clear_bullets(w, p)
@@ -261,18 +238,12 @@ class Pusher(ClassDef):
 
         gen — поколение эха, chain — идентификатор цепочки реакций, depth — глубина цепной
         реакции (наследуется производными волнами, чтобы цепочка оставалась конечной),
-        kind — происхождение волны: 'direct' (ЛКМ игрока), 'echo', 'side', 'second', 'circuit'.
-        Прямые волны игрока бюджетами не ограничены; производные — ограничены
-        (PU_DERIVED_MAX, PU_CIRCUIT_MAX, PU_CIRCUIT_IV)."""
+        kind — происхождение волны: 'direct' (ЛКМ игрока), 'echo', 'side', 'second', 'circuit'."""
         c = p.c
         m = p.mods
         if not chain:
             c['chain'] += 1
             chain = c['chain']
-        if kind != 'direct' and not self._derived_ok(w, p, kind):
-            if kind != 'circuit' and len(c['pending']) < PU_DERIVED_PENDING:
-                c['pending'].append((ang, x, y, mul, gen, chain, side, length, depth, kind))
-            return None
         dmg = c['dmg'] * mul
         if m['pu_l_impulse'] > 0.0:
             # «Абсолютный импульс»: потраченные заряды усиливают каждую волну
@@ -286,15 +257,11 @@ class Pusher(ClassDef):
               'len': length if length > 0.0 else c['range'], 'dmg': dmg, 'chain': chain,
               'gen': gen, 'mul': mul, 'refl': 0, 'f': None, 'kind': kind}
         d = {'wv': wv, 'wid': c['wid'], 'gen': gen, 'chain': chain}
-        f = w.front(ALLY, x, y, ang, c['speed'], PU_FAR, c['width'], dmg, cx, kind=0, owner=p,
+        f = w.front(ALLY, x, y, ang, c['speed'], PU_FAR, c['width'], dmg, cx,
+                    kind='wave_' + kind if kind in ('echo', 'circuit') else 0, owner=p,
                     thick=c['thick'], d=d)
         wv['f'] = f
         c['wvs'].append(wv)
-        if kind != 'direct':
-            c['nd'] += 1
-            if kind == 'circuit':
-                c['nc'] += 1
-                c['ct'] = w.time
         if kind == 'direct':
             # эхо волны
             if m['pu_echo'] > 0.0:
@@ -310,33 +277,11 @@ class Pusher(ClassDef):
             if m['pu_second'] > 0.0:
                 c['tmr'].append([PU_SECOND_DELAY, 'second',
                                  (ang, x, y, mul * PU_SECOND_DMG, chain, depth)])
-        elif kind == 'echo' and m['pu_l_echo'] > 0.0 and gen < 2:
-            # «Бесконечное эхо»: эхо второго поколения (дальше цепочка не идёт)
-            c['tmr'].append([PU_ECHO_DELAY, 'echo',
-                             (ang, x, y, gen + 1, mul * PU_ECHO_DMG, chain, depth + 1)])
+        elif kind == 'echo' and m['pu_l_echo'] > 0.0 and dmg >= 1.0:
+            if w.rnd.random() < PU_ECHO_CHANCE * PU_ECHO_DECAY ** (gen - 1):
+                c['tmr'].append([PU_ECHO_DELAY, 'echo',
+                                 (ang, x, y, gen + 1, mul * PU_ECHO_DMG, chain, depth + 1)])
         return wv
-
-    def _derived_ok(self, w, p, kind):
-        """Бюджет производных волн: сколько их может жить и как часто можно порождать."""
-        c = p.c
-        if c['nd'] >= PU_DERIVED_MAX:
-            return False
-        if kind == 'circuit':
-            if c['nc'] >= PU_CIRCUIT_MAX:
-                return False
-            if w.time - c['ct'] < PU_CIRCUIT_IV:
-                return False
-        return True
-
-    def _drop(self, c, wv):
-        """Волна исчезла — снимаем её со счёта бюджета."""
-        k = wv.get('kind')
-        if not k or k == 'direct':
-            return
-        if c['nd'] > 0:
-            c['nd'] -= 1
-        if k == 'circuit' and c['nc'] > 0:
-            c['nc'] -= 1
 
     def _step_waves(self, w, p, dt):
         """Ведёт волны: полоса скользит вперёд по направлению (обход ограничения ядра)."""
@@ -355,11 +300,9 @@ class Pusher(ClassDef):
             wv['pos'] += c['speed'] * dt
             f = wv['f']
             if f not in active:
-                self._drop(c, wv)
                 continue
             if wv['pos'] >= wv['len']:
                 expired.add(f)
-                self._drop(c, wv)
                 continue
             back = wv['pos'] - thick
             if back < 0.0:
@@ -414,7 +357,7 @@ class Pusher(ClassDef):
                            depth=depth, kind='second')
             elif kind == 'boom':
                 x, y, r, dmg, cx = a
-                w.explode(x, y, r, dmg, cx, kind=2)
+                w.explode(x, y, r, dmg, cx, kind=6)
 
     # ------------------------------------------------------------------ попадание волны
     def _on_fhit(self, w, p, cx, f, e, _c):
@@ -568,7 +511,7 @@ class Pusher(ClassDef):
         if m['pu_l_absolute'] > 0.0:
             dmg *= 1.0 + m['pu_l_absolute'] * 0.15 * (cnt - 1)
         # детонация: урон самому противнику и окружающим врагам
-        w.explode(x, y, r, dmg, cx, kind=2)
+        w.explode(x, y, r, dmg, cx, kind=6)
         # сброс резонанса (остаток сохраняется с улучшением)
         residual = over if m['pu_res_save'] > 0.0 else 0
         if not (e.fl & EF_DEAD):
@@ -586,20 +529,14 @@ class Pusher(ClassDef):
                 if o is e:
                     continue
                 w.pull(o, x, y, 420.0)
-        # «Замкнутый контур»: детонация создаёт дополнительную волну.
-        # Бюджеты: не чаще PU_CIRCUIT_IV секунд, не больше PU_CIRCUIT_MAX живых волн
-        # и не больше PU_CIRCUIT_GEN поколений внутри одной цепочки реакций.
+        # У каждой детонации свой шанс. Длинные реакции постепенно затухают.
         if m['pu_l_circuit'] > 0.0 and cx.depth < MAX_CHAIN_DEPTH:
-            cgen = c['cg'].get(chain, 0)
-            if cgen < PU_CIRCUIT_GEN:
+            chance = PU_CIRCUIT_CHANCE * PU_CIRCUIT_DECAY ** max(0, cx.depth - 1)
+            if w.rnd.random() < chance:
                 dx = x - p.x
                 dy = y - p.y
                 ang = atan2(dy, dx) if (dx or dy) else p.aim
-                wv = self._wave(w, p, ang, x, y, PU_CIRCLE_DMG, 0, chain, depth=cx.depth, kind='circuit')
-                if wv is not None:
-                    if len(c['cg']) > 64:
-                        c['cg'] = {}
-                    c['cg'][chain] = cgen + 1
+                self._wave(w, p, ang, x, y, PU_CIRCLE_DMG, 0, chain, depth=cx.depth, kind='circuit')
         # повторный взрыв
         if m['pu_repeat'] > 0.0:
             c['tmr'].append([PU_REPEAT_DELAY, 'boom', (x, y, r, dmg * PU_REPEAT_DMG, cx)])
@@ -701,7 +638,7 @@ class Pusher(ClassDef):
             return
         x, y = self._sing_point(p)
         cx = ctx(w, p, 'alt')
-        w.area('pull', x, y, c['sing_r'], c['sing_time'], 0.2, ALLY, area_pull, power=PU_SING_PULL,
+        w.area('singularity', x, y, c['sing_r'], c['sing_time'], 0.2, ALLY, area_pull, power=PU_SING_PULL,
                owner=p, src=cx, d={'stop': 30.0})
         w.fx.append(('text', p.x, p.y, 'Сингулярность', 0))
 
@@ -720,9 +657,15 @@ class Pusher(ClassDef):
         cx = ctx(w, p, 'shift')
         mul = 1.0 + p.mods['pu_rev_mul'] / 100.0
         n = w.reflect_bullets(p.x, p.y, c['rev_r'], cx, mul)
+        c['reverse_visual_until'] = w.time + 0.48
         if n and p.hooks.get('intercept'):
             w.emit('intercept', p, cx, p.x, p.y, n)
         w.fx.append(('text', p.x, p.y, 'Реверс', 0))
+
+    def visuals(self, w, p):
+        c = p.c
+        if w.time < c['reverse_visual_until']:
+            w.mark(p, 'pusher_reverse', p.x, p.y, c['rev_r'], (c['reverse_visual_until'] - w.time) / 0.48)
 
     # ------------------------------------------------------------------ прочие механики
     def _clear_bullets(self, w, p):

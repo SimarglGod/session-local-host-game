@@ -71,7 +71,7 @@ class PlayerMixin:
         p.fx = 0
         p.vx = p.vy = 0.0
         p.inp.update(mx=0.0, my=0.0, fire=False, alt=False, shift=False, q=False, reload=False, use=False,
-                     fire_press=False, dismantle=False)
+                     fire_press=False, alt_press=False, dismantle=False)
         self.recalc(p)
         p.cdef.init(self, p)
         self.recalc(p)
@@ -124,6 +124,7 @@ class PlayerMixin:
         inp['ay'] = min(self.map_h, max(0.0, ay))
         inp['fire_press'] |= bool(m.get('fp')) or (bool(m.get('f')) and not inp['fire'])
         inp['fire'] = bool(m.get('f'))
+        inp['alt_press'] |= bool(m.get('ap')) or (bool(m.get('alt')) and not inp['alt'])
         inp['alt'] = bool(m.get('alt'))
         inp['use'] = bool(m.get('use'))
         if m.get('sh'):
@@ -163,8 +164,9 @@ class PlayerMixin:
                 p.prevent_cd -= dt
             inp = p.inp
             fire_press = inp['fire_press']
+            alt_press = inp['alt_press']
             dismantle = inp['dismantle']
-            inp['fire_press'] = inp['dismantle'] = False
+            inp['fire_press'] = inp['alt_press'] = inp['dismantle'] = False
             if p.downed:
                 inp['shift'] = inp['q'] = inp['reload'] = False
                 self._step_downed(p, dt)
@@ -203,7 +205,7 @@ class PlayerMixin:
                     cdef.primary(self, p)
                     if self.nid != next_id:
                         p.attack_until = self.time + ATTACK_VISUAL_TIME
-                if inp['alt'] and not sup:
+                if (inp['alt'] or alt_press) and not sup:
                     cdef.secondary(self, p)
                 if inp['shift']:
                     inp['shift'] = False
@@ -220,6 +222,10 @@ class PlayerMixin:
             if hs:
                 for h in hs:
                     h(self, p, None, dt, 0, 0)
+            if p.s['buff_count']:
+                self.mark(p, 'buff_synergy', p.x, p.y, 31.0, min(1.0, p.s['buff_count'] * 0.22))
+            if p.s['devotion']:
+                self.mark(p, 'devotion', p.x, p.y, 36.0, min(1.0, 0.25 + p.s['devotion']))
             # ---- движение
             mx = inp['mx']
             my = inp['my']

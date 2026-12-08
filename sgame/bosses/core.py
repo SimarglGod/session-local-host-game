@@ -135,6 +135,13 @@ def rep(e, key, interval, at):
     return False
 
 
+def quiz_choices(w, questions):
+    question, answers = w.rnd.choice(questions)
+    order = list(range(len(answers)))
+    w.rnd.shuffle(order)
+    return question, [answers[i] for i in order], order.index(0)
+
+
 def ring(w, e, n, off, kind, spd, dmg, **kw):
     """Кольцо из n снарядов."""
     x = e.x

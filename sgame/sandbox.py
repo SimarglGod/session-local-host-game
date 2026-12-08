@@ -64,7 +64,10 @@ class Sandbox:
             n = max(1, min(3000, int(m.get('n', 10) or 10)))
             if 0 <= tid < len(ETYPES) and not (ETYPES[tid].flags & EF_BOSS):
                 for _ in range(n):
-                    x, y = self.spot(350.0, 1100.0)
+                    if m.get('near') is True:
+                        x, y = self.spot(195.0, 250.0, ETYPES[tid].r, center=(p.x, p.y))
+                    else:
+                        x, y = self.spot(350.0, 1100.0)
                     w.spawn_enemy(tid, x, y, None, 0, hp_mul=50.0)
         elif cmd == 'boss':
             from .bosses import BOSSES
@@ -73,8 +76,10 @@ class Sandbox:
             b = BOSSES[st]
             tid = [d.id for d in ETYPES if (d.flags & EF_BOSS) and d.fam == st]
             if b is not None and tid:
-                x, y = self.spot(500.0, 700.0)
+                x, y = self.boss_position(p, b.r * b.scale)
                 e = w.spawn_enemy(tid[0], x, y, None, 0, hp_mul=BOSS_HP, scale=b.scale)
+                if e is None:
+                    return
                 b.start(w, e, ())
                 w.fx.append(('boss', e.type, e.id))
                 attack = m.get('attack')
@@ -97,6 +102,7 @@ class Sandbox:
             w.bosses = []
             w.clear_hostile_projectiles()
             w.zones = [z for z in w.zones if z.team == 0]
+            w.zone_aftermath = type(w.zone_aftermath)(item for item in w.zone_aftermath if item[2].team == 0)
             w.areas = [a for a in w.areas if a.team == 0]
             w.links = []
             w.fronts = [f for f in w.fronts if f.team == 0]
@@ -130,18 +136,29 @@ class Sandbox:
             p.wallet += n
             p.msgs.append(w.you_msg(p))
 
-    def spot(self, rmin, rmax):
+    def boss_position(self, p, radius):
+        """По возможности ставит преподавателя в видимой части той же аудитории."""
+        w = self.w
+        for distance in (310.0, 245.0, 385.0):
+            for i in range(16):
+                angle = p.aim + i * math.tau / 16.0
+                x = p.x + math.cos(angle) * distance
+                y = p.y + math.sin(angle) * distance
+                if w.nav.is_free(x, y, radius + 8.0) and w.nav.los(p.x, p.y, x, y):
+                    return x, y
+        return self.spot(380.0, 700.0, radius + 8.0)
+
+    def spot(self, rmin, rmax, radius=16.0, center=None):
         """Свободная точка на расстоянии rmin..rmax от ближайшего игрока."""
         w = self.w
+        dev = w.devs[0] if w.devs else None
+        cx, cy = center if center is not None else (dev.x, dev.y) if dev else (w.map_w / 2, w.map_h / 2)
         for _ in range(30):
             a = w.rnd.random() * math.pi * 2
             r = w.rnd.uniform(rmin, rmax)
-            c = w.devs[0] if w.devs else None
-            cx = c.x if c else w.map_w / 2
-            cy = c.y if c else w.map_h / 2
             x = cx + math.cos(a) * r
             y = cy + math.sin(a) * r
-            if w.nav.is_free(x, y, 16.0):
+            if w.nav.is_free(x, y, radius):
                 return x, y
         return w.map_w / 2, w.map_h / 2
 

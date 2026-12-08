@@ -2,6 +2,7 @@
 """Exercise every boss attack in the real simulation and export observable effects."""
 import argparse
 import csv
+import json
 import math
 import sys
 from pathlib import Path
@@ -49,12 +50,23 @@ def run_attack(w, boss, name, duration):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('output', type=Path)
+    parser.add_argument('--browser-report', type=Path)
     args = parser.parse_args()
     w = World('campus', seed=211)
     w.cfg['mode'] = 'sandbox'
     w.add_player('audit', 'Студент', 'spammer')
     rows = [run_attack(w, boss, name, duration)
             for boss in BOSSES for name, (_, duration) in boss.attacks.items()]
+    browser = {}
+    if args.browser_report:
+        report = json.loads(args.browser_report.read_text(encoding='utf-8'))
+        browser = {(a['stage'], a['attack']): a for a in report['attacks']}
+    for row in rows:
+        result = browser.get((row['stage'], row['attack']))
+        row['browser_frame'] = result['frame'] if result else ''
+        row['browser_peaks'] = json.dumps(result['peaks']) if result else ''
+        if result:
+            row['browser'] = result['status']
     with args.output.open('w', newline='', encoding='utf-8-sig') as file:
         writer = csv.DictWriter(file, rows[0], delimiter=';')
         writer.writeheader()

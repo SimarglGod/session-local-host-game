@@ -174,6 +174,8 @@
     G.net.me = m.id; G.net.lan = m.lan || []; G.net.port = m.port;
     U.defs = m.defs; U.world = m.world;
     U.miniBg = null;
+    G.world.projs.clear();
+    G.world.cpx.clear();
     G.world.setMap(m.world);
     for (const decal of m.world.decals) G.atlas.decal(decal[2]);
     U.buildDefs();
@@ -216,6 +218,11 @@
   };
   G.net.on.nope = (m) => U.sys(m.msg);
   G.net.on.ak = (m) => { U.ak = m.k; };
+  G.net.on.projectiles = (m) => {
+    for (const [id, kind, x0, y0, vx, vy, r] of m.items) {
+      G.world.projs.set(id, { id, kind, x0, y0, vx, vy, r, team: m.team, t0: m.time, tEnd: 1e9 });
+    }
+  };
   G.net.on.end = (m) => { U.end = m; U.renderEnd(); };
   G.net.on.full = () => { U.joined = false; G.net.wantJoin = false; U.onConn('Игра уже идёт или все места заняты. Попроси хоста вернуть всех в лобби.'); U.sync(); };
 
@@ -265,6 +272,7 @@
   U.showCards = function (c, s, src) {
     const box = $('cards');
     if (!c || !c.length) { U.cards = null; box.classList.add('hidden'); box.innerHTML = ''; return; }
+    if (!U.cards) I.reset();
     U.cards = c; U.cardSet = s;
     box.classList.remove('hidden');
     box.innerHTML = '<h2 id="card-title">Выбери улучшение</h2>' + (SRC[src] ? '<p class="card-source">' + esc(SRC[src]) + '</p>' : '') +
@@ -493,7 +501,7 @@
   };
 
   // ------------------------------------------------------------------ панели
-  U.modal = function () { return U.setOn || U.statsOn || U.sbxOn; };
+  U.modal = function () { return U.setOn || U.statsOn || U.sbxOn || !!U.cards; };
 
   U.showStats = function (on) {
     if (on === U.statsOn) return;

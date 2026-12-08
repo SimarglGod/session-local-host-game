@@ -74,6 +74,7 @@ class Context(ClassDef):
         c['trail_t'] = 0.0
         c['bar_t'] = 2.0
         c['ovf_t'] = 0.0
+        c['clean_visual_until'] = 0.0
         c['guard_cd'] = 0.0
         c['grow'] = 0.0              # накопленный радиус от убийств
         c['grow_t'] = 0.0
@@ -388,14 +389,22 @@ class Context(ClassDef):
     def visuals(self, w, p):
         c = p.c
         w.mark(p, 'aura', p.x, p.y, c['radius'])
+        if c['phase'] == 'expand':
+            w.mark(p, 'aura_expand', p.x, p.y, c['radius'])
+        if c['ovf_t'] > 0.0:
+            w.mark(p, 'aura_overflow', p.x, p.y, c['radius'], c['ovf_t'] / CTX_OVF_T)
         if c['center_bonus'] > 0.0:
-            w.mark(p, 'aura_core', p.x, p.y, c['radius'] * CTX_CENTER_FRAC)
+            strength = 0.62 + 0.38 * c['center_bonus'] / (0.65 + c['center_bonus'])
+            w.mark(p, 'aura_core', p.x, p.y, c['radius'] * CTX_CENTER_FRAC, strength)
+        if w.time < c['clean_visual_until']:
+            w.mark(p, 'aura_cleanse', p.x, p.y, c['clean_r'], (c['clean_visual_until'] - w.time) / 0.6)
         if w.time < c.get('expand_guard_until', 0.0):
             w.mark(p, 'aura_guard', p.x, p.y, 31.0)
+        orbit = 'orb_linked' if p.mods['ctx_l_orbit'] and len(c['orbs']) > 1 else 'orb'
         for orb in c['orbs']:
             x = p.x + cos(orb['a']) * c['orb_r']
             y = p.y + sin(orb['a']) * c['orb_r']
-            w.mark(p, 'orb', x, y, c['orb_ball'])
+            w.mark(p, orbit, x, y, c['orb_ball'])
 
     def _orbs(self, w, p, dt):
         c = p.c
@@ -486,7 +495,6 @@ class Context(ClassDef):
             return
         c['ovf_t'] = CTX_OVF_T
         c['phase'] = 'idle'
-        w.fx.append(('boom', p.x, p.y, int(c['r0'] * c['ovf_r']), 1))
 
     # ------------------------------------------------------------------ Shift: Очистка контекста
     def shift(self, w, p):
@@ -495,6 +503,7 @@ class Context(ClassDef):
             return
         cx = ctx(w, p, 'shift')
         r = c['clean_r']
+        c['clean_visual_until'] = w.time + 0.6
         # ---- отталкивание ближайших противников
         out = []
         w.enemies_in(p.x, p.y, r, out)
@@ -510,18 +519,13 @@ class Context(ClassDef):
         # ---- уничтожение вражеских снарядов
         if p.mods['ctx_l_cleanse']:
             # «Абсолютная очистка»: каждый снаряд создаёт поражающий импульс
-            state = [0]
-
             def conv(b):
-                if state[0] < 12:
-                    state[0] += 1
-                    w.explode(b.x, b.y, 46.0, num(c['dmg'] * 1.5), cx.child('cleanse'))
+                w.explode(b.x, b.y, 46.0, num(c['dmg'] * 1.5), cx.child('cleanse'))
             w.clear_enemy_bullets(p.x, p.y, r, cx, conv)
         else:
             w.clear_enemy_bullets(p.x, p.y, r, cx)
         # ---- снятие отрицательных эффектов с Контекста
         w.cleanse(p)
-        w.fx.append(('boom', p.x, p.y, int(r), 4))
 
     # ------------------------------------------------------------------ панель характеристик
     def card_extra(self, w, p):

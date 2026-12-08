@@ -9,7 +9,7 @@
     chat: 'Чат', stats: 'Характеристики', menu: 'Меню', perf: 'Панель производительности',
     sbx: 'Песочница', mute: 'Звук', ping: 'Позвать на помощь' };
   const I = (G.input = { keys: {}, mouse: { x: innerWidth / 2, y: innerHeight / 2, l: false, r: false }, bind: Object.assign({}, DEF),
-    seq: 0, pend: { shift: false, q: false, reload: false, dismantle: false, fire: false },
+    seq: 0, pend: { shift: false, q: false, reload: false, dismantle: false, fire: false, alt: false },
     chat: false, waiting: null, acc: 0, NAMES: NAMES });
 
   try {
@@ -86,7 +86,7 @@
     if (!t || t.id !== 'c' || I.chat || (G.ui && G.ui.modal())) return;
     I.mouse.x = e.clientX; I.mouse.y = e.clientY;
     if (e.button === 0) { I.pend.fire = !I.mouse.l; I.mouse.l = true; }
-    else if (e.button === 2) I.mouse.r = true;
+    else if (e.button === 2) { I.pend.alt = !I.mouse.r; I.mouse.r = true; }
   });
   window.addEventListener('mouseup', (e) => { if (e.button === 0) I.mouse.l = false; else if (e.button === 2) I.mouse.r = false; });
   window.addEventListener('contextmenu', (e) => { if (e.target && e.target.tagName === 'CANVAS') e.preventDefault(); });
@@ -121,7 +121,7 @@
     const m = { t: 'in', mx: mx, my: my, a: +Math.atan2(ay - cam.y - cam.vh / 2, ax - cam.x - cam.vw / 2).toFixed(3),
       ax: Math.round(ax), ay: Math.round(ay),
       f: I.mouse.l && !blocked, alt: I.mouse.r && !blocked, use: !!k[b.use] && !blocked, seq: ++I.seq };
-    for (const [action, field] of [['shift', 'sh'], ['q', 'q'], ['reload', 'rl'], ['dismantle', 'x'], ['fire', 'fp']]) {
+    for (const [action, field] of [['shift', 'sh'], ['q', 'q'], ['reload', 'rl'], ['dismantle', 'x'], ['fire', 'fp'], ['alt', 'ap']]) {
       if (I.pend[action] && !blocked) m[field] = 1;
       I.pend[action] = false;
     }

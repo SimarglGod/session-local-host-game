@@ -194,6 +194,9 @@ class Director:
             return
         types, weights = zip(*pool)
         regular = tuple(tid for tid in types if ETYPES[tid].role != 'elite')
+        introductory = w.cfg['mode'] == 'session' and self.stage <= 1 and not escort
+        pressure_roles = ('elite', 'special', 'siege')
+        light = tuple(tid for tid in types if ETYPES[tid].role not in pressure_roles)
         # Weighted selection at the squad level creates readable, mixed formations.
         opening = []
         if not escort:
@@ -227,9 +230,15 @@ class Director:
                 platoon = rnd.choices(types, weights, k=3)
                 spread = min(210.0, 36.0 + sqrt(size) * 13.0)
                 heavy_left = max(1, round(size * 0.12))
+                pressure_left = max(1, round(size * (0.28 if self.k == 2 else 0.22)))
                 for n in range(size):
                     tid = opening.pop(0) if opening and n == 0 else platoon[n % len(platoon)]
-                    if not escort and self.stage > 0 and self.k == 0 and ETYPES[tid].role == 'elite' and regular:
+                    if introductory and ETYPES[tid].role in pressure_roles:
+                        if pressure_left <= 0:
+                            tid = rnd.choice(light)
+                        else:
+                            pressure_left -= 1
+                    elif not escort and self.stage > 0 and self.k == 0 and ETYPES[tid].role == 'elite' and regular:
                         if heavy_left == 0:
                             tid = rnd.choice(regular)
                         else:

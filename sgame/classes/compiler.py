@@ -146,7 +146,7 @@ class Compiler(ClassDef):
         c['active'] = False
         c['fire_t'] = 0.0
         c['energy'] = 0.0
-        c['decay'] = False
+        c['energy_floor'] = 0.0
         c['aim'] = p.aim
         c['alt_t'] = 0.0
         c['shift_t'] = 0.0
@@ -254,8 +254,8 @@ class Compiler(ClassDef):
                 self._stop_beam(w, p)
             if c['prep'] > 0.0:
                 c['prep'] = 0.0
-            if c['decay'] and c['energy'] > 0.0:
-                c['energy'] = max(0.0, c['energy'] - CP_ENERGY_DECAY * dt)
+            if c['energy'] > c['energy_floor']:
+                c['energy'] = max(c['energy_floor'], c['energy'] - CP_ENERGY_DECAY * dt)
             c['power'] = (1.0 + c['energy']) * c['opt'] * c['kin']
             if alt:
                 # «Полная компиляция» продолжается и без удержания ЛКМ
@@ -314,6 +314,11 @@ class Compiler(ClassDef):
         if p.mods['cp_continuous']:
             p.cd['alt'] = max(0.0, p.cd['alt'] - 2.0)
 
+    def visuals(self, w, p):
+        c = p.c
+        if c['shift_t'] > 0.0:
+            w.mark(p, 'compiler_unbound', p.x, p.y, 37.0, min(1.0, c['shift_t'] * 2.0))
+
     # ------------------------------------------------------------------ энергия
     def _add_energy(self, c, m, amount):
         if amount <= 0.0:
@@ -323,7 +328,6 @@ class Compiler(ClassDef):
             if e > CP_ENERGY_CAP:
                 e = CP_ENERGY_CAP
         c['energy'] = e
-        c['decay'] = False
 
     def _stop_beam(self, w, p):
         """Прекращение стрельбы: подготовка сбрасывается, накопленная мощность — по правилам."""
@@ -348,13 +352,9 @@ class Compiler(ClassDef):
                 w.beam(ALLY, s['ox'], s['oy'], s['x1'], s['y1'], s['w'], c['dps'] * s['pw'] * 0.4,
                        ctx(w, p, 'res'), kind=P_CP_BEAM, owner=p, life=CP_RESIDUE_LIFE, iv=c['iv'] * 2.0)
         # накопленная мощность
-        keep = 0.0
-        if m['cp_saved']:
-            keep = c['energy']
-        elif c['store'] > 0.0:
-            keep = c['energy'] * c['store']
+        c['energy_floor'] = c['energy'] * c['store']
+        keep = c['energy'] if m['cp_saved'] else c['energy_floor']
         c['energy'] = keep
-        c['decay'] = keep > 0.0
         c['power'] = (1.0 + keep) * c['opt'] * c['kin']
 
     def _clean(self, w, p, dt):

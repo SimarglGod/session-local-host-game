@@ -16,6 +16,7 @@ from .classes.base import CLASSES, CLASS_ORDER
 from .config import ATTACK_VISUAL_TIME
 from .economy import valid_tx
 from .defs import EF_BOSS, EF_DEAD, EF_ELITE, EF_GHOST, EF_SHIELD, EF_SUMMONED, PKINDS
+from .units import AS_GUARD
 from .enemies.core import ETYPES
 from .hazards import BF_CASCADE, ZONE_AFTERGLOW
 from .maps import MAP_ORDER, get_map
@@ -24,7 +25,7 @@ from .units import ST_NAMES, ST_R
 from .classes.deployer import DP_DEPLOY_R
 
 MAGIC = 0x53
-VERSION = 6
+VERSION = 7
 P8 = 8.0
 TAU = 6.283185307179586
 AUX_KINDS = ('power', 'service', 'compute', 'storage')
@@ -40,7 +41,7 @@ PHASE_ID = {p: i for i, p in enumerate(PHASES)}
 
 S_HEADER = struct.Struct('<BBBBIdBBHHfHBB')
 S_PLAYER = struct.Struct('<HHHhhBBBBffffBBBBBffffIBHHf')
-S_ENEMY = struct.Struct('<IHHHBBBBB')
+S_ENEMY = struct.Struct('<IHHHBBBBBB')
 S_AGENT = struct.Struct('<IBHHHBBB')
 S_STRUCT = struct.Struct('<IBBHHBBBBB')
 S_DEV = struct.Struct('<BBHHfffB')
@@ -57,6 +58,7 @@ S_PDESPAWN = struct.Struct('<IBHH')
 S_H2 = struct.Struct('<H')
 S_B = struct.Struct('<B')
 S_F = struct.Struct('<f')
+S_F3 = struct.Struct('<fff')
 S_F5 = struct.Struct('<fffff')
 
 # события: имя -> (код, формат); 'T' — строка (длина + utf-8)
@@ -125,6 +127,10 @@ def kid(v):
     return k
 
 
+def kind_msg():
+    return {'t': 'ak', 'k': [''] + list(KIND_IDS)}
+
+
 def _u16(v):
     v = int(v * P8)
     return 0 if v < 0 else (65535 if v > 65535 else v)
@@ -168,7 +174,7 @@ def _pack_fx(ev):
     try:
         if name == 'quiz':
             # (x, y, r, вопрос, варианты, правильный, угол)
-            out = [S_B.pack(FX_QUIZ), S_F.pack(_f(ev[1]), _f(ev[2]), _f(ev[3])), _s(ev[4]),
+            out = [S_B.pack(FX_QUIZ), S_F3.pack(_f(ev[1]), _f(ev[2]), _f(ev[3])), _s(ev[4]),
                    S_B.pack(len(ev[5]))]
             for a in ev[5]:
                 out.append(_s(a))
@@ -179,7 +185,10 @@ def _pack_fx(ev):
         if ent is not None:
             code, st, tail = ent
             vals = []
-            for a, c in zip(ev[1:], st.format):
+            payload = ev[1:]
+            if tail:
+                payload = [value for value in payload if not isinstance(value, str)]
+            for a, c in zip(payload, st.format.lstrip('<')):
                 if c == 'f':
                     vals.append(_f(a))
                 elif c == 'B':
@@ -242,7 +251,7 @@ def build_snapshot(w):
         if fl & EF_DEAD:
             continue
         st = e.st
-        sb = 0
+        sb = res = 0
         if st:
             if 'burn' in st:
                 sb |= 1
@@ -258,6 +267,7 @@ def build_snapshot(w):
                 sb |= 32
             if 'res' in st:
                 sb |= 64
+                res = st['res'][2]
             if 'mark' in st:
                 sb |= 128
         f = (1 if fl & EF_ELITE else 0) | (2 if fl & EF_BOSS else 0) | (4 if fl & EF_SUMMONED else 0) | \
@@ -265,7 +275,7 @@ def build_snapshot(w):
             (64 if e.tele > 0.0 else 0) | (128 if e.shield > 0.0 else 0)
         recs.append(S_ENEMY.pack(e.id & 0xFFFFFFFF, e.type & 0xFFFF, _u16(e.x), _u16(e.y),
                                  _u8(e.hp / e.max_hp * 255.0) if e.hp > 0.0 else 0, f, sb, _u8(e.r),
-                                 _u8((e.attack_until - w.time) * attack_scale)))
+                                 _u8((e.attack_until - w.time) * attack_scale), _u8(res)))
     ap(S_H2.pack(len(recs)))
     ap(b''.join(recs))
     # ---- агенты
@@ -273,9 +283,11 @@ def build_snapshot(w):
     for a in w.agents:
         if a.dead:
             continue
-        recs.append(S_AGENT.pack(a.id & 0xFFFFFFFF, a.owner.id & 0xFF, a.kind & 0xFFFF, _u16(a.x), _u16(a.y),
+        modules = a.kind | (AS_GUARD if a.d.get('guard') else 0)
+        recs.append(S_AGENT.pack(a.id & 0xFFFFFFFF, a.owner.id & 0xFF, modules & 0xFFFF, _u16(a.x), _u16(a.y),
                                  _u8(a.hp / a.max_hp * 255.0) if a.hp > 0.0 else 0,
-                                 (1 if a.super else 0) | (2 if a.flash > 0.0 else 0) | (4 if a.follow is not None else 0),
+                                 (1 if a.super else 0) | (2 if a.flash > 0.0 else 0) | (4 if a.follow is not None else 0) |
+                                 (8 if a.d.get('elite_drone') else 0),
                                  _ang8(a.ang)))
     ap(S_H2.pack(len(recs)))
     ap(b''.join(recs))
@@ -288,7 +300,7 @@ def build_snapshot(w):
                                   _u8(s.hp / s.max_hp * 255.0) if s.hp > 0.0 else 0,
                                   (1 if s.flash > 0.0 else 0) | (2 if s.temp > 0.0 else 0) |
                                   (4 if s.net >= 0 else 0) | (8 if s.d.get('shut') else 0),
-                                  _u8(s.lvl), 0, _ang8(s.ang)))
+                                  _u8(s.lvl), _u8(s.d.get('boost_glow', 0.0) * 255.0), _ang8(s.ang)))
     ap(S_H2.pack(len(recs)))
     ap(b''.join(recs))
     # ---- защищаемые объекты

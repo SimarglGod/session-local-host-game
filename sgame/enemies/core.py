@@ -658,24 +658,31 @@ def bomber(w, e, dt):
     """Подрывник: подойти и взорваться после предупреждения. Убит до взрыва — не детонирует."""
     pr = e.def_.params
     t = e.tgt
-    if t is None:
-        e.vx = e.vy = 0.0
-        return
     if e.t > 0.0:
-        e.t -= dt
         e.vx = e.vy = 0.0
         e.tele = 0.1
-        if e.t <= 0.0:
-            # урон взрыва, как и прочий урон противников, масштабируется этапом
-            w.enemy_explode(e, pr.get('rad', 110.0), pr.get('edmg', 40.0), pr.get('pdmg', e.dmg) * w.dmg_mul)
+        return
+    if t is None:
+        e.vx = e.vy = 0.0
         return
     dx = t.x - e.x
     dy = t.y - e.y
     rr = e.r + t.r + pr.get('trig', 26.0)
-    if dx * dx + dy * dy < rr * rr:
+    if dx * dx + dy * dy < rr * rr and e.los:
         e.t = pr.get('fuse', 0.75)
+        e.vx = e.vy = 0.0
+        e.tele = 0.1
+        w.zone(Z_CIRCLE, e.x, e.y, pr.get('rad', 110.0), e.t,
+               pr.get('pdmg', e.def_.dmg) * w.dmg_mul, ENEMY, src=e.ctx, kind=92, owner=e,
+               follow=e, d={'post': _finish_bomber, 'devs': 0.5})
         return
     w.chase(e, e.spd)
+
+
+def _finish_bomber(w, zone):
+    enemy = zone.owner
+    enemy.fl |= EF_SUMMONED  # Самоуничтожение не даёт награду.
+    w.kill_enemy(enemy, None)
 
 
 def tank(w, e, dt):

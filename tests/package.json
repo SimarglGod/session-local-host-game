@@ -1,0 +1,10 @@
+{
+  "name": "session-browser-checks",
+  "private": true,
+  "scripts": {
+    "browser": "node browser.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.65.2"
+  }
+}

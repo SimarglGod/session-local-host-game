@@ -12,9 +12,42 @@ sys.path.insert(0, str(ROOT))
 
 from sgame.upgrades import UP_LIST, UPS, UF_COOP, eligible, give
 from sgame.world import World
+from sgame.enemies.core import ETYPE_BY_KEY
+from sgame.entities import make_ctx
+from sgame.defs import E_SHOT
 
 
 DECISIONS = {
+    'u_hp': ('FIX', 'Фактический максимум +25, полученный урон сохраняется.',
+             'spec_regression: test_health_cards_change_real_health_and_barrier_synergy'),
+    'u_barrier': ('KEEP', 'Прочность начисляемого барьера ×1,25 за первый уровень.',
+                  'spec_regression: test_health_cards_change_real_health_and_barrier_synergy'),
+    'l_endurance': ('FIX', 'Каждые 100 максимального HP дают 1% к регенерации и барьерам.',
+                    'spec_regression: test_health_cards_change_real_health_and_barrier_synergy'),
+    'l_devotion': ('FIX', 'До +60% урона по наименьшей доле HP живого критического объекта.',
+                   'spec_regression: test_devotion_uses_most_damaged_critical_developer'),
+    'l_snowball': ('FIX', 'Каждое убийство даёт собственные 6 секунд +2% урона, есть контур усиления.',
+                   'spec_regression: test_snowball_stacks_expire_individually'),
+    'l_double': ('KEEP', 'Каждый различимый положительный статус даёт по +3% урона и частоты, есть контур усиления.',
+                 'spec_regression: test_double_efficiency_counts_distinct_buffs_and_they_expire'),
+    'l_last_chance': ('FIX', '30% HP и 2 секунды защиты после смертельного удара, откат 90 секунд и вспышка.',
+                      'spec_regression: test_last_chance_prevents_one_lethal_hit_and_has_reuse_time'),
+    'ac_t_elite': ('MERGE', 'Дубликат компромисса количества и силы дронов.', ''),
+    'ac_elite': ('REDESIGN', 'Один компромисс. −1 дрон, минимум 1. Остальным +75% урона и +50% HP.', ''),
+    'pt_t_toxic': ('MERGE', 'Дубликат обмена командного лечения на прямой урон.', ''),
+    'pt_t_solo': ('KEEP', 'Оставлен один обмен лечения союзников на прямой урон.', ''),
+    'ac_l_respawn': ('FIX', 'Две ракеты на убийство, убийство копией не повторяет эффект.', ''),
+    'ac_l_defnet': ('FIX', 'Число ракет равно числу перехваченных снарядов при наличии цели.', ''),
+    'pusher_l_echo': ('REDESIGN', 'Различимые затухающие фронты с убывающим шансом продолжения.',
+                      'spec_regression: test_echo_can_continue_past_two_generations'),
+    'pusher_l_circuit': ('REDESIGN', 'Шанс каждой детонации 35% с затуханием по глубине, отдельный фронт.',
+                         'spec_regression: test_circuit_detonations_do_not_share_a_slot_budget'),
+    'cp_store': ('FIX', 'Обычная карта сохраняет фиксированную долю мощности при отпускании луча.',
+                 'spec_regression: test_compiler_retains_fixed_energy_and_legendary_decay_only_above_it'),
+    'compiler_l_saved': ('FIX', 'Легендарный эффект постепенно теряет только мощность сверх сохранённой доли.',
+                         'spec_regression: test_compiler_retains_fixed_energy_and_legendary_decay_only_above_it'),
+    'or_up_focus': ('GATE', 'Командная карточка исключена из одиночных предложений.',
+                    'spec_regression: test_coop_cards_and_structure_upgrades_are_gated'),
     'ac_chain': ('FIX', 'Цепь работает от собственных ракет, а поражённые соседи связаны световой дугой.',
                  'spec_regression: test_autocomplete_projectile_hooks_accept_generic_projectile_data'),
     'ac_hypno': ('FIX', 'Гипноз применяется от собственных ракет. Снаряды иных механик не активируют талант.',
@@ -44,6 +77,7 @@ DECISIONS = {
        for uid in ('dp_up_lvl_cap', 'dp_t_arty', 'dp_t_laser', 'dp_t_service', 'dp_t_shield',
                    'dp_t_wall', 'dp_t_heavy', 'dp_t_bulwark')},
 }
+MIGRATIONS = {'ac_t_elite': 'ac_elite', 'pt_t_toxic': 'pt_t_solo'}
 
 
 def spec_rows(path):
@@ -80,10 +114,88 @@ def registration(w, p, u):
     return 'PASS'
 
 
+def battle(w, p, teammate, upgrade, grant):
+    """One fixed fight through normal input, damage and status processing."""
+    w.rnd.seed(211)
+    w.start()
+    w.phase = 'wave'
+    w.player_dmg_mul = 0.6
+    x, y = p.x, p.y
+    teammate.x, teammate.y = x + 70.0, y + 34.0
+    teammate.hp *= 0.45
+    p.hp *= 0.7
+
+    def unlock(u):
+        if callable(u.req):
+            return
+        for uid in u.req or ():
+            if uid not in p.ups:
+                unlock(UPS[uid])
+                give(w, p, uid)
+
+    unlock(upgrade)
+    if upgrade.id == 'dp_up_lvl_cap':
+        structure = w.spawn_struct(p, 0, p.x + 150.0, p.y)
+        structure.lvl = p.c['lvl_cap'] - 1
+        w.step()
+    if callable(upgrade.req) and not upgrade.req(p):
+        return None
+    if grant:
+        p.cards = [upgrade.id]
+        if not w.pick(p, upgrade.id, p.card_set):
+            raise ValueError(f'Карточка {upgrade.id} отклонена при выборе')
+    # Two durable targets and a stream of weak targets test different hit and kill paths.
+    for tid, dx, dy, hp in (('reptiloid', 82, 0, 5), ('spacejunk', 185, 74, 12), ('ufo', 270, -85, 6)):
+        w.spawn_enemy(ETYPE_BY_KEY[tid].id, x + dx, y + dy, hp_mul=hp)
+    peak = dict(projectiles=0, agents=0, structures=0, fronts=0, beams=0, areas=0)
+    marks, statuses = set(), set()
+    for t in range(240):
+        target_x, target_y = (teammate.x, teammate.y) if t % 80 >= 62 else (x + 140, y)
+        w.set_input(p, dict(t='in', seq=p.seq + 1, ax=target_x, ay=target_y, a=0, f=True,
+                            fp=(t % 18 == 0), alt=(t % 90 < 4), sh=(t in (6, 125)),
+                            q=(t == 100), rl=(t == 156), mx=(-1 if 110 <= t < 123 else 0), my=0))
+        if t % 28 == 0:
+            w.spawn_enemy(ETYPE_BY_KEY['reptiloid'].id, p.x + 115.0, p.y + (t % 3) * 12.0)
+            w.efire(E_SHOT, p.x + 90.0, p.y, -240.0, 0.0, 10.0)
+        if t == 70:
+            w.hurt_dev(w.devs[0], w.devs[0].max_hp * 0.4)
+        if t in (40, 145):
+            w.hurt_player(p, 26.0)
+        if t == 155:
+            w.add_status(p, 'dmg_up', 0.2, 1.0, p)
+        if t == 202 and w.enemies:
+            w.hurt_enemy(w.enemies[0], 10000, make_ctx(p, 'primary'))
+        w.step()
+        for key, values in zip(peak, (w.pb, w.agents, w.structs, w.fronts, w.beams, w.areas)):
+            peak[key] = max(peak[key], len(values))
+        marks.update(mark[1] for mark in w.marks if mark[0] == p.id)
+        statuses.update(key for e in w.enemies for key in (e.st or ()))
+        w.fx.clear()
+        w.pspawn.clear()
+        w.pdespawn.clear()
+        p.msgs.clear()
+        teammate.msgs.clear()
+    stats = {key: round(p.s[key], 4) for key in ('max_hp', 'regen', 'armor', 'speed', 'rate', 'dmg', 'barrier')}
+    return dict(damage=round(p.dmg, 2), unit_damage=round(p.unit_dmg, 2), healing=round(p.heal, 2),
+                kills=p.kills, received=round(p.dmg_taken, 2), hp=round(p.hp, 2),
+                teammate_hp=round(teammate.hp, 2), barrier=round(p.barrier, 2),
+                stats=stats, marks=sorted(marks), enemy_statuses=sorted(statuses), **peak)
+
+
+def combat_probe(w, p, ally, upgrade):
+    base = battle(w, p, ally, upgrade, False)
+    if base is None:
+        return 'REQUIRES_FIXTURE', ''
+    changed = battle(w, p, ally, upgrade, True)
+    diff = {key: [base[key], changed[key]] for key in base if base[key] != changed[key]}
+    return ('DIFFERENCE' if diff else 'NO_DIFFERENCE', json.dumps(diff, ensure_ascii=False))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('spec', type=Path)
     parser.add_argument('output', type=Path)
+    parser.add_argument('--combat', action='store_true', help='compare paired fights with and without each card')
     args = parser.parse_args()
     old = spec_rows(args.spec)
     if len(old) != 423:
@@ -92,8 +204,11 @@ def main():
                'old_description', 'current_rule', 'numeric_mods', 'hook_installer', 'level_limit',
                'old_prerequisites', 'current_prerequisites', 'eligible_without_prerequisites',
                'specified_visual', 'specified_gameplay_test', 'decision', 'decision_note',
-               'spec_candidate', 'registration_test', 'targeted_test', 'gameplay_acceptance', 'migration')
+               'spec_candidate', 'registration_test', 'combat_probe', 'observed_outcomes',
+               'targeted_test', 'gameplay_acceptance', 'migration')
     w = World('campus', seed=211)
+    fixtures = {}
+    counts = {}
     with args.output.open('w', newline='', encoding='utf-8-sig') as file:
         writer = csv.DictWriter(file, columns, delimiter=';')
         writer.writeheader()
@@ -107,6 +222,20 @@ def main():
             if p is not None:
                 w.remove_player(p)
             decision, note, test = DECISIONS.get(uid, ('REVIEW', 'Нужна содержательная проверка.', ''))
+            probe, outcomes = 'NOT_RUN', ''
+            if args.combat and u is not None:
+                player_class = u.cls or 'spammer'
+                if player_class not in fixtures:
+                    arena = World('complex', seed=211)
+                    arena.cfg['mode'] = 'sandbox'
+                    lead = arena.add_player('lead', 'QA', player_class)
+                    ally = arena.add_player('ally', 'QA2', 'context' if player_class == 'spammer' else 'spammer')
+                    fixtures[player_class] = arena, lead, ally
+                try:
+                    probe, outcomes = combat_probe(*fixtures[player_class], u)
+                except Exception as error:
+                    probe, outcomes = 'ERROR', f'{type(error).__name__}: {error}'
+                counts[probe] = counts.get(probe, 0) + 1
             writer.writerow(dict(
                 group='legendary' if (u and u.rar == 4) or rarity.startswith('Л ·') else 'cards',
                 old_id=uid if uid in old else '', current_id=uid if u else '', **{'class': cls},
@@ -118,10 +247,12 @@ def main():
                 old_prerequisites=req, current_prerequisites=prerequisites(u) if u else '',
                 eligible_without_prerequisites=base_eligible,
                 specified_visual=visual, specified_gameplay_test=check, decision=decision, decision_note=note,
-                spec_candidate=candidate, registration_test=reg, targeted_test=test,
-                gameplay_acceptance='PARTIAL' if test else 'NOT_RUN', migration='ID сохранён' if u and uid in old else 'REVIEW',
+                spec_candidate=candidate, registration_test=reg, combat_probe=probe, observed_outcomes=outcomes,
+                targeted_test=test, gameplay_acceptance='PARTIAL' if test else 'NOT_RUN',
+                migration=MIGRATIONS.get(uid, 'ID сохранён' if u and uid in old else 'REVIEW'),
             ))
     print(f'Спецификация: {len(old)}, в сборке: {len(UP_LIST)}, легендарных: {sum(u.rar == 4 for u in UP_LIST)}')
+    print(counts)
 
 
 if __name__ == '__main__':

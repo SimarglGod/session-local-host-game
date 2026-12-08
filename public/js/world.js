@@ -15,6 +15,8 @@
   });
   const TD = new TextDecoder('utf-8');
   const P = 0.125;
+  const PLAYER_MARKS = new Set(['aura', 'aura_core', 'aura_guard', 'aura_expand', 'aura_overflow', 'aura_cleanse',
+    'orb', 'orb_linked', 'snowball', 'buff_synergy', 'devotion', 'pusher_reverse', 'compiler_unbound', 'patcher_experiment']);
 
   function str(dv, o) {
     const n = dv.getUint8(o);
@@ -139,9 +141,9 @@
 
   W.markPosition = function (mark, name, rt, out) {
     const owner = W.players.get(mark.owner);
-    if (owner && (name === 'aura' || name === 'aura_core' || name === 'aura_guard' || name === 'orb')) {
+    if (owner && PLAYER_MARKS.has(name)) {
       W.playerPosition(owner, rt, out);
-      if (name === 'orb') {
+      if (name === 'orb' || name === 'orb_linked') {
         out.x += mark.x - owner.x;
         out.y += mark.y - owner.y;
       }
@@ -195,7 +197,7 @@
 
   // ------------------------------------------------------------------ расшифровка снимка
   W.onSnapshot = function (dv, len) {
-    if (dv.getUint8(0) !== 0x53 || dv.getUint8(1) !== 6 || !G.net.me) return;
+    if (dv.getUint8(0) !== 0x53 || dv.getUint8(1) !== 7 || !G.net.me) return;
     let o = 4;
     W.tick = dv.getUint32(o, true); o += 4;
     const t = dv.getFloat64(o, true); o += 8;
@@ -242,7 +244,8 @@
       e.type = dv.getUint16(o + 4, true); e.hpf = dv.getUint8(o + 10) / 255; e.fl = dv.getUint8(o + 11);
       e.sb = dv.getUint8(o + 12); e.r = dv.getUint8(o + 13);
       e.attack = dv.getUint8(o + 14) / 255;
-      o += 15;
+      e.resonance = dv.getUint8(o + 15);
+      o += 16;
     }
     sweep(W.enemies);
     // ---- агенты
@@ -260,6 +263,7 @@
       const e = upd(W.structs, dv.getUint32(o, true), dv.getUint16(o + 6, true) * P, dv.getUint16(o + 8, true) * P, t);
       e.owner = dv.getUint8(o + 4); e.kind = dv.getUint8(o + 5); e.hpf = dv.getUint8(o + 10) / 255;
       e.fl = dv.getUint8(o + 11); e.lvl = dv.getUint8(o + 12); e.ang = dv.getUint8(o + 14) / 256 * 6.283185307179586;
+      e.boost = dv.getUint8(o + 13) / 255;
       o += 15;
     }
     sweep(W.structs);

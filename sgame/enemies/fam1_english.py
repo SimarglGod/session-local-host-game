@@ -228,16 +228,20 @@ def beh_much(w, e, dt):
     if d['dough_cd'] <= 0.0:
         d['dough_cd'] = pr['dough_cd']
         _dough(w, e, e.x, e.y, pr['dough_r'])
-    d['cd'] = d.get('cd', pr['cd']) - dt
-    if d['cd'] > 0.0 or e.tgt is None:
-        return
-    d['cd'] = pr['cd']
+    d['cd'] = max(0.0, d.get('cd', pr['cd']) - dt)
     t = e.tgt
+    if d['cd'] > 0.0 or t is None or not e.los:
+        return
+    if (t.x - e.x) ** 2 + (t.y - e.y) ** 2 > pr['reach'] ** 2:
+        return
     x = t.x + getattr(t, 'vx', 0.0) * 0.25
     y = t.y + getattr(t, 'vy', 0.0) * 0.25
-    w.zone(Z_CIRCLE, x, y, pr['rad'], pr['tele'], e.dmg * 1.2, ENEMY, src=e.ctx, kind=1,
+    if not w.nav.los(e.x, e.y, x, y):
+        x, y = t.x, t.y
+    d['cd'] = pr['cd'] + (e.id % 7) * 0.12
+    e.attack_until = w.time + pr['tele']
+    w.zone(Z_CIRCLE, x, y, pr['rad'], pr['tele'], e.dmg * 1.2, ENEMY, src=e.ctx, owner=e, kind=1,
            d={'status': [('slow', 0.3, 1.2)]})
-    _warn(w, x, y, pr['rad'])
 
 
 def _much_death(w, e, ctx):
@@ -307,7 +311,7 @@ MANY = enemy('many', 'Many', 1, 112.0, 86.0, 22.0, 15.0, beh_many,
              cd=4.2, max_kids=6, on_death=splitter_death(4, MANY_LITTLE.id, 0.5))
 MUCH = enemy('much', 'Much', 1, 265.0, 58.0, 30.0, 24.0, beh_much,
              cost=3.6, prog=3.2, cur=4, role='elite',
-             cd=3.4, tele=1.0, rad=130.0, dough_cd=2.1, dough_r=78.0, on_death=_much_death)
+             cd=3.4, tele=1.0, rad=130.0, reach=265.0, dough_cd=2.1, dough_r=78.0, on_death=_much_death)
 HOMEWORK = enemy('homework', 'Домашнее задание', 1, 72.0, 104.0, 16.0, 10.0, beh_homework,
                  cost=2.4, prog=2.2, cur=2, role='support',
                  mate_keep=250.0, cd=2.0, rad=330.0, dmg_mul=1.35, spd_mul=1.14, dur=4.5,

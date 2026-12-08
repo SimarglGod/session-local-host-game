@@ -40,10 +40,12 @@ def recalc_stats(w, p):
         return e[0] if e else 0.0
 
     s['max_hp'] = num((base['max_hp'] + m['hp_flat']) * (1.0 + m['hp_pct'] / 100.0))
+    p.max_hp = s['max_hp']
+    p.hp = min(p.hp, p.max_hp)
     s['armor'] = num((base.get('armor', 0.0) + m['armor_flat'] + bf('armor_up')) * (1.0 + m['armor_pct'] / 100.0))
     s['regen'] = num((base.get('regen', 0.0) + m['regen_flat'] + bf('regen_up')) * (1.0 + m['regen_pct'] / 100.0))
     # «Абсолютная выносливость»: максимальное здоровье усиливает регенерацию и барьеры
-    syn = 1.0 + m['hp_synergy'] * s['max_hp'] / 100.0
+    syn = 1.0 + m['hp_synergy'] * s['max_hp'] / 10000.0
     s['regen'] *= syn
     # «Двойная эффективность»: каждый активный положительный эффект усиливает бой
     nb = 0
@@ -51,6 +53,7 @@ def recalc_stats(w, p):
         for k in st:
             if STATUS[k][0] == 'buff' and k != 'invuln':
                 nb += 1
+    s['buff_count'] = nb
     bsyn = 1.0 + m['buff_syn'] * 0.03 * nb
     slow = 0.0
     e = st.get('slow')
@@ -61,11 +64,13 @@ def recalc_stats(w, p):
     if m['dmg_mul']:
         dm *= m['dmg_mul']
     # «Полная самоотдача»: низкое здоровье разработчика усиливает персонажа
-    if m['dev_syn'] and w.devs:
-        dv = w.devs[0]
-        if not dv.dead:
-            dm *= 1.0 + m['dev_syn'] * 0.6 * (1.0 - dv.hp / dv.max_hp)
-    s['dmg'] = num(dm * bsyn * (1.0 + bf('dmg_up') + bf('aura_dmg')) * (1.0 - bf('dmg_down')))
+    s['devotion'] = 0.0
+    if m['dev_syn']:
+        health = min((d.hp / d.max_hp for d in w.devs if d.kind == 'dev' and not d.dead), default=1.0)
+        s['devotion'] = m['dev_syn'] * 0.6 * max(0.0, 1.0 - health)
+        dm *= 1.0 + s['devotion']
+    damage_buffs = sum(bf(key) for key in ('dmg_up', 'aura_dmg', 'near_dmg', 'far_dmg', 'lowhp_dmg', 'snowball_dmg'))
+    s['dmg'] = num(dm * bsyn * (1.0 + damage_buffs) * (1.0 - bf('dmg_down')))
     s['rate'] = num((1.0 + m['rate_pct'] / 100.0) * bsyn * (1.0 + bf('rate_up')))
     s['proj_speed'] = num(1.0 + m['proj_speed_pct'] / 100.0)
     s['proj_count'] = max(0, int(base.get('proj_count', 1) + m['proj_count']))

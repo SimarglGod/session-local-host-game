@@ -5,7 +5,7 @@ import math
 from ..defs import E_BIG, E_MATH, E_SHOT
 from ..enemies.fam0_physics import REPT
 from ..util import atan2, cos, sin
-from .core import (BossDef, fan, grav_pull, register_boss, rep, ring, summons, zone_circle, zone_sector,
+from .core import (BossDef, fan, grav_pull, quiz_choices, register_boss, rep, ring, summons, zone_circle, zone_sector,
                    zones_on_players)
 
 QUIZ = (
@@ -67,8 +67,7 @@ def atk_summon(w, e, at, dt):
 def atk_quiz(w, e, at, dt):
     """Школьный вопрос: четыре сектора, три «неправильных» бьют после предупреждения."""
     if 'qz' not in e.d:
-        q, ans = QUIZ[w.rnd.randrange(len(QUIZ))]
-        ok = w.rnd.randrange(4)
+        q, ans, ok = quiz_choices(w, QUIZ)
         off = w.rnd.random() * 6.283
         e.d['qz'] = (off, ok)
         e.vx = e.vy = 0.0

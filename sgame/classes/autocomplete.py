@@ -60,9 +60,6 @@ AC_HYPNO_DUR = 3.0        # базовая длительность гипноз
 # ракета стоит отдельного тика в step_projectiles (у самонаводящихся — ещё и запись в снимок
 # состояния), и сервер начинает пропускать бюджет 30 тиков/с.
 # Производные ракеты сверх мгновенного бюджета ждут выпуска в очереди.
-AC_DERIVED_RATE = 20.0
-AC_DERIVED_CAP = 24.0
-AC_DERIVED_PENDING = 80
 
 _SHOT_FIXED = False
 
@@ -178,7 +175,6 @@ class AutoComplete(ClassDef):
         c['t_tgt'] = 0.0
         c['t_int'] = 0.0
         c['t_mh'] = 0.0
-        c['dbud'] = AC_DERIVED_CAP
         c['derived'] = deque()
         c['repeat'] = deque()
 
@@ -265,23 +261,19 @@ class AutoComplete(ClassDef):
                 self.spread_hypno(w, p)
         if c['haste'] > 0.0:
             c['haste'] -= dt
-        c['dbud'] = min(AC_DERIVED_CAP, c['dbud'] + dt * AC_DERIVED_RATE)
         pending = c['derived']
-        while pending and c['dbud'] >= 1.0 and len(w.pb) < MAX_PROJECTILES:
+        while pending and len(w.pb) < MAX_PROJECTILES:
             x, y, ang, dmg, tgt, tid, cx, auto = pending.popleft()
             if tgt is not None and (tgt.dead or tgt.id != tid):
                 tgt = None
-            c['dbud'] -= 1.0
             self.fire_missile(w, p, x, y, ang, dmg, tgt, cx, auto)
 
     def derived_missile(self, w, p, x, y, ang, dmg, tgt, cx, auto=False):
-        """Выпускает ракету сразу или сохраняет параметры залпа до появления бюджета."""
-        c = p.c
-        pending = c['derived']
-        if not pending and c['dbud'] >= 1.0 and len(w.pb) < MAX_PROJECTILES:
-            c['dbud'] -= 1.0
+        """Откладывает пуск только при заполнении общего пула снарядов."""
+        pending = p.c['derived']
+        if not pending and len(w.pb) < MAX_PROJECTILES:
             self.fire_missile(w, p, x, y, ang, dmg, tgt, cx, auto)
-        elif len(pending) < AC_DERIVED_PENDING:
+        else:
             pending.append((x, y, ang, dmg, tgt, tgt.id if tgt is not None else 0, cx, auto))
 
     # ------------------------------------------------------------------ ЛКМ
@@ -459,8 +451,13 @@ class AutoComplete(ClassDef):
                 k_ad = 1.3
             elif ne >= 8:
                 r_ad = 1.2
-        base = AC_DRONE_DMG * p.s['dmg'] * (1.0 + m['ac_drone_dmg'] / 100.0) * (1.0 + 0.4 * elite)
+        base = AC_DRONE_DMG * p.s['dmg'] * (1.0 + m['ac_drone_dmg'] / 100.0) * (1.0 + 0.75 * elite)
+        max_hp = AC_DRONE_HP * (1.0 + m['ac_drone_hp'] / 100.0) * (1.0 + 0.5 * elite)
         for a in alive:
+            a.d['elite_drone'] = bool(elite)
+            if a.max_hp != max_hp:
+                a.hp = max(1.0, min(max_hp, a.hp + max_hp - a.max_hp))
+                a.max_hp = max_hp
             a.dmg = base * k_col * k_sup * k_ad * (1.0 + 0.08 * a.lvl)
             a.rate = a.d.get('rate', 2.0) * r_col * r_ad
             # сопровождение: дрон держится на орбите вокруг владельца
@@ -505,7 +502,7 @@ class AutoComplete(ClassDef):
         # пробел в ядре: у Agent нет поля los, а units.py читает a.los для целей
         # дальше 0,85*rng (см. отчёт: требуется 'los' в __slots__ Agent).
         a.rng = AC_DRONE_RNG
-        a.max_hp = a.hp = AC_DRONE_HP * (1.0 + m['ac_drone_hp'] / 100.0) * (1.0 + 0.3 * elite)
+        a.max_hp = a.hp = AC_DRONE_HP * (1.0 + m['ac_drone_hp'] / 100.0) * (1.0 + 0.5 * elite)
         a.r = 10.0 * (1.2 if elite else 1.0)
         c['drones'].append(a)
         c['dr_built'] = c.get('dr_built', 0) + 1

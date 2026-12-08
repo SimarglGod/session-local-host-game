@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
 """Универсальные улучшения (доступны всем классам) и пять универсальных легендарных талантов."""
+from collections import deque
+
 from ..upgrades import UF_COOP, up
 
 
@@ -17,7 +19,9 @@ def _h_hurt_speed(w, p, ctx, dmg, a, b):
 
 def _h_lowhp(w, p, ctx, dt, a, b):
     if p.hp < p.max_hp * 0.35:
-        w.add_status(p, 'aura_dmg', 0.25 * p.ups['u_lowhp'], 0.6, p, set=True)
+        w.add_status(p, 'lowhp_dmg', 0.25 * p.ups['u_lowhp'], 0.6, p, set=True)
+    else:
+        w.clear_status(p, 'lowhp_dmg')
 
 
 def _h_emerg(w, p, ctx, dt, a, b):
@@ -36,15 +40,17 @@ def _h_wave(w, p, ctx, a, b, c):
 def _h_near(w, p, ctx, dt, a, b):
     for q in w.plist:
         if q is not p and not q.downed and not q.dead and q.online and (q.x - p.x) ** 2 + (q.y - p.y) ** 2 < 300.0 ** 2:
-            w.add_status(p, 'aura_dmg', 0.08 * p.ups['u_near'], 0.6, p, set=True)
+            w.add_status(p, 'near_dmg', 0.08 * p.ups['u_near'], 0.6, p, set=True)
             return
+    w.clear_status(p, 'near_dmg')
 
 
 def _h_far(w, p, ctx, dt, a, b):
     for q in w.plist:
         if q is not p and not q.downed and not q.dead and q.online and (q.x - p.x) ** 2 + (q.y - p.y) ** 2 < 600.0 ** 2:
+            w.clear_status(p, 'far_dmg')
             return
-    w.add_status(p, 'aura_dmg', 0.15 * p.ups['u_far'], 0.6, p, set=True)
+    w.add_status(p, 'far_dmg', 0.15 * p.ups['u_far'], 0.6, p, set=True)
 
 
 def _h_cdkill(w, p, ctx, e, a, b):
@@ -62,11 +68,29 @@ def _h_lethal(w, p, ctx, dmg):
     p.hp = p.max_hp * 0.3
     p.inv = 2.0
     w.fx.append(('text', p.x, p.y, 'ПОСЛЕДНИЙ ШАНС!', 0))
+    w.fx.append(('pulse', p.x, p.y, 100.0, 0))
     return True
 
 
 def _h_snowball(w, p, ctx, e, a, b):
-    w.add_status(p, 'dmg_up', 0.02, 6.0, p)
+    p.c['snowball_expiries'].append(w.time + 6.0)
+
+
+def _tick_snowball(w, p, ctx, dt, a, b):
+    expiries = p.c['snowball_expiries']
+    while expiries and expiries[0] <= w.time:
+        expiries.popleft()
+    if not expiries:
+        w.clear_status(p, 'snowball_dmg')
+        return
+    w.add_status(p, 'snowball_dmg', 0.02 * len(expiries), expiries[-1] - w.time, p, set=True)
+    w.mark(p, 'snowball', p.x, p.y, 25.0, min(1.0, 0.32 + len(expiries) * 0.06))
+
+
+def _install_snowball(w, p, lvl):
+    p.c.setdefault('snowball_expiries', deque())
+    hook(p, 'kill', _h_snowball)
+    hook(p, 'tick', _tick_snowball)
 
 
 U = dict(cls=None, weight=0.6)
@@ -118,11 +142,11 @@ up('u_cdkill', 'Поток', 'Убийства ускоряют восстано
 L = dict(cls=None, rar=4, kind='legendary', max=1, weight=0.6)
 up('l_last_chance', 'Последний шанс', 'Предотвращает смертельное падение: 30% здоровья и 2 с неуязвимости. Перезарядка 90 с',
    apply=lambda w, p, lvl: hook(p, 'lethal', _h_lethal), **L)
-up('l_snowball', 'Снежный ком', 'Убийства увеличивают урон на 2% на 6 с (накапливается без предела)',
-   apply=lambda w, p, lvl: hook(p, 'kill', _h_snowball), **L)
+up('l_snowball', 'Снежный ком', 'Каждое убийство даёт +2% урона на свои 6 с. Стаки независимы, их число не ограничено.',
+   apply=_install_snowball, **L)
 up('l_endurance', 'Абсолютная выносливость', 'Максимальное здоровье усиливает регенерацию и барьеры (по 1% за каждые 100 здоровья)',
    mods={'hp_synergy': 1.0}, **L)
 up('l_double', 'Двойная эффективность', 'Каждый активный положительный эффект даёт +3% урона и частоты атак',
    mods={'buff_syn': 1.0}, **L)
-up('l_devotion', 'Полная самоотдача', 'Чем ниже здоровье разработчика, тем сильнее персонаж (до +60% урона)',
+up('l_devotion', 'Полная самоотдача', 'Чем ниже доля здоровья самого повреждённого живого разработчика, тем выше урон (до +60%).',
    mods={'dev_syn': 1.0}, **L)

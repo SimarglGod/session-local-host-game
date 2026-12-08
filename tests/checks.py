@@ -101,16 +101,11 @@ def t_map_routes():
 
 
 def t_derived_missiles():
-    from sgame.classes.autocomplete import AC_DERIVED_CAP
     w, (p,) = world('autocomplete')
     cx = make_ctx(p, 'auto')
-    for _ in range(int(AC_DERIVED_CAP) + 10):
+    for _ in range(120):
         p.cdef.derived_missile(w, p, p.x, p.y, 0.0, 10.0, None, cx)
-    first = len(w.pb)
-    for _ in range(30):
-        p.cdef.tick(w, p, w.dt)
-    check('Избыточные производные ракеты выпускаются из очереди',
-          first == AC_DERIVED_CAP and len(w.pb) == first + 10 and not p.c['derived'])
+    check('Производный залп не ограничен бюджетом класса', len(w.pb) == 120 and not p.c['derived'])
 
 
 def t_hostile_projectile_snapshot():
