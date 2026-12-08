@@ -34,3 +34,17 @@ world.beamPosition({ ...beam, muzzle: null }, 1.5, out);
 assert.deepEqual(out, { x: 140, y: 200 }, 'Residual beams retain their original world position');
 
 console.log('Client visual checks passed');
+
+// A projectile cannot move backwards before its authoritative sample time.
+world.projs.set(20, {id:20, x0:118, y0:200, vx:600, vy:0, t0:10, tEnd:20, authoritative:false});
+world.stepProjectiles(9.95);
+assert.equal(world.projs.get(20).x, 118, 'No negative projectile extrapolation');
+world.stepProjectiles(10.05);
+assert(Math.abs(world.projs.get(20).x - 148) < 1e-6);
+world.projs.get(20).tEnd = 10.1;
+world.stepProjectiles(10.1);
+assert(!world.projs.has(20), 'Despawn at authoritative time');
+world.clear();
+assert.equal(world.pool.length, 0);
+assert.equal(world.pred.inputs.length, 0);
+console.log('Projectile and reset regressions passed');

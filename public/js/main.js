@@ -261,7 +261,7 @@
         z.x - extent <= cam.x + cam.vw && z.y - extent <= cam.y + cam.vh;
     });
     const fillScale = Math.min(1, 7 / Math.max(1, zs.length));
-    const edgeScale = Math.min(1, 24 / Math.max(1, zs.length));
+    const edgeScale = Math.max(hostile ? 0.42 : 0, Math.min(1, 24 / Math.max(1, zs.length)));
     let iconsLeft = 5;
     for (const z of zs) {
       const pr = Math.max(0, Math.min(1, (z.t + extra) / z.delay));
@@ -269,7 +269,8 @@
       if (z.state && pr >= 1) continue;
       const c = col(cancelled ? '#98a3b8' : hostile ? (impact ? '#ffc095' : '#ff4775') : (impact ? '#d5ffdc' : '#5ee6a0'));
       const a = (cancelled ? 0.06 * (1 - pr) : impact ? 0.7 * (1 - pr) : (hostile ? 0.13 : 0.07) + 0.19 * pr) * fillScale;
-      const edge = (cancelled ? 0.42 * (1 - pr) : impact ? 1 - pr : 0.88) * edgeScale;
+      const urgency = hostile && pr >= 0.75 ? 0.93 + 0.07 * Math.sin(pr * 48) : 0.68 + 0.18 * pr;
+      const edge = (cancelled ? 0.42 * (1 - pr) : impact ? 1 - pr : urgency) * edgeScale;
       if (z.shape === 0) {
         R.spr(impact ? S.disc : S.zone, z.x, z.y, z.r * 2, z.r * 2, 0, c, a, 0);
         if (!z.state) R.spr(S.disc, z.x, z.y, z.r * 2 * pr, z.r * 2 * pr, 0, c, 0.14 * fillScale, 0);
@@ -277,8 +278,11 @@
       } else if (z.shape === 1) {
         R.spr(S.white, z.x, z.y, z.w, z.h, z.ang, c, a, 0);
         const ca = Math.cos(z.ang), sa = Math.sin(z.ang), hw = z.w / 2, hh = z.h / 2;
-        const p = [[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh]].map((q) => [z.x + q[0] * ca - q[1] * sa, z.y + q[0] * sa + q[1] * ca]);
-        for (let j = 0; j < 4; j++) R.line(p[j][0], p[j][1], p[(j + 1) % 4][0], p[(j + 1) % 4][1], 5, c, edge);
+        const ux = ca * hw, uy = sa * hw, vx = -sa * hh, vy = ca * hh;
+        R.line(z.x - ux - vx, z.y - uy - vy, z.x + ux - vx, z.y + uy - vy, 5, c, edge);
+        R.line(z.x + ux - vx, z.y + uy - vy, z.x + ux + vx, z.y + uy + vy, 5, c, edge);
+        R.line(z.x + ux + vx, z.y + uy + vy, z.x - ux + vx, z.y - uy + vy, 5, c, edge);
+        R.line(z.x - ux + vx, z.y - uy + vy, z.x - ux - vx, z.y - uy - vy, 5, c, edge);
       } else if (z.shape === 2) {
         R.sector(z.x, z.y, z.r, z.ang, z.arc, c, a);
         arcLine(z.x, z.y, z.r, z.ang - z.arc / 2, z.ang + z.arc / 2, c, edge);
@@ -290,6 +294,8 @@
         const dx = -sa * z.w / 2, dy = ca * z.w / 2;
         R.line(z.x + dx, z.y + dy, z.x + ca * z.r + dx, z.y + sa * z.r + dy, 4, c, edge);
         R.line(z.x - dx, z.y - dy, z.x + ca * z.r - dx, z.y + sa * z.r - dy, 4, c, edge);
+        R.line(z.x + dx, z.y + dy, z.x - dx, z.y - dy, 4, c, edge);
+        R.line(z.x + ca * z.r + dx, z.y + sa * z.r + dy, z.x + ca * z.r - dx, z.y + sa * z.r - dy, 4, c, edge);
       }
       if (hostile && !z.state && z.r >= 90 && pr > 0.75 && iconsLeft > 0) {
         R.spr(S.warn, z.x, z.y, 22, 22, 0, WHITE, 0.9, 0);
@@ -552,7 +558,8 @@
       if (!s) continue;
       const off = p.fl & 4, down = p.fl & 1, dead = p.fl & 2;
       const cls = U.defs?.cls[p.cls]?.[0];
-      const aim = W.attachedBeams.get(p.id) ?? p.aim;
+      const cursor = p.id === me && !(p.fl & 7) ? G.input.cursor() : null;
+      const aim = W.attachedBeams.get(p.id) ?? (cursor ? Math.atan2(cursor[1] - y, cursor[0] - x) : p.aim);
       const ca = Math.cos(aim), sa = Math.sin(aim);
       const paint = pcol(p.id), pulse = (off || dead || down) ? 0 : p.attack * p.attack;
       const channel = !off && !dead && !down && (p.fl & 8) && CHANNELS.has(cls);
@@ -789,10 +796,10 @@
         R.line(p.x - Math.cos(a) * d, p.y - Math.sin(a) * d,
           p.x + Math.cos(a) * d * 0.7, p.y + Math.sin(a) * d * 0.7, 2, col('#ffe8e8'), 0.8 * opacity);
       }
-      if (s.trail && S.projectile_trail && F.q > 0.38) {
+      if (s.trail && S.projectile_trail && F.q > 0.38 && (team === 1 || F.decor > 0.25)) {
         const length = Math.min(74, 17 + Math.hypot(p.vx, p.vy) * 0.065);
         R.spr(S.projectile_trail, p.x - Math.cos(a) * length * 0.46, p.y - Math.sin(a) * length * 0.46,
-          length, d * 0.62, a, ink, 0.56 * opacity, 0);
+          length, d * 0.62, a, ink, 0.56 * opacity * (team === 1 ? 1 : F.decor), 0);
       }
       R.spr(s, p.x, p.y, d, d, a, ink, opacity, 0);
     }
@@ -1019,17 +1026,18 @@
     R.floor(W.mapW, W.mapH);
     const x0 = cam.x - 90, y0 = cam.y - 90, x1 = cam.x + cam.vw + 90, y1 = cam.y + cam.vh + 90;
     R.walls(W.rects, W.cell, x0, y0, x1, y1);
-    const trim = col('#3e859d'), glow = col('#20b5d1');
+    const trim = col('#7d8986'), glow = col('#b3a27c');
     for (const [ax, ay, bx, by] of W.wallEdges) {
       if (ax > x1 || ay > y1 || bx < x0 || by < y0) continue;
-      R.line(ax, ay, bx, by, 22, glow, 0.22);
-      R.line(ax, ay, bx, by, 4, trim, 0.86);
+      R.line(ax, ay, bx, by, 16, glow, 0.06);
+      R.line(ax, ay, bx, by, 3, trim, 0.65);
     }
     for (let i = 0; i < W.decals.length; i++) {
       const d = W.decals[i], s = S['decal:' + d[2]];
       if (!s || d[0] < x0 - 300 || d[0] > x1 + 300 || d[1] < y0 - 100 || d[1] > y1 + 100) continue;
       R.spr(s, d[0], d[1], s.w, s.h, 0, col('#93aebd'), 0.27, 0);
     }
+    F.decor = Math.max(0.18, Math.min(1, 180 / Math.max(180, W.projs.size + W.marks.length + F.n * 0.15)));
     const zoneTime = N.serverNow() - W.time;
     drawZones(zoneTime, false);
     drawAreas(now, false);
@@ -1063,10 +1071,11 @@
     N.tick(now);
     G.input.send(dt);
     const cam = G.cam;
-    cam.vw = innerWidth / cam.zoom;
-    cam.vh = innerHeight / cam.zoom;
+    const bounds = R.canvas.getBoundingClientRect();
+    cam.vw = Math.max(1, bounds.width) / cam.zoom;
+    cam.vh = Math.max(1, bounds.height) / cam.zoom;
     const me = W.players.get(N.me);
-    G.rt = N.serverNow() - W.INTERP;
+    G.rt = Math.min(W.time + W.DT, N.serverNow() - W.INTERP);
     if (me) {
       const p = W.pred, decay = Math.exp(-dt * 18);
       if (me.fl & 7) p.ok = false;
@@ -1086,9 +1095,9 @@
       if (lastPhase !== -1) U.sync();
       lastPhase = W.phase;
     }
+    U.update(now); // HUD не зависит от успешности отрисовки эффектов
     draw(G.rt, now, dt);
     F.update(dt);
-    U.update(now);
   }
 
   function init() {

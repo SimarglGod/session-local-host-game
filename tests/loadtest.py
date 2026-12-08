@@ -67,14 +67,15 @@ def run(name, secs=60.0, classes=None, build=None, map_name=None, mem=False):
         t0 = time.perf_counter()
         w.step()
         t1 = time.perf_counter()
-        d = net.build_snapshot(w)
+        d = net.build_snapshot(w) if w.tick % C.SNAP_EVERY == 0 else None
         t2 = time.perf_counter()
         for p in w.plist:
             p.msgs.clear()
         if i >= warm:
             ts.append(t1 - t0)
-            ss.append(t2 - t1)
-            sz.append(len(d))
+            if d is not None:
+                ss.append(t2 - t1)
+                sz.append(len(d))
             frames.append(t2 - t0)
             en.append(len(w.enemies))
             pr.append(len(w.pb) + len(w.eb))
@@ -91,7 +92,7 @@ def run(name, secs=60.0, classes=None, build=None, map_name=None, mem=False):
              combined_p99=pct(frames, 0.99) * 1000,
              combined_over=sum(1 for t in frames if t > TICK) / len(frames) * 100,
              snap=statistics.mean(ss) * 1000, snap_p99=pct(ss, 0.99) * 1000, kb=statistics.mean(sz) / 1024,
-             kbps=statistics.mean(sz) / 1024 * C.TICK_HZ, mem=peak, rss=rss, cpu=cpu, prof=dict(w.prof),
+             kbps=statistics.mean(sz) / 1024 * (C.TICK_HZ / C.SNAP_EVERY), mem=peak, rss=rss, cpu=cpu, prof=dict(w.prof),
              total=sum(ts) + sum(ss))
     return r
 
@@ -112,7 +113,7 @@ def strong_build(p):
 
 def show(r):
     print('%-26s игроков %d  врагов %5.0f  снарядов %5.0f | тик %6.2f мс (p95 %6.2f, p99 %6.2f, макс %6.2f) | '
-          'снимок %5.2f мс (p99 %5.2f) %6.1f КБ = %5.0f КБ/с на клиента | тиков дольше 33,3 мс: %4.1f%% | '
+          'снимок %5.2f мс (p99 %5.2f) %6.1f КБ = %5.0f КБ/с на клиента | тиков сверх бюджета: %4.1f%% | '
           'CPU %3.0f%% ядра, память процесса %.0f МБ' % (
               r['name'], r['players'], r['enemies'], r['pb'], r['tick'], r['p95'], r['p99'], r['max'], r['snap'],
               r['snap_p99'], r['kb'], r['kbps'], r['over'], r['cpu'], r['rss']), flush=True)

@@ -28,11 +28,11 @@ PORT = 8123
 class WS:
     """Минимальный WebSocket-клиент (RFC 6455) на стандартной библиотеке."""
 
-    def __init__(self, host='127.0.0.1', port=PORT):
+    def __init__(self, host='127.0.0.1', port=PORT, path='/'):
         self.s = socket.create_connection((host, port))
         key = base64.b64encode(os.urandom(16)).decode()
-        req = ('GET / HTTP/1.1\r\nHost: %s:%d\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n'
-               'Sec-WebSocket-Key: %s\r\nSec-WebSocket-Version: 13\r\n\r\n' % (host, port, key))
+        req = ('GET %s HTTP/1.1\r\nHost: %s:%d\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n'
+               'Sec-WebSocket-Key: %s\r\nSec-WebSocket-Version: 13\r\n\r\n' % (path, host, port, key))
         self.s.sendall(req.encode())
         buf = b''
         while b'\r\n\r\n' not in buf:
@@ -40,7 +40,10 @@ class WS:
             if not chunk:
                 raise ConnectionError('сервер закрыл соединение')
             buf += chunk
-        self.buf = buf.split(b'\r\n\r\n', 1)[1]
+        header, self.buf = buf.split(b'\r\n\r\n', 1)
+        if b' 101 ' not in header.split(b'\r\n', 1)[0]:
+            self.s.close()
+            raise ConnectionError(header.decode('ascii', 'replace'))
         self.s.settimeout(5.0)
 
     def _need(self, n):

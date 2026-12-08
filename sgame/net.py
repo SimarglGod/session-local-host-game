@@ -11,9 +11,11 @@
 """
 import heapq
 import struct
+from itertools import chain
 
 from .classes.base import CLASSES, CLASS_ORDER
-from .config import ATTACK_VISUAL_TIME, TICK_HZ, SNAP_EVERY, SUBTICKS
+from .abilities import definitions
+from .config import ATTACK_VISUAL_TIME, TICK_HZ, SNAP_EVERY, DIFFICULTIES, PACK_COST, PACK_RARITY
 from .economy import valid_tx
 from .defs import EF_BOSS, EF_DEAD, EF_ELITE, EF_GHOST, EF_SHIELD, EF_SUMMONED, PKINDS
 from .units import AS_GUARD
@@ -248,7 +250,7 @@ def build_snapshot(w):
     recs = []
     for e in w.enemies:
         fl = e.fl
-        if fl & EF_DEAD:
+        if fl & EF_DEAD or e.dead or e.hp <= 0.0:
             continue
         st = e.st
         sb = res = 0
@@ -274,7 +276,7 @@ def build_snapshot(w):
             (8 if fl & EF_GHOST else 0) | (16 if fl & EF_SHIELD else 0) | (32 if e.flash > 0.0 else 0) | \
             (64 if e.tele > 0.0 else 0) | (128 if e.shield > 0.0 else 0)
         recs.append(S_ENEMY.pack(e.id & 0xFFFFFFFF, e.type & 0xFFFF, _u16(e.x), _u16(e.y),
-                                 _u8(e.hp / e.max_hp * 255.0) if e.hp > 0.0 else 0, f, sb, _u8(e.r),
+                                 max(1, _u8(e.hp / e.max_hp * 255.0)), f, sb, _u8(e.r),
                                  _u8((e.attack_until - w.time) * attack_scale), _u8(res)))
     ap(S_H2.pack(len(recs)))
     ap(b''.join(recs))
@@ -381,7 +383,11 @@ def build_snapshot(w):
             ap(S_CPX.pack(p.id & 0xFFFFFFFF, _u16(p.x), _u16(p.y), _i16(p.vx), _i16(p.vy),
                           p.kind & 0xFF, team, _u8(p.r)))
     # ---- появления и исчезновения снарядов: (id, вид, команда, x, y, vx, vy, r)
-    ps = w.pspawn
+    # Начальная позиция в пакете соответствует времени снимка, а не более раннему spawn.
+    gone = {it[0] for it in w.pdespawn}
+    fresh = {it[0] for it in w.pspawn if it[0] not in gone}
+    ps = [(p.id, p.kind, p.team, p.x, p.y, p.vx, p.vy, p.r)
+          for p in chain(w.pb, w.eb) if p.id in fresh] if fresh else []
     ap(S_H2.pack(min(65535, len(ps))))
     for it in ps[:65535]:
         ap(S_PSPAWN.pack(it[0] & 0xFFFFFFFF, it[1] & 0xFF, it[2] & 0xFF, _u8(it[7]), _u16(it[3]), _u16(it[4]),
@@ -423,15 +429,18 @@ def static_defs():
         'pk': [[d['name'], d['r'], d['shape'], d['color'], d.get('ch', '')] for d in PKINDS],
         'et': [[d.id, d.key, d.name, d.fam, d.r, d.sprite, d.flags, d.role, ENEMY_FACING.get(d.key, 'fixed')]
                for d in ETYPES],
+        'skills': definitions(),
         'cls': [[c, CLASSES[c].name, CLASSES[c].color, CLASSES[c].desc, CLASSES[c].role] for c in CLASS_ORDER],
         'maps': [[n, get_map(n)['title']] for n in MAP_ORDER],
         'modes': [['session', 'Сессия'], ['endless', 'Вечная сессия'], ['sandbox', 'Песочница']],
         'build': {'range': DP_DEPLOY_R, 'types': list(zip(ST_NAMES, ST_R))},
         'bossAttacks': [list(b.attacks) for b in BOSSES],
+        'economy': {'prices': list(PACK_COST), 'rarities': PACK_RARITY},
         'stages': 9,
         'ups': len(UP_LIST),
         'ver': VERSION,
-        'timing': {'simulationHz': TICK_HZ, 'snapshotHz': TICK_HZ / SNAP_EVERY, 'subticks': SUBTICKS},
+        'timing': {'simulationHz': TICK_HZ, 'snapshotHz': TICK_HZ / SNAP_EVERY},
+        'difficulties': list(DIFFICULTIES),
     }
 
 

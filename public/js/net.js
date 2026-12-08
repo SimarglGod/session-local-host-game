@@ -21,7 +21,7 @@
     ws.binaryType = 'arraybuffer';
     N.ws = ws;
     ws.onopen = () => {
-      N.connected = true;
+      N.connected = true; N.minOff = Infinity;
       if (G.ui) G.ui.onConn('');
       if (N.wantJoin) N.join();
     };
@@ -40,6 +40,7 @@
     };
     ws.onclose = () => {
       N.connected = false;
+      if (G.input) G.input.reset();
       if (G.ui) G.ui.onConn('Нет связи с сервером, переподключаюсь…');
       setTimeout(N.connect, 1500);
     };
@@ -51,7 +52,9 @@
       const s = JSON.stringify(obj);
       N._bout += s.length;
       N.ws.send(s);
+      return true;
     }
+    return false;
   };
 
   N.join = function (name, cls) {
@@ -70,6 +73,7 @@
   N.syncTime = function (t) {
     const now = performance.now() / 1000;
     const off = t - now;
+    if (!Number.isFinite(N.minOff)) N.srvOffset = off;
     if (off < N.minOff || now - N.minOffT > 5) { N.minOff = off; N.minOffT = now; }
     N.srvOffset += (N.minOff - N.srvOffset) * 0.25;
   };

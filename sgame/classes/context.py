@@ -9,6 +9,7 @@ Shift — «Очистка контекста» (отталкивание, ун�
 from ..defs import ALLY, EF_DEAD, P_ECHO, P_ORB
 from ..hazards import area_damage
 from ..util import atan2, cos, num, sin
+from ..abilities import notice
 from .base import ClassDef, cast, ctx, register_class, ring
 
 # ---------------------------------------------------------------------- базовые числа
@@ -479,6 +480,7 @@ class Context(ClassDef):
     def primary(self, w, p):
         c = p.c
         if c['phase'] != 'idle':
+            notice(w, p, 'Аура ещё проходит цикл расширения и восстановления')
             return
         c['phase'] = 'expand'
         c['expand_t'] = c['expand_t_max']

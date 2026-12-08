@@ -18,6 +18,7 @@ Shift — «Откат версии»: возврат в позицию неск
 from ..config import DT
 from ..defs import ALLY, EF_DEAD, P_SYRINGE, PF_PIERCE, pk
 from ..util import cos, num, sin
+from ..abilities import notice
 from .base import ClassDef, cast, ctx, register_class, volley_angles
 
 # ---------------------------------------------------------------------- базовые числа
@@ -356,14 +357,16 @@ class Patcher(ClassDef):
     def shift(self, w, p):
         c = p.c
         if not p.hist:
+            notice(w, p, 'История для отката ещё не накоплена')
             return
-        if not cast(w, p, 'shift', c['roll_cd']):
+        if p.cd['shift'] > 0.0:
             return
         h = p.hist
         target = w.time - c['roll_t']
         candidates = sorted(h, key=lambda sample: abs(sample[0] - target))[:8]
         for _, x, y, hp, buffs in candidates:
             if w.teleport(p, x, y):
+                cast(w, p, 'shift', c['roll_cd'])
                 lost = hp - p.hp
                 if lost > 0.0:
                     w.heal_player(p, lost * c['roll_heal'], p)
@@ -378,6 +381,7 @@ class Patcher(ClassDef):
                 if restored:
                     w.fx.append(('pulse', p.x, p.y, 35.0 + restored * 7.0, PT_FX_REWIND))
                 return
+        notice(w, p, 'Нет доступной исторической точки для отката')
 
     def visuals(self, w, p):
         c = p.c

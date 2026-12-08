@@ -1,1 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs></defs><rect width="256" height="256" fill="#11141c"/><line x1="0" y1="0" x2="0" y2="256" stroke="#1b2130" stroke-width="3"/><line x1="0" y1="0" x2="256" y2="0" stroke="#1b2130" stroke-width="3"/><line x1="128" y1="0" x2="128" y2="256" stroke="#1b2130" stroke-width="3"/><line x1="0" y1="128" x2="256" y2="128" stroke="#1b2130" stroke-width="3"/><line x1="256" y1="0" x2="256" y2="256" stroke="#1b2130" stroke-width="3"/><line x1="0" y1="256" x2="256" y2="256" stroke="#1b2130" stroke-width="3"/><circle cx="0" cy="0" r="4" fill="#252d44"/><circle cx="0" cy="128" r="4" fill="#252d44"/><circle cx="0" cy="256" r="4" fill="#252d44"/><circle cx="128" cy="0" r="4" fill="#252d44"/><circle cx="128" cy="128" r="4" fill="#252d44"/><circle cx="128" cy="256" r="4" fill="#252d44"/><circle cx="256" cy="0" r="4" fill="#252d44"/><circle cx="256" cy="128" r="4" fill="#252d44"/><circle cx="256" cy="256" r="4" fill="#252d44"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <rect width="256" height="256" fill="#242b30"/>
+  <path d="M0 0H128V128H0Z M128 128H256V256H128Z" fill="#262e32"/>
+  <path d="M0 0H256V256H0Z M128 0V256 M0 128H256" fill="none" stroke="#1e2529" stroke-width="3"/>
+  <path d="M3 3H125 M131 131H253 M3 131H125 M131 3H253" stroke="#323a3d" opacity=".65"/>
+  <!-- Fixed, sparse aggregate marks: no runtime noise or luminous grid. -->
+  <path d="M26 42h9 M88 102h5 M161 28h8 M213 90h4 M31 179h7 M94 224h5 M173 196h8 M230 238h4" stroke="#41494b" opacity=".25" stroke-width="2"/>
+  <path d="M76 48l16 -3 M181 168l22 4 M40 219l12 -2" stroke="#89918a" opacity=".06"/>
+</svg>

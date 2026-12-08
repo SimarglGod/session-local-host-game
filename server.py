@@ -2,10 +2,10 @@
 # -*- coding: utf-8 -*-
 """Сервер «Сессии»: HTTP (статика клиента) + WebSocket, лобби, игровой цикл.
 
-    python server.py [порт] [--tick 30] [--subtick 2] [--snap 1] [--bots N] [--mode session|endless|sandbox]
+    python server.py [порт] [--tick 64] [--snap 2] [--bots N] [--mode session|endless|sandbox]
                     [--map campus|twin|complex] [--autostart]
 
-Зависимостей нет — только стандартная библиотека Python 3.8+. Игроки открывают в браузере
+Зависимостей нет — только стандартная библиотека Python 3.10.5. Игроки открывают в браузере
 http://<IP-хоста>:<порт>. Сервер можно запускать отдельно от клиента (без графического интерфейса).
 """
 import argparse
@@ -23,9 +23,9 @@ import sgame.config as C
 # ---------------------------------------------------------------- аргументы (до импорта остальных модулей)
 ap = argparse.ArgumentParser(description='Сервер игры «Сессия»')
 ap.add_argument('port', nargs='?', type=int, default=C.DEFAULT_PORT)
-ap.add_argument('--tick', type=int, default=C.BASE_TICK_HZ, help='базовая частота сетевых тиков')
-ap.add_argument('--subtick', type=int, choices=(1, 2, 4), default=2, help='шагов симуляции на сетевой тик')
-ap.add_argument('--snap', type=int, default=C.SNAP_EVERY, help='снимок состояния раз в N базовых тиков')
+ap.add_argument('--tick', type=int, default=C.TICK_HZ, help='фиксированная частота симуляции')
+ap.add_argument('--snap', type=int, default=C.SNAP_EVERY, help='снимок состояния раз в N тиков')
+ap.add_argument('--difficulty', choices=tuple(C.DIFFICULTIES), default='normal')
 ap.add_argument('--bots', type=int, default=0, help='сколько ботов добавить в команду')
 ap.add_argument('--mode', default='session', choices=('session', 'endless', 'sandbox'))
 ap.add_argument('--map', default='campus')
@@ -35,11 +35,9 @@ ap.add_argument('--port-scan', type=int, default=20, help='сколько сле
 ap.add_argument('--bind', default='0.0.0.0', help='интерфейс сервера, 127.0.0.1 для локальных проверок')
 args = ap.parse_args()
 
-C.BASE_TICK_HZ = max(10, min(120, args.tick))
-C.SUBTICKS = args.subtick
-C.TICK_HZ = C.BASE_TICK_HZ * C.SUBTICKS
+C.TICK_HZ = max(10, min(120, args.tick))
 C.DT = 1.0 / C.TICK_HZ
-C.SNAP_EVERY = max(1, args.snap) * C.SUBTICKS
+C.SNAP_EVERY = max(1, args.snap)
 
 from sgame import net  # noqa: E402
 from sgame.bots import Bots  # noqa: E402
@@ -53,14 +51,16 @@ MIME = {'.html': 'text/html; charset=utf-8', '.js': 'application/javascript; cha
         '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8',
         '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.wasm': 'application/wasm'}
 MAX_WS_MSG = 1 << 20
-SEND_LIMIT = 4 << 20        # не слать снимки клиенту, у которого буфер отправки больше этого
+SEND_LIMIT = 512 << 10        # не слать снимки клиенту, у которого буфер отправки больше этого
 
 WORLD = World(args.map, seed=args.seed)
 WORLD.bots = Bots(WORLD)
 WORLD.cfg['mode'] = args.mode
+WORLD.cfg['difficulty'] = args.difficulty
 WORLD.cfg['bots'] = max(0, min(C.MAX_PLAYERS, args.bots))
 WORLD.netstat = {'tick_ms': 0.0, 'snap_ms': 0.0, 'kbps': 0.0, 'tick_max': 0.0,
-                 'ticks': 0, 'snapshots': 0, 'ticks_total_ms': 0.0, 'snapshots_total_ms': 0.0}
+                 'ticks': 0, 'snapshots': 0, 'ticks_total_ms': 0.0, 'snapshots_total_ms': 0.0,
+                 'overruns': 0, 'slow_clients': 0}
 STEP_ERRORS = [0]             # сколько тиков симуляции завершилось ошибкой (см. game_loop)
 STATIC = net.static_defs()
 CLIENTS = {}
@@ -144,21 +144,30 @@ class Client:
         self.n = 0
 
 
-def send(cl, obj):
+def write_client(cl, data):
+    """Не теряем дельты: медленный клиент переподключится и получит полное состояние."""
     try:
-        cl.w.write(frame(json.dumps(obj, separators=(',', ':'), ensure_ascii=False).encode('utf-8'), True))
-    except Exception:  # noqa: BLE001
-        pass
+        transport = cl.w.transport
+        if transport.is_closing():
+            return False
+        if transport.get_write_buffer_size() >= SEND_LIMIT:
+            WORLD.netstat['slow_clients'] += 1
+            transport.abort()
+            return False
+        cl.w.write(data)
+        return True
+    except (OSError, RuntimeError):
+        return False
+
+
+def send(cl, obj):
+    return write_client(cl, frame(json.dumps(obj, separators=(',', ':'), ensure_ascii=False).encode('utf-8'), True))
 
 
 def broadcast(obj):
     data = frame(json.dumps(obj, separators=(',', ':'), ensure_ascii=False).encode('utf-8'), True)
     for cl in list(CLIENTS.values()):
-        try:
-            if cl.w.transport.get_write_buffer_size() < SEND_LIMIT:
-                cl.w.write(data)
-        except Exception:  # noqa: BLE001
-            pass
+        write_client(cl, data)
 
 
 def host_id():
@@ -235,8 +244,7 @@ def on_join(cl, m):
                           'items': [[pr.id, pr.kind, round(pr.x, 3), round(pr.y, 3), round(pr.vx, 3),
                                      round(pr.vy, 3), pr.r] for pr in projectiles[start:start + 512]]})
     send(cl, WORLD.you_msg(p))
-    if p.cards:
-        send(cl, WORLD.pending_cards(p))
+    send(cl, WORLD.pending_cards(p) if p.cards else {'t': 'cards', 'c': None, 'src': ''})
     lobby()
 
 
@@ -263,6 +271,9 @@ def on_message(cl, m):
     if t == 'stats':
         send(cl, WORLD.you_msg(p))
         return
+    if t == 'cards_state':
+        send(cl, WORLD.pending_cards(p) if p.cards else {'t': 'cards', 'c': None, 'src': ''})
+        return
     is_host = host_id() == cl.pid
     if is_host and WORLD.phase == 'lobby':
         if t == 'start':
@@ -272,6 +283,8 @@ def on_message(cl, m):
         if t == 'cfg':
             if m.get('mode') in ('session', 'endless', 'sandbox'):
                 WORLD.cfg['mode'] = m['mode']
+            if m.get('difficulty') in C.DIFFICULTIES:
+                WORLD.cfg['difficulty'] = m['difficulty']
             mp = m.get('map')
             if mp in ('campus', 'twin', 'complex') and mp != WORLD.map_name:
                 WORLD.cfg['map'] = mp
@@ -342,7 +355,7 @@ async def ws_session(reader, writer, headers):
 
 async def http_reply(writer, code, body, ctype='text/plain; charset=utf-8'):
     reason = {200: 'OK', 204: 'No Content', 404: 'Not Found', 405: 'Method Not Allowed'}.get(code, 'OK')
-    head = ('HTTP/1.1 %d %s\r\nContent-Type: %s\r\nContent-Length: %d\r\nCache-Control: no-cache\r\n'
+    head = ('HTTP/1.1 %d %s\r\nContent-Type: %s\r\nContent-Length: %d\r\nCache-Control: no-store\r\n'
             'Connection: keep-alive\r\n\r\n' % (code, reason, ctype, len(body)))
     writer.write(head.encode('latin-1') + body)
     await writer.drain()
@@ -350,7 +363,7 @@ async def http_reply(writer, code, body, ctype='text/plain; charset=utf-8'):
 
 def status_obj():
     ns = WORLD.netstat
-    return {'tick_hz': C.TICK_HZ, 'base_tick_hz': C.BASE_TICK_HZ, 'subticks': C.SUBTICKS,
+    return {'tick_hz': C.TICK_HZ, 'overruns': ns['overruns'], 'slow_clients': ns['slow_clients'],
             'snapshot_hz': C.TICK_HZ / C.SNAP_EVERY, 'tick_ms': round(ns['tick_ms'], 3), 'tick_max_ms': round(ns['tick_max'], 3),
             'snap_ms': round(ns['snap_ms'], 3), 'kbps': round(ns['kbps'], 1), 'clients': len(CLIENTS),
             'sample': {k: ns[k] for k in ('ticks', 'snapshots', 'ticks_total_ms', 'snapshots_total_ms')},
@@ -412,43 +425,36 @@ async def handle(reader, writer):
 async def game_loop():
     """Фиксированный шаг симуляции. При перегрузке накопившиеся тики не догоняются бесконечно."""
     dt = C.DT
-    last = time.perf_counter()
-    acc = 0.0
+    deadline = time.perf_counter() + dt
     sent = 0
-    t_sent = last
+    t_sent = time.perf_counter()
     ak_sent = [0]
     last_phase = ['lobby']
     while True:
+        await asyncio.sleep(max(0.0, deadline - time.perf_counter()))
         now = time.perf_counter()
-        acc += now - last
-        last = now
-        n = 0
-        snapshot_due = False
-        while acc >= dt and n < 4:
-            t0 = time.perf_counter()
-            try:
-                WORLD.step()
-            except Exception:  # noqa: BLE001
-                # ошибка в одном тике не должна останавливать всю игру: тик пропускается, ошибка печатается
-                STEP_ERRORS[0] += 1
-                if STEP_ERRORS[0] <= 5 or STEP_ERRORS[0] % 300 == 0:
-                    import traceback
-                    print('ошибка в шаге симуляции (всего %d):' % STEP_ERRORS[0], flush=True)
-                    traceback.print_exc()
-            el = (time.perf_counter() - t0) * 1000.0
-            ns = WORLD.netstat
-            ns['tick_ms'] = ns['tick_ms'] * 0.95 + el * 0.05
-            ns['ticks'] += 1
-            ns['ticks_total_ms'] += el
-            if el > ns['tick_max']:
-                ns['tick_max'] = el
-            acc -= dt
-            n += 1
-            snapshot_due |= WORLD.tick % C.SNAP_EVERY == 0
-            if acc >= dt and n < 4:
-                await asyncio.sleep(0)  # принять свежий ввод между подшагами
-        if acc > dt * 4.0:
-            acc = 0.0
+        if now < deadline:
+            continue
+        ns = WORLD.netstat
+        if now - deadline >= dt:
+            ns['overruns'] += 1
+            deadline = now  # не догоняем пропущенное время пачкой тиков
+        deadline += dt
+        t0 = time.perf_counter()
+        try:
+            WORLD.step()
+        except Exception:
+            STEP_ERRORS[0] += 1
+            if STEP_ERRORS[0] <= 5 or STEP_ERRORS[0] % 300 == 0:
+                import traceback
+                traceback.print_exc()
+            WORLD.release_query_buffers()
+        el = (time.perf_counter() - t0) * 1000.0
+        ns['tick_ms'] = ns['tick_ms'] * 0.95 + el * 0.05
+        ns['ticks'] += 1
+        ns['ticks_total_ms'] += el
+        ns['tick_max'] = max(ns['tick_max'], el)
+        snapshot_due = WORLD.tick % C.SNAP_EVERY == 0
         # личные сообщения игрокам
         for p in WORLD.plist:
             if p.msgs:
@@ -458,7 +464,11 @@ async def game_loop():
                             send(cl, m)
                 p.msgs.clear()
         # снимок состояния
-        if WORLD.phase != 'lobby' and snapshot_due and CLIENTS:
+        if not any(cl.pid for cl in CLIENTS.values()):
+            WORLD.pspawn.clear()
+            WORLD.pdespawn.clear()
+            WORLD.fx.clear()
+        elif WORLD.phase != 'lobby' and snapshot_due:
             t0 = time.perf_counter()
             data = frame(net.build_snapshot(WORLD))
             ns = WORLD.netstat
@@ -468,11 +478,8 @@ async def game_loop():
             ns['snapshots_total_ms'] += elapsed_ms
             sent += len(data)
             for cl in list(CLIENTS.values()):
-                try:
-                    if cl.pid and cl.w.transport.get_write_buffer_size() < SEND_LIMIT:
-                        cl.w.write(data)
-                except Exception:  # noqa: BLE001
-                    pass
+                if cl.pid:
+                    write_client(cl, data)
             if len(net.KIND_IDS) > ak_sent[0]:
                 ak_sent[0] = len(net.KIND_IDS)
                 broadcast(net.kind_msg())
@@ -487,7 +494,7 @@ async def game_loop():
             WORLD.netstat['kbps'] = sent / 1024.0 / (now - t_sent)
             sent = 0
             t_sent = now
-        await asyncio.sleep(max(0.0, dt - acc - (time.perf_counter() - now)))
+
 
 
 async def run_server():
@@ -508,7 +515,7 @@ async def run_server():
         WORLD.start()
     ips = lan_ips() if args.bind == '0.0.0.0' else [args.bind]
     print('=' * 60)
-    print('  СЕССИЯ — сервер запущен (%d подтиков/с, %g снимков/с)' % (C.TICK_HZ, C.TICK_HZ / C.SNAP_EVERY))
+    print('  СЕССИЯ — сервер запущен (%d тиков/с, %g снимков/с)' % (C.TICK_HZ, C.TICK_HZ / C.SNAP_EVERY))
     print('  Игроки открывают в браузере (с любого компьютера в сети):')
     for ip in ips:
         print('     http://%s:%d' % (ip, PORT))

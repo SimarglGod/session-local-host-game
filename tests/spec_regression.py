@@ -390,18 +390,19 @@ class FinalSpecRegressions(unittest.TestCase):
                                       230, 1), payload)
 
     def test_schedule_uses_party_size_and_all_stage_targets(self):
-        for party in (1, 8):
+        for party in (1, 2, 4, 8):
             w, _ = scenario('spammer', party=party)
+            factors = (1, 1.5, 1.95, 2.4, 2.8, 3.15, 3.5, 3.85)
             for stage, counts in enumerate(SESSION_COUNTS):
                 for i, count in enumerate(counts):
                     w.dir.wave = stage * 4 + i
                     w.dir.start_wave()
-                    self.assertEqual(w.dir.total, round(count * (1 + 0.45 * (party - 1))))
+                    self.assertEqual(w.dir.total, round(count * factors[party - 1]))
                     self.assertGreater(len({round(it[2]) for it in w.dir.sched}), 20)
             w.plist[-1].online = False
             w.dir.wave = 0
             w.dir.start_wave()
-            self.assertEqual(w.dir.total, round(SESSION_COUNTS[0][0] * (1 + 0.45 * (party - 1))))
+            self.assertEqual(w.dir.total, round(SESSION_COUNTS[0][0] * factors[max(1, party - 1) - 1]))
 
     def test_context_core_damage_and_render_radius_match(self):
         w, p = scenario('context')

@@ -18,6 +18,7 @@
   <div id="top">
     <div id="wave-panel" class="hud-panel"><div id="wave"></div><div id="sub"></div></div>
     <div id="bosses"></div>
+    <button id="reward-button" class="hidden" type="button" aria-controls="cards" aria-expanded="false">Улучшения [C]</button>
   </div>
   <section id="objectives" class="hud-panel" aria-label="Объекты">
     <h2><img src="assets/ui/marker_objective.svg" alt="">Объекты</h2>
@@ -34,6 +35,8 @@
         <div id="ammo"></div>
       </div>
     </div>
+    <button type="button" id="skill-help-button" class="ghost" aria-controls="skill-help">Как работают навыки?</button>
+    <section id="skill-help" class="hidden" aria-label="Справка навыков"></section>
     <div id="abil">
       <div class="ab ready" id="ab-lmb"><img alt=""><span></span><kbd>ЛКМ</kbd><i></i></div>
       <div class="ab" id="ab-rmb"><img alt=""><span></span><kbd>ПКМ</kbd><i></i></div>
@@ -54,7 +57,6 @@
 <div id="announce"><div id="ann-main"></div><div id="ann-sub"></div></div>
 <div id="chat"><div id="chatlog"></div><input id="chatinput" class="hidden" maxlength="160" placeholder="Сообщение…"></div>
 <div id="cards" class="hidden" role="dialog" aria-labelledby="card-title"></div>
-<button id="reward-button" class="hidden" type="button"></button>
 <button id="shop-button" class="hidden" type="button">Магазин улучшений</button>
 <div id="break" class="hidden"></div>
 <div id="stats" class="hidden"></div>
@@ -79,6 +81,7 @@
         <label>Режим <select id="mode"></select></label>
         <label>Карта <select id="map"></select></label>
         <label>Боты <select id="bots"></select></label>
+        <label>Сложность <select id="difficulty"></select></label>
       </div>
       <div id="cls2"></div>
       <div class="row">

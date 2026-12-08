@@ -10,7 +10,7 @@
     sbx: 'Песочница', mute: 'Звук', ping: 'Позвать на помощь' };
   const I = (G.input = { keys: {}, mouse: { x: innerWidth / 2, y: innerHeight / 2, l: false, r: false }, bind: Object.assign({}, DEF),
     seq: 0, pend: { shift: false, q: false, reload: false, dismantle: false, fire: false, alt: false },
-    chat: false, waiting: null, acc: 0, NAMES: NAMES });
+    chat: false, waiting: null, acc: 0, elapsed: 0, NAMES: NAMES });
 
   try {
     const s = JSON.parse(localStorage.getItem('sess_keys') || '{}');
@@ -51,7 +51,7 @@
     if (I.chat) return;
     if (c === b.up || c === b.down || c === b.left || c === b.right || c.startsWith('Arrow') || c === 'Space' || c === 'Tab') e.preventDefault();
     if (e.repeat) return;
-    if (c === b.reward && G.ui && (G.world.phase === 2 || G.world.phase === 3)) {
+    if ((c === b.reward || (b.reward === 'KeyC' && /^[cс]$/iu.test(e.key))) && G.ui && G.world.phase >= 1 && G.world.phase <= 3) {
       e.preventDefault(); G.ui.toggleCards(); return;
     }
     I.keys[c] = true;
@@ -108,11 +108,12 @@
   /** Формирует и отправляет команду ввода; движение предсказывается локально. */
   I.send = function (dt) {
     const W = G.world, b = I.bind, k = I.keys, N = G.net;
-    if (!N.connected || !N.me || W.phase === 0) { I.acc = 0; return; }
-    I.acc += dt;
+    if (!N.connected || !N.me || W.phase < 1 || W.phase > 3) { I.acc = I.elapsed = 0; return; }
+    I.acc += dt; I.elapsed += dt;
     if (I.acc + 0.0005 < W.INPUT_DT) return;
-    const elapsed = Math.min(0.1, I.acc);
-    I.acc = 0;
+    const elapsed = Math.min(0.1, I.elapsed);
+    I.acc = Math.max(0, I.acc - W.INPUT_DT) % W.INPUT_DT;
+    I.elapsed = 0;
     const blocked = I.chat || (G.ui && G.ui.modal());
     let mx = 0, my = 0;
     if (!blocked) {
@@ -120,16 +121,17 @@
       my = ((k[b.down] || k.ArrowDown) ? 1 : 0) - ((k[b.up] || k.ArrowUp) ? 1 : 0);
     }
     const [ax, ay] = I.cursor();
-    const cam = G.cam;
-    const m = { t: 'in', mx: mx, my: my, a: +Math.atan2(ay - cam.y - cam.vh / 2, ax - cam.x - cam.vw / 2).toFixed(3),
+    const cam = G.cam, me = W.players.get(N.me);
+    const center = { x: cam.x + cam.vw / 2, y: cam.y + cam.vh / 2 };
+    if (me && !(me.fl & 7)) W.playerPosition(me, G.rt || W.time, center);
+    const m = { t: 'in', mx: mx, my: my, a: +Math.atan2(ay - center.y, ax - center.x).toFixed(3),
       ax: Math.round(ax), ay: Math.round(ay),
       f: I.mouse.l && !blocked, alt: I.mouse.r && !blocked, use: !!k[b.use] && !blocked, seq: ++I.seq };
     for (const [action, field] of [['shift', 'sh'], ['q', 'q'], ['reload', 'rl'], ['dismantle', 'x'], ['fire', 'fp'], ['alt', 'ap']]) {
       if (I.pend[action] && !blocked) m[field] = 1;
       I.pend[action] = false;
     }
-    N.send(m);
-    const me = W.players.get(N.me);
+    if (!N.send(m)) return;
     if (me && !(me.fl & 7) && !W.paused && W.pred.ok) {
       W.pred.inputs.push({ seq: m.seq, mx: mx, my: my, dt: elapsed });
       if (W.pred.inputs.length > 240) W.pred.inputs.shift();

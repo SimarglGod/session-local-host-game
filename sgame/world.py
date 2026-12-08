@@ -34,7 +34,7 @@ class World(CombatMixin, ProjMixin, HazardMixin, EnemyMixin, UnitMixin, PlayerMi
         self.players = {}
         self.plist = []
         self.next_pid = 1
-        self.cfg = {'mode': 'session', 'map': map_name, 'bots': 0}
+        self.cfg = {'mode': 'session', 'map': map_name, 'bots': 0, 'difficulty': 'normal'}
         self.ghooks = {}
         self.has_bots = False           # есть ли боты (для поля пути к противникам)
         self.player_dmg_mul = 1.0      # множитель входящего урона по игрокам (песочница)
@@ -72,7 +72,14 @@ class World(CombatMixin, ProjMixin, HazardMixin, EnemyMixin, UnitMixin, PlayerMi
 
     def qgive(self, n):
         """Вернуть буфер, взятый qtake(n)."""
-        self._qfree[n].append(self._qbusy[n].pop())
+        out = self._qbusy[n].pop()
+        out.clear()  # не удерживать мёртвые сущности между запросами
+        self._qfree[n].append(out)
+
+    def release_query_buffers(self):
+        for n in self._qbusy:
+            while self._qbusy[n]:
+                self.qgive(n)
 
     def load_map(self, name):
         m = get_map(name)
@@ -138,6 +145,15 @@ class World(CombatMixin, ProjMixin, HazardMixin, EnemyMixin, UnitMixin, PlayerMi
                          cleanup=0.0, total=0.0, max=0.0)
         self.dir.reset()
         self.proj.reset()
+        self.eco.reset()
+        self.release_query_buffers()
+        for free in self._qfree.values():
+            for buf in free:
+                buf.clear()
+        if self.bots is not None:
+            self.bots.fields.clear()
+            self.bots.tgts.clear()
+            self.bots.pick_t.clear()
 
     def start(self):
         """Начинает забег: расставляет игроков, создаёт защищаемые объекты."""
@@ -173,6 +189,8 @@ class World(CombatMixin, ProjMixin, HazardMixin, EnemyMixin, UnitMixin, PlayerMi
 
     def end_wave(self):
         """Волна завершена: награды, возрождение павших, перерыв (или победа)."""
+        if self.eco.active is not None and self.eco.active['finished']:
+            return
         for p in self.plist:
             p.ready = False
             if p.dead or p.downed:
@@ -180,7 +198,10 @@ class World(CombatMixin, ProjMixin, HazardMixin, EnemyMixin, UnitMixin, PlayerMi
             if p.hp < p.max_hp:
                 p.hp = min(p.max_hp, p.hp + p.max_hp * 0.25)
             self.offer_cards(p, 'wave', FREE_RARITY)
-        self.eco.give_all(40 + 12 * self.dir.stage + (150 if self.dir.boss_wave else 0))
+        if self.eco.active is None:
+            self.eco.give_all(60 + 12 * self.dir.stage)
+        else:
+            self.eco.finish_wave()
         self.clear_hostile_projectiles()
         for z in self.zones:
             if z.team != 0 and not z.fl & ZF_CANCELLED:
@@ -287,8 +308,9 @@ class World(CombatMixin, ProjMixin, HazardMixin, EnemyMixin, UnitMixin, PlayerMi
     def you_msg(self, p):
         """Личное состояние игрока для интерфейса (не каждый тик)."""
         from .stats import stat_list
-        return {'t': 'you', 'cls': p.cls, 'wallet': p.wallet, 'tx': p.last_tx,
-                'ups': [[u, upgrades.UPS[u].name, upgrades.UPS[u].rar, p.ups[u]] for u in p.ups],
+        from .abilities import skill_info
+        return {'t': 'you', 'skills': skill_info(self, p), 'cls': p.cls, 'wallet': p.wallet, 'tx': p.last_tx,
+                'ups': [[u, upgrades.UPS[u].name, upgrades.UPS[u].rar, p.ups[u], upgrades.UPS[u].desc] for u in p.ups],
                 'stats': [[k, round(v, 3)] for k, v in stat_list(p)],
                 'extra': [[k, round(v, 3) if isinstance(v, float) else v] for k, v in p.cdef.card_extra(self, p)],
                 'dmg': int(p.dmg), 'heal': int(p.heal), 'unit': int(p.unit_dmg), 'kills': p.kills,
@@ -307,10 +329,9 @@ class World(CombatMixin, ProjMixin, HazardMixin, EnemyMixin, UnitMixin, PlayerMi
         boss = e.fl & EF_BOSS
         k = 2.0 if e.fl & EF_ELITE else 1.0
         self.proj.add(d.prog * k * (3.0 if boss else 1.0))
-        self.eco.give_all(int(d.cur * k))
+        self.eco.enemy_reward(e)
 
     def on_boss_dead(self, e, ctx):
-        self.eco.give_all(150 + 60 * self.dir.stage)
         for p in self.plist:
             self.offer_cards(p, 'boss', BOSS_RARITY)
         self.fx.append(('bossdead', e.x, e.y, e.type))
@@ -434,7 +455,8 @@ class World(CombatMixin, ProjMixin, HazardMixin, EnemyMixin, UnitMixin, PlayerMi
                     last = g.pop()
                     if i < len(g):
                         g[i] = last             # …и только потом заменяем его последним
-                    self._epool.append(e)
+                    if len(self._epool) < 1024:
+                        self._epool.append(e)
                     continue
                 i += 1
         if self.dead_count:

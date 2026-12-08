@@ -16,19 +16,8 @@
     charge_regen: 'Восстановление зарядов', cdr: 'Скорость восстановления способностей', buff: 'Сила положительных эффектов',
     debuff: 'Сила отрицательных эффектов', cc_res: 'Сопротивление контролю', heal: 'Получаемое лечение',
     barrier: 'Прочность барьеров', lifesteal: 'Вампиризм', dmg_elite: 'Урон по тяжёлым', dmg_norm: 'Урон по обычным' };
-  const PACKS = [['Базовый пакет', 'обычное и необычное', 100], ['Продвинутый пакет', 'необычное, редкое, эпическое', 250],
-    ['Экспериментальный пакет', 'редкое, эпическое, легендарное', 600]];
-  const ABILITIES = {
-    spammer: [['Очередь','ammo'], ['Антиспам','explosion'], ['Рывок','move_speed']],
-    autocomplete: [['Ракеты','homing'], ['Выполнить всё','explosion'], ['Skip','move_speed']],
-    context: [['Аура','aura'], ['Переполнение','orbit'], ['Очищение','cleanse']],
-    orchestrator: [['Агент','agent'], ['Масштабирование','buff'], ['Обмен местами','move_speed'], ['Режим агента','network']],
-    compiler: [['Луч','laser'], ['Полная компиляция','explosion'], ['Снятие ограничений','buff']],
-    deployer: [['Строительство','build'], ['Разгон','buff'], ['Резервное питание','barrier'], ['Тип сооружения','repair']],
-    pusher: [['Волна','wave'], ['Сингулярность','resonance'], ['Реверс','echo']],
-    patcher: [['Шприц','heal'], ['Экспериментальная сборка','poison'], ['Откат версии','cooldown']],
-  };
-  const MAIN_ICONS = Object.fromEntries(Object.entries(ABILITIES).map(([id, abilities]) => [id, abilities[0][1]]));
+  const PACKS = [['Базовый пакет', 'обычное и необычное'], ['Продвинутый пакет', 'необычное, редкое, эпическое'],
+    ['Экспериментальный пакет', 'редкое, эпическое, легендарное']];
   const iconPath = (name) => '/assets/icons/' + name + '.svg';
   const portraitPath = (id) => 'assets/players/' + (id === 'spammer' ? 'spamer' : id) + '.svg';
   const U = (G.ui = { myCls: '', joined: false, lobby: [], host: 0, cfg: { mode: 'session', map: 'campus', bots: 0 }, defs: null,
@@ -59,13 +48,14 @@
   // ------------------------------------------------------------------ инициализация
   U.init = function () {
     $('name').value = G.net.name;
+    $('skill-help-button').onclick = () => U.showSkillHelp();
     $('joinbtn').onclick = () => { G.audio.init(); G.net.join(($('name').value || '').trim().slice(0, 16) || 'Студент', U.myCls); };
     $('name').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('joinbtn').click(); });
     $('startbtn').onclick = () => { G.audio.init(); G.net.send({ t: 'start' }); };
     $('setbtn').onclick = () => U.toggleSettings();
     $('again').onclick = () => { U.end = null; G.net.send({ t: 'restart' }); };
-    ['mode', 'map', 'bots'].forEach((id) => $(id).addEventListener('change', () => {
-      if (U.host === G.net.me) G.net.send({ t: 'cfg', mode: $('mode').value, map: $('map').value, bots: +$('bots').value });
+    ['mode', 'map', 'bots', 'difficulty'].forEach((id) => $(id).addEventListener('change', () => {
+      if (U.host === G.net.me) G.net.send({ t: 'cfg', mode: $('mode').value, map: $('map').value, bots: +$('bots').value, difficulty: $('difficulty').value });
     }));
     $('cls').addEventListener('click', (e) => {
       const el = e.target.closest('.cls');
@@ -79,7 +69,10 @@
       if (!el || el.classList.contains('taken')) return;
       G.net.send({ t: 'cls', cls: el.dataset.c });
     });
-    $('cards').addEventListener('click', (e) => { const el = e.target.closest('.card'); if (el) U.pickCard(+el.dataset.i); });
+    $('cards').addEventListener('click', (e) => {
+      if (e.target.closest('.close-cards')) { U.toggleCards(); return; }
+      const el = e.target.closest('.card'); if (el) U.pickCard(+el.dataset.i);
+    });
     $('reward-button').onclick = () => U.toggleCards();
     $('shop-button').onclick = () => { U.shopOpen = true; U.renderBreak(G.world.players.get(G.net.me)); $('shop-button').classList.add('hidden'); };
     $('break').addEventListener('click', (e) => {
@@ -125,7 +118,7 @@
       else if (cmd === 'close') { U.toggleSandbox(); return; }
       G.net.send(m);
     });
-    fetch('/defs').then((r) => r.json()).then((d) => { U.defs = d; U.buildDefs(); }).catch(() => {});
+    fetch('/defs').then((r) => r.json()).then((d) => { if (!U.joined) { U.defs = d; U.buildDefs(); } }).catch(() => {});
     U.applySet();
   };
 
@@ -150,6 +143,8 @@
     $('mode').innerHTML = d.modes.map((m) => '<option value="' + m[0] + '">' + esc(m[1]) + '</option>').join('');
     $('map').innerHTML = d.maps.map((m) => '<option value="' + m[0] + '">' + esc(m[1]) + '</option>').join('');
     $('bots').innerHTML = [0, 1, 2, 3, 4, 5, 6, 7].map((n) => '<option value="' + n + '">' + n + '</option>').join('');
+    const names = {easy:'Лёгкая', normal:'Обычная', hard:'Сложная', nightmare:'Кошмар'};
+    $('difficulty').innerHTML = (d.difficulties || ['normal']).map(k => '<option value="' + esc(k) + '">' + esc(names[k] || k) + '</option>').join('');
     if ($('sbEt')) {
       $('sbEt').innerHTML = d.et.filter((e) => !(e[6] & 2)).map((e) => '<option value="' + e[0] + '">' + esc(e[2]) + '</option>').join('');
       $('sbBoss').innerHTML = d.et.filter((e) => e[6] & 2).map((e) => '<option value="' + (e[3] + 1) + '">' + esc(e[2]) + '</option>').join('');
@@ -182,8 +177,11 @@
       G.world.INTERP = Math.max(0.03, G.world.DT * 1.5);
     }
     U.miniBg = null;
-    G.world.projs.clear();
-    G.world.cpx.clear();
+    G.world.clear();
+    G.world.time = 0; G.world.tick = 0; G.world.phase = 0;
+    G.net.minOff = Infinity;
+    U.reward = null; U.showCards(null); U.cardPhase = null;
+    U.syncCombatHud();
     G.world.setMap(m.world);
     for (const decal of m.world.decals) G.atlas.decal(decal[2]);
     U.buildDefs();
@@ -198,6 +196,9 @@
   };
   G.net.on.lobby = (m) => {
     U.lobby = m.players; U.host = m.host; U.cfg = m.cfg; U.paused = m.paused;
+    const phase = G.world.PH.indexOf(m.phase);
+    if (phase >= 0) G.world.phase = phase;
+    if (phase === 0) { G.world.clear(); G.world.time = 0; U.syncCombatHud(); }
     U.ready = {};
     for (const p of U.lobby) U.ready[p.id] = !!p.ready;
     const me = U.lobby.find((p) => p.id === G.net.me);
@@ -218,10 +219,8 @@
     const same = U.reward?.s === m.s;
     U.reward = m.c?.length ? m : null;
     const phase = G.world.phase;
-    if (!same || !U.reward) {
-      if (U.cardsOpen || (phase === 3 && U.reward)) U.openCards();
-      else U.showCards(null);
-    }
+    if (U.cardsOpen || (phase === 3 && U.reward && !same)) U.openCards();
+    else U.showCards(null);
     U.rewardButton();
   };
   G.net.on.control_notice = (m) => {
@@ -255,6 +254,7 @@
     }
     if (document.activeElement && !document.activeElement.getClientRects().length) document.activeElement.blur();
     U.rewardButton();
+    U.syncCombatHud();
     if (ended) U.renderEnd();
   };
 
@@ -265,7 +265,8 @@
       (p.id === G.net.me ? ' (ты)' : '') + '</span><em>' + esc(clsName(p.cls)) + (p.bot ? ' · бот' : (p.id === U.host ? ' · хост' : '')) +
       (p.online ? '' : ' · отключился') + '</em></div>').join('');
     $('mode').value = U.cfg.mode; $('map').value = U.cfg.map; $('bots').value = String(U.cfg.bots);
-    $('mode').disabled = $('map').disabled = $('bots').disabled = !isHost;
+    $('difficulty').value = U.cfg.difficulty || 'normal';
+    $('mode').disabled = $('map').disabled = $('bots').disabled = $('difficulty').disabled = !isHost;
     $('startbtn').classList.toggle('hidden', !isHost);
     $('wait').textContent = isHost ? 'Ты хост: выбери режим и карту, нажми «Начать», когда все соберутся.' : 'Ждём, пока хост начнёт игру. Класс можно сменить кликом ниже.';
     const urls = G.net.lan.map((ip) => 'http://' + ip + ':' + G.net.port);
@@ -284,7 +285,7 @@
     if (/барьер|щит/iu.test(text)) return 'barrier';
     if (/здоров|лечени/iu.test(text)) return 'health';
     if (/перезаряд|восстановлени/iu.test(text)) return 'cooldown';
-    return MAIN_ICONS[u[7]] || 'damage';
+    return U.defs?.skills?.[u[7]]?.[0]?.icon || 'damage';
   }
 
   U.showCards = function (c, s, src) {
@@ -302,13 +303,14 @@
           '<span class="rar">' + RARN[u[3]] + '</span><img class="card-icon" src="' + iconPath(upgradeIcon(u)) + '" alt="">' +
           '<span class="name">' + esc(u[1]) + '</span><span class="desc">' + desc + '</span>' +
           (meta ? '<span class="lv">' + meta + '</span>' : '') + '<kbd class="key">' + (i + 1) + '</kbd></button>';
-      }).join('') + '</div><p class="card-hint">Выбор мышью или клавишами ' + c.map((_, i) => i + 1).join(', ') + '</p>';
+      }).join('') + '</div><p class="card-hint">Выбор мышью или клавишами ' + c.map((_, i) => i + 1).join(', ') + '</p><button type="button" class="ghost close-cards">Закрыть</button>';
     G.audio.play('card');
   };
   U.rewardButton = function () {
     const button = $('reward-button');
-    const active = U.joined && (G.world.phase === 2 || G.world.phase === 3);
+    const active = U.joined && G.world.phase >= 1 && G.world.phase <= 3;
     button.classList.toggle('hidden', !active);
+    button.setAttribute('aria-expanded', String(U.cardsOpen));
     set('reward-button', (U.cardsOpen ? 'Свернуть' : 'Улучшения · ' + (U.reward ? 1 + (U.reward.queued || 0) : 0))
       + ' [' + G.input.keyName(G.input.bind.reward) + ']');
   };
@@ -321,22 +323,29 @@
       U.cards = null; U.cardsOpen = true;
       const box = $('cards');
       box.classList.remove('hidden');
-      box.innerHTML = '<h2 id="card-title">Улучшения</h2><p class="card-hint">Пока нет наград. Заверши волну, проект, победи преподавателя или купи пакет в магазине.</p>';
+      box.innerHTML = '<h2 id="card-title">Улучшения</h2><p class="card-hint">Пока нет наград. Заверши волну, проект, победи преподавателя или купи пакет в магазине.</p><button type="button" class="ghost close-cards">Закрыть</button>';
     }
   };
   U.toggleCards = function () {
-    if (!U.joined || (G.world.phase !== 2 && G.world.phase !== 3)) return;
+    if (!U.joined || G.world.phase < 1 || G.world.phase > 3) return;
     if (U.cardsOpen) U.showCards(null);
-    else U.openCards();
+    else {
+      if (U.setOn) U.toggleSettings();
+      if (U.sbxOn) U.toggleSandbox();
+      if (U.statsOn) U.showStats(false);
+      document.activeElement?.blur();
+      U.openCards();
+      G.net.send({t: 'cards_state'}); // сервер — источник истины о наградах
+    }
     U.rewardButton();
   };
   U.pickCard = function (i) {
     if (!U.cards || !U.cards[i]) return;
     const k = U.cards[i][0], s = U.cardSet;
+    if (!G.net.send({ t: 'pick', k: k, s: s })) { U.sys('Нет связи с сервером'); return; }
     U.reward = null;
     U.showCards(null);
     U.rewardButton();
-    G.net.send({ t: 'pick', k: k, s: s });
   };
 
   // ------------------------------------------------------------------ объявления и чат
@@ -384,15 +393,69 @@
     $('me').style.setProperty('--pilot', cls[2]);
     $('pilot-icon').src = portraitPath(cls[0]);
     set('pilot-class', cls[1]);
-    const abilities = ABILITIES[cls[0]];
+    const abilities = U.defs.skills[cls[0]];
     for (const [i, id] of ['ab-lmb', 'ab-rmb', 'ab-shift', 'ab-q'].entries()) {
       const el = $(id), ability = abilities[i];
       el.classList.toggle('hidden', !ability);
       if (!ability) continue;
-      el.querySelector('img').src = iconPath(ability[1]);
-      el.querySelector('span').textContent = ability[0];
+      el.querySelector('img').src = iconPath(ability.icon);
+      el.querySelector('span').textContent = ability.name;
+      el.title = ability.short + '\n' + ability.detail;
+      el.setAttribute('aria-label', ability.name + ': ' + ability.short);
+      el.tabIndex = 0;
+      el.setAttribute('role', 'button');
+      el.onclick = () => U.showSkillHelp(i);
+      el.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); U.showSkillHelp(i); } };
+      el.querySelector('.skill-short')?.remove();
+      const summary = document.createElement('small'); summary.className = 'skill-short'; summary.textContent = ability.short; el.appendChild(summary);
     }
   }
+
+  U.showSkillHelp = function (selected = -1) {
+    const panel = $('skill-help');
+    if (selected === -1 && !panel.classList.contains('hidden')) { panel.classList.add('hidden'); return; }
+    const id = U.you?.cls || U.myCls, skills = U.defs?.skills[id] || [];
+    panel.innerHTML = '<button type="button" class="ghost" id="skill-help-close">Закрыть справку</button>' +
+      skills.map((a, i) => {
+        const values = U.you?.skills?.find(s => s.slot === a.slot);
+        return '<article' + (i === selected ? ' class="selected"' : '') + '><b>' + esc(a.name) + '</b><p>' + esc(a.detail) + '</p>' +
+          (values ? '<small>' + (values.cooldown ? 'Перезарядка: ' + values.cooldown + ' с. ' : '') +
+          (values.duration ? 'Параметр времени: ' + values.duration + ' с. ' : '') + '</small>' : '') + '</article>';
+      }).join('') + '<h4>Текущие параметры класса</h4>' + (U.you?.extra || []).map(([k, v]) => '<p>' + esc(k) + ': ' + esc(v) + '</p>').join('') +
+      '<h4>Изученные улучшения</h4>' + (U.you?.ups || []).map(u => '<p><b>' + esc(u[1]) + ' ×' + u[3] + '</b>: ' + esc(u[4] || '') + '</p>').join('');
+    panel.classList.remove('hidden');
+    $('skill-help-close').onclick = () => panel.classList.add('hidden');
+  };
+  G.net.on.skill_state = (m) => {
+    U.skillActive = m.active;
+    const slots = ['primary', 'alt', 'shift', 'q'];
+    for (const [i, id] of ['ab-lmb', 'ab-rmb', 'ab-shift', 'ab-q'].entries()) {
+      const el = $(id), active = m.active[slots[i]];
+      el.classList.toggle('active-skill', typeof active === 'number' && active > 0 || active === 'стрельба' || active === 'expand');
+      let badge = el.querySelector('.skill-state');
+      if (!badge) { badge = document.createElement('em'); badge.className = 'skill-state'; el.appendChild(badge); }
+      badge.textContent = typeof active === 'number' ? 'Действует ' + active.toFixed(1) + ' с' : active === 'idle' || !active ? '' : active;
+    }
+  };
+
+  // HUD должен обновляться из авторитетного снимка, даже если отрисовка мира дала ошибку.
+  U.syncCombatHud = function () {
+    const W = G.world, me = W.players.get(G.net.me);
+    const active = W.phase >= 1 && W.phase <= 3;
+    const down = active && me && (me.fl & 3);
+    $('downed').classList.toggle('hidden', !down);
+    if (down) set('downed', me.fl & 2 ? 'Возрождение будет в новой волне'
+      : 'Ты лежишь! Союзник может спасти (E рядом). Осталось ' + Math.ceil(me.bleed / 255 * 30) + ' с');
+    else set('downed', '');
+    let h = '';
+    if (active) for (const e of W.enemies.values()) {
+      if (!(e.fl & 2) || e.hpf <= 0) continue;
+      const ed = U.defs?.et[e.type];
+      h += '<div class="boss" data-boss="' + e.id + '"><b>' + esc(ed ? ed[2].toUpperCase() : 'ПРЕПОДАВАТЕЛЬ') + '</b><div class="bar"><i style="width:' +
+        (e.hpf * 100).toFixed(1) + '%"></i></div></div>';
+    }
+    html('bosses', h);
+  };
 
   U.update = function (now) {
     if (U.annUntil && now > U.annUntil) { $('announce').classList.remove('show'); U.annUntil = 0; }
@@ -406,7 +469,7 @@
         U.shopOpen = true;
         if (U.reward && !U.cardsOpen) U.openCards();
       }
-      if (ph !== 2 && ph !== 3) U.showCards(null);
+      if (ph < 1 || ph > 3) U.showCards(null);
       if (ph !== 3 && U.cfg.mode !== 'sandbox') U.shopOpen = false;
       U.cardPhase = ph;
       U.rewardButton();
@@ -437,14 +500,6 @@
         Math.floor(p.wallet) + '</span></div>';
     }
     html('team', h);
-    // преподаватели
-    h = '';
-    for (const e of W.enemies.values()) {
-      if (!(e.fl & 2)) continue;
-      const ed = U.defs.et[e.type];
-      h += '<div class="boss"><b>' + esc(ed ? ed[2].toUpperCase() : 'ПРЕПОДАВАТЕЛЬ') + '</b><div class="bar"><i style="width:' + (e.hpf * 100).toFixed(1) + '%"></i></div></div>';
-    }
-    html('bosses', h);
     // защищаемые объекты и проект
     h = '';
     for (const d of W.devs) {
@@ -484,16 +539,13 @@
       const ab = [['ab-rmb', me.cdA], ['ab-shift', me.cdS], ['ab-q', me.cdQ]];
       for (const [id, cd] of ab) {
         const el = $(id);
-        el.lastElementChild.style.width = (cd / 255 * 100) + '%';
+        el.querySelector('i').style.width = (cd / 255 * 100) + '%';
         el.classList.toggle('ready', cd === 0);
       }
       $('ab-shift').querySelector('kbd').textContent = G.input.keyName(G.input.bind.shift);
       $('ab-q').querySelector('kbd').textContent = G.input.keyName(G.input.bind.q);
       set('wallet', 'Ресурсы ' + Math.floor(me.wallet));
-      const down = me.fl & 3;
-      $('downed').classList.toggle('hidden', !down);
-      if (down) set('downed', me.fl & 2 ? 'Ты погиб до конца волны. Награды и улучшения всё равно приходят.'
-        : 'Ты лежишь! Союзник может спасти (E рядом). Осталось ' + Math.ceil(me.bleed / 255 * 30) + ' с');
+
     }
     $('vignette').style.opacity = String(Math.max(G.fx.hurt * 0.8 * U.set.flashes, me && (me.fl & 1) ? 0.5 : 0));
     U.drawMini();
@@ -510,9 +562,8 @@
     if (key === U.lastBreak) { $('brTimer').textContent = timer; return; }
     U.lastBreak = key;
     const others = U.lobby.filter((p) => p.id !== G.net.me && p.online);
-    box.innerHTML = '<h3>Магазин улучшений · ресурсы: ' + wallet + '</h3>' + PACKS.map((p, i) =>
-      '<div class="pack' + (wallet < p[2] ? ' off' : '') + '" data-act="buy" data-p="' + i + '"><b>' + p[0] + '<br><small>' + p[1] +
-      '</small></b><i>' + p[2] + '</i></div>').join('') +
+    box.innerHTML = '<h3>Магазин улучшений · ресурсы: ' + wallet + '</h3>' + PACKS.map((pack, i) => { const p = [pack[0], pack[1], U.defs.economy.prices[i]]; return '<div class="pack' + (wallet < p[2] ? ' off' : '') + '" data-act="buy" data-p="' + i + '"><b>' + p[0] + '<br><small>' + p[1] +
+      '</small></b><i>' + p[2] + '</i></div>'; }).join('') +
       (others.length ? '<div class="row"><select id="giveTo">' + others.map((p) => '<option value="' + p.id + '">' + esc(p.name) + '</option>').join('') +
         '</select><input id="giveN" type="number" min="1" value="50"><button class="ghost" data-act="give">Передать</button></div>' : '') +
       '<div class="row">' + (inBreak ? '<button data-act="ready" data-v="' + (U.ready[G.net.me] ? 1 : 0) + '">' + (U.ready[G.net.me] ? 'Не готов' : 'Готов') + '</button>' +
