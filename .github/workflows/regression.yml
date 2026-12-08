@@ -31,14 +31,22 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
-      - run: python -X utf8 tests/legacy_rate.py tests/checks.py
-      - run: python -X utf8 tests/legacy_rate.py tests/spec_regression.py
-      - run: python -X utf8 tests/legacy_rate.py tests/patcher_contracts.py
-      - run: python -X utf8 tests/legacy_rate.py tests/featured_contracts.py
-      - run: python -X utf8 tests/legacy_rate.py tests/compiler_contracts.py
-      - run: python -X utf8 tests/review_3105.py --strict
-      - run: node tests/client_visuals.js
-      - run: python -X utf8 tests/review_browser.py
+      - if: success() || failure()
+        run: python -X utf8 tests/legacy_rate.py tests/checks.py
+      - if: success() || failure()
+        run: python -X utf8 tests/legacy_rate.py tests/spec_regression.py
+      - if: success() || failure()
+        run: python -X utf8 tests/legacy_rate.py tests/patcher_contracts.py
+      - if: success() || failure()
+        run: python -X utf8 tests/legacy_rate.py tests/featured_contracts.py
+      - if: success() || failure()
+        run: python -X utf8 tests/legacy_rate.py tests/compiler_contracts.py
+      - if: success() || failure()
+        run: python -X utf8 tests/review_3105.py --strict
+      - if: success() || failure()
+        run: node tests/client_visuals.js
+      - if: success() || failure()
+        run: python -X utf8 tests/review_browser.py
 
   webgl:
     # Legacy optional Playwright evidence is not a dependency of the Python 3.10.5 branch.
