@@ -2,7 +2,7 @@ name: Session regression checks
 
 on:
   push:
-    branches: [main]
+    branches: [main, python-3.10.5-review]
   pull_request:
   workflow_dispatch:
     inputs:
@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   simulation:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     timeout-minutes: 12
     env:
       PYTHONDONTWRITEBYTECODE: '1'
@@ -26,21 +26,25 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@v6
         with:
-          python-version: '3.12'
+          python-version: '3.10.5'
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
           package-manager-cache: false
-      - run: python -X utf8 tests/checks.py
-      - run: python -X utf8 tests/spec_regression.py
-      - run: python -X utf8 tests/patcher_contracts.py
-      - run: python -X utf8 tests/featured_contracts.py
-      - run: python -X utf8 tests/compiler_contracts.py
+      - run: python -X utf8 tests/legacy_rate.py tests/checks.py
+      - run: python -X utf8 tests/legacy_rate.py tests/spec_regression.py
+      - run: python -X utf8 tests/legacy_rate.py tests/patcher_contracts.py
+      - run: python -X utf8 tests/legacy_rate.py tests/featured_contracts.py
+      - run: python -X utf8 tests/legacy_rate.py tests/compiler_contracts.py
+      - run: python -X utf8 tests/review_3105.py --strict
       - run: node tests/client_visuals.js
+      - run: python -X utf8 tests/review_browser.py
 
   webgl:
+    # Legacy optional Playwright evidence is not a dependency of the Python 3.10.5 branch.
+    if: github.event_name == 'workflow_dispatch' && github.ref_name != 'python-3.10.5-review'
     name: WebGL2 (${{ matrix.fixture }})
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     timeout-minutes: 25
     strategy:
       fail-fast: false
@@ -54,7 +58,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@v6
         with:
-          python-version: '3.12'
+          python-version: '3.10.5'
       - uses: actions/setup-node@v6
         with:
           node-version: '24'

@@ -11,6 +11,7 @@
 """
 import heapq
 import struct
+from itertools import chain
 
 from .classes.base import CLASSES, CLASS_ORDER
 from .config import ATTACK_VISUAL_TIME, TICK_HZ, SNAP_EVERY, DIFFICULTIES
@@ -385,7 +386,7 @@ def build_snapshot(w):
     gone = {it[0] for it in w.pdespawn}
     fresh = {it[0] for it in w.pspawn if it[0] not in gone}
     ps = [(p.id, p.kind, p.team, p.x, p.y, p.vx, p.vy, p.r)
-          for p in (*w.pb, *w.eb) if p.id in fresh] if fresh else []
+          for p in chain(w.pb, w.eb) if p.id in fresh] if fresh else []
     ap(S_H2.pack(min(65535, len(ps))))
     for it in ps[:65535]:
         ap(S_PSPAWN.pack(it[0] & 0xFFFFFFFF, it[1] & 0xFF, it[2] & 0xFF, _u8(it[7]), _u16(it[3]), _u16(it[4]),

@@ -963,8 +963,8 @@ async function visuals(browser) {
 async function upgradePlaytest(browser) {
   await game(browser, 'upgrade-playtest', 'complex', 'spammer', async page => {
     const timing = await page.evaluate(() => G.ui.defs.timing);
-    assert.deepEqual(timing, { simulationHz: 60, snapshotHz: 30, subticks: 2 });
-    assert.equal(await page.evaluate(() => G.world.INPUT_DT), 1 / 60);
+    assert.deepEqual(timing, { simulationHz: 64, snapshotHz: 32 });
+    assert.equal(await page.evaluate(() => G.world.INPUT_DT), 1 / 64);
     await page.keyboard.press('c');
     await page.locator('#cards').waitFor({ state: 'visible' });
     assert.match(await page.locator('#cards').innerText(), /Пока нет наград/);

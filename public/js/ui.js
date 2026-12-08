@@ -226,9 +226,10 @@
     U.renderUps();
   };
   G.net.on.cards = (m) => {
+    const same = U.reward?.s === m.s;
     U.reward = m.c?.length ? m : null;
     const phase = G.world.phase;
-    if (U.cardsOpen || (phase === 3 && U.reward)) U.openCards();
+    if (U.cardsOpen || (phase === 3 && U.reward && !same)) U.openCards();
     else U.showCards(null);
     U.rewardButton();
   };
