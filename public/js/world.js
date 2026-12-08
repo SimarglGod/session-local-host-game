@@ -16,7 +16,8 @@
   const TD = new TextDecoder('utf-8');
   const P = 0.125;
   const PLAYER_MARKS = new Set(['aura', 'aura_core', 'aura_guard', 'aura_expand', 'aura_overflow', 'aura_cleanse',
-    'orb', 'orb_linked', 'snowball', 'buff_synergy', 'devotion', 'pusher_reverse', 'compiler_unbound', 'patcher_experiment']);
+    'orb', 'orb_linked', 'snowball', 'buff_synergy', 'devotion', 'pusher_reverse', 'compiler_unbound',
+    'patcher_experiment', 'deployer_reserve']);
 
   function str(dv, o) {
     const n = dv.getUint8(o);

@@ -176,6 +176,23 @@ async function bosses(browser) {
   if (errors.length) throw new AggregateError(errors.map(result => result.reason), 'Boss browser checks failed');
 }
 
+async function textbook(browser) {
+  await game(browser, 'enemy-textbook', 'complex', 'spammer', async page => {
+    const type = await page.evaluate(() => G.ui.defs.et.find(e => e[1] === 'textbook')[0]);
+    await send(page, { cmd: 'enemy', type, near: true, n: 1 });
+    await page.waitForFunction(() => [...G.world.enemies.values()].some(e => e.fl & 64));
+    assert.equal(await page.evaluate(() => [...G.world.projs.values()].filter(p => p.team === 1).length), 0);
+    await shot(page, 'textbook-01-windup');
+    await page.waitForFunction(() => [...G.world.projs.values()].some(p =>
+      G.ui.defs.pk[p.kind]?.[0].startsWith('eletter_')));
+    await shot(page, 'textbook-02-letters');
+    await page.waitForFunction(() => [...G.world.projs.values()].some(p =>
+      G.ui.defs.pk[p.kind]?.[0].startsWith('esym_')));
+    await shot(page, 'textbook-03-symbol');
+    report.mechanics.push({ scene: 'textbook', warnsBeforeFiring: true, volleyAndSymbol: true });
+  });
+}
+
 async function targetAt(page, selector) {
   return page.evaluate(kind => {
     const { cam, world, net } = G;
@@ -418,7 +435,12 @@ async function visualizeDeployer(page) {
   await give(page, 'dp_t_overclock');
   await page.waitForFunction(normal => [...G.world.structs.values()][0].boost > normal, normal);
   await shot(page, 'deployer-03-upgraded-overclock');
-  report.mechanics.push({ scene: 'deployer', boostIntensity: [0, normal, await intensity()] });
+  const upgraded = await intensity();
+  await page.keyboard.press('Shift');
+  const reserve = await mark(page, 'deployer_reserve');
+  assert(await page.evaluate(() => G.world.players.get(G.net.me).bar > 0));
+  await shot(page, 'deployer-04-reserve');
+  report.mechanics.push({ scene: 'deployer', boostIntensity: [0, normal, upgraded], reserveRadius: reserve.r });
 }
 
 async function visualizePusher(page) {
@@ -475,6 +497,7 @@ async function visualizeCompiler(page) {
 }
 
 async function visualizePatcher(page) {
+  await watchEvents(page);
   const hasShot = (page, name) => page.waitForFunction(name => [...G.world.projs.values()].some(p =>
     G.ui.defs.pk[p.kind]?.[0] === name), name);
   await page.mouse.click(840, 360);
@@ -486,7 +509,14 @@ async function visualizePatcher(page) {
   await hasShot(page, 'pt_experiment');
   await shot(page, 'patcher-02-experiment');
   await page.mouse.up();
-  report.mechanics.push({ scene: 'patcher', experimentProjectile: true });
+  await page.keyboard.down('d');
+  await waitTicks(page, 18);
+  await page.keyboard.up('d');
+  await page.keyboard.press('Shift');
+  const rollback = await eventOf(page, 29);
+  assert(rollback.x0 - rollback.x1 > 40);
+  await shot(page, 'patcher-03-rollback');
+  report.mechanics.push({ scene: 'patcher', experimentProjectile: true, rollbackDistance: rollback.x0 - rollback.x1 });
 }
 
 async function visuals(browser) {
@@ -512,8 +542,9 @@ async function main() {
   report.browser = browser.version();
   try {
     if (switches.has('--visuals')) await visuals(browser);
-    if (!switches.has('--controls') && !switches.has('--visuals')) await bosses(browser);
-    if (!switches.has('--bosses') && !switches.has('--visuals')) {
+    if (switches.has('--enemies')) await textbook(browser);
+    if (!switches.has('--controls') && !switches.has('--visuals') && !switches.has('--enemies')) await bosses(browser);
+    if (!switches.has('--bosses') && !switches.has('--visuals') && !switches.has('--enemies')) {
       await deployer(browser);
       await orchestrator(browser);
     }

@@ -174,8 +174,9 @@
           F.ring(e.x1, e.y1, 6, 70, 0.42, c, 6, true, 'softRing');
           if (cls === 'orchestrator') {
             trans.push({ kind: 'link', x0: e.x0, y0: e.y0, x1: e.x1, y1: e.y1, c, t: 0.31, max: 0.31 });
-          } else if (cls === 'autocomplete') {
-            trans.push({ kind: 'skip', x0: e.x0, y0: e.y0, x1: e.x1, y1: e.y1, c, t: 0.42, max: 0.42 });
+          } else if (cls === 'autocomplete' || cls === 'patcher') {
+            const kind = cls === 'patcher' ? 'rollback' : 'skip';
+            trans.push({ kind, x0: e.x0, y0: e.y0, x1: e.x1, y1: e.y1, c, t: 0.42, max: 0.42 });
           }
           if (e.id === N.me) W.predReset(e.x1, e.y1);
           au.play('dash', e.id === N.me ? 1 : 0.4);
@@ -404,6 +405,14 @@
       if (elite) R.spr(S.ring, tmp.x, tmp.y, d * 1.22, d * 1.22, 0, col('#ffd24a'), 0.9, 0);
       if (e.fl & 128) R.spr(S.ring, tmp.x, tmp.y, d * 1.35, d * 1.35, 0, col('#9be7ff'), 0.8, 0);
       if ((e.fl & 64) && ((now >> 5) & 1)) fl = 0.75;
+      if ((e.fl & 64) && U.defs.et[e.type]?.[1] === 'textbook') {
+        const tint = col('#ffb961');
+        const length = r * 4.4;
+        R.sector(tmp.x, tmp.y, length, e.ang, 0.31, tint, 0.24);
+        arcLine(tmp.x, tmp.y, length, e.ang - 0.155, e.ang + 0.155, tint, 0.9);
+        const x = tmp.x + Math.cos(e.ang) * r * 1.05, y = tmp.y + Math.sin(e.ang) * r * 1.05;
+        R.spr(S.glow, x, y, d * 1.6, d * 1.6, 0, tint, 0.75, 0);
+      }
       if (pulse > 0.04) {
         const off = boss ? 0 : r * (0.65 + pulse * 0.35);
         const x = tmp.x + Math.cos(e.ang) * off, y = tmp.y + Math.sin(e.ang) * off;
@@ -583,6 +592,14 @@
           const angle = phase + i * TAU / (lab ? 3 : 2);
           R.spr(S.glow, x + Math.cos(angle) * m.r, y + Math.sin(angle) * m.r, 29, 29, 0, tint, alpha, 0);
         }
+      } else if (name === 'deployer_reserve') {
+        const tint = col('#ffb6e0');
+        R.spr(S.shield || S.ring, x, y, m.r * 2, m.r * 2, now * 0.0012, tint, alpha * 0.8, 0);
+        for (let i = 0; i < 3; i++) {
+          const angle = -now * 0.0024 + i * TAU / 3;
+          const px = x + Math.cos(angle) * m.r, py = y + Math.sin(angle) * m.r;
+          R.spr(S.glow, px, py, 23, 23, 0, col('#ffc253'), 0.9 * alpha, 0);
+        }
       } else if (name === 'aura_guard') {
         R.spr(S.shield || S.ring, x, y, m.r * 2, m.r * 2, 0, col('#dfbcff'), 0.95 * alpha, 0);
       } else if (name === 'snowball' || name === 'buff_synergy' || name === 'devotion') {
@@ -695,6 +712,13 @@
         for (let i = 1; i < 6; i++) {
           const px = t.x0 + (t.x1 - t.x0) * i / 6, py = t.y0 + (t.y1 - t.y0) * i / 6;
           R.spr(S.glow, px, py, 21 + i * 4, 17, heading, t.c, a * i / 6, 0);
+        }
+      } else if (t.kind === 'rollback') {
+        for (let i = 0; i < 5; i++) {
+          const progress = (1 - a + i * 0.13) % 1;
+          const px = t.x0 + (t.x1 - t.x0) * progress, py = t.y0 + (t.y1 - t.y0) * progress;
+          const diameter = 14 + (1 - progress) * 25;
+          R.spr(S.softRing || S.ring, px, py, diameter, diameter, 0, t.c, a * (0.44 + progress * 0.48), 0);
         }
       } else if (t.kind === 'ping') {
         const ph = (now * 0.0015) % 1;

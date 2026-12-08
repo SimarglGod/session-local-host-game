@@ -57,6 +57,9 @@ jobs:
       - run: node tests/browser.cjs --visuals --video
         env:
           SESSION_QA_OUTPUT: tests/_browser/visuals
+      - run: node tests/browser.cjs --enemies --video
+        env:
+          SESSION_QA_OUTPUT: tests/_browser/enemies
       - if: ${{ !inputs.full_boss_review }}
         run: node tests/browser.cjs --bosses
         env:

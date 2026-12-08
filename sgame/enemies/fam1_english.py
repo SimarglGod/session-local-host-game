@@ -140,6 +140,25 @@ def beh_book(w, e, dt):
     pr = e.def_.params
     d = _state(e)
     t = e.tgt
+    d['cd'] = d.get('cd', pr['cd']) - dt
+    if 'aim' in d:
+        e.vx = e.vy = 0.0
+        if w.time < d['fire_at']:
+            return
+        aim = d.pop('aim')
+        e.tele = 0.0
+        if t is None or not w.nav.los(e.x, e.y, t.x, t.y):
+            return
+        if d.get('sym'):
+            k = SYMBOLS[d.get('si', 0) % len(SYMBOLS)]
+            d['si'] = d.get('si', 0) + 1
+            w.enemy_shot(e, k, aim, pr['pspd'] * 0.55, dmg=e.dmg * 1.7, life=3.2, r=10.0)
+        else:
+            for i in range(3):
+                a = aim + (i - 1) * 0.13
+                w.enemy_shot(e, LETTERS[(i + e.id) % len(LETTERS)], a, pr['pspd'], dmg=e.dmg * 0.75, life=2.8)
+        d['sym'] = not d.get('sym')
+        return
     if t is None:
         e.vx = e.vy = 0.0
         return
@@ -155,26 +174,14 @@ def beh_book(w, e, dt):
         sd = pr['strafe']
         e.vx += (-dy / dist * e.spd * sd * e.a - e.vx) * 0.3
         e.vy += (dx / dist * e.spd * sd * e.a - e.vy) * 0.3
-    d['cd'] = d.get('cd', pr['cd']) - dt
     if d['cd'] > 0.0 or not e.los or dist > pr['rmax'] + 90.0:
         return
     d['cd'] = pr['cd'] * w.rnd.uniform(0.85, 1.15)
     e.a = -e.a if e.a else 1.0
-    base = atan2(dy, dx)
-    if d.get('sym'):
-        # символ: тяжёлый и медленный — «вопрос на засыпку»
-        k = SYMBOLS[d.get('si', 0) % len(SYMBOLS)]
-        d['si'] = d.get('si', 0) + 1
-        d['sym'] = False
-        _warn(w, e.x + cos(base) * 90.0, e.y + sin(base) * 90.0, 52.0, 1)
-        w.enemy_shot(e, k, base, pr['pspd'] * 0.55, dmg=e.dmg * 1.7, life=3.2, r=10.0)
-    else:
-        # буквы: быстрый веер
-        d['sym'] = True
-        for i in range(3):
-            a = base + (i - 1) * 0.13
-            w.enemy_shot(e, LETTERS[(i + e.id) % len(LETTERS)], a, pr['pspd'], dmg=e.dmg * 0.75, life=2.8)
-    e.ang = base
+    e.vx = e.vy = 0.0
+    e.ang = d['aim'] = atan2(dy, dx)
+    e.tele = 0.46 if d.get('sym') else 0.32
+    d['fire_at'] = w.time + e.tele
 
 
 def _many_kids(w, e):

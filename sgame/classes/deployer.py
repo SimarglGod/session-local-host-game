@@ -111,6 +111,7 @@ class Deployer(ClassDef):
         c['kind'] = ST_TURRET
         c['fcd'] = 0.0
         c['boost_t'] = 0.0
+        c['reserve_fx'] = (0.0, 0.0)
         c['work'] = None            # [сооружение, прогресс] — локальная модернизация
         c['structs'] = []           # мои сооружения
         c['infra'] = 0.0            # сила действующей инфраструктуры
@@ -300,9 +301,15 @@ class Deployer(ClassDef):
             return
         m = p.mods
         bar = (DP_RES_BAR + DP_RES_BAR_PER * c['infra']) * (1.0 + m['dp_res_pow'] / 100.0)
-        w.add_barrier(p, bar)
+        granted = w.add_barrier(p, bar)
+        c['reserve_fx'] = (w.time + DP_RES_TIME, 34.0 + min(30.0, granted * 0.26))
         w.add_status(p, 'speed_up', DP_RES_SPEED, DP_RES_TIME, p)
         w.fx.append(('text', p.x, p.y, 'Резервное питание', 0))
+
+    def visuals(self, w, p):
+        until, radius = p.c['reserve_fx']
+        if until > w.time and p.barrier > 0.0:
+            w.mark(p, 'deployer_reserve', p.x, p.y, radius, min(1.0, (until - w.time) * 2.0))
 
     # ------------------------------------------------------------------ E: ремонт и модернизация
     def use(self, w, p):

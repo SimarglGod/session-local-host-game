@@ -12,7 +12,7 @@ from sgame.config import FREE_RARITY
 from sgame.defs import ENEMY, P_BULLET
 from sgame.director import SESSION_COUNTS
 from sgame.enemies.core import ETYPE_BY_KEY
-from sgame.enemies.fam1_english import _hw_buff, _hw_unbuff
+from sgame.enemies.fam1_english import _hw_buff, _hw_unbuff, beh_book
 from sgame.entities import make_ctx
 from sgame.hazards import Z_RECT
 from sgame.maps import MAP_ORDER
@@ -34,6 +34,24 @@ def scenario(cls, map_name='campus', party=1):
 
 
 class FinalSpecRegressions(unittest.TestCase):
+    def test_textbook_warns_before_firing_and_keeps_its_aim(self):
+        w, p = scenario('spammer', 'complex')
+        e = w.spawn_enemy(ETYPE_BY_KEY['textbook'].id, p.x - 245.0, p.y)
+        e.tgt, e.los, e.d = p, True, {'cd': 0.0}
+        beh_book(w, e, 1.0 / 30.0)
+        self.assertAlmostEqual(e.tele, 0.32)
+        self.assertEqual(len(w.eb), 0)
+        w.time = 0.22
+        p.y += 60.0
+        beh_book(w, e, 1.0 / 30.0)
+        self.assertEqual(len(w.eb), 0)
+        w.time = 0.36
+        beh_book(w, e, 1.0 / 30.0)
+        self.assertEqual(len(w.eb), 3)
+        self.assertAlmostEqual(w.eb[1].vx, e.def_.params['pspd'])
+        self.assertAlmostEqual(w.eb[1].vy, 0.0)
+        self.assertEqual(e.tele, 0.0)
+
     def test_health_cards_change_real_health_and_barrier_synergy(self):
         w, p = scenario('deployer')
         self.assertEqual(p.max_hp, 140.0)

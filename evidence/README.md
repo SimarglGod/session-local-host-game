@@ -13,6 +13,7 @@ npm ci --prefix tests --ignore-scripts
 node tests/node_modules/playwright/cli.js install chromium --only-shell
 node tests/browser.cjs --controls --video
 node tests/browser.cjs --visuals --video
+node tests/browser.cjs --enemies --video
 node tests/browser.cjs --bosses --all-attacks
 ```
 
