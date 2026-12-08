@@ -962,6 +962,11 @@ async function visuals(browser) {
 
 async function upgradePlaytest(browser) {
   await game(browser, 'upgrade-playtest', 'complex', 'spammer', async page => {
+    await page.keyboard.press('c');
+    await page.locator('#cards').waitFor({ state: 'visible' });
+    assert.match(await page.locator('#cards').innerText(), /Пока нет наград/);
+    await page.keyboard.press('c');
+    await page.locator('#cards').waitFor({ state: 'hidden' });
     // Exercise the real F2 controls rather than sending grants directly.
     const hp = await page.evaluate(() => G.ui.you.stats.find(s => s[0] === 'max_hp')[1]);
     await page.keyboard.press('F2');
@@ -975,6 +980,16 @@ async function upgradePlaytest(browser) {
     await page.waitForFunction(() => G.ui.you.ups.some(u => u[0] === 'sp_l_domino'));
     await page.locator('#sandbox [data-cmd="close"]').click();
 
+    await send(page, { cmd: 'money', n: 500 });
+    await page.waitForFunction(() => G.ui.you.wallet >= 500);
+    await page.locator('#shop-button').click();
+    await page.locator('#break [data-act="buy"][data-p="0"]').click();
+    await page.waitForFunction(() => G.ui.reward?.src === 'shop0' && G.ui.you.wallet === 400);
+    await page.locator('#break [data-act="close-shop"]').click();
+    await page.keyboard.press('c');
+    await page.locator('#cards .card').first().waitFor({ state: 'visible' });
+    await page.keyboard.press('1');
+    await page.waitForFunction(() => !G.ui.reward);
     // A real boss reward must open with C and be accepted by the server.
     await send(page, { cmd: 'boss', stage: 1 });
     await page.waitForFunction(() => [...G.world.enemies.values()].some(e => e.fl & 2));
@@ -985,8 +1000,11 @@ async function upgradePlaytest(browser) {
       const id = G.ui.reward.c[0][0];
       return { id, level: (G.ui.you.ups.find(u => u[0] === id)?.[3] || 0) + 1 };
     });
-    await page.locator('#reward-button').click();
+    await page.keyboard.press('c');
     await page.locator('#cards .card').first().waitFor({ state: 'visible' });
+    await page.keyboard.press('c');
+    await page.locator('#cards').waitFor({ state: 'hidden' });
+    await page.keyboard.press('c');
     await page.locator('#cards .card').first().click();
     await page.waitForFunction(({ id, level }) =>
       G.ui.you.ups.some(u => u[0] === id && u[3] === level), choice);

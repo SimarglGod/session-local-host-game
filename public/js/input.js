@@ -33,7 +33,7 @@
 
   window.addEventListener('keydown', (e) => {
     const tg = e.target;
-    if (tg && (tg.tagName === 'INPUT' || tg.tagName === 'SELECT' || tg.tagName === 'TEXTAREA')) {
+    if (tg && tg.getClientRects?.().length && (tg.tagName === 'INPUT' || tg.tagName === 'SELECT' || tg.tagName === 'TEXTAREA' || tg.isContentEditable)) {
       if (I.chat && tg.id === 'chatinput') {
         if (e.key === 'Enter') { const v = tg.value.trim(); if (v) G.net.send({ t: 'chat', msg: v }); I.setChat(false); e.preventDefault(); }
         else if (e.key === 'Escape') I.setChat(false);
@@ -51,11 +51,13 @@
     if (I.chat) return;
     if (c === b.up || c === b.down || c === b.left || c === b.right || c.startsWith('Arrow') || c === 'Space' || c === 'Tab') e.preventDefault();
     if (e.repeat) return;
+    if (c === b.reward && G.ui && (G.world.phase === 2 || G.world.phase === 3)) {
+      e.preventDefault(); G.ui.toggleCards(); return;
+    }
     I.keys[c] = true;
     if (c === b.shift || c === 'ShiftRight') I.pend.shift = true;
     else if (c === b.q) I.pend.q = true;
     else if (c === b.dismantle) I.pend.dismantle = true;
-    else if (c === b.reward) { if (G.ui) G.ui.toggleCards(); }
     else if (c === b.reload) I.pend.reload = true;
     else if (c === b.chat) { I.setChat(true); e.preventDefault(); }
     else if (c === b.menu) { if (G.ui) G.ui.toggleSettings(); }

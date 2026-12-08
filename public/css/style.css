@@ -158,6 +158,7 @@ input:focus, select:focus { border-color:var(--acc); }
 .card-hint { margin:13px 0 0; color:#aab8ca; font-size:12px; }
 
 /* перерыв: магазин и передача валюты */
+#shop-button { position:fixed; left:16px; bottom:16px; z-index:4; }
 #break { position:fixed; left:16px; bottom:16px; z-index:4; width:310px; background:rgba(16,22,36,.94); border:1px solid var(--line); border-radius:12px; padding:12px 14px; pointer-events:auto; }
 #break h3 { margin:0 0 8px; font-size:15px; color:var(--acc); }
 #break .pack { display:flex; align-items:center; gap:8px; background:#101624; border:1px solid var(--line); border-radius:8px; padding:6px 8px; margin-bottom:6px; cursor:pointer; }

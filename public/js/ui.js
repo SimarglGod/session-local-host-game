@@ -32,7 +32,7 @@
   const iconPath = (name) => '/assets/icons/' + name + '.svg';
   const portraitPath = (id) => 'assets/players/' + (id === 'spammer' ? 'spamer' : id) + '.svg';
   const U = (G.ui = { myCls: '', joined: false, lobby: [], host: 0, cfg: { mode: 'session', map: 'campus', bots: 0 }, defs: null,
-    you: null, cards: null, cardSet: 0, end: null, names: new Map(), lastHud: 0, lastBreak: 0, annUntil: 0, perfOn: false,
+    you: null, cards: null, cardsOpen: false, shopOpen: false, cardSet: 0, end: null, names: new Map(), lastHud: 0, lastBreak: 0, annUntil: 0, perfOn: false,
     statsOn: false, sbxOn: false, setOn: false, tx: 0, ak: [''], cache: {}, miniBg: null, ready: {},
     set: { particles: 1, ally: 0.6, numbers: true, flashes: 1, zoom: 1 } });
   try {
@@ -81,11 +81,13 @@
     });
     $('cards').addEventListener('click', (e) => { const el = e.target.closest('.card'); if (el) U.pickCard(+el.dataset.i); });
     $('reward-button').onclick = () => U.toggleCards();
+    $('shop-button').onclick = () => { U.shopOpen = true; U.renderBreak(G.world.players.get(G.net.me)); $('shop-button').classList.add('hidden'); };
     $('break').addEventListener('click', (e) => {
       const el = e.target.closest('[data-act]');
       if (!el) return;
       const act = el.dataset.act;
-      if (act === 'buy') G.net.send({ t: 'buy', pack: +el.dataset.p, tx: ++U.tx });
+      if (act === 'close-shop') { U.shopOpen = false; $('break').classList.add('hidden'); $('shop-button').classList.remove('hidden'); if (document.activeElement?.closest('#break')) document.activeElement.blur(); }
+      else if (act === 'buy' && !el.classList.contains('off')) G.net.send({ t: 'buy', pack: +el.dataset.p, tx: ++U.tx });
       else if (act === 'give') {
         const n = Math.floor(+$('giveN').value);
         if (n > 0) G.net.send({ t: 'give', to: +$('giveTo').value, n: n, tx: ++U.tx });
@@ -209,7 +211,10 @@
     const same = U.reward?.s === m.s;
     U.reward = m.c?.length ? m : null;
     const phase = G.world.phase;
-    if (!U.reward || !same) U.showCards(phase === 3 ? m.c : null, m.s, m.src);
+    if (!same || !U.reward) {
+      if (U.cardsOpen || (phase === 3 && U.reward)) U.openCards();
+      else U.showCards(null);
+    }
     U.rewardButton();
   };
   G.net.on.control_notice = (m) => {
@@ -236,7 +241,13 @@
     $('results').classList.toggle('hidden', !ended);
     $('join').classList.toggle('hidden', U.joined);
     $('room').classList.toggle('hidden', !U.joined);
-    if (!inGame) { U.showCards(null); $('break').classList.add('hidden'); }
+    if (!inGame || ended) {
+      U.showCards(null); U.shopOpen = false; U.cardPhase = null;
+      $('break').classList.add('hidden'); $('shop-button').classList.add('hidden');
+      if (!inGame) U.reward = null;
+    }
+    if (document.activeElement && !document.activeElement.getClientRects().length) document.activeElement.blur();
+    U.rewardButton();
     if (ended) U.renderEnd();
   };
 
@@ -271,9 +282,9 @@
 
   U.showCards = function (c, s, src) {
     const box = $('cards');
-    if (!c || !c.length) { U.cards = null; box.classList.add('hidden'); box.innerHTML = ''; return; }
-    if (!U.cards) G.input.reset();
-    U.cards = c; U.cardSet = s;
+    if (!c || !c.length) { U.cards = null; U.cardsOpen = false; box.classList.add('hidden'); box.innerHTML = ''; return; }
+    if (!U.cardsOpen) G.input.reset();
+    U.cardsOpen = true; U.cards = c; U.cardSet = s;
     box.classList.remove('hidden');
     box.innerHTML = '<h2 id="card-title">Выбери улучшение</h2>' + (SRC[src] ? '<p class="card-source">' + esc(SRC[src]) + '</p>' : '') +
       '<div class="card-options" style="--options:' + c.length + '">' + c.map((u, i) => {
@@ -289,21 +300,34 @@
   };
   U.rewardButton = function () {
     const button = $('reward-button');
-    button.classList.toggle('hidden', !U.reward || G.world.phase >= 4);
-    if (U.reward) set('reward-button', (U.cards ? 'Свернуть' : 'Улучшения · ' + (1 + U.reward.queued))
+    const active = U.joined && (G.world.phase === 2 || G.world.phase === 3);
+    button.classList.toggle('hidden', !active);
+    set('reward-button', (U.cardsOpen ? 'Свернуть' : 'Улучшения · ' + (U.reward ? 1 + (U.reward.queued || 0) : 0))
       + ' [' + G.input.keyName(G.input.bind.reward) + ']');
   };
+  U.openCards = function () {
+    if (U.reward) {
+      const { c, s, src } = U.reward;
+      U.showCards(c, s, src);
+    } else {
+      G.input.reset();
+      U.cards = null; U.cardsOpen = true;
+      const box = $('cards');
+      box.classList.remove('hidden');
+      box.innerHTML = '<h2 id="card-title">Улучшения</h2><p class="card-hint">Пока нет наград. Заверши волну, проект, победи преподавателя или купи пакет в магазине.</p>';
+    }
+  };
   U.toggleCards = function () {
-    if (!U.reward) return;
-    const { c, s, src } = U.reward;
-    U.showCards(U.cards ? null : c, s, src);
+    if (!U.joined || (G.world.phase !== 2 && G.world.phase !== 3)) return;
+    if (U.cardsOpen) U.showCards(null);
+    else U.openCards();
     U.rewardButton();
   };
   U.pickCard = function (i) {
     if (!U.cards || !U.cards[i]) return;
     const k = U.cards[i][0], s = U.cardSet;
-    U.cards = U.reward = null;
-    $('cards').classList.add('hidden');
+    U.reward = null;
+    U.showCards(null);
     U.rewardButton();
     G.net.send({ t: 'pick', k: k, s: s });
   };
@@ -371,11 +395,19 @@
     const W = G.world, ph = W.phase, N = G.net;
     if (!U.joined || ph === 0) return;
     if (U.cardPhase !== ph) {
-      if (ph === 3 && U.reward && !U.cards) U.showCards(U.reward.c, U.reward.s, U.reward.src);
-      if (ph !== 3 && U.cards) U.showCards(null);
+      if (ph === 3) {
+        U.shopOpen = true;
+        if (U.reward && !U.cardsOpen) U.openCards();
+      }
+      if (ph !== 2 && ph !== 3) U.showCards(null);
+      if (ph !== 3 && U.cfg.mode !== 'sandbox') U.shopOpen = false;
       U.cardPhase = ph;
       U.rewardButton();
     }
+    const canShop = ph === 3 || (ph === 2 && U.cfg.mode === 'sandbox');
+    $('shop-button').classList.toggle('hidden', !canShop || U.shopOpen);
+    if (canShop && U.shopOpen) U.renderBreak(W.players.get(N.me));
+    else $('break').classList.add('hidden');
     $('control-notice').classList.toggle('hidden', !(now < U.noticeUntil));
     const me = W.players.get(N.me);
     const total = U.cfg.mode === 'session' ? ' / 36' : '';
@@ -458,25 +490,29 @@
     }
     $('vignette').style.opacity = String(Math.max(G.fx.hurt * 0.8 * U.set.flashes, me && (me.fl & 1) ? 0.5 : 0));
     U.drawMini();
-    if (ph === 3) U.renderBreak(me); else if (!$('break').classList.contains('hidden')) $('break').classList.add('hidden');
+
   };
 
   U.renderBreak = function (me) {
     const box = $('break');
     box.classList.remove('hidden');
     const wallet = me ? Math.floor(me.wallet) : 0;
-    const key = wallet + '|' + U.lobby.length + '|' + (U.ready[G.net.me] ? 1 : 0) + '|' + G.world.paused + '|' + U.host + '|' + (U.you ? U.you.ups.length : 0);
-    if (key === U.lastBreak) { set('brTimer', G.world.paused ? 'Пауза' : 'Следующая волна через ' + Math.max(0, Math.ceil(G.world.phaseT)) + ' с'); return; }
+    const inBreak = G.world.phase === 3;
+    const timer = inBreak ? (G.world.paused ? 'Пауза' : 'Следующая волна через ' + Math.max(0, Math.ceil(G.world.phaseT)) + ' с') : 'Тестовый магазин песочницы';
+    const key = inBreak + '|' + wallet + '|' + U.lobby.length + '|' + (U.ready[G.net.me] ? 1 : 0) + '|' + G.world.paused + '|' + U.host + '|' + (U.you ? U.you.ups.length : 0);
+    if (key === U.lastBreak) { $('brTimer').textContent = timer; return; }
     U.lastBreak = key;
     const others = U.lobby.filter((p) => p.id !== G.net.me && p.online);
-    box.innerHTML = '<h3>Перерыв · ресурсы: ' + wallet + '</h3>' + PACKS.map((p, i) =>
+    box.innerHTML = '<h3>Магазин улучшений · ресурсы: ' + wallet + '</h3>' + PACKS.map((p, i) =>
       '<div class="pack' + (wallet < p[2] ? ' off' : '') + '" data-act="buy" data-p="' + i + '"><b>' + p[0] + '<br><small>' + p[1] +
       '</small></b><i>' + p[2] + '</i></div>').join('') +
       (others.length ? '<div class="row"><select id="giveTo">' + others.map((p) => '<option value="' + p.id + '">' + esc(p.name) + '</option>').join('') +
         '</select><input id="giveN" type="number" min="1" value="50"><button class="ghost" data-act="give">Передать</button></div>' : '') +
-      '<div class="row"><button data-act="ready" data-v="' + (U.ready[G.net.me] ? 1 : 0) + '">' + (U.ready[G.net.me] ? 'Не готов' : 'Готов') + '</button>' +
-      (U.host === G.net.me ? '<button class="ghost" data-act="pause">' + (G.world.paused ? 'Продолжить' : 'Пауза') + '</button>' : '') + '</div>' +
+      '<div class="row">' + (inBreak ? '<button data-act="ready" data-v="' + (U.ready[G.net.me] ? 1 : 0) + '">' + (U.ready[G.net.me] ? 'Не готов' : 'Готов') + '</button>' +
+      (U.host === G.net.me ? '<button class="ghost" data-act="pause">' + (G.world.paused ? 'Продолжить' : 'Пауза') + '</button>' : '') : '') +
+      '<button class="ghost" data-act="close-shop">Закрыть</button></div>' +
       '<div class="timer" id="brTimer"></div>';
+    $('brTimer').textContent = timer;
   };
 
   // ------------------------------------------------------------------ миникарта
@@ -510,7 +546,7 @@
   };
 
   // ------------------------------------------------------------------ панели
-  U.modal = function () { return U.setOn || U.statsOn || U.sbxOn || !!U.cards; };
+  U.modal = function () { return U.setOn || U.statsOn || U.sbxOn || U.cardsOpen; };
 
   U.showStats = function (on) {
     if (on === U.statsOn) return;

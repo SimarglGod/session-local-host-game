@@ -453,9 +453,10 @@ def handle_msg(w, p, m, is_host):
     elif t == 'pick':
         if not w.pick(p, m.get('k'), m.get('s')):
             p.msgs.append({'t': 'nope', 'msg': 'Это улучшение уже недоступно'})
+            p.msgs.append(w.pending_cards(p) if p.cards else {'t': 'cards', 'c': None, 'src': ''})
     elif t == 'buy':
-        if w.phase != 'break':
-            p.msgs.append({'t': 'nope', 'msg': 'Магазин работает только в перерыве'})
+        if w.phase != 'break' and not (w.sbx is not None and w.phase == 'wave'):
+            p.msgs.append({'t': 'nope', 'msg': 'Магазин работает в перерыве или песочнице'})
         elif not valid_tx(m.get('tx')) or not w.eco.buy(p, m.get('pack'), m.get('tx')):
             p.msgs.append({'t': 'nope', 'msg': 'Покупка недоступна'})
         else:

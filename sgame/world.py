@@ -151,6 +151,7 @@ class World(CombatMixin, ProjMixin, HazardMixin, EnemyMixin, UnitMixin, PlayerMi
             p.x, p.y = self.nav.resolve(x, y, p.r)
             p.ready = False
             p.msgs.append(self.you_msg(p))
+            p.msgs.append({'t': 'cards', 'c': None, 'src': ''})
         self.phase = 'countdown'
         self.phase_t = COUNTDOWN
         self.fx.append(('go',))
