@@ -21,7 +21,7 @@ node tests/browser.cjs --bosses --all-attacks
 
 Кадры PNG, видео WebM и `report.json` сохраняются в `tests/_browser/`. `SESSION_QA_OUTPUT` позволяет указать отдельный каталог. `--class=context` оставляет один класс в `--visuals`, `--stage=1` оставляет одного преподавателя. `--video` вместе с `--all-attacks` записывает отдельный ролик каждого из девяти преподавателей. На Linux для установки Chromium на пустую машину добавьте `--with-deps`.
 
-GitHub Actions сохраняет эти файлы в артефакт `gameplay-evidence`. При ручном запуске workflow параметр `full_boss_review` включает все атаки. [Прогоны GitHub Actions](https://github.com/SimarglGod/session-local-host-game/actions/workflows/regression.yml)
+GitHub Actions сохраняет файлы каждой браузерной группы в свой артефакт `gameplay-evidence-*`. При ручном запуске workflow параметр `full_boss_review` включает все атаки. [Прогоны GitHub Actions](https://github.com/SimarglGod/session-local-host-game/actions/workflows/regression.yml)
 
 `ON_SCREEN` означает, что клиент получил атаку и в пределах кадра наблюдал её снаряд, область, луч, фронт или призванного противника. Это первый шаг проверки отдельной атаки. Для её приёмки нужны сравнение с §8 и сценарии из §9.2, включая уклонение, смерть источника и перекрытие угроз.
 

@@ -604,20 +604,34 @@ async function aimAt(page, unit, player = false) {
 
 async function patcherPoison(page) {
   await watchEvents(page);
-  for (const id of ['pt_weak', 'pt_poison', 'pt_spread']) await give(page, id);
+  const base = ['pt_weak', 'pt_poison', 'pt_spread'];
+  for (const id of base) await give(page, id);
   const target = await placeEnemy(page, [154, 0]);
   await placeEnemy(page, [170, 72]);
-  await page.mouse.click(...await aimAt(page, target));
-  await page.waitForFunction(id => G.world.enemies.get(id)?.sb & 2, target);
+  await page.mouse.move(...await aimAt(page, target));
+  await page.mouse.down();
+  try {
+    await page.waitForFunction(id => G.world.enemies.get(id)?.sb & 2, target);
+  } finally {
+    await page.mouse.up();
+  }
   assert.equal(await page.evaluate(() => observedEvents.filter(e => e.k === 3 && e.kind === 7).length), 0);
   await shot(page, 'patcher-poison-01-normal');
-  for (const id of ['patcher_l_toxic', 'patcher_l_reaction', 'patcher_l_rot']) await give(page, id);
-  await page.mouse.click(...await aimAt(page, target));
-  await page.waitForFunction(() => observedEvents.some(e => e.k === 3 && e.kind === 7));
-  await markedPulse(page, 9);
-  await shot(page, 'patcher-poison-02-reaction-and-stacks');
-  await markedPulse(page, 6);
-  await shot(page, 'patcher-poison-03-organ-decay');
+  await resetArena(page);
+  for (const id of [...base, 'patcher_l_toxic', 'patcher_l_reaction', 'patcher_l_rot']) await give(page, id);
+  const upgraded = await placeEnemy(page, [154, 0]);
+  await placeEnemy(page, [170, 72]);
+  await page.mouse.move(...await aimAt(page, upgraded));
+  await page.mouse.down();
+  try {
+    await page.waitForFunction(() => observedEvents.some(e => e.k === 3 && e.kind === 7));
+    await markedPulse(page, 9);
+    await shot(page, 'patcher-poison-02-reaction-and-stacks');
+    await markedPulse(page, 6);
+    await shot(page, 'patcher-poison-03-organ-decay');
+  } finally {
+    await page.mouse.up();
+  }
   report.mechanics.push({ scene: 'patcher-poison', compounds: ['pt_spread', 'patcher_l_toxic', 'patcher_l_reaction', 'patcher_l_rot'] });
 }
 

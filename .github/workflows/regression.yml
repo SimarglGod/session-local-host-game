@@ -38,8 +38,15 @@ jobs:
       - run: node tests/client_visuals.js
 
   webgl:
+    name: WebGL2 (${{ matrix.fixture }})
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        fixture: [controls, visuals, enemies, talents, phases, bosses]
+    env:
+      SESSION_QA_OUTPUT: tests/_browser
     steps:
       - uses: actions/checkout@v6
         with:
@@ -53,33 +60,18 @@ jobs:
           package-manager-cache: false
       - run: npm ci --prefix tests --ignore-scripts
       - run: node tests/node_modules/playwright/cli.js install --with-deps chromium --only-shell
-      - run: node tests/browser.cjs --controls --video
+      - if: ${{ matrix.fixture != 'bosses' }}
+        run: node tests/browser.cjs "--$SESSION_QA_SUITE" --video
         env:
-          SESSION_QA_OUTPUT: tests/_browser/controls
-      - run: node tests/browser.cjs --visuals --video
-        env:
-          SESSION_QA_OUTPUT: tests/_browser/visuals
-      - run: node tests/browser.cjs --enemies --video
-        env:
-          SESSION_QA_OUTPUT: tests/_browser/enemies
-      - run: node tests/browser.cjs --talents --video
-        env:
-          SESSION_QA_OUTPUT: tests/_browser/talents
-      - run: node tests/browser.cjs --phases --video
-        env:
-          SESSION_QA_OUTPUT: tests/_browser/boss-phases
-      - if: ${{ !inputs.full_boss_review }}
+          SESSION_QA_SUITE: ${{ matrix.fixture }}
+      - if: ${{ matrix.fixture == 'bosses' && !inputs.full_boss_review }}
         run: node tests/browser.cjs --bosses
-        env:
-          SESSION_QA_OUTPUT: tests/_browser/bosses
-      - if: ${{ inputs.full_boss_review }}
+      - if: ${{ matrix.fixture == 'bosses' && inputs.full_boss_review }}
         run: node tests/browser.cjs --bosses --all-attacks --video
-        env:
-          SESSION_QA_OUTPUT: tests/_browser/bosses
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: gameplay-evidence
+          name: gameplay-evidence-${{ matrix.fixture }}
           path: tests/_browser
           if-no-files-found: warn
           retention-days: 14
