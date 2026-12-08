@@ -56,7 +56,8 @@ WORLD = World(args.map, seed=args.seed)
 WORLD.bots = Bots(WORLD)
 WORLD.cfg['mode'] = args.mode
 WORLD.cfg['bots'] = max(0, min(C.MAX_PLAYERS, args.bots))
-WORLD.netstat = {'tick_ms': 0.0, 'snap_ms': 0.0, 'kbps': 0.0, 'tick_max': 0.0}
+WORLD.netstat = {'tick_ms': 0.0, 'snap_ms': 0.0, 'kbps': 0.0, 'tick_max': 0.0,
+                 'ticks': 0, 'snapshots': 0, 'ticks_total_ms': 0.0, 'snapshots_total_ms': 0.0}
 STEP_ERRORS = [0]             # сколько тиков симуляции завершилось ошибкой (см. game_loop)
 STATIC = net.static_defs()
 CLIENTS = {}
@@ -348,6 +349,8 @@ def status_obj():
     ns = WORLD.netstat
     return {'tick_hz': C.TICK_HZ, 'tick_ms': round(ns['tick_ms'], 3), 'tick_max_ms': round(ns['tick_max'], 3),
             'snap_ms': round(ns['snap_ms'], 3), 'kbps': round(ns['kbps'], 1), 'clients': len(CLIENTS),
+            'sample': {k: ns[k] for k in ('ticks', 'snapshots', 'ticks_total_ms', 'snapshots_total_ms')},
+            'phase_seconds': {k: v for k, v in WORLD.prof.items() if k not in ('max', 'n')},
             'phase': WORLD.phase, 'wave': WORLD.dir.wave, 'players': len(WORLD.plist), 'seed': args.seed,
             'wave_planned': WORLD.dir.total, 'wave_peak': WORLD.dir.peak_alive,
             'enemies': len(WORLD.enemies), 'projectiles': len(WORLD.pb) + len(WORLD.eb),
@@ -430,6 +433,8 @@ async def game_loop():
             el = (time.perf_counter() - t0) * 1000.0
             ns = WORLD.netstat
             ns['tick_ms'] = ns['tick_ms'] * 0.95 + el * 0.05
+            ns['ticks'] += 1
+            ns['ticks_total_ms'] += el
             if el > ns['tick_max']:
                 ns['tick_max'] = el
             acc -= dt
@@ -449,7 +454,10 @@ async def game_loop():
             t0 = time.perf_counter()
             data = frame(net.build_snapshot(WORLD))
             ns = WORLD.netstat
-            ns['snap_ms'] = ns['snap_ms'] * 0.9 + (time.perf_counter() - t0) * 100.0
+            elapsed_ms = (time.perf_counter() - t0) * 1000.0
+            ns['snap_ms'] = ns['snap_ms'] * 0.9 + elapsed_ms * 0.1
+            ns['snapshots'] += 1
+            ns['snapshots_total_ms'] += elapsed_ms
             sent += len(data)
             for cl in list(CLIENTS.values()):
                 try:

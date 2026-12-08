@@ -15,7 +15,7 @@ from .director import Director
 from .economy import Economy
 from .enemies.core import EnemyMixin
 from .grid import SpatialHash
-from .hazards import HazardMixin
+from .hazards import HazardMixin, ZF_CANCELLED
 from .maps import get_map
 from .nav import NavGrid
 from .players import STATUS_EVERY, PlayerMixin
@@ -182,7 +182,7 @@ class World(CombatMixin, ProjMixin, HazardMixin, EnemyMixin, UnitMixin, PlayerMi
         self.eco.give_all(40 + 12 * self.dir.stage + (150 if self.dir.boss_wave else 0))
         self.clear_hostile_projectiles()
         for z in self.zones:
-            if z.team != 0:
+            if z.team != 0 and not z.fl & ZF_CANCELLED:
                 self._zone_visual(z, 2)
         self.zones = [z for z in self.zones if z.team == 0]
         self.areas = [a for a in self.areas if a.team == 0]

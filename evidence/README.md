@@ -14,6 +14,8 @@ node tests/node_modules/playwright/cli.js install chromium --only-shell
 node tests/browser.cjs --controls --video
 node tests/browser.cjs --visuals --video
 node tests/browser.cjs --enemies --video
+node tests/browser.cjs --talents --video
+node tests/browser.cjs --phases --video
 node tests/browser.cjs --bosses --all-attacks
 ```
 
@@ -22,6 +24,8 @@ node tests/browser.cjs --bosses --all-attacks
 GitHub Actions сохраняет эти файлы в артефакт `gameplay-evidence`. При ручном запуске workflow параметр `full_boss_review` включает все атаки. [Прогоны GitHub Actions](https://github.com/SimarglGod/session-local-host-game/actions/workflows/regression.yml)
 
 `ON_SCREEN` означает, что клиент получил атаку и в пределах кадра наблюдал её снаряд, область, луч, фронт или призванного противника. Это первый шаг проверки отдельной атаки. Для её приёмки нужны сравнение с §8 и сценарии из §9.2, включая уклонение, смерть источника и перекрытие угроз.
+
+`--talents` сравнивает базовые и развитые варианты Патчера, Деплойера, Компилятора и Пушера. `--phases` сохраняет кадры и изменения HP на предупреждении, попадании, уклонении и отмене «Свободного падения». Результаты ускоренных постановок механики и волн проверяются отдельно командами `python tests/patcher_contracts.py` и `python tests/featured_contracts.py`.
 
 ## Ревизия карточек
 

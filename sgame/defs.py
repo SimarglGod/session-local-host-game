@@ -78,6 +78,7 @@ STATUS = {
     'regen_up': ('buff', 999, None),
     'heal_up': ('buff', 999, None),
     'invuln': ('buff', 1, None),
+    'patcher_experiment': ('buff', 1, None),
     'thorns': ('buff', 999, None),
     'dmg_down': ('debuff', 4, 0.9),
 }

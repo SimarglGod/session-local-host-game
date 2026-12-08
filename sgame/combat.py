@@ -223,6 +223,8 @@ class CombatMixin:
         od = e.def_.on_death
         if od is not None:
             od(self, e, ctx)
+        if boss:
+            self.cancel_boss_telegraphs(e)
         if boss and not summoned:
             self.on_boss_dead(e, ctx)
 
@@ -368,7 +370,7 @@ class CombatMixin:
         if alive == 0:
             self.defeat('all_down')
 
-    def heal_player(self, p, amount, src=None):
+    def heal_player(self, p, amount, src=None, ctx=None):
         """Лечение игрока. Возвращает (восстановлено, избыток)."""
         if p.downed or p.dead or not p.online or amount <= 0.0:
             return 0.0, 0.0
@@ -385,7 +387,7 @@ class CombatMixin:
         if src is not None and type(src) is Player:
             src.heal += real
             if src.hooks.get('heal'):
-                self.evq.append(('heal', src, None, p, real, over))
+                self.evq.append(('heal', src, ctx, p, real, over))
         if p.hooks.get('healed'):
             self.evq.append(('healed', p, None, real, over, 0))
         return real, over

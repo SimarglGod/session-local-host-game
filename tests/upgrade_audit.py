@@ -73,10 +73,39 @@ DECISIONS = {
                     ''),
     'dp_t_node': ('GATE', 'После dp_u_node. Усиление узла = базовое × (1 + 0,25 × уровень).',
                   'spec_regression: test_coop_cards_and_structure_upgrades_are_gated'),
+    'deployer_l_hot': ('FIX', 'На свободной точке возвращается исходный тип и уровень. Строящаяся копия видна до восстановления.',
+                       'featured_contracts: test_hot_reserve_retains_the_original_level_and_obeys_occupancy'),
+    'compiler_l_mirror': ('FIX', 'Каждое отражение умножает мощность на 1,05, направление и граница определяются стеной.',
+                          'featured_contracts: test_mirror_gains_power_at_the_wall_and_extends_the_same_geometry'),
+    'compiler_l_infinite': ('KEEP', 'Удержание луча повышает фактическую мощность и свечение выше базового потолка.',
+                             'featured_contracts: test_infinite_compilation_burns_past_the_normal_cap_and_resets'),
+    'pusher_l_super': ('KEEP', 'Избыток резонанса усиливает взрыв, сохраняя радиус. При фактическом срабатывании виден золотой импульс.',
+                         'featured_contracts: test_pusher_excess_resonance_and_gravity_are_separate_contributions'),
+    'pusher_l_gravity': ('KEEP', 'При детонации притяжение воздействует на соседей. Схождение дуг отделено от взрыва.',
+                           'featured_contracts: test_pusher_excess_resonance_and_gravity_are_separate_contributions'),
     **{uid: ('GATE', 'Добавлено условие выдачи, исходный коэффициент сохранён.', '')
        for uid in ('dp_up_lvl_cap', 'dp_t_arty', 'dp_t_laser', 'dp_t_service', 'dp_t_shield',
                    'dp_t_wall', 'dp_t_heavy', 'dp_t_bulwark')},
 }
+PATCHER_CONTRACTS = {
+    'overheal': ('FIX', 'Учитывается только избыток прямого лечения других игроков шприцем. Видна оболочка барьера.'),
+    'collective': ('KEEP', 'В пределах 260 px соседи получают 75% силы первой дозы с тем же сроком. Передача видна от союзника.'),
+    'synergy': ('REDESIGN', 'Повторное лечение использует разнообразие ещё действующих препаратов этого медика. Отдельная вспышка смеси.'),
+    'adaptive': ('KEEP', 'При HP ниже 40% лечение ×2 и препараты ×1,5. Укол отмечает импульс ЭКГ.'),
+    'second': ('KEEP', 'Активный собственный препарат предотвращает один смертельный удар. Спасение отмечает крупный крест.'),
+    'perfect': ('FIX', 'Постоянный бонус за вид изученного препарата. Повторные уровни не повторяют награду.'),
+    'evo': ('FIX', 'Усиление своих препаратов ×1,6 сходит за пять секунд. Видны движущиеся бирюзовые штрихи.'),
+    'expkill': ('FIX', 'Убийства продлевают все эффекты сборки вместе с её таймером. Бонус за одну сборку до 6 с.'),
+    'abs': ('KEEP', 'Усиление зависит от числа разных собственных препаратов. Действующие препараты видны цветными точками.'),
+    'roll': ('FIX', 'Возвращает положительные эффекты исторического снимка с их сроком. Перезарядки и кошелёк сохраняются.'),
+    'pandemic': ('REDESIGN', 'Шанс наследовать действующие эффекты погибшей цели 65% для каждого соседа. Распространение видно.'),
+    'mutation': ('FIX', 'Шанс усилить наследуемый эффект 30%. Отдельный фиолетовый штамм. Выдача после открытия распространения.'),
+    'toxic': ('FIX', 'Стопки живут вместе с ядом, новый яд начинает одну стопку. Повторные уколы наращивают эффект.'),
+    'reaction': ('KEEP', 'Три разных эффекта одного медика дают дополнительный взрыв и перезарядку на этой цели.'),
+    'rot': ('REDESIGN', 'Раз в 0,5 с начисляет 0,5% max HP за каждый действующий дебафф. Ступени урона отмечены дугами.'),
+}
+DECISIONS.update({f'patcher_l_{name}': (decision, detail, f'patcher_contracts: test_patcher_l_{name}')
+                  for name, (decision, detail) in PATCHER_CONTRACTS.items()})
 MIGRATIONS = {'ac_t_elite': 'ac_elite', 'pt_t_toxic': 'pt_t_solo'}
 
 

@@ -495,7 +495,8 @@ class Pusher(ClassDef):
         if st is not None:
             over = max(0, st[2] - thr)
         # «Сверхкритическое состояние»: излишки резонанса усиливают взрыв
-        if m['pu_l_super'] > 0.0:
+        supercritical = m['pu_l_super'] > 0.0 and over > 0
+        if supercritical:
             dmg *= 1.0 + m['pu_l_super'] * 0.12 * over
         # «Коллективные колебания»: заражённые соседи усиливают детонацию
         if m['pu_l_collective'] > 0.0:
@@ -511,7 +512,7 @@ class Pusher(ClassDef):
         if m['pu_l_absolute'] > 0.0:
             dmg *= 1.0 + m['pu_l_absolute'] * 0.15 * (cnt - 1)
         # детонация: урон самому противнику и окружающим врагам
-        w.explode(x, y, r, dmg, cx, kind=6)
+        w.explode(x, y, r, dmg, cx, kind=8 if supercritical else 6)
         # сброс резонанса (остаток сохраняется с улучшением)
         residual = over if m['pu_res_save'] > 0.0 else 0
         if not (e.fl & EF_DEAD):
@@ -525,10 +526,11 @@ class Pusher(ClassDef):
             self._spread(w, p, cx, x, y, r * 1.25, gain)
         # «Гравитационная аномалия»: детонация притягивает соседей
         if m['pu_l_gravity'] > 0.0:
-            for o in self._near(w, p, x, y, r):
-                if o is e:
-                    continue
+            nearby = [o for o in self._near(w, p, x, y, r) if o is not e and not o.dead]
+            for o in nearby:
                 w.pull(o, x, y, 420.0)
+            if nearby:
+                w.fx.append(('pulse', x, y, r, 11))
         # У каждой детонации свой шанс. Длинные реакции постепенно затухают.
         if m['pu_l_circuit'] > 0.0 and cx.depth < MAX_CHAIN_DEPTH:
             chance = PU_CIRCUIT_CHANCE * PU_CIRCUIT_DECAY ** max(0, cx.depth - 1)

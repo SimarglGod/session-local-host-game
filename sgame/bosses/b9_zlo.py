@@ -180,7 +180,7 @@ def atk_probability(w, e, at, dt):
                        target.y + sin(angle + i * math.tau / 3) * 145.0) for i in range(3)]
         d['probability'] = candidates
         for x, y in candidates:
-            w.area('probability_hint', x, y, 105.0, 1.0, 1.0, ENEMY, None)
+            w.area('probability_hint', x, y, 105.0, 1.0, 1.0, ENEMY, None, owner=e)
         d['remaining'] = w.rnd.randint(5, 11)
         d['interval'] = 2.65 / d['remaining']
         d['revealed'] = False

@@ -125,6 +125,10 @@ input:focus, select:focus { border-color:var(--acc); }
 #announce.show { opacity:1; }
 #ann-main { font-size:40px; font-weight:900; letter-spacing:4px; text-shadow:0 3px 12px #000; }
 #ann-sub { font-size:17px; color:#dbe4f7; text-shadow:0 2px 8px #000; }
+#announce.combat { width:max-content; max-width:min(440px,65vw); padding:5px 12px; border-radius:8px; background:#101524d9; }
+#announce.combat #ann-main { font-size:clamp(15px,2.1vw,22px); letter-spacing:1px; }
+#announce.combat #ann-sub { font-size:clamp(11px,1.4vw,14px); }
+#announce.combat #ann-sub:empty { display:none; }
 #chat { position:fixed; left:10px; bottom:150px; width:330px; pointer-events:none; }
 #chatlog div { background:rgba(12,16,26,.6); border-radius:6px; padding:2px 7px; margin-top:2px; font-size:12.5px; transition:opacity .6s; width:fit-content; max-width:100%; }
 #chatlog .sys { color:var(--acc); }

@@ -17,7 +17,7 @@
   const P = 0.125;
   const PLAYER_MARKS = new Set(['aura', 'aura_core', 'aura_guard', 'aura_expand', 'aura_overflow', 'aura_cleanse',
     'orb', 'orb_linked', 'snowball', 'buff_synergy', 'devotion', 'pusher_reverse', 'compiler_unbound',
-    'patcher_experiment', 'deployer_reserve']);
+    'patcher_experiment', 'patcher_evolution', 'patcher_compatibility', 'deployer_reserve']);
 
   function str(dv, o) {
     const n = dv.getUint8(o);
@@ -325,6 +325,7 @@
     for (let i = 0; i < n; i++) {
       const flags = dv.getUint8(o + 4);
       const beam = { id: dv.getUint32(o, true), team: flags & 1, kind: dv.getUint8(o + 5),
+        glow: ((flags >> 1) & 31) / 31, mirror: Boolean(flags & 64),
         x0: dv.getUint16(o + 6, true) * P, y0: dv.getUint16(o + 8, true) * P, x1: dv.getUint16(o + 10, true) * P,
         y1: dv.getUint16(o + 12, true) * P, width: dv.getUint8(o + 14), a: dv.getUint8(o + 15) / 255 };
       o += 16;

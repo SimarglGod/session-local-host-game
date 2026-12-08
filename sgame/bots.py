@@ -444,7 +444,7 @@ class Bots:
         target = w.time - p.c.get('roll_t', 4.0)
         best = None
         bd = 1e18
-        for (t, x, y, hp) in h:
+        for (t, x, y, hp, _buffs) in h:
             d = abs(t - target)
             if d < bd:
                 bd = d

@@ -59,7 +59,9 @@ def recalc_stats(w, p):
     e = st.get('slow')
     if e:
         slow = e[0]
-    s['speed'] = num(base['speed'] * (1.0 + m['speed_pct'] / 100.0) * (1.0 + bf('speed_up')) * (1.0 - slow))
+    experiment = bf('patcher_experiment')
+    s['speed'] = num(base['speed'] * (1.0 + m['speed_pct'] / 100.0)
+                     * (1.0 + bf('speed_up') + 0.25 * experiment) * (1.0 - slow))
     dm = 1.0 + m['dmg_pct'] / 100.0
     if m['dmg_mul']:
         dm *= m['dmg_mul']
@@ -70,8 +72,8 @@ def recalc_stats(w, p):
         s['devotion'] = m['dev_syn'] * 0.6 * max(0.0, 1.0 - health)
         dm *= 1.0 + s['devotion']
     damage_buffs = sum(bf(key) for key in ('dmg_up', 'aura_dmg', 'near_dmg', 'far_dmg', 'lowhp_dmg', 'snowball_dmg'))
-    s['dmg'] = num(dm * bsyn * (1.0 + damage_buffs) * (1.0 - bf('dmg_down')))
-    s['rate'] = num((1.0 + m['rate_pct'] / 100.0) * bsyn * (1.0 + bf('rate_up')))
+    s['dmg'] = num(dm * bsyn * (1.0 + damage_buffs + 0.5 * experiment) * (1.0 - bf('dmg_down')))
+    s['rate'] = num((1.0 + m['rate_pct'] / 100.0) * bsyn * (1.0 + bf('rate_up') + 0.4 * experiment))
     s['proj_speed'] = num(1.0 + m['proj_speed_pct'] / 100.0)
     s['proj_count'] = max(0, int(base.get('proj_count', 1) + m['proj_count']))
     s['proj_size'] = num(1.0 + m['proj_size_pct'] / 100.0)
@@ -80,7 +82,7 @@ def recalc_stats(w, p):
     s['reload'] = num(1.0 + m['reload_pct'] / 100.0)
     s['charges'] = max(0.0, base.get('charges', 0.0) + m['charge_flat'])
     s['charge_regen'] = num(1.0 + m['charge_regen_pct'] / 100.0)
-    s['cdr'] = num(1.0 / ((1.0 + m['cdr_pct'] / 100.0) * (1.0 + bf('cdr_up'))))
+    s['cdr'] = num(1.0 / ((1.0 + m['cdr_pct'] / 100.0) * (1.0 + bf('cdr_up') + 0.2 * experiment)))
     s['buff'] = num(1.0 + m['buff_pct'] / 100.0)
     s['debuff'] = num(1.0 + m['debuff_pct'] / 100.0)
     s['cc_res'] = min(0.9, m['cc_res_pct'] / 100.0)

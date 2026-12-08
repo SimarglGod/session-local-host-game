@@ -98,12 +98,24 @@
           break;
         }
         case 3: {
-          if (e.kind === 6) {
+          if (e.kind === 7) {
+            F.ring(e.x, e.y, e.r * 0.3, e.r, 0.48, col('#deff63'), 4);
+            F.burst(e.x, e.y, 14, col('#c792ff'), 225, 15, 0.47);
+            trans.push({ kind: 'medical', effect: 10, x: e.x, y: e.y, r: e.r, t: 0.72, max: 0.72 });
+            au.play('boom', 0.65 * vol(e.x, e.y));
+            break;
+          }
+          if (e.kind === 6 || e.kind === 8) {
             const light = col('#c4fff2'), teal = col('#36dac9');
             F.ring(e.x, e.y, e.r * 0.18, e.r * 1.1, 0.52, teal, 0, true, 'softRing');
             F.ring(e.x, e.y, e.r * 0.1, e.r, 0.32, light, 4);
             F.ring(e.x, e.y, e.r * 0.94, e.r * 0.54, 0.4, teal, 3);
             F.burst(e.x, e.y, 12, light, 210, 14, 0.44);
+            if (e.kind === 8) {
+              F.ring(e.x, e.y, e.r * 0.18, e.r * 0.94, 0.56, col('#fff1aa'), 8, true, 'softRing');
+              F.ring(e.x, e.y, e.r * 0.86, e.r * 0.45, 0.62, col('#ffd581'), 6);
+              trans.push({ kind: 'supercritical', x: e.x, y: e.y, r: e.r, t: 0.7, max: 0.7 });
+            }
             au.play('boom', vol(e.x, e.y));
             break;
           }
@@ -140,8 +152,19 @@
         case 9: if (e.id === N.me) au.play('cast', 1); break;
         case 10: if (e.id === N.me) au.play('dash', 0.7); break;
         case 11: trans.push({ kind: 'cone', id: e.id, r: e.r, arc: e.arc, t: 0.42, max: 0.42 }); au.play('cast', 0.6 * vol(0, 0)); break;
-        case 12: F.ring(e.x, e.y, e.r * 0.2, e.r, 0.35, e.kind ? col('#b388ff') : col('#ffd24a'), 6); break;
-        case 13: trans.push({ kind: 'link', x0: e.x0, y0: e.y0, x1: e.x1, y1: e.y1, c: col(e.kind === 2 ? '#ffb55e' : e.kind ? '#5ee6a0' : '#9be7ff'), t: 0.25, max: 0.25 }); break;
+        case 12:
+          if (e.kind === 11) trans.push({ kind: 'gravity', x: e.x, y: e.y, r: e.r, t: 0.75, max: 0.75 });
+          else if (e.kind === 12) trans.push({ kind: 'rebuild', x: e.x, y: e.y, r: e.r, t: 1, max: 1 });
+          else if (e.kind >= 2) trans.push({ kind: 'medical', effect: e.kind, x: e.x, y: e.y, r: e.r, t: 0.78, max: 0.78 });
+          else F.ring(e.x, e.y, e.r * 0.2, e.r, 0.35, e.kind ? col('#b388ff') : col('#ffd24a'), 6);
+          break;
+        case 13: {
+          const medical = e.kind >= 3, duration = medical ? 0.72 : 0.25;
+          const tint = medical ? ['#a4ffe9', '#d2fc60', '#db98ff'][e.kind - 3] : e.kind === 2 ? '#ffb55e' : e.kind ? '#5ee6a0' : '#9be7ff';
+          trans.push({ kind: medical ? 'dose' : 'link', effect: e.kind, x0: e.x0, y0: e.y0, x1: e.x1, y1: e.y1,
+            c: col(tint), t: duration, max: duration });
+          break;
+        }
         case 14: U.sys(e.s); U.announce(e.s, ''); break;
         case 15: F.text(e.x, e.y, e.s, e.kind ? col('#ffd24a') : WHITE, 20); break;
         case 16:
@@ -152,7 +175,7 @@
           break;
         case 17: { const ed = U.defs.et[e.type]; U.announce(ed ? ed[2].toUpperCase() : 'ПРЕПОДАВАТЕЛЬ', 'Преподаватель вышел на арену'); au.play('boss', 1); F.shake = Math.max(F.shake, 10); break; }
         case 18: { const be = W.enemies.get(e.id); const ed = be ? U.defs.et[be.type] : null; U.sys((ed ? ed[2] : 'Преподаватель') + ': ' + e.s); break; }
-        case 19: { const ed = U.defs.et[e.type]; U.announce((ed ? ed[2].toUpperCase() : 'ПРЕПОДАВАТЕЛЬ') + ' СДАН!', 'Можно выдохнуть'); F.burst(e.x, e.y, 90, col('#ffe066'), 460, 26, 0.9); au.play('win', 0.8); break; }
+        case 19: { const ed = U.defs.et[e.type]; if (ed?.[1] === 'shizik') quiz = null; U.announce((ed ? ed[2].toUpperCase() : 'ПРЕПОДАВАТЕЛЬ') + ' СДАН!', 'Можно выдохнуть'); F.burst(e.x, e.y, 90, col('#ffe066'), 460, 26, 0.9); au.play('win', 0.8); break; }
         case 20: au.play('project', 1); break;
         case 21: au.play('win', 1); break;
         case 22: au.play('lose', 1); break;
@@ -586,12 +609,34 @@
         const lab = name === 'patcher_experiment', size = m.r * 2;
         const tint = col(lab ? '#a2ff77' : '#ffae62');
         const phase = now * (lab ? -0.003 : 0.007);
-        R.spr(S.glow, x, y, size * 1.8, size * 1.8, 0, tint, 0.68 * alpha, 0);
-        R.spr(S.auraEdge, x, y, size, size, 0, tint, 0.72 * alpha, 0);
+        const visibility = lab ? (m.owner === N.me ? 1 : F.set.ally) : alpha;
+        R.spr(S.glow, x, y, size * 1.8, size * 1.8, 0, tint, 0.52 * visibility, 0);
+        R.spr(S.auraEdge, x, y, size, size, 0, tint, 0.72 * visibility, 0);
+        if (lab) arcLine(x, y, m.r * 1.16, -Math.PI / 2, -Math.PI / 2 + TAU * m.a, col('#e4ffb9'), visibility);
         for (let i = 0; i < (lab ? 3 : 2); i++) {
           const angle = phase + i * TAU / (lab ? 3 : 2);
-          R.spr(S.glow, x + Math.cos(angle) * m.r, y + Math.sin(angle) * m.r, 29, 29, 0, tint, alpha, 0);
+          R.spr(S.glow, x + Math.cos(angle) * m.r, y + Math.sin(angle) * m.r, 29, 29, 0, tint, visibility, 0);
         }
+      } else if (name === 'patcher_evolution' || name === 'patcher_compatibility') {
+        const evolution = name === 'patcher_evolution';
+        const count = evolution ? 3 : Math.round((m.r - 24) / 3);
+        for (let i = 0; i < count; i++) {
+          const phase = now * (evolution ? 0.0035 : -0.002) + i * TAU / count;
+          const px = x + Math.cos(phase) * m.r, py = y + Math.sin(phase) * m.r * 0.73;
+          const tint = col(evolution ? '#75ffd0' : MEDICAL_COLORS[i % MEDICAL_COLORS.length]);
+          if (evolution) R.line(px - 12, py + 7, px, py - 4, 3, tint, 0.82 * alpha, true);
+          else R.spr(S.disc, px, py, 8, 8, phase, tint, alpha, 0);
+        }
+      } else if (name === 'deployer_rebuild') {
+        const tint = col('#f589c4'), scale = m.r * 2;
+        const a = m.owner === N.me ? 1 : F.set.ally;
+        R.spr(S.softRing || S.ring, x, y, scale, scale, now * 0.001, tint, a * 0.45, 0);
+        for (let i = 0; i < 4; i++) {
+          const angle = Math.PI / 4 + i * TAU / 4;
+          const px = x + Math.cos(angle) * m.r, py = y + Math.sin(angle) * m.r;
+          R.spr(S.glow, px, py, 18, 18, angle, tint, a * (0.25 + 0.6 * m.a), 0);
+        }
+        arcLine(x, y, m.r, -Math.PI / 2, -Math.PI / 2 + TAU * m.a, col('#ffd7ea'), a);
       } else if (name === 'deployer_reserve') {
         const tint = col('#ffb6e0');
         R.spr(S.shield || S.ring, x, y, m.r * 2, m.r * 2, now * 0.0012, tint, alpha * 0.8, 0);
@@ -655,14 +700,17 @@
     if (W.beams.length) R.blend(true);
     for (const b of W.beams) {
       const beamKind = U.defs?.pk[b.kind]?.[0];
-      const c = col(b.team === 1 ? '#ff3d6e' : beamKind === 'cpbigbeam' ? '#ffe095' : '#ffb347');
+      const c = col(b.team === 1 ? '#ff3d6e' : b.mirror ? '#ffdf95' : beamKind === 'cpbigbeam' ? '#ffe095' : '#ffb347');
       W.beamPosition(b, G.rt, tmp);
       const dx = b.x1 - tmp.x, dy = b.y1 - tmp.y;
       if (dx * (b.x1 - b.x0) + dy * (b.y1 - b.y0) <= 0) continue;
       const w = Math.max(6, b.width * (1.55 + Math.sin(now * 0.035 + b.id) * 0.12));
       const x = (tmp.x + b.x1) / 2, y = (tmp.y + b.y1) / 2, length = Math.hypot(dx, dy), angle = Math.atan2(dy, dx);
-      R.spr(S.line, x, y, length, w * 2.2, angle, c, 0.5 * b.a + 0.2, 0);
-      R.spr(S.line, x, y, length, w * 0.65, angle, WHITE, 0.8, 0);
+      R.spr(S.line, x, y, length, w * (2.2 + 1.4 * b.glow), angle, c, 0.5 * b.a + 0.2, 0);
+      R.spr(S.line, x, y, length, w * (0.65 + 0.34 * b.glow), angle, WHITE, 0.8, 0);
+      if (b.mirror) {
+        R.spr(S.hit_flash || S.glow, tmp.x, tmp.y, w * 3.8, w * 3.8, now * 0.004, col('#fff6cf'), 0.86, 0);
+      }
       if (b.muzzle) R.spr(S.glow, tmp.x, tmp.y, w * 2.5, w * 2.5, 0, c, 0.91, 0);
     }
     if (W.beams.length) R.blend(false);
@@ -676,12 +724,57 @@
       const s = S['pk' + p.kind];
       if (!s) continue;
       const d = p.r * 2.6, a = Math.atan2(p.vy, p.vx), ink = s.ink || WHITE, opacity = team === 1 ? 1 : allyA;
+      if (s.needleWarning) {
+        R.spr(S.glow, p.x, p.y, d * 2.2, d * 1.65, a, col('#ff5064'), 0.85 * opacity, 0);
+        R.line(p.x - Math.cos(a) * d, p.y - Math.sin(a) * d,
+          p.x + Math.cos(a) * d * 0.7, p.y + Math.sin(a) * d * 0.7, 2, col('#ffe8e8'), 0.8 * opacity);
+      }
       if (s.trail && S.projectile_trail && F.q > 0.38) {
         const length = Math.min(74, 17 + Math.hypot(p.vx, p.vy) * 0.065);
         R.spr(S.projectile_trail, p.x - Math.cos(a) * length * 0.46, p.y - Math.sin(a) * length * 0.46,
           length, d * 0.62, a, ink, 0.56 * opacity, 0);
       }
       R.spr(s, p.x, p.y, d, d, a, ink, opacity, 0);
+    }
+  }
+
+  const MEDICAL_COLORS = ['#dfff75', '#86d9ff', '#ffa3cf', '#86ffd5'];
+
+  function drawMedicalPulse(S, t, a) {
+    const {x, y, r, effect} = t, progress = 1 - a;
+    if (effect === 2) {
+      const diameter = r * (1.45 + progress * 0.75);
+      R.spr(S.shield || S.ring, x, y, diameter, diameter, progress * 0.55, col('#a2ffe4'), a, 0);
+    } else if (effect === 3) {
+      const px = x - r * 0.7 + progress * r * 1.4, py = y - r * 0.56;
+      R.line(px - 28, py, px - 14, py, 3, col('#e3ffac'), a, true);
+      R.line(px - 14, py, px - 6, py - 17, 3, col('#e3ffac'), a, true);
+      R.line(px - 6, py - 17, px + 2, py + 12, 3, col('#e3ffac'), a, true);
+      R.line(px + 2, py + 12, px + 12, py, 3, col('#e3ffac'), a, true);
+    } else if (effect === 4) {
+      const d = r * (0.25 + a * 0.9), tint = col('#eaffbd');
+      R.spr(S.glow, x, y, d * 2, d * 2, 0, tint, a, 0);
+      R.rect(x - d * 0.45, y - 3, d * 0.9, 6, tint, a);
+      R.rect(x - 3, y - d * 0.45, 6, d * 0.9, tint, a);
+    } else if (effect === 6 || effect === 9 || effect === 10) {
+      const tint = col(effect === 6 ? '#ffc06f' : effect === 9 ? '#b5fa6e' : '#d49cff');
+      const count = effect === 10 ? 7 : effect === 9 ? 4 : 3;
+      for (let i = 0; i < count; i++) {
+        const heading = i * TAU / count + progress * 0.78;
+        const offset = r * (effect === 6 ? 1 - progress * 0.5 : 0.3 + progress * 0.7);
+        const px = x + Math.cos(heading) * offset, py = y + Math.sin(heading) * offset;
+        if (effect === 6) arcLine(x, y, offset, heading, heading + 0.72, tint, a);
+        else R.spr(S.toxin || S.glow, px, py, r * 0.66, r * 0.7, heading, tint, a * 0.68, 0);
+      }
+    } else {
+      const radius = r * (effect === 5 ? a : 0.62 + progress * 0.38);
+      for (let i = 0; i < MEDICAL_COLORS.length; i++) {
+        const angle = i * TAU / MEDICAL_COLORS.length + progress * (effect === 5 ? -2.5 : 1.2);
+        const px = x + Math.cos(angle) * radius, py = y + Math.sin(angle) * radius;
+        const tint = col(MEDICAL_COLORS[i]);
+        if (effect === 5 || effect === 7) arcLine(x, y, radius, angle, angle + 0.55, tint, a);
+        R.spr(S.glow, px, py - (effect === 8 ? progress * 24 : 0), 22, 22, 0, tint, a, 0);
+      }
     }
   }
 
@@ -707,6 +800,28 @@
         R.spr(S.glow, t.x, t.y, scale * 2.4, scale * 2.4, 0, t.c, a * 0.55, 0);
       } else if (t.kind === 'link') {
         R.line(t.x0, t.y0, t.x1, t.y1, 6, t.c, a, true);
+      } else if (t.kind === 'medical') {
+        drawMedicalPulse(S, t, a);
+      } else if (t.kind === 'supercritical' || t.kind === 'gravity' || t.kind === 'rebuild') {
+        const rebuild = t.kind === 'rebuild', gravity = t.kind === 'gravity';
+        const tint = col(rebuild ? '#ffc9e6' : gravity ? '#59dcff' : '#fff1aa');
+        const radius = t.r * (gravity ? 0.14 + 0.86 * a : 1 - a * 0.65);
+        const offset = (gravity ? -1 : 1) * (1 - a) * 1.4;
+        for (let j = 0; j < (rebuild ? 4 : 6); j++) {
+          const angle = j * TAU / (rebuild ? 4 : 6) + offset;
+          if (gravity) arcLine(t.x, t.y, radius, angle, angle + 0.45, tint, a);
+          const x = t.x + Math.cos(angle) * radius, y = t.y + Math.sin(angle) * radius;
+          R.spr(S.glow, x, y - (rebuild ? 22 * (1 - a) : 0), 22, 22, angle, tint, a * 0.88, 0);
+        }
+      } else if (t.kind === 'dose') {
+        const dx = t.x1 - t.x0, dy = t.y1 - t.y0;
+        for (let j = 0; j < (t.effect === 5 ? 7 : 4); j++) {
+          const u = Math.max(0, Math.min(1, (1 - a) * 1.6 - 0.08 * j));
+          const offset = t.effect === 3 ? 0 : Math.sin(j * 2) * 13 * Math.sin(u * Math.PI);
+          const x = t.x0 + u * dx - offset * Math.sin(Math.atan2(dy, dx));
+          const y = t.y0 + u * dy + offset * Math.cos(Math.atan2(dy, dx));
+          R.spr(t.effect === 3 ? S.disc : S.glow, x, y, 13 + j, 13 + j, 0, t.c, a * 0.87, 0);
+        }
       } else if (t.kind === 'skip') {
         const heading = Math.atan2(t.y1 - t.y0, t.x1 - t.x0);
         for (let i = 1; i < 6; i++) {

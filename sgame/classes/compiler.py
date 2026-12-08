@@ -431,10 +431,11 @@ class Compiler(ClassDef):
                     ndy /= nl
                     rx = cs['ox'] + cs['dx'] * cs['t'] + ndx * 2.0
                     ry = cs['oy'] + cs['dy'] * cs['t'] + ndy * 2.0
-                    fp = CP_REFLECT_PWR + (0.25 * cs['refl'] if mirror else 0.0)
+                    fp = CP_REFLECT_PWR + (0.25 * mirror)
                     ns = self._seg(rx, ry, ndx, ndy, max(60.0, cs['rng'] - cs['t']), cs['w'] * 0.8,
                                    cs['pw'] * fp, cs['gen'] + 1)
                     ns['ctx'] = cs['ctx'].child('reflect')
+                    ns['mirror'] = bool(mirror)
                     ns['refl'] = cs['refl'] - 1
                     ns['pierce'] = c['pierce']
                     chain.append(ns)
@@ -549,6 +550,8 @@ class Compiler(ClassDef):
             s = segs[i]
             dps = c['dps'] * s['pw']
             s['dps'] = dps
+            intensity = max(0.0, s['pw'] - 1.0)
+            s['glow'] = round(31 * intensity / (intensity + 1.5))
             if i < len(beams):
                 b = beams[i]
                 if b.life <= 0.0:

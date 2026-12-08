@@ -43,6 +43,7 @@ DP_RES_BAR = 22.0           # базовая прочность барьера �
 DP_RES_BAR_PER = 16.0       # прочности барьера за единицу инфраструктуры
 DP_RES_SPEED = 0.45         # прирост скорости от «Резервного питания»
 DP_RES_TIME = 4.0           # длительность прироста скорости, с
+DP_REBUILD_TIME = 20.0
 DP_REPAIR_RATE = 0.25       # доля прочности, восстанавливаемая ремонтом по E, в секунду
 DP_REPAIR_R = 130.0         # радиус ремонта по E
 DP_UPG_TIME = 3.0           # время локальной модернизации, с
@@ -244,11 +245,14 @@ class Deployer(ClassDef):
             return 'Вне дальности строительства'
         if not w.nav.is_free(x, y, ST_R[kind] + 6.0):
             return 'Стена или край карты'
-        spacing = p.c['min_dist'] ** 2
-        for s in w.structs:
-            if not s.dead and s not in victims and (s.x - x) ** 2 + (s.y - y) ** 2 < spacing:
-                return 'Слишком близко к постройке'
+        if self._occupied(w, x, y, p.c['min_dist'], victims):
+            return 'Слишком близко к постройке'
         return ''
+
+    @staticmethod
+    def _occupied(w, x, y, spacing, ignored=()):
+        return any(not s.dead and s not in ignored and (s.x - x) ** 2 + (s.y - y) ** 2 < spacing ** 2
+                   for s in w.structs)
 
     @staticmethod
     def _ordinary(w, p):
@@ -310,6 +314,8 @@ class Deployer(ClassDef):
         until, radius = p.c['reserve_fx']
         if until > w.time and p.barrier > 0.0:
             w.mark(p, 'deployer_reserve', p.x, p.y, radius, min(1.0, (until - w.time) * 2.0))
+        for remaining, kind, x, y, _ in p.c['hot']:
+            w.mark(p, 'deployer_rebuild', x, y, ST_R[kind] * 1.65, 1.0 - remaining / DP_REBUILD_TIME)
 
     # ------------------------------------------------------------------ E: ремонт и модернизация
     def use(self, w, p):
@@ -644,11 +650,12 @@ class Deployer(ClassDef):
             y = item[3]
             if self._count(w, p) >= c['max_structs']:
                 continue
-            if not w.nav.is_free(x, y, ST_R[kind] + 6.0):
+            if not w.nav.is_free(x, y, ST_R[kind] + 6.0) or self._occupied(w, x, y, c['min_dist']):
                 continue
             s = w.spawn_struct(p, kind, x, y)
             if s is not None:
                 s.lvl = item[4]
+                w.fx.append(('pulse', x, y, s.r * 2.7, 12))
 
     # ------------------------------------------------------------------ периодические таланты
     def _talents(self, w, p, dt, mine):
@@ -779,7 +786,7 @@ class Deployer(ClassDef):
         c = p.c
         if getattr(u, 'temp', 0.0) > 0.0:
             return
-        c.setdefault('hot', []).append([20.0, u.kind, u.x, u.y, u.lvl])
+        c['hot'].append([DP_REBUILD_TIME, u.kind, u.x, u.y, u.lvl])
 
     def on_proj_hit(self, w, p, ctx, pr, e, dmg):
         """«Самодостаточная инфраструктура»: сооружение лечится за нанесённый урон."""

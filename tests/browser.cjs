@@ -193,6 +193,51 @@ async function textbook(browser) {
   });
 }
 
+async function bossPhases(browser) {
+  for (const outcome of ['hit', 'dodge', 'death']) {
+    await game(browser, `fall-${outcome}`, 'complex', 'spammer', async page => {
+      if (outcome === 'dodge') await page.setViewportSize({ width: 600, height: 720 });
+      const currentHp = () => page.evaluate(() => G.world.players.get(G.net.me).hp);
+      const hp = await currentHp();
+      await send(page, { cmd: 'boss', stage: 1, attack: 'fall' });
+      const telegraph = await page.waitForFunction(() => {
+        const p = G.world.players.get(G.net.me);
+        return G.world.zones.find(z => z.team === 1 && z.state === 0 && Math.hypot(z.x - p.x, z.y - p.y) <= 3);
+      });
+      const {id} = await telegraph.jsonValue();
+      const clearCenter = await page.evaluate(() => {
+        const banner = document.querySelector('#announce.combat');
+        const p = G.world.players.get(G.net.me);
+        const y = (p.y - G.cam.y) * innerHeight / G.cam.vh;
+        return banner && banner.getBoundingClientRect().bottom < y - 70;
+      });
+      assert(clearCenter, 'Combat announcements must leave room for the threat around the player');
+      assert.equal(await currentHp(), hp);
+      if (outcome === 'dodge') {
+        await page.keyboard.down('d');
+        await page.waitForFunction(id => {
+          const p = G.world.players.get(G.net.me), z = G.world.zones.find(z => z.id === id);
+          return z && Math.hypot(z.x - p.x, z.y - p.y) > z.r + 18;
+        }, id, { timeout: 2400 });
+        await page.keyboard.up('d');
+      } else if (outcome === 'death') {
+        const boss = await page.evaluate(() => [...G.world.enemies.values()].find(e => e.fl & 2).id);
+        await send(page, { cmd: 'defeat_enemy', id: boss });
+      } else {
+        await shot(page, 'fall-01-warning');
+      }
+      const state = outcome === 'death' ? 2 : 1;
+      await page.waitForFunction(([id, state]) => G.world.zones.some(z => z.id === id && z.state === state), [id, state]);
+      const after = await currentHp();
+      assert.equal(after < hp, outcome === 'hit');
+      await shot(page, 'fall-02-' + outcome);
+      await page.waitForFunction(id => !G.world.zones.some(z => z.id === id), id);
+      if (outcome === 'death') assert.equal(await currentHp(), hp);
+      report.attacks.push({ stage: 1, attack: 'fall', outcome, hp, after, state });
+    });
+  }
+}
+
 async function targetAt(page, selector) {
   return page.evaluate(kind => {
     const { cam, world, net } = G;
@@ -204,17 +249,17 @@ async function targetAt(page, selector) {
   }, selector);
 }
 
-async function buildPoint(page) {
-  return page.evaluate(() => {
+async function buildPoint(page, scale = 1) {
+  return page.evaluate(scale => {
     const { cam, world, net } = G;
     const p = world.players.get(net.me);
     for (const [dx, dy] of [[155, 0], [-155, 0], [0, -155], [130, -120], [-130, -120]]) {
-      if (world.freeCircle(p.x + dx, p.y + dy, 66)) {
-        return [(p.x + dx - cam.x) / cam.vw * innerWidth, (p.y + dy - cam.y) / cam.vh * innerHeight];
+      if (world.freeCircle(p.x + dx * scale, p.y + dy * scale, 66)) {
+        return [(p.x + dx * scale - cam.x) / cam.vw * innerWidth, (p.y + dy * scale - cam.y) / cam.vh * innerHeight];
       }
     }
     throw new Error('No placement point in the test room');
-  });
+  }, scale);
 }
 
 async function deployer(browser) {
@@ -519,6 +564,210 @@ async function visualizePatcher(page) {
   report.mechanics.push({ scene: 'patcher', experimentProjectile: true, rollbackDistance: rollback.x0 - rollback.x1 });
 }
 
+const pulseCount = (page, effect) => page.evaluate(effect =>
+  observedEvents.filter(e => e.k === 12 && e.kind === effect).length, effect);
+
+async function markedPulse(page, effect, previous = 0) {
+  await page.waitForFunction(([effect, previous]) =>
+    observedEvents.filter(e => e.k === 12 && e.kind === effect).length > previous, [effect, previous]);
+}
+
+async function placeEnemy(page, offset, health = 50) {
+  const previous = await page.evaluate(() => [...G.world.enemies.keys()]);
+  const type = await page.evaluate(() => G.ui.defs.et.find(e => e[1] === 'reptiloid')[0]);
+  await send(page, { cmd: 'enemy', type, n: 1, offset, hp_scale: health });
+  const id = await page.waitForFunction(previous => [...G.world.enemies.keys()].find(id => !previous.includes(id)), previous);
+  return id.jsonValue();
+}
+
+async function aimAt(page, unit, player = false) {
+  return page.evaluate(([id, player]) => {
+    const { cam, world } = G;
+    const {x, y} = (player ? world.players : world.enemies).get(id);
+    return [(x - cam.x) / cam.vw * innerWidth, (y - cam.y) / cam.vh * innerHeight];
+  }, [unit, player]);
+}
+
+async function patcherPoison(page) {
+  await watchEvents(page);
+  for (const id of ['pt_weak', 'pt_poison', 'pt_spread']) await give(page, id);
+  const target = await placeEnemy(page, [154, 0]);
+  await placeEnemy(page, [170, 72]);
+  await page.mouse.click(...await aimAt(page, target));
+  await page.waitForFunction(id => G.world.enemies.get(id)?.sb & 2, target);
+  assert.equal(await page.evaluate(() => observedEvents.filter(e => e.k === 3 && e.kind === 7).length), 0);
+  await shot(page, 'patcher-poison-01-normal');
+  for (const id of ['patcher_l_toxic', 'patcher_l_reaction', 'patcher_l_rot']) await give(page, id);
+  await page.mouse.click(...await aimAt(page, target));
+  await page.waitForFunction(() => observedEvents.some(e => e.k === 3 && e.kind === 7));
+  await markedPulse(page, 9);
+  await shot(page, 'patcher-poison-02-reaction-and-stacks');
+  await markedPulse(page, 6);
+  await shot(page, 'patcher-poison-03-organ-decay');
+  report.mechanics.push({ scene: 'patcher-poison', compounds: ['pt_spread', 'patcher_l_toxic', 'patcher_l_reaction', 'patcher_l_rot'] });
+}
+
+async function patcherRestoration(page) {
+  await watchEvents(page);
+  for (const id of ['pt_self', 'pt_speed', 'pt_regen', 'patcher_l_abs', 'patcher_l_roll', 'patcher_l_evo', 'patcher_l_expkill']) {
+    await give(page, id);
+  }
+  const target = await placeEnemy(page, [155, -35], 0.25);
+  await page.mouse.move(...await aimAt(page, target));
+  await page.mouse.click(830, 360, { button: 'right' });
+  await mark(page, 'patcher_compatibility');
+  await shot(page, 'patcher-restoration-01-learned-preparations');
+  await page.mouse.click(...await aimAt(page, target));
+  await mark(page, 'patcher_evolution');
+  await shot(page, 'patcher-restoration-02-evolution-with-experiment');
+  await page.keyboard.down('d');
+  await waitTicks(page, 18);
+  await page.keyboard.up('d');
+  await page.waitForFunction(() => !G.world.marks.some(m => G.ui.ak[m.kind] === 'patcher_compatibility'));
+  await page.keyboard.press('Shift');
+  await markedPulse(page, 5);
+  await mark(page, 'patcher_compatibility');
+  await shot(page, 'patcher-restoration-03-rewind-restores-preparations');
+  report.mechanics.push({ scene: 'patcher-restoration', restoresExpiredBuff: true, combinesSelfBuffs: true });
+}
+
+async function patcherTransfusion(page) {
+  await watchEvents(page);
+  const second = await page.context().browser().newContext({ viewport: { width: 900, height: 640 } });
+  try {
+    const ally = await second.newPage();
+    await ally.goto(page.url());
+    await ally.locator('#name').fill('Ally');
+    await ally.locator('#cls [data-c="context"]').click();
+    await ally.locator('#joinbtn').click();
+    await ally.waitForFunction(() => G.world.phase === 2 && G.net.me > 0);
+    const id = await ally.evaluate(() => G.net.me);
+    await ally.keyboard.down('d');
+    await waitTicks(ally, 18);
+    await ally.keyboard.up('d');
+    const barrier = () => page.evaluate(id => G.world.players.get(id).bar, id);
+    await page.mouse.click(...await aimAt(page, id, true));
+    await waitTicks(page, 12);
+    assert.equal(await barrier(), 0);
+    await shot(page, 'patcher-transfusion-01-base');
+    await give(page, 'patcher_l_overheal');
+    await give(page, 'patcher_l_synergy');
+    await page.mouse.click(...await aimAt(page, id, true));
+    await markedPulse(page, 2);
+    await markedPulse(page, 7);
+    assert(await barrier() > 7);
+    await shot(page, 'patcher-transfusion-02-overheal-with-synergy');
+    assert.equal(await pulseCount(page, 2), 1);
+    report.mechanics.push({ scene: 'patcher-transfusion', shield: await barrier(), repeatedDoseSynergy: true });
+  } finally {
+    await second.close();
+  }
+}
+
+async function deployerRebuild(page) {
+  await watchEvents(page);
+  const place = await buildPoint(page, 0.68);
+  await page.mouse.click(...place);
+  await page.waitForFunction(() => G.world.structs.size === 1);
+  const original = await page.evaluate(() => [...G.world.structs.keys()][0]);
+  await send(page, { cmd: 'destroy_structure', id: original });
+  await page.waitForFunction(() => G.world.structs.size === 0);
+  assert(!(await page.evaluate(() => G.world.marks.some(m => G.ui.ak[m.kind] === 'deployer_rebuild'))));
+  await shot(page, 'deployer-rebuild-01-empty');
+  await give(page, 'deployer_l_hot');
+  await waitTicks(page, 25);
+  await page.mouse.click(...place);
+  await page.waitForFunction(() => G.world.structs.size === 1);
+  await page.keyboard.down('e');
+  await page.waitForFunction(() => [...G.world.structs.values()][0].lvl >= 1);
+  await page.keyboard.up('e');
+  const before = await page.evaluate(() => [...G.world.structs.values()].map(({id, x, y, lvl}) => ({id, x, y, lvl}))[0]);
+  await send(page, { cmd: 'destroy_structure', id: before.id });
+  const blueprint = await mark(page, 'deployer_rebuild');
+  assert(Math.hypot(before.x - blueprint.x, before.y - blueprint.y) < 3);
+  await shot(page, 'deployer-rebuild-02-active-blueprint');
+  await markedPulse(page, 12);
+  await page.waitForFunction(() => G.world.structs.size === 1);
+  const after = await page.evaluate(() => [...G.world.structs.values()].map(({id, x, y, lvl}) => ({id, x, y, lvl}))[0]);
+  assert(after.id !== before.id && after.lvl === before.lvl);
+  assert.equal(after.x, before.x);
+  assert.equal(after.y, before.y);
+  await shot(page, 'deployer-rebuild-03-restored');
+  report.mechanics.push({ scene: 'deployer-rebuild', before, after });
+}
+
+async function compilerReflection(page) {
+  const point = await page.evaluate(() => {
+    const { cam, world, net } = G;
+    const p = world.players.get(net.me);
+    for (let i = 0; i < 16; i++) {
+      const angle = i * Math.PI / 8;
+      for (let d = 30; d <= 410; d += 10) {
+        const x = p.x + Math.cos(angle) * d, y = p.y + Math.sin(angle) * d;
+        if (world.freeCircle(x, y, 4)) continue;
+        if (d >= 100) return [(x - cam.x) / cam.vw * innerWidth, (y - cam.y) / cam.vh * innerHeight];
+        break;
+      }
+    }
+    return null;
+  });
+  assert(point, 'Fit a wall inside the standard beam range');
+  await page.mouse.move(...point);
+  await page.mouse.down();
+  await page.waitForFunction(() => G.world.beams.some(b => b.muzzle && b.glow > 0.30));
+  assert.equal(await page.evaluate(() => G.world.beams.length), 1);
+  await shot(page, 'compiler-talents-01-wall-base');
+  await page.mouse.up();
+  await give(page, 'compiler_l_mirror');
+  await give(page, 'compiler_l_infinite');
+  await page.mouse.down();
+  await page.waitForFunction(() => G.world.beams.some(b => b.mirror));
+  await page.waitForFunction(() => G.world.beams.some(b => b.muzzle && b.glow > 0.63));
+  await shot(page, 'compiler-talents-02-infinite-mirror');
+  const reflected = await page.evaluate(() => G.world.beams.filter(b => b.mirror).length);
+  await page.mouse.up();
+  await page.waitForFunction(() => !G.world.beams.length);
+  report.mechanics.push({ scene: 'compiler-reflection', reflected, abilityReleaseClearsBeams: true });
+}
+
+async function pusherCritical(page) {
+  await watchEvents(page);
+  await give(page, 'pu_res_gain', 2);
+  const before = await placeEnemy(page, [125, -15]);
+  await page.mouse.click(...await aimAt(page, before));
+  await page.waitForFunction(() => observedEvents.some(e => e.k === 3 && e.kind === 6));
+  await shot(page, 'pusher-talents-01-ordinary-detonation');
+  await send(page, { cmd: 'clear' });
+  await page.waitForFunction(() => !G.world.enemies.size);
+  await give(page, 'pusher_l_super');
+  await give(page, 'pusher_l_gravity');
+  await waitTicks(page, 28);
+  const after = await placeEnemy(page, [125, -15]);
+  await placeEnemy(page, [153, 66]);
+  await page.mouse.click(...await aimAt(page, after));
+  await page.waitForFunction(() => observedEvents.some(e => e.k === 3 && e.kind === 8));
+  await markedPulse(page, 11);
+  await shot(page, 'pusher-talents-02-supercritical-gravity');
+  report.mechanics.push({ scene: 'pusher-critical', excessStacksAmplify: true, gravityVisible: true });
+}
+
+async function talents(browser) {
+  const selected = [...switches].find(value => value.startsWith('--scene='))?.split('=')[1];
+  const cases = [
+    ['poison', 'patcher', 'complex', patcherPoison],
+    ['restoration', 'patcher', 'complex', patcherRestoration],
+    ['transfusion', 'patcher', 'complex', patcherTransfusion],
+    ['rebuild', 'deployer', 'complex', deployerRebuild],
+    ['reflection', 'compiler', 'campus', compilerReflection],
+    ['critical', 'pusher', 'complex', pusherCritical]
+  ];
+  for (const [name, cls, map, run] of cases) {
+    if (selected && name !== selected) continue;
+    await game(browser, `${cls}-${name}`, map, cls, run);
+    console.log(`TALENT ${cls} ${name}`);
+  }
+}
+
 async function visuals(browser) {
   const failures = [];
   const limit = [...switches].find(value => value.startsWith('--class='))?.split('=')[1];
@@ -543,8 +792,11 @@ async function main() {
   try {
     if (switches.has('--visuals')) await visuals(browser);
     if (switches.has('--enemies')) await textbook(browser);
-    if (!switches.has('--controls') && !switches.has('--visuals') && !switches.has('--enemies')) await bosses(browser);
-    if (!switches.has('--bosses') && !switches.has('--visuals') && !switches.has('--enemies')) {
+    if (switches.has('--talents')) await talents(browser);
+    if (switches.has('--phases')) await bossPhases(browser);
+    const specialized = ['--enemies', '--visuals', '--talents', '--phases'].some(flag => switches.has(flag));
+    if (!switches.has('--controls') && !specialized) await bosses(browser);
+    if (!switches.has('--bosses') && !specialized) {
       await deployer(browser);
       await orchestrator(browser);
     }

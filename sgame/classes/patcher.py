@@ -16,7 +16,7 @@ Shift — «Откат версии»: возврат в позицию неск
 позиции проверяется через w.teleport.
 """
 from ..config import DT
-from ..defs import ALLY, EF_DEAD, P_SYRINGE, PF_PIERCE, STATUS, pk
+from ..defs import ALLY, EF_DEAD, P_SYRINGE, PF_PIERCE, pk
 from ..util import cos, num, sin
 from .base import ClassDef, cast, ctx, register_class, volley_angles
 
@@ -36,14 +36,16 @@ PT_ALLY_DUR = 5.0        # длительность положительных �
 PT_EXP_CD = 12.0         # перезарядка «Экспериментальной сборки», с
 PT_EXP_DUR = 6.0         # длительность «Экспериментальной сборки», с
 PT_EXP_PCT = 0.01        # урон от максимального здоровья цели за попадание (1%)
-PT_EXP_DMG = 0.5         # +50% урона во время сборки
-PT_EXP_RATE = 0.4        # +40% скорострельности во время сборки
-PT_EXP_SPD = 0.25        # +25% скорости во время сборки
 PT_ROLL_CD = 8.0         # перезарядка «Отката версии», с
 PT_ROLL_T = 4.0          # глубина отката, с
 PT_ROLL_HEAL = 0.6       # доля восстановленного здоровья
 PT_FF_DMG = 3.0          # множитель дружественного огня («Побочные эффекты»)
 P_PT_EXPERIMENT = pk('pt_experiment', 6, 'capsule', '#bfff6b')
+P_PT_SIDEFX = pk('pt_sidefx', 7, 'capsule', '#ff696c')
+PT_FX_OVERHEAL, PT_FX_ADAPTIVE, PT_FX_SECOND_LIFE, PT_FX_REWIND = 2, 3, 4, 5
+PT_FX_ROT, PT_FX_SYNERGY, PT_FX_RESEARCH = 6, 7, 8
+PT_FX_TOXIC = 9
+PT_LINK_VACCINE, PT_LINK_PANDEMIC, PT_LINK_MUTATION = 3, 4, 5
 # положительные эффекты, которые Патчер даёт союзнику уколом
 PT_ALLY_BUFFS = (('dmg_up', 0.05), ('rate_up', 0.05), ('regen_up', 0.5), ('armor_up', 3.0))
 # отрицательные эффекты, которые Патчер накладывает на противника
@@ -91,14 +93,7 @@ def _debuffs(w, p, target, factor=1.0, dur=PT_DEB_DUR):
     if m['pt_weak']:
         w.add_status(target, 'weak', m['pt_weak'] / 100.0 * factor, dur, p, set=True)
     if m['pt_poison']:
-        pw = m['pt_poison']
-        if m['pt_l_toxic']:
-            # «Необратимое заражение»: каждое повторное наложение усиливает яд
-            n = c['tox'].get(target.id, 0)
-            c['tox'][target.id] = n + 1
-            pw *= 1.0 + 0.25 * n
-        if pw > 0.0:
-            w.add_status(target, 'poison', pw * factor, 3.0, p, set=True)
+        _poison(w, p, target, m['pt_poison'] * factor, 3.0)
     if m['pt_burn']:
         w.add_status(target, 'burn', m['pt_burn'] * factor, 3.0, p, set=True)
     if m['pt_corr']:
@@ -110,6 +105,19 @@ def _debuffs(w, p, target, factor=1.0, dur=PT_DEB_DUR):
     if m['pt_l_rot']:
         # «Разрушение организма»: цель под постоянным наблюдением
         c['rot'][target.id] = target
+
+
+def _poison(w, p, target, power, duration):
+    old = target.st.get('poison') if target.st else None
+    continuing = old and old[3] is p and old[1] > w.time
+    stacks = old[2] + 1 if continuing and p.mods['pt_l_toxic'] else 1
+    power *= 1.0 + 0.25 * (stacks - 1)
+    if continuing:
+        power = max(power, old[0] / p.s['debuff'])
+    if w.add_status(target, 'poison', power, duration, p, set=True):
+        target.st['poison'][2] = stacks
+        if stacks > 1:
+            w.fx.append(('pulse', target.x, target.y, target.r + min(32.0, stacks * 3.0), PT_FX_TOXIC))
 
 
 def _aerosol_fn(w, a):
@@ -131,7 +139,7 @@ def _aerosol_fn(w, a):
             continue
         if tox:
             if p.mods['pt_poison']:
-                w.add_status(e, 'poison', p.mods['pt_poison'] * fac, 2.0, p, set=True)
+                _poison(w, p, e, p.mods['pt_poison'] * fac, 2.0)
             w.add_status(e, 'weak', 0.05 * fac, 2.0, p, set=True)
         else:
             _debuffs(w, p, e, fac)
@@ -184,13 +192,12 @@ class Patcher(ClassDef):
         c['research'] = 0.0          # прогресс изучения препаратов (0..1)
         c['learn_n'] = 0             # число активаций: постоянный рост характеристик
         c['exp_t'] = 0.0             # активна «Экспериментальная сборка»
+        c['exp_ext'] = 0.0           # продление за текущую активацию
         c['evo_t'] = 0.0             # «Ускоренная эволюция»
         c['cloud_t'] = 0.0
         c['rot_t'] = 0.0
         c['ff_cd'] = 0.0             # перезарядка «Второй жизни»
         c['seq'] = {}                # id союзника -> число уколов
-        c['tox'] = {}                # id противника -> число наложений отравления
-        c['react'] = {}              # id противника -> время следующей токсической реакции
         c['rot'] = {}                # id противника -> цель (для «Разрушения организма»)
         c['drug'] = None             # остаточное облако, следующее за Патчером
         c['s_tick'] = self._syr_tick
@@ -228,7 +235,8 @@ class Patcher(ClassDef):
         m = p.mods
         s = p.s
         c['mag_max'] = max(1, int(s['mag']))
-        ln = c.get('learn_n', 0)
+        learned = self._learned(p)
+        ln = len(learned)
         perfect = 1.0 + 0.02 * ln if m['pt_l_perfect'] else 1.0
         prate = 1.0 + 0.015 * ln if m['pt_l_perfect'] else 1.0
         c['dmg'] = PT_DMG * s['dmg'] * (1.0 + m['pt_dmg'] / 100.0) * perfect
@@ -247,11 +255,8 @@ class Patcher(ClassDef):
         c['roll_cd'] = PT_ROLL_CD
         c['roll_t'] = PT_ROLL_T + m['pt_roll_t']
         c['roll_heal'] = PT_ROLL_HEAL
-        learned = self._learned(p)
         c['learned'] = learned
-        n = len(set(k for k, _, _ in learned))
-        c['learn_pot'] = 1.0 + (0.12 * max(0, n - 1) if m['pt_l_abs'] else 0.0)
-        c['syn_pot'] = 1.0 + (0.15 * max(0, n - 1) if m['pt_l_synergy'] else 0.0)
+        c['learn_pot'] = 1.0 + (0.12 * max(0, ln - 1) if m['pt_l_abs'] else 0.0)
         if c.get('ammo', 0) > c['mag_max']:
             c['ammo'] = c['mag_max']
 
@@ -310,14 +315,14 @@ class Patcher(ClassDef):
         r = 5.0 * c['size']
         spread = c['spread']
         tick_cb = c['s_tick']
-        kind = P_PT_EXPERIMENT if c['exp_t'] > 0.0 else P_SYRINGE
+        kind = P_PT_SIDEFX if m['pt_sidefx'] else P_PT_EXPERIMENT if c['exp_t'] > 0.0 else P_SYRINGE
         for da in volley_angles(used, 0.07):
             a = p.aim + da + w.rnd.uniform(-spread, spread)
             ca = cos(a)
             sa = sin(a)
             w.fire(kind, p.x + ca * 18.0, p.y + sa * 18.0, ca * sp, sa * sp, dmg, cx,
                    r=r, life=c['life'], fl=fl, pierce=pierce,
-                   d={'tick': tick_cb, 'ah': set()})
+                   d={'tick': tick_cb, 'ah': set(), 'experimental': c['exp_pct'] if c['exp_t'] > 0 else 0.0})
         if p.hooks.get('attack'):
             w.emit('attack', p, cx, used, 0, 0)
         if last:
@@ -341,14 +346,11 @@ class Patcher(ClassDef):
         if not cast(w, p, 'alt', c['exp_cd']):
             return
         c['exp_t'] = c['exp_dur']
+        c['exp_ext'] = 0.0
         # все изученные положительные эффекты — на себя
         self._apply_learned(w, p, 1.6)
         # значительное усиление собственных боевых характеристик
-        dur = c['exp_dur']
-        w.add_status(p, 'dmg_up', PT_EXP_DMG, dur, p, set=True)
-        w.add_status(p, 'rate_up', PT_EXP_RATE, dur, p, set=True)
-        w.add_status(p, 'speed_up', PT_EXP_SPD, dur, p, set=True)
-        w.add_status(p, 'cdr_up', 0.2, dur, p, set=True)
+        w.add_status(p, 'patcher_experiment', 1.0, c['exp_t'], p, set=True)
 
     # ------------------------------------------------------------------ Shift: Откат версии
     def shift(self, w, p):
@@ -359,42 +361,34 @@ class Patcher(ClassDef):
             return
         h = p.hist
         target = w.time - c['roll_t']
-        cands = []
-        for (t, x, y, hp) in h:
-            cands.append((abs(t - target), x, y, hp))
-        cands.sort(key=lambda it: it[0])
-        saved = None
-        if p.mods['pt_l_roll']:
-            saved = self._save_buffs(w, p)
-        ok = False
-        for (_d, x, y, hp) in cands[:8]:
+        candidates = sorted(h, key=lambda sample: abs(sample[0] - target))[:8]
+        for _, x, y, hp, buffs in candidates:
             if w.teleport(p, x, y):
-                ok = True
                 lost = hp - p.hp
                 if lost > 0.0:
                     w.heal_player(p, lost * c['roll_heal'], p)
-                break
-        if ok and saved:
-            for (kind, power, dur) in saved:
-                w.add_status(p, kind, power, dur, p, set=True)
-        w.fx.append(('text', p.x, p.y, 'ОТКАТ ВЕРСИИ', 0))
+                restored = 0
+                for kind, power, dur, source in buffs:
+                    current = p.st.get(kind)
+                    if current and current[1] > w.time and current[0] > power:
+                        continue
+                    if w.add_status(p, kind, power, dur, set=True):
+                        p.st[kind][3] = source
+                        restored += 1
+                if restored:
+                    w.fx.append(('pulse', p.x, p.y, 35.0 + restored * 7.0, PT_FX_REWIND))
+                return
 
     def visuals(self, w, p):
         c = p.c
         if c['exp_t'] > 0.0:
-            w.mark(p, 'patcher_experiment', p.x, p.y, 35.0, min(1.0, c['exp_t'] * 1.8))
-
-    def _save_buffs(self, w, p):
-        """Снимок действующих положительных эффектов Патчера (для «Идеальной версии»)."""
-        out = []
-        now = w.time
-        for k, v in p.st.items():
-            if STATUS[k][0] != 'buff' or k == 'invuln':
-                continue
-            dur = v[1] - now
-            if dur > 0.0:
-                out.append((k, v[0], dur))
-        return out
+            w.mark(p, 'patcher_experiment', p.x, p.y, 35.0, min(1.0, c['exp_t'] / c['exp_dur']))
+        if c['evo_t'] > 0.0 and c['learned']:
+            w.mark(p, 'patcher_evolution', p.x, p.y, 33.0, min(1.0, c['evo_t']))
+        if p.mods['pt_l_abs'] and c['learn_pot'] > 1.0:
+            active = sum(kind in p.st and p.st[kind][3] is p for kind, _, _ in c['learned'])
+            if active > 1:
+                w.mark(p, 'patcher_compatibility', p.x, p.y, 24.0 + 3.0 * active)
 
     # ------------------------------------------------------------------ E
     def use(self, w, p):
@@ -434,21 +428,28 @@ class Patcher(ClassDef):
     def _ally_hit(self, w, p, q, pr):
         c = p.c
         m = p.mods
-        if m['pt_sidefx']:
+        if pr.kind == P_PT_SIDEFX:
             # «Побочные эффекты»: единственное исключение из отсутствия дружественного огня.
             # Урон наносится только прямым попаданием шприца — облака и токсины команду не трогают.
-            w.hurt_player(q, c['dmg'] * PT_FF_DMG, ctx(w, p, 'primary'), 91)
+            w.hurt_player(q, pr.dmg * PT_FF_DMG, ctx(w, p, 'primary'), 91)
             return
         amount = c['heal']
-        mult = c['syn_pot']
+        mult = 1.0
+        if m['pt_l_synergy']:
+            count = sum(kind in q.st and q.st[kind][3] is p and q.st[kind][1] > w.time for kind, _ in PT_ALLY_BUFFS)
+            if count > 1:
+                mult += 0.15 * (count - 1)
+                amount *= mult
+                w.fx.append(('pulse', q.x, q.y, 26.0 + 5.0 * count, PT_FX_SYNERGY))
         if m['pt_l_adaptive'] and q.hp < q.max_hp * 0.4:
             amount *= 2.0
             mult *= 1.5
+            w.fx.append(('pulse', q.x, q.y, 50.0, PT_FX_ADAPTIVE))
         if m['pt_seq']:
             n = c['seq'].get(q.id, 0)
             c['seq'][q.id] = n + 1
             mult *= 1.0 + 0.15 * min(n, 4)
-        w.heal_player(q, amount, p)
+        w.heal_player(q, amount, p, ctx(w, p, 'syringe'))
         self._positive(w, p, q, mult)
         if m['pt_antidote']:
             w.cleanse(q)
@@ -473,6 +474,7 @@ class Patcher(ClassDef):
                 continue
             for kind, power in PT_ALLY_BUFFS:
                 w.add_status(q, kind, power * mult * 0.75, PT_ALLY_DUR, p, set=not stack)
+            w.fx.append(('link', target.x, target.y, q.x, q.y, PT_LINK_VACCINE))
 
     # ------------------------------------------------------------------ попадание по противнику
     def _on_phit(self, w, p, cx, pr, e, real):
@@ -482,10 +484,11 @@ class Patcher(ClassDef):
         if e.fl & EF_DEAD:
             return
         # «Экспериментальная сборка»: урон от максимального здоровья цели
-        if c['exp_t'] > 0.0 and c['exp_pct'] > 0.0:
+        experimental = (pr.d or {}).get('experimental', 0.0)
+        if experimental > 0.0:
             mx = getattr(e, 'max_hp', 0.0)
             if mx > 0.0:
-                w.hurt_enemy(e, num(mx * c['exp_pct']), cx.child('expl'), e.x, e.y)
+                w.hurt_enemy(e, num(mx * experimental), cx.child('expl'), e.x, e.y)
         # отрицательные эффекты
         _debuffs(w, p, e, 1.0)
         # «Массовое распространение эффектов»
@@ -497,11 +500,14 @@ class Patcher(ClassDef):
         if m['pt_tox']:
             self._cloud(w, p, e.x, e.y, 0.6, 2.5, 70.0, True)
         # «Токсическая реакция»
-        if m['pt_l_reaction'] and self._our_debuffs(e, p) >= 3:
-            t = c['react'].get(e.id, 0.0)
+        if m['pt_l_reaction'] and self._our_debuffs(w, e, p) >= 3:
+            if e.d is None:
+                e.d = {}
+            cooldowns = e.d.setdefault('pt_react', {})
+            t = cooldowns.get(p.id, 0.0)
             if w.time >= t:
-                c['react'][e.id] = w.time + 1.5
-                w.explode(e.x, e.y, 90.0, num(c['dmg'] * 0.6), cx.child('expl'))
+                cooldowns[p.id] = w.time + 1.5
+                w.explode(e.x, e.y, 90.0, num(c['dmg'] * 0.6), cx.child('expl'), kind=7)
         # самостоятельное развитие: прогресс изучения препаратов
         c['research'] += c['res_rate']
         if c['research'] >= 1.0:
@@ -511,7 +517,7 @@ class Patcher(ClassDef):
         if m['pt_selfheal']:
             w.heal_player(p, c['heal'] * m['pt_selfheal'] / 100.0, p)
 
-    def _our_debuffs(self, e, p):
+    def _our_debuffs(self, w, e, p):
         """Сколько разных отрицательных эффектов Патчера наложено на цель."""
         st = e.st
         if not st:
@@ -519,7 +525,7 @@ class Patcher(ClassDef):
         n = 0
         for k in DEBUFFS:
             v = st.get(k)
-            if v is not None and v[3] is p:
+            if v is not None and v[3] is p and v[1] > w.time:
                 n += 1
         return n
 
@@ -535,7 +541,10 @@ class Patcher(ClassDef):
             q = r + o.r
             if dx * dx + dy * dy >= q * q:
                 continue
-            _debuffs(w, p, o, factor)
+            mutated = p.mods['pt_l_mutation'] and w.rnd.random() < 0.30
+            _debuffs(w, p, o, factor * 1.35 if mutated else factor)
+            if mutated:
+                w.fx.append(('link', e.x, e.y, o.x, o.y, PT_LINK_MUTATION))
         w.qgive(2)
 
     def _cloud(self, w, p, x, y, factor, life, r, tox):
@@ -550,25 +559,29 @@ class Patcher(ClassDef):
         if a is None or a.life <= 0.0:
             c['drug'] = w.area('drug', p.x, p.y, 110.0, 3.0, 0.4, ALLY, _drug_fn, owner=p,
                                src=ctx(w, p, 'aura'), follow=p,
-                               d={'mult': 1.0 + c['syn_pot'] * 0.5, 'dur': 2.0})
+                               d={'mult': 1.5, 'dur': 2.0})
 
     # ------------------------------------------------------------------ самостоятельное развитие
     def _activate(self, w, p):
         """Активация изученных препаратов на самом Патчере."""
         c = p.c
+        if not c['learned']:
+            return
         c['learn_n'] += 1
-        p.dirty = True
         self._apply_learned(w, p, 1.0)
-        w.fx.append(('text', p.x, p.y, 'ПРЕПАРАТ ИЗУЧЕН', 0))
+        w.fx.append(('pulse', p.x, p.y, 26.0 + len(c['learned']) * 4.0, PT_FX_RESEARCH))
 
     def _apply_learned(self, w, p, mult=1.0):
         """Применяет изученные положительные эффекты к самому Патчеру."""
         c = p.c
         pot = c['learn_pot'] * mult
-        if c['evo_t'] > 0.0:
+        evolution = c['evo_t'] > 0.0
+        if evolution:
             pot *= 1.6
         for kind, power, dur in c['learned']:
-            w.add_status(p, kind, power * pot, dur, p, set=True)
+            span = min(dur, c['evo_t']) if evolution else dur
+            if w.add_status(p, kind, power * pot, span, p, set=True) and evolution:
+                p.st[kind][1] = w.time + span
 
     # ------------------------------------------------------------------ прочие хуки
     def _on_kill(self, w, p, cx, e, info, b):
@@ -579,9 +592,10 @@ class Patcher(ClassDef):
             # «Ускоренная эволюция»: свои положительные эффекты усиливаются
             c['evo_t'] = 5.0
             self._apply_learned(w, p, 1.0)
-        if m['pt_l_expkill'] and c['exp_t'] > 0.0:
-            # «Бессрочный эксперимент»: сборка продлевается убийствами
-            c['exp_t'] = min(c['exp_t'] + 0.5, c['exp_dur'] + 6.0)
+        if m['pt_l_expkill'] and c['exp_t'] > 0.0 and c['exp_ext'] < 6.0:
+            c['exp_t'] += 0.5
+            c['exp_ext'] += 0.5
+            w.add_status(p, 'patcher_experiment', 1.0, c['exp_t'], p, set=True)
         self._infect(w, p, e)
 
     def _infect(self, w, p, e):
@@ -592,17 +606,10 @@ class Patcher(ClassDef):
         st = e.st
         if not st:
             return
-        kinds = []
-        for k in DEBUFFS:
-            v = st.get(k)
-            if v is not None and v[3] is p:
-                kinds.append(k)
-        if not kinds:
+        effects = {k: v for k, v in st.items() if k in DEBUFFS and v[3] is p and v[1] > w.time}
+        if not effects:
             return
         r = 140.0 if m['pt_l_pandemic'] else 130.0
-        factor = 0.5
-        if m['pt_l_mutation']:
-            factor = 0.5 * 1.35
         out = w.qtake(2)
         w.hash.query(e.x, e.y, r + 60.0, out)
         for o in out:
@@ -613,19 +620,38 @@ class Patcher(ClassDef):
             q = r + o.r
             if dx * dx + dy * dy >= q * q:
                 continue
-            if m['pt_corpse'] and 'poison' in kinds:
-                if m['pt_poison']:
-                    w.add_status(o, 'poison', m['pt_poison'] * factor, 3.0, p, set=True)
-            if m['pt_l_pandemic']:
-                _debuffs(w, p, o, factor)
+            pandemic = m['pt_l_pandemic'] and w.rnd.random() < 0.65
+            if not pandemic and not (m['pt_corpse'] and 'poison' in effects and m['pt_poison']):
+                continue
+            mutated = m['pt_l_mutation'] and w.rnd.random() < 0.30
+            factor = 0.675 if mutated else 0.5
+            if pandemic:
+                transmitted = False
+                for kind, effect in effects.items():
+                    power = effect[0] * factor
+                    duration = effect[1] - w.time
+                    previous = o.st.get(kind) if o.st else None
+                    if previous and previous[1] > w.time and previous[0] >= power:
+                        continue
+                    # Сила родительского статуса уже учитывает характеристики источника.
+                    transmitted |= w.add_status(o, kind, power / p.s['debuff'], duration, p, set=True)
+                if not transmitted:
+                    continue
+                if m['pt_l_rot']:
+                    p.c['rot'][o.id] = o
+            else:
+                _poison(w, p, o, m['pt_poison'] * factor, 3.0)
+            w.fx.append(('link', e.x, e.y, o.x, o.y, PT_LINK_MUTATION if mutated else PT_LINK_PANDEMIC))
         w.qgive(2)
 
     def _on_heal(self, w, p, cx, target, real, over):
         """Хук 'heal': «Избыточное восстановление»."""
         if not p.mods['pt_l_overheal']:
             return
-        if over > 0.0 and target is not None:
-            w.add_barrier(target, over)
+        if over > 0.0 and target is not p and cx is not None and cx.origin == 'syringe':
+            gained = w.add_barrier(target, over)
+            if gained > 0.0:
+                w.fx.append(('pulse', target.x, target.y, 28.0 + min(gained, 28.0), PT_FX_OVERHEAL))
 
     def _on_lethal(self, w, p, cx, dmg):
         """Хук 'lethal': «Вторая жизнь»."""
@@ -635,12 +661,12 @@ class Patcher(ClassDef):
         c = p.c
         if c['ff_cd'] > 0.0:
             return False
-        if not self._has_drug(p):
+        if not self._has_drug(w, p):
             return False
         c['ff_cd'] = 60.0
         p.hp = p.max_hp * 0.35
         p.inv = 2.0
-        w.fx.append(('text', p.x, p.y, 'ВТОРАЯ ЖИЗНЬ!', 0))
+        w.fx.append(('pulse', p.x, p.y, 82.0, PT_FX_SECOND_LIFE))
         return True
 
     def _on_revive(self, w, p, cx, target, a, b):
@@ -650,13 +676,13 @@ class Patcher(ClassDef):
         w.heal_player(target, target.max_hp * 0.15, p)
         self._positive(w, p, target, 1.5)
 
-    def _has_drug(self, p):
+    def _has_drug(self, w, p):
         """Есть ли активный изученный препарат."""
         st = p.st
         if not st:
             return False
         for kind, _power, _dur in p.c['learned']:
-            if kind in st:
+            if kind in st and st[kind][3] is p and st[kind][1] > w.time:
                 return True
         return False
 
@@ -672,12 +698,15 @@ class Patcher(ClassDef):
             if e is None or (e.fl & EF_DEAD):
                 del rot[eid]
                 continue
-            if self._our_debuffs(e, p) <= 0:
+            count = self._our_debuffs(w, e, p)
+            if count <= 0:
                 del rot[eid]          # эффекты истекли — цель больше не под наблюдением
                 continue
             mx = getattr(e, 'max_hp', 0.0)
             if mx > 0.0:
-                w.hurt_enemy(e, num(mx * 0.01), cx, e.x, e.y)
+                damage = w.hurt_enemy(e, num(mx * 0.005 * count), cx, e.x, e.y)
+                if damage > 0.0:
+                    w.fx.append(('pulse', e.x, e.y, e.r + 4.0 * count, PT_FX_ROT))
 
     # ------------------------------------------------------------------ панели
     def card_extra(self, w, p):
@@ -685,7 +714,8 @@ class Patcher(ClassDef):
         return (('Изучено препаратов', len(c.get('learned', ()))),
                 ('Активаций', c.get('learn_n', 0)),
                 ('Прогресс исследования', round(c.get('research', 0.0), 2)),
-                ('Сборка', round(c.get('exp_t', 0.0), 1)))
+                ('Сборка', round(c.get('exp_t', 0.0), 1)),
+                ('Вторая жизнь', round(max(0.0, c['ff_cd']), 1)))
 
     def hud(self, w, p):
         c = p.c

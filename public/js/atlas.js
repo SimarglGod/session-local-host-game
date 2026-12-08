@@ -10,7 +10,7 @@
   const AGENTS = [4, 8, 16, 32, 64, 128, 256, 512];
   const PROJECTILES = {
     bullet: 'bullet_small', heavy: 'bullet_heavy', shard: 'shard', missile: 'homing_missile',
-    syringe: 'syringe', pt_experiment: 'syringe', orb: 'orbit_orb', echo: 'energy_disc', reflect: 'energy_disc', dart: 'shard',
+    syringe: 'syringe', pt_experiment: 'syringe', pt_sidefx: 'syringe', orb: 'orbit_orb', echo: 'energy_disc', reflect: 'energy_disc', dart: 'shard',
     acmissile: 'homing_missile', acburst: 'homing_missile', ebolt: 'electric_charge', earc: 'electric_charge',
     ecorn: 'corn_stick', eshot: 'energy_sphere_hostile', ebig: 'energy_sphere_hostile', esmall: 'bullet_small_hostile',
     eplasma: 'energy_sphere', eorb: 'energy_sphere', epacket: 'net_packet', ntcp: 'net_packet',
@@ -79,7 +79,10 @@
       defs.pk.forEach(([key, , , color], i) => {
         const art = PROJECTILES[key];
         const sprite = A.sprites['pk' + i];
-        if (sprite) sprite.trail = art === 'homing_missile' || art === 'bullet_heavy' || art === 'electric_charge';
+        if (sprite) {
+          sprite.trail = art === 'homing_missile' || art === 'bullet_heavy' || art === 'electric_charge';
+          sprite.needleWarning = key === 'pt_sidefx';
+        }
         if (art) slots.push(['pk' + i, 'proj_' + art, 0, !art.endsWith('hostile') && art !== 'corn_stick' ? color : null]);
       });
       const images = new Map();

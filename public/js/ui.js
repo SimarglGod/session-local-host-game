@@ -312,8 +312,17 @@
   U.announce = function (main, sub) {
     $('ann-main').textContent = main;
     $('ann-sub').textContent = sub || '';
-    $('announce').classList.add('show');
-    U.annUntil = performance.now() + 2600;
+    const banner = $('announce'), combat = G.world.phase === 2;
+    banner.classList.toggle('combat', combat);
+    if (combat) {
+      const top = $('top').getBoundingClientRect().bottom;
+      const reward = $('reward-button').getBoundingClientRect().bottom;
+      banner.style.top = `${Math.max(top, reward) + 10}px`;
+    } else {
+      banner.style.removeProperty('top');
+    }
+    banner.classList.add('show');
+    U.annUntil = performance.now() + (combat ? 1500 : 2600);
   };
   U.line = function (h) {
     const d = document.createElement('div');

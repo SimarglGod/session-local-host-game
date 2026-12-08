@@ -4,6 +4,7 @@ from collections import deque
 
 from .classes.base import CLASSES
 from .config import ATTACK_VISUAL_TIME, DOWN_TIME, DT, NO_HIT_REGEN_DELAY, REVIVE_HP, REVIVE_RANGE, REVIVE_TIME, STATUS_TICK
+from .defs import STATUS
 from .entities import Player
 from .stats import init_mods, recalc_stats
 from .util import num
@@ -259,7 +260,14 @@ class PlayerMixin:
             cdef.visuals(self, p)
             h_ = p.hist
             if h_ is not None and tick % HIST_EVERY == 0:
-                h_.append((self.time, p.x, p.y, p.hp))
+                self._remember(p)
+
+    def _remember(self, p):
+        buffs = ()
+        if p.mods['pt_l_roll']:
+            buffs = tuple((k, v[0], v[1] - self.time, v[3]) for k, v in p.st.items()
+                          if STATUS[k][0] == 'buff' and k not in ('invuln', 'patcher_experiment') and v[1] > self.time)
+        p.hist.append((self.time, p.x, p.y, p.hp, buffs))
 
     def teleport(self, p, x, y):
         """Перемещение игрока в точку (Skip, Откат версии, Перенос процесса).
@@ -274,7 +282,7 @@ class PlayerMixin:
         p.kvx = p.kvy = 0.0
         p.dash_t = 0.0
         if p.hist is not None:
-            p.hist.append((self.time, p.x, p.y, p.hp))
+            self._remember(p)
         self.fx.append(('teleport', p.id, x0, y0, p.x, p.y))
         return True
 

@@ -11,6 +11,7 @@ from .util import ang_diff, atan2, cos, sin, sqrt
 
 Z_CIRCLE, Z_RECT, Z_SECTOR, Z_LINE = range(4)
 ZONE_AFTERGLOW = 0.23
+ZF_CANCELLED = 1 << 8
 
 
 class Zone:
@@ -250,6 +251,9 @@ class HazardMixin:
         zones = self.zones
         for i in range(len(zones) - 1, -1, -1):
             z = zones[i]
+            if z.fl & ZF_CANCELLED:
+                del zones[i]
+                continue
             f = z.follow
             if f is not None:
                 if f.dead or (getattr(f, 'fl', 0) & EF_DEAD):
@@ -387,6 +391,18 @@ class HazardMixin:
         frame = copy(z)
         frame.follow = frame.src = frame.owner = frame.d = None
         self.zone_aftermath.append((self.time, state, frame))
+
+    def cancel_boss_telegraphs(self, enemy):
+        for zone in self.zones:
+            if zone.team != ENEMY or zone.fl & ZF_CANCELLED:
+                continue
+            sourced = zone.src is enemy.ctx or (zone.src is not None and zone.src.src is enemy)
+            if zone.owner is enemy or zone.follow is enemy or sourced:
+                zone.fl |= ZF_CANCELLED
+                self._zone_visual(zone, 2)
+        for area in self.areas:
+            if area.team == ENEMY and area.owner is enemy and area.fn is None:
+                area.life = 0.0
 
     def _zone_extra(self, z, d, t):
         sts = d.get('status')

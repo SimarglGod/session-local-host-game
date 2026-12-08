@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Сетевые тесты: автоматические WebSocket-клиенты против настоящего сервера.
 
-    python tests/nettest.py [--secs 20]
+    python tests/nettest.py [--secs 20] [--only C --runs 3]
 
 Проверяет:
   * 1, 2, 4 и 8 клиентов одновременно (снимки состояния, пинг, трафик на клиента, время тика сервера);
@@ -9,6 +9,7 @@
   * повторная транзакция (покупка с тем же tx) не списывает валюту дважды;
   * покупка при нехватке ресурсов не создаёт отрицательный баланс.
 """
+import argparse
 import base64
 import json
 import os
@@ -185,19 +186,32 @@ def scenario(nclients, load, secs):
         # команду песочницы принимает только хост — игрок с наименьшим номером
         host = min(cl, key=lambda c: c.me if c.me else 1 << 30)
         host.send({'t': 'sbx', 'cmd': 'scenario', 'name': load})
+        time.sleep(2.0)   # пропустить заполнение стенда и начальные сетевые пакеты
+    begin = status()
+    first_bytes = [c.bytes_in for c in cl]
     t0 = time.perf_counter()
     time.sleep(secs)
-    dt = time.perf_counter() - t0
     st = status()
+    dt = time.perf_counter() - t0
+    last_bytes = [c.bytes_in for c in cl]
     stop.set()
     for c in cl:
         c.join(timeout=3)
         c.ws and c.ws.close()
-    kb = [c.bytes_in / 1024 / dt for c in cl]
+    a, b = begin.get('sample', {}), st.get('sample', {})
+    ticks = b.get('ticks', 0) - a.get('ticks', 0)
+    snaps = b.get('snapshots', 0) - a.get('snapshots', 0)
+    tick_ms = (b['ticks_total_ms'] - a['ticks_total_ms']) / ticks if ticks > 0 else None
+    snap_ms = (b['snapshots_total_ms'] - a['snapshots_total_ms']) / snaps if snaps > 0 else None
+    before_phases = begin.get('phase_seconds', {})
+    phases = {k: (v - before_phases[k]) * 1000 / ticks for k, v in st.get('phase_seconds', {}).items()
+              if ticks > 0 and k in before_phases and k != 'total'}
+    kb = [(end - start) / 1024 / dt for start, end in zip(first_bytes, last_bytes)]
     ping = [sorted(c.pings)[len(c.pings) // 2] * 1000 if c.pings else -1 for c in cl]
-    return dict(clients=nclients, load=load or 'обычная игра', tick=cl[0].stat[0], snap=cl[0].stat[1],
+    return dict(clients=nclients, load=load or 'обычная игра', tick=tick_ms, snap=snap_ms,
+                tick_ema=st.get('tick_ms'), steps_per_sec=ticks / dt, phases=phases,
                 kbps_each=sum(kb) / len(kb), kbps_total=sum(kb), ping=max(ping), snaps=min(c.snaps for c in cl),
-                errors=sum(len(c.errors) for c in cl), ids=[c.me for c in cl],
+                errors=sum(len(c.errors) for c in cl) + st.get('errors', 0), ids=[c.me for c in cl],
                 enemies=st.get('enemies', -1), projectiles=st.get('projectiles', -1))
 
 
@@ -267,21 +281,35 @@ def overflow():
 
 
 def main():
-    secs = 20.0
-    if '--secs' in sys.argv:
-        secs = float(sys.argv[sys.argv.index('--secs') + 1])
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--secs', type=float, default=20.0)
+    parser.add_argument('--only', choices='BC')
+    parser.add_argument('--runs', type=int, default=1)
+    args = parser.parse_args()
     # каждый сценарий — на свежем сервере: отключившиеся игроки сохраняют место до конца забега,
     # и на восьми местах новые клиенты получили бы отказ
     print('%-28s %8s %8s %10s %12s %10s %8s %8s %14s' % ('сценарий', 'клиентов', 'тик мс', 'снимок мс', 'КБ/с на кл.', 'КБ/с всего', 'пинг мс', 'ошибки', 'врагов/снарядов'))
-    for n, load in ((1, ''), (2, ''), (4, 'B'), (8, 'B'), (8, 'C')):
+    scenarios = [(8, args.only)] * args.runs if args.only else [(1, ''), (2, ''), (4, 'B'), (8, 'B'), (8, 'C')]
+    healthy = True
+    for n, load in scenarios:
         srv = start_server()
         try:
-            r = scenario(n, load, secs)
+            r = scenario(n, load, args.secs)
         finally:
             stop_server(srv)
+        if r['tick'] is None or r['snap'] is None:
+            print('Нет замеров сервера за интервал.', flush=True)
+            healthy = False
+            continue
+        healthy &= r['errors'] == 0 and all(r['ids'])
         print('%-28s %8d %8.2f %10.2f %12.0f %10.0f %8.1f %8d %14s' % (
             'клиентов %d, нагрузка %s' % (n, r['load']), r['clients'], r['tick'], r['snap'], r['kbps_each'],
             r['kbps_total'], r['ping'], r['errors'], '%d/%d' % (r['enemies'], r['projectiles'])), flush=True)
+        if args.only:
+            phases = ', '.join(f'{name} {value:.2f}' for name, value in r['phases'].items())
+            print(f"  {r['steps_per_sec']:.1f} тиков/с, EMA на выходе {r['tick_ema']:.2f} мс; этапы: {phases}", flush=True)
+    if args.only:
+        return 0 if healthy else 1
     srv = start_server()
     try:
         f = functional()
@@ -297,7 +325,7 @@ def main():
     print('передача валюты: кошелёк A = %s, B = %s (ожидается 300 и 200), ошибок %d' % (
         f['wallet_a'], f['wallet_b'], f['errors']))
     print('девятый клиент при восьми игроках получает отказ = %s' % o)
-    ok = (f['reconnect_same_player'] and f['no_duplicate'] and f['transfer_once'] and o and f['errors'] == 0)
+    ok = (healthy and f['reconnect_same_player'] and f['no_duplicate'] and f['transfer_once'] and o and f['errors'] == 0)
     print('ИТОГ: %s' % ('все сетевые проверки пройдены' if ok else 'ЕСТЬ НЕПРОЙДЕННЫЕ ПРОВЕРКИ'))
     return 0 if ok else 1
 

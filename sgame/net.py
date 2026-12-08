@@ -18,7 +18,7 @@ from .economy import valid_tx
 from .defs import EF_BOSS, EF_DEAD, EF_ELITE, EF_GHOST, EF_SHIELD, EF_SUMMONED, PKINDS
 from .units import AS_GUARD
 from .enemies.core import ETYPES
-from .hazards import BF_CASCADE, ZONE_AFTERGLOW
+from .hazards import BF_CASCADE, ZF_CANCELLED, ZONE_AFTERGLOW
 from .maps import MAP_ORDER, get_map
 from .upgrades import UP_LIST
 from .units import ST_NAMES, ST_R
@@ -313,14 +313,14 @@ def build_snapshot(w):
     # ---- зоны
     aftermath = [(z, w.time - started, ZONE_AFTERGLOW, state)
                  for started, state, z in w.zone_aftermath if w.time - started < ZONE_AFTERGLOW]
-    zones = aftermath + [(z, z.t, z.delay, 0) for z in w.zones]
+    zones = aftermath + [(z, z.t, z.delay, 0) for z in w.zones if not z.fl & ZF_CANCELLED]
     ap(S_H2.pack(min(65535, len(zones))))
     for z, age, duration, state in zones[:65535]:
         ap(S_ZONE.pack(z.id & 0xFFFFFFFF, z.shape & 0xFF, z.team & 0xFF, kid(z.kind), _u16(z.x), _u16(z.y),
                        _u16(z.r), _u16(z.w), _u16(z.h), _ang8(z.ang), _u8(z.arc / TAU * 256.0),
                        min(65535, max(0, int(age * 1000.0))), min(65535, int(duration * 1000.0)), state))
     # ---- области
-    ar = w.areas
+    ar = [a for a in w.areas if a.life > 0.0]
     ap(S_H2.pack(min(65535, len(ar))))
     for a in ar[:65535]:
         ap(S_AREA.pack(a.id & 0xFFFFFFFF, kid(a.kind), a.team & 0xFF, a.owner.id & 0xFF if a.owner else 0,
@@ -352,7 +352,8 @@ def build_snapshot(w):
     ap(S_H2.pack(min(65535, len(bm))))
     for b in bm[:65535]:
         muzzle = b.d.get('muzzle') if b.owner is not None and b.d else None
-        ap(S_BEAM.pack(b.id & 0xFFFFFFFF, b.team | (0x80 if muzzle else 0), kid(b.kind), _u16(b.x0), _u16(b.y0), _u16(b.x1),
+        art = ((b.d.get('glow', 0) << 1) | (64 if b.d.get('mirror') else 0)) if b.d else 0
+        ap(S_BEAM.pack(b.id & 0xFFFFFFFF, b.team | art | (0x80 if muzzle else 0), kid(b.kind), _u16(b.x0), _u16(b.y0), _u16(b.x1),
                        _u16(b.y1), _u8(b.width), _u8(min(1.0, b.life / 0.2) * 255.0)))
         if muzzle:
             ap(S_BEAM_MUZZLE.pack(b.owner.id & 0xFFFF, _i16(muzzle[0]), _i16(muzzle[1])))

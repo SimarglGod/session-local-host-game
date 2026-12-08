@@ -63,12 +63,30 @@ class Sandbox:
             tid = int(m.get('type', 0) or 0)
             n = max(1, min(3000, int(m.get('n', 10) or 10)))
             if 0 <= tid < len(ETYPES) and not (ETYPES[tid].flags & EF_BOSS):
+                offset = m.get('offset')
+                if isinstance(offset, list) and len(offset) == 2 and n == 1:
+                    dx, dy = offset
+                    if not all(isinstance(v, (int, float)) and abs(v) <= 650 for v in offset):
+                        return
+                    pos = w.nav.nearest_free(p.x + dx, p.y + dy, ETYPES[tid].r)
+                    health = m.get('hp_scale', 50.0)
+                    if pos is not None and isinstance(health, (int, float)) and 0.25 <= health <= 50.0:
+                        w.spawn_enemy(tid, *pos, None, 0, hp_mul=health)
+                    return
                 for _ in range(n):
                     if m.get('near') is True:
                         x, y = self.spot(195.0, 250.0, ETYPES[tid].r, center=(p.x, p.y))
                     else:
                         x, y = self.spot(350.0, 1100.0)
                     w.spawn_enemy(tid, x, y, None, 0, hp_mul=50.0)
+        elif cmd == 'destroy_structure':
+            target = next((s for s in w.structs if s.id == m.get('id') and s.owner is p and not s.dead), None)
+            if target is not None:
+                w.hurt_unit(target, target.max_hp * 10)
+        elif cmd == 'defeat_enemy':
+            target = next((e for e in w.enemies if e.id == m.get('id') and not e.dead), None)
+            if target is not None:
+                w.kill_enemy(target, None)
         elif cmd == 'boss':
             from .bosses import BOSSES
             from .director import BOSS_HP
