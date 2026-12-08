@@ -1,0 +1,335 @@
+# -*- coding: utf-8 -*-
+"""Focused acceptance regressions for SESSION_FINAL_SPEC."""
+import math
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from sgame import net, upgrades
+from sgame.config import FREE_RARITY
+from sgame.defs import ENEMY, P_BULLET
+from sgame.director import SESSION_COUNTS
+from sgame.enemies.core import ETYPE_BY_KEY
+from sgame.enemies.fam1_english import _hw_buff, _hw_unbuff
+from sgame.entities import make_ctx
+from sgame.hazards import Z_RECT
+from sgame.maps import MAP_ORDER
+from sgame.units import AS_FOLLOW, AS_ROAM, ST_ARTY, ST_TURRET
+from sgame.world import World
+
+
+def scenario(cls, map_name='campus', party=1):
+    w = World(map_name, seed=211)
+    p = w.add_player('lead', 'Студент', cls)
+    for i, other in enumerate(c for c in net.CLASS_ORDER if c != cls):
+        if i >= party - 1:
+            break
+        w.add_player(str(i), other, other)
+    w.start()
+    w.phase = 'wave'
+    return w, p
+
+
+class FinalSpecRegressions(unittest.TestCase):
+    def test_d01_fifo_and_dismantle_on_three_maps(self):
+        for map_name in MAP_ORDER:
+            with self.subTest(map=map_name):
+                w, p = scenario('deployer', map_name)
+                p.x, p.y = w.devs[0].x, w.devs[0].y
+                p.c['max_structs'] = 3
+                x, y = p.x, p.y
+                seq = 0
+
+                def input_at(px, py, **action):
+                    nonlocal seq
+                    p.c['fcd'] = 0.0
+                    p.c['chg'][:] = [0.0] * 3
+                    seq += 1
+                    msg = {'seq': seq, 'ax': px, 'ay': py, **action}
+                    w.set_input(p, msg)
+                    w.step_players()
+                    return msg
+
+                def alive():
+                    return [s for s in w.structs if not s.dead]
+
+                input_at(x - 180, y - 120, fp=True, f=True)
+                w.step_players()
+                self.assertEqual(len(alive()), 1)
+                input_at(x, y - 180, fp=True)
+                input_at(x + 180, y - 120, fp=True)
+                self.assertEqual(len(alive()), 3)
+                a, b, c = alive()
+                a.lvl = 3
+                input_at(0, 0, fp=True)
+                self.assertEqual(alive(), [a, b, c])
+                self.assertTrue(all(t <= 0.0 for t in p.c['chg']))
+
+                replay = input_at(x - 150, y + 100, fp=True)
+                d = alive()[-1]
+                self.assertEqual(alive(), [b, c, d])
+                self.assertEqual((d.kind, d.lvl), (ST_TURRET, 0))
+                p.c['fcd'] = 0.0
+                w.set_input(p, replay)
+                w.step_players()
+                self.assertEqual(alive(), [b, c, d])
+
+                p.mods['dp_u_arty'] = 1.0
+                input_at(x + 150, y + 100, q=True, fp=True)
+                e = alive()[-1]
+                self.assertEqual(alive(), [c, d, e])
+                self.assertEqual((e.kind, e.lvl), (ST_ARTY, 0))
+                p.mods['dp_l_hot'] = 1.0
+                input_at(c.x, c.y, x=True)
+                self.assertEqual(alive(), [d, e])
+                self.assertFalse(p.c['hot'])
+                self.assertTrue(all(t <= 0.0 for t in p.c['chg']))
+
+    def test_o01_modes_are_for_new_agents_and_q_replay_is_ignored(self):
+        w, p = scenario('orchestrator')
+        a = w.spawn_agent(p, AS_ROAM, p.x - 55, p.y, mode=AS_ROAM)
+        p.c['max_agents'] = 1
+        q = {'seq': 1, 'q': True, 'ax': p.x + 60, 'ay': p.y}
+        w.set_input(p, q)
+        w.step_players()
+        self.assertEqual(p.c['mode'], AS_FOLLOW)
+        self.assertEqual(a.mode, AS_ROAM)
+        w.set_input(p, q)
+        w.step_players()
+        self.assertEqual(p.c['mode'], AS_FOLLOW)
+        p.cdef.primary(w, p)
+        self.assertTrue(a.dead)
+        self.assertEqual(w.agents[-1].mode, AS_FOLLOW)
+        p.ax, p.ay = 0, 0
+        p.cdef.shift(w, p)
+        self.assertEqual(p.cd['shift'], 0.0)
+
+    def test_project_keeps_choices_and_queue_at_next_wave(self):
+        w, p = scenario('context')
+        w.offer_cards(p, 'project', FREE_RARITY)
+        w.offer_cards(p, 'wave', FREE_RARITY)
+        previous = w.pending_cards(p)
+        w.start_wave()
+        self.assertEqual(w.pending_cards(p), previous)
+        self.assertEqual(previous['queued'], 1)
+        self.assertTrue(w.pick(p, previous['c'][0][0], previous['s']))
+        self.assertEqual(w.pending_cards(p)['src'], 'wave')
+        self.assertFalse(w.pick(p, previous['c'][0][0], previous['s']))
+
+    def test_project_overhealing_grows_developer_from_starting_health(self):
+        w, _ = scenario('context')
+        d = w.devs[0]
+        self.assertEqual(d.base_hp, 3000)
+        for expected in (3600, 4200):
+            w.proj.complete()
+            self.assertEqual((d.hp, d.max_hp), (expected, expected))
+        d.hp -= 300
+        w.proj.complete()
+        self.assertEqual((d.hp, d.max_hp), (4500, 4500))
+
+    def test_rect_impact_survives_full_fx_queue_and_only_hits_inside(self):
+        w, p = scenario('spammer', party=2)
+        q = w.plist[1]
+        q.x, q.y = p.x + 230, p.y
+        p.inv = q.inv = 0
+        hp, other_hp = p.hp, q.hp
+        z = w.zone(Z_RECT, p.x, p.y, 0, 0.1, 21, ENEMY, w=110, h=62, ang=0.25, rep=2, gap=0.4)
+        w.fx[:] = [('pulse', p.x, p.y, 10.0, 1)] * 400
+        w._build_thash()
+        w.step_hazards()
+        self.assertEqual(p.hp, hp)
+        for _ in range(3):
+            w.time += w.dt
+            w.step_hazards()
+        self.assertLess(p.hp, hp)
+        self.assertEqual(q.hp, other_hp)
+        self.assertFalse(any(fx[0] == 'strike' for fx in w.fx))
+        frame_time, state, frame = w.zone_aftermath[-1]
+        self.assertEqual((frame.id, frame.w, frame.h, frame.ang, state), (z.id, 110, 62, 0.25, 1))
+        payload = net.build_snapshot(w)
+        self.assertIn(net.S_ZONE.pack(frame.id, Z_RECT, ENEMY, 0,
+                                      round(frame.x * 8), round(frame.y * 8), 0, 880, 496,
+                                      net._ang8(frame.ang), 0, round((w.time - frame_time) * 1000),
+                                      230, 1), payload)
+
+    def test_schedule_uses_party_size_and_all_stage_targets(self):
+        for party in (1, 8):
+            w, _ = scenario('spammer', party=party)
+            for stage, counts in enumerate(SESSION_COUNTS):
+                for i, count in enumerate(counts):
+                    w.dir.wave = stage * 4 + i
+                    w.dir.start_wave()
+                    self.assertEqual(w.dir.total, round(count * (1 + 0.45 * (party - 1))))
+                    self.assertGreater(len({round(it[2]) for it in w.dir.sched}), 20)
+            w.plist[-1].online = False
+            w.dir.wave = 0
+            w.dir.start_wave()
+            self.assertEqual(w.dir.total, round(SESSION_COUNTS[0][0] * (1 + 0.45 * (party - 1))))
+
+    def test_context_core_damage_and_render_radius_match(self):
+        w, p = scenario('context')
+        upgrades.give(w, p, 'ctx_center')
+        r = p.c['radius']
+        tid = ETYPE_BY_KEY['reptiloid'].id
+        inner = w.spawn_enemy(tid, p.x + r * 0.2, p.y)
+        outer = w.spawn_enemy(tid, p.x + r * 0.6, p.y)
+        w._build_hash()
+        p.cdef._aura(w, p)
+        p.cdef.visuals(w, p)
+        self.assertTrue(math.isclose(inner.max_hp - inner.hp, (outer.max_hp - outer.hp) * 1.35))
+        mark = next(m for m in w.marks if m[1] == 'aura_core')
+        self.assertEqual(mark[2:5], (p.x, p.y, r * 0.35))
+
+    def test_coop_cards_and_structure_upgrades_are_gated(self):
+        w, p = scenario('deployer')
+        ids = {u.id for u in upgrades.candidates(p, w=w)}
+        self.assertNotIn('u_near', ids)
+        self.assertNotIn('u_revive', ids)
+        self.assertNotIn('dp_t_node', ids)
+        upgrades.give(w, p, 'dp_u_node')
+        self.assertIn('dp_t_node', {u.id for u in upgrades.candidates(p, w=w)})
+        w.add_player('other', 'Контекст', 'context')
+        self.assertIn('u_near', {u.id for u in upgrades.candidates(p, w=w)})
+
+    def test_delayed_duplicate_has_its_own_launch(self):
+        w, p = scenario('autocomplete')
+        upgrades.give(w, p, 'ac_extra')
+        tid = ETYPE_BY_KEY['reptiloid'].id
+        first = w.spawn_enemy(tid, p.x + 95, p.y)
+        second = w.spawn_enemy(tid, p.x + 170, p.y)
+        w._build_hash()
+        p.cdef.primary(w, p)
+        self.assertEqual(len(w.pb), 1)
+        self.assertIs(w.pb[0].tgt, first)
+        w.time += 0.17
+        p.cdef.tick(w, p, w.dt)
+        self.assertEqual(len(w.pb), 1)
+        w.time += 0.02
+        p.cdef.tick(w, p, w.dt)
+        self.assertEqual(len(w.pb), 2)
+        self.assertIs(w.pb[1].tgt, second)
+
+    def test_autocomplete_projectile_hooks_accept_generic_projectile_data(self):
+        w, p = scenario('autocomplete')
+        upgrades.give(w, p, 'ac_chain')
+        upgrades.give(w, p, 'ac_hypno')
+        tid = ETYPE_BY_KEY['reptiloid'].id
+        x, y = p.x + 120, p.y
+        first = w.spawn_enemy(tid, x, y, hp_mul=10.0)
+        near = w.spawn_enemy(tid, x, y + 100, hp_mul=10.0)
+        w._build_hash()
+        cx = make_ctx(p, 'reflection')
+        w.fire(P_BULLET, x - 30, y, 1000, 0, 4, cx, d={'status': (('slow', 0.1, 1.0),)})
+        w.step_projectiles()
+        self.assertLess(first.hp, first.max_hp)
+        self.assertNotIn('hypno', first.st or {})
+        self.assertEqual(near.hp, near.max_hp)
+        p.cdef.fire_missile(w, p, x - 12, y, 0, 5, first, cx)
+        w.step_projectiles()
+        self.assertIn('hypno', first.st)
+        self.assertLess(near.hp, near.max_hp)
+        self.assertTrue(any(fx[0] == 'link' for fx in w.fx))
+
+    def test_emergency_repair_has_hysteresis_and_reduces_damage(self):
+        w, p = scenario('deployer')
+        upgrades.give(w, p, 'dp_up_shutdown')
+        s = w.spawn_struct(p, ST_TURRET, p.x + 100, p.y)
+        s.hp = s.max_hp * 0.32
+        p.cdef.tick(w, p, w.dt)
+        self.assertTrue(s.d['shut'])
+        hp = s.hp
+        w.hurt_unit(s, 10.0)
+        self.assertAlmostEqual(s.hp, hp - 5)
+        for _ in range(round(2.0 / w.dt)):
+            p.cdef.tick(w, p, w.dt)
+        self.assertTrue(s.d['shut'])
+        self.assertGreater(s.hp, hp)
+        for _ in range(round(2.0 / w.dt)):
+            p.cdef.tick(w, p, w.dt)
+        self.assertFalse(s.d['shut'])
+        self.assertGreaterEqual(s.hp, s.max_hp * 0.7)
+
+    def test_standing_waves_stay_in_place_and_stack_locally(self):
+        w, p = scenario('pusher')
+        cx = make_ctx(p, 'primary')
+        a = p.cdef._standing(w, p, cx, 96, 96, 84)
+        original = a.x, a.y
+        power = a.power
+        for i in range(1, 25):
+            p.cdef._standing(w, p, cx, 96 + 64 * i, 96, 84)
+        self.assertEqual(len(w.areas), 25)
+        w.time = 0.2
+        again = p.cdef._standing(w, p, cx, 100, 94, 84)
+        self.assertIs(again, a)
+        self.assertEqual((a.x, a.y), original)
+        self.assertAlmostEqual(a.power, power * 2)
+        w.time = 1.41
+        p.cdef._standing_damage(w, a)
+        self.assertAlmostEqual(a.power, power)
+        self.assertEqual(p.cdef._new_intersections(w, p.c, 101, [102], 96, 96), 1)
+        self.assertEqual(p.cdef._new_intersections(w, p.c, 102, [101], 100, 94), 0)
+        self.assertEqual(p.cdef._new_intersections(w, p.c, 102, [103], 100, 94), 1)
+
+    def test_o02_escort_keeps_existing_orders(self):
+        w, p = scenario('orchestrator', party=2)
+        mate = w.plist[1]
+        a = w.spawn_agent(p, AS_ROAM, p.x - 55, p.y, mode=AS_ROAM)
+        upgrades.give(w, p, 'or_up_assign')
+        p.cdef.q(w, p)
+        p.cdef.q(w, p)
+        p.ax, p.ay = mate.x, mate.y
+        p.cdef.primary(w, p)
+        escort = w.agents[-1]
+        self.assertIs(escort.follow, mate)
+        self.assertEqual(a.mode, AS_ROAM)
+        self.assertIsNone(a.follow)
+        p.cdef.q(w, p)
+        self.assertIs(escort.follow, mate)
+
+    def test_sandbox_dispatches_and_spawns_the_requested_late_wave(self):
+        w, p = scenario('compiler', 'complex')
+        w.cfg['mode'] = 'sandbox'
+        w.start()
+        w.phase = 'wave'
+        net.handle_msg(w, p, {'t': 'sbx', 'cmd': 'wave', 'wave': 35}, True)
+        self.assertEqual((w.dir.wave, w.dir.total), (35, 1420))
+        for _ in range(90):
+            w.step()
+        self.assertGreater(len(w.enemies), 0)
+
+    def test_isolated_support_group_keeps_advancing_without_teleport(self):
+        w, p = scenario('deployer')
+        tid = ETYPE_BY_KEY['homework'].id
+        group = [w.spawn_enemy(tid, p.x - distance, p.y) for distance in (110, 150, 195, 220)]
+        for e in group:
+            e.tgt, e.los = p, True
+        start = [e.x for e in group]
+        w._build_hash()
+        for e in group:
+            e.beh(w, e, w.dt)
+        self.assertTrue(all(e.vx > 0.0 for e in group))
+        self.assertEqual([e.x for e in group], start)
+
+    def test_homework_reapplications_do_not_multiply_the_damage(self):
+        w, p = scenario('context')
+        tid = ETYPE_BY_KEY['homework'].id
+        one = w.spawn_enemy(tid, p.x - 125, p.y)
+        two = w.spawn_enemy(tid, p.x - 140, p.y)
+        much = w.spawn_enemy(ETYPE_BY_KEY['much'].id, p.x - 210, p.y)
+        for _ in range(8):
+            _hw_buff(w, one, much, 1.35, 1.14, 4.5)
+        _hw_buff(w, two, much, 1.2, 1.05, 2.0)
+        w.step_enemies()
+        self.assertAlmostEqual(much.dmg, much.dmg0 * 1.35)
+        _hw_unbuff(much, one.id)
+        w.step_enemies()
+        self.assertAlmostEqual(much.dmg, much.dmg0 * 1.2)
+        w.time = 2.1
+        w.step_enemies()
+        self.assertAlmostEqual(much.dmg, much.dmg0)
+
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)

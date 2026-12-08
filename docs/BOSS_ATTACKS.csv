@@ -1,0 +1,86 @@
+﻿boss;stage;attack;seed;simulation;effects;browser;projectiles;telegraphs;afterglows;fronts;beams;persistent_areas;links;enemies
+Шизик;1;fan;211;OBSERVED;go hurt;NOT_RUN;35;0;0;0;0;0;0;0
+Шизик;1;fall;211;OBSERVED;go hurt strike;NOT_RUN;0;12;5;0;0;0;0;0
+Шизик;1;grav;211;OBSERVED;go hurt warn;NOT_RUN;30;0;0;0;0;1;0;0
+Шизик;1;summon;211;OBSERVED;go hurt;NOT_RUN;0;0;0;0;0;0;0;12
+Шизик;1;quiz;211;OBSERVED;go hurt quiz strike warn;NOT_RUN;0;3;3;0;0;0;0;0
+Пряниковая дама;2;simple;211;OBSERVED;go;NOT_RUN;15;0;0;0;0;0;0;0
+Пряниковая дама;2;continuous;211;OBSERVED;go hurt;NOT_RUN;19;0;0;0;0;0;0;0
+Пряниковая дама;2;much;211;OBSERVED;go hurt warn;NOT_RUN;11;0;0;0;0;0;0;0
+Пряниковая дама;2;many;211;OBSERVED;go hurt;NOT_RUN;61;0;0;0;0;0;0;0
+Пряниковая дама;2;mistakes;211;OBSERVED;go hurt strike warn;NOT_RUN;0;2;1;0;0;0;0;0
+Пряниковая дама;2;recipe;211;OBSERVED;ann go hurt strike warn;NOT_RUN;32;3;1;0;0;0;0;3
+Пряниковая дама;2;diss;211;OBSERVED;ann boss_atk go warn;NOT_RUN;32;0;0;0;0;0;0;0
+Надоеда;3;flow;211;OBSERVED;go hurt strike warn;NOT_RUN;4;4;4;0;0;0;0;0
+Надоеда;3;ramus;211;OBSERVED;ann go hurt warn;NOT_RUN;0;0;0;0;0;0;5;5
+Надоеда;3;func;211;OBSERVED;go hurt strike warn;NOT_RUN;0;1;1;0;0;0;0;0
+Надоеда;3;gui;211;OBSERVED;go hurt strike warn;NOT_RUN;4;4;4;0;0;0;0;0
+Надоеда;3;nr;211;OBSERVED;go strike warn;NOT_RUN;26;6;6;0;0;0;0;0
+Надоеда;3;tm;211;OBSERVED;go hurt warn;NOT_RUN;10;0;0;0;0;0;0;2
+Надоеда;3;sim20;211;OBSERVED;go;NOT_RUN;14;0;0;0;0;0;0;0
+Надоеда;3;sila;211;OBSERVED;go strike warn;NOT_RUN;0;3;3;0;3;0;0;0
+Надоеда;3;redo;211;OBSERVED;ann go hurt warn;NOT_RUN;0;0;0;0;0;0;5;5
+Надоеда;3;tz;211;OBSERVED;ann go hurt strike warn;NOT_RUN;0;2;2;0;0;0;0;0
+Старец;4;for;211;OBSERVED;go hurt;NOT_RUN;68;0;0;0;0;0;0;0
+Старец;4;while;211;OBSERVED;go hurt warn;NOT_RUN;169;0;0;0;0;0;0;0
+Старец;4;ifelse;211;OBSERVED;go hurt strike warn;NOT_RUN;0;2;2;0;0;0;0;0
+Старец;4;rec;211;OBSERVED;go;NOT_RUN;31;0;0;0;0;0;0;0
+Старец;4;segfault;211;OBSERVED;go hurt strike warn;NOT_RUN;0;7;7;0;0;0;0;0
+Старец;4;gc;211;OBSERVED;boom go warn;NOT_RUN;6;0;0;0;0;0;0;0
+Старец;4;threads;211;OBSERVED;go hurt warn;NOT_RUN;42;0;0;0;0;0;0;0
+Старец;4;youknow;211;OBSERVED;go hurt warn;NOT_RUN;144;0;0;0;0;0;0;0
+Старец;4;lab;211;OBSERVED;ann go hurt quiz strike warn;NOT_RUN;0;3;3;0;0;0;0;0
+Безумец;5;acwaves;211;OBSERVED;go hurt warn;NOT_RUN;0;0;0;6;0;0;0;0
+Безумец;5;threephase;211;OBSERVED;go hurt strike warn;NOT_RUN;0;6;3;0;0;0;0;0
+Безумец;5;short;211;OBSERVED;go strike warn;NOT_RUN;15;3;3;0;0;0;0;0
+Безумец;5;impedance;211;OBSERVED;go hurt strike warn;NOT_RUN;0;1;1;0;0;1;0;0
+Безумец;5;breakdown;211;OBSERVED;boom go hurt strike;NOT_RUN;8;1;1;0;0;0;0;0
+Безумец;5;multj;211;OBSERVED;go hurt warn;NOT_RUN;25;0;0;0;0;0;0;0
+Безумец;5;circuit;211;OBSERVED;go kill link warn;NOT_RUN;0;0;0;0;0;0;8;4
+Безумец;5;formula;211;OBSERVED;go hurt;NOT_RUN;28;0;0;0;0;0;0;0
+Безумец;5;miswired;211;OBSERVED;go kill link warn;NOT_RUN;0;0;0;0;0;0;10;5
+Безумец;5;write;211;OBSERVED;go strike warn;NOT_RUN;0;5;5;0;0;0;0;0
+Свиноматка;6;select;211;OBSERVED;go hurt strike warn;NOT_RUN;0;3;3;0;0;0;0;0
+Свиноматка;6;insert;211;OBSERVED;go hurt;NOT_RUN;6;0;0;0;0;0;0;6
+Свиноматка;6;update;211;OBSERVED;go hurt strike warn;NOT_RUN;0;5;5;0;0;0;0;0
+Свиноматка;6;join;211;OBSERVED;go hurt link warn;NOT_RUN;0;0;0;0;0;0;3;3
+Свиноматка;6;delete;211;OBSERVED;go hurt strike warn;NOT_RUN;5;5;5;0;0;0;0;0
+Свиноматка;6;drop;211;OBSERVED;go strike warn;NOT_RUN;10;3;3;0;0;0;0;0
+Свиноматка;6;nested;211;OBSERVED;go hurt strike warn;NOT_RUN;0;1;1;0;0;0;0;0
+Свиноматка;6;commit;211;OBSERVED;go hurt strike warn;NOT_RUN;34;1;1;0;0;0;0;0
+Свиноматка;6;rollback;211;OBSERVED;go hurt strike warn;NOT_RUN;0;1;1;0;0;0;0;0
+Свиноматка;6;history;211;OBSERVED;go hurt strike warn;NOT_RUN;0;1;1;0;0;0;0;0
+Свиноматка;6;remember;211;OBSERVED;go hurt strike warn;NOT_RUN;1;1;1;0;0;0;0;0
+Свиноматка;6;mice;211;OBSERVED;ann dev_hit go hurt;NOT_RUN;6;0;0;0;0;0;0;5
+Свиноматка;6;rejected;211;OBSERVED;ann go hurt kill strike warn;NOT_RUN;0;4;3;0;0;0;0;3
+Демон;7;tcpretrans;211;OBSERVED;go hurt;NOT_RUN;3;0;0;0;0;0;0;0
+Демон;7;udp;211;OBSERVED;go hurt;NOT_RUN;26;0;0;0;0;0;0;0
+Демон;7;traceroute;211;OBSERVED;go hurt strike warn;NOT_RUN;0;1;1;0;0;0;0;0
+Демон;7;broadcast;211;OBSERVED;go hurt warn;NOT_RUN;43;0;0;1;0;0;0;0
+Демон;7;packetloss;211;OBSERVED;ann go hurt strike warn;NOT_RUN;16;1;1;0;0;0;0;0
+Демон;7;ddos;211;OBSERVED;ann go hurt;NOT_RUN;68;0;0;0;0;0;0;0
+Демон;7;osi;211;OBSERVED;dev_hit go hurt link strike warn;NOT_RUN;6;3;3;1;0;1;1;4
+Демон;7;nets;211;OBSERVED;ann dev_hit go hurt;NOT_RUN;9;0;0;0;0;0;0;3
+Демон;7;kst;211;OBSERVED;ann dev_hit go hurt;NOT_RUN;15;0;0;0;0;0;0;10
+Жирный самородок;8;achh;211;OBSERVED;go hurt warn;NOT_RUN;40;0;0;0;0;0;0;0
+Жирный самородок;8;fchh;211;OBSERVED;go hurt warn;NOT_RUN;24;0;0;0;0;0;0;0
+Жирный самородок;8;lachh;211;OBSERVED;go;NOT_RUN;12;0;0;0;0;0;0;0
+Жирный самородок;8;weight;211;OBSERVED;go hurt warn;NOT_RUN;44;0;0;0;0;0;0;0
+Жирный самородок;8;phase;211;OBSERVED;go warn;NOT_RUN;13;0;0;0;0;0;0;0
+Жирный самородок;8;modules;211;OBSERVED;go hurt warn;NOT_RUN;38;0;0;0;0;0;0;2
+Жирный самородок;8;weaken;211;OBSERVED;go strike warn;NOT_RUN;0;1;1;0;0;3;0;0
+Жирный самородок;8;chaos;211;OBSERVED;go;NOT_RUN;33;0;0;0;0;0;0;0
+Жирный самородок;8;blast;211;OBSERVED;ann go hurt text warn;NOT_RUN;11;0;0;0;0;0;0;0
+Жирный самородок;8;adminres;211;OBSERVED;ann go warn;NOT_RUN;5;0;0;0;0;0;0;3
+Жирный самородок;8;figure;211;OBSERVED;ann go hurt strike warn;NOT_RUN;28;3;3;0;0;0;0;0
+Чистое зло;9;integral;211;OBSERVED;boom go hurt warn;NOT_RUN;0;0;0;0;0;3;0;0
+Чистое зло;9;matrix;211;OBSERVED;go hurt strike warn;NOT_RUN;0;18;9;0;0;0;0;0
+Чистое зло;9;probability;211;OBSERVED;ann go hurt strike text warn;NOT_RUN;4;3;3;0;0;0;0;0
+Чистое зло;9;series;211;OBSERVED;go hurt warn;NOT_RUN;49;0;0;6;0;0;0;0
+Чистое зло;9;graphs;211;OBSERVED;go warn;NOT_RUN;0;0;0;0;0;0;11;4
+Чистое зло;9;induction;211;OBSERVED;go text warn;NOT_RUN;38;0;0;0;0;0;0;0
+Чистое зло;9;limits;211;OBSERVED;go hurt strike warn;NOT_RUN;8;25;7;0;0;0;0;0
+Чистое зло;9;distribution;211;OBSERVED;go hurt warn;NOT_RUN;28;0;0;0;0;0;0;0
+Чистое зло;9;complex;211;OBSERVED;go hurt warn;NOT_RUN;14;0;0;0;0;0;0;0
+Чистое зло;9;combo;211;OBSERVED;go hurt warn;NOT_RUN;33;0;0;0;0;2;0;0
+Чистое зло;9;exam;211;OBSERVED;ann boss_atk go hurt kill warn;NOT_RUN;41;0;0;6;0;3;5;3

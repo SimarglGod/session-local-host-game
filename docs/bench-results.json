@@ -1,0 +1,23 @@
+{
+  "machine": "AMD Ryzen 5 8400F, 31.6 GB RAM, NVIDIA RTX 4060, Windows, Python 3.11",
+  "browser": "встроенный браузер MiniMax Code (Electron), окно 1280x720, дисплей 240 Гц",
+  "tool": "http://localhost:8091/bench.html (window.RESULT), синтетическая сцена",
+  "date": "2026-12-05",
+  "webgl2": [
+    {"enemies": 100, "projectiles": 500, "fps": 179.9, "low1": 118.9, "frame_med_ms": 4.2, "frame_p95_ms": 8.4, "frame_p99_ms": 8.4, "frame_max_ms": 8.5, "draw_med_ms": 0.1, "draw_p99_ms": 0.2, "draw_calls": 4, "instances": 1726},
+    {"enemies": 300, "projectiles": 2000, "fps": 179.9, "low1": 118.5, "frame_med_ms": 4.2, "frame_p95_ms": 8.4, "frame_p99_ms": 8.4, "frame_max_ms": 8.5, "draw_med_ms": 0.2, "draw_p99_ms": 0.3, "draw_calls": 4, "instances": 4026},
+    {"enemies": 500, "projectiles": 5000, "fps": 180.0, "low1": 118.5, "frame_med_ms": 4.2, "frame_p95_ms": 8.4, "frame_p99_ms": 8.4, "frame_max_ms": 8.5, "draw_med_ms": 0.3, "draw_p99_ms": 0.5, "draw_calls": 4, "instances": 7826},
+    {"enemies": 1000, "projectiles": 10000, "fps": 180.0, "low1": 118.5, "frame_med_ms": 4.2, "frame_p95_ms": 8.4, "frame_p99_ms": 8.4, "frame_max_ms": 8.5, "draw_med_ms": 0.5, "draw_p99_ms": 0.7, "draw_calls": 4, "instances": 14826}
+  ],
+  "canvas2d": [
+    {"enemies": 100, "projectiles": 500, "fps": 239.8, "low1": 212.3, "frame_med_ms": 4.2, "frame_p95_ms": 4.3, "frame_p99_ms": 4.3, "frame_max_ms": 8.3, "draw_med_ms": 0.9, "draw_p99_ms": 1.1},
+    {"enemies": 300, "projectiles": 2000, "fps": 240.0, "low1": 232.6, "frame_med_ms": 4.2, "frame_p95_ms": 4.3, "frame_p99_ms": 4.3, "frame_max_ms": 4.3, "draw_med_ms": 1.9, "draw_p99_ms": 2.8},
+    {"enemies": 500, "projectiles": 5000, "fps": 154.8, "low1": 13.3, "frame_med_ms": 4.2, "frame_p95_ms": 12.5, "frame_p99_ms": 16.7, "frame_max_ms": 325.0, "draw_med_ms": 4.1, "draw_p99_ms": 8.5},
+    {"enemies": 1000, "projectiles": 10000, "fps": 89.0, "low1": 56.4, "frame_med_ms": 12.5, "frame_p95_ms": 12.6, "frame_p99_ms": 16.7, "frame_max_ms": 20.8, "draw_med_ms": 8.4, "draw_p99_ms": 11.7}
+  ],
+  "notes": [
+    "В WebGL2 кадры приходят по 4,2 или 8,4 мс (частота дисплея 240 Гц), поэтому средняя частота равна 180 FPS; в более раннем замере на этой же машине тот же стенд показывал 240 FPS при p99 4,3 мс.",
+    "В Canvas 2D при 500 противниках и 5000 снарядах один кадр занял 325 мс, что и даёт низкий 1% low.",
+    "Использование GPU и CPU клиента не измерялось."
+  ]
+}

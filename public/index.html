@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>СЕССИЯ — кооперативная игра</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="vignette"></div>
+
+<div id="hud" class="hidden">
+  <section id="team-panel" class="hud-panel" aria-label="Команда">
+    <h2>Команда</h2>
+    <div id="team"></div>
+  </section>
+  <div id="top">
+    <div id="wave-panel" class="hud-panel"><div id="wave"></div><div id="sub"></div></div>
+    <div id="bosses"></div>
+  </div>
+  <section id="objectives" class="hud-panel" aria-label="Объекты">
+    <h2><img src="assets/ui/marker_objective.svg" alt="">Объекты</h2>
+    <div id="devs"></div>
+  </section>
+  <section id="me" class="hud-panel" aria-label="Персонаж">
+    <div id="pilot">
+      <img id="pilot-icon" alt="" width="44" height="44">
+      <div id="pilot-status"><strong id="pilot-class"></strong>
+        <div class="bar" id="hpbar" role="meter" aria-label="Здоровье" aria-valuemin="0"><i></i><b></b><span id="hptext"></span></div>
+      </div>
+      <div id="pilot-resources">
+        <span><img src="assets/ui/currency.svg" alt=""> <b id="wallet"></b></span>
+        <div id="ammo"></div>
+      </div>
+    </div>
+    <div id="abil">
+      <div class="ab ready" id="ab-lmb"><img alt=""><span></span><kbd>ЛКМ</kbd><i></i></div>
+      <div class="ab" id="ab-rmb"><img alt=""><span></span><kbd>ПКМ</kbd><i></i></div>
+      <div class="ab" id="ab-shift"><img alt=""><span></span><kbd>Shift</kbd><i></i></div>
+      <div class="ab" id="ab-q"><img alt=""><span></span><kbd>Q</kbd><i></i></div>
+    </div>
+    <div id="class-controls" class="hidden"><span id="class-mode"></span><span id="class-action"></span></div>
+    <div id="control-notice" class="hidden" role="status"></div>
+  </section>
+  <section id="map-panel" class="hud-panel" aria-label="Мини-карта">
+    <h2 id="map-name"></h2>
+    <canvas id="mini" width="220" height="160"></canvas>
+  </section>
+  <div id="ups"></div>
+  <div id="downed" class="hidden"></div>
+</div>
+
+<div id="announce"><div id="ann-main"></div><div id="ann-sub"></div></div>
+<div id="chat"><div id="chatlog"></div><input id="chatinput" class="hidden" maxlength="160" placeholder="Сообщение…"></div>
+<div id="cards" class="hidden" role="dialog" aria-labelledby="card-title"></div>
+<button id="reward-button" class="hidden" type="button"></button>
+<div id="break" class="hidden"></div>
+<div id="stats" class="hidden"></div>
+<div id="sandbox" class="hidden"></div>
+<div id="settings" class="hidden"></div>
+<div id="perf" class="hidden"></div>
+<div id="conn"></div>
+
+<div id="lobby" class="screen">
+  <div class="panel">
+    <img class="emblem" src="assets/ui/logo_emblem.svg" width="64" height="64" alt="">
+    <h1>СЕССИЯ</h1>
+    <p class="tag">Студенты защищают синего разработчика. Девять преподавателей. Один диплом.</p>
+    <div id="join">
+      <input id="name" maxlength="16" placeholder="Твоё имя" autocomplete="off">
+      <div id="cls"></div>
+      <button id="joinbtn">Войти в игру</button>
+    </div>
+    <div id="room" class="hidden">
+      <div id="pl"></div>
+      <div id="cfg">
+        <label>Режим <select id="mode"></select></label>
+        <label>Карта <select id="map"></select></label>
+        <label>Боты <select id="bots"></select></label>
+      </div>
+      <div id="cls2"></div>
+      <div class="row">
+        <button id="startbtn">Начать</button>
+        <button id="readybtn" class="hidden">Готов</button>
+        <button id="setbtn">Настройки</button>
+      </div>
+      <div id="wait"></div>
+      <div id="addr"></div>
+    </div>
+  </div>
+</div>
+
+<div id="results" class="screen hidden">
+  <div class="panel">
+    <h1 id="restitle"></h1>
+    <p id="ressub"></p>
+    <table id="restable"></table>
+    <button id="again">В лобби</button>
+    <div id="reswait"></div>
+  </div>
+</div>
+
+<script src="js/net.js"></script>
+<script src="js/atlas.js"></script>
+<script src="js/render.js"></script>
+<script src="js/world.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/input.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
