@@ -41,6 +41,9 @@ class Sandbox:
                 levels = max(1, min(100, int(m.get('n', 1))))
                 if upgrade.max is not None:
                     levels = max(0, min(levels, upgrade.max - p.ups.get(uid, 0)))
+                if not levels:
+                    p.msgs.append({'t': 'nope', 'msg': 'Достигнут максимальный уровень: ' + upgrade.name})
+                    return
                 for _ in range(levels):
                     give(w, p, uid)
                 p.msgs.append(w.you_msg(p))
@@ -48,19 +51,21 @@ class Sandbox:
                 p.msgs.append({'t': 'nope', 'msg': 'Для этого класса недоступно улучшение ' + str(uid)})
         elif cmd == 'rand':
             n = max(1, min(500, int(m.get('n', 10) or 10)))
-            pool = [u for u in UP_LIST if eligible(p, u)]
             for _ in range(n):
+                # A grant can unlock or invalidate other upgrades, including unlimited ones.
+                pool = [u for u in UP_LIST if eligible(p, u)]
                 if not pool:
                     break
                 u = pool[w.rnd.randrange(len(pool))]
                 give(w, p, u.id)
-                if u.max is not None:
-                    pool = [x for x in pool if eligible(p, x)]
             p.msgs.append(w.you_msg(p))
         elif cmd == 'upall':
             cls = m.get('cls') or p.cls
+            if cls != p.cls:
+                p.msgs.append({'t': 'nope', 'msg': 'Таланты можно выдать только своему классу'})
+                return
             for u in UP_LIST:
-                if u.cls == cls and u.kind == 'legendary' and eligible(p, u):
+                if u.cls == p.cls and u.kind == 'legendary' and eligible(p, u):
                     give(w, p, u.id)
             p.msgs.append(w.you_msg(p))
         elif cmd == 'enemy':
