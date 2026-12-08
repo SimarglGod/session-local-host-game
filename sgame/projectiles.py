@@ -121,7 +121,8 @@ class ProjMixin:
         p.tgt = None
         p.owner = None
         p.hit = None
-        self._ppool.append(p)
+        if len(self._ppool) < 4096:
+            self._ppool.append(p)
 
     def _despawn_eb(self, i, reason):
         lst = self.eb
@@ -135,7 +136,8 @@ class ProjMixin:
         p.tgt = None
         p.src = None
         p.hit = None
-        self._ppool.append(p)
+        if len(self._ppool) < 4096:
+            self._ppool.append(p)
 
     def clear_hostile_projectiles(self):
         while self.eb:

@@ -352,7 +352,10 @@ class CombatMixin:
         p.hp = max(1.0, p.max_hp * frac)
         p.inv = REVIVE_INV
         p.rev = 0.0
+        p.bleed = 0.0
+        p.rev_tick = -1
         p.reviver = None
+        p.vx = p.vy = p.kvx = p.kvy = 0.0
         p.st.clear()
         p.dirty = True
         self.fx.append(('revive', p.id))

@@ -3,14 +3,27 @@
 from .config import P_R
 
 
-class Player:
+class EntityBase:
+    """Общие пространственные поля; без __dict__ и лишних затрат памяти."""
+    __slots__ = ('id', 'x', 'y', 'r')
+
+
+class LivingEntity(EntityBase):
+    __slots__ = ('hp', 'max_hp', 'dead', 'st')
+
+
+class MovingEntity(EntityBase):
+    __slots__ = ('vx', 'vy')
+
+
+class Player(LivingEntity):
     __slots__ = (
-        'id', 'cid', 'name', 'cls', 'cdef', 'bot', 'online', 'off_t',
-        'x', 'y', 'vx', 'vy', 'r', 'aim', 'ax', 'ay', 'spd',
-        'hp', 'max_hp', 'barrier', 'inv', 'last_hurt', 'st', 'grid_buffs',
+        'cid', 'name', 'cls', 'cdef', 'bot', 'online', 'off_t',
+        'vx', 'vy', 'aim', 'ax', 'ay', 'spd',
+        'barrier', 'inv', 'last_hurt', 'grid_buffs',
         's', 'mods', 'ups', 'up_list', 'hooks', 'dirty',
         'c', 'cd', 'cdmax', 'fx',
-        'downed', 'dead', 'bleed', 'rev', 'reviver', 'prevent_cd',
+        'downed', 'bleed', 'rev', 'reviver', 'prevent_cd',
         'wallet', 'cards', 'card_src', 'pend', 'ready', 'last_tx', 'card_set', 'rev_tick',
         'kills', 'dmg', 'dmg_taken', 'heal', 'downs', 'unit_dmg', 'projects',
         'inp', 'seq', 'dash_t', 'dash_vx', 'dash_vy', 'kvx', 'kvy', 'move_mul',
@@ -71,7 +84,7 @@ class Player:
         self.projects = 0
         self.inp = {'mx': 0.0, 'my': 0.0, 'aim': 0.0, 'ax': 0.0, 'ay': 0.0, 'fire': False, 'alt': False,
                     'shift': False, 'q': False, 'reload': False, 'use': False,
-                    'fire_press': False, 'dismantle': False, 'seq': -1}
+                    'fire_press': False, 'alt_press': False, 'dismantle': False, 'seq': -1}
         self.seq = 0
         self.dash_t = 0.0
         self.dash_vx = self.dash_vy = 0.0
@@ -84,11 +97,11 @@ class Player:
         self.attack_until = 0.0
 
 
-class Enemy:
+class Enemy(LivingEntity):
     __slots__ = (
-        'id', 'type', 'def_', 'beh', 'x', 'y', 'vx', 'vy', 'r', 'hp', 'max_hp', 'spd', 'dmg', 'dmg0', 'armor',
-        'fl', 'st', 't', 't2', 'cd', 'tgt', 'tgt_t', 'los', 'ang', 'a', 'b', 'c', 'd',
-        'dead', 'flash', 'tele', 'cell', 'age', 'owner', 'src', 'ctx', 'kbx', 'kby', 'shield', 'name', 'fam', 'attack_until',
+        'type', 'def_', 'beh', 'vx', 'vy', 'spd', 'dmg', 'dmg0', 'armor',
+        'fl', 't', 't2', 'cd', 'tgt', 'tgt_t', 'los', 'ang', 'a', 'b', 'c', 'd',
+        'flash', 'tele', 'cell', 'age', 'owner', 'src', 'ctx', 'kbx', 'kby', 'shield', 'name', 'fam', 'attack_until',
     )
 
     def __init__(self):
@@ -110,11 +123,11 @@ class Enemy:
         self.attack_until = 0.0
 
 
-class Agent:
+class Agent(LivingEntity):
     """Автономная боевая единица Оркестратора (или временный помощник другого класса)."""
     __slots__ = (
-        'id', 'owner', 'kind', 'x', 'y', 'vx', 'vy', 'r', 'hp', 'max_hp', 'dmg', 'rate', 'rng', 'cd',
-        'tgt', 'mode', 'follow', 'life', 'lvl', 'st', 'ang', 'dead', 'd', 't', 'flash', 'name', 'spd', 'super', 'los',
+        'owner', 'kind', 'vx', 'vy', 'dmg', 'rate', 'rng', 'cd',
+        'tgt', 'mode', 'follow', 'life', 'lvl', 'ang', 'd', 't', 'flash', 'name', 'spd', 'super', 'los',
     )
 
     def __init__(self):
@@ -131,11 +144,11 @@ class Agent:
         self.mode = 0
 
 
-class Struct:
+class Struct(LivingEntity):
     """Сооружение Деплойера."""
     __slots__ = (
-        'id', 'owner', 'kind', 'x', 'y', 'r', 'hp', 'max_hp', 'cd', 'cd2', 'tgt', 'lvl', 'wear', 'ang',
-        'st', 'dead', 'd', 't', 'flash', 'temp', 'net', 'dmg', 'rate', 'rng',
+        'owner', 'kind', 'cd', 'cd2', 'tgt', 'lvl', 'wear', 'ang',
+        'd', 't', 'flash', 'temp', 'net', 'dmg', 'rate', 'rng',
     )
 
     def __init__(self):
@@ -151,9 +164,9 @@ class Struct:
         self.net = -1
 
 
-class Dev:
+class Dev(LivingEntity):
     """Защищаемый объект: синий разработчик или вспомогательный узел."""
-    __slots__ = ('id', 'kind', 'x', 'y', 'r', 'hp', 'max_hp', 'base_hp', 'shield', 'shield_max', 'cd', 'dead', 'st', 'd',
+    __slots__ = ('kind', 'base_hp', 'shield', 'shield_max', 'cd', 'd',
                  'flash', 'name', 'field', 'field_big', 'hit_t')
 
     def __init__(self):
@@ -166,10 +179,10 @@ class Dev:
         self.field_big = None
 
 
-class Proj:
+class Proj(MovingEntity):
     """Снаряд. Лёгкий объект с фиксированным набором полей."""
     __slots__ = (
-        'id', 'kind', 'team', 'x', 'y', 'vx', 'vy', 'r', 'dmg', 'life', 'owner', 'fl', 'pierce', 'hit',
+        'kind', 'team', 'dmg', 'life', 'owner', 'fl', 'pierce', 'hit',
         'tgt', 'turn', 'acc', 'ctx', 'd', 'age', 'born', 'sr', 'sr_id', 'src', 'snap', 'nosnap',
     )
 

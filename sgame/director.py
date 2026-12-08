@@ -4,7 +4,7 @@
 Сложность зависит только от номера волны, этапа, числа игроков, режима и цикла — и никогда
 от текущего урона игроков или числа легендарных талантов.
 """
-from .config import MAX_ENEMIES, NORMAL_PER_STAGE, STAGES
+from .config import MAX_ENEMIES, NORMAL_PER_STAGE, STAGES, DIFFICULTIES
 from .defs import EF_BOSS, EF_DEAD, EF_ELITE, EF_GHOST
 from .enemies.core import ETYPES, ETYPE_BY_KEY
 from .util import cos, sin, sqrt
@@ -56,12 +56,14 @@ class Director:
         s = self.stage
         cyc = max(0, self.cycle - 1) if w.cfg['mode'] == 'endless' else 0
         growth = 1.5 if self.boss_wave else 1.31
-        party_hp = 0.6 + 0.4 * n if self.boss_wave else 0.83 + 0.17 * n
-        w.hp_mul = growth ** s * (1.0 + 0.12 * self.k) * party_hp * (1.3 ** cyc)
-        w.dmg_mul = (0.6 + 0.11 * s) * (1.0 + 0.05 * (n - 1)) * (1.1 ** cyc)
+        n = max(1, min(8, n))
+        hp, dmg, count = DIFFICULTIES.get(w.cfg.get('difficulty'), DIFFICULTIES['normal'])
+        party_hp = 1 + (0.38 if self.boss_wave else 0.12) * (n - 1)
+        w.hp_mul = growth ** s * (1.0 + 0.12 * self.k) * party_hp * (1.3 ** cyc) * hp
+        w.dmg_mul = (0.6 + 0.11 * s) * (1.0 + 0.035 * (n - 1)) * (1.1 ** cyc) * dmg
         w.spd_mul = min(1.35, 1.0 + 0.02 * s + 0.02 * cyc)
-        self.count_mul = 1.0 + 0.45 * (n - 1)
-        self.cap = MAX_ENEMIES
+        self.count_mul = (1, 1.5, 1.95, 2.4, 2.8, 3.15, 3.5, 3.85)[n - 1] * count
+        self.cap = min(MAX_ENEMIES, round((180 + 65 * s + 55 * (n - 1)) * count))
         self.elite = min(0.16, 0.012 * s + 0.02 * self.k + 0.01 * cyc)
 
     def players(self):
@@ -80,7 +82,7 @@ class Director:
         else:
             self.stage = min(8, (self.wave - 1) // (NORMAL_PER_STAGE + 1))
             self.k = (self.wave - 1) % (NORMAL_PER_STAGE + 1)
-        self.roster_size = max(self.roster_size, self.players())
+        self.roster_size = self.players()  # новая волна учитывает текущий состав, не исторический максимум
         n = self.roster_size
         self.scale(n)
         self.sched = []
