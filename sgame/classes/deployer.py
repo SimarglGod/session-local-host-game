@@ -20,6 +20,7 @@ from ..defs import CF_NOSTAT, EF_DEAD, P_BULLET, PF_HOMING, STATUS
 from ..units import (ST_ARTY, ST_HP, ST_INTERCEPT, ST_NAMES, ST_NODE, ST_R, ST_SERVICE, ST_SHIELD,
                      ST_TURRET, ST_WALL)
 from ..util import atan2, cos, sin
+from ..abilities import notice
 from .base import ClassDef, cast, ctx, register_class
 
 # ---------------------------------------------------------------------- базовые числа
@@ -48,6 +49,9 @@ DP_REPAIR_RATE = 0.25       # доля прочности, восстанавл�
 DP_REPAIR_R = 130.0         # радиус ремонта по E
 DP_UPG_TIME = 3.0           # время локальной модернизации, с
 DP_UPG_CAP = 4              # базовый предел локального уровня сооружения
+DP_TEMP_CAP = 8             # отдельный предел временных турелей
+DP_TURRET_HZ = 8.0          # физические снаряды одной турели в секунду
+DP_OWNER_HZ = 96.0          # общий поток физических турельных выстрелов владельца
 DP_TMP_LIFE = 25.0          # жизнь временной турели, с
 DP_DRONE_IV = 12.0          # период создания ремонтного дрона, с
 DP_DRONE_MAX = 2            # предел одновременных ремонтных дронов
@@ -166,6 +170,11 @@ class Deployer(ClassDef):
         for s in w.structs:
             if s.owner is p and not s.dead:
                 mine.append(s)
+        temporary = [s for s in mine if s.temp > 0.0 and s.kind == ST_TURRET]
+        if len(temporary) > DP_TEMP_CAP:
+            for old in sorted(temporary, key=lambda s: s.id)[:-DP_TEMP_CAP]:
+                self._retire(w, p, old)
+            mine = [s for s in mine if not s.dead]
         c['structs'] = mine
         if w.net_dirty:
             w.rebuild_networks()
@@ -192,6 +201,10 @@ class Deployer(ClassDef):
         excess = max(0, len(ordinary) - c['max_structs'] + 1)
         temporary = excess > 0 and bool(p.mods['dp_l_infdeploy'])
         victims = ordinary[:excess] if not temporary else ()
+        if temporary:
+            reserve = sorted((s for s in w.structs if s.owner is p and not s.dead and s.temp > 0.0 and s.kind == ST_TURRET),
+                             key=lambda s: s.id)
+            victims = reserve[:max(0, len(reserve) - DP_TEMP_CAP + 1)]
         kind = ST_TURRET if temporary else c['kind']
         reason = self._placement_error(w, p, kind, victims)
         if reason:
@@ -296,6 +309,8 @@ class Deployer(ClassDef):
         if not cast(w, p, 'alt', c['boost_cd']):
             return
         c['boost_t'] = c['boost_time']
+        if not any(s.owner is p and not s.dead for s in w.structs):
+            notice(w, p, 'Разгон активен: построй сооружение, чтобы использовать усиление')
         w.fx.append(('text', p.x, p.y, 'Разгон инфраструктуры', 0))
 
     # ------------------------------------------------------------------ Shift: резервное питание
@@ -372,6 +387,7 @@ class Deployer(ClassDef):
     def _step_structs(self, w, p, dt, mine):
         c = p.c
         m = p.mods
+        c['turret_count'] = sum(s.kind == ST_TURRET and not s.dead for s in mine)
         boost = c['boost_t'] > 0.0
         k = 1.0 + m['dp_boost_pow'] / 100.0
         bdmg = 1.0 + (DP_BOOST_DMG - 1.0) * k if boost else 1.0
@@ -493,19 +509,26 @@ class Deployer(ClassDef):
     def _turret_fire(self, w, s, dt):
         """Турель Деплойера: собственный выстрел с увеличенной дальностью (ядро не стреляет ею)."""
         d = s.d
-        fcd = d.get('fcd', 0.0) - dt
+        count = max(1, s.owner.c.get('turret_count', 1))
+        physical_rate = min(max(0.1, s.rate), DP_TURRET_HZ, DP_OWNER_HZ / count)
+        period = 1.0 / physical_rate
+        # Deterministic phases avoid a single synchronized burst of all structures.
+        fcd = d.get('fcd', (s.id % 17) / 17.0 * period) - dt
         t = s.tgt
         if t is not None and (t.fl & EF_DEAD or not w.nav.los(s.x, s.y, t.x, t.y)):
             t = s.tgt = None
         if fcd <= 0.0:
             if t is not None:
-                fcd = 1.0 / max(0.1, s.rate)
+                fcd += period
                 a = atan2(t.y - s.y, t.x - s.x)
                 s.ang = a
-                dmg = s.dmg * (1.0 + 0.15 * s.lvl)
+                # Old firing was already limited to one shot per simulation tick.
+                # Preserve that logical ceiling rather than amplify beyond old DPS.
+                power = min(1.0 / dt, max(0.1, s.rate)) / physical_rate
+                dmg = s.dmg * (1.0 + 0.15 * s.lvl) * power
                 w.fire(P_BULLET, s.x + cos(a) * s.r, s.y + sin(a) * s.r, cos(a) * 900.0, sin(a) * 900.0,
                        dmg, s.d['ctx'], r=8.0, life=DP_TURRET_LIFE, fl=PF_HOMING, tgt=t, turn=DP_TURRET_TURN)
-                w._struct_fired(s, fcd, 1.0)
+                w._struct_fired(s, period, power)
             else:
                 fcd = 0.1
         d['fcd'] = fcd
@@ -880,6 +903,8 @@ class Deployer(ClassDef):
         c = p.c
         return (('Сооружений', '%d / %d' % (self._count(w, p), c.get('max_structs', DP_STRUCTS))),
                 ('Строительных зарядов', '%d / %d' % (self._free_charges(p), c.get('chg_max', 1))),
+                ('Временных турелей', '%d / %d' % (sum(s.owner is p and not s.dead and s.temp > 0.0 and s.kind == ST_TURRET for s in w.structs), DP_TEMP_CAP)),
+                ('Поток турелей', 'до 8 пуль/с на турель, 96/с на владельца; избыток частоты усиливает выстрел'),
                 ('Тип сооружения', ST_NAMES[c.get('kind', ST_TURRET)]),
                 ('Сила инфраструктуры', round(c.get('infra', 0.0), 1)))
 

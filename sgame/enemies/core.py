@@ -284,6 +284,24 @@ class EnemyMixin:
                         bd = d2
                         best = d
             if best is not None:
+                intercept = e.def_.params.get('intercept_radius', 0.0)
+                if intercept:
+                    # Opt-in siege mechanic. Checked only on the normal retarget cadence.
+                    current = e.tgt
+                    release = e.def_.params.get('intercept_release', intercept)
+                    if (type(current) is Player and tgt_ok(current)
+                            and (current.x - x) ** 2 + (current.y - y) ** 2 <= release ** 2
+                            and self.nav.los(x, y, current.x, current.y)):
+                        return current
+                    nearest, distance = None, intercept ** 2
+                    for p in self.plist:
+                        if not tgt_ok(p):
+                            continue
+                        d2 = (p.x - x) ** 2 + (p.y - y) ** 2
+                        if d2 <= distance and self.nav.los(x, y, p.x, p.y):
+                            nearest, distance = p, d2
+                    if nearest is not None:
+                        return nearest
                 return best
         elif mode == 'struct':
             for u in self.structs:
@@ -459,7 +477,9 @@ class EnemyMixin:
                 if candidate is not None and candidate is not t:
                     old_d2 = (e.x - t.x) ** 2 + (e.y - t.y) ** 2
                     new_d2 = (e.x - candidate.x) ** 2 + (e.y - candidate.y) ** 2
-                    if new_d2 < old_d2 * 0.72:
+                    intercepted = (e.def_.params.get('intercept_radius', 0.0)
+                                   and (type(t) is Player) != (type(candidate) is Player))
+                    if intercepted or new_d2 < old_d2 * 0.72:
                         t = e.tgt = candidate
                         e.los = nav.los(e.x, e.y, t.x, t.y)
             if t is not None and (tick + e.id) % LOS_EVERY == 0:

@@ -376,8 +376,9 @@ class UnitMixin:
         if wv > 0.0:
             s.wear += wear * wv * 0.05
             if s.wear >= 1.0:
-                s.wear = 0.0
-                s.hp -= s.max_hp * 0.02
+                cycles = int(s.wear)
+                s.wear -= cycles
+                s.hp -= s.max_hp * 0.02 * cycles
                 if s.hp <= 0.0:
                     self.hurt_unit(s, 1.0, None)
 

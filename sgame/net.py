@@ -14,7 +14,8 @@ import struct
 from itertools import chain
 
 from .classes.base import CLASSES, CLASS_ORDER
-from .config import ATTACK_VISUAL_TIME, TICK_HZ, SNAP_EVERY, DIFFICULTIES
+from .abilities import definitions
+from .config import ATTACK_VISUAL_TIME, TICK_HZ, SNAP_EVERY, DIFFICULTIES, PACK_COST, PACK_RARITY
 from .economy import valid_tx
 from .defs import EF_BOSS, EF_DEAD, EF_ELITE, EF_GHOST, EF_SHIELD, EF_SUMMONED, PKINDS
 from .units import AS_GUARD
@@ -428,11 +429,13 @@ def static_defs():
         'pk': [[d['name'], d['r'], d['shape'], d['color'], d.get('ch', '')] for d in PKINDS],
         'et': [[d.id, d.key, d.name, d.fam, d.r, d.sprite, d.flags, d.role, ENEMY_FACING.get(d.key, 'fixed')]
                for d in ETYPES],
+        'skills': definitions(),
         'cls': [[c, CLASSES[c].name, CLASSES[c].color, CLASSES[c].desc, CLASSES[c].role] for c in CLASS_ORDER],
         'maps': [[n, get_map(n)['title']] for n in MAP_ORDER],
         'modes': [['session', 'Сессия'], ['endless', 'Вечная сессия'], ['sandbox', 'Песочница']],
         'build': {'range': DP_DEPLOY_R, 'types': list(zip(ST_NAMES, ST_R))},
         'bossAttacks': [list(b.attacks) for b in BOSSES],
+        'economy': {'prices': list(PACK_COST), 'rarities': PACK_RARITY},
         'stages': 9,
         'ups': len(UP_LIST),
         'ver': VERSION,

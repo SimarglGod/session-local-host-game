@@ -1,4 +1,5 @@
 """Real browser regression using only Python stdlib and the browser's CDP."""
+import base64
 import json
 import os
 import shutil
@@ -82,14 +83,40 @@ def main():
             devport=wait(lambda:Path(profile,"DevToolsActivePort").read_text().splitlines()[0])
             page=wait(lambda:next((x for x in get("http://127.0.0.1:"+devport+"/json/list") if x["type"]=="page"),None))
             c=CDP(page["webSocketDebuggerUrl"])
+            renderer = os.environ.get("SESSION_RENDERER", "webgl2")
+            assert renderer in ("webgl2", "canvas2d")
+            c.call("Page.addScriptToEvaluateOnNewDocument", source=
+                   "localStorage.setItem('sess_renderer', " + json.dumps("2d" if renderer == "canvas2d" else "gl") + ");")
             c.call("Page.navigate",url=url)
             wait(lambda:c.evaluate("!!(window.G && G.ui && G.ui.defs && G.net.connected)"))
+            # A first navigation may run before the origin's storage is available.
+            if c.evaluate("G.render.mode") != renderer:
+                c.evaluate("localStorage.setItem('sess_renderer', " + json.dumps("2d" if renderer == "canvas2d" else "gl") + ")")
+                c.call("Page.reload")
+                wait(lambda:c.evaluate("!!(window.G && G.ui && G.ui.defs && G.net.connected)"))
             c.evaluate("document.querySelector('#name').value='QA'; document.querySelector('#cls [data-c=spammer]').click()")
             c.click("#joinbtn")
             wait(lambda:c.evaluate("G.ui.joined && G.net.me===G.ui.host"))
             c.click("#startbtn")
             wait(lambda:c.evaluate("G.world.phase===2 && G.world.players.has(G.net.me)"))
             assert c.evaluate("G.ui.defs.timing.simulationHz") == 64
+            assert c.evaluate("G.render.mode") == renderer
+            capture = os.environ.get("SESSION_CAPTURE")
+            if capture:
+                path = ROOT / "tests" / "_browser" / (capture + "-" + renderer + ".png")
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(base64.b64decode(c.call("Page.captureScreenshot", format="png")["data"]))
+            wait(lambda:c.evaluate("G.ui.you?.skills?.length>0"))
+            assert c.evaluate("Object.keys(G.ui.defs.skills).length") == 8
+            c.click("#skill-help-button")
+            wait(lambda:c.evaluate("!document.querySelector('#skill-help').classList.contains('hidden')"))
+            assert c.evaluate("document.querySelectorAll('#skill-help article').length") == 3
+            assert c.evaluate("document.querySelector('#skill-help').textContent.includes('Перезарядка')")
+            c.click("#skill-help-close")
+            c.key("Shift", "ShiftLeft", 16)
+            wait(lambda:c.evaluate("G.world.players.get(G.net.me).cdS>0"))
+            wait(lambda:c.evaluate("parseFloat(document.querySelector('#ab-shift i').style.width)>0"))
+            assert c.evaluate("document.querySelector('#ab-shift .skill-short').style.width==='' ")
             visible="!document.querySelector('#cards').classList.contains('hidden')"
             c.key("c","KeyC",67)
             wait(lambda:c.evaluate(visible))
@@ -103,6 +130,7 @@ def main():
             c.evaluate("G.net.send({t:'sbx',cmd:'money',n:500})")
             wait(lambda:c.evaluate("G.world.players.get(G.net.me).wallet>=500"))
             c.click("#shop-button")
+            assert c.evaluate("[...document.querySelectorAll('#break .pack i')].map(e=>Number(e.textContent))") == c.evaluate("G.ui.defs.economy.prices")
             c.click("#break [data-p='0']")
             wait(lambda:c.evaluate("G.ui.reward?.src==='shop0'"))
             c.click("#break [data-act='close-shop']")
@@ -110,10 +138,15 @@ def main():
             wait(lambda:c.evaluate("G.ui.cards?.length>0"))
             c.key("1","Digit1",49)
             wait(lambda:c.evaluate("G.ui.you.ups.length>0 && !G.ui.reward"))
-            c.evaluate("G.net.send({t:'sbx',cmd:'boss',stage:1})")
-            wait(lambda:c.evaluate("document.querySelectorAll('#bosses .boss').length===1"))
-            c.evaluate("G.net.send({t:'sbx',cmd:'defeat_enemy',id:[...G.world.enemies.values()].find(e=>e.fl&2).id})")
-            wait(lambda:c.evaluate("document.querySelectorAll('#bosses .boss').length===0"))
+            for stage in range(1, 10):
+                c.evaluate("G.net.send({t:'sbx',cmd:'boss',stage:" + str(stage) + "})")
+                wait(lambda:c.evaluate("document.querySelectorAll('#bosses .boss').length===1"))
+                assert c.evaluate("(()=>{const b=document.querySelector('#bosses').getBoundingClientRect(),r=document.querySelector('#reward-button').getBoundingClientRect();return r.top>=b.bottom && r.height>0})()"), 'Reward button overlaps boss HUD'
+                if capture:
+                    path = ROOT / 'tests' / '_browser' / (capture + '-boss-' + str(stage) + '-' + renderer + '.png')
+                    path.write_bytes(base64.b64decode(c.call('Page.captureScreenshot', format='png')['data']))
+                c.evaluate("G.net.send({t:'sbx',cmd:'defeat_enemy',id:[...G.world.enemies.values()].find(e=>e.fl&2).id})")
+                wait(lambda:c.evaluate("document.querySelectorAll('#bosses .boss').length===0"))
             assert c.evaluate("(()=>{const p=G.world.players.get(G.net.me), old=p.fl;p.fl=2;G.ui.syncCombatHud();const shown=!document.querySelector('#downed').classList.contains('hidden');p.fl=old&~3;G.ui.syncCombatHud();const hidden=document.querySelector('#downed').classList.contains('hidden');p.fl=old;return shown&&hidden})()")
             assert get(url+"/status")["errors"]==0
             print("Browser: C, click, shop, boss HUD, revive HUD, 64 Hz passed")

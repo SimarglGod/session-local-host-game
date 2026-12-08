@@ -443,7 +443,8 @@ ROW = enemy('dbrow', 'Строка таблицы', 5, 32.0, 158.0, 11.0, 9.0, b
             cost=1.0, prog=1.0, cur=1, role='swarm')
 ELEPHANT = enemy('dbelephant', 'Postgres-слон', 5, 280.0, 54.0, 27.0, 26.0, beh_elephant,
                  cost=3.2, prog=3.2, cur=4, role='siege',
-                 tmode='dev', dev_dmg=12.0, dev_cd=2.0, cd=3.4, rad=135.0, tele=1.05, dev_mult=1.4)
+                 tmode='dev', dev_dmg=12.0, dev_cd=2.0, cd=3.4, rad=135.0, tele=1.05, dev_mult=1.4,
+                 intercept_radius=140.0, intercept_release=200.0)
 ADMIN = enemy('dbadmin', 'pgAdmin', 5, 78.0, 92.0, 16.0, 12.0, beh_admin,
               cost=2.6, prog=2.5, cur=3, role='ranged',
               cd=2.9, tele=0.8, n=4, step=66.0, pspd=250.0, rmin=250.0, rmax=520.0, rad=190.0)

@@ -20,6 +20,9 @@ SESSION_COUNTS = (
 GROUP_INTERVAL_MAX = 6.5
 EMPTY_SKIP = 1.4
 ENDLESS_REINFORCEMENTS = 20.0  # пауза после запланированного прибытия последней группы
+SPAWN_LEAD = 0.8
+SPAWN_WARNING_TIME = 1.2
+SPAWN_CELL = 256.0
 BOSS_MODS = ('Ускорение', 'Увеличенный размер', 'Дополнительная броня', 'Регенерация', 'Повторение атак',
              'Дополнительные импульсы', 'Сокращение перерывов', 'Призыв противников', 'Ослабленные копии')
 
@@ -106,6 +109,7 @@ class Director:
             self.reinforce_at = self.sched[-1][0] + ENDLESS_REINFORCEMENTS
         self.total = len(self.sched)
         self.left = self.total
+        w.eco.begin_wave(self)
         w.fx.append(('wave', self.wave, 1 if self.boss_wave else 0, self.stage))
         if self.boss_wave:
             w.announce(STAGES[self.stage] + ': ' + self.boss_title())
@@ -225,10 +229,12 @@ class Director:
                 size = amount // fronts + (j < amount % fronts)
                 raids = w.map['raids']
                 if raids and i > 0 and not escort and i % (6 if self.roster_size == 1 else 4) == 2 and j == 0:
-                    x, y = self.pick_spawn(520.0, raids)
+                    min_d = 520.0
+                    x, y = self.pick_spawn(min_d, raids)
                 else:
+                    min_d = 420.0
                     index = (i + j) % len(main_spawns)
-                    x, y = self.pick_spawn(420.0, main_spawns[index:] + main_spawns[:index], ordered=True)
+                    x, y = self.pick_spawn(min_d, main_spawns[index:] + main_spawns[:index], ordered=True)
                 platoon = rnd.choices(types, weights, k=3)
                 spread = min(210.0, 36.0 + sqrt(size) * 13.0)
                 heavy_left = max(1, round(size * 0.12))
@@ -245,10 +251,59 @@ class Director:
                             tid = rnd.choice(regular)
                         else:
                             heavy_left -= 1
-                    angle, dist = rnd.random() * 6.283, sqrt(rnd.random()) * spread
+                    px, py = self._army_position(tid, x, y, spread, min_d)
                     elite = EF_ELITE if rnd.random() < self.elite else 0
-                    self.sched.append((t + rnd.random() * 0.9, tid, x + cos(angle) * dist, y + sin(angle) * dist, elite, ()))
+                    self.sched.append((t + rnd.random() * 0.9, tid, px, py, elite, ()))
             t += (5.0 if escort else GROUP_INTERVAL_MAX) * rnd.uniform(0.82, 1.0)
+
+    def _army_position(self, tid, x, y, spread, min_d):
+        """Проверяем итоговую позицию, а не только центр отряда; поиск ограничен."""
+        w, d = self.w, ETYPES[tid]
+        best, score = (x, y), -1.0
+        for attempt in range(6):
+            if attempt == 0:
+                px, py = x, y
+            else:
+                angle = w.rnd.random() * 6.283
+                dist = sqrt(w.rnd.random()) * spread
+                px, py = x + cos(angle) * dist, y + sin(angle) * dist
+            if not d.flags & EF_GHOST:
+                pos = w.nav.nearest_free(px, py, d.r + 2.0)
+                if pos is None:
+                    continue
+                px, py = pos
+            else:
+                px = max(d.r, min(w.map_w - d.r, px))
+                py = max(d.r, min(w.map_h - d.r, py))
+            clearance = self._spawn_clearance(px, py, min_d, d.r)
+            if clearance > score:
+                best, score = (px, py), clearance
+            # Try dispersed positions first; the validated center is a fallback.
+            if attempt and clearance >= 1.0:
+                return px, py
+        return best
+
+    def _spawn_clearance(self, x, y, min_d, radius=0.0):
+        score = 1e18
+        for p in self.w.plist:
+            if p.online and not (p.dead or p.downed):
+                score = min(score, ((p.x - x) ** 2 + (p.y - y) ** 2) / (min_d + radius) ** 2)
+        for d in self.w.devs:
+            if not d.dead:
+                score = min(score, ((d.x - x) ** 2 + (d.y - y) ** 2) / (260.0 + radius) ** 2)
+        return score
+
+    def _prepare_spawn(self, it):
+        """Resolve once before warning: spawning must not move outside the preview."""
+        when, tid, x, y, fl, mods = it
+        d = ETYPES[tid]
+        radius = d.r
+        if d.flags & EF_BOSS:
+            from .bosses import BOSSES
+            radius *= BOSSES[d.fam].scale * (1.25 if 'Увеличенный размер' in mods else 1.0)
+        if not d.flags & EF_GHOST:
+            x, y = self.w.nav.nearest_free(x, y, radius + 2.0) or (x, y)
+        return (when, tid, x, y, fl, mods), radius
 
     def pick_spawn(self, min_d, points=None, ordered=False):
         """Точка появления вдали от игроков и защищаемых объектов."""
@@ -303,17 +358,22 @@ class Director:
             it = sched[self.si]
             self.si += 1
             if it[1] >= 0:
-                points = w.map['esp'] + w.map['raids']
-                source = min(points, key=lambda p: (p[0] - it[2]) ** 2 + (p[1] - it[3]) ** 2)
-                if self.warn_at.get(source, -1.0) <= self.t:
-                    self.warn_at[source] = self.t + 1.2
-                    w.fx.append(('warn', *source, 210.0, 1))
-                self.pend.append((self.t + 0.8, it))
+                it, radius = self._prepare_spawn(it)
+                # Grid clusters cover the *resolved* position plus its collision radius.
+                cx = (it[2] // SPAWN_CELL + 0.5) * SPAWN_CELL
+                cy = (it[3] // SPAWN_CELL + 0.5) * SPAWN_CELL
+                extent = round(SPAWN_CELL * 0.708 + radius + 2.0)
+                source = (cx, cy, extent)
+                now = w.time  # director time can jump forward when the arena is empty
+                if self.warn_at.get(source, -1.0) < now + SPAWN_LEAD:
+                    self.warn_at[source] = now + SPAWN_WARNING_TIME
+                    w.fx.append(('warn', cx, cy, float(extent), 1))
+                self.pend.append((now + SPAWN_LEAD, it))
                 slots -= 1
         if self.pend:
             rest = []
             for it in self.pend:
-                if it[0] <= self.t:
+                if it[0] <= w.time:
                     alive += self._spawn(it[1]) is not None
                 else:
                     rest.append(it)
@@ -350,9 +410,12 @@ class Director:
                 copy.dmg = copy.dmg0 = e.dmg0 * 0.5
                 copy.name += ' · копия'
                 b.start(w, copy, ())
+            w.eco.register_spawn(e)
             return e
         x, y = w.nav.nearest_free(x, y, d.r + 2.0) or (x, y)
-        return w.spawn_enemy(tid, x, y, None, fl)
+        e = w.spawn_enemy(tid, x, y, None, fl)
+        w.eco.register_spawn(e)
+        return e
 
     def wave_done(self):
         return self.si >= len(self.sched) and not self.pend

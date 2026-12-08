@@ -26,8 +26,8 @@
     ' c.rgb = mix(c.rgb, vec3(c.a), v_fl);\n o = c;\n}\n';
   const WHITE = { r: 1, g: 1, b: 1, css: '#fff' };
   const surfaces = {
-    floor: { size: 256, path: 'floor_tile', base: '#11141c', tex: null, pattern: null },
-    wall: { size: 128, path: 'wall_module', base: '#1a2030', tex: null, pattern: null },
+    floor: { size: 256, path: 'floor_tile', base: '#242b30', tex: null, pattern: null },
+    wall: { size: 128, path: 'wall_module', base: '#394344', tex: null, pattern: null },
   };
   const cache = {};
 
@@ -240,7 +240,12 @@
       return;
     }
     const c = R.ctx;
-    if (s.name === 'white') { c.globalAlpha = a; c.fillStyle = col.css; c.fillRect(x - w / 2, y - h / 2, w, h); c.globalAlpha = 1; return; }
+    if (s.name === 'white') {
+      c.globalAlpha = a; c.fillStyle = col.css;
+      if (rot) { c.save(); c.translate(x, y); c.rotate(rot); c.fillRect(-w / 2, -h / 2, w, h); c.restore(); }
+      else c.fillRect(x - w / 2, y - h / 2, w, h);
+      c.globalAlpha = 1; return;
+    }
     const source = col === WHITE ? G.atlas.canvas : G.atlas.tint(s, col.css);
     const sx = col === WHITE ? s.x : 0, sy = col === WHITE ? s.y : 0;
     c.globalAlpha = a;

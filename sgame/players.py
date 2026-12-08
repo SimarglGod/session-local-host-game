@@ -3,6 +3,7 @@
 from collections import deque
 
 from .classes.base import CLASSES
+from .abilities import state as ability_state
 from .config import ATTACK_VISUAL_TIME, DOWN_TIME, DT, NO_HIT_REGEN_DELAY, REVIVE_HP, REVIVE_RANGE, REVIVE_TIME, STATUS_TICK
 from .defs import STATUS
 from .entities import Player
@@ -227,6 +228,11 @@ class PlayerMixin:
                 if not self._try_revive(p, dt):
                     cdef.use(self, p)
             cdef.tick(self, p, dt)
+            if self.tick % max(1, round(0.25 / dt)) == 0:
+                active = ability_state(self, p)
+                if active != p.c.get('_skill_state'):
+                    p.c['_skill_state'] = active
+                    p.msgs.append({'t': 'skill_state', 'active': active})
             hs = p.hooks.get('tick')
             if hs:
                 for h in hs:

@@ -104,7 +104,7 @@ input:focus, select:focus { border-color:var(--acc); }
 #class-action { color:#b9c9df; text-align:right; }
 #control-notice { position:absolute; bottom:calc(100% + 10px); left:0; right:0; padding:7px 10px;
   border:1px solid var(--line); background:#101624ed; border-radius:8px; text-align:center; font-size:12px; }
-#reward-button { position:fixed; z-index:12; top:92px; left:50%; transform:translateX(-50%); background:#171d32; color:#f8eab9; }
+#reward-button { position:relative; margin-top:6px; pointer-events:auto; max-width:100%; background:#171d32; color:#f8eab9; }
 .ab { position:relative; width:92px; min-width:0; min-height:59px; display:grid; grid-template-columns:minmax(0,1fr) auto;
   grid-template-rows:22px 1fr; gap:4px; padding:5px 6px 7px; background:#111926;
   border:1px solid #2c3c4d; border-radius:7px; overflow:hidden; }
@@ -224,3 +224,18 @@ input:focus, select:focus { border-color:var(--acc); }
 
 #cards .close-cards { display:block; margin:12px auto 0; }
 #cards { max-height:90vh; overflow:auto; }
+
+/* Skill reference is keyboard/touch accessible, not a hover-only tooltip. */
+#skill-help-button, .ab { pointer-events:auto; }
+#skill-help-button { padding:3px 6px; margin-bottom:5px; font-size:11px; }
+#skill-help { position:absolute; bottom:100%; left:0; right:0; max-height:min(55vh,460px); overflow:auto;
+  padding:12px; background:#20292ff5; border:1px solid #82918c; border-radius:8px; pointer-events:auto; }
+#skill-help article { padding:8px 0; border-bottom:1px solid #52615c; }
+#skill-help article.selected { border-left:3px solid #d9bf80; padding-left:8px; }
+#skill-help p { margin:4px 0; font-size:12px; line-height:1.45; color:#d8dfda; }
+#skill-help small { color:#e3c98c; }
+.ab { cursor:help; grid-template-rows:22px auto auto; }
+.ab .skill-short { grid-column:1 / -1; font-size:9px; line-height:1.25; color:#9caca7; }
+.ab:focus-visible, #skill-help-button:focus-visible { outline:2px solid #e4cf9a; outline-offset:2px; }
+.ab.active-skill { border-color:#dbbe72; background:#34342a; }
+.skill-state { grid-column:1 / -1; font-size:9px; font-style:normal; color:#f1d993; }

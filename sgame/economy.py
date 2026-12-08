@@ -15,6 +15,74 @@ def valid_tx(tx):
 class Economy:
     def __init__(self, w):
         self.w = w
+        self.reset()
+
+    def reset(self):
+        self.active = None
+        self.claims = {}
+        self.kill_budget = self.boss_budget = self.victory_budget = 0
+
+    def begin_wave(self, director):
+        """Fixed per-player purse, independent of party count and kill ownership.
+
+        Claims retain their original purse across endless carry-over waves.
+        Integer cumulative division retains fractional rewards without rounding drift.
+        """
+        from .defs import EF_BOSS, EF_ELITE
+        from .enemies.core import ETYPES
+        live = {e.id for e in self.w.enemies if not e.dead}
+        self.claims = {eid: claim for eid, claim in self.claims.items() if eid in live}
+        weight = bosses = 0
+        for _, tid, _, _, fl, _ in director.sched:
+            if tid < 0:
+                continue
+            d = ETYPES[tid]
+            if d.flags & EF_BOSS:
+                bosses += 1
+            else:
+                weight += d.cur * (2 if fl & EF_ELITE else 1)
+        self.kill_budget = 40 + 8 * director.stage if weight else 0
+        self.victory_budget = 60 + 12 * director.stage
+        self.boss_budget = 100 + 20 * director.stage if bosses else 0
+        self.active = dict(weight=weight, earned=0, paid=0, bosses=bosses,
+                           bosses_dead=0, boss_paid=0, kills=self.kill_budget,
+                           boss=self.boss_budget, victory=self.victory_budget, finished=False)
+
+    def register_spawn(self, e):
+        from .defs import EF_BOSS, EF_ELITE
+        if self.active is not None:
+            weight = e.def_.cur * (2 if e.fl & EF_ELITE else 1)
+            self.claims[e.id] = (self.active, weight, bool(e.fl & EF_BOSS))
+
+    def enemy_reward(self, e):
+        claim = self.claims.pop(e.id, None)
+        if claim is None:
+            # Unscheduled sandbox fixtures keep their ordinary test rewards.
+            if self.w.dir.wave == 0:
+                from .defs import EF_ELITE
+                self.give_all(int(e.def_.cur * (2 if e.fl & EF_ELITE else 1)))
+            return
+        purse, weight, boss = claim
+        if boss:
+            purse['bosses_dead'] += 1
+            due = purse['boss'] * purse['bosses_dead'] // max(1, purse['bosses'])
+            amount = due - purse['boss_paid']
+            purse['boss_paid'] = due
+        else:
+            purse['earned'] = min(purse['weight'], purse['earned'] + weight)
+            due = purse['kills'] * purse['earned'] // max(1, purse['weight'])
+            amount = due - purse['paid']
+            purse['paid'] = due
+        self.give_all(amount)
+
+    def finish_wave(self):
+        if self.active is None:
+            return False
+        if self.active['finished']:
+            return False
+        self.active['finished'] = True
+        self.give_all(self.active['victory'])
+        return True
 
     def give_all(self, amount):
         """Начисляет валюту всем игрокам (включая погибших)."""

@@ -16,19 +16,8 @@
     charge_regen: 'Восстановление зарядов', cdr: 'Скорость восстановления способностей', buff: 'Сила положительных эффектов',
     debuff: 'Сила отрицательных эффектов', cc_res: 'Сопротивление контролю', heal: 'Получаемое лечение',
     barrier: 'Прочность барьеров', lifesteal: 'Вампиризм', dmg_elite: 'Урон по тяжёлым', dmg_norm: 'Урон по обычным' };
-  const PACKS = [['Базовый пакет', 'обычное и необычное', 100], ['Продвинутый пакет', 'необычное, редкое, эпическое', 250],
-    ['Экспериментальный пакет', 'редкое, эпическое, легендарное', 600]];
-  const ABILITIES = {
-    spammer: [['Очередь','ammo'], ['Антиспам','explosion'], ['Рывок','move_speed']],
-    autocomplete: [['Ракеты','homing'], ['Выполнить всё','explosion'], ['Skip','move_speed']],
-    context: [['Аура','aura'], ['Переполнение','orbit'], ['Очищение','cleanse']],
-    orchestrator: [['Агент','agent'], ['Масштабирование','buff'], ['Обмен местами','move_speed'], ['Режим агента','network']],
-    compiler: [['Луч','laser'], ['Полная компиляция','explosion'], ['Снятие ограничений','buff']],
-    deployer: [['Строительство','build'], ['Разгон','buff'], ['Резервное питание','barrier'], ['Тип сооружения','repair']],
-    pusher: [['Волна','wave'], ['Сингулярность','resonance'], ['Реверс','echo']],
-    patcher: [['Шприц','heal'], ['Экспериментальная сборка','poison'], ['Откат версии','cooldown']],
-  };
-  const MAIN_ICONS = Object.fromEntries(Object.entries(ABILITIES).map(([id, abilities]) => [id, abilities[0][1]]));
+  const PACKS = [['Базовый пакет', 'обычное и необычное'], ['Продвинутый пакет', 'необычное, редкое, эпическое'],
+    ['Экспериментальный пакет', 'редкое, эпическое, легендарное']];
   const iconPath = (name) => '/assets/icons/' + name + '.svg';
   const portraitPath = (id) => 'assets/players/' + (id === 'spammer' ? 'spamer' : id) + '.svg';
   const U = (G.ui = { myCls: '', joined: false, lobby: [], host: 0, cfg: { mode: 'session', map: 'campus', bots: 0 }, defs: null,
@@ -59,6 +48,7 @@
   // ------------------------------------------------------------------ инициализация
   U.init = function () {
     $('name').value = G.net.name;
+    $('skill-help-button').onclick = () => U.showSkillHelp();
     $('joinbtn').onclick = () => { G.audio.init(); G.net.join(($('name').value || '').trim().slice(0, 16) || 'Студент', U.myCls); };
     $('name').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('joinbtn').click(); });
     $('startbtn').onclick = () => { G.audio.init(); G.net.send({ t: 'start' }); };
@@ -295,7 +285,7 @@
     if (/барьер|щит/iu.test(text)) return 'barrier';
     if (/здоров|лечени/iu.test(text)) return 'health';
     if (/перезаряд|восстановлени/iu.test(text)) return 'cooldown';
-    return MAIN_ICONS[u[7]] || 'damage';
+    return U.defs?.skills?.[u[7]]?.[0]?.icon || 'damage';
   }
 
   U.showCards = function (c, s, src) {
@@ -403,15 +393,50 @@
     $('me').style.setProperty('--pilot', cls[2]);
     $('pilot-icon').src = portraitPath(cls[0]);
     set('pilot-class', cls[1]);
-    const abilities = ABILITIES[cls[0]];
+    const abilities = U.defs.skills[cls[0]];
     for (const [i, id] of ['ab-lmb', 'ab-rmb', 'ab-shift', 'ab-q'].entries()) {
       const el = $(id), ability = abilities[i];
       el.classList.toggle('hidden', !ability);
       if (!ability) continue;
-      el.querySelector('img').src = iconPath(ability[1]);
-      el.querySelector('span').textContent = ability[0];
+      el.querySelector('img').src = iconPath(ability.icon);
+      el.querySelector('span').textContent = ability.name;
+      el.title = ability.short + '\n' + ability.detail;
+      el.setAttribute('aria-label', ability.name + ': ' + ability.short);
+      el.tabIndex = 0;
+      el.setAttribute('role', 'button');
+      el.onclick = () => U.showSkillHelp(i);
+      el.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); U.showSkillHelp(i); } };
+      el.querySelector('.skill-short')?.remove();
+      const summary = document.createElement('small'); summary.className = 'skill-short'; summary.textContent = ability.short; el.appendChild(summary);
     }
   }
+
+  U.showSkillHelp = function (selected = -1) {
+    const panel = $('skill-help');
+    if (selected === -1 && !panel.classList.contains('hidden')) { panel.classList.add('hidden'); return; }
+    const id = U.you?.cls || U.myCls, skills = U.defs?.skills[id] || [];
+    panel.innerHTML = '<button type="button" class="ghost" id="skill-help-close">Закрыть справку</button>' +
+      skills.map((a, i) => {
+        const values = U.you?.skills?.find(s => s.slot === a.slot);
+        return '<article' + (i === selected ? ' class="selected"' : '') + '><b>' + esc(a.name) + '</b><p>' + esc(a.detail) + '</p>' +
+          (values ? '<small>' + (values.cooldown ? 'Перезарядка: ' + values.cooldown + ' с. ' : '') +
+          (values.duration ? 'Параметр времени: ' + values.duration + ' с. ' : '') + '</small>' : '') + '</article>';
+      }).join('') + '<h4>Текущие параметры класса</h4>' + (U.you?.extra || []).map(([k, v]) => '<p>' + esc(k) + ': ' + esc(v) + '</p>').join('') +
+      '<h4>Изученные улучшения</h4>' + (U.you?.ups || []).map(u => '<p><b>' + esc(u[1]) + ' ×' + u[3] + '</b>: ' + esc(u[4] || '') + '</p>').join('');
+    panel.classList.remove('hidden');
+    $('skill-help-close').onclick = () => panel.classList.add('hidden');
+  };
+  G.net.on.skill_state = (m) => {
+    U.skillActive = m.active;
+    const slots = ['primary', 'alt', 'shift', 'q'];
+    for (const [i, id] of ['ab-lmb', 'ab-rmb', 'ab-shift', 'ab-q'].entries()) {
+      const el = $(id), active = m.active[slots[i]];
+      el.classList.toggle('active-skill', typeof active === 'number' && active > 0 || active === 'стрельба' || active === 'expand');
+      let badge = el.querySelector('.skill-state');
+      if (!badge) { badge = document.createElement('em'); badge.className = 'skill-state'; el.appendChild(badge); }
+      badge.textContent = typeof active === 'number' ? 'Действует ' + active.toFixed(1) + ' с' : active === 'idle' || !active ? '' : active;
+    }
+  };
 
   // HUD должен обновляться из авторитетного снимка, даже если отрисовка мира дала ошибку.
   U.syncCombatHud = function () {
@@ -514,7 +539,7 @@
       const ab = [['ab-rmb', me.cdA], ['ab-shift', me.cdS], ['ab-q', me.cdQ]];
       for (const [id, cd] of ab) {
         const el = $(id);
-        el.lastElementChild.style.width = (cd / 255 * 100) + '%';
+        el.querySelector('i').style.width = (cd / 255 * 100) + '%';
         el.classList.toggle('ready', cd === 0);
       }
       $('ab-shift').querySelector('kbd').textContent = G.input.keyName(G.input.bind.shift);
@@ -537,9 +562,8 @@
     if (key === U.lastBreak) { $('brTimer').textContent = timer; return; }
     U.lastBreak = key;
     const others = U.lobby.filter((p) => p.id !== G.net.me && p.online);
-    box.innerHTML = '<h3>Магазин улучшений · ресурсы: ' + wallet + '</h3>' + PACKS.map((p, i) =>
-      '<div class="pack' + (wallet < p[2] ? ' off' : '') + '" data-act="buy" data-p="' + i + '"><b>' + p[0] + '<br><small>' + p[1] +
-      '</small></b><i>' + p[2] + '</i></div>').join('') +
+    box.innerHTML = '<h3>Магазин улучшений · ресурсы: ' + wallet + '</h3>' + PACKS.map((pack, i) => { const p = [pack[0], pack[1], U.defs.economy.prices[i]]; return '<div class="pack' + (wallet < p[2] ? ' off' : '') + '" data-act="buy" data-p="' + i + '"><b>' + p[0] + '<br><small>' + p[1] +
+      '</small></b><i>' + p[2] + '</i></div>'; }).join('') +
       (others.length ? '<div class="row"><select id="giveTo">' + others.map((p) => '<option value="' + p.id + '">' + esc(p.name) + '</option>').join('') +
         '</select><input id="giveN" type="number" min="1" value="50"><button class="ghost" data-act="give">Передать</button></div>' : '') +
       '<div class="row">' + (inBreak ? '<button data-act="ready" data-v="' + (U.ready[G.net.me] ? 1 : 0) + '">' + (U.ready[G.net.me] ? 'Не готов' : 'Готов') + '</button>' +

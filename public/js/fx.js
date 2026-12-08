@@ -7,6 +7,7 @@
     n: 0, x: new Float32Array(CAP), y: new Float32Array(CAP), vx: new Float32Array(CAP), vy: new Float32Array(CAP),
     life: new Float32Array(CAP), max: new Float32Array(CAP), size: new Float32Array(CAP), col: new Array(CAP),
     rings: [], texts: [], shake: 0, flash: 0, hurt: 0,
+    decor: 1,        // bounded decorative ally trails; never affects damage or warning contours
     q: 1,            // качество декоративных эффектов (0..1), адаптируется по времени кадра
     set: { particles: 1, numbers: true, shake: 1, flashes: 1, ally: 0.6 },
   });

@@ -20,6 +20,7 @@ from ..config import DT, MAX_PROJECTILES
 from ..defs import EF_DEAD, PF_GHOST, PF_HOMING, PF_HYPNO, pk
 from ..units import AS_ASSAULT, AS_FOLLOW
 from ..util import TAU, atan2, cos, sin
+from ..abilities import notice
 from .base import ClassDef, cast, ctx, register_class
 
 # ---------------------------------------------------------------------- виды снарядов
@@ -288,10 +289,12 @@ class AutoComplete(ClassDef):
                 bi = i
                 break
         if bi < 0:
+            notice(w, p, 'Ракетные заряды восстанавливаются')
             return
         # список целей запрашивается один раз и переиспользуется залпом (было два запроса хеша)
         cands = self._targets(w, p)
         if not cands:
+            notice(w, p, 'Нет врагов в зоне поиска ракет')
             return
         tgt = cands[0]
         n = max(1, int(p.s['proj_count'])) + c['extra']
@@ -354,6 +357,7 @@ class AutoComplete(ClassDef):
             if dest is not None:
                 break
         if dest is None:
+            notice(w, p, 'Нет свободной точки для Skip')
             return
         if not cast(w, p, 'shift', c['skip_cd']):
             return
