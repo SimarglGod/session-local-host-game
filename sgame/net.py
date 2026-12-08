@@ -299,7 +299,8 @@ def build_snapshot(w):
         recs.append(S_STRUCT.pack(s.id & 0xFFFFFFFF, s.owner.id & 0xFF, s.kind & 0xFF, _u16(s.x), _u16(s.y),
                                   _u8(s.hp / s.max_hp * 255.0) if s.hp > 0.0 else 0,
                                   (1 if s.flash > 0.0 else 0) | (2 if s.temp > 0.0 else 0) |
-                                  (4 if s.net >= 0 else 0) | (8 if s.d.get('shut') else 0),
+                                  (4 if s.net >= 0 else 0) | (8 if s.d.get('shut') else 0) |
+                                  (int(s.d.get('heat', 0.0) * 0.75 + 0.5) << 4),
                                   _u8(s.lvl), _u8(s.d.get('boost_glow', 0.0) * 255.0), _ang8(s.ang)))
     ap(S_H2.pack(len(recs)))
     ap(b''.join(recs))

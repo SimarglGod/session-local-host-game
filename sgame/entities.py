@@ -7,7 +7,7 @@ class Player:
     __slots__ = (
         'id', 'cid', 'name', 'cls', 'cdef', 'bot', 'online', 'off_t',
         'x', 'y', 'vx', 'vy', 'r', 'aim', 'ax', 'ay', 'spd',
-        'hp', 'max_hp', 'barrier', 'inv', 'last_hurt', 'st',
+        'hp', 'max_hp', 'barrier', 'inv', 'last_hurt', 'st', 'grid_buffs',
         's', 'mods', 'ups', 'up_list', 'hooks', 'dirty',
         'c', 'cd', 'cdmax', 'fx',
         'downed', 'dead', 'bleed', 'rev', 'reviver', 'prevent_cd',
@@ -37,6 +37,7 @@ class Player:
         self.inv = 0.0
         self.last_hurt = -99.0
         self.st = {}
+        self.grid_buffs = {}
         self.s = {}
         self.mods = {}
         self.ups = {}

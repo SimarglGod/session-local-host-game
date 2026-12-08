@@ -98,6 +98,12 @@
           break;
         }
         case 3: {
+          if (e.kind === 9) {
+            F.ring(e.x, e.y, e.r * 0.25, e.r, 0.48, col('#ffc47f'), 6, true, 'softRing');
+            trans.push({ kind: 'optics', effect: 9, x: e.x, y: e.y, r: e.r, t: 0.68, max: 0.68 });
+            au.play('boom', 0.65 * vol(e.x, e.y));
+            break;
+          }
           if (e.kind === 7) {
             F.ring(e.x, e.y, e.r * 0.3, e.r, 0.48, col('#deff63'), 4);
             F.burst(e.x, e.y, 14, col('#c792ff'), 225, 15, 0.47);
@@ -155,10 +161,21 @@
         case 12:
           if (e.kind === 11) trans.push({ kind: 'gravity', x: e.x, y: e.y, r: e.r, t: 0.75, max: 0.75 });
           else if (e.kind === 12) trans.push({ kind: 'rebuild', x: e.x, y: e.y, r: e.r, t: 1, max: 1 });
+          else if (e.kind >= 13 && e.kind <= 17) trans.push({ kind: 'optics', effect: e.kind, x: e.x, y: e.y, r: e.r, t: 0.62, max: 0.62 });
+          else if (e.kind === 18 || e.kind === 19) trans.push({ kind: 'resonance', effect: e.kind, x: e.x, y: e.y, r: e.r, t: 0.58, max: 0.58 });
+          else if (e.kind >= 20 && e.kind <= 22) trans.push({ kind: 'beam-status', effect: e.kind, x: e.x, y: e.y, r: e.r, t: 0.72, max: 0.72 });
           else if (e.kind >= 2) trans.push({ kind: 'medical', effect: e.kind, x: e.x, y: e.y, r: e.r, t: 0.78, max: 0.78 });
           else F.ring(e.x, e.y, e.r * 0.2, e.r, 0.35, e.kind ? col('#b388ff') : col('#ffd24a'), 6);
           break;
         case 13: {
+          if (e.kind === 6) {
+            trans.push({ kind: 'resonance-link', x0: e.x0, y0: e.y0, x1: e.x1, y1: e.y1, t: 0.53, max: 0.53 });
+            break;
+          }
+          if (e.kind === 7) {
+            trans.push({ kind: 'grid-link', x0: e.x0, y0: e.y0, x1: e.x1, y1: e.y1, t: 0.85, max: 0.85 });
+            break;
+          }
           const medical = e.kind >= 3, duration = medical ? 0.72 : 0.25;
           const tint = medical ? ['#a4ffe9', '#d2fc60', '#db98ff'][e.kind - 3] : e.kind === 2 ? '#ffb55e' : e.kind ? '#5ee6a0' : '#9be7ff';
           trans.push({ kind: medical ? 'dose' : 'link', effect: e.kind, x0: e.x0, y0: e.y0, x1: e.x1, y1: e.y1,
@@ -306,6 +323,16 @@
         }
         continue;
       }
+      if (name === 'cp_thermal') {
+        const tint = col('#ff8c43');
+        R.spr(S.glow, a.x, a.y, a.r * 2.6, a.r * 2.6, 0, tint, a.a * 0.83 * fill, 0);
+        for (let i = 0; i < 3; i++) {
+          const progress = (now * 0.003 + i / 3) % 1;
+          const angle = now * 0.003 + i * TAU / 3;
+          arcLine(a.x, a.y, a.r * (0.25 + 0.75 * progress), angle, angle + 1.25, tint, (1 - progress) * edge);
+        }
+        continue;
+      }
       const aerosol = name === 'aerosol' || name === 'toxic_aerosol' || name === 'drug';
       const c = col(name === 'aerosol' ? '#b7fff1' : name === 'toxic_aerosol' ? '#d4f373' :
         AREAD[name] || (a.team === 1 ? '#ff3d6e' : '#5ee6a0'));
@@ -343,6 +370,16 @@
         const diameter = r * (3.4 + grow * 1.2);
         R.spr(S.glow, tmp.x, tmp.y, diameter * 1.28, diameter * 1.28, 0, col('#fb438f'), s.boost * 0.82, 0);
         R.spr(S.softRing || S.ring, tmp.x, tmp.y, diameter, diameter, 0, col('#ffd6eb'), s.boost * (1 - 0.4 * grow), 0);
+      }
+      if (s.heat > 0) {
+        const tint = col(s.heat < 0.4 ? '#ff9d59' : '#ffe08a'), radius = r * 1.7;
+        R.spr(S.glow, tmp.x, tmp.y, 5 * r, 5 * r, 0, tint, 0.18 + s.heat * 0.55, 0);
+        for (let j = 0; j < 3; j++) {
+          const angle = j * TAU / 3 + now * (0.001 + 0.004 * s.heat);
+          arcLine(tmp.x, tmp.y, radius, angle, angle + 0.22 + 1.45 * s.heat, tint, 0.38 + 0.62 * s.heat);
+          const spark = 13 + 19 * s.heat;
+          R.spr(S.glow, tmp.x + radius * Math.cos(angle), tmp.y + radius * Math.sin(angle), spark, spark, angle, tint, 0.52 + s.heat * 0.48, 0);
+        }
       }
       R.spr(sp, tmp.x, tmp.y, r * 2.2, r * 2.2, 0, WHITE, s.fl & 2 ? 0.7 : 1, s.fl & 1 ? 0.7 : 0);
       const barrel = S['barrel' + s.kind];
@@ -605,6 +642,23 @@
         const wave = size * (reverse ? 0.46 + m.a * 0.54 : 1 - m.a * 0.72);
         R.spr(S.softRing || S.ring, x, y, wave, wave, 0, tint, 0.95 * alpha, 0);
         R.spr(S.auraEdge, x, y, size, size, 0, tint, 0.64 * alpha, 0);
+      } else if (name === 'compiler_charge' || name === 'compiler_charge_opt' || name === 'compiler_saved') {
+        const optimized = name === 'compiler_charge_opt', saved = name === 'compiler_saved';
+        const tint = col(optimized ? '#fff1aa' : saved ? '#ffc266' : '#ff824b');
+        const radius = m.r * (0.36 + m.a * 0.64);
+        R.spr(S.glow, x, y, radius * 3, radius * 3, 0, tint, alpha, 0);
+        const angle = now * (saved ? -0.003 : 0.009);
+        arcLine(x, y, radius, angle, angle + TAU * m.a, tint, alpha);
+        if (optimized) {
+          R.spr(S.hit_flash || S.glow, x, y, radius * 2.1, radius * 2.1, -angle, WHITE, alpha * 0.86, 0);
+        }
+      } else if (name === 'compiler_kinetic' || name === 'compiler_freeflow') {
+        const kinetic = name === 'compiler_kinetic';
+        const tint = col(kinetic ? '#fff17f' : '#ff985f');
+        for (let i = 0; i < 2; i++) {
+          const a0 = now * (kinetic ? 0.014 : -0.003) + Math.PI * i;
+          arcLine(x, y, m.r, a0, a0 + (kinetic ? 0.64 : 1.62), tint, alpha * 0.88);
+        }
       } else if (name === 'compiler_unbound' || name === 'patcher_experiment') {
         const lab = name === 'patcher_experiment', size = m.r * 2;
         const tint = col(lab ? '#a2ff77' : '#ffae62');
@@ -675,6 +729,8 @@
     return true;
   }
 
+  const BEAM_COLORS = { cpbigbeam: '#ffe095', cpprism: '#fd6f53', cprecur: '#ffe196', cpcascade: '#ff9869', cpkinetic: '#fff070' };
+
   function drawHazards(now) {
     const S = A.sprites;
     const linkAlpha = Math.min(0.75, 23 / Math.max(1, W.links.length));
@@ -700,7 +756,7 @@
     if (W.beams.length) R.blend(true);
     for (const b of W.beams) {
       const beamKind = U.defs?.pk[b.kind]?.[0];
-      const c = col(b.team === 1 ? '#ff3d6e' : b.mirror ? '#ffdf95' : beamKind === 'cpbigbeam' ? '#ffe095' : '#ffb347');
+      const c = col(b.team === 1 ? '#ff3d6e' : b.mirror ? '#ffdf95' : BEAM_COLORS[beamKind] || '#ffb347');
       W.beamPosition(b, G.rt, tmp);
       const dx = b.x1 - tmp.x, dy = b.y1 - tmp.y;
       if (dx * (b.x1 - b.x0) + dy * (b.y1 - b.y0) <= 0) continue;
@@ -710,6 +766,10 @@
       R.spr(S.line, x, y, length, w * (0.65 + 0.34 * b.glow), angle, WHITE, 0.8, 0);
       if (b.mirror) {
         R.spr(S.hit_flash || S.glow, tmp.x, tmp.y, w * 3.8, w * 3.8, now * 0.004, col('#fff6cf'), 0.86, 0);
+      }
+      if (beamKind === 'cpprism' || beamKind === 'cprecur' || beamKind === 'cpcascade') {
+        const pulse = 0.5 + 0.5 * Math.sin(now * 0.009 + b.id);
+        R.spr(S.glow, tmp.x, tmp.y, w * (1.7 + pulse), w * (1.7 + pulse), 0, c, 0.76 * b.a, 0);
       }
       if (b.muzzle) R.spr(S.glow, tmp.x, tmp.y, w * 2.5, w * 2.5, 0, c, 0.91, 0);
     }
@@ -739,6 +799,27 @@
   }
 
   const MEDICAL_COLORS = ['#dfff75', '#86d9ff', '#ffa3cf', '#86ffd5'];
+
+  function drawOpticPulse(S, t, a) {
+    const {x, y, r, effect} = t;
+    const progress = 1 - a;
+    const tint = col(effect === 13 ? '#ffbd71' : effect === 14 ? '#fff1ce' : effect === 15 ? '#97eaff' : '#ffe295');
+    if (effect === 17) {
+      const d = r * (0.52 + progress * 0.72);
+      R.spr(S.hit_flash || S.glow, x, y, d * 1.6, d * 1.6, progress, tint, a, 0);
+      arcLine(x, y, d, 0, TAU, tint, a * 0.72);
+      return;
+    }
+    const radius = r * (effect === 15 ? a : 0.42 + progress * 0.58);
+    const count = effect === 16 ? 2 : 4;
+    for (let i = 0; i < count; i++) {
+      const angle = i * TAU / count + progress * (effect === 16 ? 3.2 : 0.7);
+      const px = x + Math.cos(angle) * radius, py = y + Math.sin(angle) * radius;
+      if (effect === 14) arcLine(x, y, radius, angle, angle + 0.42, tint, a);
+      else if (effect === 15) R.line(px, py, x + Math.cos(angle) * radius * 0.45, y + Math.sin(angle) * radius * 0.45, 2, tint, a, true);
+      else R.spr(S.glow, px, py, 18, 18, angle, tint, a * 0.85, 0);
+    }
+  }
 
   function drawMedicalPulse(S, t, a) {
     const {x, y, r, effect} = t, progress = 1 - a;
@@ -802,6 +883,51 @@
         R.line(t.x0, t.y0, t.x1, t.y1, 6, t.c, a, true);
       } else if (t.kind === 'medical') {
         drawMedicalPulse(S, t, a);
+      } else if (t.kind === 'optics') {
+        drawOpticPulse(S, t, a);
+      } else if (t.kind === 'beam-status') {
+        const progress = 1 - a;
+        if (t.effect === 20) {
+          for (let j = 0; j < 5; j++) {
+            const x = t.x + (j - 2) * t.r * 0.35 + Math.sin(j * 2 + progress * 4) * 5;
+            const y = t.y - t.r * progress * (1.1 + 0.15 * j);
+            R.spr(S.glow, x, y, 15, 21, 0, col(j % 2 ? '#f66f35' : '#ffd074'), a, 0);
+          }
+        } else {
+          const tint = col(t.effect === 21 ? '#ff8cb0' : '#e5f6ff');
+          for (let j = 0; j < 4; j++) {
+            const angle = j * TAU / 4 + Math.PI / 4;
+            const radius = t.r * (t.effect === 21 ? 1 - 0.34 * progress : 0.52 + progress * 0.85);
+            if (t.effect === 21) arcLine(t.x, t.y, radius, angle - 0.26, angle + 0.26, tint, a);
+            else R.spr(S.hit_flash || S.glow, t.x + radius * Math.cos(angle), t.y + radius * Math.sin(angle), 15, 12, angle, tint, a, 0);
+          }
+        }
+      } else if (t.kind === 'resonance') {
+        const frequency = t.effect === 18, tint = col(frequency ? '#b7fff2' : '#4fdad4');
+        const speed = 1 - a;
+        for (let j = 0; j < (frequency ? 3 : 6); j++) {
+          const angle = j * (frequency ? TAU / 3 : TAU / 6) + speed * 1.6;
+          const radius = t.r * (frequency ? 0.64 + 0.46 * speed : 1 - 0.64 * speed);
+          arcLine(t.x, t.y, radius, angle, angle + (frequency ? 1.1 : 0.45), tint, a);
+          if (!frequency) R.spr(S.glow, t.x + Math.cos(angle) * radius, t.y + Math.sin(angle) * radius, 29, 29, angle, tint, a, 0);
+        }
+      } else if (t.kind === 'resonance-link') {
+        const dx = t.x1 - t.x0, dy = t.y1 - t.y0, heading = Math.atan2(dy, dx), tint = col('#77fff3');
+        for (let j = 0; j < 5; j++) {
+          const u = Math.max(0, Math.min(1, (1 - a) * 1.65 - j * 0.13));
+          const offset = Math.sin(u * TAU * 2) * Math.sin(u * Math.PI) * 12;
+          R.spr(S.glow, t.x0 + u * dx - offset * Math.sin(heading), t.y0 + u * dy + offset * Math.cos(heading),
+            25 - j * 3, 15, heading, tint, a, 0);
+        }
+      } else if (t.kind === 'grid-link') {
+        const tint = col('#ffa5dd'), heading = Math.atan2(t.y1 - t.y0, t.x1 - t.x0);
+        for (let j = 0; j < 4; j++) {
+          const u = Math.max(0, Math.min(1, (1 - a) * 1.65 - j * 0.13));
+          const x = t.x0 + u * (t.x1 - t.x0), y = t.y0 + u * (t.y1 - t.y0);
+          R.spr(S.glow, x, y, 34, 22, heading, tint, 0.7 * a, 0);
+          R.rect(x - 2, y - 2, 4, 4, WHITE, a);
+        }
+        R.spr(S.softRing || S.ring, t.x1, t.y1, 45 + (1 - a) * 54, 45 + (1 - a) * 54, 0, tint, 0.65 * a, 0);
       } else if (t.kind === 'supercritical' || t.kind === 'gravity' || t.kind === 'rebuild') {
         const rebuild = t.kind === 'rebuild', gravity = t.kind === 'gravity';
         const tint = col(rebuild ? '#ffc9e6' : gravity ? '#59dcff' : '#fff1aa');

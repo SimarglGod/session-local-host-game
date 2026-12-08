@@ -20,6 +20,10 @@ REFILL_PER_TICK = 240     # сколько сущностей песочница
                           # но сценарий D (около 150 снарядов в тик на замену) держится полностью
 
 
+def _hold_position(w, enemy, dt):
+    enemy.vx = enemy.vy = 0.0
+
+
 class Sandbox:
     def __init__(self, w):
         self.w = w
@@ -71,7 +75,9 @@ class Sandbox:
                     pos = w.nav.nearest_free(p.x + dx, p.y + dy, ETYPES[tid].r)
                     health = m.get('hp_scale', 50.0)
                     if pos is not None and isinstance(health, (int, float)) and 0.25 <= health <= 50.0:
-                        w.spawn_enemy(tid, *pos, None, 0, hp_mul=health)
+                        target = w.spawn_enemy(tid, *pos, None, 0, hp_mul=health)
+                        if target is not None and m.get('hold_position') is True:
+                            target.beh = _hold_position
                     return
                 for _ in range(n):
                     if m.get('near') is True:

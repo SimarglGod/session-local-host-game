@@ -17,6 +17,7 @@
   const P = 0.125;
   const PLAYER_MARKS = new Set(['aura', 'aura_core', 'aura_guard', 'aura_expand', 'aura_overflow', 'aura_cleanse',
     'orb', 'orb_linked', 'snowball', 'buff_synergy', 'devotion', 'pusher_reverse', 'compiler_unbound',
+    'compiler_charge', 'compiler_charge_opt', 'compiler_saved', 'compiler_kinetic', 'compiler_freeflow',
     'patcher_experiment', 'patcher_evolution', 'patcher_compatibility', 'deployer_reserve']);
 
   function str(dv, o) {
@@ -144,7 +145,7 @@
     const owner = W.players.get(mark.owner);
     if (owner && PLAYER_MARKS.has(name)) {
       W.playerPosition(owner, rt, out);
-      if (name === 'orb' || name === 'orb_linked') {
+      if (name === 'orb' || name === 'orb_linked' || name === 'compiler_charge' || name === 'compiler_charge_opt') {
         out.x += mark.x - owner.x;
         out.y += mark.y - owner.y;
       }
@@ -265,6 +266,7 @@
       e.owner = dv.getUint8(o + 4); e.kind = dv.getUint8(o + 5); e.hpf = dv.getUint8(o + 10) / 255;
       e.fl = dv.getUint8(o + 11); e.lvl = dv.getUint8(o + 12); e.ang = dv.getUint8(o + 14) / 256 * 6.283185307179586;
       e.boost = dv.getUint8(o + 13) / 255;
+      e.heat = (e.fl >>> 4) / 15;
       o += 15;
     }
     sweep(W.structs);

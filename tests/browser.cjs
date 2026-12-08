@@ -586,10 +586,10 @@ async function markedPulse(page, effect, previous = 0) {
     observedEvents.filter(e => e.k === 12 && e.kind === effect).length > previous, [effect, previous]);
 }
 
-async function placeEnemy(page, offset, health = 50) {
+async function placeEnemy(page, offset, health = 50, holdPosition = false) {
   const previous = await page.evaluate(() => [...G.world.enemies.keys()]);
   const type = await page.evaluate(() => G.ui.defs.et.find(e => e[1] === 'reptiloid')[0]);
-  await send(page, { cmd: 'enemy', type, n: 1, offset, hp_scale: health });
+  await send(page, { cmd: 'enemy', type, n: 1, offset, hp_scale: health, hold_position: holdPosition });
   const id = await page.waitForFunction(previous => [...G.world.enemies.keys()].find(id => !previous.includes(id)), previous);
   return id.jsonValue();
 }
@@ -779,6 +779,149 @@ async function pusherCritical(page) {
   report.mechanics.push({ scene: 'pusher-critical', excessStacksAmplify: true, gravityVisible: true });
 }
 
+async function compilerOptics(page) {
+  await watchEvents(page);
+  const setup = async () => {
+    const center = await placeEnemy(page, [170, 0], 50, true);
+    await placeEnemy(page, [278, -41], 50, true);
+    await placeEnemy(page, [278, 41], 50, true);
+    await page.mouse.move(...await aimAt(page, center));
+    return center;
+  };
+  const baseline = await setup();
+  await page.mouse.down();
+  await mark(page, 'compiler_charge');
+  await page.waitForFunction(id => {
+    const target = G.world.enemies.get(id), [beam] = G.world.beams;
+    return G.world.beams.length === 1 && beam.muzzle && Math.hypot(beam.x1 - target.x, beam.y1 - target.y) < 19;
+  }, baseline);
+  await shot(page, 'compiler-optics-01-standard');
+  await page.mouse.up();
+  for (const id of ['cp_burn', 'cp_vuln', 'cp_shred']) await give(page, id);
+  await page.mouse.down();
+  await markedPulse(page, 20);
+  await markedPulse(page, 21);
+  await markedPulse(page, 22);
+  await shot(page, 'compiler-optics-01b-armor-heat-vulnerability');
+  await page.mouse.up();
+  await resetArena(page);
+
+  for (const id of ['compiler_l_optimize', 'compiler_l_recursive', 'cp_refract', 'compiler_l_thermal',
+    'compiler_l_penetrate', 'compiler_l_decompose', 'compiler_l_crit_temp']) await give(page, id);
+  await setup();
+  await page.mouse.down();
+  await mark(page, 'compiler_charge_opt');
+  await page.waitForFunction(() => ['cpprism', 'cprecur'].every(kind =>
+    G.world.beams.some(b => G.ui.defs.pk[b.kind]?.[0] === kind)));
+  await shot(page, 'compiler-optics-02-branching');
+  await markedPulse(page, 13);
+  await markedPulse(page, 14);
+  await page.waitForFunction(() => observedEvents.some(e => e.k === 3 && e.kind === 9));
+  await shot(page, 'compiler-optics-02b-thermal');
+  await page.mouse.up();
+  await page.waitForFunction(() => !G.world.beams.length);
+
+  for (const id of ['compiler_l_kinetic', 'compiler_l_nolimit', 'compiler_l_continuous']) await give(page, id);
+  await page.mouse.down();
+  await page.keyboard.down('s');
+  try {
+    await page.waitForFunction(() => G.world.beams.some(b => G.ui.defs.pk[b.kind]?.[0] === 'cpkinetic'));
+    await mark(page, 'compiler_freeflow');
+    await shot(page, 'compiler-optics-03-kinetic');
+  } finally {
+    await page.keyboard.up('s');
+    await page.mouse.up();
+  }
+  await page.mouse.down({ button: 'right' });
+  await page.mouse.up({ button: 'right' });
+  await page.waitForFunction(() => G.world.beams.some(b => G.ui.defs.pk[b.kind]?.[0] === 'cpbigbeam'));
+  await page.keyboard.press('Shift');
+  await markedPulse(page, 16);
+  await shot(page, 'compiler-optics-04-continuous');
+  report.mechanics.push({ scene: 'compiler-optics', recursiveRefraction: true, thermalFocus: true, kinetic: true });
+}
+
+async function deployerOverdrive(page) {
+  await page.mouse.click(...await buildPoint(page));
+  await page.waitForFunction(() => G.world.structs.size === 1);
+  await page.mouse.move(820, 540);
+  const enemy = await placeEnemy(page, [285, 20], 50, true);
+  await page.waitForFunction(() => Array.from(G.world.projs.values()).some(p => p.team === 0));
+  assert.equal(await page.evaluate(() => Array.from(G.world.structs.values())[0].heat), 0);
+  await shot(page, 'deployer-overdrive-01-firing');
+  await give(page, 'deployer_l_overdrive');
+  await page.waitForFunction(() => Array.from(G.world.structs.values())[0].heat >= 0.4);
+  await shot(page, 'deployer-overdrive-02-heat');
+  await send(page, { cmd: 'defeat_enemy', id: enemy });
+  await page.waitForFunction(() => Array.from(G.world.structs.values())[0].heat === 0);
+  await shot(page, 'deployer-overdrive-03-cooled');
+  report.mechanics.push({ scene: 'deployer-overdrive', heatAfterFiring: true, heatLostWithoutTarget: true });
+}
+
+async function deployerGrid(page) {
+  await watchEvents(page);
+  await give(page, 'dp_up_net');
+  const points = await page.evaluate(() => {
+    const { cam, world, net } = G;
+    const { x, y } = world.players.get(net.me);
+    return [-118, 118].map(dx => [(x + dx - cam.x) / cam.vw * innerWidth, (y - cam.y) / cam.vh * innerHeight]);
+  });
+  await page.mouse.click(...points[0]);
+  await page.waitForFunction(() => G.world.structs.size === 1);
+  await waitTicks(page, 17);
+  await page.mouse.click(...points[1]);
+  await page.waitForFunction(() => [...G.world.structs.values()].filter(s => s.fl & 4).length === 2);
+  const second = await page.context().browser().newContext();
+  try {
+    const ally = await second.newPage();
+    await ally.goto(page.url());
+    await ally.locator('#name').fill('Ally');
+    await ally.locator('#cls [data-c="patcher"]').click();
+    await ally.locator('#joinbtn').click();
+    await ally.waitForFunction(() => G.world.phase === 2 && G.net.me > 0);
+    await ally.keyboard.down('s');
+    await waitTicks(ally, 13);
+    await ally.keyboard.up('s');
+    await shot(page, 'deployer-grid-01-infrastructure');
+    await give(page, 'deployer_l_grid');
+    await ally.mouse.click(640, 360, { button: 'right' });
+    await page.waitForFunction(() => observedEvents.some(e => e.k === 13 && e.kind === 7));
+    await shot(page, 'deployer-grid-02-shared-buff');
+    report.mechanics.push({ scene: 'deployer-grid', buffTransferredFromLiveAlly: true });
+  } finally {
+    await second.close();
+  }
+}
+
+async function pusherResonance(page) {
+  await watchEvents(page);
+  const setup = async () => {
+    const center = await placeEnemy(page, [150, 0], 50, true);
+    await placeEnemy(page, [187, 85], 50, true);
+    await placeEnemy(page, [187, -85], 50, true);
+    return center;
+  };
+  let center = await setup();
+  await give(page, 'pu_res_gain');
+  await page.mouse.click(...await aimAt(page, center));
+  await page.waitForFunction(() => observedEvents.some(e => e.k === 3 && e.kind === 6));
+  await shot(page, 'pusher-resonance-01-standard');
+  await resetArena(page);
+
+  for (const id of ['pusher_l_chain', 'pusher_l_collective', 'pusher_l_freq', 'pu_res_gain']) await give(page, id);
+  center = await setup();
+  await page.mouse.click(...await aimAt(page, center));
+  await markedPulse(page, 18);
+  await page.waitForFunction(() => observedEvents.filter(e => e.k === 13 && e.kind === 6).length >= 2);
+  await waitTicks(page, 5);
+  await shot(page, 'pusher-resonance-02-linked');
+  await waitTicks(page, 18);
+  await page.mouse.click(...await aimAt(page, center));
+  await markedPulse(page, 19);
+  await shot(page, 'pusher-resonance-03-amplified');
+  report.mechanics.push({ scene: 'pusher-resonance', frequency: true, propagation: true, amplifiedByNeighbors: true });
+}
+
 async function talents(browser) {
   const selected = [...switches].find(value => value.startsWith('--scene='))?.split('=')[1];
   const cases = [
@@ -786,8 +929,12 @@ async function talents(browser) {
     ['restoration', 'patcher', 'complex', patcherRestoration],
     ['transfusion', 'patcher', 'complex', patcherTransfusion],
     ['rebuild', 'deployer', 'complex', deployerRebuild],
+    ['overdrive', 'deployer', 'complex', deployerOverdrive],
+    ['grid', 'deployer', 'complex', deployerGrid],
     ['reflection', 'compiler', 'campus', compilerReflection],
-    ['critical', 'pusher', 'complex', pusherCritical]
+    ['optics', 'compiler', 'complex', compilerOptics],
+    ['critical', 'pusher', 'complex', pusherCritical],
+    ['resonance', 'pusher', 'complex', pusherResonance]
   ];
   for (const [name, cls, map, run] of cases) {
     if (selected && name !== selected) continue;

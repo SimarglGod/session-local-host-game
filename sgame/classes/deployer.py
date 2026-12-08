@@ -427,13 +427,15 @@ class Deployer(ClassDef):
             # «Абсолютный разгон»: непрерывная стрельба усиливает и изнашивает
             if m['dp_l_overdrive']:
                 heat = d.get('heat', 0.0)
-                if s.tgt is not None and kind not in DP_SUPPORT:
+                active = (s.tgt is not None and not s.tgt.dead and not d.get('shut') and
+                          (not m['dp_shutdown'] or s.hp >= s.max_hp * 0.35) and d.get('firing_until', 0.0) > w.time)
+                if active:
                     heat = min(20.0, heat + dt)
-                    dmg_mul *= 1.0 + m['dp_l_overdrive'] * 0.03 * heat
                     d['wear2'] = d.get('wear2', 0.0) + dt * 0.125
                 else:
                     heat = max(0.0, heat - dt * 2.0)
                 d['heat'] = heat
+                dmg_mul *= 1.0 + m['dp_l_overdrive'] * 0.03 * heat
             # локальный уровень: +10% скорострельности и +20% прочности
             rate_mul *= 1.0 + 0.10 * lvl
             hp_mul *= 1.0 + 0.20 * lvl
@@ -465,9 +467,11 @@ class Deployer(ClassDef):
             # ---- износ «Абсолютного разгона»
             if m['dp_l_overdrive']:
                 w2 = d.get('wear2', 0.0)
-                if w2 >= 1.0:
-                    d['wear2'] = 0.0
+                if w2 >= 1.0 - 1e-8:
+                    d['wear2'] = max(0.0, w2 - 1.0)
                     w.hurt_unit(s, s.max_hp * 0.04, None)
+                    if s.dead:
+                        continue
             # ---- аварийное отключение
             if m['dp_shutdown'] and not s.dead:
                 if s.hp < s.max_hp * 0.35 and not d.get('shut'):
@@ -491,7 +495,7 @@ class Deployer(ClassDef):
         d = s.d
         fcd = d.get('fcd', 0.0) - dt
         t = s.tgt
-        if t is not None and (t.fl & EF_DEAD):
+        if t is not None and (t.fl & EF_DEAD or not w.nav.los(s.x, s.y, t.x, t.y)):
             t = s.tgt = None
         if fcd <= 0.0:
             if t is not None:
@@ -501,7 +505,7 @@ class Deployer(ClassDef):
                 dmg = s.dmg * (1.0 + 0.15 * s.lvl)
                 w.fire(P_BULLET, s.x + cos(a) * s.r, s.y + sin(a) * s.r, cos(a) * 900.0, sin(a) * 900.0,
                        dmg, s.d['ctx'], r=8.0, life=DP_TURRET_LIFE, fl=PF_HOMING, tgt=t, turn=DP_TURRET_TURN)
-                w._wear(s, 1.0)
+                w._struct_fired(s, fcd, 1.0)
             else:
                 fcd = 0.1
         d['fcd'] = fcd
@@ -516,8 +520,7 @@ class Deployer(ClassDef):
             if s.kind in DP_SUPPORT or s.d.get('shut'):
                 own[s.id] = None
                 continue
-            rng = s.rng * (2.0 if s.kind == ST_ARTY else 1.0)
-            own[s.id] = w.nearest_enemy(s.x, s.y, rng)
+            own[s.id] = w._struct_target(s)
         if m['dp_net'] > 0.0:
             for nid, lst in w.nets.items():
                 grp = [s for s in lst if s.owner is p and not s.dead]
@@ -539,8 +542,8 @@ class Deployer(ClassDef):
                         best = t
                 # обмен целями: сооружение без цели берёт цель соседа по сети
                 for s in grp:
-                    if own.get(s.id) is None and best is not None:
-                        own[s.id] = best
+                    if own.get(s.id) is None and best is not None and not s.d.get('shut'):
+                        own[s.id] = w._struct_target(s, reach=1.2)
                 # распределение огня: спорная цель достаётся одному сооружению
                 for s in grp:
                     t = own.get(s.id)
@@ -560,7 +563,7 @@ class Deployer(ClassDef):
                             keeper = u
                     if keeper is s:
                         continue
-                    alt = w.nearest_enemy(s.x, s.y, s.rng * 1.2, exclude={t.id})
+                    alt = w._struct_target(s, exclude={t.id}, reach=1.2)
                     if alt is not None:
                         own[s.id] = alt
         fcnt = {}
@@ -696,7 +699,8 @@ class Deployer(ClassDef):
 
     def _share_buffs(self, w, p):
         r2 = DP_NET_R * DP_NET_R
-        for nid, lst in w.nets.items():
+        deliveries = {}
+        for lst in w.nets.values():
             grp = [s for s in lst if s.owner is p and not s.dead]
             if len(grp) < 2:
                 continue
@@ -711,19 +715,30 @@ class Deployer(ClassDef):
             if len(pl) < 2:
                 continue
             best = {}
-            for q in pl:
-                st = q.st
-                if not st:
-                    continue
-                for k, v in st.items():
-                    if STATUS[k][0] != 'buff' or k in ('invuln', 'thorns'):
+            for donor in pl:
+                for k, v in donor.st.items():
+                    if STATUS[k][0] != 'buff' or k in ('invuln', 'thorns') or v[1] <= w.time:
                         continue
-                    pw = v[0]
-                    if pw > best.get(k, 0.0):
-                        best[k] = pw
-            for k, pw in best.items():
-                for q in pl:
-                    w.add_status(q, k, pw, 1.2, p, set=True)
+                    power = (v[0], v[1])
+                    if power > best.get(k, (0.0, 0.0, None))[:2]:
+                        best[k] = (*power, donor)
+            for q in pl:
+                for k, (power, until, donor) in best.items():
+                    own = q.st.get(k)
+                    if donor is q or (own and own[1] > w.time and own[0] >= power):
+                        continue
+                    dst = deliveries.setdefault(q.id, {})
+                    if (power, until) > dst.get(k, (0.0, 0.0, None))[:2]:
+                        dst[k] = (power, until, donor)
+        for q in w.plist:
+            received = deliveries.get(q.id, {})
+            buffs = {k: (power, until) for k, (power, until, _) in received.items()}
+            if buffs != q.grid_buffs:
+                for donor in {donor for k, (power, _, donor) in received.items()
+                              if power > q.grid_buffs.get(k, (0.0, 0.0))[0]}:
+                    w.fx.append(('link', donor.x, donor.y, q.x, q.y, 7))
+                q.grid_buffs = buffs
+                q.dirty = True
 
     def _dev_shield(self, w, p):
         if not w.devs:

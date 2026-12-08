@@ -40,6 +40,7 @@ class PlayerMixin:
         p.builds = {}
         p.c = {}
         p.st = {}
+        p.grid_buffs = {}
         p.cd = {'alt': 0.0, 'shift': 0.0, 'q': 0.0}
         p.cdmax = {'alt': 1.0, 'shift': 1.0, 'q': 1.0}
         p.wallet = 0
@@ -147,6 +148,11 @@ class PlayerMixin:
             if not p.online:
                 p.off_t += dt
                 continue
+            if p.grid_buffs:
+                expired = [k for k, (_, until) in p.grid_buffs.items() if until <= self.time]
+                for k in expired:
+                    del p.grid_buffs[k]
+                p.dirty |= bool(expired)
             if p.dirty:
                 self.recalc(p)
             st = p.st

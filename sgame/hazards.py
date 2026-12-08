@@ -62,6 +62,7 @@ class Front:
 
 
 BF_CASCADE = 1
+BF_TRACED = 2
 
 
 class Beam:
@@ -478,17 +479,24 @@ class HazardMixin:
         out = self.qtake(1)
         x0, y0, x1, y1 = b.x0, b.y0, b.x1, b.y1
         if b.team == ALLY:
-            self.hash.query_rect(min(x0, x1) - hw - 34.0, min(y0, y1) - hw - 34.0,
-                                 max(x0, x1) + hw + 34.0, max(y0, y1) + hw + 34.0, out)
+            traced = b.fl & BF_TRACED
+            if traced:
+                out.extend(e for _, e in b.d['hits'])
+            else:
+                self.hash.query_rect(min(x0, x1) - hw - 34.0, min(y0, y1) - hw - 34.0,
+                                     max(x0, x1) + hw + 34.0, max(y0, y1) + hw + 34.0, out)
             for e in out:
                 if e.fl & EF_DEAD:
                     continue
                 q = hw + e.r
-                if seg_dist2(x0, y0, x1, y1, e.x, e.y) < q * q:
-                    self.hurt_enemy(e, dmg, b.ctx, e.x, e.y)
-                    o = b.owner
-                    if o is not None and o.hooks.get('bhit'):
-                        self.evq.append(('bhit', o, b.ctx, b, e, dmg))
+                if not traced and seg_dist2(x0, y0, x1, y1, e.x, e.y) >= q * q:
+                    continue
+                if b.fl & BF_CASCADE and not self.nav.los(x0, y0, e.x, e.y):
+                    continue
+                self.hurt_enemy(e, dmg, b.ctx, e.x, e.y)
+                o = b.owner
+                if o is not None and o.hooks.get('bhit'):
+                    self.evq.append(('bhit', o, b.ctx, b, e, dmg))
         else:
             self.thash.query_rect(min(x0, x1) - hw - 34.0, min(y0, y1) - hw - 34.0,
                                  max(x0, x1) + hw + 34.0, max(y0, y1) + hw + 34.0, out)

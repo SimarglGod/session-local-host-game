@@ -274,10 +274,12 @@ class UnitMixin:
             self.evq.append(('unit_spawn', owner, None, s, 0, 0))
         return s
 
-    def _struct_target(self, s):
+    def _struct_target(self, s, exclude=None, reach=1.0):
         if s.kind in (ST_SERVICE, ST_SHIELD, ST_INTERCEPT, ST_NODE, ST_WALL):
             return None
-        return self.nearest_enemy(s.x, s.y, s.rng * (2.0 if s.kind == ST_ARTY else 1.0))
+        rng = reach * s.rng * (2.0 if s.kind == ST_ARTY else 1.0)
+        visible = None if s.kind == ST_ARTY else lambda e: self.nav.los(s.x, s.y, e.x, e.y)
+        return self.nearest_enemy(s.x, s.y, rng, exclude=exclude, pred=visible)
 
     def step_structs(self):
         dt = DT
@@ -306,6 +308,8 @@ class UnitMixin:
             t = s.tgt
             if t is not None and (t.fl & EF_DEAD):
                 t = s.tgt = None
+            if t is not None and k == ST_LASER and not self.nav.los(s.x, s.y, t.x, t.y):
+                t = s.tgt = None
             ctx = s.d['ctx']
             dmg = s.dmg * (1.0 + 0.15 * s.lvl)
             if k == ST_TURRET:
@@ -315,20 +319,20 @@ class UnitMixin:
                     s.ang = a
                     self.fire(P_BULLET, s.x + cos(a) * s.r, s.y + sin(a) * s.r, cos(a) * 720.0, sin(a) * 720.0,
                               dmg, ctx, life=0.85)
-                    self._wear(s, 1.0)
+                    self._struct_fired(s, s.cd, 1.0)
             elif k == ST_ARTY:
                 if t is not None and s.cd <= 0.0:
                     s.cd = 1.0 / max(0.05, s.rate * 0.16)
                     a = atan2(t.y - s.y, t.x - s.x)
                     s.ang = a
                     self.zone(Z_CIRCLE, t.x, t.y, 120.0, 0.9, dmg * 3.0, ALLY, src=ctx, kind=2, owner=s.owner)
-                    self._wear(s, 2.0)
+                    self._struct_fired(s, s.cd, 2.0)
             elif k == ST_LASER:
                 if t is not None and s.cd <= 0.0:
-                    s.cd = 0.2
+                    s.cd = 0.5 / max(0.1, s.rate)
                     s.ang = atan2(t.y - s.y, t.x - s.x)
                     self.beam(ALLY, s.x, s.y, t.x, t.y, 8.0, dmg * 5.0, ctx, kind=1, owner=s.owner, life=0.2, iv=0.1)
-                    self._wear(s, 1.0)
+                    self._struct_fired(s, s.cd, 1.0)
             elif k == ST_SERVICE:
                 if s.cd <= 0.0:
                     s.cd = 1.0
@@ -364,11 +368,13 @@ class UnitMixin:
                     if applied:
                         self.fx.append(('pulse', s.x, s.y, 300.0, 1))
 
-    def _wear(self, s, k):
-        """Износ: включается только улучшениями Деплойера (dp_wear)."""
+    def _struct_fired(self, s, period, wear):
+        """Отмечает цикл реального выстрела и начисляет износ механизма."""
+        if s.owner.mods.get('dp_l_overdrive'):
+            s.d['firing_until'] = self.time + period + 1.5 * DT
         wv = s.owner.mods.get('dp_wear', 0.0)
         if wv > 0.0:
-            s.wear += k * wv * 0.05
+            s.wear += wear * wv * 0.05
             if s.wear >= 1.0:
                 s.wear = 0.0
                 s.hp -= s.max_hp * 0.02

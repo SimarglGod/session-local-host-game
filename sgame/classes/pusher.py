@@ -397,7 +397,10 @@ class Pusher(ClassDef):
         if m['pu_l_freq'] > 0.0:
             k = min(12, pd.get('freq', 0) + 1)
             pd['freq'] = k
-            w.hurt_enemy(e, c['dmg'] * 0.08 * k, cx.child('res'), e.x, e.y)
+            w.hurt_enemy(e, f.dmg * 0.08 * k, cx.child('res'), e.x, e.y)
+            if w.time >= pd.get('freq_visual', 0.0):
+                w.fx.append(('pulse', e.x, e.y, e.r + 10.0 + k * 2.0, 18))
+                pd['freq_visual'] = w.time + 0.2
 
     def _overlaps(self, w, p, f, e):
         """Находит волны в клетках вокруг поражённой цели."""
@@ -500,8 +503,10 @@ class Pusher(ClassDef):
             dmg *= 1.0 + m['pu_l_super'] * 0.12 * over
         # «Коллективные колебания»: заражённые соседи усиливают детонацию
         if m['pu_l_collective'] > 0.0:
-            nb = self._res_neighbors(w, p, x, y, r)
-            dmg *= 1.0 + min(0.4, nb * 0.08)
+            nb = self._res_neighbors(w, p, e, r)
+            if nb:
+                dmg *= 1.0 + min(0.4, nb * 0.08)
+                w.fx.append(('pulse', x, y, r * (0.50 + min(nb, 5) * 0.10), 19))
         # «Абсолютный резонанс»: следующие детонации той же цепочки сильнее
         chain = cx.chain
         cnt = c['chcnt'].get(chain, 0) + 1
@@ -523,7 +528,7 @@ class Pusher(ClassDef):
         # распространение резонанса (цепные реакции)
         gain = int(m['pu_spread']) + int(m['pu_l_chain'])
         if gain > 0 and cx.depth < MAX_CHAIN_DEPTH - 1:
-            self._spread(w, p, cx, x, y, r * 1.25, gain)
+            self._spread(w, p, cx, e, r * 1.25, gain)
         # «Гравитационная аномалия»: детонация притягивает соседей
         if m['pu_l_gravity'] > 0.0:
             nearby = [o for o in self._near(w, p, x, y, r) if o is not e and not o.dead]
@@ -543,24 +548,31 @@ class Pusher(ClassDef):
         if m['pu_repeat'] > 0.0:
             c['tmr'].append([PU_REPEAT_DELAY, 'boom', (x, y, r, dmg * PU_REPEAT_DMG, cx)])
 
-    def _res_neighbors(self, w, p, x, y, r):
+    def _res_neighbors(self, w, p, center, r):
         """Сколько соседей заражено резонансом."""
         n = 0
-        for o in self._near(w, p, x, y, r):
+        for o in self._near(w, p, center.x, center.y, r):
+            if o is center or o.dead:
+                continue
             st = o.st.get('res') if o.st is not None else None
-            if st is not None and st[2] > 0:
+            if st is not None and st[1] > w.time and st[2] > 0:
                 n += 1
         return n
 
-    def _spread(self, w, p, cx, x, y, r, gain):
+    def _spread(self, w, p, cx, center, r, gain):
         """Распространение резонанса: заражает соседей и запускает цепные детонации."""
         c = p.c
         thr = c['res_thr']
-        for o in self._near(w, p, x, y, r):
+        for o in self._near(w, p, center.x, center.y, r):
+            if o is center or o.dead:
+                continue
             w.add_status(o, 'res', 1.0, c['res_time'], p, stacks=gain)
             st = o.st.get('res') if o.st is not None else None
             n = st[2] if st else 0
             pd = self._pd(o)
+            if p.mods['pu_l_chain'] > 0.0 and w.time >= pd.get('link_visual', 0.0):
+                w.fx.append(('link', center.x, center.y, o.x, o.y, 6))
+                pd['link_visual'] = w.time + 0.32
             if n >= thr and n > pd.get('mark', 0) and not pd.get('sched'):
                 pd['sched'] = 1
                 w.emit('res', p, cx.child('res'), o, 0, 0)

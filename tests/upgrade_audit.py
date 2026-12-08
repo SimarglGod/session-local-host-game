@@ -106,6 +106,51 @@ PATCHER_CONTRACTS = {
 }
 DECISIONS.update({f'patcher_l_{name}': (decision, detail, f'patcher_contracts: test_patcher_l_{name}')
                   for name, (decision, detail) in PATCHER_CONTRACTS.items()})
+COMPILER_TALENTS = {
+    'decompose': ('KEEP', '1% максимального HP за попадание; след распада виден при фокусировке.'),
+    'crit_temp': ('FIX', 'Горячий луч вызывает усиленный взрыв с отдельной вспышкой.'),
+    'penetrate': ('FIX', 'Снижение брони до 40 и нарастание дуг продолжаются при тепловых взрывах.'),
+    'recursive': ('FIX', 'Следующее поколение стартует от новой цели и отличается свечением.'),
+    'cascade': ('FIX', 'Убийство лучом создаёт три луча, стены ограничивают радиус поражения.'),
+    'supercond': ('FIX', 'Урон за время пересечения, дуги в точке пересечения, сильная уязвимость союзника сохраняется.'),
+    'thermal': ('FIX', 'Тепловые слои действуют по две секунды независимо и меняют свечение зоны.'),
+    'nolimit': ('KEEP', 'ЛКМ не замедляет движение, ПКМ сохраняет свой штраф.'),
+    'kinetic': ('FIX', 'Фактическое движение усиливает и перекрашивает луч.'),
+    'feedback': ('FIX', 'Перехваченные снаряды добавляют энергию и дают сходящийся голубой импульс.'),
+    'continuous': ('KEEP', 'Успешная способность сокращает другой кулдаун. Активный эффект виден у игрока.'),
+    'optimize': ('KEEP', 'Ускоренная подготовка усиливает луч и меняет индикатор на сопле.'),
+}
+DECISIONS.update({f'compiler_l_{name}': (decision, detail, f'compiler_contracts: test_compiler_l_{name}')
+                  for name, (decision, detail) in COMPILER_TALENTS.items()})
+COMPILER_CARDS = {
+    'refract': ('FIX', 'Уровни добавляют ветви и мощность. Исходная цель не поражается повторно.', 'refract'),
+    'reflect': ('FIX', 'Лучи отражаются только от стены, которой достиг луч.', 'reflect'),
+    'pierce': ('FIX', 'Следующая цель поражается только после улучшения. Точка остановки видима.', 'pierce'),
+    'pierce_all': ('FIX', 'Луч поражает всех врагов на пути до стены или максимальной дальности.', 'pierce'),
+    'width': ('KEEP', 'Растут видимая ширина луча и радиус попадания.', 'width'),
+    'range': ('KEEP', 'Выросшая длина луча позволяет поразить цель за прежним краем.', 'width'),
+    'dmg': ('KEEP', 'Фактический урон вырос на 25% за уровень.', 'dmg'),
+    'burn': ('KEEP', 'Самостоятельный тик урона помимо урона луча. От цели поднимаются угли.', 'burn'),
+    'vuln': ('KEEP', 'Повторное попадание наносит 110% исходного урона. На цели сходятся розовые дуги.', 'burn'),
+    'shred': ('KEEP', 'Попадания уменьшают броню и откалывают светлые частицы.', 'shred'),
+    'heat_r': ('GATE', 'После открытия тепловой зоны увеличивается видимый радиус и поражается цель за прежним краем.', 'heat_radius'),
+}
+DECISIONS.update({f'cp_{name}': (decision, detail, f'compiler_contracts: test_cp_{test}')
+                  for name, (decision, detail, test) in COMPILER_CARDS.items()})
+DECISIONS.update({
+    'pusher_l_freq': ('FIX', 'Бонус от реально попавшей волны, включая слабое эхо. Дуги растут при повторных ударах.',
+                      'featured_contracts: test_pusher_frequency_scales_a_weak_echo_by_its_actual_damage'),
+    'pusher_l_chain': ('FIX', 'Резонанс распространяется на соседей. Направление передачи видно по волне.',
+                       'featured_contracts: test_pusher_chain_spreads_to_neighbors_and_collective_counts_only_live_marks'),
+    'pusher_l_collective': ('FIX', 'Детонирующий враг не считается соседом. Усиленный взрыв даёт сходящиеся дуги.',
+                            'featured_contracts: test_pusher_chain_spreads_to_neighbors_and_collective_counts_only_live_marks'),
+    'deployer_l_overdrive': ('FIX', 'Нагрев и износ стартуют с выстрела. При потере цели нагрев видимо сходит.',
+                             'featured_contracts: test_deployer_overdrive_heats_on_fire_then_cools_without_a_target'),
+    'deployer_l_mega': ('FIX', 'Скорострельность влияет и на лазер. Смена частоты проверена по выпущенным лучам.',
+                        'featured_contracts: test_deployer_laser_respects_cover_and_megastructure_rate'),
+    'deployer_l_grid': ('FIX', 'Передача исходной силы и срока в одной сети. Копии не размножаются, после разрыва исчезают.',
+                        'featured_contracts: test_deployer_grid_copies_live_values_without_looping_or_replacing_own_statuses'),
+})
 MIGRATIONS = {'ac_t_elite': 'ac_elite', 'pt_t_toxic': 'pt_t_solo'}
 
 

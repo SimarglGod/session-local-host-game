@@ -33,11 +33,14 @@ def recalc_stats(w, p):
     base = p.cdef.base
     m = p.mods
     st = p.st
+    grid = p.grid_buffs
     s = p.s
 
     def bf(k):
         e = st.get(k)
-        return e[0] if e else 0.0
+        own = e[0] if e else 0.0
+        shared = grid.get(k)
+        return max(own, shared[0]) if shared and shared[1] > w.time else own
 
     s['max_hp'] = num((base['max_hp'] + m['hp_flat']) * (1.0 + m['hp_pct'] / 100.0))
     p.max_hp = s['max_hp']
@@ -53,6 +56,7 @@ def recalc_stats(w, p):
         for k in st:
             if STATUS[k][0] == 'buff' and k != 'invuln':
                 nb += 1
+        nb += sum(k not in st and until > w.time for k, (_, until) in grid.items())
     s['buff_count'] = nb
     bsyn = 1.0 + m['buff_syn'] * 0.03 * nb
     slow = 0.0

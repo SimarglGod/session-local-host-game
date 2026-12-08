@@ -21,13 +21,17 @@
 """
 from ..config import DT
 from ..defs import ALLY, EF_DEAD, pk
-from ..hazards import BF_CASCADE, area_damage, seg_dist2
-from ..util import atan2, cos, sin, turn_toward
+from ..hazards import BF_CASCADE, BF_TRACED, area_damage, seg_dist2
+from ..util import atan2, cos, sin, sqrt, turn_toward
 from .base import ClassDef, cast, ctx, register_class
 
 # ---------------------------------------------------------------------- виды лучей
 P_CP_BEAM = pk('cpbeam', 7, 'bolt', '#ff9a3c')
 P_CP_BIG = pk('cpbigbeam', 13, 'bolt', '#ffd08a')
+P_CP_PRISM = pk('cpprism', 8, 'bolt', '#ff8b74')
+P_CP_RECUR = pk('cprecur', 8, 'bolt', '#ffe8ad')
+P_CP_CASCADE = pk('cpcascade', 10, 'bolt', '#ffcf9c')
+P_CP_KINETIC = pk('cpkinetic', 9, 'bolt', '#ffd769')
 
 # ---------------------------------------------------------------------- числа класса
 CP_PREP = 0.45           # базовое время подготовки луча, с
@@ -51,7 +55,6 @@ CP_ALT_TURN = 0.9        # скорость поворота во время «�
 CP_ALT_MOVE = 0.06       # множитель скорости во время «Полной компиляции»
 CP_SHIFT_CD = 10.0       # перезарядка «Снятия ограничений», с
 CP_SHIFT_DUR = 4.0       # длительность «Снятия ограничений», с
-CP_MAX_SEG = 14          # предел числа сегментов луча на один тик
 CP_REFLECT_PWR = 0.8     # доля мощности отражённого сегмента
 CP_REFRACT_PWR = 0.5     # доля мощности преломлённого сегмента
 CP_EXTRA_PWR = 0.7       # доля мощности дополнительного параллельного луча
@@ -109,17 +112,26 @@ def _seg_overlap(a, b):
     uy = day / la
     ox = b['ox'] - a['ox']
     oy = b['oy'] - a['oy']
-    if abs(ox * uy - oy * ux) > 10.0:
+    ex = b['x1'] - a['ox']
+    ey = b['y1'] - a['oy']
+    if max(abs(ox * uy - oy * ux), abs(ex * uy - ey * ux)) > 10.0:
         return None                      # не сонаправлены
-    lb = ((b['x1'] - b['ox']) ** 2 + (b['y1'] - b['oy']) ** 2) ** 0.5
     t0 = ox * ux + oy * uy
-    t1 = t0 + lb
-    lo = max(0.0, t0)
-    hi = min(la, t1)
+    t1 = ex * ux + ey * uy
+    lo = max(0.0, min(t0, t1))
+    hi = min(la, max(t0, t1))
     if hi - lo < 8.0:
         return None
     mid = (lo + hi) * 0.5
     return (a['ox'] + ux * mid, a['oy'] + uy * mid)
+
+
+def _thermal_pulse(w, area):
+    layers = area.d['layers']
+    layers[:] = [(expiry, power) for expiry, power in layers if expiry > w.time]
+    area.power = sum(power for _, power in layers)
+    if area.power > 0.0:
+        area_damage(w, area)
 
 
 class Compiler(ClassDef):
@@ -153,8 +165,8 @@ class Compiler(ClassDef):
         c['segs'] = []
         c['beams'] = []
         c['expo'] = {}
-        c['expo_t'] = {}
-        c['stat_t'] = {}
+        c['motion_origin'] = None
+        c['kin'] = 1.0
         c['t_int'] = 0.0
         c['t_heat'] = 0.0
         c['t_cross'] = 0.0
@@ -208,18 +220,22 @@ class Compiler(ClassDef):
         # «Абсолютная оптимизация»: ускорение подготовки усиливает мощность
         prep_f = CP_PREP / c['prep_time']
         c['opt'] = 1.0 + (0.3 * (prep_f - 1.0) if m['cp_optimize'] else 0.0)
-        # «Кинетическая компиляция»: мобильность усиливает луч
-        spd = s['speed'] / max(1.0, self.base['speed']) - 1.0
-        if spd < 0.0:
-            spd = 0.0
-        kin = c['kinetic'] + (0.15 if m['cp_kinetic_t'] else 0.0)
-        c['kin'] = 1.0 + kin * 10.0 * spd
-        c['power'] = (1.0 + c.get('energy', 0.0)) * c['opt'] * c['kin']
+        c['kinetic'] += 0.15 if m['cp_kinetic_t'] else 0.0
+        c['power'] = (1.0 + c.get('energy', 0.0)) * c['opt'] * c.get('kin', 1.0)
 
     # ------------------------------------------------------------------ тик
     def tick(self, w, p, dt):
         c = p.c
         m = p.mods
+        previous = c['motion_origin']
+        c['motion_origin'] = (p.x, p.y)
+        if c['kinetic'] > 0.0 and previous is not None and (p.inp['mx'] or p.inp['my']):
+            dist = sqrt((p.x - previous[0]) ** 2 + (p.y - previous[1]) ** 2)
+            speed = min(p.s['speed'], dist / dt)
+            c['kin'] = 1.0 + c['kinetic'] * 10.0 * speed / self.base['speed']
+        else:
+            c['kin'] = 1.0
+        self._clean(w, p, dt)
         # --- таймеры способностей
         if c['alt_t'] > 0.0:
             c['alt_t'] -= dt
@@ -278,7 +294,6 @@ class Compiler(ClassDef):
         segs = self._build(w, p)
         self._apply(w, p, segs)
         self._effects(w, p, segs, dt)
-        self._clean(w, p, dt)
 
     # ------------------------------------------------------------------ ЛКМ
     def primary(self, w, p):
@@ -300,8 +315,9 @@ class Compiler(ClassDef):
             return
         c['alt_t'] = c['alt_dur']
         c['aim'] = p.aim
-        if p.mods['cp_continuous']:
+        if p.mods['cp_continuous'] and p.cd['shift'] > 0.0:
             p.cd['shift'] = max(0.0, p.cd['shift'] - 2.0)
+            w.fx.append(('pulse', p.x, p.y, 52.0, 16))
         if p.hooks.get('attack'):
             w.emit('attack', p, ctx(w, p, 'alt'), 1, 0, 0)
 
@@ -311,13 +327,25 @@ class Compiler(ClassDef):
         if not cast(w, p, 'shift', c['shift_cd']):
             return
         c['shift_t'] = c['shift_dur']
-        if p.mods['cp_continuous']:
+        if p.mods['cp_continuous'] and p.cd['alt'] > 0.0:
             p.cd['alt'] = max(0.0, p.cd['alt'] - 2.0)
+            w.fx.append(('pulse', p.x, p.y, 52.0, 16))
 
     def visuals(self, w, p):
         c = p.c
         if c['shift_t'] > 0.0:
             w.mark(p, 'compiler_unbound', p.x, p.y, 37.0, min(1.0, c['shift_t'] * 2.0))
+        if c['prep'] > 0.0:
+            name = 'compiler_charge_opt' if p.mods['cp_optimize'] else 'compiler_charge'
+            w.mark(p, name, p.x + 20.0 * cos(c['aim']), p.y + 20.0 * sin(c['aim']),
+                   15.0, c['prep'] / c['prep_time'])
+        if c['kin'] > 1.0 and (c['active'] or c['alt_t'] > 0.0):
+            w.mark(p, 'compiler_kinetic', p.x, p.y, 30.0, min(1.0, c['kin'] - 1.0))
+        if p.mods['cp_nolimit'] and c['active'] and c['alt_t'] <= 0.0:
+            w.mark(p, 'compiler_freeflow', p.x, p.y, 24.0)
+        if p.mods['cp_saved'] and not c['active'] and c['energy'] > c['energy_floor']:
+            strength = c['energy'] / (0.8 + c['energy'])
+            w.mark(p, 'compiler_saved', p.x, p.y, 28.0, strength)
 
     # ------------------------------------------------------------------ энергия
     def _add_energy(self, c, m, amount):
@@ -366,13 +394,9 @@ class Compiler(ClassDef):
         c['t_clean'] = 1.0
         now = w.time
         expo = c['expo']
-        et = c['expo_t']
-        st = c['stat_t']
-        for k in list(expo.keys()):
-            if now - et.get(k, 0.0) > 3.0:
-                del expo[k]
-                et.pop(k, None)
-                st.pop(k, None)
+        for key in list(expo):
+            if now - expo[key]['last'] > 3.0:
+                del expo[key]
 
     # ------------------------------------------------------------------ построение сегментов
     def _build(self, w, p, main=True):
@@ -392,14 +416,13 @@ class Compiler(ClassDef):
             # --- основной сегмент
             s = self._seg(ox, oy, dx, dy, c['range'], c['width'], pw, 0)
             s['ctx'] = cx
+            s['kind'] = P_CP_KINETIC if c['kin'] > 1.0 else P_CP_BEAM
             s['muzzle'] = (ox - p.x, oy - p.y)
             s['pierce'] = c['pierce']
             s['refl'] = c['reflect']
             segs.append(s)
             # --- дополнительные параллельные лучи (сходятся к основному — образуют пересечения)
             for k in range(c['extra']):
-                if len(segs) >= CP_MAX_SEG:
-                    break
                 sgn = 1.0 if k % 2 == 0 else -1.0
                 off = c['width'] * 0.9 + (k // 2 + 1) * 8.0
                 cross = max(120.0, c['range'] * 0.4)
@@ -421,7 +444,7 @@ class Compiler(ClassDef):
         while i < len(chain):
             cs = chain[i]
             self._cast(w, p, cs)
-            if cs['wall'] and cs['refl'] > 0 and len(segs) < CP_MAX_SEG:
+            if cs['wall'] and cs['refl'] > 0:
                 dot = cs['dx'] * cs['nx'] + cs['dy'] * cs['ny']
                 ndx = cs['dx'] - 2.0 * dot * cs['nx']
                 ndy = cs['dy'] - 2.0 * dot * cs['ny']
@@ -448,29 +471,28 @@ class Compiler(ClassDef):
             while idx < len(segs):
                 cs = segs[idx]
                 idx += 1
-                if cs['gen'] >= maxgen or not cs['hits'] or len(segs) >= CP_MAX_SEG:
+                if cs['gen'] >= maxgen or not cs['hits']:
                     continue
-                ht = cs['hits'][0][0]
+                ht, target = cs['hits'][0]
                 hx = cs['ox'] + cs['dx'] * ht
                 hy = cs['oy'] + cs['dy'] * ht
-                ang = 0.28 + 0.05 * c['refract']
                 base = atan2(cs['dy'], cs['dx'])
-                for sgn in (1.0, -1.0):
-                    if len(segs) >= CP_MAX_SEG:
-                        break
-                    na = base + sgn * ang
+                for i in range(c['refract'] + 1):
+                    sgn = 1.0 if (i + target.id) % 2 == 0 else -1.0
+                    na = base + sgn * (0.32 + (i // 2) * 0.24)
                     ns = self._seg(hx, hy, cos(na), sin(na), c['range'] * 0.55, cs['w'] * 0.6,
-                                   cs['pw'] * CP_REFRACT_PWR, cs['gen'] + 1)
-                    ns['ctx'] = cs['ctx'].child('echo')
-                    ns['pierce'] = 0
+                                   cs['pw'] * CP_REFRACT_PWR * (1.0 + c['refract'] * 0.05), cs['gen'] + 1)
+                    ns['ctx'] = cs['ctx'].child('refract')
+                    ns['kind'] = P_CP_PRISM if ns['gen'] == 1 else P_CP_RECUR
+                    ns['skip'] = target
                     self._cast(w, p, ns)
                     segs.append(ns)
         # --- «Полная компиляция»
-        if c['alt_t'] > 0.0 and len(segs) < CP_MAX_SEG:
+        if c['alt_t'] > 0.0:
             s3 = self._seg(ox, oy, dx, dy, c['alt_range'], c['alt_width'], pw * c['alt_dmg'], 0)
             s3['ctx'] = ctx(w, p, 'alt')
             s3['muzzle'] = (ox - p.x, oy - p.y)
-            s3['kind'] = 3
+            s3['kind'] = P_CP_BIG
             s3['pierce'] = 999
             self._cast(w, p, s3)
             segs.append(s3)
@@ -479,7 +501,7 @@ class Compiler(ClassDef):
 
     def _seg(self, ox, oy, dx, dy, rng, width, pw, gen):
         return {'ox': ox, 'oy': oy, 'dx': dx, 'dy': dy, 'rng': rng, 'w': width, 'pw': pw, 'gen': gen,
-                'kind': 0, 'refl': 0, 'pierce': 0, 'hits': [], 't': 0.0, 'nx': 0.0, 'ny': 0.0,
+                'kind': P_CP_BEAM, 'refl': 0, 'pierce': 0, 'skip': None, 'hits': [], 't': 0.0, 'nx': 0.0, 'ny': 0.0,
                 'wall': False, 'x1': ox, 'y1': oy, 'ctx': None, 'dps': 0.0}
 
     def _cast(self, w, p, s):
@@ -495,6 +517,8 @@ class Compiler(ClassDef):
         s['wall'] = (t_wall < s['rng'] - 0.5) and (nx != 0.0 or ny != 0.0)
         hits = s['hits']
         del hits[:]
+        if t_wall <= 0.0:
+            return
         hw = s['w'] * 0.5
         ex = ox + dx * t_wall
         ey = oy + dy * t_wall
@@ -502,13 +526,10 @@ class Compiler(ClassDef):
         del out[:]
         seen = p.c['_seen']
         seen.clear()
-        x0 = ox - hw - 40.0
-        y0 = oy - hw - 40.0
-        x1 = ex + hw + 40.0
-        y1 = ey + hw + 40.0
-        w.hash.query_rect(min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1), out)
+        pad = hw + 40.0
+        w.hash.query_rect(min(ox, ex) - pad, min(oy, ey) - pad, max(ox, ex) + pad, max(oy, ey) + pad, out)
         for e in out:
-            if e.fl & EF_DEAD:
+            if e.fl & EF_DEAD or e is s['skip']:
                 continue
             eid = e.id
             if eid in seen:
@@ -525,18 +546,19 @@ class Compiler(ClassDef):
             if d2 <= 0.0:
                 continue
             tt = t - d2 ** 0.5
-            if tt < 0.0:
-                tt = 0.0
-            hits.append((tt, e))
+            if tt > t_wall or t + d2 ** 0.5 < 0.0:
+                continue
+            along = max(0.0, min(t, t_wall - 0.5))
+            if w.nav.los(ox + dx * along, oy + dy * along, e.x, e.y):
+                hits.append((max(0.0, tt), e))
         hits.sort(key=_hit_key)
         pier = s['pierce']
+        end = t_wall
         if pier < 100 and len(hits) > pier:
-            # луч доходит до поверхности цели и заходит внутрь — иначе проверка
-            # попадания в ядре (строгое неравенство) не срабатывает
-            ht, he = hits[pier]
-            end = ht + he.r
-        else:
-            end = t_wall
+            end = min(t_wall, hits[pier][0] + min(6.0, hits[pier][1].r))
+            del hits[pier + 1:]
+        s['wall'] = s['wall'] and end == t_wall
+        s['t'] = end
         s['x1'] = ox + dx * end
         s['y1'] = oy + dy * end
 
@@ -566,11 +588,10 @@ class Compiler(ClassDef):
                 b.life = 0.2
                 b.ctx = s['ctx']
                 b.d = s
-                b.kind = P_CP_BIG if s['kind'] == 3 else P_CP_BEAM
+                b.kind = s['kind']
             else:
                 b = w.beam(ALLY, s['ox'], s['oy'], s['x1'], s['y1'], s['w'], dps, s['ctx'],
-                           kind=P_CP_BIG if s['kind'] == 3 else P_CP_BEAM, owner=p,
-                           life=0.2, iv=iv, d=s)
+                           kind=s['kind'], owner=p, life=0.2, iv=iv, fl=BF_TRACED, d=s)
                 beams.append(b)
         while len(beams) > n:
             b = beams.pop()
@@ -611,19 +632,24 @@ class Compiler(ClassDef):
         m = p.mods
         r = CP_HEAT_R * (1.0 + m['cp_heat_r'] / 100.0)
         power = CP_HEAT_DMG * (1.0 + c['heat'] / 100.0) * c['power']
+        stacks = bool(m['cp_thermal'])
         for a in w.areas:
-            if a.kind == 'cp_heat' and a.owner is p and (a.x - x) ** 2 + (a.y - y) ** 2 < 42.0 ** 2:
-                # «Тотальное излучение»: зоны суммируют мощность, иначе — заменяют
-                if m['cp_thermal']:
-                    a.power += power
+            if a.kind in ('cp_heat', 'cp_thermal') and a.owner is p and (a.x - x) ** 2 + (a.y - y) ** 2 < 42.0 ** 2:
+                if stacks:
+                    if a.kind == 'cp_heat':
+                        a.d['layers'] = [(w.time + a.life, a.power)]
+                        a.kind, a.fn = 'cp_thermal', _thermal_pulse
+                    a.d['layers'].append((w.time + CP_HEAT_LIFE, power))
                 elif power > a.power:
                     a.power = power
-                if a.life < CP_HEAT_LIFE:
-                    a.life = CP_HEAT_LIFE
+                a.life = max(a.life, CP_HEAT_LIFE)
+                a.r = r
                 return
-        w.area('cp_heat', x, y, r, CP_HEAT_LIFE, CP_HEAT_IV, ALLY, area_damage, power=power, owner=p,
-               src=ctx(w, p, 'primary'),
-               d={'status': (('burn', max(1.0, c['burn'] * 0.5), 2.0),)})
+        data = {'status': (('burn', max(1.0, c['burn'] * 0.5), 2.0),)}
+        if stacks:
+            data['layers'] = [(w.time + CP_HEAT_LIFE, power)]
+        w.area('cp_thermal' if stacks else 'cp_heat', x, y, r, CP_HEAT_LIFE, CP_HEAT_IV, ALLY,
+               _thermal_pulse if stacks else area_damage, power=power, owner=p, src=ctx(w, p, 'thermal'), d=data)
 
     def _clear_bullets(self, w, p, segs):
         c = p.c
@@ -650,14 +676,13 @@ class Compiler(ClassDef):
                     hit = True
                     break
             if hit:
+                if m['cp_feedback']:
+                    if len(w.fx) < 400:
+                        w.fx.append(('pulse', b.x, b.y, max(14.0, b.r * 2.0), 15))
+                    self._add_energy(c, m, 0.04 * m['cp_feedback'])
                 w._despawn_eb(i, 3)
                 killed += 1
-                if m['cp_feedback']:
-                    self._add_energy(c, m, 0.04 * m['cp_feedback'])
-                if i >= len(eb):
-                    i -= 1
-            else:
-                i -= 1
+            i -= 1
         if killed:
             if p.hooks.get('intercept'):
                 w.emit('intercept', p, ctx(w, p, 'primary'), p.x, p.y, killed)
@@ -666,7 +691,6 @@ class Compiler(ClassDef):
         """Усиленное воздействие в точке пересечения (или наложения) двух лучей."""
         c = p.c
         cx = ctx(w, p, 'primary')
-        dmg = c['dps'] * 0.25
         out = p.c['_q']
         n = len(segs)
         for i in range(n):
@@ -680,6 +704,9 @@ class Compiler(ClassDef):
                     continue
                 c['cross_n'] = c.get('cross_n', 0) + 1
                 px, py = pt
+                if len(w.fx) < 400:
+                    w.fx.append(('pulse', px, py, CP_CROSS_R, 17))
+                dmg = 0.25 * c['dps'] * (a['pw'] + b['pw']) * CP_CROSS_IV
                 del out[:]
                 w.hash.query(px, py, CP_CROSS_R + 40.0, out)
                 for e in out:
@@ -687,8 +714,12 @@ class Compiler(ClassDef):
                         continue
                     if (e.x - px) ** 2 + (e.y - py) ** 2 > (CP_CROSS_R + e.r) ** 2:
                         continue
+                    if not w.nav.los(px, py, e.x, e.y):
+                        continue
                     w.hurt_enemy(e, dmg, cx.child('auto'), e.x, e.y)
-                    w.add_status(e, 'vuln', 0.2, 2.0, p, set=True)
+                    old = e.st.get('vuln') if e.st else None
+                    if old is None or old[1] <= w.time or old[0] <= 0.2 * p.s['debuff']:
+                        w.add_status(e, 'vuln', 0.2, 2.0, p, set=True)
 
     # ------------------------------------------------------------------ хуки
     def _on_bhit(self, w, p, cx, beam, e, dmg):
@@ -701,46 +732,63 @@ class Compiler(ClassDef):
         pw = 1.0
         if seg is not None:
             pw = seg.get('pw', 1.0)
-        # время непрерывного воздействия
         expo = c['expo']
-        t = expo.get(e.id, 0.0) + c['iv']
-        expo[e.id] = t
-        c['expo_t'][e.id] = w.time
-        # статусы — не чаще раза в CP_STAT_IV на цель
-        ht = c['stat_t']
-        if w.time >= ht.get(e.id, 0.0):
-            ht[e.id] = w.time + CP_STAT_IV
+        record = expo.get(e.id)
+        if record is None or w.time - record['last'] > max(0.35, beam.iv * 2.5):
+            record = expo[e.id] = dict(last=w.time, start=w.time, heat=w.time, status=w.time)
+        record['last'] = w.time
+        if w.time >= record['status']:
+            record['status'] = w.time + CP_STAT_IV
+            show = len(w.fx) < 400
             if c['shred'] > 0.0:
                 w.add_status(e, 'shred', c['shred'], 2.0, p, set=True)
+                if show:
+                    w.fx.append(('pulse', e.x, e.y, e.r + 10.0, 22))
             if c['vuln'] > 0.0:
-                w.add_status(e, 'vuln', c['vuln'], 2.0, p, set=True)
+                old = e.st.get('vuln') if e.st else None
+                if old is None or old[1] <= w.time or old[0] <= c['vuln'] * p.s['debuff']:
+                    w.add_status(e, 'vuln', c['vuln'], 2.0, p, set=True)
+                    if show:
+                        w.fx.append(('pulse', e.x, e.y, e.r + 16.0, 21))
             if c['burn'] > 0.0:
                 w.add_status(e, 'burn', c['burn'] * pw, 2.0, p, set=True)
-            if m['cp_penetrate']:
-                w.add_status(e, 'armor_down', min(CP_PENETRATE, t * 3.0), 1.5, p, set=True)
+                if show:
+                    w.fx.append(('pulse', e.x, e.y, e.r + 14.0, 20))
+            penetration = min(CP_PENETRATE, (w.time - record['start']) * 3.0)
+            if m['cp_penetrate'] and penetration > 0.0:
+                old = e.st.get('armor_down') if e.st else None
+                if old is None or old[1] <= w.time or old[0] <= penetration * p.s['debuff']:
+                    w.add_status(e, 'armor_down', penetration, 1.5, p, set=True)
+                    if show:
+                        w.fx.append(('pulse', e.x, e.y, e.r + penetration * 0.45, 14))
+            if m['cp_decompose'] and show:
+                w.fx.append(('pulse', e.x, e.y, min(64.0, 24.0 + sqrt(e.max_hp)), 13))
         # «Декомпозиция»: дополнительный урон от максимального здоровья цели
         if m['cp_decompose']:
             w.hurt_enemy(e, e.max_hp * 0.01, cx.child('auto'), e.x, e.y)
         # тепловой взрыв при длительном воздействии
-        if t >= CP_EXPLODE_TIME and (c['boom'] > 1.0 or m['cp_crit_temp']):
-            expo[e.id] = 0.0
+        if w.time - record['heat'] >= CP_EXPLODE_TIME and (c['boom'] > 1.0 or m['cp_crit_temp']):
+            record['heat'] = w.time
             bd = CP_EXPLODE_DMG * c['boom'] * pw
             if m['cp_crit_temp']:
                 bd *= (1.0 + c['energy'])
-            w.explode(e.x, e.y, CP_EXPLODE_R, bd, cx.child('expl', 0, e.x, e.y))
+            w.explode(e.x, e.y, CP_EXPLODE_R, bd, cx.child('expl', 0, e.x, e.y), kind=9 if m['cp_crit_temp'] else 0)
 
     def _on_kill(self, w, p, cx, e, info, b):
         """«Каскадная компиляция»: убийство создаёт дополнительные лучи."""
-        if not p.mods['cp_cascade']:
+        if not p.mods['cp_cascade'] or cx.origin not in ('primary', 'alt', 'reflect', 'refract', 'cascade', 'res'):
             return
         c = p.c
-        ccx = cx.child('echo', 0, e.x, e.y)
+        ccx = cx.child('cascade', 0, e.x, e.y)
         dps = c['dps'] * c['power'] * 0.5
         base = c['aim']
         for i in range(CP_CASCADE_N):
             a = base + (i - (CP_CASCADE_N - 1) * 0.5) * 0.6
-            w.beam(ALLY, e.x, e.y, e.x + cos(a) * 460.0, e.y + sin(a) * 460.0, 12.0, dps, ccx,
-                   kind=P_CP_BEAM, owner=p, life=CP_CASCADE_LIFE, iv=c['iv'] * 2.0, fl=BF_CASCADE)
+            dx, dy = cos(a), sin(a)
+            distance, _, _ = w.nav.raycast(e.x, e.y, dx, dy, 460.0)
+            if distance > 0.0:
+                w.beam(ALLY, e.x, e.y, e.x + dx * distance, e.y + dy * distance, 12.0, dps, ccx,
+                       kind=P_CP_CASCADE, owner=p, life=CP_CASCADE_LIFE, iv=c['iv'] * 2.0, fl=BF_CASCADE)
 
     # ------------------------------------------------------------------ панель
     def card_extra(self, w, p):
