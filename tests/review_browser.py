@@ -67,7 +67,7 @@ def main():
     chrome=os.environ.get("CHROME") or next((p for name in ("google-chrome","chromium","chromium-browser","chrome") if (p:=shutil.which(name))),None)
     if not chrome:
         raise SystemExit("Chrome/Chromium executable required (set CHROME)")
-    with tempfile.TemporaryDirectory() as profile:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profile:
         import socket
         with socket.socket() as s:
             s.bind(("127.0.0.1",0))
@@ -119,9 +119,19 @@ def main():
             print("Browser: C, click, shop, boss HUD, revive HUD, 64 Hz passed")
         finally:
             if c:
-                c.ws.close()
+                try:
+                    c.call('Browser.close')
+                except (OSError, EOFError, RuntimeError, AssertionError):
+                    pass  # Chrome may close the DevTools socket before acknowledging shutdown.
+                finally:
+                    c.ws.close()
+            if browser and browser.poll() is None:
+                try:
+                    browser.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    pass
             for p in (browser,server):
-                if p:
+                if p and p.poll() is None:
                     p.terminate()
                     try:
                         p.wait(timeout=5)
