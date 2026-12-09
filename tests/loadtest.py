@@ -7,6 +7,12 @@
 измеряет время тика (среднее, медиана, p95, p99, максимум), время и размер снимка состояния,
 трафик на одного клиента и память Python.
 """
+import argparse
+import cProfile
+import json
+import platform
+import pstats
+from pathlib import Path
 import gc
 import os
 import statistics
@@ -64,6 +70,9 @@ def run(name, secs=60.0, classes=None, build=None, map_name=None, mem=False):
     c0 = time.process_time()
     w0 = time.perf_counter()
     for i in range(steps + warm):
+        if i == warm:
+            for key in w.prof:
+                w.prof[key] = 0.0
         t0 = time.perf_counter()
         w.step()
         t1 = time.perf_counter()
@@ -93,6 +102,7 @@ def run(name, secs=60.0, classes=None, build=None, map_name=None, mem=False):
              combined_over=sum(1 for t in frames if t > TICK) / len(frames) * 100,
              snap=statistics.mean(ss) * 1000, snap_p99=pct(ss, 0.99) * 1000, kb=statistics.mean(sz) / 1024,
              kbps=statistics.mean(sz) / 1024 * (C.TICK_HZ / C.SNAP_EVERY), mem=peak, rss=rss, cpu=cpu, prof=dict(w.prof),
+             simulation_seconds=sum(ts), snapshot_seconds=sum(ss),
              total=sum(ts) + sum(ss))
     return r
 
@@ -121,28 +131,68 @@ def show(r):
           (r['combined_p99'], r['combined_over']), flush=True)
 
 
+def parse_args(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('scenarios', nargs='*', metavar='A|B|C|D')
+    parser.add_argument('--secs', type=float, default=60.0)
+    parser.add_argument('--repeat', type=int, default=1)
+    parser.add_argument('--json', dest='json_path')
+    parser.add_argument('--profile', action='store_true')
+    parser.add_argument('--cprofile', metavar='DIRECTORY')
+    parser.add_argument('--mixed-build', action='store_true')
+    parser.add_argument('--classes', action='store_true')
+    parser.add_argument('--mem', action='store_true')
+    args = parser.parse_args(argv)
+    if any(n not in SCENARIOS for n in args.scenarios):
+        parser.error('scenarios must be A, B, C or D')
+    if not TICK <= args.secs < float('inf') or args.repeat < 1:
+        parser.error('--secs must be finite and at least one tick; --repeat must be positive')
+    return args
+
+
 def main():
-    args = [a for a in sys.argv[1:] if not a.startswith('--')]
-    secs = 60.0
-    for i, a in enumerate(sys.argv):
-        if a == '--secs':
-            secs = float(sys.argv[i + 1])
-    names = [a for a in args if a in SCENARIOS] or list(SCENARIOS)
-    print('частота симуляции %d Гц, снимок раз в %d тик., длительность сценария %.0f с' % (C.TICK_HZ, C.SNAP_EVERY, secs))
-    print('%-26s %s' % ('сценарий', 'результаты'))
-    for n in names:
-        show(run(n, secs, build=strong_build if '--mixed-build' in sys.argv else None))
-    if '--mem' in sys.argv:
-        print('память Python (tracemalloc, отдельный короткий прогон):')
+    args = parse_args()
+    secs = args.secs
+    names = args.scenarios or list(SCENARIOS)
+    build = strong_build if args.mixed_build else None
+    results = []
+    print('Simulation %d Hz; duration %.1fs; repeats %d' % (C.TICK_HZ, secs, args.repeat))
+    for repeat in range(args.repeat):
         for n in names:
-            r = run(n, min(10.0, secs), mem=True)
-            print('  %s: пик %.0f МБ при %d врагах и %d снарядах' % (n, r['mem'], r['enemies'], r['pb']), flush=True)
-    if '--profile' in sys.argv:
+            r = run(n, secs, build=build)
+            r['repeat'] = repeat + 1
+            results.append(r)
+            show(r)
+            if args.profile:
+                denominator = r['simulation_seconds'] or 1.0
+                print('  simulation phases (warmup excluded): ' + ', '.join(
+                    '%s %.1f%%' % (k, v / denominator * 100) for k, v in r['prof'].items()
+                    if k not in ('total', 'max')))
+                print('  snapshot measured separately: %.2f ms' % r['snap'])
+    if args.json_path:
+        path = Path(args.json_path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(dict(
+            python=sys.version, platform=platform.platform(), cpu=platform.processor(),
+            hardware_note='CPU model not verified; do not assume Ryzen 3 3200G',
+            tick_hz=C.TICK_HZ, snapshot_every=C.SNAP_EVERY, seed=7,
+            seconds=secs, warmup_seconds=5, mixed_build=args.mixed_build,
+            instrumented=False, results=results), ensure_ascii=False, indent=2), encoding='utf-8')
+    if args.mem:
         for n in names:
-            r = run(n, 15.0)
-            tot = r['total'] or 1.0
-            print('профиль тика %s: %s' % (n, ', '.join('%s %.1f%%' % (k, v / tot * 100) for k, v in r['prof'].items() if k not in ('total', 'max'))))
-    if '--classes' in sys.argv:
+            r = run(n, min(10.0, secs), build=build, mem=True)
+            print('Memory %s: peak %.0f MB, RSS %.0f MB' % (n, r['mem'], r['rss']))
+    if args.cprofile:
+        directory = Path(args.cprofile)
+        directory.mkdir(parents=True, exist_ok=True)
+        print('Separate instrumented runs; NOT timing acceptance results')
+        for n in names:
+            profiler = cProfile.Profile()
+            profiler.runcall(run, n, secs, build=build)
+            profiler.dump_stats(str(directory / (n + '.prof')))
+            with (directory / (n + '.txt')).open('w', encoding='utf-8') as stream:
+                pstats.Stats(profiler, stream=stream).strip_dirs().sort_stats('cumulative').print_stats(35)
+    if args.classes:
         print('классовые стресс-тесты (сценарий B, сильный билд):')
         for c in CLASS_ORDER:
             show(run('B', max(20.0, secs / 3), classes=[c], build=strong_build))

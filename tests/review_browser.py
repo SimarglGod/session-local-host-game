@@ -58,7 +58,7 @@ class CDP:
         self.call("Input.dispatchKeyEvent",type="keyUp",key=key,code=code,windowsVirtualKeyCode=vk)
     def click(self,selector):
         q=json.dumps(selector)
-        coords=self.evaluate("(()=>{const e=document.querySelector("+q+");if(!e)return null;const r=e.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()")
+        coords=self.evaluate("(()=>{const e=document.querySelector("+q+");if(!e)return null;e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()")
         assert coords, selector
         x,y=coords
         for kind in ("mousePressed","mouseReleased"):
@@ -94,6 +94,28 @@ def main():
                 c.evaluate("localStorage.setItem('sess_renderer', " + json.dumps("2d" if renderer == "canvas2d" else "gl") + ")")
                 c.call("Page.reload")
                 wait(lambda:c.evaluate("!!(window.G && G.ui && G.ui.defs && G.net.connected)"))
+            # High-DPI preset must shrink only the backing buffer, not CSS/input geometry.
+            c.call("Emulation.setDeviceMetricsOverride", width=1280, height=900, deviceScaleFactor=2, mobile=False)
+            c.key("Escape", "Escape", 27)
+            c.click("[data-preset='low']")
+            assert c.evaluate("G.ui.graphicsPreset()") == 'low'
+            assert c.evaluate("[G.render.canvas.width,G.render.canvas.height]") == [960, 675]
+            assert c.evaluate("Math.round(G.render.canvas.getBoundingClientRect().width)") == 1280
+            c.evaluate("G.input.mouse.x=640;G.input.mouse.y=450")
+            assert c.evaluate("(()=>{const p=G.input.cursor();return Math.abs(p[0]-(G.cam.x+G.cam.vw/2))<.01&&Math.abs(p[1]-(G.cam.y+G.cam.vh/2))<.01})()")
+            c.evaluate("(()=>{const e=document.querySelector('[data-k=fps]');e.value='30';e.dispatchEvent(new Event('input',{bubbles:true}))})()")
+            assert c.evaluate("G.ui.set.fps") == 30
+            assert c.evaluate("G.ui.graphicsPreset()") == 'custom'
+            c.evaluate("(()=>{const e=document.querySelector('[data-k=renderScale]');e.value='.8';e.dispatchEvent(new Event('input',{bubbles:true}))})()")
+            c.call("Page.reload")
+            wait(lambda:c.evaluate("!!(window.G && G.ui && G.ui.defs && G.net.connected)"))
+            assert c.evaluate("[G.ui.set.fps,G.ui.set.renderScale]") == [30, .8]
+            assert c.evaluate("G.render.canvas.width") == 1024
+            c.key("Escape", "Escape", 27)
+            c.click("[data-preset='normal']")
+            assert c.evaluate("G.render.canvas.width") == 2560
+            c.click("[data-preset='low']")
+            c.click("#setclose")
             c.evaluate("document.querySelector('#name').value='QA'; document.querySelector('#cls [data-c=spammer]').click()")
             c.click("#joinbtn")
             wait(lambda:c.evaluate("G.ui.joined && G.net.me===G.ui.host"))

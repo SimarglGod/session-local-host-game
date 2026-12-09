@@ -4,7 +4,7 @@
   const G = (window.G = window.G || {});
   const MAX = 60000, ST = 14;
   const R = (G.render = {
-    mode: 'none', gl: null, ctx: null, canvas: null, n: 0, data: new Float32Array(MAX * ST),
+    renderScale: 1, dprCap: 2, mode: 'none', gl: null, ctx: null, canvas: null, n: 0, data: new Float32Array(MAX * ST),
     camX: 0, camY: 0, vw: 1, vh: 1, dpr: 1, inst: 0, calls: 0, add: false,
     tex: null, prog: null, uCam: null, uTex: null, vao: null, ibuf: null, qbuf: null,
   });
@@ -128,7 +128,7 @@
   };
 
   R.resize = function () {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, R.dprCap) * R.renderScale;
     R.dpr = dpr;
     const w = Math.max(2, Math.floor(window.innerWidth * dpr)), h = Math.max(2, Math.floor(window.innerHeight * dpr));
     if (R.canvas.width !== w || R.canvas.height !== h) { R.canvas.width = w; R.canvas.height = h; }

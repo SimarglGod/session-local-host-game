@@ -24,7 +24,7 @@
   };
 
   F.burst = function (x, y, n, col, speed, size, life) {
-    n = Math.max(1, Math.round(n * F.q * F.set.particles));
+    n = Math.max(0, Math.round(n * F.q * F.set.particles));
     for (let i = 0; i < n; i++) {
       const a = Math.random() * 6.2832, s = speed * (0.25 + Math.random() * 0.75);
       F.spawn(x, y, Math.cos(a) * s, Math.sin(a) * s, life * (0.6 + Math.random() * 0.4), size * (0.6 + Math.random() * 0.6), col);

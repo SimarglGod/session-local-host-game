@@ -20,15 +20,39 @@
     ['Экспериментальный пакет', 'редкое, эпическое, легендарное']];
   const iconPath = (name) => '/assets/icons/' + name + '.svg';
   const portraitPath = (id) => 'assets/players/' + (id === 'spammer' ? 'spamer' : id) + '.svg';
+  const GRAPHICS = {
+    normal: { particles: 1, ally: 0.6, numbers: true, flashes: 1, fps: 0, renderScale: 1, dprCap: 2 },
+    low: { particles: 0.25, ally: 0.6, numbers: false, flashes: 0.2, fps: 60, renderScale: 0.75, dprCap: 1 },
+  };
+  function normalizeSettings(saved) {
+    const out = { ...GRAPHICS.normal, zoom: 1 };
+    if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return out;
+    for (const [k, lo, hi] of [['particles', 0, 1], ['ally', 0.1, 1], ['flashes', 0, 1],
+      ['zoom', 0.65, 1.45], ['renderScale', 0.5, 1], ['dprCap', 1, 2]]) {
+      if (typeof saved[k] === 'number' && Number.isFinite(saved[k])) out[k] = Math.max(lo, Math.min(hi, saved[k]));
+    }
+    if ([0, 30, 60].includes(saved.fps)) out.fps = saved.fps;
+    if (typeof saved.numbers === 'boolean') out.numbers = saved.numbers;
+    return out;
+  }
   const U = (G.ui = { myCls: '', joined: false, lobby: [], host: 0, cfg: { mode: 'session', map: 'campus', bots: 0 }, defs: null,
     you: null, cards: null, cardsOpen: false, shopOpen: false, cardSet: 0, end: null, names: new Map(), lastHud: 0, lastBreak: 0, annUntil: 0, perfOn: false,
     statsOn: false, sbxOn: false, setOn: false, tx: 0, ak: [''], cache: {}, miniBg: null, ready: {},
-    set: { particles: 1, ally: 0.6, numbers: true, flashes: 1, zoom: 1 } });
+    set: normalizeSettings(null) });
   try {
     const s = JSON.parse(localStorage.getItem('sess_set') || '{}');
-    Object.assign(U.set, s);
+    U.set = normalizeSettings(s);
     U.myCls = localStorage.getItem('sess_cls') || '';
   } catch (e) { /* хранилище недоступно */ }
+  U.normalizeSettings = normalizeSettings;
+  U.graphicsPreset = function () {
+    return Object.keys(GRAPHICS).find(name => Object.keys(GRAPHICS[name]).every(k => U.set[k] === GRAPHICS[name][k])) || 'custom';
+  };
+  U.setGraphicsPreset = function (name) {
+    if (!Object.hasOwn(GRAPHICS, name)) return;
+    Object.assign(U.set, GRAPHICS[name]);
+    U.saveSet(); U.applySet(); U.renderSettings();
+  };
   U.saveSet = function () { try { localStorage.setItem('sess_set', JSON.stringify(U.set)); } catch (e) { /* не сохранилось */ } };
 
   function set(id, text) {
@@ -92,10 +116,15 @@
       if (!el.dataset.k) return;
       const k = el.dataset.k;
       U.set[k] = el.type === 'checkbox' ? el.checked : +el.value;
+      U.set = normalizeSettings(U.set);
       U.saveSet();
       U.applySet();
+      const label = $('graphics-preset');
+      if (label) label.textContent = { normal: 'Обычный', low: 'Слабый ПК', custom: 'Свои настройки' }[U.graphicsPreset()];
     });
     $('settings').addEventListener('click', (e) => {
+      const preset = e.target.closest('[data-preset]');
+      if (preset) { U.setGraphicsPreset(preset.dataset.preset); return; }
       const el = e.target.closest('[data-k]');
       if (el && el.tagName === 'KBD') { G.input.waiting = el.dataset.k; U.renderSettings(); }
       else if (e.target.id === 'setclose') U.toggleSettings();
@@ -123,9 +152,12 @@
   };
 
   U.applySet = function () {
+    U.set = normalizeSettings(U.set);
     const F = G.fx, s = U.set;
     F.set.particles = s.particles; F.set.ally = s.ally; F.set.numbers = s.numbers; F.set.flashes = s.flashes;
-    G.cam.zoom = s.zoom || 1;
+    G.cam.zoom = s.zoom;
+    G.render.renderScale = s.renderScale; G.render.dprCap = s.dprCap;
+    if (G.render.canvas) G.render.resize();
   };
 
   /** Спрайты из таблиц сервера. */
@@ -642,7 +674,10 @@
     let keys = '';
     for (const k in I.NAMES) keys += '<div class="row"><label>' + I.NAMES[k] + '</label><kbd data-k="' + k + '"' + (I.waiting === k ? ' class="wait"' : '') + '>' +
       (I.waiting === k ? 'нажми…' : I.keyName(I.bind[k])) + '</kbd></div>';
-    $('settings').innerHTML = '<h2>Настройки</h2>' + sl('particles', 'Количество частиц', 0, 1, 0.05) + sl('ally', 'Прозрачность союзных атак', 0.1, 1, 0.05) +
+    $('settings').innerHTML = '<h2>Настройки</h2><div class="row"><button data-preset="normal">Обычный</button><button data-preset="low">Слабый ПК</button></div>' +
+      '<p>Графика: <span id="graphics-preset">' + { normal: 'Обычный', low: 'Слабый ПК', custom: 'Свои настройки' }[U.graphicsPreset()] + '</span>. Только этот браузер; сервер остаётся на 64 Гц.</p>' +
+      '<div class="row"><label>Лимит FPS</label><select data-k="fps">' + [0, 30, 60].map(v => '<option value="' + v + '"' + (s.fps === v ? ' selected' : '') + '>' + (v || 'Без ограничения') + '</option>').join('') + '</select></div>' +
+      sl('renderScale', 'Разрешение игры (0.75 = 75%)', 0.5, 1, 0.05) + sl('dprCap', 'Предел плотности пикселей', 1, 2, 1) + sl('particles', 'Количество частиц', 0, 1, 0.05) + sl('ally', 'Прозрачность союзных атак', 0.1, 1, 0.05) +
       cb('numbers', 'Числа урона') + sl('flashes', 'Интенсивность вспышек', 0, 1, 0.1) +
       sl('zoom', 'Масштаб камеры', 0.65, 1.45, 0.05) + '<div class="row"><label>Громкость</label><input type="range" id="setVol" min="0" max="1" step="0.05" value="' +
       G.audio.vol + '"></div><div class="row"><label>Отрисовка</label><span>' + (G.render.mode === 'webgl2' ? 'WebGL2' : 'Canvas 2D') +

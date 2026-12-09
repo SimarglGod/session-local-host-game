@@ -24,7 +24,23 @@
 
   // ------------------------------------------------------------------ производительность
   const PF = (G.perf = { buf: new Float32Array(600), n: 0, i: 0, fps: 0, med: 0, p95: 0, p99: 0, low: 0, max: 0, acc: 0, cnt: 0, frames: 0 });
-  PF.sample = function (ms) {
+  PF.cost = 0;
+  PF.nextFrame = 0;
+  PF.lastDraw = 0;
+  PF.limit = null;
+  PF.due = function (now, fps) {
+    if (fps !== PF.limit) {
+      PF.limit = fps; PF.nextFrame = now; PF.lastDraw = 0;
+      PF.n = PF.i = PF.acc = PF.cnt = 0; // Do not judge a new cap using old frame intervals.
+    }
+    if (!fps) return true;
+    const period = 1000 / fps;
+    if (now + Math.min(1, period * 0.05) < PF.nextFrame) return false;
+    PF.nextFrame += (Math.floor(Math.max(0, now - PF.nextFrame) / period) + 1) * period;
+    return true;
+  };
+  PF.sample = function (ms, cost) {
+    PF.cost = cost;
     PF.buf[PF.i] = ms; PF.i = (PF.i + 1) % 600;
     if (PF.n < 600) PF.n++;
     PF.frames++;
@@ -40,13 +56,15 @@
     PF.low = 1000 / (s / k);
     PF.acc = 0; PF.cnt = 0;
     // адаптивное качество декоративных эффектов: опасные снаряды не трогаем
-    if (PF.p95 > 19) F.q = Math.max(0.2, F.q - 0.08);
-    else if (PF.p95 < 15.5) F.q = Math.min(1, F.q + 0.04);
+    const budget = 1000 / (U.set.fps || 60);
+    if (cost > budget * 0.95 || PF.p95 > budget * 1.2) F.q = Math.max(0.2, F.q - 0.08);
+    else if (cost < budget * 0.8 && PF.p95 < budget * 1.1) F.q = Math.min(1, F.q + 0.04);
   };
   PF.text = function () {
     const mem = performance.memory ? (performance.memory.usedJSHeapSize / 1048576).toFixed(0) + ' МБ' : 'н/д';
     return 'FPS ' + PF.fps.toFixed(0) + '   1% low ' + PF.low.toFixed(0) + '\n' +
       'кадр: медиана ' + PF.med.toFixed(1) + ' мс  p95 ' + PF.p95.toFixed(1) + '  p99 ' + PF.p99.toFixed(1) + '  макс ' + PF.max.toFixed(1) + '\n' +
+      'лимит ' + (U.set.fps || 'нет') + ' FPS  разрешение ' + Math.round(R.renderScale * 100) + '%  работа кадра ' + PF.cost.toFixed(1) + ' мс\n' +
       'отрисовка: ' + R.mode + '  спрайтов ' + R.inst + '  вызовов ' + R.calls + '  качество ' + F.q.toFixed(2) + '\n' +
       'врагов ' + W.enemies.size + '  снарядов ' + W.projs.size + '  агентов ' + W.agents.size + '  сооружений ' + W.structs.size + '\n' +
       'зон ' + W.zones.length + '  областей ' + W.areas.length + '  лучей ' + W.beams.length + '  связей ' + W.links.length + '\n' +
@@ -1067,7 +1085,7 @@
     const ms = now - last;
     last = now;
     const dt = Math.min(0.05, ms / 1000);
-    PF.sample(ms);
+    const workStart = performance.now();
     N.tick(now);
     G.input.send(dt);
     const cam = G.cam;
@@ -1096,8 +1114,13 @@
       lastPhase = W.phase;
     }
     U.update(now); // HUD не зависит от успешности отрисовки эффектов
-    draw(G.rt, now, dt);
     F.update(dt);
+    if (!PF.due(now, U.set.fps)) return;
+    const elapsed = PF.lastDraw ? now - PF.lastDraw : 1000 / (U.set.fps || 60);
+    const drawDt = Math.min(0.1, elapsed / 1000);
+    PF.lastDraw = now;
+    draw(G.rt, now, drawDt);
+    PF.sample(elapsed, performance.now() - workStart);
   }
 
   function init() {
