@@ -67,6 +67,9 @@ fn input(seq: u32, dx: f32, dy: f32, fire: bool) -> session_server::game::Comman
         angle: 0.,
         fire,
         reload: false,
+        interact: false,
+        shift: false,
+        secondary: false,
     }
 }
 #[test]

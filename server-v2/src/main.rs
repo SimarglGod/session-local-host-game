@@ -26,7 +26,8 @@ use tokio::{
 };
 use tower_http::services::ServeDir;
 
-type Snapshots = watch::Receiver<Bytes>;
+use session_server::game::stream::{Frame, Stream};
+type Snapshots = watch::Receiver<Frame>;
 type Hub = mpsc::Sender<Request>;
 const TIMEOUT: Duration = Duration::from_secs(5);
 
@@ -34,6 +35,8 @@ const TIMEOUT: Duration = Duration::from_secs(5);
 #[serde(deny_unknown_fields)]
 struct Hello {
     v: u8,
+    #[serde(default)]
+    delta: bool,
     token: Option<String>,
 }
 #[derive(Deserialize)]
@@ -57,9 +60,21 @@ struct Room {
     next_id: u32,
     tokens: HashMap<String, u32>,
     offline: HashMap<u32, Instant>,
-    snapshots: watch::Sender<Bytes>,
+    snapshots: watch::Sender<Frame>,
+    stream: Stream,
 }
 impl Room {
+    fn new() -> Self {
+        Self {
+            game: Game::default(),
+            tokens: HashMap::new(),
+            offline: HashMap::new(),
+            next_id: 0,
+            snapshots: watch::channel(Frame::default()).0,
+            stream: Stream::default(),
+        }
+    }
+
     fn connect(&mut self, token: Option<String>) -> Result<(u32, Value, Snapshots)> {
         let (token, id) = if let Some(token) = token {
             let id = *self.tokens.get(&token).ok_or("expired")?;
@@ -83,10 +98,8 @@ impl Room {
         self.publish();
         Ok((id, welcome, self.snapshots.subscribe()))
     }
-    fn publish(&self) {
-        self.snapshots.send_replace(Bytes::from(
-            serde_json::to_vec(&self.game.snapshot()).unwrap(),
-        ));
+    fn publish(&mut self) {
+        self.snapshots.send_replace(self.stream.encode(&self.game));
     }
     fn leave(&mut self, id: u32) {
         self.game.disconnect(id);
@@ -112,6 +125,9 @@ impl Room {
         }
         if g.phase == "lobby" {
             g.players.retain(|id, _| !expired(id));
+            if !g.players.contains_key(&g.host) {
+                g.host = g.players.keys().next().copied().unwrap_or_default();
+            }
             self.tokens.retain(|_, id| g.players.contains_key(id));
             self.offline.retain(|id, _| g.players.contains_key(id));
             changed = true;
@@ -123,13 +139,7 @@ impl Room {
 }
 
 async fn simulate(mut rx: mpsc::Receiver<Request>) {
-    let mut room = Room {
-        game: Game::default(),
-        tokens: HashMap::new(),
-        offline: HashMap::new(),
-        next_id: 0,
-        snapshots: watch::channel(Bytes::new()).0,
-    };
+    let mut room = Room::new();
     let mut clock = interval(Duration::from_secs_f64(1. / HZ as f64));
     let mut steps = 0u32;
     loop {
@@ -138,7 +148,7 @@ async fn simulate(mut rx: mpsc::Receiver<Request>) {
             _=clock.tick()=>{
                 steps=steps.wrapping_add(1);
                 if steps%HZ==0{room.cleanup();}
-                if room.game.phase=="practice" && room.snapshots.receiver_count()>0{
+                if room.game.phase=="practice" && !room.game.paused && room.snapshots.receiver_count()>0{
                     room.game.step();
                     if room.game.tick%2==0 || room.game.phase!="practice"{room.publish();}
                 }
@@ -197,6 +207,7 @@ async fn handle(mut ws: WebSocket, hub: Hub) {
     };
     if send(&mut ws, welcome.to_string().into()).await {
         snapshots.mark_changed();
+        let mut last = None;
         let mut ping = interval(Duration::from_secs(5));
         let mut last_seen = Instant::now();
         loop {
@@ -207,7 +218,9 @@ async fn handle(mut ws: WebSocket, hub: Hub) {
                 }
                 changed=snapshots.changed()=>{
                     if changed.is_err(){break}
-                    let data=snapshots.borrow_and_update().clone();
+                    let frame=snapshots.borrow_and_update().clone();
+                    let data=frame.select(last);
+                    if hello.delta {last=Some(frame.id);}
                     if !send(&mut ws,data).await{break}
                 }
                 message=ws.recv()=>{
@@ -272,4 +285,32 @@ async fn main() -> std::io::Result<()> {
     let listener = tokio::net::TcpListener::bind(addr).await?;
     println!("Session v2 practice http://{}/v2/", listener.local_addr()?);
     axum::serve(listener, app).await
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn host_timeout_when_everyone_is_offline() {
+        let mut room = Room::new();
+        let (a, wa, _) = room.connect(None).unwrap();
+        let (b, wb, _) = room.connect(None).unwrap();
+        room.leave(a);
+        room.leave(b);
+        room.offline
+            .insert(a, Instant::now() - Duration::from_secs(31));
+        room.cleanup();
+        assert_eq!(room.game.host, b);
+        assert!(matches!(
+            room.connect(Some(wa["token"].as_str().unwrap().into())),
+            Err("expired")
+        ));
+        assert_eq!(
+            room.connect(Some(wb["token"].as_str().unwrap().into()))
+                .unwrap()
+                .0,
+            b
+        );
+        assert_eq!(room.tokens.len(), 1);
+    }
 }

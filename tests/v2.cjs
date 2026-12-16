@@ -24,17 +24,62 @@ async function connect(url,hello={v:8}){
   const wait=async match=>{
     const deadline=Date.now()+4000;
     while(Date.now()<deadline){
-      while(queue.length){
-        const msg=queue.shift();
-        if(match(msg))return msg;
+      // A rejected select can arrive before the first matching snapshot.
+      const index=queue.findIndex(match);
+      if(index!==-1){
+        const messages=queue.splice(0,index+1);
+        const found=messages.pop();
+        queue.unshift(...messages.filter(m=>m.op==='error'));
+        return found;
       }
       await new Promise(r=>setTimeout(r,10));
     }
+    console.error('waiting',ws.readyState,queue.slice(-4).map(m=>[m.op,m.code,m.tick,m.session,m.snapshot_id]));
     throw Error('Timed out: '+match);
   };
   ws.send(encode(hello));
   return {ws,wait,first:await wait(()=>true),
     send:(session,op,extra={})=>ws.send(encode({session,command:{op,...extra}}))};
+}
+async function deltas(url){
+  const restore=require('../public/v2/snapshot.js');
+  const full=await connect(url);
+  const peer=await connect(url,{v:8,delta:true});
+  try {
+    full.send(1,'configure',{map:'campus',mode:'sandbox'});
+    await peer.wait(s=>s.mode==='sandbox');
+    full.send(1,'select',{class:'spammer'});
+    peer.send(1,'select',{class:'autocomplete'});
+    for(const c of [full,peer])c.send(1,'ready',{value:true});
+    await full.wait(s=>s.players?.length===2 && s.players.every(p=>p.ready));
+    full.send(1,'start');
+    let base=await peer.wait(s=>s.phase==='practice');
+    const hz=peer.first.hz;
+    const canonical=s=>({...s,bullets:s.bullets.map(b=>({...b,x:Math.fround(b.x),y:Math.fround(b.y)}))});
+    let deltas=0,steps=0,refreshes=0,missile=false,linear=false;
+    while(base.tick<160){
+      if(steps%8===0){
+        const cmd={seq:steps+1,dx:0,dy:0,angle:0,fire:true,reload:false,secondary:steps===0};
+        full.send(2,'input',cmd);
+        peer.send(2,'input',cmd);
+      }
+      const msg=await peer.wait(s=>s.session===2 && s.snapshot_id>base.snapshot_id);
+      const reference=await full.wait(s=>s.snapshot_id>=msg.snapshot_id);
+      if(msg.op==='delta'){
+        assert.equal(restore(null,msg,hz),null);
+        deltas++;
+      }else refreshes++;
+      base=restore(base,msg,hz);
+      assert.ok(base);
+      steps++;
+      if(reference.snapshot_id!==msg.snapshot_id)continue;
+      missile ||= base.bullets.some(b=>b.kind==='missile');
+      linear ||= base.bullets.some(b=>b.kind==='bullet');
+      assert.deepEqual(canonical(base),canonical(reference));
+    }
+    assert.ok(deltas>50 && refreshes>0 && missile && linear);
+    console.log('PASS full vs delta,',deltas,'deltas,',refreshes,'keyframes, missiles and linear motion');
+  }finally{peer.ws.close();full.ws.close();}
 }
 async function network(url){
   const wrong=await connect(url,{v:7});
@@ -42,6 +87,8 @@ async function network(url){
   const team=await Promise.all(Array.from({length:8},()=>connect(url)));
   team.sort((a,b)=>a.first.id-b.first.id);
   const [host,guest]=team;
+  guest.send(1,'configure',{map:'twin',mode:'drill'});
+  await guest.wait(m=>m.code==='host_only');
   const full=await connect(url);
   assert.equal(full.first.code,'full');
   for(const client of team)client.send(1,'select',{class:'spammer'});
@@ -61,6 +108,10 @@ async function network(url){
   await guest.wait(m=>m.code==='host_only');
   host.send(1,'start');
   await Promise.all(team.map(c=>c.wait(s=>s.phase==='practice' && s.threats.length===8)));
+  host.send(2,'pause',{value:true});
+  await host.wait(m=>m.code==='solo_only');
+  host.send(2,'sandbox',{action:'heal'});
+  await host.wait(m=>m.code==='not_sandbox');
   guest.send(2,'input',{seq:1,dx:1,dy:0,angle:0,fire:false,reload:false,damage:10000});
   await guest.wait(s=>s.code==='invalid_command');
   guest.ws.close();
@@ -105,6 +156,63 @@ async function eightPages(url){
     await Promise.all(pages.map(page=>page.waitForFunction(()=>state.session===3 && state.phase==='practice')));
     assert.deepEqual(errors,[]);
     console.log('PASS 8 isolated pages in one headless Chromium, all classes, mixed presets, restart');
+  }finally{await browser.close();}
+}
+async function mapsAndModes(url){
+  const browser=await chromium.launch({headless:true,args:['--enable-unsafe-swiftshader']});
+  const errors=[];
+  try {
+    const page=await browser.newPage({viewport:{width:1366,height:768}});
+    page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
+    page.on('dialog',d=>d.accept());
+    page.setDefaultTimeout(7500);
+    await page.goto(url);
+    async function launch(map,mode,index){
+      await page.selectOption('#mapChoice',map);
+      await page.waitForFunction(m=>state.map_id===m,map);
+      await page.selectOption('#modeChoice',mode);
+      await page.waitForFunction(m=>state.mode===m,mode);
+      await page.locator('.slot').nth(index).click();
+      await page.click('#ready');
+      await page.click('#start');
+      await page.waitForFunction(()=>state.phase==='practice' && state.tick>0 && G.render.inst>0);
+    }
+    await launch('twin','drill',1);
+    await page.mouse.click(600,280,{button:'right'});
+    await page.waitForFunction(()=>me.secondary_until>0 && state.objectives.length===2);
+    await page.screenshot({path:join(out,'twin.png')});
+    await page.mouse.wheel(0,300);
+    await page.waitForFunction(()=>Scene.zoom<1);
+    await page.keyboard.press('F3');
+    await page.waitForFunction(()=>document.getElementById('stats').textContent.includes('low'));
+    const [download]=await Promise.all([page.waitForEvent('download'),page.keyboard.press('Shift+F3')]);
+    const report=JSON.parse(fs.readFileSync(await download.path(),'utf8'));
+    assert.ok(report.historySeconds.length>0 && report.map==='twin' && report.historySeconds[0].players===1);
+    await page.keyboard.press('F3');
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(()=>state.paused);
+    const tick=await page.evaluate(()=>state.tick);
+    await page.waitForTimeout(300);
+    assert.equal(await page.evaluate(()=>state.tick),tick);
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(t=>state.tick>t,tick);
+    await page.click('#back');
+    await page.waitForSelector('#lobby');
+    await launch('complex','sandbox',2);
+    await page.waitForFunction(()=>state.objectives.length===5 && me.aura===180);
+    await page.keyboard.press('F2');
+    await page.click('#sandbox [data-action=wave]');
+    await page.waitForFunction(()=>state.wave===2);
+    await page.click('#sandbox [data-action=strike]');
+    await page.waitForFunction(()=>state.threats.length>0);
+    await page.click('#sandbox [data-action=barrier]');
+    await page.waitForFunction(()=>me.protection.shield===100);
+    await page.screenshot({path:join(out,'complex.png')});
+    const session=await page.evaluate(()=>state.session);
+    await page.click('#sandbox [data-action=reset]');
+    await page.waitForFunction(id=>state.session===id+1 && me.protection.shield===0,session);
+    assert.deepEqual(errors,[]);
+    console.log('PASS Twin, Drill, barrage, solo pause, Complex, aura, sandbox barrier and reset');
   }finally{await browser.close();}
 }
 async function visual(url){
@@ -177,7 +285,7 @@ async function visual(url){
   } finally {await browser.close();}
 }
 (async()=>{
-  for(const test of [network,visual,eightPages]){
+  for(const test of [network,deltas,mapsAndModes,visual,eightPages]){
     const [server,url]=await boot();
     try {await test(url);} finally {server.kill();}
   }

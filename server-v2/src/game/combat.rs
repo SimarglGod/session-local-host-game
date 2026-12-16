@@ -1,0 +1,126 @@
+use super::{Game, HZ, Player};
+use serde::Serialize;
+
+pub(super) const REVIVE: u32 = HZ * 5 / 2;
+pub(super) const REACH: f32 = 70.;
+
+#[derive(Default, Serialize)]
+pub struct Protection {
+    pub shield: f32,
+    pub immune_until: u32,
+}
+impl Protection {
+    /// Health and shields are reconciled on the server. Returns actual damage without overkill.
+    pub fn damage(&mut self, hp: &mut f32, tick: u32, raw: f32, armor: f32) -> f32 {
+        if tick < self.immune_until || *hp <= 0. {
+            return 0.;
+        }
+        let amount = raw.max(0.) * 100. / (100. + armor.max(0.));
+        let blocked = self.shield.min(amount);
+        self.shield -= blocked;
+        let lost = (*hp).min(amount - blocked);
+        *hp -= lost;
+        lost + blocked
+    }
+}
+
+pub(super) fn heal(hp: &mut f32, max: f32, amount: f32) -> f32 {
+    if *hp <= 0. {
+        return 0.;
+    }
+    let gain = (max - *hp).max(0.).min(amount.max(0.));
+    *hp += gain;
+    gain
+}
+
+impl Player {
+    pub(super) fn revive(&mut self, tick: u32, ratio: f32) {
+        self.hp = self.max_hp as f32 * ratio;
+        self.downed_until = 0;
+        self.dead = false;
+        self.rescue = 0;
+        self.helper = None;
+        self.protection.immune_until = tick + 2 * HZ;
+        self.dir = [0.; 2];
+        self.fire = false;
+        self.interact = false;
+    }
+}
+
+impl Game {
+    pub(super) fn rescue_step(&mut self) {
+        let now = self.tick;
+        // A rescuer can help one target at a time. Ties resolve by stable player ID.
+        let mut assisting = Vec::new();
+        for p in self
+            .players
+            .values()
+            .filter(|p| p.online && p.hp > 0. && p.interact)
+        {
+            let pick = self
+                .players
+                .values()
+                .filter(|q| q.downed_until > now)
+                .filter_map(|q| {
+                    let d = (p.x - q.x).hypot(p.y - q.y);
+                    let visible = (1..=7).all(|i| {
+                        let t = i as f32 / 8.;
+                        self.map
+                            .free(p.x + t * (q.x - p.x), p.y + t * (q.y - p.y), 1.)
+                    });
+                    (d <= REACH && visible).then_some((q.id, d))
+                })
+                .min_by(|a, b| a.1.total_cmp(&b.1));
+            if let Some((id, _)) = pick {
+                assisting.push((id, p.id));
+            }
+        }
+        for p in self.players.values_mut().filter(|p| p.downed_until != 0) {
+            if now >= p.downed_until {
+                p.dead = true;
+                p.downed_until = 0;
+                p.helper = None;
+                p.rescue = 0;
+                self.journal
+                    .record(now, "death", p.id, p.id, [p.x, p.y], 0.);
+                continue;
+            }
+            let helper = assisting
+                .iter()
+                .find(|(target, _)| *target == p.id)
+                .map(|(_, h)| *h);
+            if helper != p.helper {
+                p.rescue = 0;
+                p.helper = helper;
+            }
+            if let Some(id) = helper {
+                p.rescue += 1;
+                if p.rescue >= REVIVE {
+                    p.revive(now, 0.4);
+                    self.journal
+                        .record(now, "revived", id, p.id, [p.x, p.y], p.hp);
+                }
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn shields_and_actual_damage() {
+        let mut hp = 100.;
+        let mut defense = Protection {
+            shield: 50000.,
+            immune_until: 50,
+        };
+        assert_eq!(defense.damage(&mut hp, 49, 100., 0.), 0.);
+        assert_eq!(defense.damage(&mut hp, 50, 100000., 100.), 50000.);
+        assert_eq!(hp, 100.);
+        assert_eq!(defense.damage(&mut hp, 51, 60., 0.), 60.);
+        assert_eq!(heal(&mut hp, 100., 200.), 60.);
+        assert_eq!(defense.damage(&mut hp, 52, 500., -30.), 100.);
+        assert_eq!(heal(&mut hp, 100., 20.), 0.);
+    }
+}

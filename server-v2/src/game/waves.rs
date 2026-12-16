@@ -1,0 +1,239 @@
+use super::*;
+use rand::Rng;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Mode {
+    Practice,
+    Drill,
+    Sandbox,
+}
+
+#[derive(Serialize)]
+pub(super) struct Objective {
+    pub id: u32,
+    pub x: f32,
+    pub y: f32,
+    pub r: f32,
+    pub critical: bool,
+    pub(super) kind: String,
+    pub hp: f32,
+    max_hp: f32,
+    pub(super) protection: Protection,
+}
+impl Objective {
+    pub fn damage(&mut self, now: u32, raw: f32) -> f32 {
+        self.protection.damage(&mut self.hp, now, raw, 0.)
+    }
+}
+
+impl Game {
+    // Keep the prototype's power and service rates until campaign calibration.
+    pub(super) fn auxiliary_effects(&mut self) {
+        let Some((main, modules)) = self.objectives.split_first_mut() else {
+            return;
+        };
+        for module in modules.iter().filter(|o| !o.critical && o.hp > 0.) {
+            match module.kind.as_str() {
+                "power" if self.tick % (2 * HZ) == 0 && main.hp > 0. => {
+                    let cap = main.max_hp * 0.15;
+                    let value = (cap - main.protection.shield).max(0.).min(cap * 0.04);
+                    if value > 0. {
+                        main.protection.shield += value;
+                        self.journal.record(
+                            self.tick,
+                            "objective_barrier",
+                            module.id,
+                            main.id,
+                            [main.x, main.y],
+                            value,
+                        );
+                    }
+                }
+                "service" => {
+                    for p in self
+                        .players
+                        .values_mut()
+                        .filter(|p| p.online && (p.x - module.x).hypot(p.y - module.y) < 320.)
+                    {
+                        let max = p.max_hp as f32;
+                        let value = combat::heal(&mut p.hp, max, max * 0.03);
+                        if value > 0. {
+                            self.journal.record(
+                                self.tick,
+                                "service_heal",
+                                module.id,
+                                p.id,
+                                [p.x, p.y],
+                                value,
+                            );
+                        }
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+    pub(super) fn center(&self) -> [f32; 2] {
+        if self.map_id == "twin" {
+            [self.map.w / 2., self.map.devs[0].2]
+        } else {
+            [self.map.devs[0].1, self.map.devs[0].2]
+        }
+    }
+    pub(super) fn setup_objectives(&mut self) {
+        let mut goals = vec![];
+        for (i, (kind, x, y)) in self.map.devs.iter().enumerate() {
+            let critical = kind == "dev";
+            if critical {
+                goals.push([*x, *y]);
+            }
+            let hp = if critical { DEV_MAX } else { DEV_MAX * 0.5 };
+            self.objectives.push(Objective {
+                id: i as u32 + 1,
+                x: *x,
+                y: *y,
+                r: if critical { 42. } else { 32. },
+                kind: kind.clone(),
+                critical,
+                hp,
+                max_hp: hp,
+                protection: Protection::default(),
+            });
+        }
+        self.flow = Flow::new(&self.map, 21., &goals);
+    }
+    pub(super) fn spawn(&mut self, art: &'static str, [x, y]: [f32; 2]) -> Result<()> {
+        let (r, hp) = match art {
+            "shizik" => (48., 800.),
+            "reptiloid" => (19., 60.),
+            "ufo" => (21., 75.),
+            "antilev" => (20., 60.),
+            _ => return Err("unknown_enemy"),
+        };
+        if !self.map.free(x, y, r) {
+            return Err("blocked");
+        }
+        self.next += 1;
+        self.enemies.push(Enemy {
+            id: self.next,
+            art,
+            x,
+            y,
+            r,
+            hp,
+            max_hp: hp,
+            protection: Protection::default(),
+        });
+        Ok(())
+    }
+    pub(super) fn spawn_wave(&mut self) {
+        let [x, y] = self.center();
+        for (art, dx, dy) in [
+            ("shizik", 0., -224.),
+            ("reptiloid", -260., -85.),
+            ("ufo", 330., -200.),
+            ("antilev", 161., -242.),
+            ("reptiloid", -142., -263.),
+        ] {
+            self.spawn(art, [x + dx, y + dy])
+                .expect("checked spawn in original room");
+        }
+        if self.mode == Mode::Drill {
+            for _ in 0..self.wave * 3 {
+                let i = self.rng.random_range(0..self.map.esp.len());
+                let art = ["ufo", "antilev", "reptiloid"][self.rng.random_range(0..3)];
+                self.spawn(art, self.map.esp[i]).expect("original spawn");
+            }
+        }
+    }
+    pub(super) fn advance_mobs(&mut self) {
+        for e in self.enemies.iter_mut().filter(|e| e.art != "shizik") {
+            let Some((goal, point)) = self.flow.route([e.x, e.y]) else {
+                continue;
+            };
+            let o = &mut self.objectives[goal];
+            let dist = (o.x - e.x).hypot(o.y - e.y);
+            if dist <= e.r + o.r {
+                if self.tick % HZ == 0 {
+                    let amount = o.damage(self.tick, 4.);
+                    self.journal
+                        .record(self.tick, "objective_hit", e.id, o.id, [o.x, o.y], amount);
+                }
+                continue;
+            }
+            let [x, y] = if dist < 120. { [o.x, o.y] } else { point };
+            let d = (x - e.x).hypot(y - e.y);
+            let stride = if self.map_id == "twin" { 90. } else { 45. } / HZ as f32;
+            let fraction = (stride / d).min(1.);
+            let (nx, ny) = (e.x + (x - e.x) * fraction, e.y + (y - e.y) * fraction);
+            if self.map.free(nx, ny, e.r) {
+                e.x = nx;
+                e.y = ny;
+            }
+        }
+    }
+    pub(super) fn finish_wave(&mut self) {
+        for (i, p) in self.players.values_mut().enumerate() {
+            if p.hp <= 0. {
+                p.revive(self.tick, 1.);
+                [p.x, p.y] = self.map.spawns[i];
+                self.journal
+                    .record(self.tick, "respawn", p.id, p.id, [p.x, p.y], p.hp);
+            }
+        }
+        if self.mode != Mode::Drill || self.wave >= 3 {
+            self.phase = "won";
+            return;
+        }
+        self.wave += 1;
+        self.wave_start = self.tick;
+        self.threats.clear();
+        self.sweeps.clear();
+        self.enemies.clear();
+        self.bullets.clear();
+        self.spawn_wave();
+    }
+    pub(super) fn sandbox(&mut self, id: u32, action: &str) -> Result<()> {
+        match action {
+            "wave" => {
+                self.enemies.clear();
+                self.threats.clear();
+                self.bullets.clear();
+                self.sweeps.clear();
+                self.wave += 1;
+                self.wave_start = self.tick;
+                self.spawn_wave();
+            }
+            "strike" => {
+                if !self.enemies.iter().any(|e| e.art == "shizik") {
+                    return Err("no_boss");
+                }
+                let p = &self.players[&id];
+                self.warn_circle(p.x, p.y);
+            }
+            "spawn" => {
+                let [x, y] = self.center();
+                let offset = self.rng.random_range(-310..=310) as f32;
+                self.spawn("reptiloid", [x + offset, y - 160.])?;
+            }
+            "heal" => {
+                for p in self.players.values_mut() {
+                    let value = combat::heal(&mut p.hp, p.max_hp as f32, 100.);
+                    self.journal
+                        .record(self.tick, "heal", id, p.id, [p.x, p.y], value);
+                }
+            }
+            "barrier" => {
+                for p in self.players.values_mut().filter(|p| p.hp > 0.) {
+                    p.protection.shield += 100.;
+                    self.journal
+                        .record(self.tick, "barrier", id, p.id, [p.x, p.y], 100.);
+                }
+            }
+            "reset" => self.reset(true),
+            _ => return Err("unknown_action"),
+        }
+        Ok(())
+    }
+}

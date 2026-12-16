@@ -1,8 +1,24 @@
-//! Small, server-owned Campus exercise. All timers are expressed in simulation ticks.
+//! Small, server-owned training room. All timers are expressed in simulation ticks.
 use crate::{CLASSES, PROTOCOL, catalog::Catalog};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
+
+mod abilities;
+mod combat;
+mod nav;
+pub mod stream;
+#[cfg(test)]
+mod tests;
+mod waves;
+use combat::Protection;
+use nav::{Flow, Spatial};
+use rand::{SeedableRng, rngs::StdRng};
+use waves::{Mode, Objective};
+
+fn maps() -> BTreeMap<String, Map> {
+    serde_json::from_str(include_str!("../data/maps.json")).unwrap()
+}
 
 pub const HZ: u32 = 64;
 pub const LIMIT: u32 = 30 * HZ;
@@ -11,6 +27,7 @@ const DEV_MAX: f32 = 500.;
 const CARD: &str = "common.shop.005";
 const HP: [u32; 8] = [100, 100, 140, 90, 110, 140, 96, 118];
 const SPEED: [f32; 8] = [240., 245., 252., 272., 210., 218., 232., 238.];
+const REGEN: [f32; 8] = [0.5, 0.6, 1.2, 0.9, 0.5, 1.2, 0.6, 1.];
 const ARMOR: [f32; 8] = [10., 8., 14., 6., 14., 20., 8., 8.];
 pub type Result<T> = std::result::Result<T, &'static str>;
 
@@ -20,6 +37,7 @@ pub struct Map {
     h: f32,
     cell: f32,
     rects: Vec<[f32; 4]>,
+    esp: Vec<[f32; 2]>,
     spawns: Vec<[f32; 2]>,
     devs: Vec<(String, f32, f32)>,
     title: String,
@@ -50,6 +68,16 @@ pub enum Command {
         value: bool,
     },
     Start,
+    Configure {
+        map: String,
+        mode: Mode,
+    },
+    Pause {
+        value: bool,
+    },
+    Sandbox {
+        action: String,
+    },
     Restart {
         confirm: bool,
     },
@@ -63,6 +91,12 @@ pub enum Command {
         angle: f32,
         fire: bool,
         reload: bool,
+        #[serde(default)]
+        interact: bool,
+        #[serde(default)]
+        shift: bool,
+        #[serde(default)]
+        secondary: bool,
     },
 }
 
@@ -76,6 +110,30 @@ pub struct Player {
     pub y: f32,
     pub hp: f32,
     max_hp: u32,
+    pub protection: Protection,
+    downed_until: u32,
+    dead: bool,
+    rescue: u32,
+    helper: Option<u32>,
+    #[serde(skip)]
+    interact: bool,
+    #[serde(skip)]
+    shift: bool,
+    #[serde(skip)]
+    secondary: bool,
+    shift_until: u32,
+    secondary_until: u32,
+    #[serde(skip)]
+    charges: Vec<u32>,
+    missiles: usize,
+    aura: f32,
+    primary_until: u32,
+    boost_until: u32,
+    #[serde(skip)]
+    dash: [f32; 2],
+    dash_ticks: u32,
+    #[serde(skip)]
+    overload_until: u32,
     angle: f32,
     ammo: u32,
     reload: u32,
@@ -97,20 +155,37 @@ impl Player {
             class: self.class,
             x: point[0],
             y: point[1],
+            missiles: if self.class == Some(1) { 3 } else { 0 },
             max_hp: self.class.map_or(0, |i| HP[i]),
             ammo: if self.class == Some(0) { 40 } else { 0 },
             ..Default::default()
         };
         self.hp = self.max_hp as f32;
     }
-    fn hit(&mut self, amount: f32) {
-        self.hp = (self.hp - amount * 100. / (100. + ARMOR[self.class.unwrap()])).max(0.);
+    fn stop_input(&mut self) {
+        self.dir = [0.; 2];
+        self.fire = false;
+        self.shift = false;
+        self.interact = false;
+        self.secondary = false;
+    }
+    fn hit(&mut self, now: u32, amount: f32) -> f32 {
+        let lost = self
+            .protection
+            .damage(&mut self.hp, now, amount, ARMOR[self.class.unwrap()]);
+        if lost > 0. && self.hp == 0. {
+            self.downed_until = now + HZ * 30;
+            self.stop_input();
+            self.dash_ticks = 0;
+        }
+        lost
     }
 }
 
 #[derive(Serialize)]
 struct Enemy {
     id: u32,
+    protection: Protection,
     art: &'static str,
     x: f32,
     y: f32,
@@ -122,6 +197,9 @@ struct Enemy {
 struct Bullet {
     id: u32,
     owner: u32,
+    kind: &'static str,
+    expires: u32,
+    r: f32,
     x: f32,
     y: f32,
     vx: f32,
@@ -193,16 +271,34 @@ pub struct Game {
     enemies: Vec<Enemy>,
     bullets: Vec<Bullet>,
     threats: Vec<Threat>,
-    dev_hp: f32,
+    pub map_id: String,
+    pub mode: Mode,
+    pub wave: u32,
+    pub paused: bool,
+    wave_start: u32,
+    objectives: Vec<Objective>,
+    flow: Flow,
+    spatial: Spatial,
+    rng: StdRng,
     journal: Journal,
+    sweeps: Vec<abilities::Sweep>,
 }
 
 impl Default for Game {
     fn default() -> Self {
-        let mut maps: BTreeMap<String, Map> =
-            serde_json::from_str(include_str!("../data/maps.json")).unwrap();
+        let map = maps().remove("campus").unwrap();
+        let flow = Flow::new(&map, 21., &[[1840., 2200.]]);
         Self {
-            map: maps.remove("campus").unwrap(),
+            map,
+            map_id: "campus".into(),
+            flow,
+            mode: Mode::Practice,
+            wave: 0,
+            paused: false,
+            wave_start: 0,
+            objectives: vec![],
+            spatial: Spatial::default(),
+            rng: StdRng::seed_from_u64(211),
             catalog: Catalog::load(),
             session: 1,
             tick: 0,
@@ -213,8 +309,9 @@ impl Default for Game {
             enemies: vec![],
             bullets: vec![],
             threats: vec![],
-            dev_hp: DEV_MAX,
+
             journal: Journal::default(),
+            sweeps: vec![],
         }
     }
 }
@@ -246,9 +343,8 @@ impl Game {
     pub fn disconnect(&mut self, id: u32) {
         if let Some(p) = self.players.get_mut(&id) {
             p.online = false;
+            p.stop_input();
             p.ready = false;
-            p.dir = [0.; 2];
-            p.fire = false;
         }
     }
     pub fn command(&mut self, id: u32, session: u32, cmd: Command) -> Result<()> {
@@ -278,6 +374,37 @@ impl Game {
                     _ => return Err("not_ready"),
                 }
             }
+            Command::Configure { map, mode } => {
+                if id != self.host {
+                    return Err("host_only");
+                }
+                if self.phase != "lobby" {
+                    return Err("in_progress");
+                }
+                self.map = maps().remove(&map).ok_or("unknown_map")?;
+                self.map_id = map;
+                self.mode = mode;
+                for p in self.players.values_mut() {
+                    p.ready = false;
+                }
+                self.objectives.clear();
+            }
+            Command::Pause { value } => {
+                if self.players.len() != 1 || self.phase != "practice" {
+                    return Err("solo_only");
+                }
+                self.paused = value;
+                self.players.get_mut(&id).unwrap().stop_input();
+            }
+            Command::Sandbox { action } => {
+                if id != self.host {
+                    return Err("host_only");
+                }
+                if self.mode != Mode::Sandbox || self.phase != "practice" {
+                    return Err("not_sandbox");
+                }
+                return self.sandbox(id, &action);
+            }
             Command::Input {
                 seq,
                 dx,
@@ -285,8 +412,14 @@ impl Game {
                 angle,
                 fire,
                 reload,
+                interact,
+                shift,
+                secondary,
             } => {
                 let p = self.players.get_mut(&id).unwrap();
+                if self.paused {
+                    return Err("paused");
+                }
                 if self.phase != "practice"
                     || seq <= p.ack
                     || !angle.is_finite()
@@ -298,9 +431,12 @@ impl Game {
                 p.dir = [dx / norm, dy / norm];
                 p.ack = seq;
                 p.angle = angle;
-                p.fire = fire;
+                p.fire = fire && p.hp > 0.;
+                p.interact = interact && p.hp > 0.;
+                p.shift |= shift && p.hp > 0.;
+                p.secondary |= secondary && p.hp > 0.;
                 p.last_input = self.tick;
-                if reload && p.class == Some(0) && p.ammo < 40 && p.reload == 0 {
+                if reload && p.hp > 0. && p.class == Some(0) && p.ammo < 40 && p.reload == 0 {
                     p.reload = 96;
                 }
             }
@@ -341,7 +477,12 @@ impl Game {
         self.tick = 0;
         self.next = 100;
         self.journal = Journal::default();
-        self.dev_hp = DEV_MAX;
+        self.sweeps.clear();
+        self.wave = if start { 1 } else { 0 };
+        self.paused = false;
+        self.wave_start = 0;
+        self.objectives.clear();
+        self.rng = StdRng::seed_from_u64(211);
         self.enemies.clear();
         self.bullets.clear();
         self.threats.clear();
@@ -350,29 +491,27 @@ impl Game {
             p.spawn(self.map.spawns[i]);
         }
         if start {
-            let (_, x, y) = self.map.devs[0];
-            for (art, dx, dy, r, hp) in [
-                ("shizik", 0., -256., 48., 800.),
-                ("reptiloid", -260., -85., 19., 60.),
-                ("ufo", 330., -200., 21., 75.),
-                ("antilev", 161., -242., 20., 60.),
-                ("reptiloid", -142., -263., 19., 60.),
-            ] {
-                self.next += 1;
-                self.enemies.push(Enemy {
-                    id: self.next,
-                    art,
-                    x: x + dx,
-                    y: y + dy,
-                    r,
-                    hp,
-                    max_hp: hp,
-                });
-            }
+            self.setup_objectives();
+            self.spawn_wave();
         }
     }
+    fn warn_circle(&mut self, x: f32, y: f32) {
+        self.next += 1;
+        self.journal
+            .record(self.tick, "telegraph", self.next, 0, [x, y], 0.);
+        self.threats.push(Threat {
+            id: self.next,
+            x,
+            y,
+            r: 85.,
+            active: self.tick + 80,
+            fade: self.tick + 96,
+            end: self.tick + 120,
+            hit: vec![],
+        });
+    }
     pub fn step(&mut self) {
-        if self.phase != "practice" || !self.players.values().any(|p| p.online) {
+        if self.paused || self.phase != "practice" || !self.players.values().any(|p| p.online) {
             return;
         }
         self.tick += 1;
@@ -384,75 +523,17 @@ impl Game {
         {
             self.journal.events.pop_front();
         }
-        for p in self.players.values_mut().filter(|p| p.hp > 0.) {
-            if self.tick - p.last_input > HZ / 2 {
-                p.dir = [0.; 2];
-                p.fire = false;
-            }
-            let speed = SPEED[p.class.unwrap()] / HZ as f32;
-            let x = p.x + p.dir[0] * speed;
-            let y = p.y + p.dir[1] * speed;
-            if self.map.free(x, p.y, R) {
-                p.x = x
-            }
-            if self.map.free(p.x, y, R) {
-                p.y = y
-            }
-            if p.class != Some(0) {
-                continue;
-            }
-            if p.reload > 0 {
-                p.reload -= 1;
-                if p.reload == 0 {
-                    p.ammo = 40;
-                }
-            }
-            if p.fire && p.reload == 0 && self.tick >= p.shot {
-                p.ammo -= 1;
-                p.shot = self.tick + HZ / 8;
-                if p.ammo == 0 {
-                    p.reload = 96;
-                }
-                self.next += 1;
-                self.bullets.push(Bullet {
-                    id: self.next,
-                    owner: p.id,
-                    x: p.x,
-                    y: p.y,
-                    vx: p.angle.cos() * 760.,
-                    vy: p.angle.sin() * 760.,
-                });
+        if self.tick % HZ == 0 {
+            self.auxiliary_effects();
+            for p in self.players.values_mut() {
+                combat::heal(&mut p.hp, p.max_hp as f32, REGEN[p.class.unwrap()]);
             }
         }
-        self.bullets.retain_mut(|b| {
-            let x = b.x + b.vx / HZ as f32;
-            let y = b.y + b.vy / HZ as f32;
-            if !self.map.free(x, y, 3.) {
-                return false;
-            }
-            let hit = self
-                .enemies
-                .iter_mut()
-                .filter(|e| e.hp > 0.)
-                .filter_map(|e| contact([b.x, b.y], [x, y], [e.x, e.y], e.r + 3.).map(|t| (t, e)))
-                .min_by(|a, b| a.0.total_cmp(&b.0));
-            if let Some((_, e)) = hit {
-                let amount = e.hp.min(10.);
-                e.hp -= amount;
-                self.journal
-                    .record(self.tick, "enemy_hit", b.owner, e.id, [e.x, e.y], amount);
-                if e.hp == 0. {
-                    self.journal
-                        .record(self.tick, "enemy_defeated", b.owner, e.id, [e.x, e.y], 0.);
-                }
-                return false;
-            }
-            b.x = x;
-            b.y = y;
-            true
-        });
+        self.spatial.rebuild(&self.enemies);
+        self.abilities();
+        self.projectiles();
         self.enemies.retain(|e| e.hp > 0.);
-        let (_, dx, dy) = self.map.devs[0];
+        let [dx, dy] = self.center();
         let boss = self.enemies.iter().any(|e| e.art == "shizik");
         if !boss {
             for t in &self.threats {
@@ -461,16 +542,7 @@ impl Game {
             }
             self.threats.clear();
         }
-        for e in self.enemies.iter_mut().filter(|e| e.art != "shizik") {
-            let (x, y) = (dx - e.x, dy - e.y);
-            let d = x.hypot(y);
-            if d > e.r + 42. {
-                e.x += x / d * 45. / HZ as f32;
-                e.y += y / d * 45. / HZ as f32;
-            } else if self.tick % HZ == 0 {
-                self.dev_hp = (self.dev_hp - 4.).max(0.);
-            }
-        }
+        self.advance_mobs();
         if boss && (self.tick - 1) % (HZ * 3) == 0 {
             let mut targets: Vec<_> = self
                 .players
@@ -479,22 +551,11 @@ impl Game {
                 .map(|p| (p.x, p.y))
                 .collect();
             if targets.is_empty() {
-                targets.push((dx, dy));
+                let o = &self.objectives[0];
+                targets.push((o.x, o.y));
             }
             for (x, y) in targets {
-                self.next += 1;
-                self.journal
-                    .record(self.tick, "telegraph", self.next, 0, [x, y], 0.);
-                self.threats.push(Threat {
-                    id: self.next,
-                    x,
-                    y,
-                    r: 85.,
-                    active: self.tick + 80,
-                    fade: self.tick + 96,
-                    end: self.tick + 120,
-                    hit: vec![],
-                });
+                self.warn_circle(x, y);
             }
         }
         self.threats.retain(|t| self.tick < t.end);
@@ -503,43 +564,112 @@ impl Game {
             .iter_mut()
             .filter(|t| self.tick >= t.active && self.tick < t.fade)
         {
-            if self.tick == t.active && (dx - t.x).hypot(dy - t.y) <= t.r + 42. {
-                self.dev_hp = (self.dev_hp - 24.).max(0.);
+            if self.tick == t.active {
+                for o in &mut self.objectives {
+                    if (o.x - t.x).hypot(o.y - t.y) <= t.r + o.r {
+                        let amount = o.damage(self.tick, 24.);
+                        self.journal.record(
+                            self.tick,
+                            "objective_hit",
+                            t.id,
+                            o.id,
+                            [o.x, o.y],
+                            amount,
+                        );
+                    }
+                }
             }
             for p in self.players.values_mut().filter(|p| p.hp > 0.) {
                 if !t.hit.contains(&p.id) && (p.x - t.x).hypot(p.y - t.y) <= t.r + R {
                     t.hit.push(p.id);
-                    let before = p.hp;
-                    p.hit(24.);
-                    self.journal.record(
-                        self.tick,
-                        "player_hit",
-                        t.id,
-                        p.id,
-                        [p.x, p.y],
-                        before - p.hp,
-                    );
+                    let amount = p.hit(self.tick, 24.);
+                    if amount > 0. {
+                        self.journal.record(
+                            self.tick,
+                            "player_hit",
+                            t.id,
+                            p.id,
+                            [p.x, p.y],
+                            amount,
+                        );
+                        if p.hp <= 0. {
+                            self.journal
+                                .record(self.tick, "down", t.id, p.id, [p.x, p.y], 0.);
+                        }
+                    }
                 }
             }
         }
-        if self.dev_hp <= 0. || self.players.values().all(|p| p.hp <= 0.) {
-            self.phase = "lost"
-        } else if self.tick >= LIMIT || self.enemies.is_empty() {
-            self.phase = "won"
+        self.rescue_step();
+        if self.objectives.iter().any(|o| o.critical && o.hp <= 0.)
+            || self.players.values().all(|p| p.hp <= 0.)
+        {
+            self.phase = "lost";
+        } else if self.mode != Mode::Sandbox
+            && (self.tick - self.wave_start >= LIMIT || self.enemies.is_empty())
+        {
+            self.finish_wave();
         }
     }
     pub fn welcome(&self, id: u32) -> Value {
         let card = &self.catalog.cards[CARD];
         let (amount, unit) = &self.catalog.shop[CARD].values[0];
-        json!({"op":"welcome","v":PROTOCOL,"id":id,"hz":HZ,"limit":LIMIT,"dev_max":DEV_MAX,"map":self.map,
+        json!({"op":"welcome","v":PROTOCOL,"id":id,"hz":HZ,"limit":LIMIT,"dev_max":DEV_MAX,"maps":maps(),"reach":combat::REACH,"revive":combat::REVIVE,
             "classes":CLASSES,"hp":HP,"card":{"id":CARD,"name":card.name,"effect":card.effect,
                 "rarity":card.rarity,"before":HP[0],"after":HP[0] as f64 + amount,"unit":unit}})
     }
+    /// Serialize borrowed entities once, then share the encoded packet between sockets.
+    pub fn packet(&self) -> Vec<u8> {
+        self.full_packet(0)
+    }
+    fn full_packet(&self, snapshot_id: u64) -> Vec<u8> {
+        #[derive(Serialize)]
+        struct Full<'a> {
+            snapshot_id: u64,
+            op: &'static str,
+            v: u8,
+            session: u32,
+            tick: u32,
+            phase: &'static str,
+            host: u32,
+            players: Vec<&'a Player>,
+            map_id: &'a str,
+            mode: Mode,
+            wave: u32,
+            paused: bool,
+            wave_start: u32,
+            objectives: &'a [Objective],
+            enemies: &'a [Enemy],
+            bullets: &'a [Bullet],
+            threats: &'a [Threat],
+            sweeps: &'a [abilities::Sweep],
+            events: &'a std::collections::VecDeque<Event>,
+        }
+        serde_json::to_vec(&Full {
+            snapshot_id,
+            op: "full",
+            v: PROTOCOL,
+            session: self.session,
+            tick: self.tick,
+            phase: self.phase,
+            host: self.host,
+            players: self.players.values().collect(),
+            map_id: &self.map_id,
+            mode: self.mode,
+            wave: self.wave,
+            paused: self.paused,
+            wave_start: self.wave_start,
+            objectives: &self.objectives,
+            enemies: &self.enemies,
+            bullets: &self.bullets,
+            threats: &self.threats,
+            sweeps: &self.sweeps,
+            events: &self.journal.events,
+        })
+        .unwrap()
+    }
     pub fn snapshot(&self) -> Value {
-        json!({"op":"full","v":PROTOCOL,"session":self.session,"tick":self.tick,"phase":self.phase,
-            "host":self.host,"players":self.players.values().collect::<Vec<_>>(),
-            "dev_hp":self.dev_hp,"enemies":self.enemies,"bullets":self.bullets,"threats":self.threats,
-            "events":self.journal.events})
+        serde_json::from_slice(&self.packet()).unwrap()
     }
 }
 

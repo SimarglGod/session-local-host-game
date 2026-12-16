@@ -1,0 +1,107 @@
+//! Explicit, offline, release-only profiling. Never adjust live limits to match these counts.
+use super::*;
+use rand::Rng;
+use std::time::Instant;
+
+fn stats(mut us: Vec<f64>) -> Value {
+    us.sort_by(f64::total_cmp);
+    let at = |p: usize| us[(p * us.len()).div_ceil(100) - 1];
+    json!({"mean":us.iter().sum::<f64>()/us.len() as f64,"p50":at(50),"p95":at(95),"p99":at(99),"max":us.last(),
+        "over_budget":us.iter().filter(|&&t|t>1e6/HZ as f64).count()})
+}
+
+fn run(players: usize, enemies: usize, bullets: usize, seconds: u32) -> Value {
+    let mut g = room("campus", Mode::Sandbox, players);
+    let mut rng = StdRng::seed_from_u64(211);
+    let mut sim = Vec::new();
+    let mut full = Vec::new();
+    let mut encoding = Vec::new();
+    let mut stream = stream::Stream::default();
+    let mut last = None;
+    let mut full_bytes = 0usize;
+    let mut bytes = 0usize;
+    let [cx, cy] = g.center();
+    let wall = Instant::now();
+    for tick in 1..=HZ * seconds {
+        // Replenishment and bot inputs are external to the measured tick.
+        for p in g.players.values_mut() {
+            p.hp = p.max_hp as f32;
+            p.fire = true;
+            p.last_input = tick - 1;
+            p.secondary = tick % HZ == 1;
+            p.angle = tick as f32 * 0.02;
+        }
+        g.objectives[0].hp = DEV_MAX;
+        while g.enemies.len() < enemies {
+            let [x, y] = g.map.esp[rng.random_range(0..g.map.esp.len())];
+            let art = if rng.random_ratio(1, 8) {
+                "ufo"
+            } else {
+                "reptiloid"
+            };
+            let pos = if rng.random_bool(0.5) {
+                [x, y]
+            } else {
+                [cx + rng.random_range(-310.0..310.0), cy - 170.]
+            };
+            g.spawn(art, pos).unwrap();
+        }
+        while g.bullets.len() < bullets {
+            let angle = rng.random_range(0.0..std::f32::consts::TAU);
+            let hostile = rng.random_bool(0.4);
+            let speed = if hostile { 210. } else { 760. };
+            g.next += 1;
+            g.bullets.push(Bullet {
+                id: g.next,
+                owner: if hostile { g.enemies[0].id } else { 1 },
+                kind: if hostile { "hostile" } else { "bullet" },
+                expires: tick + HZ * 4,
+                r: if hostile { 6. } else { 3. },
+                x: cx + rng.random_range(-280.0..280.0),
+                y: cy + rng.random_range(-200.0..150.0),
+                vx: angle.cos() * speed,
+                vy: angle.sin() * speed,
+            });
+        }
+        let start = Instant::now();
+        g.step();
+        let logic = start.elapsed().as_secs_f64() * 1e6;
+        if tick % 2 == 0 {
+            let frame = stream.encode(&g);
+            let packet = frame.select(last);
+            last = Some(frame.id);
+            full_bytes += frame.select(None).len();
+            bytes += std::hint::black_box(packet).len();
+            encoding.push(start.elapsed().as_secs_f64() * 1e6 - logic);
+        }
+        full.push(start.elapsed().as_secs_f64() * 1e6);
+        sim.push(logic);
+        assert_eq!(g.phase, "practice");
+    }
+    let elapsed = wall.elapsed().as_secs_f64();
+    assert!(g.journal.seq > 0);
+    json!({"players":players,"enemy_floor":enemies,"bullet_floor":bullets,"seconds_simulated":seconds,
+        "elapsed_s":elapsed,"ticks_s":g.tick as f64/elapsed,"events":g.journal.seq,
+        "full_bytes_s":full_bytes/seconds as usize,"bytes_per_second_per_client":bytes/seconds as usize,
+        "step_us":stats(sim),"tick_us":stats(full),"packet_us":stats(encoding)})
+}
+
+#[test]
+#[ignore = "explicit release profiling only"]
+fn engine_series() {
+    assert!(!cfg!(debug_assertions));
+    let mut rows = vec![];
+    for (n, e, b) in [(1, 100, 500), (4, 300, 2000), (8, 500, 5000)] {
+        run(n, e, b, 2);
+        for _ in 0..3 {
+            let row = run(n, e, b, 60);
+            println!("{n} players, p95 {} us", row["tick_us"]["p95"]);
+            rows.push(row);
+        }
+    }
+    let report =
+        json!({"seed":211,"hz":HZ,"snapshots_hz":HZ/2,"warmup_seconds_per_profile":2,"runs":rows});
+    if let Some(path) = std::env::var_os("SESSION_ENGINE_REPORT") {
+        std::fs::write(path, serde_json::to_string_pretty(&report).unwrap() + "\n").unwrap();
+    }
+}
