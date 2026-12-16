@@ -8,7 +8,8 @@ const {chromium}=require('playwright');
 const out=process.env.SESSION_QA_OUTPUT || 'tests/_browser/v2';
 fs.mkdirSync(out,{recursive:true});
 const boot=async()=>{
-  const server=spawn(resolve(process.argv[2]||'server-v2/target/release/session-server.exe'),['127.0.0.1:0'],{windowsHide:true});
+  const server=spawn(resolve(process.argv[2]||'server-v2/target/release/session-server.exe'),['127.0.0.1:0'],
+    {windowsHide:true,cwd:process.argv[3]||process.cwd()});
   server.stderr.pipe(process.stderr);
   const [data]=await once(server.stdout,'data');
   return [server,String(data).trim().split(' ').pop()];
@@ -136,12 +137,26 @@ async function visual(url){
     await page.waitForSelector('#replay');
     assert.equal(await page.evaluate(()=>G.render.mode),'webgl2');
     assert.match(await page.textContent('#change'),/100 → 200/);
+    const report={browser:browser.version(),headless:true,viewport:page.viewportSize(),presets:{}};
     for(const preset of ['high','medium','low']){
       await page.selectOption('#quality',preset);
       await page.waitForFunction(()=>G.render.inst>0);
       await page.waitForTimeout(300);
       await page.screenshot({path:join(out,preset+'.png')});
+      report.presets[preset]=await page.evaluate(async()=>{
+        const samples=[];
+        let last=lastFrame;
+        const start=last;
+        while(last-start<3000){
+          await new Promise(requestAnimationFrame);
+          if(lastFrame>last){samples.push(lastFrame-last);last=lastFrame;}
+        }
+        const tail=[...samples].sort((a,b)=>b-a).slice(0,Math.ceil(samples.length/100));
+        return {fps:samples.length*1000/(last-start),low1:tail.length*1000/tail.reduce((a,b)=>a+b,0),
+          width:G.render.canvas.width,height:G.render.canvas.height,frameMs:samples};
+      });
     }
+    fs.writeFileSync(join(out,'profile.json'),JSON.stringify(report,null,2)+'\n');
     for(const label of ['Удар','Затухание','Завершение'])await page.selectOption('#frame',{label});
     await page.goto(url+'?replay&canvas');
     await page.waitForSelector('#replay');
