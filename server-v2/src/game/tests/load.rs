@@ -12,6 +12,15 @@ fn stats(mut us: Vec<f64>) -> Value {
 
 fn run(players: usize, enemies: usize, bullets: usize, seconds: u32) -> Value {
     let mut g = room("campus", Mode::Sandbox, players);
+    for &id in talents::ACTIVE {
+        let c = &g.catalog.cards[id];
+        let player = CLASSES.iter().position(|k| *k == c.scope).unwrap() + 1;
+        if player <= players {
+            for _ in 0..c.max_level.unwrap_or(1) {
+                g.grant(1, player as u32, id.into()).unwrap();
+            }
+        }
+    }
     let mut rng = StdRng::seed_from_u64(211);
     let mut sim = Vec::new();
     let mut full = Vec::new();
@@ -29,7 +38,13 @@ fn run(players: usize, enemies: usize, bullets: usize, seconds: u32) -> Value {
             p.fire = true;
             p.last_input = tick - 1;
             p.secondary = tick % HZ == 1;
-            p.angle = tick as f32 * 0.02;
+            p.control.aim = tick as f32 * 0.02;
+            if p.class != Some(4) {
+                p.angle = p.control.aim;
+            }
+            p.control.cursor = 140.;
+            p.control.press = tick % HZ == 1;
+            p.shift = tick % (5 * HZ) == 0;
         }
         g.objectives[0].hp = DEV_MAX;
         while g.enemies.len() < enemies {
@@ -52,6 +67,7 @@ fn run(players: usize, enemies: usize, bullets: usize, seconds: u32) -> Value {
             let speed = if hostile { 210. } else { 760. };
             g.next += 1;
             g.bullets.push(Bullet {
+                ignore: None,
                 id: g.next,
                 owner: if hostile { g.enemies[0].id } else { 1 },
                 kind: if hostile { "hostile" } else { "bullet" },
@@ -99,8 +115,7 @@ fn engine_series() {
             rows.push(row);
         }
     }
-    let report =
-        json!({"seed":211,"hz":HZ,"snapshots_hz":HZ/2,"warmup_seconds_per_profile":2,"runs":rows});
+    let report = json!({"talents":talents::ACTIVE,"seed":211,"hz":HZ,"snapshots_hz":HZ/2,"warmup_seconds_per_profile":2,"runs":rows});
     if let Some(path) = std::env::var_os("SESSION_ENGINE_REPORT") {
         std::fs::write(path, serde_json::to_string_pretty(&report).unwrap() + "\n").unwrap();
     }

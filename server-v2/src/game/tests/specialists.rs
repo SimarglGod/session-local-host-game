@@ -1,0 +1,412 @@
+use super::super::specialists::Action;
+use super::*;
+fn fixture(index: usize) -> Game {
+    let mut g = room("campus", Mode::Sandbox, 1);
+    let p = g.players.get_mut(&1).unwrap();
+    p.class = Some(index);
+    p.spawn([1800., 2050.]);
+    p.control.cursor = 100.;
+    g.enemies.clear();
+    g.tick = 1;
+    g
+}
+fn give(g: &mut Game, key: &str, count: u32) {
+    for _ in 0..count {
+        g.command(
+            1,
+            2,
+            Grant {
+                player: 1,
+                talent: key.into(),
+            },
+        )
+        .unwrap();
+    }
+}
+fn enemy(g: &mut Game, x: f32) {
+    g.spawn("reptiloid", [x, 2050.]).unwrap();
+    let e = g.enemies.last_mut().unwrap();
+    e.hp = 10000.;
+    e.max_hp = e.hp;
+}
+#[test]
+fn allowlist_enforces_class_mode_host_limits_and_reset() {
+    let mut g = room("campus", Mode::Sandbox, 8);
+    let grant = |player, key: &str| Grant {
+        player,
+        talent: key.to_string(),
+    };
+    assert_eq!(
+        g.command(2, 2, grant(1, "spammer.wave.001")),
+        Err("host_only")
+    );
+    assert_eq!(
+        g.command(1, 2, grant(2, "spammer.wave.001")),
+        Err("ineligible")
+    );
+    assert_eq!(
+        g.command(1, 2, grant(1, "spammer.wave.002")),
+        Err("unavailable")
+    );
+    for &key in talents::ACTIVE {
+        let c = &g.catalog.cards[key];
+        let id = CLASSES.iter().position(|k| *k == c.scope).unwrap() as u32 + 1;
+        let cap = c.max_level;
+        for i in 1..=cap.unwrap_or(2) {
+            g.command(1, 2, grant(id, key)).unwrap();
+            assert_eq!(g.players[&id].level(key), i);
+        }
+        if cap.is_some() {
+            assert_eq!(g.command(1, 2, grant(id, key)), Err("ineligible"));
+        }
+    }
+    g.command(1, 2, Restart { confirm: true }).unwrap();
+    assert!(g.players.values().all(|p| p.levels.is_empty()));
+    assert_eq!(
+        g.command(1, 2, grant(1, "spammer.wave.001")),
+        Err("stale_session")
+    );
+    let mut normal = room("campus", Mode::Drill, 1);
+    assert_eq!(
+        normal.command(1, 2, grant(1, "spammer.wave.001")),
+        Err("not_sandbox")
+    );
+}
+#[test]
+fn physical_barrels_and_shared_rocket_charge() {
+    let mut g = fixture(0);
+    for (key, n, count) in [
+        ("spammer.wave.001", 2, 3),
+        ("spammer.wave.005", 1, 6),
+        ("spammer.wave.040", 1, 11),
+    ] {
+        give(&mut g, key, n);
+        assert_eq!(g.players[&1].shots(), count);
+    }
+    let p = g.players.get_mut(&1).unwrap();
+    p.ammo = 5;
+    p.fire = true;
+    g.abilities();
+    assert_eq!(g.bullets.len(), 5);
+    assert_eq!(g.players[&1].ammo, 0);
+    assert_eq!(g.players[&1].reload, 96);
+    let mut g = fixture(1);
+    give(&mut g, "autocomplete.wave.001", 2);
+    assert_eq!(g.players[&1].rockets(), 3);
+    give(&mut g, "autocomplete.wave.003", 1);
+    g.players.get_mut(&1).unwrap().fire = true;
+    g.abilities();
+    assert_eq!(g.bullets.len(), 6);
+    assert_eq!(g.players[&1].missiles, 2);
+}
+#[test]
+fn core_only_boosts_inner_targets() {
+    let mut g = fixture(2);
+    enemy(&mut g, 1850.);
+    enemy(&mut g, 1950.);
+    give(&mut g, "context.wave.001", 2);
+    g.tick = HZ / 2;
+    g.spatial.rebuild(&g.enemies);
+    g.abilities();
+    assert_eq!(g.enemies[0].hp, 9968.);
+    assert_eq!(g.enemies[1].hp, 9984.);
+}
+#[test]
+fn agent_profiles_fifo_swap_and_expiration() {
+    let mut g = fixture(3);
+    for key in ["orchestrator.wave.001", "orchestrator.wave.002"] {
+        give(&mut g, key, 1);
+    }
+    give(&mut g, "orchestrator.wave.004", 3);
+    give(&mut g, "orchestrator.wave.017", 2);
+    for i in 0..5 {
+        let p = g.players.get_mut(&1).unwrap();
+        p.control.press = true;
+        if i < 2 {
+            p.control.action = Some(Action::Profile);
+        }
+        g.specialists();
+    }
+    assert_eq!(g.field.units[0].hp, 300.);
+    assert_eq!(g.field.units[1].hp, 60.);
+    g.field.units[1].hp = 30.;
+    let first = g.field.units[0].id;
+    let p = g.players.get_mut(&1).unwrap();
+    p.control.cursor = 9999.;
+    p.control.press = true;
+    g.specialists();
+    assert_eq!(g.players[&1].kit.stock, 1);
+    assert_eq!(g.field.units[0].id, first);
+    let p = g.players.get_mut(&1).unwrap();
+    p.control.cursor = 120.;
+    p.control.press = true;
+    p.secondary = true;
+    g.tick = HZ;
+    g.specialists();
+    assert_eq!(g.field.units.len(), 6);
+    assert_ne!(g.field.units[0].id, first);
+    assert!((g.field.units[0].hp - 32.4).abs() < 0.001);
+    assert!(g.journal.events.iter().all(|e| e.kind != "unit_lost"));
+    g.players.get_mut(&1).unwrap().shift = true;
+    g.specialists();
+    assert!(g.players[&1].x > 1850.);
+    g.tick += 14 * HZ;
+    g.specialists();
+    assert_eq!(g.field.units.len(), 5);
+}
+#[test]
+fn compiler_warmup_piercing_heat_and_cooling() {
+    let mut g = fixture(4);
+    enemy(&mut g, 1950.);
+    enemy(&mut g, 2050.);
+    g.players.get_mut(&1).unwrap().fire = true;
+    for tick in 1..30 {
+        g.tick = tick;
+        g.specialists();
+    }
+    assert_eq!(g.enemies[0].hp, 10000.);
+    g.tick = 30;
+    g.specialists();
+    assert_eq!(g.enemies[0].hp, 9990.);
+    assert_eq!(g.enemies[1].hp, 10000.);
+    give(&mut g, "compiler.wave.001", 1);
+    for tick in 31..=350 {
+        g.tick = tick;
+        g.specialists();
+    }
+    assert_eq!(g.players[&1].kit.power, 1.);
+    assert!(g.enemies[1].hp < 10000.);
+    assert!(g.field.heat.values().all(|v| *v == 100.));
+    g.players.get_mut(&1).unwrap().fire = false;
+    for _ in 0..4 * HZ {
+        g.tick += 1;
+        g.specialists();
+    }
+    assert!(g.field.heat.is_empty());
+    assert_eq!(g.players[&1].kit.power, 0.);
+}
+#[test]
+fn turret_ten_hits_repair_and_local_level() {
+    let mut g = fixture(5);
+    enemy(&mut g, 2050.);
+    give(&mut g, "deployer.wave.008", 2);
+    give(&mut g, "deployer.wave.034", 5);
+    assert_eq!(g.players[&1].barrels(), 6);
+    give(&mut g, "deployer.wave.035", 1);
+    g.players.get_mut(&1).unwrap().control.press = true;
+    g.specialists();
+    assert_eq!(g.field.units[0].barrels, 10);
+    assert_eq!(g.field.lines.len(), 10);
+    assert_eq!(g.enemies[0].hp, 9880.);
+    assert_eq!(g.players[&1].kit.stock, 4);
+    let p = g.players.get_mut(&1).unwrap();
+    p.control.press = true;
+    p.interact = true;
+    g.field.units[0].hp = 112.5;
+    for _ in 0..4 * HZ {
+        g.tick += 1;
+        g.specialists();
+    }
+    assert_eq!(g.field.units.len(), 1);
+    assert_eq!(g.field.units[0].level, 1);
+    assert_eq!(g.field.units[0].hp, 180.);
+    assert_eq!(g.players[&1].kit.stock, 3);
+    g.players.get_mut(&1).unwrap().control.action = Some(Action::Remove);
+    g.specialists();
+    assert!(g.field.units.is_empty());
+}
+#[test]
+fn resonance_counts_independent_attacks_and_expires() {
+    for level in [0, 5] {
+        let mut g = fixture(6);
+        enemy(&mut g, 1900.);
+        give(&mut g, "pusher.wave.015", level);
+        let id = g.enemies[0].id;
+        for attack in 1..=8 - level {
+            let p = g.players.get_mut(&1).unwrap();
+            p.control.press = true;
+            for _ in 0..HZ {
+                g.tick += 1;
+                g.specialists();
+            }
+            if attack < 8 - level {
+                assert_eq!(g.field.resonance[&id].0, attack);
+            }
+        }
+        assert!(!g.field.resonance.contains_key(&id));
+        assert_eq!(g.field.rifts.len(), 1);
+        for _ in 0..3 * HZ {
+            g.tick += 1;
+            g.specialists();
+        }
+        assert!(g.field.rifts.is_empty());
+        g.players.get_mut(&1).unwrap().control.press = true;
+        for _ in 0..13 * HZ {
+            g.tick += 1;
+            g.specialists();
+        }
+        assert!(g.field.resonance.is_empty());
+    }
+}
+#[test]
+fn dose_twelve_heals_once_damage_and_mutations_stay_single() {
+    let mut g = fixture(7);
+    give(&mut g, "patcher.wave.049", 1);
+    assert_eq!(g.players[&1].dosage(19), 2);
+    assert_eq!(g.players[&1].dosage(20), 1);
+    give(&mut g, "patcher.wave.049", 4);
+    give(&mut g, "patcher.wave.050", 1);
+    assert_eq!(g.players[&1].dosage(99), 4);
+    give(&mut g, "patcher.boss.003", 1);
+    assert_eq!(g.players[&1].dosage(99), 12);
+    let mut ally = Player {
+        id: 2,
+        class: Some(0),
+        online: true,
+        ..Default::default()
+    };
+    ally.spawn([1860., 2050.]);
+    ally.hp = 15.;
+    g.players.insert(2, ally);
+    enemy(&mut g, 1980.);
+    let p = g.players.get_mut(&1).unwrap();
+    p.secondary = true;
+    p.control.press = true;
+    for _ in 0..20 {
+        g.tick += 1;
+        g.specialists();
+    }
+    assert_eq!(g.players[&2].hp, 63.);
+    assert_eq!(g.players[&2].kit.mutations, 1);
+    assert_eq!(g.enemies[0].hp, 9991.);
+    assert_eq!(g.players[&1].ammo, 29);
+    assert_eq!(g.players[&1].kit.hits, 1);
+}
+#[test]
+fn rewind_requires_history_and_preserves_resources() {
+    let mut g = fixture(7);
+    g.players.get_mut(&1).unwrap().shift = true;
+    g.specialists();
+    assert_eq!(g.players[&1].shift_until, 0);
+    let p = g.players.get_mut(&1).unwrap();
+    p.x = 2000.;
+    p.hp = 68.;
+    p.ammo = 19;
+    p.kit.mutations = 3;
+    for _ in 1..4 * HZ {
+        g.tick += 1;
+        g.specialists();
+    }
+    g.players.get_mut(&1).unwrap().shift = true;
+    g.tick += 1;
+    g.specialists();
+    let p = &g.players[&1];
+    assert_eq!((p.x, p.hp, p.ammo, p.kit.mutations), (1800., 98., 19, 3));
+    assert_eq!(p.shift_until, g.tick + 8 * HZ);
+}
+
+#[test]
+fn shrapnel_does_not_trigger_a_second_explosion() {
+    let mut g = fixture(0);
+    for id in ["spammer.wave.027", "spammer.wave.028", "spammer.wave.031"] {
+        give(&mut g, id, 1);
+    }
+    enemy(&mut g, 1820.);
+    enemy(&mut g, 1880.);
+    g.players.get_mut(&1).unwrap().control.press = true;
+    g.step();
+    assert_eq!(g.bullets.len(), 6);
+    assert_eq!(g.enemies[0].hp, 9984.);
+    assert_eq!(g.enemies[1].hp, 9994.);
+    for _ in 0..40 {
+        g.step();
+    }
+    assert!(g.bullets.is_empty());
+    assert_eq!(
+        g.journal
+            .events
+            .iter()
+            .filter(|e| e.kind == "blast")
+            .count(),
+        1
+    );
+    assert_eq!(g.enemies[0].hp, 9984.);
+    assert_eq!(g.enemies[1].hp, 9989.);
+}
+#[test]
+fn dash_and_sweep_scale_independently() {
+    let mut g = fixture(0);
+    give(&mut g, "spammer.wave.023", 1);
+    give(&mut g, "spammer.wave.033", 1);
+    enemy(&mut g, 2120.);
+    let p = g.players.get_mut(&1).unwrap();
+    p.secondary = true;
+    g.abilities();
+    assert_eq!(g.enemies[0].hp, 9960.);
+    g.players.get_mut(&1).unwrap().shift = true;
+    for _ in 0..12 {
+        g.tick += 1;
+        g.abilities();
+    }
+    assert!((g.players[&1].x - 2075.).abs() < 0.01);
+}
+#[test]
+fn independent_auto_launch_and_barrage_refill() {
+    let mut g = fixture(1);
+    for n in [14, 15, 16, 17, 31, 34] {
+        give(&mut g, &format!("autocomplete.wave.{n:03}"), 1);
+    }
+    enemy(&mut g, 1950.);
+    for _ in 0..85 {
+        g.automation();
+        g.tick += 1;
+    }
+    assert!(g.bullets.is_empty());
+    g.automation();
+    assert_eq!(g.bullets.len(), 2);
+    assert_eq!(g.bullets[0].strength(&g.players[&1]), 60.);
+    assert!(g.players[&1].charges.is_empty());
+    let p = g.players.get_mut(&1).unwrap();
+    p.last_input = g.tick;
+    p.secondary = true;
+    p.charges = vec![200, 250, 300];
+    g.abilities();
+    assert_eq!(g.players[&1].missiles, 3);
+    assert_eq!(g.bullets.len(), 15);
+}
+#[test]
+fn orbital_drones_and_three_distinct_chain_targets() {
+    let mut g = fixture(1);
+    for n in [19, 20, 21, 22, 23, 53, 56] {
+        give(&mut g, &format!("autocomplete.wave.{n:03}"), 1);
+    }
+    for i in 0..5 {
+        enemy(&mut g, 1820. + i as f32 * 60.);
+    }
+    for _ in 0..37 {
+        g.automation();
+        g.tick += 1;
+    }
+    assert_eq!(g.field.drones.len(), 3);
+    assert!(g.bullets.is_empty());
+    g.automation();
+    assert_eq!(g.bullets.len(), 6);
+    let mut b = g.bullets.pop().unwrap();
+    assert!((b.strength(&g.players[&1]) - 15.6).abs() < 0.001);
+    b.x = 1820.;
+    b.y = 2050.;
+    g.bullets = vec![b];
+    g.spatial.rebuild(&g.enemies);
+    g.projectiles();
+    assert_eq!(g.field.lines.len(), 3);
+    assert_eq!(g.enemies[4].hp, 10000.);
+    assert_eq!(g.enemies[1].hp, g.enemies[3].hp);
+    g.field.lines.clear();
+    let p = g.players.get_mut(&1).unwrap();
+    p.control.press = true;
+    p.last_input = g.tick;
+    g.abilities();
+    g.projectiles();
+    assert_eq!(g.field.lines.len(), 3);
+    assert!((g.enemies[1].hp - 9952.54).abs() < 0.01);
+}

@@ -822,6 +822,332 @@
       }
     },
     "op": "welcome",
+    "playable": [
+      {
+        "effect": "+1 пуля за залп, расход патрона",
+        "id": "spammer.wave.001",
+        "max": null,
+        "name": "Дополнительный ствол",
+        "rarity": "U",
+        "requires": "",
+        "scope": "spammer"
+      },
+      {
+        "effect": "+3 пули в веере, каждая расходует патрон",
+        "id": "spammer.wave.005",
+        "max": null,
+        "name": "Рассеянный огонь",
+        "rarity": "R",
+        "requires": "",
+        "scope": "spammer"
+      },
+      {
+        "effect": "+25% дистанции Shift",
+        "id": "spammer.wave.023",
+        "max": 5,
+        "name": "Длинный рывок",
+        "rarity": "U",
+        "requires": "",
+        "scope": "spammer"
+      },
+      {
+        "effect": "Попадание создаёт взрыв",
+        "id": "spammer.wave.027",
+        "max": 1,
+        "name": "Взрывные боеприпасы",
+        "rarity": "R",
+        "requires": "",
+        "scope": "spammer"
+      },
+      {
+        "effect": "+2 осколка при попадании",
+        "id": "spammer.wave.028",
+        "max": null,
+        "name": "Ударные осколки",
+        "rarity": "R",
+        "requires": "",
+        "scope": "spammer"
+      },
+      {
+        "effect": "+4 осколка при взрыве",
+        "id": "spammer.wave.031",
+        "max": null,
+        "name": "Осколочный взрыв",
+        "rarity": "E",
+        "requires": "Взрывные боеприпасы",
+        "scope": "spammer"
+      },
+      {
+        "effect": "+25% ширины и дальности ПКМ",
+        "id": "spammer.wave.033",
+        "max": null,
+        "name": "Широкий Антиспам",
+        "rarity": "U",
+        "requires": "",
+        "scope": "spammer"
+      },
+      {
+        "effect": "+5 пуль в широком веере, обычный расход",
+        "id": "spammer.wave.040",
+        "max": 1,
+        "name": "Веерная батарея",
+        "rarity": "E",
+        "requires": "",
+        "scope": "spammer"
+      },
+      {
+        "effect": "+1 ракета за ручной залп",
+        "id": "autocomplete.wave.001",
+        "max": null,
+        "name": "Дополнительная ракета",
+        "rarity": "U",
+        "requires": "",
+        "scope": "autocomplete"
+      },
+      {
+        "effect": "+3 ракеты за залп",
+        "id": "autocomplete.wave.003",
+        "max": null,
+        "name": "Ракетный шквал",
+        "rarity": "E",
+        "requires": "",
+        "scope": "autocomplete"
+      },
+      {
+        "effect": "Ракета раз в 1,6с с 40% урона ручной, без ресурса",
+        "id": "autocomplete.wave.014",
+        "max": 1,
+        "name": "Автоматическая атака",
+        "rarity": "R",
+        "requires": "",
+        "scope": "autocomplete"
+      },
+      {
+        "effect": "+20% частоты автоатак",
+        "id": "autocomplete.wave.015",
+        "max": null,
+        "name": "Быстрая автоматизация",
+        "rarity": "U",
+        "requires": "Автоматическая атака",
+        "scope": "autocomplete"
+      },
+      {
+        "effect": "+25% урона автоатак",
+        "id": "autocomplete.wave.016",
+        "max": null,
+        "name": "Усиленная автоматизация",
+        "rarity": "R",
+        "requires": "Автоматическая атака",
+        "scope": "autocomplete"
+      },
+      {
+        "effect": "+1 ракета автоатаки",
+        "id": "autocomplete.wave.017",
+        "max": null,
+        "name": "Множественная автоматизация",
+        "rarity": "R",
+        "requires": "Автоматическая атака",
+        "scope": "autocomplete"
+      },
+      {
+        "effect": "2 бессмертных орбитальных дрона",
+        "id": "autocomplete.wave.019",
+        "max": 1,
+        "name": "Дроны",
+        "rarity": "R",
+        "requires": "",
+        "scope": "autocomplete"
+      },
+      {
+        "effect": "+1 дрон",
+        "id": "autocomplete.wave.020",
+        "max": null,
+        "name": "Резерв дронов",
+        "rarity": "R",
+        "requires": "Дроны",
+        "scope": "autocomplete"
+      },
+      {
+        "effect": "+20% урона дронов",
+        "id": "autocomplete.wave.021",
+        "max": null,
+        "name": "Мощные дроны",
+        "rarity": "U",
+        "requires": "Дроны",
+        "scope": "autocomplete"
+      },
+      {
+        "effect": "+15% частоты атак дронов",
+        "id": "autocomplete.wave.022",
+        "max": null,
+        "name": "Быстрые дроны",
+        "rarity": "U",
+        "requires": "Дроны",
+        "scope": "autocomplete"
+      },
+      {
+        "effect": "+1 снаряд за атаку дрона",
+        "id": "autocomplete.wave.023",
+        "max": 5,
+        "name": "Многоствольные дроны",
+        "rarity": "R",
+        "requires": "Дроны",
+        "scope": "autocomplete"
+      },
+      {
+        "effect": "+3 ракеты ПКМ",
+        "id": "autocomplete.wave.031",
+        "max": null,
+        "name": "Расширенный запуск",
+        "rarity": "U",
+        "requires": "",
+        "scope": "autocomplete"
+      },
+      {
+        "effect": "ПКМ восстанавливает все основные заряды",
+        "id": "autocomplete.wave.034",
+        "max": 1,
+        "name": "Пополнение",
+        "rarity": "E",
+        "requires": "",
+        "scope": "autocomplete"
+      },
+      {
+        "effect": "Ракеты передают электрический разряд 3 дополнительным врагам по 35% урона",
+        "id": "autocomplete.wave.053",
+        "max": 1,
+        "name": "Цепная молния",
+        "rarity": "U",
+        "requires": "",
+        "scope": "autocomplete"
+      },
+      {
+        "effect": "Атаки дронов создают цепную молнию",
+        "id": "autocomplete.wave.056",
+        "max": 1,
+        "name": "Электрические дроны",
+        "rarity": "R",
+        "requires": "Дроны",
+        "scope": "autocomplete"
+      },
+      {
+        "effect": "+50% урона ауры в ядре R90",
+        "id": "context.wave.001",
+        "max": 5,
+        "name": "Ядро",
+        "rarity": "U",
+        "requires": "",
+        "scope": "context"
+      },
+      {
+        "effect": "Открывает тяжёлый боевой профиль",
+        "id": "orchestrator.wave.001",
+        "max": 1,
+        "name": "Тяжёлый агент",
+        "rarity": "U",
+        "requires": "",
+        "scope": "orchestrator"
+      },
+      {
+        "effect": "Открывает снайперский профиль",
+        "id": "orchestrator.wave.002",
+        "max": 1,
+        "name": "Снайпер",
+        "rarity": "R",
+        "requires": "",
+        "scope": "orchestrator"
+      },
+      {
+        "effect": "+1 заряд создания",
+        "id": "orchestrator.wave.004",
+        "max": 5,
+        "name": "Резерв создания",
+        "rarity": "R",
+        "requires": "",
+        "scope": "orchestrator"
+      },
+      {
+        "effect": "Агенты восстанавливают 2% HP/с за уровень",
+        "id": "orchestrator.wave.017",
+        "max": 5,
+        "name": "Саморемонт",
+        "rarity": "U",
+        "requires": "",
+        "scope": "orchestrator"
+      },
+      {
+        "effect": "Лучи проходят через всех врагов",
+        "id": "compiler.wave.001",
+        "max": 1,
+        "name": "Абсолютное пробитие",
+        "rarity": "E",
+        "requires": "",
+        "scope": "compiler"
+      },
+      {
+        "effect": "+1 заряд строительства",
+        "id": "deployer.wave.008",
+        "max": 5,
+        "name": "Запас стройматериалов",
+        "rarity": "R",
+        "requires": "",
+        "scope": "deployer"
+      },
+      {
+        "effect": "+1 ствол каждой турели; максимум 5 дополнительных",
+        "id": "deployer.wave.034",
+        "max": 5,
+        "name": "Двойное вооружение",
+        "rarity": "R",
+        "requires": "",
+        "scope": "deployer"
+      },
+      {
+        "effect": "+4 ствола турели; суммарно с базой и Двойным вооружением максимум 10",
+        "id": "deployer.wave.035",
+        "max": 1,
+        "name": "Четырёхствольная батарея",
+        "rarity": "E",
+        "requires": "",
+        "scope": "deployer"
+      },
+      {
+        "effect": "−1 попадание до разрыва; минимум 3",
+        "id": "pusher.wave.015",
+        "max": 5,
+        "name": "Низкий порог",
+        "rarity": "R",
+        "requires": "",
+        "scope": "pusher"
+      },
+      {
+        "effect": "+20 п.п. шанса ввести ещё одну дозу",
+        "id": "patcher.wave.049",
+        "max": 5,
+        "name": "Дополнительная доза",
+        "rarity": "R",
+        "requires": "",
+        "scope": "patcher"
+      },
+      {
+        "effect": "×2 итоговой дозировки",
+        "id": "patcher.wave.050",
+        "max": 1,
+        "name": "Концентрат",
+        "rarity": "E",
+        "requires": "",
+        "scope": "patcher"
+      },
+      {
+        "effect": "×3 итоговой дозировки; сочетается с Концентратом и Дополнительной дозой до ×12",
+        "id": "patcher.boss.003",
+        "max": 1,
+        "name": "Идеальная формула",
+        "rarity": "L",
+        "requires": "",
+        "scope": "patcher"
+      }
+    ],
     "reach": 70.0,
     "revive": 160,
     "v": 8
@@ -907,6 +1233,18 @@
         "y": 2160.0
       }
     ],
+    "field": {
+      "drones": [],
+      "fronts": [],
+      "heat": {},
+      "lines": [],
+      "needles": [],
+      "pull": null,
+      "resonance": {},
+      "rifts": [],
+      "units": [],
+      "weakened": {}
+    },
     "host": 1,
     "map_id": "campus",
     "mode": "practice",
@@ -943,6 +1281,27 @@
         "helper": null,
         "hp": 100.0,
         "id": 1,
+        "kit": {
+          "active": 0,
+          "anchor": null,
+          "armor": 0.0,
+          "hits": 0,
+          "mutations": 0,
+          "next_charge": 0,
+          "order": 0,
+          "power": 0.0,
+          "preview": null,
+          "profile": 0,
+          "progress": 0,
+          "regen": 0.0,
+          "speed": 0.0,
+          "stock": 0,
+          "volley": [
+            1,
+            0.0
+          ]
+        },
+        "levels": {},
         "max_hp": 100,
         "missiles": 0,
         "online": true,
@@ -1070,6 +1429,18 @@
         "y": 2160.0
       }
     ],
+    "field": {
+      "drones": [],
+      "fronts": [],
+      "heat": {},
+      "lines": [],
+      "needles": [],
+      "pull": null,
+      "resonance": {},
+      "rifts": [],
+      "units": [],
+      "weakened": {}
+    },
     "host": 1,
     "map_id": "campus",
     "mode": "practice",
@@ -1106,6 +1477,27 @@
         "helper": null,
         "hp": 78.181816,
         "id": 1,
+        "kit": {
+          "active": 0,
+          "anchor": null,
+          "armor": 0.0,
+          "hits": 0,
+          "mutations": 0,
+          "next_charge": 0,
+          "order": 0,
+          "power": 0.0,
+          "preview": null,
+          "profile": 0,
+          "progress": 0,
+          "regen": 0.0,
+          "speed": 0.0,
+          "stock": 0,
+          "volley": [
+            1,
+            0.0
+          ]
+        },
+        "levels": {},
         "max_hp": 100,
         "missiles": 0,
         "online": true,
@@ -1233,6 +1625,18 @@
         "y": 2160.0
       }
     ],
+    "field": {
+      "drones": [],
+      "fronts": [],
+      "heat": {},
+      "lines": [],
+      "needles": [],
+      "pull": null,
+      "resonance": {},
+      "rifts": [],
+      "units": [],
+      "weakened": {}
+    },
     "host": 1,
     "map_id": "campus",
     "mode": "practice",
@@ -1269,6 +1673,27 @@
         "helper": null,
         "hp": 78.181816,
         "id": 1,
+        "kit": {
+          "active": 0,
+          "anchor": null,
+          "armor": 0.0,
+          "hits": 0,
+          "mutations": 0,
+          "next_charge": 0,
+          "order": 0,
+          "power": 0.0,
+          "preview": null,
+          "profile": 0,
+          "progress": 0,
+          "regen": 0.0,
+          "speed": 0.0,
+          "stock": 0,
+          "volley": [
+            1,
+            0.0
+          ]
+        },
+        "levels": {},
         "max_hp": 100,
         "missiles": 0,
         "online": true,
@@ -1396,6 +1821,18 @@
         "y": 2160.0
       }
     ],
+    "field": {
+      "drones": [],
+      "fronts": [],
+      "heat": {},
+      "lines": [],
+      "needles": [],
+      "pull": null,
+      "resonance": {},
+      "rifts": [],
+      "units": [],
+      "weakened": {}
+    },
     "host": 1,
     "map_id": "campus",
     "mode": "practice",
@@ -1432,6 +1869,27 @@
         "helper": null,
         "hp": 78.181816,
         "id": 1,
+        "kit": {
+          "active": 0,
+          "anchor": null,
+          "armor": 0.0,
+          "hits": 0,
+          "mutations": 0,
+          "next_charge": 0,
+          "order": 0,
+          "power": 0.0,
+          "preview": null,
+          "profile": 0,
+          "progress": 0,
+          "regen": 0.0,
+          "speed": 0.0,
+          "stock": 0,
+          "volley": [
+            1,
+            0.0
+          ]
+        },
+        "levels": {},
         "max_hp": 100,
         "missiles": 0,
         "online": true,

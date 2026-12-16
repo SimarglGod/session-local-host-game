@@ -128,6 +128,7 @@ impl Game {
         Ok(())
     }
     pub(super) fn spawn_wave(&mut self) {
+        self.field.new_wave();
         let [x, y] = self.center();
         for (art, dx, dy) in [
             ("shizik", 0., -224.),
@@ -156,7 +157,10 @@ impl Game {
             let dist = (o.x - e.x).hypot(o.y - e.y);
             if dist <= e.r + o.r {
                 if self.tick % HZ == 0 {
-                    let amount = o.damage(self.tick, 4.);
+                    let amount = o.damage(
+                        self.tick,
+                        4. * self.field.weakened.get(&e.id).copied().unwrap_or(1.),
+                    );
                     self.journal
                         .record(self.tick, "objective_hit", e.id, o.id, [o.x, o.y], amount);
                 }

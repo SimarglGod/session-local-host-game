@@ -42,6 +42,7 @@ struct Changes<'a> {
     objectives: &'a [Objective],
     threats: &'a [Threat],
     sweeps: &'a [abilities::Sweep],
+    field: &'a specialists::Field,
     enemies: Vec<&'a Enemy>,
     moving: Vec<(u32, f32, f32, f32, f32, u32)>,
     bullets: Vec<&'a Bullet>,
@@ -78,7 +79,7 @@ impl Stream {
             if previous.peek() == Some(&b.id) {
                 previous.next();
             }
-            if b.id > self.last_entity || b.kind == "missile" {
+            if b.id > self.last_entity || b.homing() {
                 bullets.push(b);
             }
         }
@@ -95,6 +96,7 @@ impl Stream {
             objectives: &g.objectives,
             threats: &g.threats,
             sweeps: &g.sweeps,
+            field: &g.field,
             enemies,
             moving,
             bullets,

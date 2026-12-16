@@ -26,7 +26,7 @@
     <h1>Выберите класс</h1>
     <p id="mission">Защитите разработчика от атак преподавателя.</p>
     <div id="classes"></div>
-    <p class="note">Боевые классы — Спамер, Автокомплит и Контекст. Ещё пять классов доступны для уклонения и спасения.</p>
+    <p class="note" id="guide"></p>
   </section>
   <aside>
     <div id="settings">
@@ -49,11 +49,19 @@
   <div id="timing"><span id="time"></span><span id="boss"></span></div>
   <div class="meter" id="player"></div><div class="meter" id="developer"></div>
   <div id="hint">WASD · Движение</div>
+  <section id="controls" hidden></section>
   <div id="team"></div><div id="rescue"></div>
   <div id="paused" hidden>Пауза · Esc</div>
   <canvas id="minimap" width="360" height="250"></canvas>
 </div>
 <div id="sandbox" hidden>
+  <div id="grantMenu">
+    <strong>Таланты песочницы</strong>
+    <select id="recipient" aria-label="Получатель"></select>
+    <select id="talent" aria-label="Талант"></select>
+    <div id="talentInfo"></div>
+    <button id="give">Добавить уровень</button>
+  </div>
   <button data-action="wave">Новая волна</button><button data-action="strike">Удар Шизика</button>
   <button data-action="spawn">Добавить врага</button><button data-action="heal">Лечение</button>
   <button data-action="barrier">Барьер</button><button data-action="reset">Сброс</button>

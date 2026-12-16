@@ -158,6 +158,132 @@ async function eightPages(url){
     console.log('PASS 8 isolated pages in one headless Chromium, all classes, mixed presets, restart');
   }finally{await browser.close();}
 }
+async function mixedSession(url){
+  const team=await Promise.all(Array.from({length:8},()=>connect(url)));
+  team.sort((a,b)=>a.first.id-b.first.id);
+  const [host,guest]=team;
+  const ids=['spammer.wave.040','autocomplete.wave.001','context.wave.001','orchestrator.wave.001',
+    'compiler.wave.001','deployer.wave.035','pusher.wave.015','patcher.boss.003'];
+  try{
+    host.send(1,'configure',{map:'campus',mode:'sandbox'});
+    await host.wait(s=>s.mode==='sandbox');
+    team.forEach((c,i)=>{
+      c.send(1,'select',{class:c.first.classes[i]});
+      c.send(1,'ready',{value:true});
+    });
+    await host.wait(s=>s.players?.length===8 && s.players.every(p=>p.ready));
+    host.send(1,'start');
+    await host.wait(s=>s.phase==='practice');
+    guest.send(2,'grant',{player:guest.first.id,talent:ids[1]});
+    await guest.wait(s=>s.code==='host_only');
+    host.send(2,'grant',{player:host.first.id,talent:ids[1]});
+    await host.wait(s=>s.code==='ineligible');
+    host.send(2,'grant',{player:guest.first.id,talent:'autocomplete.wave.020'});
+    await host.wait(s=>s.code==='ineligible');
+    host.send(2,'grant',{player:guest.first.id,talent:'autocomplete.wave.019'});
+    team.forEach((c,i)=>host.send(2,'grant',{player:c.first.id,talent:ids[i]}));
+    await host.wait(s=>s.players?.every((p,i)=>p.levels[ids[i]]===1));
+    for(let seq=1;seq<=14;seq++){
+      team.forEach((c,i)=>c.send(2,'input',{seq,dx:0,dy:0,angle:-Math.PI/2,fire:true,
+        secondary:seq===1,reload:false,cursor:120,action:i===3 && seq===1?'profile':null}));
+      await new Promise(r=>setTimeout(r,60));
+    }
+    const result=await host.wait(s=>s.players?.every(p=>p.ack===14));
+    assert.equal(result.field.units.filter(u=>u.until>0).length,8);
+    assert.ok(result.field.units.some(u=>u.turret && u.barrels===5));
+    assert.ok(result.field.units.some(u=>u.profile===1));
+    assert.equal(result.field.drones.length,2);
+    assert.ok(result.field.pull && result.players[7].ammo<30);
+    guest.ws.close();
+    await host.wait(s=>s.players?.some(p=>!p.online));
+    const resumed=await connect(url,{v:8,delta:true,token:guest.first.token});
+    team[1]=resumed;
+    const session=await resumed.wait(s=>s.phase==='practice');
+    assert.equal(session.players[1].levels[ids[1]],1);
+    host.send(2,'sandbox',{action:'reset'});
+    const fresh=await resumed.wait(s=>s.session===3);
+    assert.ok(fresh.players.every(p=>Object.keys(p.levels).length===0));
+    assert.equal(fresh.field.units.length,0);
+    console.log('PASS 8 active classes, grant checks, simultaneous abilities, resume and clean reset');
+  }finally{for(const peer of team)peer.ws.close();}
+}
+async function specialists(url){
+  const browser=await chromium.launch({headless:true,args:['--enable-unsafe-swiftshader']});
+  const errors=[];
+  try {
+    const page=await browser.newPage({viewport:{width:1366,height:768}});
+    page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
+    page.on('response',r=>{if(r.status()>=400)errors.push(r.url())});
+    page.on('dialog',d=>d.accept());
+    page.setDefaultTimeout(7500);
+    await page.goto(url);
+    await page.selectOption('#modeChoice','sandbox');
+    await page.waitForFunction(()=>state.mode==='sandbox');
+    for(let i=0;i<8;i++){
+      await page.locator('.slot').nth(i).click();
+      await page.waitForFunction(i=>me.class===i,i);
+      await page.click('#ready');
+      await page.click('#start');
+      await page.waitForFunction(()=>state.phase==='practice' && state.tick>1 && G.render.inst>0);
+      await page.keyboard.press('F2');
+      await page.waitForSelector('#talent');
+      const wanted=['spammer.wave.028','autocomplete.wave.019','context.wave.001','orchestrator.wave.001','compiler.wave.001','deployer.wave.035','pusher.wave.015','patcher.boss.003'][i];
+      await page.selectOption('#talent',wanted);
+      await page.click('#give');
+      await page.waitForFunction(id=>me.levels[id]===1,wanted);
+      if(i===3){
+        await page.keyboard.press('KeyV');
+        await page.waitForFunction(()=>me.kit.profile===1);
+      }
+      if(i===7)await page.screenshot({path:join(out,'grant.png')});
+      await page.keyboard.press('F2');
+      await page.mouse.move(820,345);
+      if(i===0)await page.mouse.down();
+      if(i===1)await page.waitForFunction(()=>state.field.drones.length===2);
+      if(i===2)await page.waitForFunction(()=>me.aura===180);
+      if(i===3 || i===5){
+        await page.waitForFunction(()=>me.kit.preview?.[2]);
+        await page.mouse.click(820,345);
+        await page.waitForFunction(()=>state.field.units.length===1 && me.kit.stock===2);
+        if(i===3){
+          await page.keyboard.press('KeyQ');
+          await page.waitForFunction(()=>me.kit.order===1);
+        }else{
+          await page.waitForFunction(()=>state.field.units[0].barrels===5);
+          await page.mouse.click(820,345);
+          await page.waitForFunction(()=>!me.kit.preview[2]);
+          assert.equal(await page.evaluate(()=>me.kit.stock),2);
+        }
+      }
+      if(i===4){
+        await page.mouse.move(475,195);
+        await page.mouse.down();
+        await page.waitForFunction(()=>me.kit.power>0 && state.field.lines.some(l=>l.kind==='beam'));
+      }
+      await page.mouse.down({button:'right'});
+      await page.mouse.up({button:'right'});
+      await page.waitForFunction(()=>me.secondary_until>0);
+      if(i===0)await page.waitForFunction(()=>me.ammo<40);
+      if(i===3)await page.waitForFunction(()=>state.field.units.length===2);
+      if(i===4)await page.waitForFunction(()=>state.field.lines.some(l=>l.kind==='overdrive'));
+      if(i===6 || i===7){
+        await page.mouse.down();
+        if(i===6)await page.waitForFunction(()=>state.field.fronts.length && state.field.pull);
+        else await page.waitForFunction(()=>state.field.needles.length && me.ammo<30);
+      }
+      await page.waitForTimeout(170);
+      await page.screenshot({path:join(out,'class-'+i+'.png')});
+      await page.mouse.up();
+      await page.keyboard.down('Tab');
+      await page.waitForSelector('#controls');
+      await page.keyboard.up('Tab');
+      await page.click('#back');
+      await page.waitForSelector('#lobby');
+    }
+    assert.deepEqual(errors,[]);
+    console.log('PASS eight classes, live grant menu, squad, beam, construction, pull, injections and shortcuts');
+  }finally{await browser.close();}
+}
 async function mapsAndModes(url){
   const browser=await chromium.launch({headless:true,args:['--enable-unsafe-swiftshader']});
   const errors=[];
@@ -285,7 +411,7 @@ async function visual(url){
   } finally {await browser.close();}
 }
 (async()=>{
-  for(const test of [network,deltas,mapsAndModes,visual,eightPages]){
+  for(const test of [network,deltas,mixedSession,specialists,mapsAndModes,visual,eightPages]){
     const [server,url]=await boot();
     try {await test(url);} finally {server.kill();}
   }

@@ -45,7 +45,7 @@ pub struct Card {
     pub scope: String,
     pub rarity: String,
     pub max_level: Option<u32>,
-    requires_text: String,
+    pub(crate) requires_text: String,
 }
 
 #[derive(Deserialize)]

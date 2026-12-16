@@ -5,9 +5,28 @@ const replay=query.has('replay');
 const encoder=new TextEncoder(),decoder=new TextDecoder();
 let ws,config,state,me,seq=0,fire=false,angle=0,lastSent=0,bytes=0,frames=0;
 const keys=new Set();
+let cursorPixels=0;
+const guide=[
+  ['Огонь очередями','Антиспам','Рывок','R перезаряжает магазин'],
+  ['Самонаведение','Круговой залп','Скачок','Каждая из трёх ракет восстанавливается отдельно'],
+  ['Расширение','Перегрузка','Ускорение','Аура наносит урон автоматически'],
+  ['Вызов агента','Агенты команде','Обмен позициями','Q меняет приказ, X распускает агента под курсором'],
+  ['Лазер','Мощный луч','Свободный ход','Удерживайте луч на цели для нагрева'],
+  ['Установка турели','Разгон сети','Барьер','Удерживайте E рядом с турелью для ремонта и улучшения, X для демонтажа'],
+  ['Волна','Сингулярность','Инерция','Восемь попаданий открывают разрыв'],
+  ['Инъекция','Мутаген','Откат','Лечите союзников на линии выстрела. R перезаряжает, Q показывает состав']
+];
+const profiles=['Штурмовой','Тяжёлый','Снайпер'];
+const orders=['Свободный бой','Следовать','Эскорт','Охрана'];
+function describe(i){
+  if(i==null)return 'Выберите свободный класс, чтобы посмотреть его умения. В бою удерживайте Tab для подсказки.';
+  const [main,alt,shift,extra]=guide[i];
+  return 'ЛКМ · '+main+'     ПКМ · '+alt+'     Shift · '+shift+'\n'+extra;
+}
 const modes={practice:'Тренировка',drill:'Три волны',sandbox:'Песочница'};
 const names={dev:'Разработчик',power:'Энергия',compute:'Вычисления',service:'Обслуживание',storage:'Резерв'};
 const messages={
+  unavailable:'Талант ещё не доступен',ineligible:'Проверьте класс и уровень таланта',
   no_boss:'Шизик побеждён. Начните новую волну.',
   full:'Все восемь мест заняты',duplicate:'Это место уже занято в другой вкладке',
   in_progress:'Тренировка уже идёт',version:'Версия клиента устарела',occupied:'Класс уже занят',
@@ -76,6 +95,7 @@ async function setup(packet){
   if(state?.phase==='lobby') lobby();
 }
 function lobby(){
+  $('guide').textContent=describe(me.class);
   $('mapChoice').value=state.map_id;
   $('modeChoice').value=state.mode;
   $('modeChoice').disabled=$('mapChoice').disabled=state.host!==me.id;
@@ -156,30 +176,81 @@ function update(next){
   meter('player',Scene.names[me.class]+(me.protection.shield?' ◈ '+Math.ceil(me.protection.shield):''),me.hp,me.max_hp);
   const secs=until=>Math.ceil(Math.max(0,until-state.tick)/config.hz);
   const ability=(key,until)=>key+' '+(secs(until)||'✓');
-  const resource=[me.reload?'Перезарядка '+(me.reload/config.hz).toFixed(1)+' с':'Патроны '+me.ammo+' · R',
-    'Заряды '+me.missiles,ability('Расширение',me.primary_until)];
-  $('hint').textContent=me.hp<=0?'Наблюдение':me.class<3?
-    resource[me.class]+'   /   '+ability('ПКМ',me.secondary_until)+'   /   '+ability('Shift',me.shift_until):'WASD · Движение';
+  if(!$('sandbox').hidden)syncGrants();
+  const k=me.kit;
+  const magazine=me.reload?'Перезарядка '+(me.reload/config.hz).toFixed(1)+' с':me.ammo+' · R';
+  const unitCount=state.field.units.filter(u=>u.owner===me.id && !u.until).length;
+  const stock=k.stock+(k.next_charge?' · +1 через '+secs(k.next_charge)+' с':'');
+  const resource=['Патроны '+magazine,'Ракеты '+me.missiles,ability('Расширение',me.primary_until),
+    profiles[k.profile]+' · '+orders[k.order]+' · '+unitCount+'/5 · Заряды '+stock,'Энергия '+Math.round(k.power*100)+'%',
+    k.progress?'Улучшение '+Math.floor(100*k.progress/(3*config.hz))+'%':'Турели '+unitCount+'/8 · Заряды '+stock,
+    'Волны '+stock,'Шприцы '+magazine+' · '+k.hits+'/5'];
+  const statusKey=(label,end,active)=>secs(active)>0?label+' ● '+secs(active):ability(label,end);
+  $('hint').textContent=me.hp<=0?'Наблюдение':resource[me.class]+'   /   '+
+    statusKey('ПКМ',me.secondary_until,k.active)+'   /   '+statusKey('Shift',me.shift_until,me.boost_until)+'   /   Tab';
+  const [factor,doubled,extra]=k.formula||[];
+  const formula=me.class===7 && keys.has('KeyQ');
+  $('controls').hidden=!keys.has('Tab')&&!formula;
+  if(!$('controls').hidden)$('controls').textContent=Scene.names[me.class]+'    ·    '+me.max_hp+' HP\n'+describe(me.class)+
+    (me.class===7?'\nДоза ×'+factor+(extra?' · ×'+doubled+' с шансом '+extra+'%':'')+' · лечение 4 за дозу · урон 9 · мутаций '+k.mutations:'')+
+    (me.class===3?'\nV · Профиль агента · '+profiles[k.profile]:'')+
+    (me.class===6?'\nДо разрыва · '+k.threshold+' попаданий':'')+
+    config.playable.filter(t=>me.levels[t.id]).map(t=>'\n'+t.name+' · '+me.levels[t.id]).join('');
   const team=state.players.filter(p=>p.id!==me.id);
   $('team').textContent=team.map(p=>Scene.names[p.class]+'   '+(!p.online?'Нет связи':p.dead?'Погиб':p.downed_until?'✚ '+secs(p.downed_until)+' с':Math.ceil(p.hp)+' HP')).join('\n');
+  const point=me.kit.preview;
+  const target=point && state.field.units.filter(u=>u.owner===me.id && !u.until && Math.hypot(u.x-point[0],u.y-point[1])<=48)
+    .sort((a,b)=>Math.hypot(a.x-point[0],a.y-point[1])-Math.hypot(b.x-point[0],b.y-point[1]))[0];
+  const selection=target?(target.turret?'Турель · ур. '+target.level:profiles[target.profile])+
+    ' · '+Math.ceil(target.hp)+' / '+target.max_hp+' HP'+(target.turret && Math.hypot(me.x-target.x,me.y-target.y)<=100?
+      target.hp<target.max_hp?' · E ремонт':target.level<4?' · E улучшить':'':'')+' · X убрать':'';
   const ally=team.filter(p=>p.downed_until && Math.hypot(me.x-p.x,me.y-p.y)<=config.reach)
     .sort((a,b)=>Math.hypot(a.x-me.x,a.y-me.y)-Math.hypot(b.x-me.x,b.y-me.y))[0];
   $('rescue').textContent=me.dead?'Возвращение после волны':me.downed_until?'До гибели '+secs(me.downed_until)+' с':
-    ally?'Удерживайте E · '+Math.floor(ally.rescue/config.revive*100)+'%':'';
+    ally?'Удерживайте E · '+Math.floor(ally.rescue/config.revive*100)+'%':selection;
 }
 $('mapChoice').onchange=$('modeChoice').onchange=()=>command('configure',{map:$('mapChoice').value,mode:$('modeChoice').value});
 $('pause').onclick=()=>command('pause',{value:!state.paused});
-for(const button of $('sandbox').children)button.onclick=()=>command('sandbox',{action:button.dataset.action});
+for(const button of document.querySelectorAll('#sandbox [data-action]'))button.onclick=()=>command('sandbox',{action:button.dataset.action});
+let menuKey='';
+function syncGrants(){
+  const target=$('recipient'),talent=$('talent');
+  const roster=state.players.map(p=>[p.id,p.class]);
+  const key=JSON.stringify(roster);
+  if(target.dataset.roster!==key){
+    target.dataset.roster=key;
+    target.replaceChildren(...roster.map(([id,c])=>new Option((id===me.id?'Вы':'№'+id)+' · '+Scene.names[c],id)));
+    target.value=me.id;
+    menuKey='';
+  }
+  const recipient=state.players.find(p=>p.id===Number(target.value));
+  if(!recipient)return;
+  const cards=config.playable.filter(t=>t.scope===config.classes[recipient.class]);
+  const revision=target.value+JSON.stringify(recipient.levels);
+  if(menuKey!==revision){
+    const previous=talent.value;
+    talent.replaceChildren(...cards.map(t=>new Option(t.name+' · '+(recipient.levels[t.id]||0)+'/'+(t.max??'∞'),t.id)));
+    if(cards.some(c=>c.id===previous))talent.value=previous;
+    menuKey=revision;
+  }
+  const current=cards.find(t=>t.id===talent.value);
+  const full=!current || (current.max!=null && recipient.levels[current.id]>=current.max);
+  $('talentInfo').textContent=current?current.effect+(current.requires?' · Требуется «'+current.requires+'»':''):'Нет доступных талантов';
+  $('give').disabled=full;
+  $('give').textContent=full?'Максимальный уровень':'Добавить уровень';
+}
+$('recipient').onchange=$('talent').onchange=syncGrants;
+$('give').onclick=()=>command('grant',{player:Number($('recipient').value),talent:$('talent').value});
 $('ready').onclick=()=>command('ready',{value:!me.ready});
 $('start').onclick=()=>command('start');
 $('release').onclick=()=>command('release');
 $('restart').onclick=()=>{if(confirm('Начать тренировку заново для всей команды?'))command('restart',{confirm:true});};
 $('back').onclick=()=>{if(confirm('Вернуть всю команду в лобби?'))command('lobby',{confirm:true});};
 function clearInput(){keys.clear();fire=false;}
-function input(shift=false,secondary=false){
+function input(shift=false,secondary=false,action=null){
   if(replay || state?.phase!=='practice' || state.paused || !me?.online || ws?.readyState!==WebSocket.OPEN)return;
   const held=code=>Number(keys.has('Key'+code));
-  command('input',{seq:++seq,dx:held('D')-held('A'),dy:held('S')-held('W'),angle,fire,reload:!!held('R'),interact:!!held('E'),shift,secondary});
+  command('input',{cursor:Math.min(10000,cursorPixels/Scene.scale),action,seq:++seq,dx:held('D')-held('A'),dy:held('S')-held('W'),angle,fire,reload:!!held('R'),interact:!!held('E'),shift,secondary});
   lastSent=performance.now();
 }
 window.addEventListener('keydown',e=>{
@@ -191,19 +262,23 @@ window.addEventListener('keydown',e=>{
   }
   if(e.code==='Escape' && !$('pause').hidden && !e.repeat){$('pause').click();return;}
   if(e.code==='F2' && !replay && state?.mode==='sandbox' && me?.id===state.host && state.phase==='practice'){
-    e.preventDefault();if(!e.repeat)$('sandbox').hidden=!$('sandbox').hidden;return;
+    e.preventDefault();if(!e.repeat){$('sandbox').hidden=!$('sandbox').hidden;syncGrants();}return;
   }
-  if(!e.repeat && !state?.paused){keys.add(e.code);input(e.code.startsWith('Shift'));}
+  if(e.code==='Tab' && state?.phase==='practice')e.preventDefault();
+  if(!e.repeat && !state?.paused){
+    keys.add(e.code);
+    input(e.code.startsWith('Shift'),false,e.code==='KeyQ'?'cycle':e.code==='KeyX'?'remove':e.code==='KeyV'?'profile':null);
+  }
 });
 window.addEventListener('keyup',e=>{keys.delete(e.code);input();});
-function aim(e){angle=Math.atan2(e.clientY-innerHeight/2,e.clientX-innerWidth/2);}
+function aim(e){cursorPixels=Math.hypot(e.clientX-innerWidth/2,e.clientY-innerHeight/2);angle=Math.atan2(e.clientY-innerHeight/2,e.clientX-innerWidth/2);}
 window.addEventListener('pointermove',aim);
 window.addEventListener('contextmenu',e=>{if(e.target===G.render.canvas)e.preventDefault();});
-window.addEventListener('pointerdown',e=>{
+window.addEventListener('mousedown',e=>{
   if(e.target!==G.render.canvas || state?.paused)return;
   aim(e);if(e.button===0)fire=true;input(false,e.button===2);
 });
-window.addEventListener('pointerup',e=>{if(!e.button){fire=false;input();}});
+window.addEventListener('mouseup',e=>{if(!e.button){fire=false;input();}});
 window.addEventListener('blur',()=>{clearInput();input();});
 setInterval(()=>{if(performance.now()-lastSent>25)input();},16);
 let lastFrame=0;

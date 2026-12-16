@@ -139,6 +139,8 @@ fn pause_rejects_pending_input() {
         dx: 1.,
         dy: 0.,
         angle: 0.,
+        cursor: 0.,
+        action: None,
         fire: true,
         reload: false,
         interact: false,
@@ -218,6 +220,7 @@ fn sweep_removes_only_hostile_projectiles_in_front() {
         (3, "bullet", 100.),
     ] {
         g.bullets.push(Bullet {
+            ignore: None,
             id,
             kind,
             x: p.x + dx,
@@ -234,6 +237,7 @@ fn sweep_removes_only_hostile_projectiles_in_front() {
 }
 
 mod load;
+mod specialists;
 
 #[test]
 fn module_power_service_and_permanent_loss() {

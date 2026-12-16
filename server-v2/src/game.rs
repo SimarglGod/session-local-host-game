@@ -5,9 +5,15 @@ use serde_json::{Value, json};
 use std::collections::BTreeMap;
 
 mod abilities;
+mod arsenal;
 mod combat;
 mod nav;
+mod patcher;
+mod pusher;
+mod specialists;
+mod squad;
 pub mod stream;
+mod talents;
 #[cfg(test)]
 mod tests;
 mod waves;
@@ -75,6 +81,10 @@ pub enum Command {
     Pause {
         value: bool,
     },
+    Grant {
+        player: u32,
+        talent: String,
+    },
     Sandbox {
         action: String,
     },
@@ -89,6 +99,10 @@ pub enum Command {
         dx: f32,
         dy: f32,
         angle: f32,
+        #[serde(default)]
+        cursor: f32,
+        #[serde(default)]
+        action: Option<specialists::Action>,
         fire: bool,
         reload: bool,
         #[serde(default)]
@@ -135,6 +149,10 @@ pub struct Player {
     #[serde(skip)]
     overload_until: u32,
     angle: f32,
+    levels: BTreeMap<String, u32>,
+    kit: specialists::Kit,
+    #[serde(skip)]
+    control: specialists::Control,
     ammo: u32,
     reload: u32,
     ack: u32,
@@ -157,12 +175,18 @@ impl Player {
             y: point[1],
             missiles: if self.class == Some(1) { 3 } else { 0 },
             max_hp: self.class.map_or(0, |i| HP[i]),
-            ammo: if self.class == Some(0) { 40 } else { 0 },
+            ammo: match self.class {
+                Some(0) => 40,
+                Some(7) => 30,
+                _ => 0,
+            },
             ..Default::default()
         };
         self.hp = self.max_hp as f32;
+        self.refresh_build();
     }
     fn stop_input(&mut self) {
+        self.control.clear();
         self.dir = [0.; 2];
         self.fire = false;
         self.shift = false;
@@ -170,13 +194,22 @@ impl Player {
         self.secondary = false;
     }
     fn hit(&mut self, now: u32, amount: f32) -> f32 {
-        let lost = self
-            .protection
-            .damage(&mut self.hp, now, amount, ARMOR[self.class.unwrap()]);
+        let lost = self.protection.damage(
+            &mut self.hp,
+            now,
+            amount,
+            ARMOR[self.class.unwrap()] * (1. + self.kit.armor),
+        );
         if lost > 0. && self.hp == 0. {
             self.downed_until = now + HZ * 30;
             self.stop_input();
             self.dash_ticks = 0;
+            self.control.history.clear();
+            self.kit.anchor = None;
+            self.kit.progress = 0;
+            self.control.channel = 0;
+            self.kit.power = 0.;
+            self.kit.active = 0;
         }
         lost
     }
@@ -195,6 +228,8 @@ struct Enemy {
 }
 #[derive(Serialize)]
 struct Bullet {
+    #[serde(skip)]
+    ignore: Option<u32>,
     id: u32,
     owner: u32,
     kind: &'static str,
@@ -282,6 +317,7 @@ pub struct Game {
     rng: StdRng,
     journal: Journal,
     sweeps: Vec<abilities::Sweep>,
+    field: specialists::Field,
 }
 
 impl Default for Game {
@@ -312,6 +348,7 @@ impl Default for Game {
 
             journal: Journal::default(),
             sweeps: vec![],
+            field: Default::default(),
         }
     }
 }
@@ -396,6 +433,7 @@ impl Game {
                 self.paused = value;
                 self.players.get_mut(&id).unwrap().stop_input();
             }
+            Command::Grant { player, talent } => return self.grant(id, player, talent),
             Command::Sandbox { action } => {
                 if id != self.host {
                     return Err("host_only");
@@ -410,6 +448,8 @@ impl Game {
                 dx,
                 dy,
                 angle,
+                cursor,
+                action,
                 fire,
                 reload,
                 interact,
@@ -423,6 +463,7 @@ impl Game {
                 if self.phase != "practice"
                     || seq <= p.ack
                     || !angle.is_finite()
+                    || !(0.0..=10000.).contains(&cursor)
                     || !(dx.abs() <= 1. && dy.abs() <= 1. && angle.abs() <= std::f32::consts::TAU)
                 {
                     return Err("invalid_input");
@@ -430,13 +471,28 @@ impl Game {
                 let norm = dx.hypot(dy).max(1.);
                 p.dir = [dx / norm, dy / norm];
                 p.ack = seq;
-                p.angle = angle;
+                p.control.aim = angle;
+                if p.class != Some(4) {
+                    p.angle = angle;
+                }
+                p.control.cursor = cursor;
+                if p.hp > 0. {
+                    p.control.press |= fire && !p.fire;
+                    if let Some(key) = action {
+                        p.control.action = Some(key);
+                    }
+                }
                 p.fire = fire && p.hp > 0.;
                 p.interact = interact && p.hp > 0.;
                 p.shift |= shift && p.hp > 0.;
                 p.secondary |= secondary && p.hp > 0.;
                 p.last_input = self.tick;
-                if reload && p.hp > 0. && p.class == Some(0) && p.ammo < 40 && p.reload == 0 {
+                if reload
+                    && p.hp > 0.
+                    && matches!(p.class, Some(0 | 7))
+                    && p.ammo < if p.class == Some(7) { 30 } else { 40 }
+                    && p.reload == 0
+                {
                     p.reload = 96;
                 }
             }
@@ -478,6 +534,7 @@ impl Game {
         self.next = 100;
         self.journal = Journal::default();
         self.sweeps.clear();
+        self.field = Default::default();
         self.wave = if start { 1 } else { 0 };
         self.paused = false;
         self.wave_start = 0;
@@ -526,15 +583,29 @@ impl Game {
         if self.tick % HZ == 0 {
             self.auxiliary_effects();
             for p in self.players.values_mut() {
-                combat::heal(&mut p.hp, p.max_hp as f32, REGEN[p.class.unwrap()]);
+                combat::heal(
+                    &mut p.hp,
+                    p.max_hp as f32,
+                    REGEN[p.class.unwrap()] * (1. + p.kit.regen),
+                );
             }
         }
         self.spatial.rebuild(&self.enemies);
         self.abilities();
+        self.automation();
+        self.specialists();
         self.projectiles();
         self.enemies.retain(|e| e.hp > 0.);
+        self.field.cleanup(&self.enemies);
         let [dx, dy] = self.center();
         let boss = self.enemies.iter().any(|e| e.art == "shizik");
+        let intensity = self
+            .enemies
+            .iter()
+            .find(|e| e.art == "shizik")
+            .and_then(|e| self.field.weakened.get(&e.id))
+            .copied()
+            .unwrap_or(1.);
         if !boss {
             for t in &self.threats {
                 self.journal
@@ -565,9 +636,14 @@ impl Game {
             .filter(|t| self.tick >= t.active && self.tick < t.fade)
         {
             if self.tick == t.active {
+                for u in &mut self.field.units {
+                    if (u.x - t.x).hypot(u.y - t.y) <= t.r + 16. {
+                        u.hit(24. * intensity, self.tick, t.id, &mut self.journal);
+                    }
+                }
                 for o in &mut self.objectives {
                     if (o.x - t.x).hypot(o.y - t.y) <= t.r + o.r {
-                        let amount = o.damage(self.tick, 24.);
+                        let amount = o.damage(self.tick, 24. * intensity);
                         self.journal.record(
                             self.tick,
                             "objective_hit",
@@ -582,7 +658,7 @@ impl Game {
             for p in self.players.values_mut().filter(|p| p.hp > 0.) {
                 if !t.hit.contains(&p.id) && (p.x - t.x).hypot(p.y - t.y) <= t.r + R {
                     t.hit.push(p.id);
-                    let amount = p.hit(self.tick, 24.);
+                    let amount = p.hit(self.tick, 24. * intensity);
                     if amount > 0. {
                         self.journal.record(
                             self.tick,
@@ -600,6 +676,7 @@ impl Game {
                 }
             }
         }
+        self.field.units.retain(|u| u.hp > 0.);
         self.rescue_step();
         if self.objectives.iter().any(|o| o.critical && o.hp <= 0.)
             || self.players.values().all(|p| p.hp <= 0.)
@@ -614,7 +691,7 @@ impl Game {
     pub fn welcome(&self, id: u32) -> Value {
         let card = &self.catalog.cards[CARD];
         let (amount, unit) = &self.catalog.shop[CARD].values[0];
-        json!({"op":"welcome","v":PROTOCOL,"id":id,"hz":HZ,"limit":LIMIT,"dev_max":DEV_MAX,"maps":maps(),"reach":combat::REACH,"revive":combat::REVIVE,
+        json!({"op":"welcome","playable":self.playable(),"v":PROTOCOL,"id":id,"hz":HZ,"limit":LIMIT,"dev_max":DEV_MAX,"maps":maps(),"reach":combat::REACH,"revive":combat::REVIVE,
             "classes":CLASSES,"hp":HP,"card":{"id":CARD,"name":card.name,"effect":card.effect,
                 "rarity":card.rarity,"before":HP[0],"after":HP[0] as f64 + amount,"unit":unit}})
     }
@@ -643,6 +720,7 @@ impl Game {
             bullets: &'a [Bullet],
             threats: &'a [Threat],
             sweeps: &'a [abilities::Sweep],
+            field: &'a specialists::Field,
             events: &'a std::collections::VecDeque<Event>,
         }
         serde_json::to_vec(&Full {
@@ -664,6 +742,7 @@ impl Game {
             bullets: &self.bullets,
             threats: &self.threats,
             sweeps: &self.sweeps,
+            field: &self.field,
             events: &self.journal.events,
         })
         .unwrap()

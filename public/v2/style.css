@@ -114,3 +114,19 @@ h3 {font-size:17px;margin:6px 0}
  #rescue {bottom:140px}
 }
 @media(max-width:650px){#team{top:128px;font-size:11px} #minimap{display:none}}
+
+#guide,#controls {white-space:pre-line;line-height:1.75}
+#guide {max-width:none;min-height:54px}
+#controls {position:fixed;left:50%;bottom:16%;transform:translateX(-50%);border-radius:14px;border:1px solid var(--line);padding:16px 24px;color:#e2e8ef;background:#1a1d23ee;font-size:14px;text-align:center}
+#controls::first-line {font-size:16px;color:var(--amber);font-weight:700}
+#hint {white-space:pre-wrap;max-width:50vw;background:#181b20d9;border:1px solid var(--line);padding:10px 14px;border-radius:10px;font-variant-numeric:tabular-nums}
+@media(max-width:980px){#hint{max-width:84vw;width:max-content;font-size:12px;bottom:88px} #controls{bottom:165px;width:86vw}}
+
+#sandbox {width:272px;max-height:calc(100vh - 185px);overflow:auto;z-index:3;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:14px}
+#sandbox button {font-size:13px;padding:9px 5px}
+#grantMenu {grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:5px}
+#grantMenu strong {letter-spacing:.3px;font-size:15px}
+#grantMenu select {padding:8px 6px;font-size:13px}
+#talentInfo {color:#ced5df;font-size:13px;line-height:1.4}
+#give:enabled {background:var(--amber);color:#191c22}
+body:has(#sandbox:not([hidden])) #minimap {display:none}
