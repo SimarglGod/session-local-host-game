@@ -44,12 +44,22 @@
 <section id="replay" hidden><div class="eyebrow">Повтор · Кадр</div>
   <select id="frame" aria-label="Кадр"><option>Подготовка</option><option>Удар</option><option>Затухание</option><option>Завершение</option></select>
   <hr><small>ПРИМЕР • МАГАЗИН</small><h3 id="card"></h3><div id="change"></div>
+  <button id="preview">Экраны наград</button>
 </section>
+<dialog id="offers">
+  <form method="dialog"><button aria-label="Закрыть">✕</button></form>
+  <small>Просмотр • без выдачи наград</small>
+  <nav id="sources"></nav>
+  <h2 id="offerTitle"></h2>
+  <div id="options"></div>
+  <p id="detail"></p>
+</dialog>
 <div id="result" hidden><div class="eyebrow">Тренировка</div><h2></h2><p></p></div>
 <div role="status" id="status">Подключение…</div>
 <pre id="stats" hidden></pre>
 <script src="/js/atlas.js"></script>
 <script src="/js/render.js"></script>
 <script src="scene.js"></script>
+<script src="offers.js"></script>
 <script src="client.js"></script>
 </body></html>

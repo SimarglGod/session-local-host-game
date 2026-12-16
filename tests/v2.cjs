@@ -158,6 +158,15 @@ async function visual(url){
     }
     fs.writeFileSync(join(out,'profile.json'),JSON.stringify(report,null,2)+'\n');
     for(const label of ['Удар','Затухание','Завершение'])await page.selectOption('#frame',{label});
+    await page.click('#preview');
+    for (const [source,count] of Object.entries({wave:3,boss:5,shop:3,project:3})){
+      await page.click('#sources [data-key='+source+']');
+      assert.equal(await page.locator('#options button').count(),count);
+      await page.locator('#options button').first().click();
+      assert.ok(await page.textContent('#detail'));
+      await page.screenshot({path:join(out,source+'.png')});
+    }
+    await page.keyboard.press('Escape');
     await page.goto(url+'?replay&canvas');
     await page.waitForSelector('#replay');
     assert.equal(await page.evaluate(()=>G.render.mode),'canvas2d');

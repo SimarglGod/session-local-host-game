@@ -102,6 +102,8 @@ def compare():
     parser = argparse.ArgumentParser()
     parser.add_argument("binary")
     parser.add_argument("--ticks", type=int, default=128)
+    parser.add_argument("--seconds", type=int, help="simulated seconds per repeat")
+    parser.add_argument("--repeat", type=int, default=1)
     parser.add_argument("--seed", type=int, default=211)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
@@ -113,15 +115,18 @@ def compare():
     rows = []
     for load, counts in LOADS.items():
         for hz in (30, 40, 64):
-            data = json.dumps(fixture(load, hz, args.seed, args.ticks)).encode()
-            py = run([sys.executable, __file__, "--worker"], data)
-            rs = run([args.binary], data)
-            if (py["hits"], py["digest"]) != (rs["hits"], rs["digest"]):
-                raise ValueError(f"{load} {hz} event mismatch")
-            rows.append(dict(scene=load, counts=counts, hz=hz, python=py, rust=rs))
-            print(load, hz, py["hits"], "p95 ms", round(py["p95_ms"], 3), round(rs["p95_ms"], 3), flush=True)
+            ticks = args.seconds * hz if args.seconds else args.ticks
+            data = json.dumps(fixture(load, hz, args.seed, ticks)).encode()
+            for repeat in range(args.repeat):
+                py = run([sys.executable, __file__, "--worker"], data)
+                rs = run([args.binary], data)
+                if (py["hits"], py["digest"]) != (rs["hits"], rs["digest"]):
+                    raise ValueError(f"{load} {hz} event mismatch")
+                rows.append(dict(scene=load, counts=counts, hz=hz, repeat=repeat+1, ticks=ticks,
+                                 python=py, rust=rs))
+                print(load, hz, repeat+1, py["hits"], "p95 ms", round(py["p95_ms"], 3), round(rs["p95_ms"], 3), flush=True)
     report = dict(platform=platform.platform(), cpu=cpu, threads=os.cpu_count(),
-                  python=platform.python_version(), seed=args.seed, ticks=args.ticks, warmup=12, runs=rows)
+                  python=platform.python_version(), seed=args.seed, seconds=args.seconds, warmup=12, runs=rows)
     args.out.write_text(json.dumps(report, separators=(",", ":")) + "\n", encoding="utf-8")
 
 

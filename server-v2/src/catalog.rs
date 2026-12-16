@@ -23,7 +23,10 @@ pub struct Build<'a> {
 impl Rule {
     fn passes(&self, b: &Build) -> bool {
         match self {
-            Self::Learned(id) => b.levels.get(id.as_str()).copied().unwrap_or(0) > 0,
+            Self::Learned(id) => {
+                b.levels.get(id.as_str()).copied().unwrap_or(0) > 0
+                    || b.capabilities.contains(id.as_str())
+            }
             Self::Cap(key) => b.capabilities.contains(key.as_str()),
             Self::Absent(key) => !b.capabilities.contains(key.as_str()),
             Self::PlayersMin(n) => b.players >= *n,
@@ -51,7 +54,17 @@ pub struct Modifier {
     pub values: Vec<(f64, String)>,
 }
 
+#[derive(Deserialize)]
+pub struct Effect {
+    pub route: String,
+    pub shape: String,
+    pub params: serde_json::Value,
+    #[serde(default)]
+    pub grants: Vec<String>,
+}
+
 pub struct Catalog {
+    pub effects: HashMap<String, Effect>,
     pub cards: HashMap<String, Card>,
     rules: HashMap<String, Rule>,
     pub shop: HashMap<String, Modifier>,
@@ -75,7 +88,46 @@ impl Catalog {
             assert_eq!(shop.contains_key(&c.id), c.source == "shop");
             assert!(cards.insert(c.id.clone(), c).is_none());
         }
-        Self { cards, rules, shop }
+        let effects: HashMap<String, Effect> =
+            serde_json::from_str(include_str!("../data/effects.json")).unwrap();
+        assert_eq!(cards.len(), effects.len());
+        assert!(cards.keys().all(|id| effects.contains_key(id)));
+        Self {
+            cards,
+            rules,
+            shop,
+            effects,
+        }
+    }
+
+    /// Rebuild from server-owned levels. Free unlocks count for dependencies, not purchased levels.
+    pub fn build<'a>(
+        &'a self,
+        class: &'a str,
+        players: usize,
+        levels: HashMap<&'a str, u32>,
+    ) -> Build<'a> {
+        let mut capabilities = HashSet::new();
+        if class == "deployer" {
+            capabilities.insert("barrier");
+        }
+        for (&id, &n) in &levels {
+            if n == 0
+                || !self
+                    .cards
+                    .get(id)
+                    .is_some_and(|c| c.scope == "common" || c.scope == class)
+            {
+                continue;
+            }
+            capabilities.extend(self.effects[id].grants.iter().map(String::as_str));
+        }
+        Build {
+            class,
+            players,
+            capabilities,
+            levels,
+        }
     }
 
     /// Design eligibility only. The live drop pool also needs a tested effect implementation.
@@ -83,7 +135,9 @@ impl Catalog {
         let Some(c) = self.cards.get(id) else {
             return false;
         };
-        c.source == source
+        crate::CLASSES.contains(&b.class)
+            && (1..=8).contains(&b.players)
+            && c.source == source
             && (c.scope == "common" || c.scope == b.class)
             && c.max_level
                 .is_none_or(|n| b.levels.get(id).copied().unwrap_or(0) < n)
@@ -94,6 +148,59 @@ impl Catalog {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn derived_unlocks() {
+        let cat = Catalog::load();
+        let b = cat.build("compiler", 1, HashMap::from([("compiler.boss.003", 1)]));
+        assert!(cat.eligible("compiler.wave.022", "wave", &b));
+        assert!(!b.levels.contains_key("compiler.wave.021"));
+        let b = cat.build(
+            "orchestrator",
+            1,
+            HashMap::from([("orchestrator.wave.053", 1)]),
+        );
+        assert!(!cat.eligible("orchestrator.wave.051", "wave", &b));
+        assert!(cat.eligible("orchestrator.wave.052", "wave", &b));
+        let b = cat.build("patcher", 1, HashMap::from([("patcher.wave.043", 1)]));
+        assert!(cat.eligible("patcher.wave.056", "wave", &b));
+        assert!(!cat.eligible("patcher.wave.057", "wave", &b));
+    }
+
+    #[test]
+    fn every_design_card_reachable_and_routed() {
+        let cat = Catalog::load();
+        for class in crate::CLASSES {
+            let mut levels = HashMap::new();
+            loop {
+                let b = cat.build(class, 2, levels.clone());
+                let old = levels.len();
+                for (id, c) in &cat.cards {
+                    // Visit the capped plasma pool before selecting its irreversible unlock.
+                    if id == "orchestrator.wave.053"
+                        && !b.levels.contains_key("orchestrator.wave.051")
+                    {
+                        continue;
+                    }
+                    if cat.eligible(id, &c.source, &b) {
+                        let route = &cat.effects[id];
+                        assert!(!route.shape.is_empty() && !route.route.is_empty());
+                        assert_eq!(route.params.is_object(), c.source == "shop");
+                        levels.insert(id.as_str(), 1);
+                    }
+                }
+                if levels.len() == old {
+                    break;
+                }
+            }
+            for c in cat
+                .cards
+                .values()
+                .filter(|c| c.scope == "common" || c.scope == class)
+            {
+                assert!(levels.contains_key(c.id.as_str()), "unreachable {}", c.id);
+            }
+        }
+    }
     #[test]
     fn pools_and_levels() {
         let cat = Catalog::load();

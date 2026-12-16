@@ -9,6 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from sgame import maps, upg, upgrades, config
+from v2_effects import compile_effects
 
 SPEC = ROOT / "docs/v2/spec"
 DATA = ROOT / "server-v2/data"
@@ -138,6 +139,32 @@ def validate(doc, markdown):
     return names
 
 
+def screens(doc, effects, projects):
+    cards = {c['id']: c for c in doc['talents']}
+    def offer(source, ids, **extra):
+        options = []
+        for uid in ids:
+            c = cards[uid]
+            check(c['source'] == source, uid)
+            opt = {key: c[key] for key in ('id', 'name', 'effect', 'rarity', 'max_level')}
+            opt.update(route=effects[uid]['route'], before=0, after=1, unit='level')
+            if source == "shop":
+                value, unit = effects[uid]["params"]["values"][0]
+                base = {"common.hp": 100, "common.armor": 10, "common.damage": 100}[effects[uid]["params"]["stat"]]
+                opt.update(before=base, after=base + value, unit=unit)
+            options.append(opt)
+        return dict(source=source, options=options, **extra)
+    return {
+        "wave": offer("wave", ["spammer.wave.001", "common.wave.001", "spammer.wave.016"], offer_id=1),
+        "boss": offer("boss", ["spammer.boss.001", "spammer.boss.002", "spammer.boss.004",
+                               "spammer.boss.007", "common.boss.003"], offer_id=2),
+        "shop": offer("shop", ["common.shop.006", "common.shop.003", "common.shop.010"],
+                      offer_id=3, price=300, transaction_id=42, balance=500),
+        "project": dict(source="project", vote_id=4, remaining_seconds=20,
+                        options=[dict(id=k, **v, votes=n) for n,(k,v) in enumerate(list(projects.items())[:3])])
+    }
+
+
 def generate():
     doc = json.loads((SPEC / "talents.json").read_text(encoding="utf-8"))
     names = validate(doc, next(SPEC.glob("02_*.md")).read_text(encoding="utf-8"))
@@ -148,15 +175,28 @@ def generate():
         if c["source"] == "shop":
             shop[c["id"]] = shop_params(c)
     check(not upg.LOAD_ERRORS and len(upgrades.UPS) == 421, upg.LOAD_ERRORS)
-    migration = {u.id: names.get((u.cls or "common", u.name)) for u in upgrades.UP_LIST}
+    migration = json.loads((DATA / "legacy.json").read_text(encoding="utf-8"))
+    check(set(migration) == set(upgrades.UPS), "v7 migration coverage")
+    effects = compile_effects(doc["talents"], shop)
+    for key, targets in migration.items():
+        if targets == "removed":
+            continue
+        check(isinstance(targets, list) and targets and len(set(targets)) == len(targets), key)
+        for target in targets:
+            check(target in effects and target.split(".")[0] in ("common", upgrades.UPS[key].cls), key)
     original = {}
     for name in maps.MAP_ORDER:
         m = maps.get_map(name)
         original[name] = {k: m[k] for k in ("w", "h", "rects", "devs", "spawns", "esp", "title")}
         original[name]["cell"] = config.CELL
     print(f"1044 cards, 57 families, 135 legendary, {len(rules)} explicit requirements, "
-          f"{sum(bool(x) for x in migration.values())} legacy name matches")
-    return {"requirements": rules, "shop": shop, "maps": original, "legacy_candidates": migration}
+          f"{len(migration)} legacy decisions, {len(effects)} routes")
+    spec = next(SPEC.glob("01_*.md")).read_text(encoding="utf-8").split("### 2.4 ")[1].split("## 3.")[0]
+    projects = {f"project.{i:02}":dict(name=name, effect=effect)
+                for i,(name,effect) in enumerate(re.findall(r"^\| ([^|]+) \| ([^|]+) \|$",spec,re.M)[1:],1)}
+    check(len(projects)==15, "projects")
+    return {"requirements": rules, "shop": shop, "maps": original, "effects": effects,
+            "projects":projects, "offers":screens(doc,effects,projects)}
 
 
 if __name__ == "__main__":
@@ -164,7 +204,7 @@ if __name__ == "__main__":
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
     for name, data in generate().items():
-        path = DATA / (name + ".json")
+        path = (ROOT / 'public/v2' if name == 'offers' else DATA) / (name + ".json")
         content = "{\n" + ",\n".join("  " + json.dumps(k) + ": " + json.dumps(v, ensure_ascii=False)
                                        for k, v in sorted(data.items())) + "\n}\n"
         if args.write:

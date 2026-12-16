@@ -255,6 +255,18 @@
         "y": 1961.74609375
       }
     ],
+    "events": [
+      {
+        "actor": 106,
+        "amount": 0.0,
+        "id": 1,
+        "kind": "telegraph",
+        "target": 0,
+        "tick": 1,
+        "x": 2020.0,
+        "y": 2160.0
+      }
+    ],
     "host": 1,
     "op": "full",
     "phase": "practice",
@@ -337,6 +349,28 @@
         "r": 19.0,
         "x": 1725.059326171875,
         "y": 1987.11083984375
+      }
+    ],
+    "events": [
+      {
+        "actor": 106,
+        "amount": 0.0,
+        "id": 1,
+        "kind": "telegraph",
+        "target": 0,
+        "tick": 1,
+        "x": 2020.0,
+        "y": 2160.0
+      },
+      {
+        "actor": 106,
+        "amount": 21.81818389892578,
+        "id": 2,
+        "kind": "player_hit",
+        "target": 1,
+        "tick": 81,
+        "x": 2020.0,
+        "y": 2160.0
       }
     ],
     "host": 1,
@@ -423,6 +457,28 @@
         "y": 1997.00927734375
       }
     ],
+    "events": [
+      {
+        "actor": 106,
+        "amount": 0.0,
+        "id": 1,
+        "kind": "telegraph",
+        "target": 0,
+        "tick": 1,
+        "x": 2020.0,
+        "y": 2160.0
+      },
+      {
+        "actor": 106,
+        "amount": 21.81818389892578,
+        "id": 2,
+        "kind": "player_hit",
+        "target": 1,
+        "tick": 81,
+        "x": 2020.0,
+        "y": 2160.0
+      }
+    ],
     "host": 1,
     "op": "full",
     "phase": "practice",
@@ -505,6 +561,28 @@
         "r": 19.0,
         "x": 1738.419921875,
         "y": 2011.85693359375
+      }
+    ],
+    "events": [
+      {
+        "actor": 106,
+        "amount": 0.0,
+        "id": 1,
+        "kind": "telegraph",
+        "target": 0,
+        "tick": 1,
+        "x": 2020.0,
+        "y": 2160.0
+      },
+      {
+        "actor": 106,
+        "amount": 21.81818389892578,
+        "id": 2,
+        "kind": "player_hit",
+        "target": 1,
+        "tick": 81,
+        "x": 2020.0,
+        "y": 2160.0
       }
     ],
     "host": 1,

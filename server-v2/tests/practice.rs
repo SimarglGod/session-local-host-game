@@ -98,6 +98,11 @@ fn hazard_hits_only_once_and_only_while_active() {
     assert_eq!(g.players[&1].hp, 100.);
     g.step();
     let hp = g.players[&1].hp;
+    let impact = g.snapshot();
+    assert_eq!(impact["events"][0]["kind"], "telegraph");
+    assert_eq!(impact["events"][1]["kind"], "player_hit");
+    assert_eq!(impact["events"][1]["actor"], impact["threats"][0]["id"]);
+    assert_eq!(impact["events"][1]["target"], 1);
     assert!((hp - (100. - 2400. / 110.)).abs() < 0.001);
     for _ in 0..40 {
         g.step()

@@ -140,6 +140,47 @@ struct Threat {
     hit: Vec<u32>,
 }
 
+#[derive(Serialize)]
+struct Event {
+    id: u64,
+    tick: u32,
+    kind: &'static str,
+    actor: u32,
+    target: u32,
+    x: f32,
+    y: f32,
+    amount: f32,
+}
+
+#[derive(Default)]
+struct Journal {
+    seq: u64,
+    events: std::collections::VecDeque<Event>,
+}
+impl Journal {
+    fn record(
+        &mut self,
+        tick: u32,
+        kind: &'static str,
+        actor: u32,
+        target: u32,
+        point: [f32; 2],
+        amount: f32,
+    ) {
+        self.seq += 1;
+        self.events.push_back(Event {
+            id: self.seq,
+            tick,
+            kind,
+            actor,
+            target,
+            x: point[0],
+            y: point[1],
+            amount,
+        });
+    }
+}
+
 pub struct Game {
     pub map: Map,
     pub catalog: Catalog,
@@ -153,6 +194,7 @@ pub struct Game {
     bullets: Vec<Bullet>,
     threats: Vec<Threat>,
     dev_hp: f32,
+    journal: Journal,
 }
 
 impl Default for Game {
@@ -172,6 +214,7 @@ impl Default for Game {
             bullets: vec![],
             threats: vec![],
             dev_hp: DEV_MAX,
+            journal: Journal::default(),
         }
     }
 }
@@ -297,6 +340,7 @@ impl Game {
         self.session += 1;
         self.tick = 0;
         self.next = 100;
+        self.journal = Journal::default();
         self.dev_hp = DEV_MAX;
         self.enemies.clear();
         self.bullets.clear();
@@ -332,6 +376,14 @@ impl Game {
             return;
         }
         self.tick += 1;
+        while self
+            .journal
+            .events
+            .front()
+            .is_some_and(|e| self.tick - e.tick >= HZ * 2)
+        {
+            self.journal.events.pop_front();
+        }
         for p in self.players.values_mut().filter(|p| p.hp > 0.) {
             if self.tick - p.last_input > HZ / 2 {
                 p.dir = [0.; 2];
@@ -385,7 +437,14 @@ impl Game {
                 .filter_map(|e| contact([b.x, b.y], [x, y], [e.x, e.y], e.r + 3.).map(|t| (t, e)))
                 .min_by(|a, b| a.0.total_cmp(&b.0));
             if let Some((_, e)) = hit {
-                e.hp -= 10.;
+                let amount = e.hp.min(10.);
+                e.hp -= amount;
+                self.journal
+                    .record(self.tick, "enemy_hit", b.owner, e.id, [e.x, e.y], amount);
+                if e.hp == 0. {
+                    self.journal
+                        .record(self.tick, "enemy_defeated", b.owner, e.id, [e.x, e.y], 0.);
+                }
                 return false;
             }
             b.x = x;
@@ -396,6 +455,10 @@ impl Game {
         let (_, dx, dy) = self.map.devs[0];
         let boss = self.enemies.iter().any(|e| e.art == "shizik");
         if !boss {
+            for t in &self.threats {
+                self.journal
+                    .record(self.tick, "cancel", t.id, 0, [t.x, t.y], 0.);
+            }
             self.threats.clear();
         }
         for e in self.enemies.iter_mut().filter(|e| e.art != "shizik") {
@@ -420,6 +483,8 @@ impl Game {
             }
             for (x, y) in targets {
                 self.next += 1;
+                self.journal
+                    .record(self.tick, "telegraph", self.next, 0, [x, y], 0.);
                 self.threats.push(Threat {
                     id: self.next,
                     x,
@@ -444,7 +509,16 @@ impl Game {
             for p in self.players.values_mut().filter(|p| p.hp > 0.) {
                 if !t.hit.contains(&p.id) && (p.x - t.x).hypot(p.y - t.y) <= t.r + R {
                     t.hit.push(p.id);
+                    let before = p.hp;
                     p.hit(24.);
+                    self.journal.record(
+                        self.tick,
+                        "player_hit",
+                        t.id,
+                        p.id,
+                        [p.x, p.y],
+                        before - p.hp,
+                    );
                 }
             }
         }
@@ -464,7 +538,8 @@ impl Game {
     pub fn snapshot(&self) -> Value {
         json!({"op":"full","v":PROTOCOL,"session":self.session,"tick":self.tick,"phase":self.phase,
             "host":self.host,"players":self.players.values().collect::<Vec<_>>(),
-            "dev_hp":self.dev_hp,"enemies":self.enemies,"bullets":self.bullets,"threats":self.threats})
+            "dev_hp":self.dev_hp,"enemies":self.enemies,"bullets":self.bullets,"threats":self.threats,
+            "events":self.journal.events})
     }
 }
 
