@@ -1,0 +1,177 @@
+//! Exercise only public commands, including movement, shop debits and voting.
+use super::*;
+
+fn run(map: &str, difficulty: u8) -> Game {
+    let mut g = Game::default();
+    g.join(1).unwrap();
+    g.command(
+        1,
+        1,
+        Configure {
+            map: map.into(),
+            mode: Mode::Campaign,
+        },
+    )
+    .unwrap();
+    g.command(
+        1,
+        1,
+        Select {
+            class: "context".into(),
+        },
+    )
+    .unwrap();
+    g.command(1, 1, Difficulty { value: difficulty }).unwrap();
+    g.command(1, 1, Ready { value: true }).unwrap();
+    g.command(1, 1, Start).unwrap();
+    let mut seq = 0;
+    let mut previous = 0;
+    for _ in 0..(HZ * 3600) {
+        let wave = g.wave;
+        let p = &g.players[&1];
+        if wave != previous {
+            println!(
+                "wave {wave}, hp {:.0}/{}, developer {:.0}, wallet {}",
+                p.hp, p.max_hp, g.objectives[0].hp, p.wallet
+            );
+            previous = wave;
+        }
+        if let Some(o) = &p.offer {
+            let score = |key: &str| match key {
+                "common.wave.021" => 100,
+                "common.boss.005" => 98,
+                "common.boss.013" => 97,
+                "common.boss.014" => 96,
+                "context.boss.015" | "context.boss.008" => 95,
+                "common.wave.001" if p.w(1) < 2. => 93,
+                "context.wave.015" | "context.wave.004" | "context.wave.019"
+                | "context.wave.023" => 91,
+                "common.wave.020" if p.max_hp < 400 => 90,
+                k if k.starts_with("common.shop.") => match g.catalog.shop[k].stat.as_str() {
+                    "common.hp" if p.max_hp < 500 => 99,
+                    "common.primary_rate" => 93,
+                    "common.damage" => 92,
+                    "common.secondary_haste" => 87,
+                    _ => 50,
+                },
+                "context.wave.001" | "context.wave.043" | "context.wave.047"
+                | "context.wave.051" => 85,
+                "common.wave.017" | "common.wave.018" | "common.wave.010" | "common.wave.011"
+                | "common.wave.013" => 0,
+                k if k.starts_with("context.") => 80,
+                _ => 60,
+            };
+            let talent = o.choices.iter().max_by_key(|k| score(k)).unwrap().clone();
+            g.command(
+                1,
+                g.session,
+                Choose {
+                    offer: o.id,
+                    talent,
+                },
+            )
+            .unwrap();
+        } else {
+            let cmd = match g.phase {
+                "practice" if g.tick % 4 == 0 => {
+                    let o = g
+                        .objectives
+                        .iter()
+                        .filter(|o| o.critical)
+                        .min_by(|a, b| a.hp.total_cmp(&b.hp))
+                        .unwrap();
+                    let target = g.enemies.iter().min_by(|a, b| {
+                        (a.x - p.x)
+                            .hypot(a.y - p.y)
+                            .total_cmp(&(b.x - p.x).hypot(b.y - p.y))
+                    });
+                    let (x, y) = match target {
+                        Some(e) if e.boss || g.run.remaining < 3 => (e.x, e.y),
+                        _ => (o.x, o.y),
+                    };
+                    let a = g.tick as f32 * 0.038;
+                    let r = if wave % 4 == 0 { 105. } else { 82. };
+                    let (x, y) = (x + a.cos() * r, y + a.sin() * r);
+                    let distance = (x - p.x).hypot(y - p.y);
+                    let travel = if distance > 7. { 1. / distance } else { 0. };
+                    seq += 1;
+                    Some(Input {
+                        seq,
+                        dx: (x - p.x) * travel,
+                        dy: (y - p.y) * travel,
+                        angle: 0.,
+                        cursor: 0.,
+                        action: None,
+                        fire: true,
+                        reload: false,
+                        interact: false,
+                        shift: false,
+                        secondary: p.secondary_until <= g.tick,
+                    })
+                }
+                "shop" if !p.confirmed && p.wallet >= 150 => Some(Buy {
+                    wave,
+                    tx: p.last_tx + 1,
+                    price: 150,
+                    focus: if p.max_hp < 400 { "defense" } else { "attack" }.into(),
+                }),
+                "shop" if !p.confirmed => Some(Continue { wave }),
+                "vote" if p.vote.is_none() => Some(Vote {
+                    wave,
+                    project: *g
+                        .run
+                        .ballot
+                        .iter()
+                        .max_by_key(|&&i| {
+                            [50, 90, 75, 20, 45, 0, 80, 85, 40, 0, 70, 65, 52, 60, 55][i as usize]
+                        })
+                        .unwrap(),
+                }),
+                "won" | "lost" => break,
+                _ => None,
+            };
+            if let Some(cmd) = cmd {
+                g.command(1, g.session, cmd).unwrap();
+            }
+        }
+        g.step();
+    }
+    println!(
+        "{} tick {}, wave {}, remaining {}, hp {}, developer {}",
+        g.phase, g.tick, g.wave, g.run.remaining, g.players[&1].hp, g.objectives[0].hp
+    );
+    g
+}
+#[test]
+fn solo_campaign_commands() {
+    let g = run("campus", 0);
+    assert_eq!(g.phase, "won");
+    assert_eq!(g.wave, 36);
+    assert_eq!(g.run.projects.len(), 9);
+}
+
+#[test]
+#[ignore = "explicit bot balance survey, no claim of human success"]
+fn campaign_matrix() {
+    let mut rows = vec![];
+    for map in ["campus", "complex", "twin"] {
+        for difficulty in 0..=3 {
+            let g = run(map, difficulty);
+            let p = &g.players[&1];
+            rows.push(json!({"map":map,"difficulty":difficulty,"wave":g.wave,"phase":g.phase,"ticks":g.tick,"hp":p.hp,
+ "goals":g.objectives.iter().filter(|o|o.critical).map(|o|o.hp).collect::<Vec<_>>(),
+ "wallet":p.wallet,"completed":p.stats.completed,"projects":g.run.projects,"levels":p.levels}));
+        }
+    }
+    if let Ok(path) = std::env::var("SESSION_CAMPAIGN_REPORT") {
+        std::fs::write(
+            path,
+            serde_json::to_string_pretty(
+                &json!({"class":"context","hz":HZ,"seed":211,"players":1,"runs":rows}),
+            )
+            .unwrap()
+                + "\n",
+        )
+        .unwrap();
+    }
+}
