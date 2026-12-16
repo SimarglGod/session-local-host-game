@@ -220,6 +220,7 @@ fn sweep_removes_only_hostile_projectiles_in_front() {
         (3, "bullet", 100.),
     ] {
         g.bullets.push(Bullet {
+            flight: Default::default(),
             ignore: None,
             id,
             kind,

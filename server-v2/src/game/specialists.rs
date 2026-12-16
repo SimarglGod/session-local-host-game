@@ -70,6 +70,11 @@ pub(super) struct Line {
 }
 #[derive(Default, Serialize)]
 pub(super) struct Field {
+    pub rings: Vec<context::Ring>,
+    pub echoes: Vec<context::Echo>,
+    pub electric: Vec<network::Field>,
+    pub controlled: BTreeMap<u32, u32>,
+    pub flames: Vec<spam::Flame>,
     pub shapes: Vec<context::Shape>,
     pub units: Vec<squad::Unit>,
     pub drones: Vec<arsenal::Drone>,
@@ -146,7 +151,7 @@ impl Player {
                         0.
                     }
             }
-            Some(2) if self.boost_until > now => 1.8,
+            Some(2) if self.boost_until > now => 1.8 + 0.2 * self.skill(73) as f32,
             Some(5) if self.boost_until > now => 1.1,
             _ => 1.,
         }

@@ -67,6 +67,7 @@ fn run(players: usize, enemies: usize, bullets: usize, seconds: u32) -> Value {
             let speed = if hostile { 210. } else { 760. };
             g.next += 1;
             g.bullets.push(Bullet {
+                flight: Default::default(),
                 ignore: None,
                 id: g.next,
                 owner: if hostile { g.enemies[0].id } else { 1 },

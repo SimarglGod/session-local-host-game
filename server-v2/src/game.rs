@@ -11,9 +11,11 @@ mod combat;
 mod context;
 mod infection;
 mod nav;
+mod network;
 mod patcher;
 mod progression;
 mod pusher;
+mod spam;
 mod specialists;
 mod squad;
 mod stats;
@@ -145,6 +147,18 @@ pub enum Command {
     },
 }
 
+struct Loadout {
+    wave: [u32; 128],
+    boss: [u32; 16],
+}
+impl Default for Loadout {
+    fn default() -> Self {
+        Self {
+            wave: [0; 128],
+            boss: [0; 16],
+        }
+    }
+}
 #[derive(Default, Serialize)]
 pub struct Player {
     pub id: u32,
@@ -185,6 +199,12 @@ pub struct Player {
     confirmed: bool,
     vote: Option<u8>,
     last_tx: u32,
+    #[serde(skip)]
+    loadout: Loadout,
+    spam: spam::State,
+    computer: network::Computer,
+    #[serde(skip)]
+    aura_state: context::State,
     stats: stats::Stats,
     levels: BTreeMap<String, u32>,
     kit: specialists::Kit,
@@ -232,12 +252,36 @@ impl Player {
     }
     fn hit(&mut self, now: u32, amount: f32) -> f32 {
         let armor = self.armor();
+        let amount = if self.class == Some(2) {
+            amount
+                * if self.boost_until > now && self.skill(79) > 0 {
+                    0.5
+                } else {
+                    1.
+                }
+                * if self.overload_until > now && self.skill(71) > 0 {
+                    0.5
+                } else {
+                    1.
+                }
+        } else {
+            amount
+        };
         let amount = amount
             * (1. + 0.5 * self.w(21))
             * (1. - 0.30 * self.l(9))
             * (1. - 0.10 * self.project(4));
         let lost = self.protection.damage(&mut self.hp, now, amount, armor);
         if lost > 0. {
+            if self.class == Some(2) && self.legend(9) > 0 {
+                if self.aura_state.armor.len() >= 10 {
+                    self.aura_state.armor.pop_front();
+                }
+                self.aura_state.armor.push_back(now + 5 * HZ);
+            }
+            if self.class == Some(1) {
+                self.computer.hit = now;
+            }
             if self.w(7) > 0. {
                 self.stats.adrenaline = now + 2 * HZ;
             }
@@ -253,6 +297,11 @@ impl Player {
                 self.hp = self.max_hp as f32 * 0.3;
                 self.protection.immune_until = now + 2 * HZ;
             }
+        }
+        if lost > 0. && self.hp == 0. && self.aura_state.covered && !self.aura_state.rescued {
+            self.aura_state.rescued = true;
+            self.hp = self.max_hp as f32 * 0.3;
+            self.protection.immune_until = now + 2 * HZ;
         }
         if lost > 0. && self.hp == 0. {
             self.downed_until = now + HZ * 30;
@@ -276,6 +325,10 @@ struct Enemy {
     boss: bool,
     elite: bool,
     #[serde(skip)]
+    signal: network::Signal,
+    #[serde(skip)]
+    status: spam::Status,
+    #[serde(skip)]
     motion: campaign::Motion,
     #[serde(skip)]
     condition: patcher::Condition,
@@ -294,6 +347,8 @@ struct Enemy {
 }
 #[derive(Serialize)]
 struct Bullet {
+    #[serde(skip)]
+    flight: spam::Flight,
     #[serde(skip)]
     ignore: Option<u32>,
     id: u32,
@@ -695,7 +750,7 @@ impl Game {
             self.auxiliary_effects();
             for p in self.players.values_mut() {
                 let regen = p.recovery();
-                combat::heal(&mut p.hp, p.max_hp as f32, regen);
+                p.restore(regen);
             }
         }
         self.before_combat();
@@ -706,7 +761,9 @@ impl Game {
         self.specialists();
         self.spread();
         self.projectiles();
+        self.fire_effects();
         self.after_combat();
+        self.commands();
         if self.mode.campaign() {
             self.credit();
         }
@@ -715,6 +772,15 @@ impl Game {
         let [dx, dy] = self.center();
         let boss = self.enemies.iter().any(|e| e.boss);
         let intensity = self.intensity()
+            * if self
+                .enemies
+                .iter()
+                .any(|e| e.boss && e.signal.until > self.tick)
+            {
+                0.7
+            } else {
+                1.
+            }
             * self
                 .enemies
                 .iter()

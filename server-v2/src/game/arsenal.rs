@@ -7,7 +7,12 @@ pub(super) struct Drone {
     y: f32,
     angle: f32,
 }
-fn nearest(enemies: &[Enemy], origin: [f32; 2], range: f32, skip: &[usize]) -> Option<usize> {
+pub(super) fn nearest(
+    enemies: &[Enemy],
+    origin: [f32; 2],
+    range: f32,
+    skip: &[usize],
+) -> Option<usize> {
     enemies
         .iter()
         .enumerate()
@@ -30,8 +35,9 @@ impl Game {
         else {
             return;
         };
-        if p.level("autocomplete.wave.014") + p.level("autocomplete.boss.015") > 0 {
-            p.control.automatic += (1. + 0.25 * p.per_boss("autocomplete.boss.015") as f64)
+        if p.skill(14) + p.legend(15) + p.legend(5) + p.skill(71) > 0 {
+            p.control.automatic += (1. + 0.75 * p.skill(71) as f64)
+                * (1. + 0.25 * p.per_boss("autocomplete.boss.015") as f64)
                 * (1. + 0.2 * p.level("autocomplete.wave.015") as f64)
                 / (1.6 * HZ as f64);
             let launches = p.control.automatic.floor() as u32;
@@ -42,11 +48,13 @@ impl Game {
                 };
                 let e = &self.enemies[i];
                 let aim = (e.y - p.y).atan2(e.x - p.x);
-                let count = 1 + p.level("autocomplete.wave.017");
+                let count =
+                    1 + p.skill(17) + p.legend(5) * (p.rockets() - 1 + p.skill(11) + p.skill(4));
                 for j in 0..count {
                     let a = aim + (j as f32 - (count - 1) as f32 * 0.5) * 0.14;
                     self.next += 1;
                     self.bullets.push(Bullet {
+                        flight: Default::default(),
                         ignore: None,
                         id: self.next,
                         owner: p.id,
@@ -64,6 +72,9 @@ impl Game {
         if p.level("autocomplete.wave.019")
             + p.level("autocomplete.boss.002")
             + p.level("autocomplete.boss.003")
+            + p.legend(10)
+            + p.legend(11)
+            + p.legend(12)
             == 0
         {
             return;
@@ -77,7 +88,15 @@ impl Game {
             / HZ as f64;
         let shots = p.control.drone_clock.floor() as u32;
         p.control.drone_clock -= shots as f64;
-        let count = 2 + p.level("autocomplete.wave.020");
+        let shots = shots + u32::from(std::mem::take(&mut p.computer.drone_salvo));
+        let raw = 2 + p.skill(20) + 4 * p.skill(72);
+        let count = if p.legend(11) > 0 {
+            1
+        } else if p.skill(24) > 0 {
+            raw.div_ceil(2)
+        } else {
+            raw
+        };
         for j in 0..count {
             let a = TAU * (j as f32 / count as f32 + now as f32 / (4. * HZ as f32));
             let (x, y) = (p.x + a.cos() * 78., p.y + a.sin() * 78.);
@@ -90,6 +109,7 @@ impl Game {
             if now % (HZ * 3 / 2) == 0 && p.level("autocomplete.boss.003") > 0 {
                 self.next += 1;
                 self.bullets.push(Bullet {
+                    flight: Default::default(),
                     ignore: None,
                     id: self.next,
                     owner: p.id,
@@ -102,12 +122,34 @@ impl Game {
                     vy: angle.sin() * 430.,
                 });
             }
+            let multiplier = if p.legend(11) > 0 {
+                3. * raw as f32
+            } else if p.skill(24) > 0 && j < raw / 2 {
+                5.
+            } else {
+                1.
+            };
+            if p.legend(12) > 0 && shots > 0 {
+                network::Electricity {
+                    now,
+                    enemies: &mut self.enemies,
+                    log: &mut self.journal,
+                    lines: &mut self.field.lines,
+                    fields: &mut self.field.electric,
+                    rng: &mut self.rng,
+                }
+                .arc(p, [x, y], None, 13. * multiplier);
+            }
             let extra = p.level("autocomplete.wave.023");
             for _ in 0..shots {
                 for k in 0..=extra {
                     let dir = angle + 0.07 * (k as f32 - extra as f32 * 0.5);
                     self.next += 1;
                     self.bullets.push(Bullet {
+                        flight: spam::Flight {
+                            power: multiplier,
+                            ..Default::default()
+                        },
                         ignore: None,
                         id: self.next,
                         owner: p.id,
@@ -126,18 +168,23 @@ impl Game {
 }
 impl Bullet {
     pub(super) fn homing(&self) -> bool {
-        matches!(self.kind, "missile" | "auto_missile" | "barrage")
+        matches!(
+            self.kind,
+            "missile" | "auto_missile" | "barrage" | "echo_missile"
+        )
     }
     pub(super) fn strength(&self, p: &Player) -> f32 {
         match self.kind {
-            "missile" => 120.,
+            "missile" | "echo_missile" => 120. * (1. - 0.25 * p.skill(71) as f32),
             "barrage" => 120. * (1. + p.bonus("autocomplete.secondary_damage")),
             "auto_missile" => 48. * (1. + 0.25 * p.level("autocomplete.wave.016") as f32),
             "drone" => {
-                13. * (1.
-                    + 0.1
-                        * (1 + p.level("autocomplete.wave.020")) as f32
-                        * p.level("autocomplete.boss.002") as f32)
+                (13. + p.computer.drone_bonus)
+                    * (1. - 0.25 * p.skill(72) as f32)
+                    * (1.
+                        + 0.1
+                            * (1 + p.level("autocomplete.wave.020")) as f32
+                            * p.level("autocomplete.boss.002") as f32)
                     * (1. + 0.20 * p.level("autocomplete.wave.021") as f32)
             }
             "shard" => 5.,
@@ -148,6 +195,10 @@ impl Bullet {
 
 pub(super) struct Impacts<'a> {
     pub now: u32,
+    pub map: &'a Map,
+    pub rng: &'a mut StdRng,
+    pub electric: &'a mut Vec<network::Field>,
+    pub flames: &'a mut Vec<spam::Flame>,
     pub enemies: &'a mut [Enemy],
     pub grid: &'a Spatial,
     pub log: &'a mut Journal,
@@ -156,7 +207,7 @@ pub(super) struct Impacts<'a> {
     pub lines: &'a mut Vec<Line>,
 }
 impl Impacts<'_> {
-    pub fn hit(&mut self, b: &Bullet, p: &Player, i: usize) {
+    pub fn hit(&mut self, b: &Bullet, p: &mut Player, i: usize) {
         let flight = ((2.4 * HZ as f32).ceil() - (b.expires.saturating_sub(self.now)) as f32)
             .max(0.)
             / HZ as f32;
@@ -166,16 +217,93 @@ impl Impacts<'_> {
             } else {
                 1.
             };
+        let spam = p.class == Some(0) && b.spam_active(p);
         let target = &mut self.enemies[i];
+        let mut damage = damage
+            * if b.flight.power > 0. {
+                b.flight.power
+            } else {
+                1.
+            };
+        if b.homing() {
+            damage *= (1. + 0.6 * p.skill(70) as f32) * (1. + 1.5 * p.skill(74) as f32);
+            damage += (damage * 0.5 * p.skill(13) as f32)
+                .min((target.protection.shield - damage).max(0.));
+            if p.skill(12) > 0 {
+                target.status.slow_until = self.now + 2 * HZ;
+                target.status.slow = 0.1 * p.skill(12) as f32;
+            }
+        }
+        if spam {
+            let f = &b.flight;
+            damage *= (1. - 0.2 * p.skill(36) as f32)
+                * (1. + 0.6 * p.skill(37) as f32)
+                * (1. + 1.5 * p.skill(41) as f32)
+                * (1.
+                    + 0.25 * (p.legend(6) * f.pierces) as f32
+                    + 0.15 * (p.legend(7) * f.bounce) as f32);
+            damage += (0.2 * p.skill(19) as f32 * damage)
+                .min((target.protection.shield - damage).max(0.));
+            if p.skill(21) > 0 && rand::Rng::random_range(self.rng, 0..100) < p.skill(21) * 10 {
+                target.status.stun = self.now + HZ / 3;
+            }
+            if p.skill(22) > 0 {
+                target.status.slow_until = self.now + HZ * 2;
+                target.status.slow = 0.08 * p.skill(22) as f32;
+            }
+            if p.skill(30) + p.legend(10) > 0 {
+                target.status.burning = self.now + 3 * HZ;
+                target.status.source = p.id;
+            }
+            if p.skill(18) > 0 && !target.boss {
+                let dist = 12. * (1. + 0.2 * p.skill(18) as f32) / b.vx.hypot(b.vy).max(1.);
+                let (x, y) = (target.x + b.vx * dist, target.y + b.vy * dist);
+                if self.map.free(x, y, target.r) {
+                    target.x = x;
+                    target.y = y;
+                }
+            }
+        }
         let (x, y) = (target.x, target.y);
         let parent = target.id;
-        target.impact(self.now, p.id, damage, self.log);
+        target.armored_hit(
+            self.now,
+            p.id,
+            damage,
+            if spam { 0.08 * p.skill(20) as f32 } else { 0. },
+            self.log,
+        );
         // Only a primary bullet can create fragments. They are processed next tick.
-        if b.kind == "bullet" {
-            let mut count = 2 * p.level("spammer.wave.028");
+        if b.kind == "bullet" && p.legend(3) > 0 && b.flight.generation < 2 {
+            let generation = b.flight.generation + 1;
+            spam::radial(
+                self.spawned,
+                self.next,
+                self.now,
+                p.id,
+                [x, y],
+                3,
+                "bullet",
+                1. - 0.4 * generation as f32,
+                Some(parent),
+                generation,
+            );
+        }
+        if b.kind == "bullet" || spam && p.legend(1) > 0 {
+            let mut count = 2 * p.skill(28).max(p.legend(1));
             if p.level("spammer.wave.027") + p.level("spammer.boss.005") > 0 {
                 let power = p.level("spammer.boss.005") as f32;
                 let radius = 70. * (1. + power).sqrt();
+                if p.skill(32) > 0 {
+                    self.flames.push(spam::Flame {
+                        x,
+                        y,
+                        r: radius,
+                        end: self.now + 3 * HZ,
+                        owner: p.id,
+                        dps: 5.,
+                    });
+                }
                 self.log
                     .record(self.now, "blast", b.id, target.id, [x, y], radius);
                 for index in self.grid.nearby(x, y, radius) {
@@ -186,10 +314,14 @@ impl Impacts<'_> {
                 }
                 count += 4 * p.level("spammer.wave.031");
             }
+            if b.kind == "shard" {
+                count = 0;
+            }
             for n in 0..count {
                 let a = TAU * n as f32 / count as f32;
                 *self.next += 1;
                 self.spawned.push(Bullet {
+                    flight: Default::default(),
                     ignore: Some(parent),
                     id: *self.next,
                     owner: p.id,
@@ -203,27 +335,41 @@ impl Impacts<'_> {
                 });
             }
         }
-        if (b.homing() && p.level("autocomplete.wave.053") > 0)
-            || (b.kind == "drone" && p.level("autocomplete.wave.056") > 0)
-        {
-            let mut from = [x, y];
-            let mut visited = vec![i];
-            for _ in 0..3 {
-                let Some(j) = nearest(self.enemies, from, 190., &visited) else {
-                    break;
-                };
-                visited.push(j);
-                let e = &mut self.enemies[j];
-                e.impact(self.now, p.id, damage * 0.35, self.log);
-                let to = [e.x, e.y];
-                self.lines.push(Line {
-                    width: 3.,
-                    start: from,
-                    end: to,
-                    kind: "arc",
-                    until: self.now + 9,
-                });
-                from = to;
+        if p.class == Some(1) {
+            if b.kind == "drone" && self.enemies[i].hp <= 0. && p.legend(10) > 0 {
+                p.computer.drone_bonus += 0.5;
+            }
+            if b.kind == "echo_missile" && self.enemies[i].hp <= 0. {
+                self.enemies[i].signal.no_spawn = true;
+            }
+            let chance = match b.kind {
+                "drone" => 15 * p.skill(42),
+                "barrage" if p.skill(45) > 0 => 100,
+                "auto_missile" if p.skill(44) > 0 => 30,
+                _ => {
+                    25 * p
+                        .skill(41)
+                        .max(p.legend(4))
+                        .max(p.legend(8))
+                        .max(p.legend(14))
+                }
+            };
+            if chance > 0 && rand::Rng::random_range(self.rng, 0..100) < chance + 10 * p.skill(47) {
+                network::control(self.enemies, i, p, self.now);
+            }
+            if b.homing()
+                && (p.skill(53) + p.legend(9) > 0 || b.kind == "barrage" && p.skill(57) > 0)
+                || b.kind == "drone" && p.skill(56) > 0
+            {
+                network::Electricity {
+                    now: self.now,
+                    enemies: self.enemies,
+                    log: self.log,
+                    lines: self.lines,
+                    fields: self.electric,
+                    rng: self.rng,
+                }
+                .arc(p, [x, y], Some(i), damage * 0.35);
             }
         }
     }

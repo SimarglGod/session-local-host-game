@@ -22,6 +22,23 @@ impl Sweep {
 }
 impl Enemy {
     pub(super) fn impact(&mut self, now: u32, owner: u32, damage: f32, log: &mut Journal) {
+        self.armored_hit(now, owner, damage, 0., log)
+    }
+    pub(super) fn armored_hit(
+        &mut self,
+        now: u32,
+        owner: u32,
+        damage: f32,
+        penetration: f32,
+        log: &mut Journal,
+    ) {
+        let armor = if self.elite {
+            20.
+        } else if self.boss && self.weight == 0 && self.speed > 0. {
+            10.
+        } else {
+            0.
+        };
         let damage = if let Some(power) = log.power.get(&owner) {
             let mult = if self.boss {
                 power.boss
@@ -40,9 +57,12 @@ impl Enemy {
         } else {
             damage
         };
-        let amount =
-            self.protection
-                .damage(&mut self.hp, now, damage * self.condition.incoming(now), 0.);
+        let amount = self.protection.damage(
+            &mut self.hp,
+            now,
+            damage * self.condition.incoming(now) * (1. + self.status.exposed),
+            armor * (1. - penetration),
+        );
         if amount <= 0. {
             return;
         }
@@ -66,7 +86,16 @@ impl Player {
                 0 => {
                     self.dash = [vx, vy];
                     self.dash_ticks = (HZ as f32 * 0.18).round() as u32;
-                    self.shift_until = tick + self.cd(4, true);
+                    self.spam.dashes.retain(|&t| t > tick);
+                    self.spam.dashes.push(tick + self.cd(4, true));
+                    self.shift_until = if self.spam.dashes.len() > self.skill(26) as usize {
+                        self.spam.dashes[0]
+                    } else {
+                        tick + 1
+                    };
+                    self.ammo = (self.ammo
+                        + (self.magazine() as f32 * 0.15 * self.skill(25) as f32).round() as u32)
+                        .min(self.magazine());
                 }
                 1 => {
                     for distance in
@@ -75,16 +104,36 @@ impl Player {
                         let x = self.x + vx * distance as f32;
                         let y = self.y + vy * distance as f32;
                         if map.free(x, y, R) {
+                            self.computer.skip = Some([self.x, self.y]);
                             self.x = x;
                             self.y = y;
-                            self.shift_until = tick + self.cd(5, true);
+                            self.computer.skips.retain(|&t| t > tick);
+                            self.computer.skips.push(tick + self.cd(5, true));
+                            self.shift_until =
+                                if self.computer.skips.len() > self.skill(36) as usize {
+                                    self.computer.skips[0]
+                                } else {
+                                    tick + 1
+                                };
                             break;
                         }
                     }
                 }
                 2 => {
-                    self.boost_until = tick + 2 * HZ;
-                    self.shift_until = tick + self.cd(6, true);
+                    self.boost_until = tick + 2 * HZ + self.skill(72) * HZ / 2;
+                    self.aura_state.shifts.retain(|&t| t > tick);
+                    self.aura_state.shifts.push(tick + self.cd(6, true));
+                    self.shift_until = if self.aura_state.shifts.len() > self.skill(78) as usize {
+                        self.aura_state.shifts[0]
+                    } else {
+                        tick + 1
+                    };
+                    self.protection.shield += 30. * self.skill(74) as f32 * self.shield();
+                    if self.skill(76) > 0 {
+                        self.stats.slow_until = 0;
+                    }
+                    let heal = self.max_hp as f32 * 0.1 * self.skill(75) as f32 * self.healing();
+                    self.restore(heal);
                     if self.level("context.boss.012") > 0 {
                         self.secondary_until = self.secondary_until.saturating_sub(3 * HZ);
                     }
@@ -141,8 +190,7 @@ impl Game {
             let alt = std::mem::take(&mut p.secondary) && now >= p.secondary_until;
             match p.class.unwrap() {
                 0 => {
-                    if alt {
-                        p.secondary_until = now + p.cd(10, false);
+                    if p.sweep_due(now, alt) {
                         let scale = 1. + 0.25 * p.level("spammer.wave.033") as f32;
                         for direction in 0..if p.level("spammer.boss.008") > 0 {
                             4
@@ -157,8 +205,23 @@ impl Game {
                                 half_width: 100. * scale,
                                 end: now + 10,
                             };
-                            self.bullets
-                                .retain(|b| b.kind != "hostile" || !s.contains(b.x, b.y, b.r));
+
+                            self.bullets.retain_mut(|b| {
+                                if b.kind != "hostile" || !s.contains(b.x, b.y, b.r) {
+                                    return true;
+                                }
+                                p.ammo = (p.ammo + p.skill(34)).min(p.magazine());
+                                if p.legend(9) == 0 {
+                                    return false;
+                                }
+                                b.owner = p.id;
+                                b.kind = "bullet";
+                                b.vx *= -1.;
+                                b.vy *= -1.;
+                                b.flight.changed = true;
+                                b.flight.start = now;
+                                true
+                            });
                             for e in &mut self.enemies {
                                 if s.contains(e.x, e.y, e.r) {
                                     e.impact(
@@ -172,181 +235,29 @@ impl Game {
                             self.sweeps.push(s);
                         }
                     }
-                    if p.reload > 0 {
-                        p.reload -= 1;
-                        if p.reload == 0 {
-                            p.ammo = p.magazine();
-                        }
-                    }
-                    if (p.fire || p.control.press) && p.reload == 0 && p.due(now, 8. * p.rate()) {
-                        let (guns, spread) = p.kit.volley.unwrap();
-                        let count = guns.min(p.ammo);
-                        p.ammo -= count;
-                        if p.ammo == 0 {
-                            p.reload = p.reload_ticks();
-                        }
-                        for i in 0..count {
-                            let angle = p.angle
-                                + spread
-                                    * (i as f32 / count.saturating_sub(1).max(1) as f32
-                                        - if count > 1 { 0.5 } else { 0. });
-                            let speed = 760. * (1. + p.bonus("spammer.speed"));
-                            let range = 1140. * (1. + p.bonus("spammer.range"));
-                            self.next += 1;
-                            self.bullets.push(Bullet {
-                                ignore: None,
-                                id: self.next,
-                                owner: p.id,
-                                x: p.x,
-                                y: p.y,
-                                kind: "bullet",
-                                expires: now + (range * HZ as f32 / speed).ceil() as u32 + 1,
-                                r: 3. * (1. + p.bonus("spammer.size")),
-                                vx: angle.cos() * speed,
-                                vy: angle.sin() * speed,
-                            });
-                        }
-                    }
+                    p.fire_spam(now, &mut self.next, &mut self.bullets, &mut self.rng);
                 }
                 1 => {
-                    let max = 3 + p.bonus("autocomplete.charges") as usize + p.project(13) as usize;
-                    p.charges.retain(|&t| t > now);
-                    let fire = (p.fire || p.control.press)
-                        && p.charges.len() < max
-                        && p.due(now, 2. * p.rate());
-                    let mut launch = |angle: f32, kind| {
-                        self.next += 1;
-                        self.bullets.push(Bullet {
-                            ignore: None,
-                            id: self.next,
-                            owner: p.id,
-                            x: p.x,
-                            y: p.y,
-                            kind,
-                            r: 7.,
-                            expires: now + (2.4 * HZ as f32).ceil() as u32,
-                            vx: angle.cos() * 430.,
-                            vy: angle.sin() * 430.,
-                        });
-                    };
-                    if fire {
-                        p.charges.push(now + p.charge_ticks(6));
-                        let (count, _) = p.kit.volley.unwrap();
-                        for i in 0..count {
-                            launch(
-                                p.angle + (i as f32 - (count - 1) as f32 * 0.5) * 0.14,
-                                "missile",
-                            );
-                        }
-                    }
-                    p.missiles = max - p.charges.len();
-                    if alt {
-                        p.secondary_until = now + p.cd(12, false);
-                        if p.level("autocomplete.wave.034") > 0 {
-                            p.charges.clear();
-                            p.missiles = max;
-                        }
-                        let count = 10 + 3 * p.level("autocomplete.wave.031");
-                        for i in 0..count {
-                            launch(p.angle + TAU * i as f32 / count as f32, "barrage")
-                        }
-                    }
+                    p.launch(now, alt, &mut self.next, &mut self.bullets, &mut self.rng);
                 }
-                2 => {
-                    if (p.fire || p.control.press) && now >= p.primary_until {
-                        p.primary_until = now
-                            + (3.2 * HZ as f32 / (1. + p.bonus("context.primary_haste"))).ceil()
-                                as u32;
-                    }
-                    if alt {
-                        p.secondary_until = now + p.cd(12, false);
-                        if p.level("context.boss.012") > 0 {
-                            p.shift_until = p.shift_until.saturating_sub(3 * HZ);
-                        }
-                        p.overload_until = now + p.duration(2.6, "context.secondary_duration");
-                    }
-                    let remaining = p.primary_until.saturating_sub(now) as f32
-                        * (1. + p.bonus("context.primary_haste"))
-                        / HZ as f32;
-                    let expansion = (1. - (remaining - 2.6).abs() / 0.6).clamp(0., 1.);
-                    let prior = p.aura;
-                    p.aura = if now < p.overload_until {
-                        540. * (1. + p.bonus("context.area")).sqrt()
-                    } else {
-                        180. * ((1. + p.bonus("context.area"))
-                            + (2. * expansion + expansion * expansion)
-                                * (1. + p.bonus("context.primary_area")))
-                        .sqrt()
-                    };
-                    p.control.peak = p.control.peak.max(prior);
-                    if prior > p.aura && (expansion == 0. || p.overload_until == now) {
-                        let prior = std::mem::take(&mut p.control.peak);
-                        if p.level("context.boss.003") > 0 {
-                            for e in &mut self.enemies {
-                                if (p.x - e.x).hypot(p.y - e.y) <= prior + e.r {
-                                    e.impact(now, p.id, 48., &mut self.journal);
-                                }
-                            }
-                        }
-                    }
-                    if p.level("context.boss.008") > 0 {
-                        let mut inside = BTreeMap::new();
-                        for e in &self.enemies {
-                            if (p.x - e.x).hypot(p.y - e.y) <= p.aura + e.r {
-                                inside.insert(
-                                    e.id,
-                                    p.control.aura_targets.get(&e.id).copied().unwrap_or(0) + 1,
-                                );
-                            }
-                        }
-                        p.control.aura_targets = inside;
-                    }
-                    if now % (HZ / 2) == 0 {
-                        for i in self.spatial.nearby(p.x, p.y, p.aura) {
-                            let e = &mut self.enemies[i];
-                            if (p.x - e.x).hypot(p.y - e.y) <= p.aura + e.r {
-                                let core = if (p.x - e.x).hypot(p.y - e.y)
-                                    <= 90. * (1. + 0.25 * p.level("context.wave.002") as f32).sqrt()
-                                        + e.r
-                                {
-                                    p.level("context.wave.001")
-                                } else {
-                                    0
-                                };
-                                e.impact(
-                                    now,
-                                    p.id,
-                                    (16. + 8.
-                                        * core as f32
-                                        * (1. + 0.2 * p.level("context.wave.002") as f32))
-                                        * (1.
-                                            + 0.1
-                                                * (p.control
-                                                    .aura_targets
-                                                    .get(&e.id)
-                                                    .copied()
-                                                    .unwrap_or(0)
-                                                    / HZ)
-                                                    as f32)
-                                        * p.rate()
-                                        * if now < p.overload_until {
-                                            (1. + p.bonus("context.secondary_damage"))
-                                                * (1. + p.level("context.boss.015") as f32)
-                                        } else {
-                                            1.
-                                        },
-                                    &mut self.journal,
-                                );
-                            }
-                        }
-                    }
-                }
+                2 => p.pulse(
+                    &self.map,
+                    now,
+                    alt,
+                    &mut self.enemies,
+                    &mut self.field,
+                    &mut self.journal,
+                ),
                 _ => {}
             }
         }
         if now % (HZ * 2) == 0 {
             for e in self.enemies.iter().filter(|e| {
-                (e.art == "ufo" || matches!(e.role, "ranged" | "special" | "elite")) && e.hp > 0.
+                (e.art == "ufo" || matches!(e.role, "ranged" | "special" | "elite"))
+                    && e.hp > 0.
+                    && now >= e.status.stun
+                    && now >= e.signal.until
+                    && (e.status.interval == 0 || now / 128 % 10 >= e.status.interval)
             }) {
                 if let Some(p) = self
                     .players
@@ -359,6 +270,7 @@ impl Game {
                     let angle = (p.y - e.y).atan2(p.x - e.x);
                     self.next += 1;
                     self.bullets.push(Bullet {
+                        flight: Default::default(),
                         ignore: None,
                         id: self.next,
                         owner: e.id,
@@ -379,22 +291,58 @@ impl Game {
         let now = self.tick;
         let scale = self.intensity();
         let mut spawned = vec![];
+        let mut reserved: BTreeMap<u32, f32> = BTreeMap::new();
         self.bullets.retain_mut(|b| {
+            let spam = self
+                .players
+                .get(&b.owner)
+                .filter(|p| p.class == Some(0) && b.kind != "hostile");
             if b.expires <= now {
-                return false;
+                if let Some(p) = spam {
+                    if b.spam_active(p) && p.skill(8) > 0 && !b.flight.returned {
+                        let dir = (p.y - b.y).atan2(p.x - b.x);
+                        let speed = b.vx.hypot(b.vy);
+                        b.vx = speed * dir.cos();
+                        b.vy = speed * dir.sin();
+                        b.flight.returned = true;
+                        b.flight.changed = true;
+                        b.expires = now + now.saturating_sub(b.flight.start).max(1);
+                        b.flight.passed.clear();
+                    } else {
+                        b.end_path(p, &mut self.next, &mut spawned, now);
+                        return false;
+                    }
+                } else {
+                    return false;
+                }
             }
             let rocket = b.homing();
             if rocket {
+                let owner = &self.players[&b.owner];
+                let distribute = owner.skill(5) + owner.skill(11) > 0;
                 let target = self
                     .spatial
                     .nearby(b.x, b.y, 760.)
                     .filter_map(|i| {
                         let e = &self.enemies[i];
                         let d = (e.x - b.x).hypot(e.y - b.y);
-                        (e.hp > 0. && d <= 760.).then_some((d, e))
+                        let taken = reserved.get(&e.id).copied().unwrap_or_default();
+                        let penalty = if distribute
+                            && (taken >= e.hp + e.protection.shield
+                                || owner.skill(11) > 0 && taken > 0.)
+                        {
+                            1000.
+                        } else {
+                            0.
+                        };
+                        (e.hp > 0. && (e.boss || now >= e.signal.until) && d <= 760.)
+                            .then_some((d + penalty, e))
                     })
                     .min_by(|a, b| a.0.total_cmp(&b.0).then(a.1.id.cmp(&b.1.id)));
                 if let Some((_, target)) = target {
+                    if distribute {
+                        *reserved.entry(target.id).or_default() += b.strength(owner);
+                    }
                     let direction = (target.y - b.y).atan2(target.x - b.x);
                     let angle = b.vy.atan2(b.vx);
                     let turn = (direction - angle).sin().atan2((direction - angle).cos());
@@ -407,6 +355,12 @@ impl Game {
             let x = b.x + b.vx / HZ as f32;
             let y = b.y + b.vy / HZ as f32;
             if !rocket && !self.map.free(x, y, b.r) {
+                if let Some(p) = spam {
+                    if b.wall(p, &self.map, x, y) {
+                        return true;
+                    }
+                    b.end_path(p, &mut self.next, &mut spawned, now);
+                }
                 return false;
             }
             if rocket && (x < 0. || y < 0. || x > self.map.w || y > self.map.h) {
@@ -436,7 +390,7 @@ impl Game {
                         .enemies
                         .iter()
                         .find(|e| e.id == b.owner)
-                        .map_or(1., |e| e.condition.output(now))
+                        .map_or(1., |e| e.condition.output(now) * (1. - e.status.suppressed))
                     * self.field.weakened.get(&b.owner).copied().unwrap_or(1.);
                 if let Some((t, u)) = unit
                     && hit.as_ref().is_none_or(|h| h.0 > t)
@@ -468,7 +422,11 @@ impl Game {
                 let hit = self
                     .spatial
                     .nearby(b.x, b.y, b.r + b.vx.hypot(b.vy) / HZ as f32)
-                    .filter(|&i| self.enemies[i].hp > 0. && Some(self.enemies[i].id) != b.ignore)
+                    .filter(|&i| {
+                        self.enemies[i].hp > 0.
+                            && Some(self.enemies[i].id) != b.ignore
+                            && !b.flight.passed.contains(&self.enemies[i].id)
+                    })
                     .filter_map(|i| {
                         let e = &self.enemies[i];
                         contact([b.x, b.y], [x, y], [e.x, e.y], e.r + b.r).map(|t| (t, i))
@@ -483,14 +441,29 @@ impl Game {
                         next: &mut self.next,
                         spawned: &mut spawned,
                         lines: &mut self.field.lines,
+                        electric: &mut self.field.electric,
+                        flames: &mut self.field.flames,
+                        map: &self.map,
+                        rng: &mut self.rng,
                     }
-                    .hit(b, &self.players[&b.owner], i);
+                    .hit(b, self.players.get_mut(&b.owner).unwrap(), i);
                     let p = self.players.get_mut(&b.owner).unwrap();
+                    if p.class == Some(1) {
+                        return false;
+                    }
                     if p.level("spammer.boss.002") > 0 {
                         p.control.refunds += 1;
                         if p.control.refunds % 3 == 0 {
                             p.ammo = (p.ammo + 1).min(p.magazine());
                         }
+                    }
+                    if p.class == Some(0) {
+                        if b.continue_after(p, &self.enemies, i) {
+                            b.x = x;
+                            b.y = y;
+                            return true;
+                        }
+                        b.end_path(p, &mut self.next, &mut spawned, now);
                     }
                     return false;
                 }

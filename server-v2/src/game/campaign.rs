@@ -140,6 +140,8 @@ impl Game {
             };
             self.next += 1;
             self.enemies.push(Enemy {
+                signal: Default::default(),
+                status: Default::default(),
                 motion: Default::default(),
                 condition: Default::default(),
                 id: self.next,
@@ -392,6 +394,7 @@ impl Game {
                 let speed = 140. + (i * 10 + j % 3 * 25) as f32;
                 self.next += 1;
                 self.bullets.push(Bullet {
+                    flight: Default::default(),
                     ignore: None,
                     id: self.next,
                     owner: e.id,

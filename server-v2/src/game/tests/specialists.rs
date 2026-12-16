@@ -45,7 +45,7 @@ fn allowlist_enforces_class_mode_host_limits_and_reset() {
         Err("ineligible")
     );
     assert_eq!(
-        g.command(1, 2, grant(1, "spammer.wave.002")),
+        g.command(1, 2, grant(1, "spammer.wave.999")),
         Err("unavailable")
     );
     for &key in talents::ACTIVE {
@@ -531,6 +531,7 @@ fn context_contact_and_single_support() {
     let [x, y] = g.field.shapes[0].a;
     for (id, x, y) in [(300, x, y), (301, 1700., 2050.)] {
         g.bullets.push(Bullet {
+            flight: Default::default(),
             id,
             owner: 123,
             kind: "hostile",
@@ -553,4 +554,169 @@ fn context_contact_and_single_support() {
     g.tick = 2 * HZ;
     g.geometry();
     assert!(g.bullets.is_empty());
+}
+
+#[test]
+fn repeat_and_reserve_magazines() {
+    let mut g = fixture(0);
+    give(&mut g, "spammer.wave.002", 1);
+    give(&mut g, "spammer.wave.007", 1);
+    g.players.get_mut(&1).unwrap().control.press = true;
+    for _ in 0..8 {
+        g.abilities();
+        g.tick += 1;
+    }
+    assert_eq!(g.bullets.len(), 4);
+    assert_eq!(g.players[&1].ammo, 38);
+    give(&mut g, "spammer.wave.006", 1);
+    give(&mut g, "spammer.wave.014", 1);
+    let p = g.players.get_mut(&1).unwrap();
+    p.ammo = 1;
+    p.control.press = true;
+    for _ in 0..8 {
+        g.abilities();
+        g.tick += 1;
+    }
+    assert_eq!(g.players[&1].ammo, 40);
+    assert_eq!(g.players[&1].spam.reserve.len(), 1);
+    assert_eq!(g.bullets.len(), 8);
+}
+#[test]
+fn finite_domino_and_no_shard_recursion() {
+    let mut g = fixture(0);
+    for key in [
+        "spammer.boss.001",
+        "spammer.boss.003",
+        "spammer.wave.027",
+        "spammer.wave.032",
+    ] {
+        give(&mut g, key, 1);
+    }
+    enemy(&mut g, 1820.);
+    g.players.get_mut(&1).unwrap().control.press = true;
+    g.step();
+    g.step();
+    assert_eq!(g.bullets.iter().filter(|b| b.kind == "shard").count(), 2);
+    assert_eq!(
+        g.bullets
+            .iter()
+            .filter(|b| b.flight.generation == 1)
+            .count(),
+        3
+    );
+    assert_eq!(g.field.flames.len(), 1);
+    for generation in 1..=2 {
+        let mut b = g.bullets.swap_remove(
+            g.bullets
+                .iter()
+                .position(|b| b.flight.generation == generation)
+                .unwrap(),
+        );
+        b.ignore = None;
+        b.x = 1820.;
+        b.y = 2050.;
+        g.bullets = vec![b];
+        g.step();
+        assert_eq!(
+            g.bullets.iter().filter(|b| b.kind == "bullet").count(),
+            if generation == 1 { 3 } else { 0 }
+        );
+    }
+    let mut shard = g.bullets.pop().unwrap();
+    shard.ignore = None;
+    shard.x = 1820.;
+    shard.y = 2050.;
+    g.bullets = vec![shard];
+    g.step();
+    assert!(g.bullets.is_empty());
+}
+#[test]
+fn interception_control_and_expiry() {
+    let mut g = fixture(1);
+    give(&mut g, "autocomplete.boss.004", 1);
+    give(&mut g, "autocomplete.boss.013", 1);
+    for i in 0..4 {
+        enemy(&mut g, 1850. + i as f32 * 40.);
+    }
+    g.enemies[3].boss = true;
+    let p = &g.players[&1];
+    network::control(&mut g.enemies, 0, p, g.tick);
+    assert_eq!(
+        g.enemies.iter().filter(|e| e.signal.until > g.tick).count(),
+        3
+    );
+    g.bullets.push(Bullet {
+        flight: Default::default(),
+        ignore: None,
+        id: 200,
+        owner: 123,
+        kind: "hostile",
+        r: 5.,
+        x: p.x,
+        y: p.y,
+        vx: 0.,
+        vy: 0.,
+        expires: 500,
+    });
+    g.commands();
+    assert_eq!(g.bullets[0].kind, "missile");
+    assert!(g.enemies[3].hp < 10000.);
+    let x = g.enemies[0].x;
+    g.advance_mobs();
+    assert_eq!(g.enemies[0].x, x);
+    g.tick += 3 * HZ;
+    g.commands();
+    assert!(g.field.controlled.is_empty());
+}
+#[test]
+fn missiles_free_repeat_and_drone_merging() {
+    let mut g = fixture(1);
+    for key in [
+        "autocomplete.wave.002",
+        "autocomplete.wave.004",
+        "autocomplete.wave.019",
+        "autocomplete.wave.024",
+    ] {
+        give(&mut g, key, 1);
+    }
+    let p = g.players.get_mut(&1).unwrap();
+    p.control.press = true;
+    for _ in 0..13 {
+        g.abilities();
+        g.tick += 1;
+    }
+    assert_eq!(g.bullets.len(), 4);
+    assert_eq!(g.players[&1].missiles, 2);
+    assert_eq!(g.bullets.iter().filter(|b| b.flight.power == 2.).count(), 2);
+    enemy(&mut g, 1960.);
+    g.bullets.clear();
+    g.players.get_mut(&1).unwrap().control.drone_clock = 1.;
+    g.automation();
+    assert_eq!(g.field.drones.len(), 1);
+    assert_eq!(g.bullets[0].flight.power, 5.);
+}
+#[test]
+fn ring_hits_only_once_per_leg_and_rescue_resets() {
+    let mut g = fixture(2);
+    for key in ["context.wave.061", "context.wave.038", "context.boss.013"] {
+        give(&mut g, key, 1);
+    }
+    enemy(&mut g, 1890.);
+    g.players.get_mut(&1).unwrap().control.press = true;
+    g.tick = 1;
+    g.step();
+    assert_eq!(g.field.rings.len(), 1);
+    for _ in 0..90 {
+        g.tick += 1;
+        g.geometry();
+    }
+    assert_eq!(g.enemies[0].hp, 9950.);
+    assert!(g.field.rings.is_empty());
+    let p = g.players.get_mut(&1).unwrap();
+    p.hit(100, 9999.);
+    assert_eq!(p.hp, 42.);
+    p.hit(300, 9999.);
+    assert_eq!(p.hp, 0.);
+    g.spawn_wave();
+    assert!(!g.players[&1].aura_state.rescued);
 }

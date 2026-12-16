@@ -1,26 +1,26 @@
 # Доступность талантов
 
-В списке серверной выдачи 398 из 1044 ID. Условия класса, требований и предельного уровня проверяются отдельно. Наличие ID в списке не подтверждает полноту всех взаимодействий.
+В списке серверной выдачи 582 из 1044 ID. Условия класса, требований и предельного уровня проверяются отдельно. Наличие ID в списке не подтверждает полноту всех взаимодействий.
 
 | Источник | В выдаче | В каталоге | Осталось |
 |---|---:|---:|---:|
-| wave | 124 | 681 | 557 |
-| boss | 46 | 135 | 89 |
+| wave | 275 | 681 | 406 |
+| boss | 79 | 135 | 56 |
 | shop | 228 | 228 | 0 |
 
 | Редкость | В выдаче | В каталоге | Осталось |
 |---|---:|---:|---:|
-| C | 61 | 77 | 16 |
-| U | 100 | 207 | 107 |
-| R | 106 | 310 | 204 |
-| E | 85 | 315 | 230 |
-| L | 46 | 135 | 89 |
+| C | 63 | 77 | 14 |
+| U | 124 | 207 | 83 |
+| R | 172 | 310 | 138 |
+| E | 144 | 315 | 171 |
+| L | 79 | 135 | 56 |
 
 | Область | В выдаче | В каталоге | Осталось |
 |---|---:|---:|---:|
-| spammer | 36 | 80 | 44 |
-| autocomplete | 35 | 105 | 70 |
-| context | 56 | 126 | 70 |
+| spammer | 80 | 80 | 0 |
+| autocomplete | 105 | 105 | 0 |
+| context | 126 | 126 | 0 |
 | orchestrator | 31 | 127 | 96 |
 | compiler | 33 | 110 | 77 |
 | deployer | 30 | 148 | 118 |
@@ -32,20 +32,20 @@
 
 | ID | Название | Редкость | В выдаче |
 |---|---|---|---|
-| autocomplete.boss.001 | Ракетная реакция | L | нет |
+| autocomplete.boss.001 | Ракетная реакция | L | да |
 | autocomplete.boss.002 | Согласованная армия | L | да |
 | autocomplete.boss.003 | Распределённые вычисления | L | да |
-| autocomplete.boss.004 | Цепная подмена | L | нет |
-| autocomplete.boss.005 | Полная автоматизация | L | нет |
-| autocomplete.boss.006 | Избыточное выполнение | L | нет |
+| autocomplete.boss.004 | Цепная подмена | L | да |
+| autocomplete.boss.005 | Полная автоматизация | L | да |
+| autocomplete.boss.006 | Избыточное выполнение | L | да |
 | autocomplete.boss.007 | Разгон в полёте | L | да |
-| autocomplete.boss.008 | Перезапись поведения | L | нет |
-| autocomplete.boss.009 | Каскадная молния | L | нет |
-| autocomplete.boss.010 | Обучение дронов | L | нет |
-| autocomplete.boss.011 | Единый вычислитель | L | нет |
-| autocomplete.boss.012 | Лазерный дрон | L | нет |
-| autocomplete.boss.013 | Утилизация снарядов | L | нет |
-| autocomplete.boss.014 | Последний сигнал | L | нет |
+| autocomplete.boss.008 | Перезапись поведения | L | да |
+| autocomplete.boss.009 | Каскадная молния | L | да |
+| autocomplete.boss.010 | Обучение дронов | L | да |
+| autocomplete.boss.011 | Единый вычислитель | L | да |
+| autocomplete.boss.012 | Лазерный дрон | L | да |
+| autocomplete.boss.013 | Утилизация снарядов | L | да |
+| autocomplete.boss.014 | Последний сигнал | L | да |
 | autocomplete.boss.015 | Эволюция автоматизации | L | да |
 | autocomplete.shop.001 | Заряды ракет | C | да |
 | autocomplete.shop.002 | Заряды ракет | U | да |
@@ -64,79 +64,79 @@
 | autocomplete.shop.015 | Дальность Skip | R | да |
 | autocomplete.shop.016 | Дальность Skip | E | да |
 | autocomplete.wave.001 | Дополнительная ракета | U | да |
-| autocomplete.wave.002 | Повторный запуск | R | нет |
+| autocomplete.wave.002 | Повторный запуск | R | да |
 | autocomplete.wave.003 | Ракетный шквал | E | да |
-| autocomplete.wave.004 | Тяжёлая ракета | E | нет |
-| autocomplete.wave.005 | Умный выбор цели | E | нет |
-| autocomplete.wave.006 | Экономия заряда | U | нет |
-| autocomplete.wave.007 | Возврат заряда | R | нет |
-| autocomplete.wave.008 | Бонусный заряд | E | нет |
-| autocomplete.wave.009 | Аварийный запуск | E | нет |
-| autocomplete.wave.010 | Пятый залп | R | нет |
-| autocomplete.wave.011 | Разделение целей | R | нет |
-| autocomplete.wave.012 | Замедляющие ракеты | R | нет |
-| autocomplete.wave.013 | Ракеты против щитов | R | нет |
+| autocomplete.wave.004 | Тяжёлая ракета | E | да |
+| autocomplete.wave.005 | Умный выбор цели | E | да |
+| autocomplete.wave.006 | Экономия заряда | U | да |
+| autocomplete.wave.007 | Возврат заряда | R | да |
+| autocomplete.wave.008 | Бонусный заряд | E | да |
+| autocomplete.wave.009 | Аварийный запуск | E | да |
+| autocomplete.wave.010 | Пятый залп | R | да |
+| autocomplete.wave.011 | Разделение целей | R | да |
+| autocomplete.wave.012 | Замедляющие ракеты | R | да |
+| autocomplete.wave.013 | Ракеты против щитов | R | да |
 | autocomplete.wave.014 | Автоматическая атака | R | да |
 | autocomplete.wave.015 | Быстрая автоматизация | U | да |
 | autocomplete.wave.016 | Усиленная автоматизация | R | да |
 | autocomplete.wave.017 | Множественная автоматизация | R | да |
-| autocomplete.wave.018 | Ответный запуск | R | нет |
+| autocomplete.wave.018 | Ответный запуск | R | да |
 | autocomplete.wave.019 | Дроны | R | да |
 | autocomplete.wave.020 | Резерв дронов | R | да |
 | autocomplete.wave.021 | Мощные дроны | U | да |
 | autocomplete.wave.022 | Быстрые дроны | U | да |
 | autocomplete.wave.023 | Многоствольные дроны | R | да |
-| autocomplete.wave.024 | Слияние дронов | E | нет |
-| autocomplete.wave.025 | Дроновый залп | E | нет |
-| autocomplete.wave.026 | Перехватчик | R | нет |
-| autocomplete.wave.027 | Широкий перехват | U | нет |
-| autocomplete.wave.028 | Быстрый перехват | U | нет |
-| autocomplete.wave.029 | Многоканальный перехват | R | нет |
-| autocomplete.wave.030 | Распределённая защита | E | нет |
+| autocomplete.wave.024 | Слияние дронов | E | да |
+| autocomplete.wave.025 | Дроновый залп | E | да |
+| autocomplete.wave.026 | Перехватчик | R | да |
+| autocomplete.wave.027 | Широкий перехват | U | да |
+| autocomplete.wave.028 | Быстрый перехват | U | да |
+| autocomplete.wave.029 | Многоканальный перехват | R | да |
+| autocomplete.wave.030 | Распределённая защита | E | да |
 | autocomplete.wave.031 | Расширенный запуск | U | да |
-| autocomplete.wave.032 | Повтор ПКМ | R | нет |
-| autocomplete.wave.033 | Тяжёлый залп | R | нет |
+| autocomplete.wave.032 | Повтор ПКМ | R | да |
+| autocomplete.wave.033 | Тяжёлый залп | R | да |
 | autocomplete.wave.034 | Пополнение | E | да |
-| autocomplete.wave.035 | Резерв запуска | E | нет |
-| autocomplete.wave.036 | Резерв Skip | E | нет |
-| autocomplete.wave.037 | Ресурс Skip | R | нет |
-| autocomplete.wave.038 | Защитный Skip | R | нет |
-| autocomplete.wave.039 | Ракетный Skip | E | нет |
-| autocomplete.wave.040 | Электрический след Skip | R | нет |
-| autocomplete.wave.041 | Перехват управления | U | нет |
-| autocomplete.wave.042 | Дроны перехвата | R | нет |
-| autocomplete.wave.043 | Подстановка Skip | R | нет |
-| autocomplete.wave.044 | Автоматическая подстановка | R | нет |
-| autocomplete.wave.045 | Массовая подмена команд | E | нет |
-| autocomplete.wave.046 | Удержание контроля | U | нет |
-| autocomplete.wave.047 | Успешная подстановка | R | нет |
-| autocomplete.wave.048 | Враждебная команда | U | нет |
-| autocomplete.wave.049 | Ускоренное выполнение | R | нет |
-| autocomplete.wave.050 | Команда против босса | R | нет |
-| autocomplete.wave.051 | Распределённое управление | E | нет |
-| autocomplete.wave.052 | Наследование команд | E | нет |
+| autocomplete.wave.035 | Резерв запуска | E | да |
+| autocomplete.wave.036 | Резерв Skip | E | да |
+| autocomplete.wave.037 | Ресурс Skip | R | да |
+| autocomplete.wave.038 | Защитный Skip | R | да |
+| autocomplete.wave.039 | Ракетный Skip | E | да |
+| autocomplete.wave.040 | Электрический след Skip | R | да |
+| autocomplete.wave.041 | Перехват управления | U | да |
+| autocomplete.wave.042 | Дроны перехвата | R | да |
+| autocomplete.wave.043 | Подстановка Skip | R | да |
+| autocomplete.wave.044 | Автоматическая подстановка | R | да |
+| autocomplete.wave.045 | Массовая подмена команд | E | да |
+| autocomplete.wave.046 | Удержание контроля | U | да |
+| autocomplete.wave.047 | Успешная подстановка | R | да |
+| autocomplete.wave.048 | Враждебная команда | U | да |
+| autocomplete.wave.049 | Ускоренное выполнение | R | да |
+| autocomplete.wave.050 | Команда против босса | R | да |
+| autocomplete.wave.051 | Распределённое управление | E | да |
+| autocomplete.wave.052 | Наследование команд | E | да |
 | autocomplete.wave.053 | Цепная молния | U | да |
-| autocomplete.wave.054 | Летучие связи | R | нет |
-| autocomplete.wave.055 | Шаровая молния | E | нет |
+| autocomplete.wave.054 | Летучие связи | R | да |
+| autocomplete.wave.055 | Шаровая молния | E | да |
 | autocomplete.wave.056 | Электрические дроны | R | да |
-| autocomplete.wave.057 | Электрический запуск | E | нет |
-| autocomplete.wave.058 | Ответный разряд | R | нет |
-| autocomplete.wave.059 | Мощный разряд | C | нет |
-| autocomplete.wave.060 | Длинная цепь | U | нет |
-| autocomplete.wave.061 | Множественная цепь | R | нет |
-| autocomplete.wave.062 | Электрошок | R | нет |
-| autocomplete.wave.063 | Проводимость | R | нет |
-| autocomplete.wave.064 | Поражающий проводник | E | нет |
-| autocomplete.wave.065 | Электрическое поле | E | нет |
-| autocomplete.wave.066 | Двойная цепь | E | нет |
-| autocomplete.wave.067 | Перехват сигнала | R | нет |
-| autocomplete.wave.068 | Подчинённый проводник | E | нет |
-| autocomplete.wave.069 | Коллективная сеть | E | нет |
-| autocomplete.wave.070 | Мощный запуск | R | нет |
-| autocomplete.wave.071 | Автономный режим | E | нет |
-| autocomplete.wave.072 | Дроновый рой | R | нет |
-| autocomplete.wave.073 | Большой резерв | R | нет |
-| autocomplete.wave.074 | Мегаракета | E | нет |
+| autocomplete.wave.057 | Электрический запуск | E | да |
+| autocomplete.wave.058 | Ответный разряд | R | да |
+| autocomplete.wave.059 | Мощный разряд | C | да |
+| autocomplete.wave.060 | Длинная цепь | U | да |
+| autocomplete.wave.061 | Множественная цепь | R | да |
+| autocomplete.wave.062 | Электрошок | R | да |
+| autocomplete.wave.063 | Проводимость | R | да |
+| autocomplete.wave.064 | Поражающий проводник | E | да |
+| autocomplete.wave.065 | Электрическое поле | E | да |
+| autocomplete.wave.066 | Двойная цепь | E | да |
+| autocomplete.wave.067 | Перехват сигнала | R | да |
+| autocomplete.wave.068 | Подчинённый проводник | E | да |
+| autocomplete.wave.069 | Коллективная сеть | E | да |
+| autocomplete.wave.070 | Мощный запуск | R | да |
+| autocomplete.wave.071 | Автономный режим | E | да |
+| autocomplete.wave.072 | Дроновый рой | R | да |
+| autocomplete.wave.073 | Большой резерв | R | да |
+| autocomplete.wave.074 | Мегаракета | E | да |
 | common.boss.001 | Последний шанс | L | да |
 | common.boss.002 | Снежный ком | L | да |
 | common.boss.003 | Абсолютная выносливость | L | да |
@@ -327,20 +327,20 @@
 | compiler.wave.065 | Большая ёмкость | E | нет |
 | compiler.wave.066 | Горячая сборка | E | нет |
 | compiler.wave.067 | Мощная компиляция | E | нет |
-| context.boss.001 | Расширение за убийства | L | нет |
-| context.boss.002 | Мгновенный оборот | L | нет |
+| context.boss.001 | Расширение за убийства | L | да |
+| context.boss.002 | Мгновенный оборот | L | да |
 | context.boss.003 | Схлопывание | L | да |
-| context.boss.004 | Орбитальный резонанс | L | нет |
-| context.boss.005 | Остаточные контексты | L | нет |
-| context.boss.006 | Коллективный контекст | L | нет |
-| context.boss.007 | Энергетическое поглощение | L | нет |
+| context.boss.004 | Орбитальный резонанс | L | да |
+| context.boss.005 | Остаточные контексты | L | да |
+| context.boss.006 | Коллективный контекст | L | да |
+| context.boss.007 | Энергетическое поглощение | L | да |
 | context.boss.008 | Нарастающее поле | L | да |
-| context.boss.009 | Адаптивный контекст | L | нет |
-| context.boss.010 | Абсолютная поддержка | L | нет |
-| context.boss.011 | Защитный избыток | L | нет |
+| context.boss.009 | Адаптивный контекст | L | да |
+| context.boss.010 | Абсолютная поддержка | L | да |
+| context.boss.011 | Защитный избыток | L | да |
 | context.boss.012 | Синхронный контекст | L | да |
-| context.boss.013 | Защитная область | L | нет |
-| context.boss.014 | Контекст победы | L | нет |
+| context.boss.013 | Защитная область | L | да |
+| context.boss.014 | Контекст победы | L | да |
 | context.boss.015 | Абсолютная перегрузка | L | да |
 | context.shop.001 | Площадь ауры | C | да |
 | context.shop.002 | Площадь ауры | U | да |
@@ -364,18 +364,18 @@
 | context.shop.020 | Длительность ПКМ | E | да |
 | context.wave.001 | Ядро | U | да |
 | context.wave.002 | Большое ядро | R | да |
-| context.wave.003 | Второе ядро | E | нет |
+| context.wave.003 | Второе ядро | E | да |
 | context.wave.004 | Орбитальный шар | U | да |
 | context.wave.005 | Дополнительная орбита | U | да |
 | context.wave.006 | Множественная орбита | R | да |
 | context.wave.007 | Мощный шар | C | да |
 | context.wave.008 | Увеличенный шар | U | да |
 | context.wave.009 | Быстрая орбита | U | да |
-| context.wave.010 | Орбитальные кольца | R | нет |
+| context.wave.010 | Орбитальные кольца | R | да |
 | context.wave.011 | Контактное гашение | R | да |
 | context.wave.012 | Встречная орбита | E | да |
-| context.wave.013 | Связанные шары | E | нет |
-| context.wave.014 | Слияние шаров | E | нет |
+| context.wave.013 | Связанные шары | E | да |
+| context.wave.014 | Слияние шаров | E | да |
 | context.wave.015 | Энергетическая полоса | U | да |
 | context.wave.016 | Мощная полоса | C | да |
 | context.wave.017 | Широкая полоса | U | да |
@@ -388,26 +388,26 @@
 | context.wave.024 | Мощность полос | E | да |
 | context.wave.025 | Временное удвоение | E | да |
 | context.wave.026 | Восстановление полос | E | да |
-| context.wave.027 | Орбитальный импульс | E | нет |
-| context.wave.028 | Расширяющиеся орбиты | E | нет |
+| context.wave.027 | Орбитальный импульс | E | да |
+| context.wave.028 | Расширяющиеся орбиты | E | да |
 | context.wave.029 | Ускоренный контур | E | да |
-| context.wave.030 | Энергетические связи | E | нет |
-| context.wave.031 | Внутренний резонанс | R | нет |
-| context.wave.032 | Импульс | U | нет |
-| context.wave.033 | Энергетический след | U | нет |
-| context.wave.034 | Расходящееся кольцо | R | нет |
-| context.wave.035 | Мощное кольцо | C | нет |
-| context.wave.036 | Частые импульсы | U | нет |
-| context.wave.037 | Дополнительное кольцо | R | нет |
-| context.wave.038 | Возврат колец | E | нет |
-| context.wave.039 | Импульсное кольцо | E | нет |
-| context.wave.040 | Движущийся импульс | E | нет |
-| context.wave.041 | Замедляющая аура | U | нет |
-| context.wave.042 | Ослабляющая аура | U | нет |
-| context.wave.043 | Уязвимость | R | нет |
-| context.wave.044 | Отталкивающая аура | R | нет |
-| context.wave.045 | Подавление | E | нет |
-| context.wave.046 | Разрушение щитов | R | нет |
+| context.wave.030 | Энергетические связи | E | да |
+| context.wave.031 | Внутренний резонанс | R | да |
+| context.wave.032 | Импульс | U | да |
+| context.wave.033 | Энергетический след | U | да |
+| context.wave.034 | Расходящееся кольцо | R | да |
+| context.wave.035 | Мощное кольцо | C | да |
+| context.wave.036 | Частые импульсы | U | да |
+| context.wave.037 | Дополнительное кольцо | R | да |
+| context.wave.038 | Возврат колец | E | да |
+| context.wave.039 | Импульсное кольцо | E | да |
+| context.wave.040 | Движущийся импульс | E | да |
+| context.wave.041 | Замедляющая аура | U | да |
+| context.wave.042 | Ослабляющая аура | U | да |
+| context.wave.043 | Уязвимость | R | да |
+| context.wave.044 | Отталкивающая аура | R | да |
+| context.wave.045 | Подавление | E | да |
+| context.wave.046 | Разрушение щитов | R | да |
 | context.wave.047 | Боевая аура | U | да |
 | context.wave.048 | Мобильная аура | U | да |
 | context.wave.049 | Защитная аура | U | да |
@@ -417,42 +417,42 @@
 | context.wave.053 | Барьерная аура | R | да |
 | context.wave.054 | Устойчивость | R | да |
 | context.wave.055 | Защита от снарядов | E | да |
-| context.wave.056 | Усиленная поддержка | E | нет |
-| context.wave.057 | Сохранённый контекст | E | нет |
-| context.wave.058 | Укрепление при расширении | U | нет |
-| context.wave.059 | Быстрое расширение | U | нет |
-| context.wave.060 | Сжатие | R | нет |
-| context.wave.061 | Расширяющееся кольцо | R | нет |
-| context.wave.062 | Двойное расширение | E | нет |
-| context.wave.063 | Остаточная аура | E | нет |
-| context.wave.064 | Устойчивый контекст | E | нет |
-| context.wave.065 | Масштаб ПКМ | U | нет |
-| context.wave.066 | Мощная перегрузка | R | нет |
-| context.wave.067 | Защитная перегрузка | R | нет |
-| context.wave.068 | Удвоение орбит | E | нет |
-| context.wave.069 | Резерв расширения | E | нет |
-| context.wave.070 | Пульс перегрузки | E | нет |
-| context.wave.071 | Защитная перегрузка II | E | нет |
-| context.wave.072 | Долгое ускорение | U | нет |
-| context.wave.073 | Быстрый контекст | U | нет |
-| context.wave.074 | Защитное ускорение | R | нет |
-| context.wave.075 | Лечебное ускорение | R | нет |
-| context.wave.076 | Очищение | R | нет |
-| context.wave.077 | След контекста | E | нет |
-| context.wave.078 | Резерв ускорения | E | нет |
-| context.wave.079 | Уклонение | E | нет |
-| context.wave.080 | Активный контекст | E | нет |
-| context.wave.081 | Большая область | R | нет |
-| context.wave.082 | Плотное поле | R | нет |
-| context.wave.083 | Частая аура | R | нет |
-| context.wave.084 | Орбитальная батарея | R | нет |
-| context.wave.085 | Батарея полос | R | нет |
-| context.wave.086 | Узкие полосы | R | нет |
-| context.wave.087 | Энергетическая сеть | E | нет |
-| context.wave.088 | Концентрированный контекст | E | нет |
-| context.wave.089 | Пространственный контекст | E | нет |
-| context.wave.090 | Поддерживающий контекст | E | нет |
-| context.wave.091 | Критическая перегрузка | E | нет |
+| context.wave.056 | Усиленная поддержка | E | да |
+| context.wave.057 | Сохранённый контекст | E | да |
+| context.wave.058 | Укрепление при расширении | U | да |
+| context.wave.059 | Быстрое расширение | U | да |
+| context.wave.060 | Сжатие | R | да |
+| context.wave.061 | Расширяющееся кольцо | R | да |
+| context.wave.062 | Двойное расширение | E | да |
+| context.wave.063 | Остаточная аура | E | да |
+| context.wave.064 | Устойчивый контекст | E | да |
+| context.wave.065 | Масштаб ПКМ | U | да |
+| context.wave.066 | Мощная перегрузка | R | да |
+| context.wave.067 | Защитная перегрузка | R | да |
+| context.wave.068 | Удвоение орбит | E | да |
+| context.wave.069 | Резерв расширения | E | да |
+| context.wave.070 | Пульс перегрузки | E | да |
+| context.wave.071 | Защитная перегрузка II | E | да |
+| context.wave.072 | Долгое ускорение | U | да |
+| context.wave.073 | Быстрый контекст | U | да |
+| context.wave.074 | Защитное ускорение | R | да |
+| context.wave.075 | Лечебное ускорение | R | да |
+| context.wave.076 | Очищение | R | да |
+| context.wave.077 | След контекста | E | да |
+| context.wave.078 | Резерв ускорения | E | да |
+| context.wave.079 | Уклонение | E | да |
+| context.wave.080 | Активный контекст | E | да |
+| context.wave.081 | Большая область | R | да |
+| context.wave.082 | Плотное поле | R | да |
+| context.wave.083 | Частая аура | R | да |
+| context.wave.084 | Орбитальная батарея | R | да |
+| context.wave.085 | Батарея полос | R | да |
+| context.wave.086 | Узкие полосы | R | да |
+| context.wave.087 | Энергетическая сеть | E | да |
+| context.wave.088 | Концентрированный контекст | E | да |
+| context.wave.089 | Пространственный контекст | E | да |
+| context.wave.090 | Поддерживающий контекст | E | да |
+| context.wave.091 | Критическая перегрузка | E | да |
 | deployer.boss.001 | Мегаструктура | L | нет |
 | deployer.boss.002 | Самодостаточная инфраструктура | L | да |
 | deployer.boss.003 | Комплексная модернизация | L | нет |
@@ -996,21 +996,21 @@
 | pusher.wave.079 | Глубокая трещина | R | нет |
 | pusher.wave.080 | Нестабильная реальность | E | нет |
 | pusher.wave.081 | Необратимое повреждение | E | нет |
-| spammer.boss.001 | Наследование осколков | L | нет |
+| spammer.boss.001 | Наследование осколков | L | да |
 | spammer.boss.002 | Боеприпасы за попадания | L | да |
-| spammer.boss.003 | Домино | L | нет |
-| spammer.boss.004 | Непрерывный огонь | L | нет |
+| spammer.boss.003 | Домино | L | да |
+| spammer.boss.004 | Непрерывный огонь | L | да |
 | spammer.boss.005 | Мегавзрыв | L | да |
-| spammer.boss.006 | Пробивная мощь | L | нет |
-| spammer.boss.007 | Рикошетный разгон | L | нет |
+| spammer.boss.006 | Пробивная мощь | L | да |
+| spammer.boss.007 | Рикошетный разгон | L | да |
 | spammer.boss.008 | Крестовой Антиспам | L | да |
-| spammer.boss.009 | Обратный огонь | L | нет |
-| spammer.boss.010 | Огненная эпидемия | L | нет |
-| spammer.boss.011 | Бесплатная очередь | L | нет |
-| spammer.boss.012 | Пустой магазин | L | нет |
-| spammer.boss.013 | Сведение огня | L | нет |
+| spammer.boss.009 | Обратный огонь | L | да |
+| spammer.boss.010 | Огненная эпидемия | L | да |
+| spammer.boss.011 | Бесплатная очередь | L | да |
+| spammer.boss.012 | Пустой магазин | L | да |
+| spammer.boss.013 | Сведение огня | L | да |
 | spammer.boss.014 | Опыт стрелка | L | да |
-| spammer.boss.015 | Последняя очередь | L | нет |
+| spammer.boss.015 | Последняя очередь | L | да |
 | spammer.shop.001 | Магазин | C | да |
 | spammer.shop.002 | Магазин | U | да |
 | spammer.shop.003 | Магазин | R | да |
@@ -1036,43 +1036,43 @@
 | spammer.shop.023 | Урон Антиспама | R | да |
 | spammer.shop.024 | Урон Антиспама | E | да |
 | spammer.wave.001 | Дополнительный ствол | U | да |
-| spammer.wave.002 | Повторный залп | R | нет |
-| spammer.wave.003 | Быстрые повторы | U | нет |
-| spammer.wave.004 | Эпический залп | E | нет |
+| spammer.wave.002 | Повторный залп | R | да |
+| spammer.wave.003 | Быстрые повторы | U | да |
+| spammer.wave.004 | Эпический залп | E | да |
 | spammer.wave.005 | Рассеянный огонь | R | да |
-| spammer.wave.006 | Бесплатный повтор | E | нет |
-| spammer.wave.007 | Параллельное оружие | E | нет |
-| spammer.wave.008 | Возврат пули | E | нет |
-| spammer.wave.009 | Последний патрон | R | нет |
-| spammer.wave.010 | Возврат боеприпасов | U | нет |
-| spammer.wave.011 | Мгновенная перезарядка | R | нет |
-| spammer.wave.012 | Экономия патронов | U | нет |
-| spammer.wave.013 | Перезарядочный залп | R | нет |
-| spammer.wave.014 | Запасной магазин | E | нет |
-| spammer.wave.015 | Пробитие | U | нет |
-| spammer.wave.016 | Рикошет | U | нет |
-| spammer.wave.017 | Отражение | R | нет |
-| spammer.wave.018 | Отбрасывание | U | нет |
-| spammer.wave.019 | Разрушение щитов | R | нет |
-| spammer.wave.020 | Бронебойность | R | нет |
-| spammer.wave.021 | Оглушение | R | нет |
-| spammer.wave.022 | Замедление | U | нет |
+| spammer.wave.006 | Бесплатный повтор | E | да |
+| spammer.wave.007 | Параллельное оружие | E | да |
+| spammer.wave.008 | Возврат пули | E | да |
+| spammer.wave.009 | Последний патрон | R | да |
+| spammer.wave.010 | Возврат боеприпасов | U | да |
+| spammer.wave.011 | Мгновенная перезарядка | R | да |
+| spammer.wave.012 | Экономия патронов | U | да |
+| spammer.wave.013 | Перезарядочный залп | R | да |
+| spammer.wave.014 | Запасной магазин | E | да |
+| spammer.wave.015 | Пробитие | U | да |
+| spammer.wave.016 | Рикошет | U | да |
+| spammer.wave.017 | Отражение | R | да |
+| spammer.wave.018 | Отбрасывание | U | да |
+| spammer.wave.019 | Разрушение щитов | R | да |
+| spammer.wave.020 | Бронебойность | R | да |
+| spammer.wave.021 | Оглушение | R | да |
+| spammer.wave.022 | Замедление | U | да |
 | spammer.wave.023 | Длинный рывок | U | да |
-| spammer.wave.024 | Огненный след | R | нет |
-| spammer.wave.025 | Перезарядка на ходу | R | нет |
-| spammer.wave.026 | Резерв рывка | E | нет |
+| spammer.wave.024 | Огненный след | R | да |
+| spammer.wave.025 | Перезарядка на ходу | R | да |
+| spammer.wave.026 | Резерв рывка | E | да |
 | spammer.wave.027 | Взрывные боеприпасы | R | да |
 | spammer.wave.028 | Ударные осколки | R | да |
-| spammer.wave.029 | Конечное расщепление | R | нет |
-| spammer.wave.030 | Зажигательные боеприпасы | R | нет |
+| spammer.wave.029 | Конечное расщепление | R | да |
+| spammer.wave.030 | Зажигательные боеприпасы | R | да |
 | spammer.wave.031 | Осколочный взрыв | E | да |
-| spammer.wave.032 | Напалм | E | нет |
+| spammer.wave.032 | Напалм | E | да |
 | spammer.wave.033 | Широкий Антиспам | U | да |
-| spammer.wave.034 | Утилизация пуль | R | нет |
-| spammer.wave.035 | Двойной Антиспам | E | нет |
-| spammer.wave.036 | Скоростная стрельба | R | нет |
-| spammer.wave.037 | Крупный калибр | R | нет |
-| spammer.wave.038 | Большой магазин | R | нет |
-| spammer.wave.039 | Высокая начальная скорость | R | нет |
+| spammer.wave.034 | Утилизация пуль | R | да |
+| spammer.wave.035 | Двойной Антиспам | E | да |
+| spammer.wave.036 | Скоростная стрельба | R | да |
+| spammer.wave.037 | Крупный калибр | R | да |
+| spammer.wave.038 | Большой магазин | R | да |
+| spammer.wave.039 | Высокая начальная скорость | R | да |
 | spammer.wave.040 | Веерная батарея | E | да |
-| spammer.wave.041 | Тяжёлые боеприпасы | E | нет |
+| spammer.wave.041 | Тяжёлые боеприпасы | E | да |

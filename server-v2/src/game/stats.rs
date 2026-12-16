@@ -131,8 +131,11 @@ impl Player {
             + 0.2 * self.project(1)
             + 0.15 * (self.project(11) + self.project(14))
             + if early { 0.25 * self.w(6) } else { 0. };
-        let factor =
-            (1. + self.stats.aura.damage) * (1. - 0.05 * self.w(10)) * (1. + 0.5 * self.l(5));
+        let factor = (1. + self.aura_state.fury)
+            * (1. - 0.3 * self.level("context.wave.090") as f32)
+            * (1. + self.stats.aura.damage)
+            * (1. - 0.05 * self.w(10))
+            * (1. + 0.5 * self.l(5));
         let ordinary =
             (base + 0.15 * self.w(3) + 0.75 * self.w(18)) * (1. - 0.25 * self.w(17)) * factor;
         let elite = (base + 0.2 * self.w(4)) * factor;
@@ -149,6 +152,8 @@ impl Player {
     pub(super) fn armor(&self) -> f32 {
         (ARMOR[self.class.unwrap()]
             + self.stats.aura.armor
+            + self.aura_state.armor.len() as f32 * 5.
+            + self.aura_state.shell
             + self.stats.tonic.armor
             + self.bonus("common.armor")
             + 12. * self.project(0)
@@ -228,17 +233,25 @@ impl Player {
             Some(7) => 30. + self.bonus("patcher.magazine"),
             _ => 0.,
         };
-        (size * (1. + 0.25 * self.project(13))).round() as u32
+        (size
+            * (1. + 0.25 * self.project(13))
+            * if self.class == Some(0) {
+                (1. + 0.75 * self.skill(38) as f32) * (1. - 0.5 * self.skill(41) as f32)
+            } else {
+                1.
+            })
+        .round() as u32
     }
     pub(super) fn reload_ticks(&self) -> u32 {
-        (96. / (1.
-            + self.stats.tonic.reload
-            + self.bonus(if self.class == Some(7) {
-                "patcher.reload"
-            } else {
-                "spammer.reload"
-            })
-            + 0.2 * self.project(2)))
+        (96. / (1. - 0.25 * self.level("spammer.wave.038") as f32)
+            / (1.
+                + self.stats.tonic.reload
+                + self.bonus(if self.class == Some(7) {
+                    "patcher.reload"
+                } else {
+                    "spammer.reload"
+                })
+                + 0.2 * self.project(2)))
         .ceil()
         .max(1.) as u32
     }
@@ -289,9 +302,12 @@ impl Game {
             };
             if ev.kind == "enemy_hit" && p.w(1) > 0. {
                 let gain = ev.amount * 0.01 * p.w(1) * p.healing();
-                combat::heal(&mut p.hp, p.max_hp as f32, gain);
+                p.restore(gain);
             }
             if ev.kind == "enemy_defeated" {
+                if p.class == Some(0) {
+                    p.ammo = (p.ammo + 2 * p.skill(10)).min(p.magazine());
+                }
                 let refund = (p.w(8) * HZ as f32 * 0.1).round() as u32;
                 if refund > 0 {
                     p.shift_until = p.shift_until.saturating_sub(refund);

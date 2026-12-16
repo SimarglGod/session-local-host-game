@@ -115,6 +115,13 @@ const Scene = (() => {
       rect(x-18,y+21,36,3,'#151921');
       rect(x-18,y+21,36*hp/max,3,turret?'#ffabdf':'#ffdd71');
     }
+    for(const wave of f.rings)if(wave.r>0)sprite('ring',...wave.pos,wave.r*2.08,wave.returning?'#ff9bde':'#b0a7ff',0.72);
+    for(const echo of f.echoes)sprite('ring',...echo.pos,echo.r*2.08,'#a18df4',0.32);
+    for(const zone of f.electric)sprite('ring',...zone.pos,140,'#80dfff',0.4);
+    for(const fire of f.flames){
+      sprite('disc',fire.x,fire.y,fire.r*2,'#ff7b32',0.16);
+      sprite('ring',fire.x,fire.y,fire.r*2,'#ffae46',0.52);
+    }
     for(const shape of f.shapes){
       const color=shape.cancel?'#72ffd7':'#bd9cff';
       if(shape.orb){
@@ -214,6 +221,7 @@ const Scene = (() => {
       R.spr(A.sprites.white,x+length*Math.cos(angle),y+length*Math.sin(angle),4,half_width*2,angle,R.col('#ffaba3'),1,0);
     }
     for(const e of s.enemies){
+      if(s.field.controlled[e.id])sprite('ring',e.x,e.y,e.r*2.7,'#4eafff');
       const infections=s.field.infections[e.id];
       if(infections)R.number(String(infections),e.x+e.r+12,e.y-8,20,R.col('#caff68'),1);
       const heat=s.field.heat[e.id];
@@ -286,7 +294,7 @@ const Scene = (() => {
         const ink=b.kind==='shard'?'#ffc894':'#77ddff';
         segment(b.x,b.y,b.x-b.vx/65,b.y-b.vy/65,3,ink);
         sprite('disc',b.x,b.y,b.r*2.2,ink);
-      }else if(['missile','auto_missile','barrage'].includes(b.kind)){
+      }else if(['missile','echo_missile','auto_missile','barrage'].includes(b.kind)){
         sprite('pk0',b.x,b.y,b.r*3,null,1,Math.atan2(b.vy,b.vx));
       }else{
         if(high) sprite('glow',b.x,b.y,23,'#ffd57d');

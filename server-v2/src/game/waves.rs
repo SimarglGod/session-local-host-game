@@ -128,6 +128,8 @@ impl Game {
         }
         self.next += 1;
         self.enemies.push(Enemy {
+            signal: Default::default(),
+            status: Default::default(),
             motion: Default::default(),
             condition: Default::default(),
             id: self.next,
@@ -150,6 +152,7 @@ impl Game {
         self.field.new_wave();
         for p in self.players.values_mut() {
             p.stats.last_chance = false;
+            p.aura_state.rescued = false;
         }
         if self.mode.campaign() {
             self.plan_wave();
@@ -182,6 +185,9 @@ impl Game {
             };
             let o = &mut self.objectives[goal];
             let dist = (o.x - e.x).hypot(o.y - e.y);
+            if self.tick < e.signal.until || self.tick < e.status.stun {
+                continue;
+            }
             if dist <= e.r + o.r {
                 if self.tick % HZ == 0 {
                     let amount = o.damage(
@@ -189,6 +195,7 @@ impl Game {
                         (if e.role == "siege" { 7. } else { 4. })
                             * power
                             * e.condition.output(self.tick)
+                            * (1. - e.status.suppressed)
                             * self.field.weakened.get(&e.id).copied().unwrap_or(1.),
                     );
                     self.journal
@@ -205,7 +212,8 @@ impl Game {
             } else {
                 45.
             } / HZ as f32;
-            let fraction = (stride * e.condition.mobility(self.tick) / d).min(1.);
+            let fraction =
+                (stride * e.status.speed(self.tick) * e.condition.mobility(self.tick) / d).min(1.);
             let (nx, ny) = (e.x + (x - e.x) * fraction, e.y + (y - e.y) * fraction);
             if self.map.free(nx, ny, e.r) {
                 e.x = nx;

@@ -824,6 +824,16 @@
     "op": "welcome",
     "playable": [
       {
+        "effect": "Убийство создаёт 2 ракеты с 55% урона, не повторяет этот proc",
+        "id": "autocomplete.boss.001",
+        "max": 1,
+        "name": "Ракетная реакция",
+        "rarity": "L",
+        "requires": "",
+        "scope": "autocomplete",
+        "source": "boss"
+      },
+      {
         "effect": "Каждый другой дрон +10% урона и +5% частоты атак дрона; открывает 2 дрона",
         "id": "autocomplete.boss.002",
         "max": 1,
@@ -844,10 +854,110 @@
         "source": "boss"
       },
       {
+        "effect": "Успешный захват врага захватывает ещё 2 подходящих рядом без рекурсии; открывает Перехват управления",
+        "id": "autocomplete.boss.004",
+        "max": 1,
+        "name": "Цепная подмена",
+        "rarity": "L",
+        "requires": "",
+        "scope": "autocomplete",
+        "source": "boss"
+      },
+      {
+        "effect": "Автоатака наследует свойства ручного залпа; открывает автоатаку",
+        "id": "autocomplete.boss.005",
+        "max": 1,
+        "name": "Полная автоматизация",
+        "rarity": "L",
+        "requires": "",
+        "scope": "autocomplete",
+        "source": "boss"
+      },
+      {
+        "effect": "При полном ресурсе завершение лишнего цикла восстановления запускает бесплатный залп, не запускающий восстановление",
+        "id": "autocomplete.boss.006",
+        "max": 1,
+        "name": "Избыточное выполнение",
+        "rarity": "L",
+        "requires": "",
+        "scope": "autocomplete",
+        "source": "boss"
+      },
+      {
         "effect": "Ракета +25% урона за секунду полёта, максимум +100%",
         "id": "autocomplete.boss.007",
         "max": 1,
         "name": "Разгон в полёте",
+        "rarity": "L",
+        "requires": "",
+        "scope": "autocomplete",
+        "source": "boss"
+      },
+      {
+        "effect": "Атаки подчинённых наследуют совместимые эффекты ракет; открывает контроль",
+        "id": "autocomplete.boss.008",
+        "max": 1,
+        "name": "Перезапись поведения",
+        "rarity": "L",
+        "requires": "",
+        "scope": "autocomplete",
+        "source": "boss"
+      },
+      {
+        "effect": "Каждая цель исходной цепи испускает ещё одну цепь, без рекурсии; открывает молнию",
+        "id": "autocomplete.boss.009",
+        "max": 1,
+        "name": "Каскадная молния",
+        "rarity": "L",
+        "requires": "",
+        "scope": "autocomplete",
+        "source": "boss"
+      },
+      {
+        "effect": "Каждое убийство дроном +0,5 к базовому урону армии дронов до конца забега; открывает дронов",
+        "id": "autocomplete.boss.010",
+        "max": 1,
+        "name": "Обучение дронов",
+        "rarity": "L",
+        "requires": "",
+        "scope": "autocomplete",
+        "source": "boss"
+      },
+      {
+        "effect": "Все дроны объединяются в одного с утроенным суммарным уроном; новые дроны добавляют вклад; открывает дронов",
+        "id": "autocomplete.boss.011",
+        "max": 1,
+        "name": "Единый вычислитель",
+        "rarity": "L",
+        "requires": "",
+        "scope": "autocomplete",
+        "source": "boss"
+      },
+      {
+        "effect": "Дроны получают лазер, поражающий цепочку целей; открывает дронов",
+        "id": "autocomplete.boss.012",
+        "max": 1,
+        "name": "Лазерный дрон",
+        "rarity": "L",
+        "requires": "",
+        "scope": "autocomplete",
+        "source": "boss"
+      },
+      {
+        "effect": "Перехваченная пуля превращается в ракету со всеми модами; открывает перехватчик",
+        "id": "autocomplete.boss.013",
+        "max": 1,
+        "name": "Утилизация снарядов",
+        "rarity": "L",
+        "requires": "",
+        "scope": "autocomplete",
+        "source": "boss"
+      },
+      {
+        "effect": "Гибель подчинённого создаёт цепную молнию; открывает контроль",
+        "id": "autocomplete.boss.014",
+        "max": 1,
+        "name": "Последний сигнал",
         "rarity": "L",
         "requires": "",
         "scope": "autocomplete",
@@ -1034,11 +1144,121 @@
         "source": "wave"
       },
       {
+        "effect": "+1 повторный залп через 0,18с, без нового заряда",
+        "id": "autocomplete.wave.002",
+        "max": null,
+        "name": "Повторный запуск",
+        "rarity": "R",
+        "requires": "",
+        "scope": "autocomplete",
+        "source": "wave"
+      },
+      {
         "effect": "+3 ракеты за залп",
         "id": "autocomplete.wave.003",
         "max": null,
         "name": "Ракетный шквал",
         "rarity": "E",
+        "requires": "",
+        "scope": "autocomplete",
+        "source": "wave"
+      },
+      {
+        "effect": "Одна дополнительная ракета двойной мощности за атаку",
+        "id": "autocomplete.wave.004",
+        "max": 1,
+        "name": "Тяжёлая ракета",
+        "rarity": "E",
+        "requires": "",
+        "scope": "autocomplete",
+        "source": "wave"
+      },
+      {
+        "effect": "Не тратить ракеты на уже обречённых противников, если есть другие цели",
+        "id": "autocomplete.wave.005",
+        "max": 1,
+        "name": "Умный выбор цели",
+        "rarity": "E",
+        "requires": "",
+        "scope": "autocomplete",
+        "source": "wave"
+      },
+      {
+        "effect": "+10 п.п. шанса не тратить заряд",
+        "id": "autocomplete.wave.006",
+        "max": 5,
+        "name": "Экономия заряда",
+        "rarity": "U",
+        "requires": "",
+        "scope": "autocomplete",
+        "source": "wave"
+      },
+      {
+        "effect": "Убийство сокращает таймер одного восстанавливающегося заряда на 0,5с",
+        "id": "autocomplete.wave.007",
+        "max": 5,
+        "name": "Возврат заряда",
+        "rarity": "R",
+        "requires": "",
+        "scope": "autocomplete",
+        "source": "wave"
+      },
+      {
+        "effect": "+15 п.п. шанса получить ещё один заряд при восстановлении",
+        "id": "autocomplete.wave.008",
+        "max": 3,
+        "name": "Бонусный заряд",
+        "rarity": "E",
+        "requires": "",
+        "scope": "autocomplete",
+        "source": "wave"
+      },
+      {
+        "effect": "При попытке атаки с пустым ресурсом +1 бесплатная ракета/уровень, CD5с",
+        "id": "autocomplete.wave.009",
+        "max": 3,
+        "name": "Аварийный запуск",
+        "rarity": "E",
+        "requires": "",
+        "scope": "autocomplete",
+        "source": "wave"
+      },
+      {
+        "effect": "Каждый пятый ручной залп возвращает один заряд",
+        "id": "autocomplete.wave.010",
+        "max": 1,
+        "name": "Пятый залп",
+        "rarity": "R",
+        "requires": "",
+        "scope": "autocomplete",
+        "source": "wave"
+      },
+      {
+        "effect": "+1 дополнительная цель залпа",
+        "id": "autocomplete.wave.011",
+        "max": 5,
+        "name": "Разделение целей",
+        "rarity": "R",
+        "requires": "",
+        "scope": "autocomplete",
+        "source": "wave"
+      },
+      {
+        "effect": "Усиливает замедление на 10% за уровень",
+        "id": "autocomplete.wave.012",
+        "max": 5,
+        "name": "Замедляющие ракеты",
+        "rarity": "R",
+        "requires": "",
+        "scope": "autocomplete",
+        "source": "wave"
+      },
+      {
+        "effect": "+50% урона ракет щитам",
+        "id": "autocomplete.wave.013",
+        "max": 5,
+        "name": "Ракеты против щитов",
+        "rarity": "R",
         "requires": "",
         "scope": "autocomplete",
         "source": "wave"
@@ -1080,6 +1300,16 @@
         "name": "Множественная автоматизация",
         "rarity": "R",
         "requires": "Автоматическая атака",
+        "scope": "autocomplete",
+        "source": "wave"
+      },
+      {
+        "effect": "При получении урона 2 ракеты за уровень, CD1с",
+        "id": "autocomplete.wave.018",
+        "max": 3,
+        "name": "Ответный запуск",
+        "rarity": "R",
+        "requires": "",
         "scope": "autocomplete",
         "source": "wave"
       },
@@ -1134,11 +1364,101 @@
         "source": "wave"
       },
       {
+        "effect": "Пара дронов превращается в одного с пятикратным уроном одного; сохраняет сумму доступных функций",
+        "id": "autocomplete.wave.024",
+        "max": 1,
+        "name": "Слияние дронов",
+        "rarity": "E",
+        "requires": "Дроны",
+        "scope": "autocomplete",
+        "source": "wave"
+      },
+      {
+        "effect": "ПКМ заставляет каждого дрона дополнительно выстрелить",
+        "id": "autocomplete.wave.025",
+        "max": 1,
+        "name": "Дроновый залп",
+        "rarity": "E",
+        "requires": "Дроны",
+        "scope": "autocomplete",
+        "source": "wave"
+      },
+      {
+        "effect": "Уничтожает 1 вражескую пулю каждые 0,25с в R120",
+        "id": "autocomplete.wave.026",
+        "max": 1,
+        "name": "Перехватчик",
+        "rarity": "R",
+        "requires": "",
+        "scope": "autocomplete",
+        "source": "wave"
+      },
+      {
+        "effect": "+20% площади перехвата",
+        "id": "autocomplete.wave.027",
+        "max": null,
+        "name": "Широкий перехват",
+        "rarity": "U",
+        "requires": "Перехватчик",
+        "scope": "autocomplete",
+        "source": "wave"
+      },
+      {
+        "effect": "+20% частоты перехвата",
+        "id": "autocomplete.wave.028",
+        "max": null,
+        "name": "Быстрый перехват",
+        "rarity": "U",
+        "requires": "Перехватчик",
+        "scope": "autocomplete",
+        "source": "wave"
+      },
+      {
+        "effect": "+1 пуля за событие перехвата",
+        "id": "autocomplete.wave.029",
+        "max": 5,
+        "name": "Многоканальный перехват",
+        "rarity": "R",
+        "requires": "Перехватчик",
+        "scope": "autocomplete",
+        "source": "wave"
+      },
+      {
+        "effect": "Перехватчик защищает и ближайших союзников общим ресурсом",
+        "id": "autocomplete.wave.030",
+        "max": 1,
+        "name": "Распределённая защита",
+        "rarity": "E",
+        "requires": "Перехватчик",
+        "scope": "autocomplete",
+        "source": "wave"
+      },
+      {
         "effect": "+3 ракеты ПКМ",
         "id": "autocomplete.wave.031",
         "max": null,
         "name": "Расширенный запуск",
         "rarity": "U",
+        "requires": "",
+        "scope": "autocomplete",
+        "source": "wave"
+      },
+      {
+        "effect": "+1 залп ПКМ",
+        "id": "autocomplete.wave.032",
+        "max": 5,
+        "name": "Повтор ПКМ",
+        "rarity": "R",
+        "requires": "",
+        "scope": "autocomplete",
+        "source": "wave"
+      },
+      {
+        "effect": "+30% размера ракет ПКМ",
+        "id": "autocomplete.wave.033",
+        "max": null,
+        "name": "Тяжёлый залп",
+        "rarity": "R",
         "requires": "",
         "scope": "autocomplete",
         "source": "wave"
@@ -1154,6 +1474,186 @@
         "source": "wave"
       },
       {
+        "effect": "+1 заряд ПКМ",
+        "id": "autocomplete.wave.035",
+        "max": 1,
+        "name": "Резерв запуска",
+        "rarity": "E",
+        "requires": "",
+        "scope": "autocomplete",
+        "source": "wave"
+      },
+      {
+        "effect": "+1 заряд Shift",
+        "id": "autocomplete.wave.036",
+        "max": 3,
+        "name": "Резерв Skip",
+        "rarity": "E",
+        "requires": "",
+        "scope": "autocomplete",
+        "source": "wave"
+      },
+      {
+        "effect": "Shift восстанавливает 1 ракетный заряд за уровень",
+        "id": "autocomplete.wave.037",
+        "max": 3,
+        "name": "Ресурс Skip",
+        "rarity": "R",
+        "requires": "",
+        "scope": "autocomplete",
+        "source": "wave"
+      },
+      {
+        "effect": "20 HP барьера за уровень при Shift",
+        "id": "autocomplete.wave.038",
+        "max": 5,
+        "name": "Защитный Skip",
+        "rarity": "R",
+        "requires": "",
+        "scope": "autocomplete",
+        "source": "wave"
+      },
+      {
+        "effect": "Shift выпускает бесплатный обычный залп",
+        "id": "autocomplete.wave.039",
+        "max": 1,
+        "name": "Ракетный Skip",
+        "rarity": "E",
+        "requires": "",
+        "scope": "autocomplete",
+        "source": "wave"
+      },
+      {
+        "effect": "Shift оставляет электрический след",
+        "id": "autocomplete.wave.040",
+        "max": 1,
+        "name": "Электрический след Skip",
+        "rarity": "R",
+        "requires": "есть электричество",
+        "scope": "autocomplete",
+        "source": "wave"
+      },
+      {
+        "effect": "25% шанс ракет временно переманить врага",
+        "id": "autocomplete.wave.041",
+        "max": 1,
+        "name": "Перехват управления",
+        "rarity": "U",
+        "requires": "",
+        "scope": "autocomplete",
+        "source": "wave"
+      },
+      {
+        "effect": "15% шанс атак дронов переманить врага",
+        "id": "autocomplete.wave.042",
+        "max": 1,
+        "name": "Дроны перехвата",
+        "rarity": "R",
+        "requires": "Дроны",
+        "scope": "autocomplete",
+        "source": "wave"
+      },
+      {
+        "effect": "Shift переманивает ближайших врагов у конечной точки",
+        "id": "autocomplete.wave.043",
+        "max": 1,
+        "name": "Подстановка Skip",
+        "rarity": "R",
+        "requires": "",
+        "scope": "autocomplete",
+        "source": "wave"
+      },
+      {
+        "effect": "30% шанс автоатак переманить врага",
+        "id": "autocomplete.wave.044",
+        "max": 1,
+        "name": "Автоматическая подстановка",
+        "rarity": "R",
+        "requires": "Автоматическая атака",
+        "scope": "autocomplete",
+        "source": "wave"
+      },
+      {
+        "effect": "Ракеты ПКМ со 100% шансом переманивают подходящих врагов",
+        "id": "autocomplete.wave.045",
+        "max": 1,
+        "name": "Массовая подмена команд",
+        "rarity": "E",
+        "requires": "",
+        "scope": "autocomplete",
+        "source": "wave"
+      },
+      {
+        "effect": "+1с контроля",
+        "id": "autocomplete.wave.046",
+        "max": 5,
+        "name": "Удержание контроля",
+        "rarity": "U",
+        "requires": "есть источник контроля",
+        "scope": "autocomplete",
+        "source": "wave"
+      },
+      {
+        "effect": "+10 п.п. шанса контроля",
+        "id": "autocomplete.wave.047",
+        "max": 5,
+        "name": "Успешная подстановка",
+        "rarity": "R",
+        "requires": "есть источник контроля",
+        "scope": "autocomplete",
+        "source": "wave"
+      },
+      {
+        "effect": "+30% урона подчинённых",
+        "id": "autocomplete.wave.048",
+        "max": null,
+        "name": "Враждебная команда",
+        "rarity": "U",
+        "requires": "есть источник контроля",
+        "scope": "autocomplete",
+        "source": "wave"
+      },
+      {
+        "effect": "+25% частоты атак подчинённых",
+        "id": "autocomplete.wave.049",
+        "max": 5,
+        "name": "Ускоренное выполнение",
+        "rarity": "R",
+        "requires": "есть источник контроля",
+        "scope": "autocomplete",
+        "source": "wave"
+      },
+      {
+        "effect": "Подчинённые наносят двойной урон боссам",
+        "id": "autocomplete.wave.050",
+        "max": 1,
+        "name": "Команда против босса",
+        "rarity": "R",
+        "requires": "есть источник контроля",
+        "scope": "autocomplete",
+        "source": "wave"
+      },
+      {
+        "effect": "Каждый подчинённый +5% урона остальных подчинённых",
+        "id": "autocomplete.wave.051",
+        "max": 1,
+        "name": "Распределённое управление",
+        "rarity": "E",
+        "requires": "есть источник контроля",
+        "scope": "autocomplete",
+        "source": "wave"
+      },
+      {
+        "effect": "Подчинённые наследуют 50% применимых атакующих бонусов игрока",
+        "id": "autocomplete.wave.052",
+        "max": 1,
+        "name": "Наследование команд",
+        "rarity": "E",
+        "requires": "есть источник контроля",
+        "scope": "autocomplete",
+        "source": "wave"
+      },
+      {
         "effect": "Ракеты передают электрический разряд 3 дополнительным врагам по 35% урона",
         "id": "autocomplete.wave.053",
         "max": 1,
@@ -1164,12 +1664,212 @@
         "source": "wave"
       },
       {
+        "effect": "Электрические линии между летящими ракетами наносят урон",
+        "id": "autocomplete.wave.054",
+        "max": 1,
+        "name": "Летучие связи",
+        "rarity": "R",
+        "requires": "есть электричество",
+        "scope": "autocomplete",
+        "source": "wave"
+      },
+      {
+        "effect": "Ракета создаёт движущийся электрический шар",
+        "id": "autocomplete.wave.055",
+        "max": 1,
+        "name": "Шаровая молния",
+        "rarity": "E",
+        "requires": "есть электричество",
+        "scope": "autocomplete",
+        "source": "wave"
+      },
+      {
         "effect": "Атаки дронов создают цепную молнию",
         "id": "autocomplete.wave.056",
         "max": 1,
         "name": "Электрические дроны",
         "rarity": "R",
         "requires": "Дроны",
+        "scope": "autocomplete",
+        "source": "wave"
+      },
+      {
+        "effect": "ПКМ создаёт цепные молнии",
+        "id": "autocomplete.wave.057",
+        "max": 1,
+        "name": "Электрический запуск",
+        "rarity": "E",
+        "requires": "",
+        "scope": "autocomplete",
+        "source": "wave"
+      },
+      {
+        "effect": "Получение урона вызывает электрическую цепь, CD1с",
+        "id": "autocomplete.wave.058",
+        "max": 1,
+        "name": "Ответный разряд",
+        "rarity": "R",
+        "requires": "",
+        "scope": "autocomplete",
+        "source": "wave"
+      },
+      {
+        "effect": "+15% электрического урона",
+        "id": "autocomplete.wave.059",
+        "max": null,
+        "name": "Мощный разряд",
+        "rarity": "C",
+        "requires": "есть электричество",
+        "scope": "autocomplete",
+        "source": "wave"
+      },
+      {
+        "effect": "+1 цель цепи",
+        "id": "autocomplete.wave.060",
+        "max": null,
+        "name": "Длинная цепь",
+        "rarity": "U",
+        "requires": "есть электричество",
+        "scope": "autocomplete",
+        "source": "wave"
+      },
+      {
+        "effect": "+2 цели цепи",
+        "id": "autocomplete.wave.061",
+        "max": null,
+        "name": "Множественная цепь",
+        "rarity": "R",
+        "requires": "есть электричество",
+        "scope": "autocomplete",
+        "source": "wave"
+      },
+      {
+        "effect": "+10 п.п. шанса оглушения",
+        "id": "autocomplete.wave.062",
+        "max": 5,
+        "name": "Электрошок",
+        "rarity": "R",
+        "requires": "есть электричество",
+        "scope": "autocomplete",
+        "source": "wave"
+      },
+      {
+        "effect": "+20% получаемого электрического урона при попадании, обновление",
+        "id": "autocomplete.wave.063",
+        "max": 5,
+        "name": "Проводимость",
+        "rarity": "R",
+        "requires": "есть электричество",
+        "scope": "autocomplete",
+        "source": "wave"
+      },
+      {
+        "effect": "Поражаются враги вдоль линии разряда",
+        "id": "autocomplete.wave.064",
+        "max": 1,
+        "name": "Поражающий проводник",
+        "rarity": "E",
+        "requires": "есть электричество",
+        "scope": "autocomplete",
+        "source": "wave"
+      },
+      {
+        "effect": "Разряд оставляет поле 2с",
+        "id": "autocomplete.wave.065",
+        "max": 1,
+        "name": "Электрическое поле",
+        "rarity": "E",
+        "requires": "есть электричество",
+        "scope": "autocomplete",
+        "source": "wave"
+      },
+      {
+        "effect": "Разряд запускает вторую независимую цепь",
+        "id": "autocomplete.wave.066",
+        "max": 1,
+        "name": "Двойная цепь",
+        "rarity": "E",
+        "requires": "есть электричество",
+        "scope": "autocomplete",
+        "source": "wave"
+      },
+      {
+        "effect": "Электричество +10 п.п. шанса контроля",
+        "id": "autocomplete.wave.067",
+        "max": 5,
+        "name": "Перехват сигнала",
+        "rarity": "R",
+        "requires": "есть электричество",
+        "scope": "autocomplete",
+        "source": "wave"
+      },
+      {
+        "effect": "Подчинённые периодически испускают цепную молнию",
+        "id": "autocomplete.wave.068",
+        "max": 1,
+        "name": "Подчинённый проводник",
+        "rarity": "E",
+        "requires": "есть источник контроля",
+        "scope": "autocomplete",
+        "source": "wave"
+      },
+      {
+        "effect": "Связи между подчинёнными поражают врагов",
+        "id": "autocomplete.wave.069",
+        "max": 1,
+        "name": "Коллективная сеть",
+        "rarity": "E",
+        "requires": "есть источник контроля",
+        "scope": "autocomplete",
+        "source": "wave"
+      },
+      {
+        "effect": "+60% урона ракет; −25% haste основного заряда",
+        "id": "autocomplete.wave.070",
+        "max": 1,
+        "name": "Мощный запуск",
+        "rarity": "R",
+        "requires": "",
+        "scope": "autocomplete",
+        "source": "wave"
+      },
+      {
+        "effect": "Открывает автоатаку, +75% её частоты; −25% урона ручных ракет",
+        "id": "autocomplete.wave.071",
+        "max": 1,
+        "name": "Автономный режим",
+        "rarity": "E",
+        "requires": "",
+        "scope": "autocomplete",
+        "source": "wave"
+      },
+      {
+        "effect": "+4 дрона; −25% урона каждого",
+        "id": "autocomplete.wave.072",
+        "max": 1,
+        "name": "Дроновый рой",
+        "rarity": "R",
+        "requires": "Дроны",
+        "scope": "autocomplete",
+        "source": "wave"
+      },
+      {
+        "effect": "+100% зарядов; −25% haste зарядов",
+        "id": "autocomplete.wave.073",
+        "max": 1,
+        "name": "Большой резерв",
+        "rarity": "R",
+        "requires": "",
+        "scope": "autocomplete",
+        "source": "wave"
+      },
+      {
+        "effect": "+150% урона и +75% размера ракет; −50% haste основного заряда",
+        "id": "autocomplete.wave.074",
+        "max": 1,
+        "name": "Мегаракета",
+        "rarity": "E",
+        "requires": "",
         "scope": "autocomplete",
         "source": "wave"
       },
@@ -2304,10 +3004,70 @@
         "source": "wave"
       },
       {
+        "effect": "Убийство аурой +5% площади на собственные 4с",
+        "id": "context.boss.001",
+        "max": 1,
+        "name": "Расширение за убийства",
+        "rarity": "L",
+        "requires": "",
+        "scope": "context",
+        "source": "boss"
+      },
+      {
+        "effect": "ЛКМ заставляет полосы совершить полный оборот с тройным уроном; открывает полосу",
+        "id": "context.boss.002",
+        "max": 1,
+        "name": "Мгновенный оборот",
+        "rarity": "L",
+        "requires": "",
+        "scope": "context",
+        "source": "boss"
+      },
+      {
         "effect": "Сжатие ауры наносит тройной урон по прежней площади",
         "id": "context.boss.003",
         "max": 1,
         "name": "Схлопывание",
+        "rarity": "L",
+        "requires": "",
+        "scope": "context",
+        "source": "boss"
+      },
+      {
+        "effect": "Удваивает урон шаров и даёт им периодические кольца; открывает шар",
+        "id": "context.boss.004",
+        "max": 1,
+        "name": "Орбитальный резонанс",
+        "rarity": "L",
+        "requires": "",
+        "scope": "context",
+        "source": "boss"
+      },
+      {
+        "effect": "Убитые аурой враги оставляют ауры 3с с 50% урона; сильнейшая в пересечении, без рекурсии",
+        "id": "context.boss.005",
+        "max": 1,
+        "name": "Остаточные контексты",
+        "rarity": "L",
+        "requires": "",
+        "scope": "context",
+        "source": "boss"
+      },
+      {
+        "effect": "Союзники в ауре получают собственную ауру 50% урона; в соло также разработчик, без рекурсии",
+        "id": "context.boss.006",
+        "max": 1,
+        "name": "Коллективный контекст",
+        "rarity": "L",
+        "requires": "",
+        "scope": "context",
+        "source": "boss"
+      },
+      {
+        "effect": "Каждая физически уничтоженная пуля +2 к базовому урону следующего импульса ауры; открывает гашение шарами",
+        "id": "context.boss.007",
+        "max": 1,
+        "name": "Энергетическое поглощение",
         "rarity": "L",
         "requires": "",
         "scope": "context",
@@ -2324,10 +3084,60 @@
         "source": "boss"
       },
       {
+        "effect": "Получение урона внутри ауры +5 брони на 5с, максимум +50",
+        "id": "context.boss.009",
+        "max": 1,
+        "name": "Адаптивный контекст",
+        "rarity": "L",
+        "requires": "",
+        "scope": "context",
+        "source": "boss"
+      },
+      {
+        "effect": "×2 всех поддерживающих эффектов; открывает боевую ауру, если нет поддержки",
+        "id": "context.boss.010",
+        "max": 1,
+        "name": "Абсолютная поддержка",
+        "rarity": "L",
+        "requires": "",
+        "scope": "context",
+        "source": "boss"
+      },
+      {
+        "effect": "Избыточное собственное лечение становится барьером, до 50% HP",
+        "id": "context.boss.011",
+        "max": 1,
+        "name": "Защитный избыток",
+        "rarity": "L",
+        "requires": "",
+        "scope": "context",
+        "source": "boss"
+      },
+      {
         "effect": "ПКМ и Shift сокращают восстановление другой способности на 3с",
         "id": "context.boss.012",
         "max": 1,
         "name": "Синхронный контекст",
+        "rarity": "L",
+        "requires": "",
+        "scope": "context",
+        "source": "boss"
+      },
+      {
+        "effect": "Один раз за волну спасает каждого союзного игрока внутри ауры от смертельного удара, 30% HP и краткая защита",
+        "id": "context.boss.013",
+        "max": 1,
+        "name": "Защитная область",
+        "rarity": "L",
+        "requires": "",
+        "scope": "context",
+        "source": "boss"
+      },
+      {
+        "effect": "Убийство в ауре даёт +30% исходящего урона на 5с, обновление",
+        "id": "context.boss.014",
+        "max": 1,
+        "name": "Контекст победы",
         "rarity": "L",
         "requires": "",
         "scope": "context",
@@ -2564,6 +3374,16 @@
         "source": "wave"
       },
       {
+        "effect": "Дополнительная внутренняя аура",
+        "id": "context.wave.003",
+        "max": 1,
+        "name": "Второе ядро",
+        "rarity": "E",
+        "requires": "Ядро",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
         "effect": "Создать первый вращающийся поражающий шар",
         "id": "context.wave.004",
         "max": 1,
@@ -2624,6 +3444,16 @@
         "source": "wave"
       },
       {
+        "effect": "Шары периодически испускают поражающие кольца",
+        "id": "context.wave.010",
+        "max": 1,
+        "name": "Орбитальные кольца",
+        "rarity": "R",
+        "requires": "есть шары",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
         "effect": "Шары уничтожают пули при физическом контакте",
         "id": "context.wave.011",
         "max": 1,
@@ -2638,6 +3468,26 @@
         "id": "context.wave.012",
         "max": 1,
         "name": "Встречная орбита",
+        "rarity": "E",
+        "requires": "есть шары",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "Соседние шары соединены поражающими линиями",
+        "id": "context.wave.013",
+        "max": 1,
+        "name": "Связанные шары",
+        "rarity": "E",
+        "requires": "есть шары",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "Каждая тройка объединяется в один шар с восьмикратным уроном одного",
+        "id": "context.wave.014",
+        "max": 1,
+        "name": "Слияние шаров",
         "rarity": "E",
         "requires": "есть шары",
         "scope": "context",
@@ -2764,11 +3614,201 @@
         "source": "wave"
       },
       {
+        "effect": "При пересечении шара и полосы шар испускает кольцо, один proc на пересечение",
+        "id": "context.wave.027",
+        "max": 1,
+        "name": "Орбитальный импульс",
+        "rarity": "E",
+        "requires": "есть шары и полосы",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "ЛКМ выпускает кольца из шаров",
+        "id": "context.wave.028",
+        "max": 1,
+        "name": "Расширяющиеся орбиты",
+        "rarity": "E",
+        "requires": "есть шары",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
         "effect": "Shift удваивает урон шаров и полос",
         "id": "context.wave.029",
         "max": 1,
         "name": "Ускоренный контур",
         "rarity": "E",
+        "requires": "",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "Линии соединяют шары с центром и соседями; открывает полосы",
+        "id": "context.wave.030",
+        "max": 1,
+        "name": "Энергетические связи",
+        "rarity": "E",
+        "requires": "есть шары",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "В ядре двойная частота импульса",
+        "id": "context.wave.031",
+        "max": 1,
+        "name": "Внутренний резонанс",
+        "rarity": "R",
+        "requires": "Ядро",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "Поражающий импульс ауры каждые 3с",
+        "id": "context.wave.032",
+        "max": 1,
+        "name": "Импульс",
+        "rarity": "U",
+        "requires": "",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "Движение оставляет поражающий след",
+        "id": "context.wave.033",
+        "max": 1,
+        "name": "Энергетический след",
+        "rarity": "U",
+        "requires": "",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "Поражающее кольцо каждые 4с",
+        "id": "context.wave.034",
+        "max": 1,
+        "name": "Расходящееся кольцо",
+        "rarity": "R",
+        "requires": "",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "+20% урона колец/импульсов",
+        "id": "context.wave.035",
+        "max": null,
+        "name": "Мощное кольцо",
+        "rarity": "C",
+        "requires": "есть кольца или импульсы",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "+20% частоты",
+        "id": "context.wave.036",
+        "max": null,
+        "name": "Частые импульсы",
+        "rarity": "U",
+        "requires": "есть кольца или импульсы",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "+1 кольцо за событие",
+        "id": "context.wave.037",
+        "max": null,
+        "name": "Дополнительное кольцо",
+        "rarity": "R",
+        "requires": "есть кольца",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "Кольца возвращаются к центру",
+        "id": "context.wave.038",
+        "max": 1,
+        "name": "Возврат колец",
+        "rarity": "E",
+        "requires": "есть кольца",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "Импульс создаёт дополнительное кольцо",
+        "id": "context.wave.039",
+        "max": 1,
+        "name": "Импульсное кольцо",
+        "rarity": "E",
+        "requires": "Импульс",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "При движении двойная частота импульсов",
+        "id": "context.wave.040",
+        "max": 1,
+        "name": "Движущийся импульс",
+        "rarity": "E",
+        "requires": "Импульс",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "+10% силы замедления врагов в ауре",
+        "id": "context.wave.041",
+        "max": 5,
+        "name": "Замедляющая аура",
+        "rarity": "U",
+        "requires": "",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "−8% исходящего урона врагов в ауре",
+        "id": "context.wave.042",
+        "max": 5,
+        "name": "Ослабляющая аура",
+        "rarity": "U",
+        "requires": "",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "+15% получаемого врагами урона в ауре",
+        "id": "context.wave.043",
+        "max": 5,
+        "name": "Уязвимость",
+        "rarity": "R",
+        "requires": "",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "Импульс отбрасывает врагов, сила растёт с уровнем",
+        "id": "context.wave.044",
+        "max": 5,
+        "name": "Отталкивающая аура",
+        "rarity": "R",
+        "requires": "",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "−30% частоты атак врагов в ауре",
+        "id": "context.wave.045",
+        "max": 3,
+        "name": "Подавление",
+        "rarity": "E",
+        "requires": "",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "+50% урона ауры щитам",
+        "id": "context.wave.046",
+        "max": 5,
+        "name": "Разрушение щитов",
+        "rarity": "R",
         "requires": "",
         "scope": "context",
         "source": "wave"
@@ -2858,6 +3898,366 @@
         "id": "context.wave.055",
         "max": 1,
         "name": "Защита от снарядов",
+        "rarity": "E",
+        "requires": "",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "+40% силы поддерживающих аур",
+        "id": "context.wave.056",
+        "max": 1,
+        "name": "Усиленная поддержка",
+        "rarity": "E",
+        "requires": "есть поддержка",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "Усиления сохраняются 8с после выхода; в соло +15% силы",
+        "id": "context.wave.057",
+        "max": 1,
+        "name": "Сохранённый контекст",
+        "rarity": "E",
+        "requires": "есть поддержка",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "ЛКМ даёт 15 брони на 2с за уровень",
+        "id": "context.wave.058",
+        "max": 5,
+        "name": "Укрепление при расширении",
+        "rarity": "U",
+        "requires": "",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "+25% скорости восстановления ЛКМ",
+        "id": "context.wave.059",
+        "max": null,
+        "name": "Быстрое расширение",
+        "rarity": "U",
+        "requires": "",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "При сжатии дополнительный урон по прежней площади",
+        "id": "context.wave.060",
+        "max": 5,
+        "name": "Сжатие",
+        "rarity": "R",
+        "requires": "",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "ЛКМ выпускает поражающее кольцо",
+        "id": "context.wave.061",
+        "max": 1,
+        "name": "Расширяющееся кольцо",
+        "rarity": "R",
+        "requires": "",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "ЛКМ расширяет ауру дважды",
+        "id": "context.wave.062",
+        "max": 1,
+        "name": "Двойное расширение",
+        "rarity": "E",
+        "requires": "",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "На месте активации остаётся аура на 3с",
+        "id": "context.wave.063",
+        "max": 1,
+        "name": "Остаточная аура",
+        "rarity": "E",
+        "requires": "",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "После расширения аура не сжимается ниже обычного радиуса",
+        "id": "context.wave.064",
+        "max": 1,
+        "name": "Устойчивый контекст",
+        "rarity": "E",
+        "requires": "",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "+30% дополнительной площади ПКМ",
+        "id": "context.wave.065",
+        "max": 5,
+        "name": "Масштаб ПКМ",
+        "rarity": "U",
+        "requires": "",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "+30% урона ПКМ",
+        "id": "context.wave.066",
+        "max": null,
+        "name": "Мощная перегрузка",
+        "rarity": "R",
+        "requires": "",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "30 HP барьера при ПКМ",
+        "id": "context.wave.067",
+        "max": 5,
+        "name": "Защитная перегрузка",
+        "rarity": "R",
+        "requires": "",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "ПКМ удваивает число шаров",
+        "id": "context.wave.068",
+        "max": 1,
+        "name": "Удвоение орбит",
+        "rarity": "E",
+        "requires": "есть шары",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "+1 заряд ПКМ",
+        "id": "context.wave.069",
+        "max": 3,
+        "name": "Резерв расширения",
+        "rarity": "E",
+        "requires": "",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "ПКМ создаёт кольцо каждую секунду",
+        "id": "context.wave.070",
+        "max": 1,
+        "name": "Пульс перегрузки",
+        "rarity": "E",
+        "requires": "",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "Во время ПКМ вдвое меньше получаемого урона",
+        "id": "context.wave.071",
+        "max": 1,
+        "name": "Защитная перегрузка II",
+        "rarity": "E",
+        "requires": "",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "+0,5с длительности Shift",
+        "id": "context.wave.072",
+        "max": 5,
+        "name": "Долгое ускорение",
+        "rarity": "U",
+        "requires": "",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "+20 п.п. скорости во время Shift",
+        "id": "context.wave.073",
+        "max": 5,
+        "name": "Быстрый контекст",
+        "rarity": "U",
+        "requires": "",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "30 HP барьера при Shift",
+        "id": "context.wave.074",
+        "max": 5,
+        "name": "Защитное ускорение",
+        "rarity": "R",
+        "requires": "",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "Shift восстанавливает 10% HP за уровень",
+        "id": "context.wave.075",
+        "max": 5,
+        "name": "Лечебное ускорение",
+        "rarity": "R",
+        "requires": "",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "Shift снимает отрицательные эффекты",
+        "id": "context.wave.076",
+        "max": 1,
+        "name": "Очищение",
+        "rarity": "R",
+        "requires": "",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "Shift оставляет временные копии ауры",
+        "id": "context.wave.077",
+        "max": 1,
+        "name": "След контекста",
+        "rarity": "E",
+        "requires": "",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "+1 заряд Shift",
+        "id": "context.wave.078",
+        "max": 3,
+        "name": "Резерв ускорения",
+        "rarity": "E",
+        "requires": "",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "Во время Shift −50% получаемого урона",
+        "id": "context.wave.079",
+        "max": 1,
+        "name": "Уклонение",
+        "rarity": "E",
+        "requires": "",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "Во время Shift двойной урон ауры",
+        "id": "context.wave.080",
+        "max": 1,
+        "name": "Активный контекст",
+        "rarity": "E",
+        "requires": "",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "+100% площади ауры; −20% урона ауры",
+        "id": "context.wave.081",
+        "max": 1,
+        "name": "Большая область",
+        "rarity": "R",
+        "requires": "",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "+100% урона ауры; −35% площади",
+        "id": "context.wave.082",
+        "max": 1,
+        "name": "Плотное поле",
+        "rarity": "R",
+        "requires": "",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "+75% частоты ауры; −25% её урона за импульс",
+        "id": "context.wave.083",
+        "max": 1,
+        "name": "Частая аура",
+        "rarity": "R",
+        "requires": "",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "+4 шара; −25% площади ауры",
+        "id": "context.wave.084",
+        "max": 1,
+        "name": "Орбитальная батарея",
+        "rarity": "R",
+        "requires": "есть шары",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "+3 полосы; −20% урона полос",
+        "id": "context.wave.085",
+        "max": 1,
+        "name": "Батарея полос",
+        "rarity": "R",
+        "requires": "есть полосы",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "+100% урона полос; −25% ширины",
+        "id": "context.wave.086",
+        "max": 1,
+        "name": "Узкие полосы",
+        "rarity": "R",
+        "requires": "есть полосы",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "+6 полос; −30% урона основной ауры",
+        "id": "context.wave.087",
+        "max": 1,
+        "name": "Энергетическая сеть",
+        "rarity": "E",
+        "requires": "есть полосы",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "+150% урона ауры; −50% площади",
+        "id": "context.wave.088",
+        "max": 1,
+        "name": "Концентрированный контекст",
+        "rarity": "E",
+        "requires": "",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "+200% площади; −40% урона ауры",
+        "id": "context.wave.089",
+        "max": 1,
+        "name": "Пространственный контекст",
+        "rarity": "E",
+        "requires": "",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "×2 поддержки; −30% собственного урона",
+        "id": "context.wave.090",
+        "max": 1,
+        "name": "Поддерживающий контекст",
+        "rarity": "E",
+        "requires": "есть поддержка",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "×3 урона ПКМ; +50% времени восстановления ПКМ",
+        "id": "context.wave.091",
+        "max": 1,
+        "name": "Критическая перегрузка",
         "rarity": "E",
         "requires": "",
         "scope": "context",
@@ -4444,10 +5844,40 @@
         "source": "wave"
       },
       {
+        "effect": "Осколки наследуют совместимые свойства пуль; открывает 2 ударных осколка, если их нет; не бесконечно размножаются",
+        "id": "spammer.boss.001",
+        "max": 1,
+        "name": "Наследование осколков",
+        "rarity": "L",
+        "requires": "",
+        "scope": "spammer",
+        "source": "boss"
+      },
+      {
         "effect": "Каждые 3 попадания по врагам возвращают патрон",
         "id": "spammer.boss.002",
         "max": 1,
         "name": "Боеприпасы за попадания",
+        "rarity": "L",
+        "requires": "",
+        "scope": "spammer",
+        "source": "boss"
+      },
+      {
+        "effect": "Пуля создаёт три производные копии при попадании; каждое поколение теряет 40% исходного урона; нулевая копия не создаётся",
+        "id": "spammer.boss.003",
+        "max": 1,
+        "name": "Домино",
+        "rarity": "L",
+        "requires": "",
+        "scope": "spammer",
+        "source": "boss"
+      },
+      {
+        "effect": "+25% скорострельности за секунду непрерывной стрельбы, до +250%, затухает после прекращения",
+        "id": "spammer.boss.004",
+        "max": 1,
+        "name": "Непрерывный огонь",
         "rarity": "L",
         "requires": "",
         "scope": "spammer",
@@ -4464,6 +5894,26 @@
         "source": "boss"
       },
       {
+        "effect": "+25% исходного урона пули за каждого пробитого врага; открывает пробитие",
+        "id": "spammer.boss.006",
+        "max": 1,
+        "name": "Пробивная мощь",
+        "rarity": "L",
+        "requires": "",
+        "scope": "spammer",
+        "source": "boss"
+      },
+      {
+        "effect": "+15% урона и скорости пули за отскок; открывает рикошет",
+        "id": "spammer.boss.007",
+        "max": 1,
+        "name": "Рикошетный разгон",
+        "rarity": "L",
+        "requires": "",
+        "scope": "spammer",
+        "source": "boss"
+      },
+      {
         "effect": "ПКМ срабатывает в четырёх направлениях",
         "id": "spammer.boss.008",
         "max": 1,
@@ -4474,10 +5924,70 @@
         "source": "boss"
       },
       {
+        "effect": "Антиспам превращает вражеские пули в союзные со всеми совместимыми модификациями",
+        "id": "spammer.boss.009",
+        "max": 1,
+        "name": "Обратный огонь",
+        "rarity": "L",
+        "requires": "",
+        "scope": "spammer",
+        "source": "boss"
+      },
+      {
+        "effect": "Горение передаётся соседям при гибели горящего врага; открывает поджог",
+        "id": "spammer.boss.010",
+        "max": 1,
+        "name": "Огненная эпидемия",
+        "rarity": "L",
+        "requires": "",
+        "scope": "spammer",
+        "source": "boss"
+      },
+      {
+        "effect": "25% шанс бесплатного дополнительного повторного залпа",
+        "id": "spammer.boss.011",
+        "max": 1,
+        "name": "Бесплатная очередь",
+        "rarity": "L",
+        "requires": "",
+        "scope": "spammer",
+        "source": "boss"
+      },
+      {
+        "effect": "При исчерпании магазина круговой залп обычных пуль со всеми свойствами, без повторного запуска",
+        "id": "spammer.boss.012",
+        "max": 1,
+        "name": "Пустой магазин",
+        "rarity": "L",
+        "requires": "",
+        "scope": "spammer",
+        "source": "boss"
+      },
+      {
+        "effect": "Пули сходятся у курсора и затем продолжают движение",
+        "id": "spammer.boss.013",
+        "max": 1,
+        "name": "Сведение огня",
+        "rarity": "L",
+        "requires": "",
+        "scope": "spammer",
+        "source": "boss"
+      },
+      {
         "effect": "За каждого побеждённого преподавателя +10% урона и скорострельности, +3% движения; включая предыдущих",
         "id": "spammer.boss.014",
         "max": 1,
         "name": "Опыт стрелка",
+        "rarity": "L",
+        "requires": "",
+        "scope": "spammer",
+        "source": "boss"
+      },
+      {
+        "effect": "Чем меньше патронов в магазине, тем выше урон пуль, до +100% перед исчерпанием",
+        "id": "spammer.boss.015",
+        "max": 1,
+        "name": "Последняя очередь",
         "rarity": "L",
         "requires": "",
         "scope": "spammer",
@@ -4734,6 +6244,36 @@
         "source": "wave"
       },
       {
+        "effect": "+1 повтор залпа, базовый интервал 0,1с, расход обычный",
+        "id": "spammer.wave.002",
+        "max": null,
+        "name": "Повторный залп",
+        "rarity": "R",
+        "requires": "",
+        "scope": "spammer",
+        "source": "wave"
+      },
+      {
+        "effect": "+15% скорости повторных залпов",
+        "id": "spammer.wave.003",
+        "max": null,
+        "name": "Быстрые повторы",
+        "rarity": "U",
+        "requires": "Повторный залп или Эпический залп",
+        "scope": "spammer",
+        "source": "wave"
+      },
+      {
+        "effect": "+2 повторных залпа",
+        "id": "spammer.wave.004",
+        "max": null,
+        "name": "Эпический залп",
+        "rarity": "E",
+        "requires": "",
+        "scope": "spammer",
+        "source": "wave"
+      },
+      {
         "effect": "+3 пули в веере, каждая расходует патрон",
         "id": "spammer.wave.005",
         "max": null,
@@ -4744,11 +6284,211 @@
         "source": "wave"
       },
       {
+        "effect": "Повторные залпы не расходуют патроны",
+        "id": "spammer.wave.006",
+        "max": 1,
+        "name": "Бесплатный повтор",
+        "rarity": "E",
+        "requires": "есть повторные залпы",
+        "scope": "spammer",
+        "source": "wave"
+      },
+      {
+        "effect": "Дополнительный параллельный ствол без расхода патрона",
+        "id": "spammer.wave.007",
+        "max": 1,
+        "name": "Параллельное оружие",
+        "rarity": "E",
+        "requires": "",
+        "scope": "spammer",
+        "source": "wave"
+      },
+      {
+        "effect": "Пули на предельной дальности возвращаются к игроку, один возврат",
+        "id": "spammer.wave.008",
+        "max": 1,
+        "name": "Возврат пули",
+        "rarity": "E",
+        "requires": "",
+        "scope": "spammer",
+        "source": "wave"
+      },
+      {
+        "effect": "Последняя пуля магазина +100% урона за уровень",
+        "id": "spammer.wave.009",
+        "max": 5,
+        "name": "Последний патрон",
+        "rarity": "R",
+        "requires": "",
+        "scope": "spammer",
+        "source": "wave"
+      },
+      {
+        "effect": "Убийство возвращает 2 патрона за уровень",
+        "id": "spammer.wave.010",
+        "max": 5,
+        "name": "Возврат боеприпасов",
+        "rarity": "U",
+        "requires": "",
+        "scope": "spammer",
+        "source": "wave"
+      },
+      {
+        "effect": "+10 п.п. шанса при начале перезарядки",
+        "id": "spammer.wave.011",
+        "max": 5,
+        "name": "Мгновенная перезарядка",
+        "rarity": "R",
+        "requires": "",
+        "scope": "spammer",
+        "source": "wave"
+      },
+      {
+        "effect": "+15 п.п. шанса не потратить патрон",
+        "id": "spammer.wave.012",
+        "max": 5,
+        "name": "Экономия патронов",
+        "rarity": "U",
+        "requires": "",
+        "scope": "spammer",
+        "source": "wave"
+      },
+      {
+        "effect": "4 осколка при перезарядке за уровень",
+        "id": "spammer.wave.013",
+        "max": 5,
+        "name": "Перезарядочный залп",
+        "rarity": "R",
+        "requires": "",
+        "scope": "spammer",
+        "source": "wave"
+      },
+      {
+        "effect": "+1 независимо перезаряжающийся магазин",
+        "id": "spammer.wave.014",
+        "max": 3,
+        "name": "Запасной магазин",
+        "rarity": "E",
+        "requires": "",
+        "scope": "spammer",
+        "source": "wave"
+      },
+      {
+        "effect": "+1 пробитый противник",
+        "id": "spammer.wave.015",
+        "max": 10,
+        "name": "Пробитие",
+        "rarity": "U",
+        "requires": "",
+        "scope": "spammer",
+        "source": "wave"
+      },
+      {
+        "effect": "+1 отскок пули от стены",
+        "id": "spammer.wave.016",
+        "max": 10,
+        "name": "Рикошет",
+        "rarity": "U",
+        "requires": "",
+        "scope": "spammer",
+        "source": "wave"
+      },
+      {
+        "effect": "+1 перенаправление от поражённого врага к соседу",
+        "id": "spammer.wave.017",
+        "max": 10,
+        "name": "Отражение",
+        "rarity": "R",
+        "requires": "",
+        "scope": "spammer",
+        "source": "wave"
+      },
+      {
+        "effect": "+20% силы отталкивания, открывает базовый толчок",
+        "id": "spammer.wave.018",
+        "max": 5,
+        "name": "Отбрасывание",
+        "rarity": "U",
+        "requires": "",
+        "scope": "spammer",
+        "source": "wave"
+      },
+      {
+        "effect": "+20% урона щитам",
+        "id": "spammer.wave.019",
+        "max": 5,
+        "name": "Разрушение щитов",
+        "rarity": "R",
+        "requires": "",
+        "scope": "spammer",
+        "source": "wave"
+      },
+      {
+        "effect": "Игнорировать +8 п.п. брони",
+        "id": "spammer.wave.020",
+        "max": 5,
+        "name": "Бронебойность",
+        "rarity": "R",
+        "requires": "",
+        "scope": "spammer",
+        "source": "wave"
+      },
+      {
+        "effect": "+10 п.п. шанса краткого оглушения",
+        "id": "spammer.wave.021",
+        "max": 5,
+        "name": "Оглушение",
+        "rarity": "R",
+        "requires": "",
+        "scope": "spammer",
+        "source": "wave"
+      },
+      {
+        "effect": "+8% силы замедления",
+        "id": "spammer.wave.022",
+        "max": 5,
+        "name": "Замедление",
+        "rarity": "U",
+        "requires": "",
+        "scope": "spammer",
+        "source": "wave"
+      },
+      {
         "effect": "+25% дистанции Shift",
         "id": "spammer.wave.023",
         "max": 5,
         "name": "Длинный рывок",
         "rarity": "U",
+        "requires": "",
+        "scope": "spammer",
+        "source": "wave"
+      },
+      {
+        "effect": "Рывок оставляет повреждающий след, +25% его урона/уровень",
+        "id": "spammer.wave.024",
+        "max": 5,
+        "name": "Огненный след",
+        "rarity": "R",
+        "requires": "",
+        "scope": "spammer",
+        "source": "wave"
+      },
+      {
+        "effect": "Shift возвращает 15% магазина за уровень",
+        "id": "spammer.wave.025",
+        "max": 5,
+        "name": "Перезарядка на ходу",
+        "rarity": "R",
+        "requires": "",
+        "scope": "spammer",
+        "source": "wave"
+      },
+      {
+        "effect": "+1 заряд Shift",
+        "id": "spammer.wave.026",
+        "max": 3,
+        "name": "Резерв рывка",
+        "rarity": "E",
         "requires": "",
         "scope": "spammer",
         "source": "wave"
@@ -4774,10 +6514,40 @@
         "source": "wave"
       },
       {
+        "effect": "+2 осколка в конце пути",
+        "id": "spammer.wave.029",
+        "max": null,
+        "name": "Конечное расщепление",
+        "rarity": "R",
+        "requires": "",
+        "scope": "spammer",
+        "source": "wave"
+      },
+      {
+        "effect": "Пули поджигают врагов",
+        "id": "spammer.wave.030",
+        "max": 1,
+        "name": "Зажигательные боеприпасы",
+        "rarity": "R",
+        "requires": "",
+        "scope": "spammer",
+        "source": "wave"
+      },
+      {
         "effect": "+4 осколка при взрыве",
         "id": "spammer.wave.031",
         "max": null,
         "name": "Осколочный взрыв",
+        "rarity": "E",
+        "requires": "Взрывные боеприпасы",
+        "scope": "spammer",
+        "source": "wave"
+      },
+      {
+        "effect": "Взрыв оставляет горящую область",
+        "id": "spammer.wave.032",
+        "max": 1,
+        "name": "Напалм",
         "rarity": "E",
         "requires": "Взрывные боеприпасы",
         "scope": "spammer",
@@ -4794,10 +6564,80 @@
         "source": "wave"
       },
       {
+        "effect": "Антиспам возвращает патроны за уничтоженные вражеские пули",
+        "id": "spammer.wave.034",
+        "max": 5,
+        "name": "Утилизация пуль",
+        "rarity": "R",
+        "requires": "",
+        "scope": "spammer",
+        "source": "wave"
+      },
+      {
+        "effect": "ПКМ повторяет действие ещё раз",
+        "id": "spammer.wave.035",
+        "max": 1,
+        "name": "Двойной Антиспам",
+        "rarity": "E",
+        "requires": "",
+        "scope": "spammer",
+        "source": "wave"
+      },
+      {
+        "effect": "+60% скорострельности оружия; −20% урона пули",
+        "id": "spammer.wave.036",
+        "max": 1,
+        "name": "Скоростная стрельба",
+        "rarity": "R",
+        "requires": "",
+        "scope": "spammer",
+        "source": "wave"
+      },
+      {
+        "effect": "+60% урона пуль, +30% размера; −30% скорострельности оружия",
+        "id": "spammer.wave.037",
+        "max": 1,
+        "name": "Крупный калибр",
+        "rarity": "R",
+        "requires": "",
+        "scope": "spammer",
+        "source": "wave"
+      },
+      {
+        "effect": "+75% магазина; −25% итоговой скорости перезарядки",
+        "id": "spammer.wave.038",
+        "max": 1,
+        "name": "Большой магазин",
+        "rarity": "R",
+        "requires": "",
+        "scope": "spammer",
+        "source": "wave"
+      },
+      {
+        "effect": "+100% скорости пули; −25% времени жизни",
+        "id": "spammer.wave.039",
+        "max": 1,
+        "name": "Высокая начальная скорость",
+        "rarity": "R",
+        "requires": "",
+        "scope": "spammer",
+        "source": "wave"
+      },
+      {
         "effect": "+5 пуль в широком веере, обычный расход",
         "id": "spammer.wave.040",
         "max": 1,
         "name": "Веерная батарея",
+        "rarity": "E",
+        "requires": "",
+        "scope": "spammer",
+        "source": "wave"
+      },
+      {
+        "effect": "−50% магазина; +150% урона пуль и +75% размера",
+        "id": "spammer.wave.041",
+        "max": 1,
+        "name": "Тяжёлые боеприпасы",
         "rarity": "E",
         "requires": "",
         "scope": "spammer",
@@ -5778,7 +7618,11 @@
       }
     ],
     "field": {
+      "controlled": {},
       "drones": [],
+      "echoes": [],
+      "electric": [],
+      "flames": [],
       "fronts": [],
       "heat": {},
       "infections": {},
@@ -5787,6 +7631,7 @@
       "pull": null,
       "resonance": {},
       "rifts": [],
+      "rings": [],
       "shapes": [],
       "units": [],
       "weakened": {}
@@ -5823,6 +7668,11 @@
         "aura": 0.0,
         "boost_until": 0,
         "class": 0,
+        "computer": {
+          "barrage": [],
+          "drone_bonus": 0.0,
+          "skips": []
+        },
         "confirmed": false,
         "dash_ticks": 0,
         "dead": false,
@@ -5867,6 +7717,11 @@
         "rescue": 0,
         "secondary_until": 0,
         "shift_until": 0,
+        "spam": {
+          "dashes": [],
+          "reserve": [],
+          "streak": 0
+        },
         "stats": {
           "adrenaline": 0,
           "aura": {
@@ -6033,7 +7888,11 @@
       }
     ],
     "field": {
+      "controlled": {},
       "drones": [],
+      "echoes": [],
+      "electric": [],
+      "flames": [],
       "fronts": [],
       "heat": {},
       "infections": {},
@@ -6042,6 +7901,7 @@
       "pull": null,
       "resonance": {},
       "rifts": [],
+      "rings": [],
       "shapes": [],
       "units": [],
       "weakened": {}
@@ -6078,6 +7938,11 @@
         "aura": 0.0,
         "boost_until": 0,
         "class": 0,
+        "computer": {
+          "barrage": [],
+          "drone_bonus": 0.0,
+          "skips": []
+        },
         "confirmed": false,
         "dash_ticks": 0,
         "dead": false,
@@ -6122,6 +7987,11 @@
         "rescue": 0,
         "secondary_until": 0,
         "shift_until": 0,
+        "spam": {
+          "dashes": [],
+          "reserve": [],
+          "streak": 0
+        },
         "stats": {
           "adrenaline": 0,
           "aura": {
@@ -6288,7 +8158,11 @@
       }
     ],
     "field": {
+      "controlled": {},
       "drones": [],
+      "echoes": [],
+      "electric": [],
+      "flames": [],
       "fronts": [],
       "heat": {},
       "infections": {},
@@ -6297,6 +8171,7 @@
       "pull": null,
       "resonance": {},
       "rifts": [],
+      "rings": [],
       "shapes": [],
       "units": [],
       "weakened": {}
@@ -6333,6 +8208,11 @@
         "aura": 0.0,
         "boost_until": 0,
         "class": 0,
+        "computer": {
+          "barrage": [],
+          "drone_bonus": 0.0,
+          "skips": []
+        },
         "confirmed": false,
         "dash_ticks": 0,
         "dead": false,
@@ -6377,6 +8257,11 @@
         "rescue": 0,
         "secondary_until": 0,
         "shift_until": 0,
+        "spam": {
+          "dashes": [],
+          "reserve": [],
+          "streak": 0
+        },
         "stats": {
           "adrenaline": 0,
           "aura": {
@@ -6543,7 +8428,11 @@
       }
     ],
     "field": {
+      "controlled": {},
       "drones": [],
+      "echoes": [],
+      "electric": [],
+      "flames": [],
       "fronts": [],
       "heat": {},
       "infections": {},
@@ -6552,6 +8441,7 @@
       "pull": null,
       "resonance": {},
       "rifts": [],
+      "rings": [],
       "shapes": [],
       "units": [],
       "weakened": {}
@@ -6588,6 +8478,11 @@
         "aura": 0.0,
         "boost_until": 0,
         "class": 0,
+        "computer": {
+          "barrage": [],
+          "drone_bonus": 0.0,
+          "skips": []
+        },
         "confirmed": false,
         "dash_ticks": 0,
         "dead": false,
@@ -6632,6 +8527,11 @@
         "rescue": 0,
         "secondary_until": 0,
         "shift_until": 0,
+        "spam": {
+          "dashes": [],
+          "reserve": [],
+          "streak": 0
+        },
         "stats": {
           "adrenaline": 0,
           "aura": {

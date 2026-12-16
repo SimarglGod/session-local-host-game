@@ -275,7 +275,7 @@ fn all_supported_shop_modifiers_and_common() {
     assert_eq!(p.hp, (p.max_hp as f32) * 0.3);
     p.hit(10 + 2 * HZ, 100000.);
     assert_eq!(p.hp, 0.);
-    assert_eq!(g.playable().len(), 398);
+    assert_eq!(g.playable().len(), 582);
 }
 
 #[test]

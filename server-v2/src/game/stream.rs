@@ -80,7 +80,7 @@ impl Stream {
             if previous.peek() == Some(&b.id) {
                 previous.next();
             }
-            if b.id > self.last_entity || b.homing() {
+            if b.id > self.last_entity || b.homing() || b.flight.changed {
                 bullets.push(b);
             }
         }
