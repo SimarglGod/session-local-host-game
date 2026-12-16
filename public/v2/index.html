@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сессия · Тренировка</title>
+<link rel="icon" href="/assets/players/spamer.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="arena"></canvas>
+<header>
+  <div class="brand"><i></i>СЕССИЯ</div>
+  <span class="mode">Корпус · Тренировка</span>
+  <div class="spacer"></div>
+  <label>Графика <select id="quality" aria-label="Графика">
+    <option value="high">Высокая</option><option value="medium">Средняя</option><option value="low">Низкая</option>
+  </select></label>
+  <button id="restart" hidden>Заново</button>
+  <button id="back" hidden>В лобби</button>
+</header>
+<main id="lobby" hidden>
+  <section>
+    <div class="eyebrow" id="role"></div>
+    <h1>Выберите класс</h1>
+    <p>Продержитесь <span class="duration"></span> секунд. Уходите из оранжевых зон до удара и защитите синего кита.</p>
+    <div id="classes"></div>
+    <p class="note">В этой сборке стрельба доступна Спамеру. Остальные классы тренируют уклонение.</p>
+  </section>
+  <aside>
+    <div class="eyebrow">Команда <span id="count"></span></div>
+    <div id="roster"></div>
+    <div class="spacer"></div>
+    <button id="release">Освободить класс</button>
+    <button id="ready">Я готов</button>
+    <button id="start" class="primary">Начать тренировку</button>
+  </aside>
+</main>
+<div id="hud" hidden>
+  <div id="timing"><span id="time"></span><span id="boss"></span></div>
+  <div class="meter" id="player"></div><div class="meter" id="developer"></div>
+  <div id="hint">WASD · Движение</div>
+</div>
+<section id="replay" hidden><div class="eyebrow">Повтор · Кадр</div>
+  <select id="frame" aria-label="Кадр"><option>Подготовка</option><option>Удар</option><option>Затухание</option><option>Завершение</option></select>
+  <hr><small>ПРИМЕР • МАГАЗИН</small><h3 id="card"></h3><div id="change"></div>
+</section>
+<div id="result" hidden><div class="eyebrow">Тренировка</div><h2></h2><p></p></div>
+<div role="status" id="status">Подключение…</div>
+<pre id="stats" hidden></pre>
+<script src="/js/atlas.js"></script>
+<script src="/js/render.js"></script>
+<script src="scene.js"></script>
+<script src="client.js"></script>
+</body></html>

@@ -10,3 +10,4 @@ pub const CLASSES: [&str; 8] = [
     "patcher",
 ];
 pub mod catalog;
+pub mod game;
