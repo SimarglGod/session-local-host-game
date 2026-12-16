@@ -68,7 +68,7 @@ const Scene = (() => {
   function drawField(s,me,low){
     const f=s.field;
     for(const zone of f.rifts){
-      const edge=zone.size>=64?'#ff5367':zone.size>=36?'#ffd36a':'#48dccf';
+      const edge=zone.size>=(f.critical||64)?'#ff5367':zone.size>=36?'#ffd36a':'#48dccf';
       for(const d of zone.parts)sprite('disc',d.x,d.y,d.r*128/62,'#191a28',1);
       for(const d of zone.parts){
         const n=low?32:64;
@@ -91,7 +91,10 @@ const Scene = (() => {
         sprite('arrow',x+d*Math.cos(a),y+d*Math.sin(a),20,'#9bfff2',0.8,a+Math.PI);
       }
     }
+    for(const field of f.aftershocks)sprite('ring',...field.pos,160,'#71e6ef',0.5);
     for(const wave of f.fronts){
+      if(wave.start>s.tick)continue;
+      if(wave.circle){sprite('ring',...wave.origin,wave.d*2.08,'#5bfadd');continue;}
       const {origin:[x,y],angle:a,d,width:w}=wave,c=Math.cos(a),sn=Math.sin(a);
       for(let i=0;i<3;i++){
         const u=x+c*(d-i*6),v=y+sn*(d-i*6);
@@ -117,6 +120,7 @@ const Scene = (() => {
     }
     for(const wave of f.rings)if(wave.r>0)sprite('ring',...wave.pos,wave.r*2.08,wave.returning?'#ff9bde':'#b0a7ff',0.72);
     for(const echo of f.echoes)sprite('ring',...echo.pos,echo.r*2.08,'#a18df4',0.32);
+    for(const c of f.clouds||[])sprite('ring',...c.pos,c.radius*2,'#65ffc4',0.32);
     for(const zone of f.electric)sprite('ring',...zone.pos,140,'#80dfff',0.4);
     for(const fire of f.flames){
       sprite('disc',fire.x,fire.y,fire.r*2,'#ff7b32',0.16);
@@ -136,7 +140,7 @@ const Scene = (() => {
     for(const l of f.lines){
       const aim=l.kind==='aim',beam=l.kind==='beam'||l.kind==='overdrive';
       const color=l.kind==='arc'?'#86d8ff':l.kind==='turret'?'#ffabdf':l.kind==='agent'?'#ffe177':l.kind==='overdrive'?'#ff471f':'#ff9b46';
-      segment(...l.start,...l.end,aim?2:l.width,color,aim?0.48:0.87);
+      segment(...l.start,...l.end,aim?2:l.width,color,aim?0.48:l.kind==='thermal'?0.18:0.87);
       if(beam){
         segment(...l.start,...l.end,5,'#fff6ca');
         sprite('glow',...l.end,76,color,0.8);
@@ -244,7 +248,7 @@ const Scene = (() => {
       rect(e.x-e.r,e.y+e.r+12,e.r*2*e.hp/e.max_hp,4,boss?'#cfabff':'#fa787c');
       const stack=s.field.resonance[e.id]?.[0];
       if(stack)R.number(String(stack),e.x,e.y-e.r-18,22,R.col('#54e4df'),1);
-      if(heat)rect(e.x-e.r,e.y+e.r+18,e.r*2*heat/100,4,'#ff9134');
+      if(heat)rect(e.x-e.r,e.y+e.r+18,e.r*2*Math.min(heat,100)/100,4,'#ff9134');
       if(s.field.weakened[e.id])sprite('ring',e.x,e.y,e.r*2.35,'#93ff80',0.65);
     }
     for(const t of s.threats){

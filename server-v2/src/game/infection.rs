@@ -7,6 +7,8 @@ pub(super) struct Outbreak {
     origin: [f32; 2],
     active: BTreeMap<u32, f64>,
     seen: BTreeSet<u32>,
+    clouds: Vec<[f32; 2]>,
+    next: u32,
     end: u32,
     power: f32,
     replicate: bool,
@@ -18,6 +20,8 @@ impl Outbreak {
             origin: [e.x, e.y],
             active: BTreeMap::new(),
             seen: BTreeSet::new(),
+            clouds: vec![],
+            next: now,
             end: now + (4 + owner.level("patcher.wave.060")) * HZ,
             power,
             replicate,
@@ -27,10 +31,27 @@ impl Outbreak {
         let strength = 1. + 0.005 * owner.level("patcher.boss.011") as f32 * self.seen.len() as f32;
         self.seen.insert(e.id);
         self.active.insert(e.id, now as f64);
-        e.impact(now, self.owner, self.power * strength, log);
+        e.infected(owner, now, self.end);
+        if owner.skill(69) > 0 && owner.kit.active > now {
+            let rng = log
+                .crit_rng
+                .get_or_insert_with(|| StdRng::seed_from_u64(912));
+            e.mutate_enemy(owner, now, rng);
+        }
+        let mult = if e.condition.mutations > 0 {
+            1. + 0.5 * owner.skill(73) as f32
+        } else {
+            1.
+        };
+        e.impact(now, self.owner, self.power * strength * mult, log);
     }
     pub fn launch(owner: &Player, now: u32, e: &mut Enemy, log: &mut Journal, dose: f32) -> Self {
-        let power = 2. * dose * (1. + 0.2 * owner.level("patcher.wave.057") as f32);
+        let power = 2.
+            * dose
+            * (1. - 0.25 * owner.skill(104) as f32)
+            * (1. + owner.skill(105) as f32)
+            * (1. + 2. * owner.skill(107) as f32)
+            * (1. + 0.2 * owner.level("patcher.wave.057") as f32);
         let mut v = Self::new(owner, now, e, power, owner.level("patcher.boss.012") > 0);
         v.hit(owner, now, e, log);
         v
@@ -62,8 +83,12 @@ impl Game {
                 }
                 return false;
             }
-            let interval = 0.15 * HZ as f64 / (1. + 0.25 * owner.level("patcher.wave.059") as f64);
-            let range = 150. * (1. + 0.15 * owner.level("patcher.wave.058") as f32);
+            let interval = 0.15 * HZ as f64
+                / (1. + owner.skill(104) as f64)
+                / (1. + 0.25 * owner.level("patcher.wave.059") as f64);
+            let range = 150.
+                * (1. - 0.3 * owner.skill(105) as f32)
+                * (1. + 0.15 * owner.level("patcher.wave.058") as f32);
             let limit = 2 + owner.level("patcher.wave.062") as usize;
             let mut origins = vec![];
             v.active.retain(|id, last| {
@@ -72,6 +97,12 @@ impl Game {
                 };
                 let e = &self.enemies[i];
                 if e.hp <= 0. {
+                    if owner.skill(63) > 0 {
+                        origins.push([e.x, e.y]);
+                    }
+                    if owner.skill(66) > 0 {
+                        v.clouds.push([e.x, e.y]);
+                    }
                     return false;
                 }
                 if *last + interval <= now as f64 {
@@ -80,6 +111,10 @@ impl Game {
                 }
                 true
             });
+            if now >= v.next {
+                origins.extend_from_slice(&v.clouds);
+                v.next = now + interval.ceil() as u32;
+            }
             for [x, y] in origins {
                 if v.seen.len() >= index.len() && index.keys().all(|i| v.seen.contains(i)) {
                     break;
@@ -132,7 +167,7 @@ impl Game {
                     copies.push(copy);
                 }
             }
-            !v.active.is_empty()
+            !v.active.is_empty() || !v.clouds.is_empty()
         });
         self.field.outbreaks.extend(copies);
         for v in &self.field.outbreaks {

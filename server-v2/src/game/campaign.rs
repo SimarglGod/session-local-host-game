@@ -179,7 +179,11 @@ impl Game {
                     .filter(|e| e.hp < e.max_hp && (x - e.x).hypot(y - e.y) < 260.)
                     .min_by(|a, b| (a.hp / a.max_hp).total_cmp(&(b.hp / b.max_hp)))
                 {
-                    let amount = combat::heal(&mut e.hp, e.max_hp, e.max_hp * 0.1);
+                    let amount = combat::heal(
+                        &mut e.hp,
+                        e.max_hp,
+                        e.max_hp * 0.1 * e.condition.healing(self.tick),
+                    );
                     self.journal
                         .record(self.tick, "heal", e.id, e.id, [e.x, e.y], amount);
                 }
@@ -368,6 +372,7 @@ impl Game {
                 e.motion.velocity[1] = 0.;
             }
             let period = [130, 118, 104, 96, 88, 84, 76, 72, 64][i];
+            let period = e.condition.interval(self.tick, period);
             if age % period != 0 {
                 continue;
             }

@@ -1,7 +1,25 @@
 use super::*;
 use std::f32::consts::{PI, TAU};
-#[derive(Serialize)]
+#[derive(Serialize, Default, Clone)]
 pub(super) struct Front {
+    start: u32,
+    circle: bool,
+    #[serde(skip)]
+    power: f32,
+    #[serde(skip)]
+    boost: bool,
+    #[serde(skip)]
+    returned: bool,
+    #[serde(skip)]
+    split: bool,
+    #[serde(skip)]
+    bounces: u32,
+    #[serde(skip)]
+    echo: bool,
+    #[serde(skip)]
+    generation: u32,
+    #[serde(skip)]
+    bullets: BTreeSet<u32>,
     id: u32,
     owner: u32,
     origin: [f32; 2],
@@ -10,11 +28,10 @@ pub(super) struct Front {
     width: f32,
     #[serde(skip)]
     hits: Vec<u32>,
-    #[serde(skip)]
-    refunds: u32,
 }
 #[derive(Serialize)]
 pub(super) struct Pull {
+    source: u32,
     x: f32,
     y: f32,
     r: f32,
@@ -121,8 +138,8 @@ impl Rift {
     fn contains(&self, x: f32, y: f32, r: f32) -> bool {
         self.parts.iter().any(|d| d.contains(x, y, r))
     }
-    fn decay(mut self, next: &mut Vec<Self>) {
-        let goal = (1. + self.size) * 2f32.powf(-1. / (2. * HZ as f32)) - 1.;
+    fn decay(mut self, next: &mut Vec<Self>, seconds: f32) {
+        let goal = (1. + self.size) * 2f32.powf(-1. / (seconds * HZ as f32)) - 1.;
         if goal < 0.00001 {
             return;
         }
@@ -153,176 +170,670 @@ impl Rift {
         }
     }
 }
+use rand::Rng;
+use std::collections::{BTreeSet, VecDeque};
+
+#[derive(Default)]
+pub(super) struct Physics {
+    pub reflected: Vec<(u32, u32)>,
+    collisions: BTreeSet<u32>,
+    shifts: Vec<u32>,
+    alts: Vec<u32>,
+    reserve: bool,
+    pub kills: u32,
+    seen: BTreeMap<u32, BTreeSet<u32>>,
+    refunds: BTreeMap<u32, u32>,
+    blocks: BTreeMap<u32, u32>,
+    forces: BTreeMap<u32, Impulse>,
+    hits: BTreeMap<u32, u32>,
+}
+#[derive(Clone, Copy)]
+struct Impulse {
+    vx: f32,
+    vy: f32,
+    source: u32,
+    end: u32,
+    previous: u32,
+}
+#[derive(Serialize)]
+pub(super) struct Aftershock {
+    pos: [f32; 2],
+    source: u32,
+    end: u32,
+}
+impl Front {
+    fn new(source: u32, owner: u32, origin: [f32; 2], angle: f32, start: u32, power: f32) -> Self {
+        Self {
+            id: source,
+            owner,
+            origin,
+            angle,
+            start,
+            power,
+            ..Default::default()
+        }
+    }
+    fn intersects(&self, x: f32, y: f32, r: f32, last: f32) -> bool {
+        let (s, c) = self.angle.sin_cos();
+        let (x, y) = (x - self.origin[0], y - self.origin[1]);
+        if self.circle {
+            let d = x.hypot(y);
+            return d + r >= last && d - r <= self.d;
+        }
+        let along = x * c + y * s;
+        along + r >= last && along - r <= self.d && (y * c - x * s).abs() <= self.width + r
+    }
+}
+impl Player {
+    fn wave_power(&self, now: u32) -> f32 {
+        let scale = if now < self.boost_until && self.skill(65) > 0 {
+            1. + (self.control.kick[0].hypot(self.control.kick[1]) / 11.).min(1.)
+        } else {
+            1.
+        };
+        40. * scale
+            * (1. + self.skill(70) as f32)
+            * (1. - 0.2 * self.skill(71) as f32)
+            * (1. + 0.75 * self.skill(72) as f32)
+            * (1. - 0.25 * self.skill(74) as f32)
+            * (1. - 0.4 * self.skill(75) as f32)
+            * (1. - 0.4 * self.skill(76) as f32)
+            * (1. - 0.3 * self.skill(81) as f32)
+    }
+    fn rift_power(&self, size: f32) -> f32 {
+        let growth = 0.1 + 0.05 * self.skill(19) as f32 + 0.1 * self.legend(7) as f32;
+        let scale = if size < 1. {
+            size
+        } else {
+            1. + (size - 1.) * growth
+        };
+        30. * scale
+            * (1. + 2. * self.legend(8) as f32 * ((4. - size) / 3.).clamp(0., 1.))
+            * (1. + self.bonus("pusher.rift_damage") + 0.2 * self.per_boss("pusher.boss.010"))
+            * (1. + self.skill(74) as f32)
+            * (1. - 0.2 * self.skill(78) as f32)
+            * (1. + self.skill(79) as f32)
+    }
+    fn wave_input(
+        &mut self,
+        now: u32,
+        f: &mut specialists::Field,
+        next: &mut u32,
+        rng: &mut StdRng,
+    ) {
+        let base = 4
+            + self.bonus("pusher.charges") as usize
+            + self.project(13) as usize
+            + 3 * self.skill(73) as usize;
+        let recovering = !self.charges.is_empty();
+        self.refresh(now, base);
+        if recovering && self.charges.is_empty() && self.skill(48) > 0 {
+            self.physics.reserve = true;
+        }
+        self.kit.stock += usize::from(self.physics.reserve);
+        if self.ready_alt(now, 12) {
+            *next += 1;
+            self.physics.alts.retain(|&t| t > now);
+            self.physics.alts.push(
+                now + (self.cd(12, false) as f32 * (1. + 0.5 * self.skill(77) as f32)) as u32,
+            );
+            self.secondary_until = if self.physics.alts.len() > self.skill(54) as usize {
+                self.physics.alts[0]
+            } else {
+                now + 1
+            };
+            let [x, y] = self.cursor();
+            f.pull = Some(Pull {
+                x,
+                y,
+                r: 220.,
+                end: now + (5 + self.skill(51)) * HZ,
+                source: *next,
+            });
+        }
+        if std::mem::take(&mut self.shift) && now >= self.shift_until {
+            self.physics.shifts.retain(|&t| t > now);
+            self.physics.shifts.push(now + self.cd(6, true));
+            self.shift_until = if self.physics.shifts.len() > self.skill(62) as usize {
+                self.physics.shifts[0]
+            } else {
+                now + 1
+            };
+            self.boost_until = now + (3 + self.skill(59)) * HZ;
+            self.protection.shield += 30. * self.skill(60) as f32 * self.shield();
+        }
+        if !(self.fire || self.control.press)
+            || self.kit.stock == 0
+            || !self.due(now, 1.8 * self.rate() * (1. - 0.25 * self.skill(72) as f32))
+        {
+            return;
+        }
+        if self.skill(44) == 0 || rng.random_range(0..100) >= 10 * self.skill(44) {
+            if self.physics.reserve {
+                self.physics.reserve = false;
+                self.kit.stock -= 1;
+            } else {
+                self.spend(now, 3, base);
+            }
+        }
+        *next += 1;
+        let n = 1
+            + self.skill(1)
+            + 2 * self.skill(2)
+            + 3 * self.skill(3)
+            + 5 * self.skill(76)
+            + if self.kit.stock == 0 {
+                3 * self.skill(47)
+            } else {
+                0
+            };
+        let power = self.wave_power(now);
+        let front = Front::new(*next, self.id, [self.x, self.y], self.angle, now, power);
+        for j in 0..n {
+            f.fronts.push(Front {
+                start: now + 8 * j,
+                ..front.clone()
+            });
+        }
+        if self.skill(4) > 0 {
+            for sign in [-1., 1.] {
+                f.fronts.push(Front {
+                    angle: self.angle + sign * PI / 6.,
+                    ..front.clone()
+                });
+            }
+        }
+        if self.skill(5) > 0 {
+            f.fronts.push(Front {
+                angle: self.angle + PI,
+                ..front.clone()
+            });
+        }
+        if self.skill(6) > 0 {
+            f.fronts.push(Front {
+                circle: true,
+                power: power * 0.4,
+                ..front
+            });
+        }
+        if self.boost_until > now {
+            let k = 7.
+                * (1. + 0.25 * self.skill(58) as f32)
+                * (1. + self.skill(63) as f32 * (n - 1) as f32);
+            self.control.kick[0] -= self.angle.cos() * k;
+            self.control.kick[1] -= self.angle.sin() * k;
+        }
+    }
+}
 impl Game {
     pub(super) fn pusher(&mut self) {
         let now = self.tick;
-        if let Some(p) = self
-            .players
-            .values_mut()
-            .find(|p| p.class == Some(6) && p.hp > 0.)
-        {
-            let max = 4 + p.bonus("pusher.charges") as usize + p.project(13) as usize;
-            p.refresh(now, max);
-            if p.ready_alt(now, 12) {
-                let [x, y] = p.cursor();
-                self.field.pull = Some(Pull {
-                    x,
-                    y,
-                    r: 220.,
-                    end: now + 5 * HZ,
+        let f = &mut self.field;
+        let Some(p) = self.players.values_mut().find(|p| p.class == Some(6)) else {
+            return;
+        };
+        if p.hp > 0. {
+            p.wave_input(now, f, &mut self.next, &mut self.rng);
+        }
+        f.resonance.retain(|_, v| v.1 > now);
+        let mut marks = VecDeque::new();
+        if let Some(q) = &mut f.pull {
+            let base =
+                220. * ((1. + 0.3 * p.skill(49) as f32) * (1. + 2. * p.skill(77) as f32)).sqrt();
+            let n = self
+                .enemies
+                .iter()
+                .filter(|e| e.hp > 0. && (e.x - q.x).hypot(e.y - q.y) <= q.r + e.r)
+                .count();
+            q.r = base * (1. + 0.05 * p.skill(56) as f32 * n as f32).sqrt();
+            for e in self.enemies.iter_mut().filter(|e| e.hp > 0.) {
+                let d = (q.x - e.x).hypot(q.y - e.y);
+                if d > q.r + e.r {
+                    continue;
+                }
+                if p.skill(53) > 0 {
+                    marks.push_back((e.id, q.source));
+                }
+                let force = 180.
+                    * (1. + 0.3 * p.skill(50) as f32)
+                    * (1. + p.skill(57) as f32 * (1. - d / q.r).max(0.));
+                let t = (force / HZ as f32 / d.max(1.)).min(1.);
+                let (x, y) = (e.x + (q.x - e.x) * t, e.y + (q.y - e.y) * t);
+                if self.map.free(x, y, e.r) {
+                    e.x = x;
+                    e.y = y;
+                }
+                if now >= q.end && p.skill(55) > 0 {
+                    e.impact(now, p.id, 120., &mut self.journal);
+                } else if now % 16 == 0 && p.skill(52) > 0 {
+                    e.impact(now, p.id, 2.5 * p.skill(52) as f32, &mut self.journal);
+                }
+            }
+            if now >= q.end {
+                f.pull = None;
+            }
+        }
+        let mut fronts = vec![];
+        for mut w in std::mem::take(&mut f.fronts) {
+            if w.start > now {
+                fronts.push(w);
+                continue;
+            }
+            let (sin, cos) = w.angle.sin_cos();
+            let last = w.d;
+            let range = 430. * (1. + p.bonus("pusher.range"));
+            w.d = (w.d + 540. / HZ as f32).min(range);
+            let [x, y] = [w.origin[0] + cos * w.d, w.origin[1] + sin * w.d];
+            let rift = f.rifts.iter().any(|r| r.contains(x, y, 0.));
+            if !w.boost
+                && (rift
+                    || f.pull
+                        .as_ref()
+                        .is_some_and(|q| (q.x - x).hypot(q.y - y) <= q.r))
+            {
+                if p.legend(9) > 0 && p.boost_until > now && rift {
+                    p.control.kick = p.control.kick.map(|v| v * 2.);
+                }
+                w.boost = true;
+                w.power *= 1. + p.legend(11) as f32;
+            }
+            w.width = (58. + w.d * 0.16)
+                * (1. + p.bonus("pusher.width"))
+                * (1. - 0.4 * p.skill(70) as f32)
+                * (1. + p.skill(71) as f32)
+                * (1. + if w.boost { p.legend(11) as f32 } else { 0. });
+            if !w.circle && !self.map.free(x, y, 2.) {
+                if w.bounces < p.skill(10) + p.skill(11) {
+                    let prev = [w.origin[0] + cos * last, w.origin[1] + sin * last];
+                    w.angle = if self.map.free(x, prev[1], 2.) {
+                        -w.angle
+                    } else {
+                        PI - w.angle
+                    };
+                    w.origin = prev;
+                    w.d = 0.;
+                    w.power *= 0.7;
+                    w.bounces += 1;
+                    if p.skill(14) > 0 && !w.echo {
+                        fronts.push(Front {
+                            echo: true,
+                            start: now + 36,
+                            power: w.power * 0.35,
+                            ..w.clone()
+                        });
+                    }
+                    fronts.push(w);
+                }
+                continue;
+            }
+            if p.legend(2) > 0 && !w.split && last < range / 2. && w.d >= range / 2. {
+                w.split = true;
+                w.power *= 0.5;
+                for sign in [-1., 1.] {
+                    fronts.push(Front {
+                        angle: w.angle + sign * 0.35,
+                        ..w.clone()
+                    });
+                }
+            }
+            if w.generation == 0 && (p.skill(7) + p.legend(4) > 0) && !w.echo {
+                w.echo = true;
+                let depth = if p.legend(4) > 0 { 5 } else { 1 };
+                for j in 0..1 + p.skill(8) {
+                    for depth_index in 0..depth {
+                        fronts.push(Front {
+                            d: 0.,
+                            hits: vec![],
+                            start: now + 36 * (1 + j + depth_index),
+                            generation: depth_index + 1,
+                            power: w.power
+                                * 0.35
+                                * (1. + 0.25 * p.skill(9) as f32)
+                                * (1. - 0.2 * depth_index as f32),
+                            ..w.clone()
+                        });
+                    }
+                }
+            }
+            for e in self.enemies.iter_mut().filter(|e| e.hp > 0.) {
+                if !w.intersects(e.x, e.y, e.r, last) || w.hits.contains(&e.id) {
+                    continue;
+                }
+                let damage =
+                    w.power * (1. + 0.1 * w.hits.len().min(10) as f32 * p.legend(14) as f32);
+                w.hits.push(e.id);
+                e.impact(now, w.owner, damage, &mut self.journal);
+                marks.push_back((e.id, w.id));
+                if p.skill(39) > 0 {
+                    e.status.slow_until = now + 2 * HZ;
+                    e.status.slow = 0.1 * p.skill(39) as f32;
+                }
+                if p.skill(40) > 0 {
+                    e.status.interval = p.skill(40);
+                }
+                let hit = p.skill(26) + p.skill(30) + p.skill(31) + p.skill(75) + p.legend(12) > 0;
+                if hit || p.skill(28) > 0 {
+                    let push = if hit {
+                        190. * (1. + 0.2 * p.skill(27) as f32)
+                            * (1. + 0.75 * p.skill(72) as f32)
+                            * (1. + 2. * p.skill(75) as f32)
+                    } else {
+                        0.
+                    };
+                    let pull = 210. * p.skill(28) as f32 * (1. + 0.2 * p.skill(29) as f32);
+                    let dir = (y - e.y).atan2(x - e.x);
+                    p.physics.forces.insert(
+                        e.id,
+                        Impulse {
+                            vx: cos * push + pull * dir.cos(),
+                            vy: sin * push + pull * dir.sin(),
+                            source: w.id,
+                            end: now + HZ / 2,
+                            previous: e.id,
+                        },
+                    );
+                }
+            }
+            let reflect = p.boost_until > now && (p.skill(61) + p.legend(13) > 0);
+            if reflect || p.skill(66) + p.legend(15) > 0 {
+                self.bullets.retain_mut(|b| {
+                    if b.kind != "hostile"
+                        || !w.intersects(b.x, b.y, b.r, last)
+                        || !w.bullets.insert(b.id)
+                    {
+                        return true;
+                    }
+                    if !reflect && self.rng.random_range(0..100) >= 25 + 10 * p.skill(67) {
+                        return true;
+                    }
+                    if p.skill(69) > 0 {
+                        p.restore(2.);
+                    }
+                    if p.legend(15) > 0 {
+                        let n = p.physics.blocks.entry(w.id).or_default();
+                        if *n < 25 {
+                            *n += 1;
+                            p.protection.shield += 2.;
+                        }
+                    }
+                    if reflect || p.skill(68) > 0 {
+                        b.kind = "reflected";
+                        b.owner = p.id;
+                        b.vx *= -1.;
+                        b.vy *= -1.;
+                        b.flight.changed = true;
+                        b.flight.power = 4. * (1. + 2. * p.legend(13) as f32);
+                        b.flight.origin = w.id;
+                        true
+                    } else {
+                        false
+                    }
                 });
             }
-            if std::mem::take(&mut p.shift) && now >= p.shift_until {
-                p.boost_until = now + 3 * HZ;
-                p.shift_until = now + p.cd(6, true);
-            }
-            if (p.fire || p.control.press) && p.kit.stock > 0 && p.due(now, 1.8 * p.rate()) {
-                p.spend(now, 3, max);
-                self.next += 1;
-                self.field.fronts.push(Front {
-                    id: self.next,
-                    owner: p.id,
-                    origin: [p.x, p.y],
-                    angle: p.angle,
-                    d: 0.,
-                    width: 58.,
-                    hits: vec![],
-                    refunds: 0,
+            if w.d < range {
+                fronts.push(w);
+            } else if p.skill(12) > 0 && !w.returned && !w.circle {
+                w.returned = true;
+                w.origin = [x, y];
+                w.angle = (p.y - y).atan2(p.x - x);
+                w.d = 0.;
+                w.hits.clear();
+                fronts.push(w);
+            } else if p.skill(13) > 0 {
+                f.aftershocks.push(Aftershock {
+                    source: w.id,
+                    pos: [x, y],
+                    end: now + 3 * HZ,
                 });
-                if p.boost_until > now {
-                    p.control.kick[0] -= p.angle.cos() * 7.;
-                    p.control.kick[1] -= p.angle.sin() * 7.;
+            }
+        }
+        f.aftershocks.retain(|a| a.end > now);
+        if now % 16 == 0 {
+            for field in &f.aftershocks {
+                for e in &mut self.enemies {
+                    if (e.x - field.pos[0]).hypot(e.y - field.pos[1]) <= 80. + e.r {
+                        e.impact(now, p.id, 5., &mut self.journal);
+                        marks.push_back((e.id, field.source));
+                    }
                 }
             }
         }
-        let f = &mut self.field;
-        if f.pull.as_ref().is_some_and(|p| p.end <= now) {
-            f.pull = None;
+        for (id, mut force) in std::mem::take(&mut p.physics.forces) {
+            if force.end <= now {
+                continue;
+            }
+            let Some(i) = self.enemies.iter().position(|e| e.id == id && e.hp > 0.) else {
+                continue;
+            };
+            let e = &self.enemies[i];
+            let (nx, ny) = (e.x + force.vx / HZ as f32, e.y + force.vy / HZ as f32);
+            let wall = !self.map.free(nx, ny, e.r);
+            let large = e.r >= 24.;
+            let other = self.enemies.iter().position(|v| {
+                v.id != e.id
+                    && v.id != force.previous
+                    && v.hp > 0.
+                    && (v.x - nx).hypot(v.y - ny) < e.r + v.r
+            });
+            let collision = if wall {
+                p.skill(30) + p.skill(75) + p.legend(12) > 0
+            } else {
+                other.is_some() && p.skill(31) + p.skill(75) + p.legend(12) > 0
+            };
+            if p.skill(38) > 0 {
+                for v in self
+                    .enemies
+                    .iter_mut()
+                    .filter(|v| v.id != id && (v.x - nx).hypot(v.y - ny) < 160.)
+                {
+                    let (x, y) = (v.x + (nx - v.x) * 0.02, v.y + (ny - v.y) * 0.02);
+                    if self.map.free(x, y, v.r) {
+                        v.x = x;
+                        v.y = y;
+                    }
+                }
+            }
+            if !wall {
+                self.enemies[i].x = nx;
+                self.enemies[i].y = ny;
+            }
+            if collision {
+                let power = 20.
+                    * (1. + 0.25 * p.skill(32) as f32)
+                    * (1. + 2. * p.skill(75) as f32)
+                    * if large && !wall {
+                        1. + 2. * p.skill(36) as f32
+                    } else {
+                        1.
+                    };
+                for j in [Some(i), other.filter(|_| !wall)].into_iter().flatten() {
+                    let e = &mut self.enemies[j];
+                    e.impact(now, p.id, power, &mut self.journal);
+                    if p.skill(33) > 0 && self.rng.random_range(0..100) < p.skill(33) * 10 {
+                        e.status.stun = now + HZ / 3;
+                    }
+                    if p.skill(37) > 0 {
+                        marks.push_back((e.id, force.source));
+                    }
+                }
+                if p.legend(12) > 0 && p.physics.collisions.insert(force.source) {
+                    fronts.push(Front {
+                        circle: true,
+                        echo: true,
+                        ..Front::new(
+                            force.source,
+                            p.id,
+                            [nx, ny],
+                            0.,
+                            now + 1,
+                            1.5 * p.wave_power(now),
+                        )
+                    });
+                }
+                if wall && p.skill(35) > 0 {
+                    force.vx *= -0.7;
+                    force.vy *= -0.7;
+                    p.physics.forces.insert(id, force);
+                }
+                if !wall
+                    && p.skill(34) > 0
+                    && let Some(j) = other
+                {
+                    force.previous = id;
+                    p.physics.forces.insert(self.enemies[j].id, force);
+                }
+            } else if !wall {
+                force.vx *= 0.96;
+                force.vy *= 0.96;
+                p.physics.forces.insert(id, force);
+            }
         }
-        if let Some(p) = &f.pull {
-            for e in self.enemies.iter_mut().filter(|e| e.hp > 0.) {
-                let d = (p.x - e.x).hypot(p.y - e.y);
-                if d <= p.r + e.r && d > 0. {
-                    let t = (180. / HZ as f32 / d).min(1.);
-                    let (x, y) = (e.x + (p.x - e.x) * t, e.y + (p.y - e.y) * t);
+        f.fronts = fronts;
+        marks.extend(std::mem::take(&mut p.physics.reflected));
+        while let Some((id, source)) = marks.pop_front() {
+            if !p.physics.seen.entry(source).or_default().insert(id) {
+                continue;
+            }
+            let Some(e) = self.enemies.iter().find(|e| e.id == id) else {
+                continue;
+            };
+            let stack = f.resonance.entry(id).or_default();
+            stack.0 += 1;
+            stack.1 = now + (12 + 5 * p.skill(16)) * HZ;
+            if stack.0 < p.kit.threshold.unwrap() {
+                continue;
+            }
+            f.resonance.remove(&id);
+            let refunds = p.physics.refunds.entry(source).or_default();
+            if *refunds < 8 {
+                *refunds += 1;
+                p.shift_until = p.shift_until.saturating_sub((HZ / 4) * p.legend(1));
+            }
+            if let Some(t) = p.charges.iter_mut().min() {
+                *t = t.saturating_sub((6.4 * p.loadout.wave[45] as f32).round() as u32);
+            }
+            *p.physics.hits.entry(id).or_default() += 1;
+            let r = 100.
+                * ((1. + p.bonus("pusher.rift_area") + 0.2 * p.per_boss("pusher.boss.010"))
+                    * (1. + p.skill(21) as f32)
+                    * (1. + p.skill(78) as f32)
+                    * (1. - 0.3 * p.skill(79) as f32)
+                    * (1. + 2. * p.skill(80) as f32))
+                    .sqrt();
+            let mut disk = Disk { x: e.x, y: e.y, r };
+            for other in &mut f.rifts {
+                for d in &mut other.parts {
+                    let gap = (e.x - d.x).hypot(e.y - d.y) - d.r - r;
+                    if gap > 0. && gap <= 16. * p.skill(18) as f32 {
+                        d.r += gap / 2.;
+                        disk.r = disk.r.max(r + gap / 2. + 0.01);
+                    }
+                }
+            }
+            Rift::insert(&mut f.rifts, disk, p.id);
+            self.journal
+                .record(now, "rift", p.id, e.id, [e.x, e.y], disk.r);
+            if p.skill(20) + p.legend(6) > 0 {
+                for v in &self.enemies {
+                    let d = (e.x - v.x).hypot(e.y - v.y);
+                    if (p.skill(20) > 0 && d <= r + 65. || p.legend(6) > 0 && d > r && d <= 2. * r)
+                        && !p.physics.seen[&source].contains(&v.id)
+                    {
+                        marks.push_back((v.id, source));
+                    }
+                }
+            }
+        }
+        if now % HZ == 0 && p.legend(5) > 0 {
+            for old in std::mem::take(&mut f.rifts) {
+                for mut disk in old.parts {
+                    disk.r *= 1.1_f32.sqrt();
+                    Rift::insert(&mut f.rifts, disk, old.owner);
+                }
+            }
+        }
+        f.critical = 64. * (1. + 0.25 * p.skill(25) as f32) * (1. - 0.25 * p.skill(80) as f32);
+        let mut danger = vec![];
+        for field in std::mem::take(&mut f.rifts) {
+            let damage = p.rift_power(field.size) / HZ as f32;
+            for e in &mut self.enemies {
+                if p.skill(23) > 0
+                    && let Some(d) = field
+                        .parts
+                        .iter()
+                        .find(|d| d.contains(e.x, e.y, e.r + 100.))
+                {
+                    let (x, y) = (e.x + (d.x - e.x) * 0.008, e.y + (d.y - e.y) * 0.008);
                     if self.map.free(x, y, e.r) {
                         e.x = x;
                         e.y = y;
                     }
                 }
-            }
-            self.spatial.rebuild(&self.enemies);
-        }
-        f.resonance.retain(|_, v| v.1 > now);
-        f.fronts.retain_mut(|w| {
-            let (sin, cos) = w.angle.sin_cos();
-            let previous = w.d;
-            let p = self.players.get_mut(&w.owner).unwrap();
-            let range = 430. * (1. + p.bonus("pusher.range"));
-            w.d = (w.d + 540. / HZ as f32).min(range);
-            w.width = (58. + w.d * 0.16) * (1. + p.bonus("pusher.width"));
-            let x = w.origin[0] + cos * w.d;
-            let y = w.origin[1] + sin * w.d;
-            if !self.map.free(x, y, 2.) {
-                return false;
-            }
-            for e in self.enemies.iter_mut().filter(|e| e.hp > 0.) {
-                let dx = e.x - w.origin[0];
-                let dy = e.y - w.origin[1];
-                let along = dx * cos + dy * sin;
-                let side = (dy * cos - dx * sin).abs();
-                if along + e.r < previous
-                    || along - e.r > w.d
-                    || side > w.width + e.r
-                    || w.hits.contains(&e.id)
-                {
-                    continue;
-                }
-                w.hits.push(e.id);
-                e.impact(
-                    now,
-                    w.owner,
-                    40. * (1.
-                        + 0.1
-                            * (w.hits.len() - 1).min(10) as f32
-                            * p.level("pusher.boss.014") as f32),
-                    &mut self.journal,
-                );
-                let stack = f.resonance.entry(e.id).or_default();
-                stack.0 += 1;
-                stack.1 = now + 12 * HZ;
-                if stack.0 >= p.kit.threshold.unwrap() {
-                    f.resonance.remove(&e.id);
-                    if w.refunds < 8 && p.level("pusher.boss.001") > 0 {
-                        w.refunds += 1;
-                        p.shift_until = p.shift_until.saturating_sub(HZ / 4);
-                    }
-                    Rift::insert(
-                        &mut f.rifts,
-                        Disk {
-                            x: e.x,
-                            y: e.y,
-                            r: 100.
-                                * (1.
-                                    + p.bonus("pusher.rift_area")
-                                    + 0.2 * p.per_boss("pusher.boss.010"))
-                                .sqrt(),
-                        },
-                        w.owner,
-                    );
-                    self.journal
-                        .record(now, "rift", w.owner, e.id, [e.x, e.y], 100.);
-                }
-            }
-            w.d < range
-        });
-        if now % HZ == 0
-            && self
-                .players
-                .values()
-                .any(|p| p.level("pusher.boss.005") > 0)
-        {
-            for field in std::mem::take(&mut f.rifts) {
-                for mut disk in field.parts {
-                    disk.r *= 1.1_f32.sqrt();
-                    Rift::insert(&mut f.rifts, disk, field.owner);
-                }
-            }
-        }
-        for field in std::mem::take(&mut f.rifts) {
-            let damage = (1.
-                + self.players[&field.owner].bonus("pusher.rift_damage")
-                + 0.2 * self.players[&field.owner].per_boss("pusher.boss.010"))
-                * 30.
-                * if field.size < 1. {
-                    field.size
-                } else {
-                    1. + (field.size - 1.) * 0.1
-                }
-                / HZ as f32;
-            for e in &mut self.enemies {
                 if field.contains(e.x, e.y, e.r) {
-                    e.impact(now, field.owner, damage, &mut self.journal);
+                    let mult = 1.
+                        + 0.1
+                            * p.physics
+                                .hits
+                                .get(&e.id)
+                                .copied()
+                                .unwrap_or_default()
+                                .saturating_sub(1) as f32
+                            * p.legend(3) as f32;
+                    let shield =
+                        (e.protection.shield - damage).clamp(0., 0.5 * damage * p.skill(42) as f32);
+                    e.armored_hit(
+                        now,
+                        p.id,
+                        (damage + shield) * mult,
+                        p.skill(24) as f32,
+                        &mut self.journal,
+                    );
+                    if p.skill(43) > 0 {
+                        if e.boss {
+                            e.signal.until = now + HZ / 4;
+                        } else {
+                            e.status.stun = now + HZ / 4;
+                        }
+                    }
                 }
             }
-            if field.size >= 64. {
-                for p in self
-                    .players
-                    .values_mut()
-                    .filter(|p| field.contains(p.x, p.y, R))
-                {
-                    p.hit(now, damage * 0.2);
+            if field.size >= f.critical {
+                for u in &mut f.units {
+                    if field.contains(u.x, u.y, 16.) {
+                        u.hit(damage * 0.2, now, p.id, &mut self.journal);
+                    }
                 }
-                for o in self
-                    .objectives
-                    .iter_mut()
-                    .filter(|o| field.contains(o.x, o.y, o.r))
-                {
-                    o.damage(now, damage * 0.1);
+                for o in &mut self.objectives {
+                    if field.contains(o.x, o.y, o.r) {
+                        o.damage(now, damage * 0.1);
+                    }
                 }
+                danger.push((field.parts.clone(), damage * 0.2));
             }
-            field.decay(&mut f.rifts);
+            field.decay(
+                &mut f.rifts,
+                (2. + 0.5 * p.skill(17) as f32)
+                    * (1. + p.skill(22) as f32)
+                    * (1. + 2. * p.skill(81) as f32),
+            );
         }
+        for e in &mut self.enemies {
+            e.status.resonance = if f.resonance.contains_key(&e.id) {
+                0.1 * p.skill(41) as f32
+            } else {
+                0.
+            };
+        }
+        for (parts, damage) in danger {
+            for player in self
+                .players
+                .values_mut()
+                .filter(|v| parts.iter().any(|d| d.contains(v.x, v.y, R)))
+            {
+                player.hit(now, damage);
+            }
+        }
+        self.spatial.rebuild(&self.enemies);
     }
 }
 #[cfg(test)]
@@ -339,9 +850,21 @@ mod tests {
         assert!(!list[0].contains(50., 96., 0.));
         for _ in 0..110 {
             for old in std::mem::take(&mut list) {
-                old.decay(&mut list);
+                old.decay(&mut list, 2.);
             }
         }
         assert_eq!(list.len(), 2);
+    }
+}
+
+impl Physics {
+    pub fn new_wave(&mut self) {
+        self.seen.clear();
+        self.refunds.clear();
+        self.blocks.clear();
+        self.hits.clear();
+        self.forces.clear();
+        self.collisions.clear();
+        self.reflected.clear();
     }
 }

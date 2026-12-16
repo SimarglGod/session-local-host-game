@@ -12,6 +12,7 @@ mod context;
 mod infection;
 mod nav;
 mod network;
+mod optics;
 mod patcher;
 mod progression;
 mod pusher;
@@ -204,12 +205,18 @@ pub struct Player {
     spam: spam::State,
     computer: network::Computer,
     #[serde(skip)]
+    physics: pusher::Physics,
+    #[serde(skip)]
+    optics: optics::Optics,
+    #[serde(skip)]
     aura_state: context::State,
     stats: stats::Stats,
     levels: BTreeMap<String, u32>,
     kit: specialists::Kit,
     #[serde(skip)]
     control: specialists::Control,
+    #[serde(skip)]
+    clinic: patcher::Clinic,
     ammo: u32,
     reload: u32,
     ack: u32,
@@ -271,7 +278,19 @@ impl Player {
             * (1. + 0.5 * self.w(21))
             * (1. - 0.30 * self.l(9))
             * (1. - 0.10 * self.project(4));
+        let amount = if self.class == Some(7) && self.kit.active > now {
+            amount * (1. - 0.1 * self.skill(81) as f32).max(0.)
+        } else {
+            amount
+        };
+        let barrier = self.protection.shield;
         let lost = self.protection.damage(&mut self.hp, now, amount, armor);
+        if barrier > 0. && self.protection.shield <= 0. && self.clinic.break_armor > now {
+            self.stats.armor_buffs.push_back(now + 4 * HZ);
+        }
+        if self.hp == 0. && self.class == Some(7) && self.legend(5) > 0 {
+            self.rewind(now);
+        }
         if lost > 0. {
             if self.class == Some(2) && self.legend(9) > 0 {
                 if self.aura_state.armor.len() >= 10 {
@@ -759,11 +778,12 @@ impl Game {
         self.geometry();
         self.automation();
         self.specialists();
-        self.spread();
         self.projectiles();
         self.fire_effects();
         self.after_combat();
         self.commands();
+        self.spread();
+        self.transfer_mutations();
         if self.mode.campaign() {
             self.credit();
         }

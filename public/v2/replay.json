@@ -2674,10 +2674,100 @@
         "source": "wave"
       },
       {
+        "effect": "Снимает игровой предел энергии, линейный рост мощности",
+        "id": "compiler.boss.001",
+        "max": 1,
+        "name": "Бесконечная компиляция",
+        "rarity": "L",
+        "requires": "",
+        "scope": "compiler",
+        "source": "boss"
+      },
+      {
+        "effect": "Лазер дополнительно наносит 0,5% максимального HP цели за секунду, один эффект на цель, не на луч/тик",
+        "id": "compiler.boss.002",
+        "max": 1,
+        "name": "Декомпозиция",
+        "rarity": "L",
+        "requires": "",
+        "scope": "compiler",
+        "source": "boss"
+      },
+      {
+        "effect": "Температура не ограничена; каждые дополнительные 100% +25% получаемого лазерного урона; открывает Нагрев",
+        "id": "compiler.boss.003",
+        "max": 1,
+        "name": "Сверхнагрев",
+        "rarity": "L",
+        "requires": "",
+        "scope": "compiler",
+        "source": "boss"
+      },
+      {
+        "effect": "Луч игнорирует броню и наносит двойной урон щитам",
+        "id": "compiler.boss.004",
+        "max": 1,
+        "name": "Абсолютная энергия",
+        "rarity": "L",
+        "requires": "",
+        "scope": "compiler",
+        "source": "boss"
+      },
+      {
         "effect": "Энергия не теряется при прекращении стрельбы; не начисляется сама без источника",
         "id": "compiler.boss.005",
         "max": 1,
         "name": "Сохранённая энергия",
+        "rarity": "L",
+        "requires": "",
+        "scope": "compiler",
+        "source": "boss"
+      },
+      {
+        "effect": "Преломлённые лучи преломляются ещё два поколения; открывает Призму",
+        "id": "compiler.boss.006",
+        "max": 1,
+        "name": "Рекурсивная призма",
+        "rarity": "L",
+        "requires": "",
+        "scope": "compiler",
+        "source": "boss"
+      },
+      {
+        "effect": "Каждое отражение +50% исходной мощности, без потери; открывает Отражение",
+        "id": "compiler.boss.007",
+        "max": 1,
+        "name": "Усиление отражений",
+        "rarity": "L",
+        "requires": "",
+        "scope": "compiler",
+        "source": "boss"
+      },
+      {
+        "effect": "Убийство создаёт 3 луча на 1с, наследуют оптику, не вызывают каскад снова",
+        "id": "compiler.boss.008",
+        "max": 1,
+        "name": "Каскадная компиляция",
+        "rarity": "L",
+        "requires": "",
+        "scope": "compiler",
+        "source": "boss"
+      },
+      {
+        "effect": "При достижении 100% нагрева цель не охлаждается 5с после прекращения контакта с лучом; затем охлаждается обычно; открывает Нагрев",
+        "id": "compiler.boss.009",
+        "max": 1,
+        "name": "Тепловая память",
+        "rarity": "L",
+        "requires": "",
+        "scope": "compiler",
+        "source": "boss"
+      },
+      {
+        "effect": "При движении луч оставляет копии пройденных траекторий на 2с с 30% урона, с пространственным интервалом",
+        "id": "compiler.boss.010",
+        "max": 1,
+        "name": "Тотальное излучение",
         "rarity": "L",
         "requires": "",
         "scope": "compiler",
@@ -2698,6 +2788,26 @@
         "id": "compiler.boss.012",
         "max": 1,
         "name": "Статическая компиляция",
+        "rarity": "L",
+        "requires": "",
+        "scope": "compiler",
+        "source": "boss"
+      },
+      {
+        "effect": "Каждые 20 перехваченных пуль навсегда +1% запаса энергии; открывает Гашение лучом",
+        "id": "compiler.boss.013",
+        "max": 1,
+        "name": "Энергетическая переработка",
+        "rarity": "L",
+        "requires": "",
+        "scope": "compiler",
+        "source": "boss"
+      },
+      {
+        "effect": "Отражённые траектории сохраняются 1с после прекращения огня; совместные остаточные зоны усиливаются, а не дублируются; открывает Отражение",
+        "id": "compiler.boss.014",
+        "max": 1,
+        "name": "Оптическая непрерывность",
         "rarity": "L",
         "requires": "",
         "scope": "compiler",
@@ -2998,6 +3108,666 @@
         "id": "compiler.wave.001",
         "max": 1,
         "name": "Абсолютное пробитие",
+        "rarity": "E",
+        "requires": "",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "Открывает 1 отражение луча от стены, 80% мощности предыдущего сегмента",
+        "id": "compiler.wave.002",
+        "max": 1,
+        "name": "Отражение",
+        "rarity": "U",
+        "requires": "",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "+1 отражение",
+        "id": "compiler.wave.003",
+        "max": null,
+        "name": "Повторное отражение",
+        "rarity": "U",
+        "requires": "есть отражение",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "+2 отражения",
+        "id": "compiler.wave.004",
+        "max": null,
+        "name": "Множественное отражение",
+        "rarity": "R",
+        "requires": "есть отражение",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "+20% урона отражённых сегментов",
+        "id": "compiler.wave.005",
+        "max": null,
+        "name": "Мощное отражение",
+        "rarity": "U",
+        "requires": "есть отражение",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "Каждое отражение добавляет 10% базовой дальности за уровень",
+        "id": "compiler.wave.006",
+        "max": null,
+        "name": "Длинное отражение",
+        "rarity": "U",
+        "requires": "есть отражение",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "Нет потери мощности при отражении",
+        "id": "compiler.wave.007",
+        "max": 1,
+        "name": "Полное отражение",
+        "rarity": "E",
+        "requires": "есть отражение",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "При отражении два луча вместо одного, ветви не разделяются снова",
+        "id": "compiler.wave.008",
+        "max": 1,
+        "name": "Двойное отражение",
+        "rarity": "E",
+        "requires": "есть отражение",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "При попадании возникают два боковых луча по 20% родительского",
+        "id": "compiler.wave.009",
+        "max": 1,
+        "name": "Призма",
+        "rarity": "R",
+        "requires": "",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "+1 преломлённый луч",
+        "id": "compiler.wave.010",
+        "max": null,
+        "name": "Дополнительная призма",
+        "rarity": "U",
+        "requires": "Призма",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "+2 преломлённых луча",
+        "id": "compiler.wave.011",
+        "max": null,
+        "name": "Множественная призма",
+        "rarity": "R",
+        "requires": "Призма",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "+20% урона преломлённых лучей",
+        "id": "compiler.wave.012",
+        "max": null,
+        "name": "Мощная призма",
+        "rarity": "U",
+        "requires": "Призма",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "Призма выпускает также луч назад",
+        "id": "compiler.wave.013",
+        "max": 1,
+        "name": "Обратная призма",
+        "rarity": "E",
+        "requires": "Призма",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "Преломление при каждом пробитом враге",
+        "id": "compiler.wave.014",
+        "max": 1,
+        "name": "Сквозная призма",
+        "rarity": "E",
+        "requires": "Призма и Абсолютное пробитие",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "+1 луч с 60% базовой мощности, сходится в курсоре",
+        "id": "compiler.wave.015",
+        "max": null,
+        "name": "Дополнительный излучатель",
+        "rarity": "R",
+        "requires": "",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "+3 дополнительных луча",
+        "id": "compiler.wave.016",
+        "max": null,
+        "name": "Батарея излучателей",
+        "rarity": "E",
+        "requires": "",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "+20% урона дополнительных лучей",
+        "id": "compiler.wave.017",
+        "max": null,
+        "name": "Мощный излучатель",
+        "rarity": "U",
+        "requires": "есть дополнительные лучи",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "Копия основного луча на 180°",
+        "id": "compiler.wave.018",
+        "max": 1,
+        "name": "Обратное излучение",
+        "rarity": "R",
+        "requires": "",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "Дополнительные лучи на 90° и 270°",
+        "id": "compiler.wave.019",
+        "max": 1,
+        "name": "Боковое излучение",
+        "rarity": "E",
+        "requires": "",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "Дополнительные лучи на 45°,135°,225°,315°",
+        "id": "compiler.wave.020",
+        "max": 1,
+        "name": "Диагональное излучение",
+        "rarity": "E",
+        "requires": "Боковое излучение",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "+20 п.п. температуры/с; при 100% −40% брони цели и +25% получаемого лазерного урона",
+        "id": "compiler.wave.021",
+        "max": 1,
+        "name": "Нагрев",
+        "rarity": "U",
+        "requires": "",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "+20% скорости нагрева",
+        "id": "compiler.wave.022",
+        "max": null,
+        "name": "Быстрый нагрев",
+        "rarity": "C",
+        "requires": "Нагрев",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "+25% времени охлаждения за уровень",
+        "id": "compiler.wave.023",
+        "max": 5,
+        "name": "Теплоизоляция",
+        "rarity": "U",
+        "requires": "Нагрев",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "+20% силы снижения брони от нагрева",
+        "id": "compiler.wave.024",
+        "max": 5,
+        "name": "Плавление",
+        "rarity": "R",
+        "requires": "Нагрев",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "+50% урона щитам при максимальном нагреве",
+        "id": "compiler.wave.025",
+        "max": 5,
+        "name": "Раскалённые щиты",
+        "rarity": "R",
+        "requires": "Нагрев",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "Максимальный нагрев распространяет тепло ближайшим врагам",
+        "id": "compiler.wave.026",
+        "max": 1,
+        "name": "Передача тепла",
+        "rarity": "E",
+        "requires": "Нагрев",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "Достижение максимальной температуры наносит дополнительный удар",
+        "id": "compiler.wave.027",
+        "max": 1,
+        "name": "Тепловой шок",
+        "rarity": "E",
+        "requires": "Нагрев",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "При максимальной температуре двойной лазерный урон",
+        "id": "compiler.wave.028",
+        "max": 1,
+        "name": "Раскалённая цель",
+        "rarity": "E",
+        "requires": "Нагрев",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "Луч оставляет повреждающие тепловые зоны",
+        "id": "compiler.wave.029",
+        "max": 1,
+        "name": "Тепловой след",
+        "rarity": "R",
+        "requires": "",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "+25% урона зон",
+        "id": "compiler.wave.030",
+        "max": null,
+        "name": "Мощный след",
+        "rarity": "U",
+        "requires": "Тепловой след",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "+25% ширины зон",
+        "id": "compiler.wave.031",
+        "max": null,
+        "name": "Широкий след",
+        "rarity": "U",
+        "requires": "Тепловой след",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "+1с существования тепловых зон",
+        "id": "compiler.wave.032",
+        "max": 5,
+        "name": "Долгий след",
+        "rarity": "R",
+        "requires": "Тепловой след",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "После прекращения стрельбы основной луч остаётся 2с",
+        "id": "compiler.wave.033",
+        "max": 1,
+        "name": "Остаточный луч",
+        "rarity": "E",
+        "requires": "",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "Зоны нагревают врагов; открывает Нагрев",
+        "id": "compiler.wave.034",
+        "max": 1,
+        "name": "Тепловое насыщение",
+        "rarity": "E",
+        "requires": "Тепловой след",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "+25% предела энергии",
+        "id": "compiler.wave.035",
+        "max": null,
+        "name": "Запас энергии",
+        "rarity": "U",
+        "requires": "",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "+25 п.п. сохраняемой при прекращении стрельбы энергии",
+        "id": "compiler.wave.036",
+        "max": 3,
+        "name": "Сохранение сборки",
+        "rarity": "R",
+        "requires": "",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "+30% скорости подготовки луча",
+        "id": "compiler.wave.037",
+        "max": null,
+        "name": "Быстрый запуск",
+        "rarity": "U",
+        "requires": "",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "Подготовка луча отсутствует; прежние уровни ускоряют нарастание энергии (уточнение)",
+        "id": "compiler.wave.038",
+        "max": 1,
+        "name": "Мгновенный запуск",
+        "rarity": "E",
+        "requires": "",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "Луч начинает с половины базового запаса энергии",
+        "id": "compiler.wave.039",
+        "max": 1,
+        "name": "Предварительная сборка",
+        "rarity": "E",
+        "requires": "",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "Энергия накапливается и при движении без стрельбы",
+        "id": "compiler.wave.040",
+        "max": 1,
+        "name": "Энергия движения",
+        "rarity": "E",
+        "requires": "",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "25% шанс уничтожить вражескую пулю при пересечении с лучом",
+        "id": "compiler.wave.041",
+        "max": 1,
+        "name": "Гашение лучом",
+        "rarity": "R",
+        "requires": "",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "+10 п.п. шанса гашения",
+        "id": "compiler.wave.042",
+        "max": 5,
+        "name": "Усиленное гашение",
+        "rarity": "U",
+        "requires": "Гашение лучом",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "Уничтоженные лучом пули восстанавливают здоровье",
+        "id": "compiler.wave.043",
+        "max": 1,
+        "name": "Энергетическое лечение",
+        "rarity": "E",
+        "requires": "Гашение лучом",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "Уничтоженные лучом пули создают барьер",
+        "id": "compiler.wave.044",
+        "max": 1,
+        "name": "Энергетический барьер",
+        "rarity": "E",
+        "requires": "Гашение лучом",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "+30% ширины ПКМ",
+        "id": "compiler.wave.045",
+        "max": null,
+        "name": "Широкая компиляция",
+        "rarity": "U",
+        "requires": "",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "+1 мощный луч ПКМ",
+        "id": "compiler.wave.046",
+        "max": null,
+        "name": "Множественная компиляция",
+        "rarity": "R",
+        "requires": "",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "+10 номинальных п.п. скорости движения при ПКМ (мягкий предел в журнале)",
+        "id": "compiler.wave.047",
+        "max": 3,
+        "name": "Мобильная компиляция",
+        "rarity": "R",
+        "requires": "",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "+1 заряд ПКМ",
+        "id": "compiler.wave.048",
+        "max": 3,
+        "name": "Резерв компиляции",
+        "rarity": "E",
+        "requires": "",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "ПКМ повторяет мощный луч",
+        "id": "compiler.wave.049",
+        "max": 1,
+        "name": "Повторная компиляция",
+        "rarity": "E",
+        "requires": "",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "ПКМ наследует изученные оптические эффекты",
+        "id": "compiler.wave.050",
+        "max": 1,
+        "name": "Полная оптика",
+        "rarity": "E",
+        "requires": "",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "ПКМ заполняет энергию до текущего конечного предела",
+        "id": "compiler.wave.051",
+        "max": 1,
+        "name": "Пополнение энергии",
+        "rarity": "E",
+        "requires": "",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "+1с длительности Shift",
+        "id": "compiler.wave.052",
+        "max": 5,
+        "name": "Продолжительная свобода",
+        "rarity": "U",
+        "requires": "",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "+20% движения во время Shift",
+        "id": "compiler.wave.053",
+        "max": 5,
+        "name": "Ускоренная свобода",
+        "rarity": "U",
+        "requires": "",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "30 HP барьера при Shift",
+        "id": "compiler.wave.054",
+        "max": 5,
+        "name": "Защитная свобода",
+        "rarity": "R",
+        "requires": "",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "+30% урона лучей во время Shift",
+        "id": "compiler.wave.055",
+        "max": 5,
+        "name": "Мощная свобода",
+        "rarity": "R",
+        "requires": "",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "+1 заряд Shift",
+        "id": "compiler.wave.056",
+        "max": 3,
+        "name": "Резерв свободы",
+        "rarity": "E",
+        "requires": "",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "Shift снимает штрафы движения/поворота ПКМ",
+        "id": "compiler.wave.057",
+        "max": 1,
+        "name": "Полная свобода",
+        "rarity": "E",
+        "requires": "",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "Во время Shift двойное число дополнительных лучей",
+        "id": "compiler.wave.058",
+        "max": 1,
+        "name": "Параллельная свобода",
+        "rarity": "E",
+        "requires": "",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "+75% урона луча; −30% ширины",
+        "id": "compiler.wave.059",
+        "max": 1,
+        "name": "Фокусировка",
+        "rarity": "R",
+        "requires": "",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "+100% ширины; −20% урона луча",
+        "id": "compiler.wave.060",
+        "max": 1,
+        "name": "Широкое излучение",
+        "rarity": "R",
+        "requires": "",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "+100% дальности; −20% скорости поворота при стрельбе",
+        "id": "compiler.wave.061",
+        "max": 1,
+        "name": "Дальний луч",
+        "rarity": "R",
+        "requires": "",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "+30% мобильности при атаке; −5% урона луча",
+        "id": "compiler.wave.062",
+        "max": 1,
+        "name": "Лёгкая сборка",
+        "rarity": "R",
+        "requires": "",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "+150% урона и +50% ширины; −50% мобильности при атаке",
+        "id": "compiler.wave.063",
+        "max": 1,
+        "name": "Тяжёлая сборка",
+        "rarity": "E",
+        "requires": "",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "+5 дополнительных лучей; −35% урона каждого дополнительного луча",
+        "id": "compiler.wave.064",
+        "max": 1,
+        "name": "Оптическая батарея",
+        "rarity": "E",
+        "requires": "",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "×3 предела энергии; −50% скорости накопления",
+        "id": "compiler.wave.065",
+        "max": 1,
+        "name": "Большая ёмкость",
+        "rarity": "E",
+        "requires": "",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "×3 нагрева; −20% прямого урона",
+        "id": "compiler.wave.066",
+        "max": 1,
+        "name": "Горячая сборка",
+        "rarity": "E",
+        "requires": "Нагрев",
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "×3 урона ПКМ; ×2 времени восстановления ПКМ",
+        "id": "compiler.wave.067",
+        "max": 1,
+        "name": "Мощная компиляция",
         "rarity": "E",
         "requires": "",
         "scope": "compiler",
@@ -4874,6 +5644,26 @@
         "source": "wave"
       },
       {
+        "effect": "Каждый изученный вид препарата +10% силы остальных; вирус один вид, мутации не считаются",
+        "id": "patcher.boss.001",
+        "max": 1,
+        "name": "Универсальный препарат",
+        "rarity": "L",
+        "requires": "",
+        "scope": "patcher",
+        "source": "boss"
+      },
+      {
+        "effect": "Инъекция передаёт положительные препараты ближайшим союзникам с полной силой, без повторной передачи мутаций; самовакцинация +30% силы",
+        "id": "patcher.boss.002",
+        "max": 1,
+        "name": "Коллективная вакцинация",
+        "rarity": "L",
+        "requires": "",
+        "scope": "patcher",
+        "source": "boss"
+      },
+      {
         "effect": "×3 итоговой дозировки; сочетается с Концентратом и Дополнительной дозой до ×12",
         "id": "patcher.boss.003",
         "max": 1,
@@ -4894,10 +5684,60 @@
         "source": "boss"
       },
       {
+        "effect": "При смертельном уроне автоматически применяется готовый Shift; если историческое состояние не позволяет спастись, обычное падение",
+        "id": "patcher.boss.005",
+        "max": 1,
+        "name": "Резервная версия",
+        "rarity": "L",
+        "requires": "",
+        "scope": "patcher",
+        "source": "boss"
+      },
+      {
+        "effect": "Отрицательная мутация с шансом 25% вызывает положительную мутацию себе, без рекурсии",
+        "id": "patcher.boss.006",
+        "max": 1,
+        "name": "Самосовершенствование",
+        "rarity": "L",
+        "requires": "",
+        "scope": "patcher",
+        "source": "boss"
+      },
+      {
+        "effect": "Все химические реакции ×3; открывает базовую реакцию: цель с несколькими реагентами +20% получаемого урона прямых инъекций",
+        "id": "patcher.boss.007",
+        "max": 1,
+        "name": "Химический катализатор",
+        "rarity": "L",
+        "requires": "",
+        "scope": "patcher",
+        "source": "boss"
+      },
+      {
         "effect": "Успешная независимая атака экспериментальным шприцем продлевает ПКМ на 0,1с, не за каждую цель/копию",
         "id": "patcher.boss.008",
         "max": 1,
         "name": "Бессрочный эксперимент",
+        "rarity": "L",
+        "requires": "",
+        "scope": "patcher",
+        "source": "boss"
+      },
+      {
+        "effect": "Каждая повторная инъекция +10% исходной силы временных положительных препаратов, максимум +100%, сброс по окончании; не мутации",
+        "id": "patcher.boss.009",
+        "max": 1,
+        "name": "Накопительная вакцинация",
+        "rarity": "L",
+        "requires": "",
+        "scope": "patcher",
+        "source": "boss"
+      },
+      {
+        "effect": "Shift бесплатно активирует ПКМ (обновляет срок), восстанавливает все потерянные HP, боеприпасы и положительные препараты",
+        "id": "patcher.boss.010",
+        "max": 1,
+        "name": "Идеальная версия",
         "rarity": "L",
         "requires": "",
         "scope": "patcher",
@@ -4918,6 +5758,36 @@
         "id": "patcher.boss.012",
         "max": 1,
         "name": "Вирусная репликация",
+        "rarity": "L",
+        "requires": "",
+        "scope": "patcher",
+        "source": "boss"
+      },
+      {
+        "effect": "При смерти мутировавшего врага все его отрицательные мутации переходят ближайшему живому врагу (приоритет ближайшего босса в радиусе), не копируются",
+        "id": "patcher.boss.013",
+        "max": 1,
+        "name": "Генетическая наследственность",
+        "rarity": "L",
+        "requires": "",
+        "scope": "patcher",
+        "source": "boss"
+      },
+      {
+        "effect": "Каждая отрицательная мутация ухудшает все доступные параметры врага, с сохранением минимальных значений",
+        "id": "patcher.boss.014",
+        "max": 1,
+        "name": "Генетическая катастрофа",
+        "rarity": "L",
+        "requires": "",
+        "scope": "patcher",
+        "source": "boss"
+      },
+      {
+        "effect": "Положительная мутация вдвое сильнее и создаёт ещё одну случайную мутацию той же силы без дальнейшей рекурсии",
+        "id": "patcher.boss.015",
+        "max": 1,
+        "name": "Совершенный организм",
         "rarity": "L",
         "requires": "",
         "scope": "patcher",
@@ -5234,6 +6104,16 @@
         "source": "wave"
       },
       {
+        "effect": "Второй независимо перезаряжающийся магазин",
+        "id": "patcher.wave.008",
+        "max": 1,
+        "name": "Дополнительный магазин",
+        "rarity": "E",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
         "effect": "+2 HP/с регенерации на 6с",
         "id": "patcher.wave.009",
         "max": 5,
@@ -5274,6 +6154,16 @@
         "source": "wave"
       },
       {
+        "effect": "После инъекции −30% длительности отрицательных эффектов/уровень",
+        "id": "patcher.wave.013",
+        "max": 3,
+        "name": "Иммунитет",
+        "rarity": "R",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
         "effect": "Двойное лечение целей ниже 40% HP",
         "id": "patcher.wave.014",
         "max": 1,
@@ -5288,6 +6178,16 @@
         "id": "patcher.wave.015",
         "max": 1,
         "name": "Резерв здоровья",
+        "rarity": "E",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "Инъекция восстанавливает 20% потерянного HP, CD5с на получателя",
+        "id": "patcher.wave.016",
+        "max": 1,
+        "name": "Регенеративная сыворотка",
         "rarity": "E",
         "requires": "",
         "scope": "patcher",
@@ -5384,11 +6284,61 @@
         "source": "wave"
       },
       {
+        "effect": "−15% брони цели",
+        "id": "patcher.wave.026",
+        "max": 5,
+        "name": "Коррозия",
+        "rarity": "R",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
         "effect": "+10% получаемого врагом урона",
         "id": "patcher.wave.027",
         "max": 5,
         "name": "Цитотоксин",
         "rarity": "U",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "+10 п.п. шанса обездвиживания",
+        "id": "patcher.wave.028",
+        "max": 5,
+        "name": "Паралитический препарат",
+        "rarity": "R",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "−10% скорости восстановления вражеских способностей",
+        "id": "patcher.wave.029",
+        "max": 5,
+        "name": "Дестабилизатор",
+        "rarity": "R",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "+25% получаемого урона щитам врага",
+        "id": "patcher.wave.030",
+        "max": 5,
+        "name": "Разрушитель щитов",
+        "rarity": "R",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "−15% восстановления HP врага",
+        "id": "patcher.wave.031",
+        "max": 5,
+        "name": "Подавление регенерации",
+        "rarity": "R",
         "requires": "",
         "scope": "patcher",
         "source": "wave"
@@ -5400,6 +6350,166 @@
         "name": "Полное истощение",
         "rarity": "E",
         "requires": "есть отрицательные препараты",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "Нейротоксин и Ингибитор дополнительно снижают частоту атак",
+        "id": "patcher.wave.033",
+        "max": 1,
+        "name": "Нервный срыв",
+        "rarity": "R",
+        "requires": "Нейротоксин и Ингибитор",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "Коррозия и Цитотоксин увеличивают получаемый целью урон от прямых инъекций со временем действия",
+        "id": "patcher.wave.034",
+        "max": 1,
+        "name": "Разрушение тканей",
+        "rarity": "E",
+        "requires": "Коррозия и Цитотоксин",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "Регенератор с инъекцией адреналина действует вдвое быстрее",
+        "id": "patcher.wave.035",
+        "max": 1,
+        "name": "Ускоренное восстановление",
+        "rarity": "R",
+        "requires": "Регенератор и Инъекция адреналина",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "Укрепляющий препарат и Боевой стимулятор создают дополнительный барьер",
+        "id": "patcher.wave.036",
+        "max": 1,
+        "name": "Боевая сыворотка",
+        "rarity": "R",
+        "requires": "Укрепляющий препарат и Боевой стимулятор",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "Моторный стимулятор и Инъекция адреналина ускоряют лечение при движении",
+        "id": "patcher.wave.037",
+        "max": 1,
+        "name": "Сверхметаболизм",
+        "rarity": "E",
+        "requires": "Моторный стимулятор и Инъекция адреналина",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "Антидот с Регенератором лечит при снятии отрицательного эффекта",
+        "id": "patcher.wave.038",
+        "max": 1,
+        "name": "Адаптивный организм",
+        "rarity": "E",
+        "requires": "Антидот и Регенератор",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "Укрепляющий и Защитный препараты при разрушении барьера временно увеличивают броню",
+        "id": "patcher.wave.039",
+        "max": 1,
+        "name": "Защитная реакция",
+        "rarity": "E",
+        "requires": "Укрепляющий препарат и Защитный препарат",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "Попадание передаёт препараты ближайшим подходящим целям (без нового прямого попадания)",
+        "id": "patcher.wave.040",
+        "max": 1,
+        "name": "Распыление",
+        "rarity": "U",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "+25% площади распыления",
+        "id": "patcher.wave.041",
+        "max": null,
+        "name": "Широкое распыление",
+        "rarity": "C",
+        "requires": "Распыление",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "+25% силы распылённых препаратов",
+        "id": "patcher.wave.042",
+        "max": null,
+        "name": "Концентрированное распыление",
+        "rarity": "U",
+        "requires": "Распыление",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "Шприцы оставляют облака препаратов",
+        "id": "patcher.wave.043",
+        "max": 1,
+        "name": "Аэрозольное распространение",
+        "rarity": "R",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "+1с облаков",
+        "id": "patcher.wave.044",
+        "max": 5,
+        "name": "Устойчивый аэрозоль",
+        "rarity": "U",
+        "requires": "есть облака",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "+20% силы облаков",
+        "id": "patcher.wave.045",
+        "max": 5,
+        "name": "Плотный аэрозоль",
+        "rarity": "R",
+        "requires": "есть облака",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "Облака лечат и усиливают союзников",
+        "id": "patcher.wave.046",
+        "max": 1,
+        "name": "Медицинский туман",
+        "rarity": "E",
+        "requires": "есть облака",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "Патчер оставляет облака при движении",
+        "id": "patcher.wave.047",
+        "max": 1,
+        "name": "Остаточные препараты",
+        "rarity": "E",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "+20% силы прямых инъекций",
+        "id": "patcher.wave.048",
+        "max": null,
+        "name": "Усиленная дозировка",
+        "rarity": "U",
+        "requires": "",
         "scope": "patcher",
         "source": "wave"
       },
@@ -5418,6 +6528,26 @@
         "id": "patcher.wave.050",
         "max": 1,
         "name": "Концентрат",
+        "rarity": "E",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "Повторные инъекции +10% силы препарата за предыдущий укол, максимум +20% за уровень, сброс при окончании",
+        "id": "patcher.wave.051",
+        "max": 5,
+        "name": "Последовательная вакцинация",
+        "rarity": "R",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "Повторный укол увеличивает оставшееся время эффекта (см. журнал)",
+        "id": "patcher.wave.052",
+        "max": 1,
+        "name": "Длительное действие",
         "rarity": "E",
         "requires": "",
         "scope": "patcher",
@@ -5450,6 +6580,16 @@
         "name": "Экспериментальный штамм",
         "rarity": "R",
         "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "Аэрозоли создают вирус при первом заражении цели данным облаком",
+        "id": "patcher.wave.056",
+        "max": 1,
+        "name": "Заражённые ампулы",
+        "rarity": "R",
+        "requires": "есть облака",
         "scope": "patcher",
         "source": "wave"
       },
@@ -5514,6 +6654,16 @@
         "source": "wave"
       },
       {
+        "effect": "Гибель носителя сразу передаёт его активные вирусы ближайшим незаражённым этими вирусами",
+        "id": "patcher.wave.063",
+        "max": 1,
+        "name": "Посмертный перенос",
+        "rarity": "R",
+        "requires": "есть вирус",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
         "effect": "Вирусы распространяются через стены",
         "id": "patcher.wave.064",
         "max": 1,
@@ -5534,12 +6684,102 @@
         "source": "wave"
       },
       {
+        "effect": "Гибель носителя оставляет облако его живых вирусов с прежними ID и сроком",
+        "id": "patcher.wave.066",
+        "max": 1,
+        "name": "Вирусное облако",
+        "rarity": "E",
+        "requires": "есть вирус",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
         "effect": "При окончании вирус наносит урон повторно уже заражённой цели",
         "id": "patcher.wave.067",
         "max": 1,
         "name": "Вторичная инфекция",
         "rarity": "E",
         "requires": "есть вирус",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "Вирусы передают все изученные отрицательные препараты при заражении",
+        "id": "patcher.wave.068",
+        "max": 1,
+        "name": "Химический носитель",
+        "rarity": "E",
+        "requires": "есть вирус",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "Новые вирусные заражения во время ПКМ вызывают отрицательные мутации",
+        "id": "patcher.wave.069",
+        "max": 1,
+        "name": "Мутагенный штамм",
+        "rarity": "E",
+        "requires": "есть вирус",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "Заражённый враг наносит на 10% меньше урона, не на каждый вирус",
+        "id": "patcher.wave.070",
+        "max": 1,
+        "name": "Вирусная слабость",
+        "rarity": "R",
+        "requires": "есть вирус",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "Заражённый враг на 10% медленнее, не на каждый вирус",
+        "id": "patcher.wave.071",
+        "max": 1,
+        "name": "Нарушение координации",
+        "rarity": "R",
+        "requires": "есть вирус",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "Заражённый враг получает +15% урона, не на каждый вирус",
+        "id": "patcher.wave.072",
+        "max": 1,
+        "name": "Вирусная уязвимость",
+        "rarity": "R",
+        "requires": "есть вирус",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "Вирус +50% урона мутировавшим врагам",
+        "id": "patcher.wave.073",
+        "max": 1,
+        "name": "Генетическая восприимчивость",
+        "rarity": "R",
+        "requires": "есть вирус",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "Экспериментальные шприцы +50% силы отрицательных мутаций заражённых",
+        "id": "patcher.wave.074",
+        "max": 1,
+        "name": "Нестабильный организм",
+        "rarity": "R",
+        "requires": "есть вирус",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "Каждая отрицательная мутация +1% восприимчивости к препаратам (мягкие пределы контроля)",
+        "id": "patcher.wave.075",
+        "max": 1,
+        "name": "Адаптивная формула",
+        "rarity": "E",
+        "requires": "",
         "scope": "patcher",
         "source": "wave"
       },
@@ -5554,10 +6794,370 @@
         "source": "wave"
       },
       {
+        "effect": "+25% силы положительных мутаций",
+        "id": "patcher.wave.077",
+        "max": null,
+        "name": "Положительная эволюция",
+        "rarity": "U",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "+25% силы отрицательных мутаций",
+        "id": "patcher.wave.078",
+        "max": null,
+        "name": "Глубокая деградация",
+        "rarity": "U",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "+1 шприц при ПКМ, расход обычный",
+        "id": "patcher.wave.079",
+        "max": 5,
+        "name": "Экспериментальный залп",
+        "rarity": "R",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "+20 п.п. шанса дополнительной мутации",
+        "id": "patcher.wave.080",
+        "max": 5,
+        "name": "Ускоренная эволюция",
+        "rarity": "R",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "−10% получаемого урона при ПКМ за уровень",
+        "id": "patcher.wave.081",
+        "max": 5,
+        "name": "Экспериментальная устойчивость",
+        "rarity": "R",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "+1 заряд ПКМ",
+        "id": "patcher.wave.082",
+        "max": 3,
+        "name": "Резервный эксперимент",
+        "rarity": "E",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "Двойная сила положительных мутаций",
+        "id": "patcher.wave.083",
+        "max": 1,
+        "name": "Положительная адаптация",
+        "rarity": "E",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "Двойная сила отрицательных мутаций",
+        "id": "patcher.wave.084",
+        "max": 1,
+        "name": "Генетическая деградация",
+        "rarity": "E",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "Шприц мутирует две разные характеристики",
+        "id": "patcher.wave.085",
+        "max": 1,
+        "name": "Избирательная мутация",
+        "rarity": "E",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "При активации ПКМ три положительные мутации себе",
+        "id": "patcher.wave.086",
+        "max": 1,
+        "name": "Самостоятельный эксперимент",
+        "rarity": "E",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "При ПКМ одна положительная мутация каждому живому игроку, включая себя",
+        "id": "patcher.wave.087",
+        "max": 1,
+        "name": "Массовая вакцинация",
+        "rarity": "E",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "+10 п.п. восстановленной доли потерянного HP при Shift",
+        "id": "patcher.wave.088",
+        "max": 4,
+        "name": "Точное восстановление",
+        "rarity": "U",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "+1с глубины Shift",
+        "id": "patcher.wave.089",
+        "max": 5,
+        "name": "Глубокий откат",
+        "rarity": "U",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "Shift снимает отрицательные эффекты",
+        "id": "patcher.wave.090",
+        "max": 1,
+        "name": "Чистая версия",
+        "rarity": "R",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "Shift восстанавливает ранее действовавшие положительные препараты",
+        "id": "patcher.wave.091",
+        "max": 1,
+        "name": "Восстановление препаратов",
+        "rarity": "R",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "+1 заряд Shift",
+        "id": "patcher.wave.092",
+        "max": 3,
+        "name": "Резервный откат",
+        "rarity": "E",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "Shift возвращает потраченные шприцы, не выше исторического количества",
+        "id": "patcher.wave.093",
+        "max": 1,
+        "name": "Откат боеприпасов",
+        "rarity": "E",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "После Shift получает все изученные положительные препараты",
+        "id": "patcher.wave.094",
+        "max": 1,
+        "name": "Повторная инъекция",
+        "rarity": "E",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "В точке ухода Shift остаётся облако всех изученных препаратов",
+        "id": "patcher.wave.095",
+        "max": 1,
+        "name": "Остаточная версия",
+        "rarity": "E",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "+100% прямого урона шприцев; −50% лечения",
+        "id": "patcher.wave.096",
+        "max": 1,
+        "name": "Одинокий исследователь",
+        "rarity": "R",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "+100% лечения; −30% прямого урона шприцев",
+        "id": "patcher.wave.097",
+        "max": 1,
+        "name": "Медицинская специализация",
+        "rarity": "R",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "+60% скорострельности шприцев; −25% силы препаратов",
+        "id": "patcher.wave.098",
+        "max": 1,
+        "name": "Стеклянная ампула",
+        "rarity": "R",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "+100% силы препаратов; −30% скорострельности шприцев",
+        "id": "patcher.wave.099",
+        "max": 1,
+        "name": "Тяжёлая инъекция",
+        "rarity": "R",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "×3 силы положительных препаратов; −50% их длительности",
+        "id": "patcher.wave.100",
+        "max": 1,
+        "name": "Насыщенная формула",
+        "rarity": "E",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "×2 силы отрицательных препаратов; −50% лечения",
+        "id": "patcher.wave.101",
+        "max": 1,
+        "name": "Токсиколог",
+        "rarity": "E",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "+150% прямого урона; −50% магазина (размер шприца удалён)",
+        "id": "patcher.wave.102",
+        "max": 1,
+        "name": "Перегруженный шприц",
+        "rarity": "E",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "+100% прямого урона и +50% скорострельности; обычные шприцы повреждают союзников вместо лечения; ПКМ безопасен; предупреждение",
+        "id": "patcher.wave.103",
+        "max": 1,
+        "name": "Побочные эффекты",
+        "rarity": "E",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "+100% скорости передачи; −25% урона вируса",
+        "id": "patcher.wave.104",
+        "max": 1,
+        "name": "Высокая заразность",
+        "rarity": "R",
+        "requires": "есть вирус",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "+100% урона вируса; −30% дальности",
+        "id": "patcher.wave.105",
+        "max": 1,
+        "name": "Агрессивная инфекция",
+        "rarity": "R",
+        "requires": "есть вирус",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "×2 скорости восстановления ПКМ; −40% длительности",
+        "id": "patcher.wave.106",
+        "max": 1,
+        "name": "Короткий эксперимент",
+        "rarity": "R",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "×3 урона заражения; −40% прямого урона",
+        "id": "patcher.wave.107",
+        "max": 1,
+        "name": "Вирусная специализация",
+        "rarity": "E",
+        "requires": "есть вирус",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "×3 силы отрицательных мутаций; −50% положительных",
+        "id": "patcher.wave.108",
+        "max": 1,
+        "name": "Генетическая нестабильность",
+        "rarity": "E",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "×3 силы положительных мутаций; −50% отрицательных",
+        "id": "patcher.wave.109",
+        "max": 1,
+        "name": "Направленная эволюция",
+        "rarity": "E",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
         "effect": "Новый разрыв сокращает CD Shift на 0,25с, до 2с за исходную цепь; слияние не proc",
         "id": "pusher.boss.001",
         "max": 1,
         "name": "Резонансный двигатель",
+        "rarity": "L",
+        "requires": "",
+        "scope": "pusher",
+        "source": "boss"
+      },
+      {
+        "effect": "На половине пути волна разделяется на три по 50% исходного урона, не делятся повторно",
+        "id": "pusher.boss.002",
+        "max": 1,
+        "name": "Волновое деление",
+        "rarity": "L",
+        "requires": "",
+        "scope": "pusher",
+        "source": "boss"
+      },
+      {
+        "effect": "Каждый вызванный целью разрыв +10% получаемого ею урона от будущих разрывов до смерти",
+        "id": "pusher.boss.003",
+        "max": 1,
+        "name": "Разрушительная частота",
+        "rarity": "L",
+        "requires": "",
+        "scope": "pusher",
+        "source": "boss"
+      },
+      {
+        "effect": "Эхо порождает эхо с потерей 20% первоначальной мощности за поколение, до нуля; открывает Эхо",
+        "id": "pusher.boss.004",
+        "max": 1,
+        "name": "Бесконечное эхо",
         "rarity": "L",
         "requires": "",
         "scope": "pusher",
@@ -5574,6 +7174,46 @@
         "source": "boss"
       },
       {
+        "effect": "Разрыв передаёт 1 резонанс врагам за пределами области; общий предел 1 единица на цель от исходной атаки, не обходит порог",
+        "id": "pusher.boss.006",
+        "max": 1,
+        "name": "Цепной резонанс",
+        "rarity": "L",
+        "requires": "",
+        "scope": "pusher",
+        "source": "boss"
+      },
+      {
+        "effect": "Сильнее зависимость урона от фактической площади (см. формулу); опасно для команды при критическом размере",
+        "id": "pusher.boss.007",
+        "max": 1,
+        "name": "Пространственная катастрофа",
+        "rarity": "L",
+        "requires": "",
+        "scope": "pusher",
+        "source": "boss"
+      },
+      {
+        "effect": "Малые разрывы наносят до тройного базового урона; бонус плавно исчезает при росте площади до 4 базовых площадей (см. журнал)",
+        "id": "pusher.boss.008",
+        "max": 1,
+        "name": "Точечный разрыв",
+        "rarity": "L",
+        "requires": "",
+        "scope": "pusher",
+        "source": "boss"
+      },
+      {
+        "effect": "В Shift волны, прошедшие через разрыв, дают двойную отдачу",
+        "id": "pusher.boss.009",
+        "max": 1,
+        "name": "Пространственный двигатель",
+        "rarity": "L",
+        "requires": "",
+        "scope": "pusher",
+        "source": "boss"
+      },
+      {
         "effect": "+20% урона и площади разрывов за побеждённого преподавателя, включая предыдущих",
         "id": "pusher.boss.010",
         "max": 1,
@@ -5584,10 +7224,50 @@
         "source": "boss"
       },
       {
+        "effect": "Волна, прошедшая через сингулярность или разрыв, получает двойные урон и ширину, один раз",
+        "id": "pusher.boss.011",
+        "max": 1,
+        "name": "Гравитационный усилитель",
+        "rarity": "L",
+        "requires": "",
+        "scope": "pusher",
+        "source": "boss"
+      },
+      {
+        "effect": "Столкновения создают ударные фронты 150% урона волны, без повторной кинетической катастрофы в той же цепи; открывает столкновения",
+        "id": "pusher.boss.012",
+        "max": 1,
+        "name": "Кинетическая катастрофа",
+        "rarity": "L",
+        "requires": "",
+        "scope": "pusher",
+        "source": "boss"
+      },
+      {
+        "effect": "Отражённые пули наносят тройной урон и наследуют совместимые свойства волн; открывает отражение в Shift",
+        "id": "pusher.boss.013",
+        "max": 1,
+        "name": "Абсолютный реверс",
+        "rarity": "L",
+        "requires": "",
+        "scope": "pusher",
+        "source": "boss"
+      },
+      {
         "effect": "Каждый поражённый волной враг +10% урона волны по следующим, максимум +100%",
         "id": "pusher.boss.014",
         "max": 1,
         "name": "Фронт давления",
+        "rarity": "L",
+        "requires": "",
+        "scope": "pusher",
+        "source": "boss"
+      },
+      {
+        "effect": "Каждая отражённая/уничтоженная пуля даёт 2 HP личного барьера, максимум 50 HP за исходную атаку; открывает Гашение",
+        "id": "pusher.boss.015",
+        "max": 1,
+        "name": "Защитный резонанс",
         "rarity": "L",
         "requires": "",
         "scope": "pusher",
@@ -5834,11 +7514,811 @@
         "source": "shop"
       },
       {
+        "effect": "+1 последовательная волна за заряд",
+        "id": "pusher.wave.001",
+        "max": null,
+        "name": "Повторная волна",
+        "rarity": "U",
+        "requires": "",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "+2 последовательные волны за заряд",
+        "id": "pusher.wave.002",
+        "max": null,
+        "name": "Множественная волна",
+        "rarity": "R",
+        "requires": "",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "+3 последовательные волны за заряд",
+        "id": "pusher.wave.003",
+        "max": null,
+        "name": "Волновой шквал",
+        "rarity": "E",
+        "requires": "",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "Две дополнительные волны на ±30°",
+        "id": "pusher.wave.004",
+        "max": 1,
+        "name": "Боковые волны",
+        "rarity": "R",
+        "requires": "",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "Дополнительная волна назад",
+        "id": "pusher.wave.005",
+        "max": 1,
+        "name": "Обратная волна",
+        "rarity": "R",
+        "requires": "",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "Дополнительная круговая волна с 40% урона",
+        "id": "pusher.wave.006",
+        "max": 1,
+        "name": "Круговой фронт",
+        "rarity": "E",
+        "requires": "",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "После прохождения волны возникает копия с 35% урона, задержка 0,55с",
+        "id": "pusher.wave.007",
+        "max": 1,
+        "name": "Эхо",
+        "rarity": "U",
+        "requires": "",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "+1 эхо",
+        "id": "pusher.wave.008",
+        "max": 5,
+        "name": "Дополнительное эхо",
+        "rarity": "R",
+        "requires": "Эхо",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "+25% урона эха",
+        "id": "pusher.wave.009",
+        "max": null,
+        "name": "Мощное эхо",
+        "rarity": "U",
+        "requires": "Эхо",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "Волны отражаются от стен, сохраняют 70% предыдущего урона",
+        "id": "pusher.wave.010",
+        "max": 1,
+        "name": "Отражение",
+        "rarity": "U",
+        "requires": "",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "+1 отражение",
+        "id": "pusher.wave.011",
+        "max": null,
+        "name": "Многократное отражение",
+        "rarity": "R",
+        "requires": "Отражение",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "На максимальной дальности волна возвращается к игроку, один возврат",
+        "id": "pusher.wave.012",
+        "max": 1,
+        "name": "Обратный фронт",
+        "rarity": "E",
+        "requires": "",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "В конце пути остаётся поражающее поле 3с; резонанс не повторяется от той же атаки",
+        "id": "pusher.wave.013",
+        "max": 1,
+        "name": "Стоячая волна",
+        "rarity": "E",
+        "requires": "",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "Отражение создаёт эхо",
+        "id": "pusher.wave.014",
+        "max": 1,
+        "name": "Отражённое эхо",
+        "rarity": "E",
+        "requires": "Отражение и Эхо",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
         "effect": "−1 попадание до разрыва; минимум 3",
         "id": "pusher.wave.015",
         "max": 5,
         "name": "Низкий порог",
         "rarity": "R",
+        "requires": "",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "+5с хранения резонанса",
+        "id": "pusher.wave.016",
+        "max": 3,
+        "name": "Устойчивый резонанс",
+        "rarity": "U",
+        "requires": "",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "+0,5с базового существования разрыва",
+        "id": "pusher.wave.017",
+        "max": 5,
+        "name": "Медленное восстановление",
+        "rarity": "U",
+        "requires": "",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "Близкие разрывы срастаются через расширение соприкасающихся границ, масштаб растёт с уровнем",
+        "id": "pusher.wave.018",
+        "max": 5,
+        "name": "Притяжение разрывов",
+        "rarity": "U",
+        "requires": "",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "+5 п.п. коэффициента роста урона от фактической площади за уровень",
+        "id": "pusher.wave.019",
+        "max": 5,
+        "name": "Пространственная нестабильность",
+        "rarity": "R",
+        "requires": "",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "Разрыв накладывает 1 резонанс ближайшим врагам; максимум 1 единица на цель от исходной атаки по всем путям",
+        "id": "pusher.wave.020",
+        "max": 1,
+        "name": "Заразный резонанс",
+        "rarity": "R",
+        "requires": "",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "Двойная начальная площадь разрыва",
+        "id": "pusher.wave.021",
+        "max": 1,
+        "name": "Пространственный надлом",
+        "rarity": "E",
+        "requires": "",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "Двойное базовое время восстановления пространства",
+        "id": "pusher.wave.022",
+        "max": 1,
+        "name": "Глубокий разрыв",
+        "rarity": "E",
+        "requires": "",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "Разрывы притягивают ближайших врагов",
+        "id": "pusher.wave.023",
+        "max": 1,
+        "name": "Гравитационный разрыв",
+        "rarity": "E",
+        "requires": "",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "Разрывы игнорируют броню врагов",
+        "id": "pusher.wave.024",
+        "max": 1,
+        "name": "Разрушение материи",
+        "rarity": "E",
+        "requires": "",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "Критическая площадь +25%, риск не исчезает",
+        "id": "pusher.wave.025",
+        "max": 1,
+        "name": "Стабилизация пространства",
+        "rarity": "E",
+        "requires": "",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "Открывает отталкивание волнами, сила 190",
+        "id": "pusher.wave.026",
+        "max": 1,
+        "name": "Отталкивающая волна",
+        "rarity": "U",
+        "requires": "",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "+20% силы отталкивания",
+        "id": "pusher.wave.027",
+        "max": null,
+        "name": "Сильный толчок",
+        "rarity": "C",
+        "requires": "есть отталкивание",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "Волна притягивает врагов к фронту, сила 210",
+        "id": "pusher.wave.028",
+        "max": 1,
+        "name": "Притягивающая волна",
+        "rarity": "U",
+        "requires": "",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "+20% силы притяжения",
+        "id": "pusher.wave.029",
+        "max": null,
+        "name": "Мощное притяжение",
+        "rarity": "C",
+        "requires": "есть притяжение волн",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "Отброшенный враг получает урон при столкновении со стеной; открывает отталкивание",
+        "id": "pusher.wave.030",
+        "max": 1,
+        "name": "Кинетический удар",
+        "rarity": "R",
+        "requires": "",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "Отброшенные враги повреждают друг друга; открывает отталкивание",
+        "id": "pusher.wave.031",
+        "max": 1,
+        "name": "Столкновение",
+        "rarity": "R",
+        "requires": "",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "+25% урона столкновений",
+        "id": "pusher.wave.032",
+        "max": null,
+        "name": "Тяжёлое столкновение",
+        "rarity": "U",
+        "requires": "есть урон столкновений",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "Столкновения получают +10 п.п. шанса оглушения",
+        "id": "pusher.wave.033",
+        "max": 5,
+        "name": "Оглушающий удар",
+        "rarity": "R",
+        "requires": "есть урон столкновений",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "Отброшенный враг при столкновении отбрасывает следующего, передавая остаток импульса",
+        "id": "pusher.wave.034",
+        "max": 1,
+        "name": "Эффект кеглей",
+        "rarity": "E",
+        "requires": "Столкновение",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "Отброшенные враги отскакивают от стен",
+        "id": "pusher.wave.035",
+        "max": 1,
+        "name": "Пружина",
+        "rarity": "E",
+        "requires": "Кинетический удар",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "Крупный враг наносит тройной урон при столкновении с другими",
+        "id": "pusher.wave.036",
+        "max": 1,
+        "name": "Тяжеловес",
+        "rarity": "E",
+        "requires": "Столкновение",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "Столкновения накладывают резонанс, максимум 1 от одной исходной атаки",
+        "id": "pusher.wave.037",
+        "max": 1,
+        "name": "Сотрясение",
+        "rarity": "E",
+        "requires": "есть урон столкновений",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "Отброшенные враги притягивают соседних",
+        "id": "pusher.wave.038",
+        "max": 1,
+        "name": "Гравитационная волна",
+        "rarity": "E",
+        "requires": "есть отталкивание",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "+10% силы замедления волн",
+        "id": "pusher.wave.039",
+        "max": 5,
+        "name": "Замедляющая волна",
+        "rarity": "U",
+        "requires": "",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "−10% частоты атак поражённых врагов",
+        "id": "pusher.wave.040",
+        "max": 5,
+        "name": "Подавляющая частота",
+        "rarity": "R",
+        "requires": "",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "+10% получаемого врагами с резонансом урона",
+        "id": "pusher.wave.041",
+        "max": 5,
+        "name": "Разрушающая частота",
+        "rarity": "R",
+        "requires": "",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "+50% урона разрыва щитам",
+        "id": "pusher.wave.042",
+        "max": 5,
+        "name": "Разрушение защиты",
+        "rarity": "R",
+        "requires": "",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "Разрыв кратко запрещает обычному врагу атаку, боссу ослабляет урон",
+        "id": "pusher.wave.043",
+        "max": 1,
+        "name": "Дезориентация",
+        "rarity": "E",
+        "requires": "",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "+10 п.п. шанса не тратить заряд",
+        "id": "pusher.wave.044",
+        "max": 5,
+        "name": "Экономия энергии",
+        "rarity": "U",
+        "requires": "",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "Новый разрыв сокращает восстановление одного заряда на 0,1с за уровень, слияние не событие",
+        "id": "pusher.wave.045",
+        "max": 5,
+        "name": "Резонансная подзарядка",
+        "rarity": "R",
+        "requires": "",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "Каждые 10 убийств возвращают 1 заряд за уровень",
+        "id": "pusher.wave.046",
+        "max": 3,
+        "name": "Возврат энергии",
+        "rarity": "R",
+        "requires": "",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "При расходовании последнего заряда +3 волны",
+        "id": "pusher.wave.047",
+        "max": 1,
+        "name": "Полный импульс",
+        "rarity": "E",
+        "requires": "",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "После полного восстановления зарядов появляется один дополнительный резервный заряд, не рекурсирует",
+        "id": "pusher.wave.048",
+        "max": 1,
+        "name": "Резерв энергии",
+        "rarity": "E",
+        "requires": "",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "+30% площади ПКМ",
+        "id": "pusher.wave.049",
+        "max": null,
+        "name": "Большая сингулярность",
+        "rarity": "U",
+        "requires": "",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "+30% силы притяжения ПКМ",
+        "id": "pusher.wave.050",
+        "max": null,
+        "name": "Мощная сингулярность",
+        "rarity": "U",
+        "requires": "",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "+1с длительности ПКМ",
+        "id": "pusher.wave.051",
+        "max": 5,
+        "name": "Стабильная сингулярность",
+        "rarity": "U",
+        "requires": "",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "ПКМ периодически наносит урон, +10 DPS/уровень",
+        "id": "pusher.wave.052",
+        "max": 5,
+        "name": "Разрушительная сингулярность",
+        "rarity": "R",
+        "requires": "",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "ПКМ накладывает резонанс, максимум один раз на цель за применение",
+        "id": "pusher.wave.053",
+        "max": 1,
+        "name": "Резонансная сингулярность",
+        "rarity": "R",
+        "requires": "",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "+1 заряд ПКМ",
+        "id": "pusher.wave.054",
+        "max": 3,
+        "name": "Резерв сингулярности",
+        "rarity": "E",
+        "requires": "",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "При окончании ПКМ сильный удар врагам внутри, без повторного резонанса",
+        "id": "pusher.wave.055",
+        "max": 1,
+        "name": "Гравитационный коллапс",
+        "rarity": "E",
+        "requires": "",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "+5% площади за каждого врага внутри, бонус исчезает при выходе/гибели",
+        "id": "pusher.wave.056",
+        "max": 1,
+        "name": "Сверхмассивная сингулярность",
+        "rarity": "E",
+        "requires": "",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "Притяжение усиливается к центру ПКМ",
+        "id": "pusher.wave.057",
+        "max": 1,
+        "name": "Горизонт событий",
+        "rarity": "E",
+        "requires": "",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "+25% ускорения от волн в Shift",
+        "id": "pusher.wave.058",
+        "max": null,
+        "name": "Сильная отдача",
+        "rarity": "U",
+        "requires": "",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "+1с Shift",
+        "id": "pusher.wave.059",
+        "max": 5,
+        "name": "Длительная инерция",
+        "rarity": "U",
+        "requires": "",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "30 HP барьера при Shift",
+        "id": "pusher.wave.060",
+        "max": 5,
+        "name": "Защитная инерция",
+        "rarity": "R",
+        "requires": "",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "Волны Shift отражают пересекающие их пули",
+        "id": "pusher.wave.061",
+        "max": 1,
+        "name": "Обратная полярность",
+        "rarity": "R",
+        "requires": "",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "+1 заряд Shift",
+        "id": "pusher.wave.062",
+        "max": 3,
+        "name": "Резерв импульса",
+        "rarity": "E",
+        "requires": "",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "Дополнительные волны увеличивают отдачу Shift",
+        "id": "pusher.wave.063",
+        "max": 1,
+        "name": "Реактивное движение",
+        "rarity": "E",
+        "requires": "",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "Скорость от отдачи не затухает между атаками во время Shift",
+        "id": "pusher.wave.064",
+        "max": 1,
+        "name": "Накопление импульса",
+        "rarity": "E",
+        "requires": "",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "При высокой скорости движения в Shift +до 100% урона волн",
+        "id": "pusher.wave.065",
+        "max": 1,
+        "name": "Энергия движения",
+        "rarity": "E",
+        "requires": "",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "25% шанс уничтожить пересечённую волной пулю, одна проверка за контакт",
+        "id": "pusher.wave.066",
+        "max": 1,
+        "name": "Гашение",
+        "rarity": "R",
+        "requires": "",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "+10 п.п. шанса",
+        "id": "pusher.wave.067",
+        "max": 5,
+        "name": "Усиленное гашение",
+        "rarity": "U",
+        "requires": "Гашение",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "Уничтожаемая волной пуля вместо этого отражается",
+        "id": "pusher.wave.068",
+        "max": 1,
+        "name": "Отражающий фронт",
+        "rarity": "E",
+        "requires": "Гашение",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "Уничтоженная волнами пуля лечит Пушера",
+        "id": "pusher.wave.069",
+        "max": 1,
+        "name": "Энергетическое восстановление",
+        "rarity": "E",
+        "requires": "Гашение",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "+100% урона волн; −40% ширины",
+        "id": "pusher.wave.070",
+        "max": 1,
+        "name": "Узкий фронт",
+        "rarity": "R",
+        "requires": "",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "+100% ширины волн; −20% их урона",
+        "id": "pusher.wave.071",
+        "max": 1,
+        "name": "Широкое полотно",
+        "rarity": "R",
+        "requires": "",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "+75% урона волн и отталкивания; −25% частоты",
+        "id": "pusher.wave.072",
+        "max": 1,
+        "name": "Тяжёлая волна",
+        "rarity": "R",
+        "requires": "",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "+3 заряда; −25% haste зарядов",
+        "id": "pusher.wave.073",
+        "max": 1,
+        "name": "Резерв зарядов",
+        "rarity": "R",
+        "requires": "",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "+100% урона разрыва; −25% прямого урона волн",
+        "id": "pusher.wave.074",
+        "max": 1,
+        "name": "Резонансная специализация",
+        "rarity": "R",
+        "requires": "",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "+200% силы отталкивания и урона столкновений; −40% прямого урона волн; открывает отталкивание и столкновения",
+        "id": "pusher.wave.075",
+        "max": 1,
+        "name": "Кинетическое орудие",
+        "rarity": "E",
+        "requires": "",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "+5 волн за атаку; −40% урона каждой",
+        "id": "pusher.wave.076",
+        "max": 1,
+        "name": "Волновая перегрузка",
+        "rarity": "E",
+        "requires": "",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "+200% площади ПКМ; +50% времени восстановления ПКМ",
+        "id": "pusher.wave.077",
+        "max": 1,
+        "name": "Гравитационная установка",
+        "rarity": "E",
+        "requires": "",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "+100% площади разрывов; −20% урона разрыва",
+        "id": "pusher.wave.078",
+        "max": 1,
+        "name": "Хрупкое пространство",
+        "rarity": "R",
+        "requires": "",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "+100% урона разрывов; −30% площади",
+        "id": "pusher.wave.079",
+        "max": 1,
+        "name": "Глубокая трещина",
+        "rarity": "R",
+        "requires": "",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "+200% площади разрыва; −25% критической площади; риск дружественного огня",
+        "id": "pusher.wave.080",
+        "max": 1,
+        "name": "Нестабильная реальность",
+        "rarity": "E",
+        "requires": "",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "×3 базовой длительности разрывов; −30% прямого урона волн",
+        "id": "pusher.wave.081",
+        "max": 1,
+        "name": "Необратимое повреждение",
+        "rarity": "E",
         "requires": "",
         "scope": "pusher",
         "source": "wave"
@@ -7618,7 +10098,10 @@
       }
     ],
     "field": {
+      "aftershocks": [],
+      "clouds": [],
       "controlled": {},
+      "critical": 0.0,
       "drones": [],
       "echoes": [],
       "electric": [],
@@ -7744,6 +10227,7 @@
             "armor": 0.0,
             "damage": 0.0,
             "haste": 0.0,
+            "moving": 0.0,
             "rate": 0.0,
             "regen": 0.0,
             "reload": 0.0,
@@ -7888,7 +10372,10 @@
       }
     ],
     "field": {
+      "aftershocks": [],
+      "clouds": [],
       "controlled": {},
+      "critical": 0.0,
       "drones": [],
       "echoes": [],
       "electric": [],
@@ -8014,6 +10501,7 @@
             "armor": 0.0,
             "damage": 0.0,
             "haste": 0.0,
+            "moving": 0.0,
             "rate": 0.0,
             "regen": 0.0,
             "reload": 0.0,
@@ -8158,7 +10646,10 @@
       }
     ],
     "field": {
+      "aftershocks": [],
+      "clouds": [],
       "controlled": {},
+      "critical": 0.0,
       "drones": [],
       "echoes": [],
       "electric": [],
@@ -8284,6 +10775,7 @@
             "armor": 0.0,
             "damage": 0.0,
             "haste": 0.0,
+            "moving": 0.0,
             "rate": 0.0,
             "regen": 0.0,
             "reload": 0.0,
@@ -8428,7 +10920,10 @@
       }
     ],
     "field": {
+      "aftershocks": [],
+      "clouds": [],
       "controlled": {},
+      "critical": 0.0,
       "drones": [],
       "echoes": [],
       "electric": [],
@@ -8554,6 +11049,7 @@
             "armor": 0.0,
             "damage": 0.0,
             "haste": 0.0,
+            "moving": 0.0,
             "rate": 0.0,
             "regen": 0.0,
             "reload": 0.0,

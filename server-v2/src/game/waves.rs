@@ -153,6 +153,15 @@ impl Game {
         for p in self.players.values_mut() {
             p.stats.last_chance = false;
             p.aura_state.rescued = false;
+            p.optics.lingering.clear();
+            p.optics.bursts.clear();
+            p.optics.main = None;
+            p.optics.reflected.clear();
+            p.optics.memory.clear();
+            p.optics.last = None;
+            p.spam.clear_pending();
+            p.physics.new_wave();
+            p.computer.repeat.clear();
         }
         if self.mode.campaign() {
             self.plan_wave();
@@ -189,7 +198,7 @@ impl Game {
                 continue;
             }
             if dist <= e.r + o.r {
-                if self.tick % HZ == 0 {
+                if self.tick % e.condition.interval(self.tick, HZ) == 0 {
                     let amount = o.damage(
                         self.tick,
                         (if e.role == "siege" { 7. } else { 4. })

@@ -186,6 +186,11 @@ impl Player {
         (REGEN[self.class.unwrap()]
             + self.stats.aura.regen
             + self.stats.tonic.regen
+                * if self.dir != [0., 0.] {
+                    1. + self.stats.tonic.moving
+                } else {
+                    1.
+                }
             + self.bonus("common.regen")
             + 5. * self.project(0))
             * (1. + self.kit.regen + self.w(13))
@@ -230,7 +235,7 @@ impl Player {
             Some(0) => {
                 (40. + self.bonus("spammer.magazine")) * (1. + self.bonus("spammer.magazine_pct"))
             }
-            Some(7) => 30. + self.bonus("patcher.magazine"),
+            Some(7) => (30. + self.bonus("patcher.magazine")) * (1. - 0.5 * self.skill(102) as f32),
             _ => 0.,
         };
         (size
@@ -263,6 +268,7 @@ impl Player {
             _ => "pusher.charge_haste",
         };
         ((HZ * seconds) as f32
+            / (1. - 0.25 * self.level("pusher.wave.073") as f32)
             / (1.
                 + self.stats.tonic.reload
                 + 0.15 * self.per_boss("deployer.boss.013")
@@ -305,6 +311,14 @@ impl Game {
                 p.restore(gain);
             }
             if ev.kind == "enemy_defeated" {
+                if p.class == Some(6) && p.skill(46) > 0 {
+                    p.physics.kills += 1;
+                    if p.physics.kills % 10 == 0 {
+                        for _ in 0..p.skill(46).min(p.charges.len() as u32) {
+                            p.charges.remove(0);
+                        }
+                    }
+                }
                 if p.class == Some(0) {
                     p.ammo = (p.ammo + 2 * p.skill(10)).min(p.magazine());
                 }

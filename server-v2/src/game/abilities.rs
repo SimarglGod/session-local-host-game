@@ -60,8 +60,15 @@ impl Enemy {
         let amount = self.protection.damage(
             &mut self.hp,
             now,
-            damage * self.condition.incoming(now) * (1. + self.status.exposed),
-            armor * (1. - penetration),
+            damage
+                * self.condition.incoming(now)
+                * if self.protection.shield > 0. {
+                    self.condition.shield(now)
+                } else {
+                    1.
+                }
+                * (1. + self.status.exposed + self.status.resonance),
+            armor * (1. - penetration) * self.condition.armor(now),
         );
         if amount <= 0. {
             return;
@@ -159,7 +166,9 @@ impl Player {
             let factor = (speed * 3. / vx.hypot(vy)).min(1.);
             vx *= factor;
             vy *= factor;
-            self.control.kick = self.control.kick.map(|v| v * 0.96);
+            if self.skill(64) == 0 {
+                self.control.kick = self.control.kick.map(|v| v * 0.96);
+            }
         } else {
             self.control.kick = [0.; 2];
         }
@@ -448,6 +457,11 @@ impl Game {
                     }
                     .hit(b, self.players.get_mut(&b.owner).unwrap(), i);
                     let p = self.players.get_mut(&b.owner).unwrap();
+                    if b.kind == "reflected" && p.legend(13) > 0 {
+                        p.physics
+                            .reflected
+                            .push((self.enemies[i].id, b.flight.origin));
+                    }
                     if p.class == Some(1) {
                         return false;
                     }

@@ -4,6 +4,7 @@ use rand::Rng;
 pub(super) struct Tonic {
     pub until: u32,
     pub regen: f32,
+    pub moving: f32,
     pub armor: f32,
     pub damage: f32,
     pub speed: f32,
@@ -15,35 +16,89 @@ pub(super) struct Tonic {
 pub(super) struct Condition {
     until: u32,
     slow: f32,
+    viral: [f32; 3],
+    virus_until: u32,
+    pub mutations: u32,
+    pub penalty: f32,
+    pub broad: f32,
+    armor: f32,
+    shield: f32,
+    healing: f32,
+    delay: f32,
+    stacks: u32,
+    start: u32,
     weak: f32,
     vulnerable: f32,
 }
 impl Condition {
-    pub fn output(&self, t: u32) -> f32 {
-        if t < self.until {
-            1. / (1. + self.weak)
+    pub fn interval(&self, t: u32, base: u32) -> u32 {
+        (base as f32 * (1. + self.broad + if t < self.until { self.delay } else { 0. })) as u32
+    }
+    pub fn healing(&self, t: u32) -> f32 {
+        1. / (1. + self.broad)
+            * if t < self.until {
+                (1. - self.healing).max(0.)
+            } else {
+                1.
+            }
+    }
+    pub fn armor(&self, t: u32) -> f32 {
+        1. / (1. + self.broad)
+            * if t < self.until {
+                (1. - self.armor).max(0.)
+            } else {
+                1.
+            }
+    }
+    pub fn shield(&self, t: u32) -> f32 {
+        if t < self.until { 1. + self.shield } else { 1. }
+    }
+    fn virus(&self, t: u32, k: usize) -> f32 {
+        if t < self.virus_until {
+            self.viral[k]
         } else {
-            1.
+            0.
         }
+    }
+    pub fn output(&self, t: u32) -> f32 {
+        (1. - self.virus(t, 0))
+            * if t < self.until {
+                1. / (1. + self.weak)
+            } else {
+                1.
+            }
     }
     pub fn mobility(&self, t: u32) -> f32 {
-        if t < self.until {
-            1. / (1. + self.slow)
-        } else {
-            1.
-        }
+        (1. - self.virus(t, 1)) / (1. + self.broad)
+            * if t < self.until {
+                1. / (1. + self.slow)
+            } else {
+                1.
+            }
     }
     pub fn incoming(&self, t: u32) -> f32 {
-        if t < self.until {
-            1. + self.vulnerable
-        } else {
-            1.
-        }
+        (1. + self.virus(t, 2))
+            * (1. + self.broad)
+            * if t < self.until {
+                1. + self.vulnerable
+            } else {
+                1.
+            }
     }
 }
 #[derive(Default, Clone, Copy)]
 struct Formula {
     tonic: Tonic,
+    strength: f32,
+    extra: u32,
+    dual: bool,
+    twin: bool,
+    reduced: f32,
+    missing: bool,
+    stacks: u32,
+    extend: bool,
+    purge: f32,
+    fracture: bool,
     heal: f32,
     barrier: f32,
     duration: u32,
@@ -54,11 +109,29 @@ struct Formula {
 }
 impl Formula {
     fn mix(owner: &Player, dose: f32) -> Self {
-        let pos = dose * (1. + owner.bonus("patcher.positive"));
+        let w = |k| owner.skill(k) as f32;
+        let pos =
+            dose * potency(owner) * (1. + owner.bonus("patcher.positive")) * (1. + 2. * w(100));
+        let rx = 1. + 2. * owner.legend(7) as f32;
         let stim = pos * (1. + 0.5 * owner.level("patcher.wave.022") as f32);
         let mut result = Self {
+            strength: (1. + 0.25 * w(77))
+                * (1. + w(83))
+                * (1. - 0.5 * w(108))
+                * (1. + 2. * w(109))
+                * (1. + owner.legend(15) as f32),
+            extra: 20 * owner.skill(80),
+            dual: w(85) > 0.,
+            twin: owner.legend(15) > 0,
+            reduced: 0.3 * w(13),
+            missing: w(16) > 0.,
+            stacks: (2 * owner.skill(51)).max(10 * owner.legend(9)),
+            extend: w(52) > 0.,
+            purge: 8. * w(38) * rx,
+            fracture: w(39) > 0.,
             tonic: Tonic {
-                regen: 2. * pos * owner.level("patcher.wave.009") as f32,
+                moving: w(37) * rx,
+                regen: 2. * (1. + w(35) * rx) * pos * owner.level("patcher.wave.009") as f32,
                 armor: 6. * pos * owner.level("patcher.wave.010") as f32,
                 damage: 0.1 * stim * owner.level("patcher.wave.017") as f32,
                 rate: 0.1 * stim * owner.level("patcher.wave.018") as f32,
@@ -67,8 +140,13 @@ impl Formula {
                 reload: 0.15 * stim * owner.level("patcher.wave.021") as f32,
                 until: 0,
             },
-            heal: 4. * dose * (1. + owner.bonus("patcher.healing")),
-            barrier: 15. * pos * owner.level("patcher.wave.011") as f32,
+            heal: 4.
+                * dose
+                * (1. - 0.5 * w(96))
+                * (1. + w(97))
+                * (1. - 0.5 * w(101))
+                * (1. + owner.bonus("patcher.healing")),
+            barrier: 10. * pos * w(36) * rx + 15. * pos * owner.level("patcher.wave.011") as f32,
             duration: 0,
             cleanse: owner.level("patcher.wave.012") > 0,
             excess: owner.level("patcher.wave.015") > 0,
@@ -79,6 +157,7 @@ impl Formula {
         if t.regen + t.armor + t.damage + t.rate + t.speed + t.haste + t.reload > 0. {
             result.duration =
                 (6. * HZ as f32
+                    * (1. - 0.5 * w(100))
                     * (1. + owner.bonus("patcher.duration"))
                     * (1. + owner.level("patcher.wave.023") as f32)) as u32;
         }
@@ -101,6 +180,12 @@ pub(super) struct Needle {
     pierced: Vec<u32>,
     #[serde(skip)]
     fifth: bool,
+    #[serde(skip)]
+    direct: f32,
+    #[serde(skip)]
+    hostile: bool,
+    #[serde(skip)]
+    share: bool,
     dose: f32,
     experimental: bool,
     #[serde(skip)]
@@ -115,12 +200,30 @@ fn treat(
     rng: &mut StdRng,
     log: &mut Journal,
 ) {
+    let purge = if p.stats.slow_until > now {
+        formula.purge
+    } else {
+        0.
+    };
+    if p.stats.slow_until > now {
+        p.stats.slow_until =
+            now + ((p.stats.slow_until - now) as f32 * (1. - formula.reduced).max(0.)) as u32;
+    }
+    if formula.fracture {
+        p.clinic.break_armor = now + formula.duration;
+    }
     if formula.cleanse {
         p.stats.slow_until = 0;
     }
     if formula.duration > 0 {
+        let left = p.stats.tonic.until.saturating_sub(now);
+        p.clinic.stacks = if left > 0 {
+            (p.clinic.stacks + 1).min(formula.stacks)
+        } else {
+            0
+        };
         p.stats.tonic = formula.tonic;
-        let amp = 1. + 0.5 * p.l(4);
+        let amp = (1. + 0.5 * p.l(4)) * (1. + 0.1 * p.clinic.stacks as f32);
         let t = &mut p.stats.tonic;
         t.regen *= amp;
         t.armor *= amp;
@@ -129,21 +232,29 @@ fn treat(
         t.damage *= amp;
         t.haste *= amp;
         t.reload *= amp;
-        t.until = now + formula.duration;
+        t.until = now + formula.duration + if formula.extend { left / 2 } else { 0 };
     }
     let ratio = p.hp / p.max_hp as f32;
-    let amount = formula.heal
-        * p.healing()
-        * if formula.critical && ratio < 0.4 {
-            2.
-        } else {
-            1.
-        }
-        * if formula.legendary {
-            3. - 2. * ratio
-        } else {
-            1.
-        };
+    let bonus = if formula.missing && now >= p.clinic.rescue && ratio < 1. {
+        p.clinic.rescue = now + 5 * HZ;
+        0.2 * (p.max_hp as f32 - p.hp)
+    } else {
+        0.
+    };
+    let amount = purge
+        + bonus
+        + formula.heal
+            * p.healing()
+            * if formula.critical && ratio < 0.4 {
+                2.
+            } else {
+                1.
+            }
+            * if formula.legendary {
+                3. - 2. * ratio
+            } else {
+                1.
+            };
     let gain = combat::heal(&mut p.hp, p.max_hp as f32, amount);
     let shield = formula.barrier + if formula.excess { amount - gain } else { 0. };
     p.protection.shield += shield * p.shield();
@@ -151,16 +262,48 @@ fn treat(
         log.record(now, "heal", owner, p.id, [p.x, p.y], gain);
     }
     if experimental {
-        match rng.random_range(0..3) {
-            0 => p.kit.speed += 0.001,
-            1 => p.kit.armor += 0.002,
-            _ => p.kit.regen += 0.002,
-        }
-        p.kit.mutations += 1;
+        mutate(p, formula, rng);
         log.record(now, "mutation", owner, p.id, [p.x, p.y], 1.);
     }
 }
 impl Game {
+    pub(super) fn transfer_mutations(&mut self) {
+        let Some(p) = self.players.values().find(|p| p.class == Some(7)) else {
+            return;
+        };
+        let mut dead = vec![];
+        for e in &self.enemies {
+            let c = &e.condition;
+            if c.mutations == 0 {
+                continue;
+            }
+            if e.hp > 0. {
+                self.field.weakened.insert(e.id, 1. / (1. + c.penalty));
+            } else if p.legend(13) > 0 {
+                dead.push((e.x, e.y, c.mutations, c.penalty, c.broad));
+            }
+        }
+        for (x, y, n, power, broad) in dead {
+            let rank = |e: &Enemy| {
+                let d = (e.x - x).hypot(e.y - y);
+                if e.boss && d <= 450. { d - 500. } else { d }
+            };
+            if let Some(e) = self
+                .enemies
+                .iter_mut()
+                .filter(|e| e.hp > 0.)
+                .min_by(|a, b| rank(a).total_cmp(&rank(b)))
+            {
+                e.condition.mutations += n;
+                e.condition.penalty += power;
+                e.condition.broad += broad;
+                self.field
+                    .weakened
+                    .insert(e.id, 1. / (1. + e.condition.penalty));
+            }
+        }
+    }
+
     pub(super) fn patcher(&mut self) {
         let now = self.tick;
         if let Some(p) = self.players.values_mut().find(|p| p.class == Some(7)) {
@@ -168,29 +311,50 @@ impl Game {
                 p.control.history.clear();
                 p.kit.anchor = None;
             } else {
-                let history = &mut p.control.history;
-                history.push_back((now, p.x, p.y, p.hp));
-                while history.front().is_some_and(|s| s.0 + 4 * HZ < now) {
-                    history.pop_front();
+                let depth = (4 + p.skill(89)) * HZ;
+                p.control.history.push_back((now, p.x, p.y, p.hp));
+                p.clinic.snapshots.push_back((now, p.ammo, p.stats.tonic));
+                while p.control.history.front().is_some_and(|s| s.0 + depth < now) {
+                    p.control.history.pop_front();
                 }
-                let past = history
+                while p
+                    .clinic
+                    .snapshots
                     .front()
-                    .copied()
-                    .filter(|s| s.0 + 4 * HZ == now && self.map.free(s.1, s.2, R));
-                p.kit.anchor = past.map(|s| (s.1, s.2));
-                if std::mem::take(&mut p.shift)
-                    && now >= p.shift_until
-                    && let Some((_, x, y, hp)) = past
+                    .is_some_and(|s| s.0 + depth < now)
                 {
-                    p.x = x;
-                    p.y = y;
-                    let restore = (hp - p.hp).max(0.) * 0.6;
-                    let gain = combat::heal(&mut p.hp, p.max_hp as f32, restore);
-                    p.shift_until = now + p.cd(8, true);
-                    self.journal.record(now, "rewind", p.id, p.id, [x, y], gain);
+                    p.clinic.snapshots.pop_front();
                 }
-                if p.ready_alt(now, 12) {
-                    p.kit.active = now + (6 + p.level("patcher.wave.076")) * HZ;
+                p.kit.anchor = p
+                    .control
+                    .history
+                    .front()
+                    .filter(|s| s.0 + depth == now && self.map.free(s.1, s.2, R))
+                    .map(|s| (s.1, s.2));
+                let before = p.hp;
+                if std::mem::take(&mut p.shift) && p.rewind(now) {
+                    self.journal
+                        .record(now, "rewind", p.id, p.id, [p.x, p.y], p.hp - before);
+                }
+                if std::mem::take(&mut p.secondary) {
+                    let cd = p.cd(12, false) / (1 + p.skill(106));
+                    if now >= p.secondary_until {
+                        p.secondary_until = now + cd;
+                        p.activate(now);
+                    } else if p.skill(82) > 0 && p.clinic.alt <= now {
+                        p.clinic.alt = now + cd;
+                        p.activate(now);
+                    }
+                }
+                if let Some(pos) = p.clinic.exit.take() {
+                    self.field.clouds.push(Cloud::new(p, pos, now, false, 0));
+                }
+                if p.skill(47) > 0 {
+                    let [x, y] = *p.clinic.trail.get_or_insert([p.x, p.y]);
+                    if (x - p.x).hypot(y - p.y) >= 75. {
+                        self.field.clouds.push(Cloud::new(p, [x, y], now, false, 0));
+                        p.clinic.trail = Some([p.x, p.y]);
+                    }
                 }
                 if p.reload > 0 {
                     p.reload -= 1;
@@ -198,8 +362,17 @@ impl Game {
                         p.ammo = p.magazine();
                     }
                 }
-                if (p.fire || p.control.press) && p.reload == 0 && p.due(now, 5. * p.rate()) {
+                if (p.fire || p.control.press)
+                    && p.reload == 0
+                    && p.due(
+                        now,
+                        5. * p.rate()
+                            * (1. + 0.6 * p.skill(98) as f32 + 0.5 * p.skill(103) as f32)
+                            * (1. - 0.3 * p.skill(99) as f32),
+                    )
+                {
                     let count = 1
+                        + if p.kit.active > now { p.skill(79) } else { 0 }
                         + p.level("patcher.wave.001")
                         + 2 * p.level("patcher.wave.002")
                         + 4 * p.level("patcher.wave.003");
@@ -211,7 +384,12 @@ impl Game {
                             if self.rng.random_range(0..100) < 10 * p.level("patcher.wave.007") {
                                 p.ammo = p.magazine()
                             } else {
-                                p.reload = p.reload_ticks();
+                                if p.skill(8) > 0 && p.clinic.spare <= now {
+                                    p.ammo = p.magazine();
+                                    p.clinic.spare = now + p.reload_ticks();
+                                } else {
+                                    p.reload = p.reload_ticks();
+                                }
                             }
                         }
                         p.control.syringes += 1;
@@ -228,14 +406,44 @@ impl Game {
                             experimental: p.kit.active > now,
                             healed: vec![],
                             pierced: vec![],
-                            formula: Formula::mix(p, dose),
+                            formula: Formula::mix(p, dose * (1. + 0.2 * p.skill(48) as f32)),
+                            direct: 9.
+                                * (1. + p.skill(96) as f32)
+                                * (1. - 0.3 * p.skill(97) as f32)
+                                * (1. + 1.5 * p.skill(102) as f32)
+                                * (1. + p.skill(103) as f32)
+                                * (1. - 0.4 * p.skill(107) as f32),
+                            hostile: p.skill(103) > 0 && p.kit.active <= now,
+                            share: p.legend(2) > 0,
                             fifth: p.control.syringes % 5 == 0,
                         });
                     }
                 }
             }
         }
+        let Some(id) = self
+            .players
+            .values()
+            .find(|p| p.class == Some(7))
+            .map(|p| p.id)
+        else {
+            return;
+        };
+        let src = self.players.get_mut(&id).unwrap();
+        if std::mem::take(&mut src.clinic.activated) {
+            let f = Formula::mix(src, 1.);
+            let group = src.skill(87);
+            for _ in 0..3 * src.skill(86) {
+                mutate(src, f, &mut self.rng);
+            }
+            if group > 0 {
+                for p in self.players.values_mut().filter(|p| p.hp > 0.) {
+                    mutate(p, f, &mut self.rng);
+                }
+            }
+        }
         let mut seeds = vec![];
+        let mut shares = vec![];
         self.field.needles.retain_mut(|s| {
             let d = s.remaining.min(720. / HZ as f32);
             let start = [s.x, s.y];
@@ -261,6 +469,14 @@ impl Game {
                     && contact(start, end, [p.x, p.y], R + 3.).is_some_and(|t| t <= stop)
                 {
                     s.healed.push(p.id);
+                    if s.hostile {
+                        p.hit(now, s.direct);
+                        continue;
+                    }
+                    if s.share {
+                        shares.push((p.id, p.x, p.y, s.formula));
+                    }
+
                     treat(
                         p,
                         now,
@@ -274,17 +490,24 @@ impl Game {
             }
             if let Some((_, e)) = hit {
                 let src = &self.players[&s.owner];
-                let base = s.dose
-                    * (1.
-                        + src.bonus("patcher.negative")
-                        + 0.5 * src.level("patcher.wave.032") as f32);
-                e.condition = Condition {
-                    until: now + (4. * HZ as f32 * (1. + src.bonus("patcher.duration"))) as u32,
-                    slow: base * 0.1 * src.level("patcher.wave.024") as f32,
-                    weak: base * 0.08 * src.level("patcher.wave.025") as f32,
-                    vulnerable: base * 0.1 * src.level("patcher.wave.027") as f32,
-                };
-                e.impact(now, s.owner, 9., &mut self.journal);
+                let reaction = e.drug(src, now, s.dose * (1. + 0.2 * src.skill(48) as f32));
+                if !e.boss
+                    && src.skill(28) > 0
+                    && self.rng.random_range(0..100) < 10 * src.skill(28)
+                {
+                    e.status.stun = now + HZ;
+                }
+                e.impact(now, s.owner, s.direct * reaction, &mut self.journal);
+                if src.skill(40) > 0 {
+                    self.field
+                        .clouds
+                        .push(Cloud::new(src, [e.x, e.y], now, true, e.id));
+                }
+                if src.skill(43) > 0 {
+                    self.field
+                        .clouds
+                        .push(Cloud::new(src, [e.x, e.y], now, false, 0));
+                }
                 let first = s.pierced.is_empty();
                 s.pierced.push(e.id);
                 let pass = s.pierced.len() <= src.level("patcher.wave.004") as usize;
@@ -314,7 +537,10 @@ impl Game {
                     }
                 }
                 if s.experimental && e.hp > 0. {
-                    *self.field.weakened.entry(e.id).or_insert(1.) *= 0.99;
+                    e.mutate_enemy(src, now, &mut self.rng);
+                    self.field
+                        .weakened
+                        .insert(e.id, 1. / (1. + e.condition.penalty));
                     self.journal
                         .record(now, "weakened", s.owner, e.id, [e.x, e.y], 1.);
                 }
@@ -328,6 +554,9 @@ impl Game {
                     {
                         owner.kit.active += 6;
                     }
+                    if s.experimental && owner.legend(6) > 0 && self.rng.random_range(0..4) == 0 {
+                        mutate(owner, Formula::mix(owner, 1.), &mut self.rng);
+                    }
                     owner.kit.hits += 1;
                     if owner.kit.hits == 5 {
                         owner.kit.hits = 0;
@@ -336,7 +565,11 @@ impl Game {
                             now,
                             s.owner,
                             owner.kit.active > now,
-                            Formula::mix(owner, owner.dosage(self.rng.random_range(0..100)) as f32),
+                            Formula::mix(
+                                owner,
+                                owner.dosage(self.rng.random_range(0..100)) as f32
+                                    * (1. + 0.3 * owner.legend(2) as f32),
+                            ),
                             &mut self.rng,
                             &mut self.journal,
                         );
@@ -353,8 +586,265 @@ impl Game {
             }
             [s.x, s.y] = end;
             s.remaining -= d;
-            length >= d && s.remaining > 0.
+            let keep = length >= d && s.remaining > 0.;
+            if !keep && self.players[&s.owner].skill(43) > 0 {
+                self.field
+                    .clouds
+                    .push(Cloud::new(&self.players[&s.owner], end, now, false, 0));
+            }
+            keep
+        });
+        for (target, x, y, f) in shares {
+            for p in self
+                .players
+                .values_mut()
+                .filter(|p| p.id != target && p.hp > 0. && (p.x - x).hypot(p.y - y) <= 180.)
+            {
+                treat(p, now, id, false, f, &mut self.rng, &mut self.journal);
+            }
+        }
+        self.field.clouds.retain_mut(|c| {
+            if now >= c.until {
+                return false;
+            }
+            if now < c.next {
+                return true;
+            }
+            c.next = now + HZ;
+            let src = &self.players[&id];
+            let [x, y] = c.pos;
+            for e in self.enemies.iter_mut().filter(|e| {
+                e.hp > 0. && e.id != c.skip && (e.x - x).hypot(e.y - y) <= c.radius + e.r
+            }) {
+                e.drug(src, now, c.dose);
+                if !c.spray && src.skill(56) > 0 && !c.seen.contains(&e.id) {
+                    c.seen.push(e.id);
+                    seeds.push(infection::Outbreak::launch(
+                        src,
+                        now,
+                        e,
+                        &mut self.journal,
+                        c.dose,
+                    ));
+                }
+            }
+            if c.spray || src.skill(46) > 0 {
+                let f = Formula::mix(src, c.dose);
+                for p in self
+                    .players
+                    .values_mut()
+                    .filter(|p| p.hp > 0. && (p.x - x).hypot(p.y - y) <= c.radius + R)
+                {
+                    treat(p, now, id, false, f, &mut self.rng, &mut self.journal);
+                }
+            }
+            !c.spray
         });
         self.field.outbreaks.extend(seeds);
+    }
+}
+
+#[derive(Default)]
+pub(super) struct Clinic {
+    snapshots: std::collections::VecDeque<(u32, u32, Tonic)>,
+    stacks: u32,
+    rescue: u32,
+    pub break_armor: u32,
+    spare: u32,
+    alt: u32,
+    shift: u32,
+    trail: Option<[f32; 2]>,
+    exit: Option<[f32; 2]>,
+    activated: bool,
+}
+#[derive(Serialize)]
+pub(super) struct Cloud {
+    pos: [f32; 2],
+    radius: f32,
+    until: u32,
+    #[serde(skip)]
+    next: u32,
+    #[serde(skip)]
+    dose: f32,
+    #[serde(skip)]
+    seen: Vec<u32>,
+    #[serde(skip)]
+    spray: bool,
+    #[serde(skip)]
+    skip: u32,
+}
+impl Cloud {
+    fn new(src: &Player, pos: [f32; 2], now: u32, spray: bool, skip: u32) -> Self {
+        let w = |k| src.skill(k) as f32;
+        Self {
+            pos,
+            radius: if spray {
+                120. * (1. + 0.25 * w(41)).sqrt()
+            } else {
+                85.
+            },
+            until: now + if spray { 1 } else { (3 + src.skill(44)) * HZ },
+            next: now,
+            dose: if spray {
+                0.5 * (1. + 0.25 * w(42))
+            } else {
+                0.35 * (1. + 0.2 * w(45))
+            },
+            seen: vec![],
+            spray,
+            skip,
+        }
+    }
+}
+fn potency(p: &Player) -> f32 {
+    let types = [
+        9, 10, 11, 12, 17, 18, 19, 20, 21, 24, 25, 26, 27, 28, 29, 30, 31,
+    ]
+    .iter()
+    .filter(|&&k| p.skill(k) > 0)
+    .count()
+        + usize::from(
+            p.skill(53) + p.skill(54) + p.skill(55) + p.skill(56) + p.legend(11) + p.legend(12) > 0,
+        );
+    (1. + 0.1 * p.legend(1) as f32 * types.saturating_sub(1) as f32)
+        * (1. - 0.25 * p.skill(98) as f32)
+        * (1. + p.skill(99) as f32)
+}
+fn mutate(p: &mut Player, f: Formula, rng: &mut StdRng) {
+    let start = rng.random_range(0..3);
+    for j in
+        0..1 + u32::from(f.dual) + u32::from(f.twin) + u32::from(rng.random_range(0..100) < f.extra)
+    {
+        match (start + j) % 3 {
+            0 => p.kit.speed += 0.001 * f.strength,
+            1 => p.kit.armor += 0.002 * f.strength,
+            _ => p.kit.regen += 0.002 * f.strength,
+        }
+        p.kit.mutations += 1;
+    }
+}
+impl Player {
+    fn activate(&mut self, now: u32) {
+        self.kit.active =
+            now + ((6 + self.skill(76)) * HZ) * if self.skill(106) > 0 { 3 } else { 5 } / 5;
+        self.clinic.activated = true;
+    }
+    pub(super) fn rewind(&mut self, now: u32) -> bool {
+        if now < self.shift_until && (self.skill(92) == 0 || now < self.clinic.shift) {
+            return false;
+        }
+        let Some((x, y)) = self.kit.anchor else {
+            return false;
+        };
+        let Some(&(stamp, _, _, hp)) = self.control.history.front() else {
+            return false;
+        };
+        if hp <= 0. || now > stamp + (4 + self.skill(89)) * HZ + 1 {
+            return false;
+        }
+        let full = self.legend(10) > 0;
+        if self.skill(95) > 0 {
+            self.clinic.exit = Some([self.x, self.y]);
+        }
+        self.x = x;
+        self.y = y;
+        let restore = (hp - self.hp).max(0.)
+            * if full {
+                1.
+            } else {
+                (0.6 + 0.1 * self.skill(88) as f32).min(1.)
+            };
+        self.hp = (self.hp + restore).min(self.max_hp as f32);
+        if self.skill(90) > 0 {
+            self.stats.slow_until = 0;
+        }
+        if let Some(&(then, ammo, mut tonic)) = self.clinic.snapshots.front() {
+            if full || self.skill(93) > 0 {
+                self.ammo = self.ammo.max(ammo.min(self.magazine()));
+                if self.ammo > 0 {
+                    self.reload = 0
+                }
+            }
+            if (full || self.skill(91) > 0) && tonic.until > then {
+                tonic.until += now - then;
+                self.stats.tonic = tonic;
+            }
+        }
+        if self.skill(94) > 0 {
+            let f = Formula::mix(self, 1.);
+            self.stats.tonic = f.tonic;
+            self.stats.tonic.until = now + f.duration;
+            self.protection.shield += f.barrier * self.shield();
+        }
+        if full {
+            self.activate(now);
+        }
+        if now >= self.shift_until {
+            self.shift_until = now + self.cd(8, true)
+        } else {
+            self.clinic.shift = now + self.cd(8, true)
+        }
+        true
+    }
+}
+impl Enemy {
+    pub(super) fn drug(&mut self, p: &Player, now: u32, dose: f32) -> f32 {
+        let w = |k| p.skill(k) as f32;
+        let c = &mut self.condition;
+        let left = c.until.saturating_sub(now);
+        if left == 0 {
+            c.start = now;
+            c.stacks = 0;
+        } else {
+            c.stacks = (c.stacks + 1).min(2 * p.skill(51));
+        }
+        let base = dose
+            * potency(p)
+            * (1. + p.bonus("patcher.negative") + 0.5 * w(32))
+            * (1. + w(101))
+            * (1. + 0.1 * c.stacks as f32)
+            * (1. + 0.01 * w(75) * c.mutations as f32);
+        c.until = now
+            + (4. * HZ as f32 * (1. + p.bonus("patcher.duration"))) as u32
+            + if p.skill(52) > 0 { left / 2 } else { 0 };
+        c.slow = base * 0.1 * w(24);
+        c.weak = base * 0.08 * w(25);
+        c.vulnerable = base * 0.1 * w(27);
+        c.armor = base * 0.15 * w(26);
+        c.shield = base * 0.25 * w(30);
+        c.healing = base * 0.15 * w(31);
+        let rx = 1. + 2. * p.legend(7) as f32;
+        c.delay = base * 0.1 * (w(29) + w(33) * rx);
+        let reagents = (24..=31).filter(|&k| w(k) > 0.).count();
+        1. + rx
+            * (0.2 * p.legend(7) as f32 * f32::from(reagents >= 2)
+                + w(34) * 0.1 * ((now - c.start) as f32 / HZ as f32).min(4.))
+    }
+    pub(super) fn mutate_enemy(&mut self, p: &Player, now: u32, rng: &mut StdRng) {
+        let w = |k| p.skill(k) as f32;
+        let scale = (1. + 0.25 * w(78))
+            * (1. + w(84))
+            * (1. + 2. * w(108))
+            * (1. - 0.5 * w(109))
+            * if self.condition.virus_until > now {
+                1. + 0.5 * w(74)
+            } else {
+                1.
+            };
+        let n = 1 + p.skill(85) + u32::from(rng.random_range(0..100) < 20 * p.skill(80));
+        self.condition.mutations += n;
+        self.condition.penalty += scale * 0.01 * n as f32;
+        self.condition.broad += scale * 0.01 * (if p.legend(14) > 0 { n } else { n - 1 }) as f32;
+    }
+    pub(super) fn infected(&mut self, p: &Player, now: u32, end: u32) {
+        self.condition.virus_until = self.condition.virus_until.max(end);
+        self.condition.viral = [
+            0.1 * p.skill(70) as f32,
+            0.1 * p.skill(71) as f32,
+            0.15 * p.skill(72) as f32,
+        ];
+        if p.skill(68) > 0 {
+            self.drug(p, now, 1.);
+        }
     }
 }

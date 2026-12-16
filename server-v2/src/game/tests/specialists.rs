@@ -170,6 +170,7 @@ fn compiler_warmup_piercing_heat_and_cooling() {
     assert_eq!(g.enemies[0].hp, 9990.);
     assert_eq!(g.enemies[1].hp, 10000.);
     give(&mut g, "compiler.wave.001", 1);
+    give(&mut g, "compiler.wave.021", 1);
     for tick in 31..=350 {
         g.tick = tick;
         g.specialists();
@@ -719,4 +720,70 @@ fn ring_hits_only_once_per_leg_and_rescue_resets() {
     assert_eq!(p.hp, 0.);
     g.spawn_wave();
     assert!(!g.players[&1].aura_state.rescued);
+}
+
+#[test]
+fn rewind_lethal_and_spent_ammo() {
+    let mut g = fixture(7);
+    for key in ["patcher.boss.005", "patcher.boss.010"] {
+        give(&mut g, key, 1);
+    }
+    for t in 1..=4 * HZ + 1 {
+        g.tick = t;
+        g.specialists();
+    }
+    let p = g.players.get_mut(&1).unwrap();
+    p.ammo = 1;
+    p.x += 100.;
+    p.hit(g.tick, 10000.);
+    assert_eq!((p.hp, p.ammo, p.x), (118., 30, 1800.));
+    assert!(p.kit.active > g.tick);
+    p.hit(g.tick, 10000.);
+    assert_eq!(p.hp, 0.);
+}
+#[test]
+fn multiple_fronts_share_one_resonance() {
+    let mut g = fixture(6);
+    enemy(&mut g, 1900.);
+    for key in ["pusher.wave.001", "pusher.wave.007", "pusher.boss.004"] {
+        give(&mut g, key, 1);
+    }
+    g.players.get_mut(&1).unwrap().control.press = true;
+    for t in 1..=4 * HZ {
+        g.tick = t;
+        g.specialists();
+    }
+    assert_eq!(g.field.resonance[&g.enemies[0].id].0, 1);
+    assert!(g.field.fronts.is_empty());
+}
+#[test]
+fn instant_beam_pierces_on_first_tick() {
+    let mut g = fixture(4);
+    enemy(&mut g, 1950.);
+    enemy(&mut g, 2050.);
+    for key in [
+        "compiler.wave.001",
+        "compiler.wave.038",
+        "compiler.boss.001",
+    ] {
+        give(&mut g, key, 1);
+    }
+    g.players.get_mut(&1).unwrap().fire = true;
+    g.specialists();
+    assert!(g.enemies.iter().all(|e| e.hp < 10000.));
+}
+#[test]
+fn mutation_transfer_prefers_boss() {
+    let mut g = fixture(7);
+    give(&mut g, "patcher.boss.013", 1);
+    for x in [1880., 1970., 2050.] {
+        enemy(&mut g, x);
+    }
+    g.enemies[0].condition.mutations = 2;
+    g.enemies[0].condition.penalty = 0.1;
+    g.enemies[0].hp = 0.;
+    g.enemies[2].boss = true;
+    g.transfer_mutations();
+    assert_eq!(g.enemies[1].condition.mutations, 0);
+    assert_eq!(g.enemies[2].condition.mutations, 2);
 }

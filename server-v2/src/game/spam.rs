@@ -18,6 +18,7 @@ pub(super) struct State {
 pub(super) struct Flight {
     pub changed: bool,
     pub power: f32,
+    pub origin: u32,
     pub start: u32,
     pub generation: u8,
     pub returned: bool,
@@ -30,6 +31,7 @@ pub(super) struct Flight {
 pub(super) struct Status {
     pub stun: u32,
     pub exposed: f32,
+    pub resonance: f32,
     pub suppressed: f32,
     pub interval: u32,
     pub slow_until: u32,
@@ -394,5 +396,12 @@ impl Bullet {
             }
         }
         false
+    }
+}
+
+impl State {
+    pub fn clear_pending(&mut self) {
+        self.sweep = 0;
+        self.repeats.clear();
     }
 }
