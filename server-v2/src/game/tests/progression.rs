@@ -1,0 +1,316 @@
+use super::*;
+fn complete(g: &mut Game) {
+    // Kill every scheduled pack through the same accounting path, without simulating DPS.
+    loop {
+        for e in &mut g.enemies {
+            e.hp = 0.;
+        }
+        g.tick = g.wave_start + ((g.tick - g.wave_start) / HZ + 1) * HZ - 1;
+        g.step();
+        if g.phase != "practice" {
+            break;
+        }
+    }
+    assert_eq!(g.phase, "reward");
+    assert_eq!(g.run.remaining, 0);
+    assert_eq!(g.run.credited, g.run.budget);
+}
+fn pick(g: &mut Game, id: u32) {
+    let o = g.players[&id].offer.as_ref().unwrap();
+    let key = o.choices[0].clone();
+    let offer = o.id;
+    g.command(
+        id,
+        g.session,
+        Choose {
+            offer,
+            talent: key.clone(),
+        },
+    )
+    .unwrap();
+    assert!(
+        g.command(id, g.session, Choose { offer, talent: key })
+            .is_err()
+    );
+}
+#[test]
+fn full_route_and_budget() {
+    let mut g = room("campus", Mode::Campaign, 2);
+    for wave in 1..=36 {
+        assert_eq!(g.wave, wave);
+        if wave % 4 == 0 {
+            assert_eq!(
+                g.enemies[0].art,
+                campaign::roster()[(wave / 4 - 1) as usize].key
+            );
+        }
+        complete(&mut g);
+        for id in 1..=2 {
+            let p = &g.players[&id];
+            let o = p.offer.as_ref().unwrap();
+            assert_eq!(
+                o.choices.len(),
+                if wave % 4 == 0 {
+                    5
+                } else if p.w(9) > 0. {
+                    4
+                } else {
+                    3
+                },
+                "{wave}"
+            );
+            assert_eq!(
+                o.choices
+                    .iter()
+                    .collect::<std::collections::BTreeSet<_>>()
+                    .len(),
+                o.choices.len()
+            );
+            for k in &o.choices {
+                assert_eq!(
+                    g.catalog.cards[k].source,
+                    if wave % 4 == 0 { "boss" } else { "wave" }
+                )
+            }
+            pick(&mut g, id);
+        }
+        g.step();
+        if wave == 36 {
+            break;
+        }
+        assert_eq!(g.phase, "shop");
+        for id in [1, 2] {
+            g.command(id, 2, Continue { wave }).unwrap()
+        }
+        g.step();
+        if wave % 4 == 3 {
+            assert_eq!(g.phase, "vote");
+            let project = *g.run.ballot.iter().find(|&&i| i != 10).unwrap();
+            for id in [1, 2] {
+                g.command(id, 2, Vote { wave, project }).unwrap();
+                assert!(g.command(id, 2, Vote { wave, project }).is_err());
+            }
+            g.step();
+            assert_eq!(g.run.projects.last(), Some(&project));
+        }
+        assert_eq!(g.phase, "countdown");
+        let tick = g.tick;
+        for _ in 0..HZ * 3 {
+            g.step()
+        }
+        assert_eq!(tick, g.tick);
+    }
+    assert_eq!(g.phase, "won");
+    assert_eq!(g.run.projects.len(), 9);
+    for p in g.players.values() {
+        assert_eq!(p.wallet, 4500);
+        assert_eq!(p.stats.projects, g.run.projects);
+    }
+    g.command(1, 2, Restart { confirm: true }).unwrap();
+    assert!(
+        g.run.projects.is_empty() && g.players[&1].levels.is_empty() && g.players[&1].wallet == 0
+    );
+}
+#[test]
+fn transactions_resume_and_deadlines() {
+    let mut g = room("complex", Mode::Campaign, 2);
+    complete(&mut g);
+    g.run.left = 1;
+    g.step();
+    assert_eq!(g.phase, "shop");
+    assert_eq!(g.players[&1].levels.len(), 1);
+    for (price, focus) in [(500, "any"), (0, "any"), (150, "invalid")] {
+        assert!(
+            g.command(
+                1,
+                2,
+                Buy {
+                    wave: 1,
+                    tx: 1,
+                    price,
+                    focus: focus.into()
+                }
+            )
+            .is_err()
+        );
+        assert_eq!(g.players[&1].wallet, 150);
+    }
+    let buy = || Buy {
+        wave: 1,
+        tx: 1,
+        price: 150,
+        focus: "attack".into(),
+    };
+    g.command(1, 2, buy()).unwrap();
+    let saved = g.snapshot()["players"][0]["offer"].clone();
+    assert!(g.command(1, 2, buy()).is_err());
+    assert!(g.command(1, 2, Continue { wave: 1 }).is_err());
+    let choices = &g.players[&1].offer.as_ref().unwrap().choices;
+    assert_eq!(
+        choices
+            .iter()
+            .map(|k| &g.catalog.shop[k].stat)
+            .collect::<std::collections::BTreeSet<_>>()
+            .len(),
+        3
+    );
+    g.disconnect(1);
+    g.step();
+    g.players.get_mut(&1).unwrap().online = true;
+    assert_eq!(g.snapshot()["players"][0]["offer"], saved);
+    pick(&mut g, 1);
+    let transfer = || Transfer {
+        wave: 1,
+        tx: 1,
+        to: 1,
+        amount: 80,
+    };
+    g.command(2, 2, transfer()).unwrap();
+    assert!(g.command(2, 2, transfer()).is_err());
+    assert_eq!((g.players[&1].wallet, g.players[&2].wallet), (80, 70));
+    g.install(10);
+    g.command(
+        1,
+        2,
+        Buy {
+            wave: 1,
+            tx: 2,
+            price: 300,
+            focus: "defense".into(),
+        },
+    )
+    .unwrap();
+    assert_eq!(g.players[&1].wallet, 110);
+    g.run.left = 1;
+    g.step();
+    assert!(g.players[&1].offer.is_none());
+    assert_eq!(g.players[&1].levels.values().sum::<u32>(), 3);
+}
+#[test]
+fn protection_twin_and_endless() {
+    let mut g = room("twin", Mode::Endless, 1);
+    g.install(6);
+    g.install(8);
+    g.install(12);
+    for o in &g.objectives {
+        assert_eq!((o.armor, o.max_hp), (50., 700.));
+    }
+    g.objectives[0].hp = 0.;
+    g.step();
+    assert_eq!(g.objectives[0].hp, 140.);
+    g.objectives[1].hp = 0.;
+    g.step();
+    assert_eq!(g.phase, "lost");
+    g.reset(true);
+    g.wave = 40;
+    g.enemies.clear();
+    g.spawn_wave();
+    assert_eq!(g.enemies.len(), 2);
+    complete(&mut g);
+    pick(&mut g, 1);
+    g.step();
+    assert_eq!(g.phase, "shop");
+}
+#[test]
+fn roster_and_placement() {
+    for map in ["campus", "complex", "twin"] {
+        let mut g = room(map, Mode::Campaign, 8);
+        g.run.difficulty = 1;
+        for wave in 1..=36 {
+            g.reset(true);
+            g.wave = wave;
+            g.enemies.clear();
+            g.spawn_wave();
+            if wave == 1 {
+                assert_eq!(g.run.remaining, 78)
+            }
+            for e in &g.enemies {
+                assert!(g.map.free(e.x, e.y, e.r), "{map} {wave} {}", e.art);
+            }
+            if wave % 4 == 0 {
+                for _ in 0..3 * HZ {
+                    g.step();
+                }
+                assert!(
+                    g.bullets.iter().any(|b| b.kind == "hostile"),
+                    "{map} {wave} {} {} {}",
+                    g.phase,
+                    g.tick,
+                    g.enemies.len()
+                );
+                g.wave_start = g.tick;
+                g.bullets.clear();
+            }
+        }
+    }
+}
+#[test]
+fn all_supported_shop_modifiers_and_common() {
+    let mut g = room("campus", Mode::Sandbox, 8);
+    g.apply_card(8, "patcher.wave.009".into()).unwrap();
+    g.apply_card(8, "patcher.wave.025".into()).unwrap();
+    let mut count = 0;
+    for key in g.catalog.shop.keys().cloned().collect::<Vec<_>>() {
+        if !g.supported(&key) {
+            continue;
+        }
+        let c = &g.catalog.cards[&key];
+        let class = if c.scope == "common" {
+            5
+        } else {
+            CLASSES.iter().position(|&s| s == c.scope).unwrap()
+        };
+        let id = class as u32 + 1;
+        let before = g.players[&id].stats.bonuses.clone();
+        g.apply_card(id, key.clone())
+            .unwrap_or_else(|e| panic!("{key} {e}"));
+        assert_ne!(before, g.players[&id].stats.bonuses);
+        count += 1;
+    }
+    assert_eq!(count, 228);
+    g.apply_card(1, "common.wave.009".into()).unwrap();
+    g.apply_card(1, "common.boss.001".into()).unwrap();
+    let p = g.players.get_mut(&1).unwrap();
+    p.hit(10, 100000.);
+    assert_eq!(p.hp, (p.max_hp as f32) * 0.3);
+    p.hit(10 + 2 * HZ, 100000.);
+    assert_eq!(p.hp, 0.);
+    assert_eq!(g.playable().len(), 398);
+}
+
+#[test]
+fn campaign_eligibility_all_classes_and_votes_without_quorum() {
+    let mut g = room("campus", Mode::Campaign, 8);
+    assert!(g.command(2, 2, Difficulty { value: 3 }).is_err());
+    assert!(g.command(1, 2, Difficulty { value: 4 }).is_err());
+    complete(&mut g);
+    for p in g.players.values() {
+        let o = p.offer.as_ref().unwrap();
+        assert_eq!(
+            g.catalog.cards[&o.choices[0]].scope,
+            CLASSES[p.class.unwrap()]
+        );
+    }
+    g.run.left = 1;
+    g.step();
+    g.wave = 3;
+    g.run.left = 1;
+    g.step();
+    assert_eq!(g.phase, "vote");
+    let options = g.run.ballot.clone();
+    g.run.left = 1;
+    g.step();
+    assert!(options.contains(&g.run.projects[0]));
+    g.run.left = 1;
+    g.step();
+    complete(&mut g);
+    for p in g.players.values() {
+        let choices = &p.offer.as_ref().unwrap().choices;
+        let classes = choices
+            .iter()
+            .filter(|k| g.catalog.cards[*k].scope == CLASSES[p.class.unwrap()])
+            .count();
+        assert!(matches!(classes, 3 | 4));
+        assert_eq!(choices.len(), 5);
+    }
+}

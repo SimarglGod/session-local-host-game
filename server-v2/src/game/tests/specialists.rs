@@ -410,3 +410,147 @@ fn orbital_drones_and_three_distinct_chain_targets() {
     assert_eq!(g.field.lines.len(), 3);
     assert!((g.enemies[1].hp - 9952.54).abs() < 0.01);
 }
+
+#[test]
+fn independent_outbreaks_copy_once_and_expire() {
+    let mut g = fixture(7);
+    give(&mut g, "patcher.boss.012", 1);
+    give(&mut g, "patcher.wave.065", 1);
+    for i in 0..6 {
+        enemy(&mut g, 1880. + i as f32 * 20.);
+    }
+    g.players.get_mut(&1).unwrap().control.press = true;
+    for _ in 0..8 {
+        g.step();
+    }
+    let first = g.enemies[0].id;
+    assert_eq!(g.field.infections[&first], 3);
+    assert_eq!(g.field.outbreaks.len(), 3);
+    for _ in 0..48 {
+        g.step();
+    }
+    assert_eq!(g.field.outbreaks.len(), 6);
+    for e in &g.enemies {
+        assert_eq!(g.field.infections[&e.id], 6);
+        assert_eq!(e.hp, 10000. - 12. - if e.id == first { 9. } else { 0. });
+    }
+    for _ in 0..5 * HZ {
+        g.step();
+    }
+    assert!(g.field.infections.is_empty() && g.field.outbreaks.is_empty());
+    assert_eq!(g.enemies[0].hp, 9979.);
+}
+#[test]
+fn drugs_refresh_and_multiplier_applies_once() {
+    let mut g = fixture(7);
+    let mut ally = Player {
+        id: 2,
+        class: Some(0),
+        online: true,
+        ..Default::default()
+    };
+    ally.spawn([1860., 2050.]);
+    g.players.insert(2, ally);
+    g.apply_card(2, "common.boss.004".into()).unwrap();
+    give(&mut g, "patcher.wave.009", 1);
+    give(&mut g, "patcher.wave.010", 1);
+    give(&mut g, "patcher.wave.017", 1);
+    give(&mut g, "patcher.wave.012", 1);
+    give(&mut g, "patcher.shop.013", 1);
+    g.players.get_mut(&2).unwrap().stats.slow_until = 999;
+    let mut until = 0;
+    for _ in 0..2 {
+        g.players.get_mut(&1).unwrap().control.press = true;
+        for _ in 0..20 {
+            g.step()
+        }
+        let p = &g.players[&2];
+        assert_eq!(p.stats.slow_until, 0);
+        assert!(p.stats.tonic.until > until);
+        until = p.stats.tonic.until;
+        assert!((p.armor() - 19.9).abs() < 0.001);
+        assert!((p.recovery() - 3.8).abs() < 0.001);
+        assert!((p.offense(false).ordinary - 1.165).abs() < 0.001);
+    }
+    while g.tick < until {
+        g.step();
+    }
+    assert_eq!(g.players[&2].armor(), 10.);
+}
+#[test]
+fn four_sweeps_and_retained_power() {
+    let mut g = fixture(0);
+    give(&mut g, "spammer.boss.008", 1);
+    g.players.get_mut(&1).unwrap().secondary = true;
+    g.step();
+    assert_eq!(g.sweeps.len(), 4);
+    let mut g = fixture(4);
+    give(&mut g, "compiler.boss.005", 1);
+    for _ in 0..100 {
+        let p = g.players.get_mut(&1).unwrap();
+        p.fire = true;
+        p.last_input = g.tick;
+        g.step();
+    }
+    let power = g.players[&1].kit.power;
+    assert!(power > 0.);
+    g.players.get_mut(&1).unwrap().fire = false;
+    for _ in 0..20 {
+        g.step();
+    }
+    assert_eq!(g.players[&1].kit.power, power);
+}
+
+#[test]
+fn context_contact_and_single_support() {
+    let mut g = fixture(2);
+    let mut ally = Player {
+        id: 2,
+        class: Some(0),
+        online: true,
+        ..Default::default()
+    };
+    ally.spawn([1860., 2050.]);
+    g.players.insert(2, ally);
+    for key in ["context.wave.047", "context.wave.049", "context.wave.053"] {
+        give(&mut g, key, 1);
+    }
+    g.tick = 3 * HZ;
+    g.support();
+    assert_eq!(g.players[&2].armor(), 15.);
+    assert_eq!(g.players[&2].protection.shield, 20.);
+    assert_eq!(g.players[&2].offense(false).ordinary, 1.1);
+    g.players.get_mut(&2).unwrap().x = 2120.;
+    g.tick += 1;
+    g.support();
+    assert_eq!(g.players[&2].armor(), 10.);
+    g.players.get_mut(&1).unwrap().aura = 180.;
+    give(&mut g, "context.wave.004", 1);
+    give(&mut g, "context.wave.015", 1);
+    g.geometry();
+    let [x, y] = g.field.shapes[0].a;
+    for (id, x, y) in [(300, x, y), (301, 1700., 2050.)] {
+        g.bullets.push(Bullet {
+            id,
+            owner: 123,
+            kind: "hostile",
+            r: 5.,
+            x,
+            y,
+            vx: 0.,
+            vy: 0.,
+            expires: 999,
+            ignore: None,
+        });
+    }
+    g.geometry();
+    assert_eq!(g.bullets.len(), 2);
+    give(&mut g, "context.wave.011", 1);
+    g.geometry();
+    assert_eq!(g.bullets.len(), 1);
+    assert_eq!(g.bullets[0].id, 301);
+    give(&mut g, "context.wave.022", 1);
+    g.tick = 2 * HZ;
+    g.geometry();
+    assert!(g.bullets.is_empty());
+}

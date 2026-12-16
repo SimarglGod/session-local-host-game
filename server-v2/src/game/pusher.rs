@@ -10,6 +10,8 @@ pub(super) struct Front {
     width: f32,
     #[serde(skip)]
     hits: Vec<u32>,
+    #[serde(skip)]
+    refunds: u32,
 }
 #[derive(Serialize)]
 pub(super) struct Pull {
@@ -159,7 +161,8 @@ impl Game {
             .values_mut()
             .find(|p| p.class == Some(6) && p.hp > 0.)
         {
-            p.refresh(now, 4);
+            let max = 4 + p.bonus("pusher.charges") as usize + p.project(13) as usize;
+            p.refresh(now, max);
             if p.ready_alt(now, 12) {
                 let [x, y] = p.cursor();
                 self.field.pull = Some(Pull {
@@ -171,10 +174,10 @@ impl Game {
             }
             if std::mem::take(&mut p.shift) && now >= p.shift_until {
                 p.boost_until = now + 3 * HZ;
-                p.shift_until = now + 6 * HZ;
+                p.shift_until = now + p.cd(6, true);
             }
-            if (p.fire || p.control.press) && p.kit.stock > 0 && p.due(now, 1.8) {
-                p.spend(now, 3, 4);
+            if (p.fire || p.control.press) && p.kit.stock > 0 && p.due(now, 1.8 * p.rate()) {
+                p.spend(now, 3, max);
                 self.next += 1;
                 self.field.fronts.push(Front {
                     id: self.next,
@@ -184,6 +187,7 @@ impl Game {
                     d: 0.,
                     width: 58.,
                     hits: vec![],
+                    refunds: 0,
                 });
                 if p.boost_until > now {
                     p.control.kick[0] -= p.angle.cos() * 7.;
@@ -213,8 +217,10 @@ impl Game {
         f.fronts.retain_mut(|w| {
             let (sin, cos) = w.angle.sin_cos();
             let previous = w.d;
-            w.d = (w.d + 540. / HZ as f32).min(430.);
-            w.width = 58. + w.d * 0.16;
+            let p = self.players.get_mut(&w.owner).unwrap();
+            let range = 430. * (1. + p.bonus("pusher.range"));
+            w.d = (w.d + 540. / HZ as f32).min(range);
+            w.width = (58. + w.d * 0.16) * (1. + p.bonus("pusher.width"));
             let x = w.origin[0] + cos * w.d;
             let y = w.origin[1] + sin * w.d;
             if !self.map.free(x, y, 2.) {
@@ -233,18 +239,34 @@ impl Game {
                     continue;
                 }
                 w.hits.push(e.id);
-                e.impact(now, w.owner, 40., &mut self.journal);
+                e.impact(
+                    now,
+                    w.owner,
+                    40. * (1.
+                        + 0.1
+                            * (w.hits.len() - 1).min(10) as f32
+                            * p.level("pusher.boss.014") as f32),
+                    &mut self.journal,
+                );
                 let stack = f.resonance.entry(e.id).or_default();
                 stack.0 += 1;
                 stack.1 = now + 12 * HZ;
-                if stack.0 >= self.players[&w.owner].kit.threshold.unwrap() {
+                if stack.0 >= p.kit.threshold.unwrap() {
                     f.resonance.remove(&e.id);
+                    if w.refunds < 8 && p.level("pusher.boss.001") > 0 {
+                        w.refunds += 1;
+                        p.shift_until = p.shift_until.saturating_sub(HZ / 4);
+                    }
                     Rift::insert(
                         &mut f.rifts,
                         Disk {
                             x: e.x,
                             y: e.y,
-                            r: 100.,
+                            r: 100.
+                                * (1.
+                                    + p.bonus("pusher.rift_area")
+                                    + 0.2 * p.per_boss("pusher.boss.010"))
+                                .sqrt(),
                         },
                         w.owner,
                     );
@@ -252,15 +274,32 @@ impl Game {
                         .record(now, "rift", w.owner, e.id, [e.x, e.y], 100.);
                 }
             }
-            w.d < 430.
+            w.d < range
         });
+        if now % HZ == 0
+            && self
+                .players
+                .values()
+                .any(|p| p.level("pusher.boss.005") > 0)
+        {
+            for field in std::mem::take(&mut f.rifts) {
+                for mut disk in field.parts {
+                    disk.r *= 1.1_f32.sqrt();
+                    Rift::insert(&mut f.rifts, disk, field.owner);
+                }
+            }
+        }
         for field in std::mem::take(&mut f.rifts) {
-            let damage =
-                30. * if field.size < 1. {
+            let damage = (1.
+                + self.players[&field.owner].bonus("pusher.rift_damage")
+                + 0.2 * self.players[&field.owner].per_boss("pusher.boss.010"))
+                * 30.
+                * if field.size < 1. {
                     field.size
                 } else {
                     1. + (field.size - 1.) * 0.1
-                } / HZ as f32;
+                }
+                / HZ as f32;
             for e in &mut self.enemies {
                 if field.contains(e.x, e.y, e.r) {
                     e.impact(now, field.owner, damage, &mut self.journal);

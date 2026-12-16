@@ -30,9 +30,10 @@ impl Game {
         else {
             return;
         };
-        if p.level("autocomplete.wave.014") > 0 {
-            p.control.automatic +=
-                (1. + 0.2 * p.level("autocomplete.wave.015") as f64) / (1.6 * HZ as f64);
+        if p.level("autocomplete.wave.014") + p.level("autocomplete.boss.015") > 0 {
+            p.control.automatic += (1. + 0.25 * p.per_boss("autocomplete.boss.015") as f64)
+                * (1. + 0.2 * p.level("autocomplete.wave.015") as f64)
+                / (1.6 * HZ as f64);
             let launches = p.control.automatic.floor() as u32;
             p.control.automatic -= launches as f64;
             for _ in 0..launches {
@@ -60,11 +61,20 @@ impl Game {
                 }
             }
         }
-        if p.level("autocomplete.wave.019") == 0 {
+        if p.level("autocomplete.wave.019")
+            + p.level("autocomplete.boss.002")
+            + p.level("autocomplete.boss.003")
+            == 0
+        {
             return;
         }
-        p.control.drone_clock +=
-            1.5 * (1. + 0.15 * p.level("autocomplete.wave.022") as f64) / HZ as f64;
+        p.control.drone_clock += (1.
+            + 0.05
+                * (1 + p.level("autocomplete.wave.020")) as f64
+                * p.level("autocomplete.boss.002") as f64)
+            * 1.5
+            * (1. + 0.15 * p.level("autocomplete.wave.022") as f64)
+            / HZ as f64;
         let shots = p.control.drone_clock.floor() as u32;
         p.control.drone_clock -= shots as f64;
         let count = 2 + p.level("autocomplete.wave.020");
@@ -76,6 +86,21 @@ impl Game {
             self.field.drones.push(Drone { x, y, angle });
             if target.is_none() {
                 continue;
+            }
+            if now % (HZ * 3 / 2) == 0 && p.level("autocomplete.boss.003") > 0 {
+                self.next += 1;
+                self.bullets.push(Bullet {
+                    ignore: None,
+                    id: self.next,
+                    owner: p.id,
+                    x,
+                    y,
+                    kind: "missile",
+                    r: 7.,
+                    expires: now + (2.4 * HZ as f32).ceil() as u32,
+                    vx: angle.cos() * 430.,
+                    vy: angle.sin() * 430.,
+                });
             }
             let extra = p.level("autocomplete.wave.023");
             for _ in 0..shots {
@@ -101,13 +126,20 @@ impl Game {
 }
 impl Bullet {
     pub(super) fn homing(&self) -> bool {
-        matches!(self.kind, "missile" | "auto_missile")
+        matches!(self.kind, "missile" | "auto_missile" | "barrage")
     }
     pub(super) fn strength(&self, p: &Player) -> f32 {
         match self.kind {
             "missile" => 120.,
+            "barrage" => 120. * (1. + p.bonus("autocomplete.secondary_damage")),
             "auto_missile" => 48. * (1. + 0.25 * p.level("autocomplete.wave.016") as f32),
-            "drone" => 13. * (1. + 0.20 * p.level("autocomplete.wave.021") as f32),
+            "drone" => {
+                13. * (1.
+                    + 0.1
+                        * (1 + p.level("autocomplete.wave.020")) as f32
+                        * p.level("autocomplete.boss.002") as f32)
+                    * (1. + 0.20 * p.level("autocomplete.wave.021") as f32)
+            }
             "shard" => 5.,
             _ => 10.,
         }
@@ -125,7 +157,15 @@ pub(super) struct Impacts<'a> {
 }
 impl Impacts<'_> {
     pub fn hit(&mut self, b: &Bullet, p: &Player, i: usize) {
-        let damage = b.strength(p);
+        let flight = ((2.4 * HZ as f32).ceil() - (b.expires.saturating_sub(self.now)) as f32)
+            .max(0.)
+            / HZ as f32;
+        let damage = b.strength(p)
+            * if b.homing() {
+                1. + (0.25 * flight).min(1.) * p.level("autocomplete.boss.007") as f32
+            } else {
+                1.
+            };
         let target = &mut self.enemies[i];
         let (x, y) = (target.x, target.y);
         let parent = target.id;
@@ -133,13 +173,15 @@ impl Impacts<'_> {
         // Only a primary bullet can create fragments. They are processed next tick.
         if b.kind == "bullet" {
             let mut count = 2 * p.level("spammer.wave.028");
-            if p.level("spammer.wave.027") > 0 {
+            if p.level("spammer.wave.027") + p.level("spammer.boss.005") > 0 {
+                let power = p.level("spammer.boss.005") as f32;
+                let radius = 70. * (1. + power).sqrt();
                 self.log
-                    .record(self.now, "blast", b.id, target.id, [x, y], 70.);
-                for index in self.grid.nearby(x, y, 70.) {
+                    .record(self.now, "blast", b.id, target.id, [x, y], radius);
+                for index in self.grid.nearby(x, y, radius) {
                     let e = &mut self.enemies[index];
-                    if (e.x - x).hypot(e.y - y) <= 70. + e.r {
-                        e.impact(self.now, p.id, 6., self.log);
+                    if (e.x - x).hypot(e.y - y) <= radius + e.r {
+                        e.impact(self.now, p.id, 6. * (1. + 0.25 * power), self.log);
                     }
                 }
                 count += 4 * p.level("spammer.wave.031");
@@ -175,6 +217,7 @@ impl Impacts<'_> {
                 e.impact(self.now, p.id, damage * 0.35, self.log);
                 let to = [e.x, e.y];
                 self.lines.push(Line {
+                    width: 3.,
                     start: from,
                     end: to,
                     kind: "arc",

@@ -313,3 +313,5 @@ fn slow_reader_and_rollover_get_full_state() {
     g.command(1, 2, Restart { confirm: true }).unwrap();
     assert_eq!(packet(&stream.encode(&g), Some(third.id))["op"], "full");
 }
+
+mod progression;

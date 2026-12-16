@@ -824,76 +824,204 @@
     "op": "welcome",
     "playable": [
       {
-        "effect": "+1 пуля за залп, расход патрона",
-        "id": "spammer.wave.001",
-        "max": null,
-        "name": "Дополнительный ствол",
-        "rarity": "U",
-        "requires": "",
-        "scope": "spammer"
-      },
-      {
-        "effect": "+3 пули в веере, каждая расходует патрон",
-        "id": "spammer.wave.005",
-        "max": null,
-        "name": "Рассеянный огонь",
-        "rarity": "R",
-        "requires": "",
-        "scope": "spammer"
-      },
-      {
-        "effect": "+25% дистанции Shift",
-        "id": "spammer.wave.023",
-        "max": 5,
-        "name": "Длинный рывок",
-        "rarity": "U",
-        "requires": "",
-        "scope": "spammer"
-      },
-      {
-        "effect": "Попадание создаёт взрыв",
-        "id": "spammer.wave.027",
+        "effect": "Каждый другой дрон +10% урона и +5% частоты атак дрона; открывает 2 дрона",
+        "id": "autocomplete.boss.002",
         "max": 1,
-        "name": "Взрывные боеприпасы",
-        "rarity": "R",
+        "name": "Согласованная армия",
+        "rarity": "L",
         "requires": "",
-        "scope": "spammer"
+        "scope": "autocomplete",
+        "source": "boss"
       },
       {
-        "effect": "+2 осколка при попадании",
-        "id": "spammer.wave.028",
-        "max": null,
-        "name": "Ударные осколки",
-        "rarity": "R",
+        "effect": "Каждый дрон дополнительно стреляет ракетой раз в 1,5с со всеми свойствами; открывает 2 дрона",
+        "id": "autocomplete.boss.003",
+        "max": 1,
+        "name": "Распределённые вычисления",
+        "rarity": "L",
         "requires": "",
-        "scope": "spammer"
+        "scope": "autocomplete",
+        "source": "boss"
       },
       {
-        "effect": "+4 осколка при взрыве",
-        "id": "spammer.wave.031",
-        "max": null,
-        "name": "Осколочный взрыв",
-        "rarity": "E",
-        "requires": "Взрывные боеприпасы",
-        "scope": "spammer"
+        "effect": "Ракета +25% урона за секунду полёта, максимум +100%",
+        "id": "autocomplete.boss.007",
+        "max": 1,
+        "name": "Разгон в полёте",
+        "rarity": "L",
+        "requires": "",
+        "scope": "autocomplete",
+        "source": "boss"
       },
       {
-        "effect": "+25% ширины и дальности ПКМ",
-        "id": "spammer.wave.033",
+        "effect": "+25% частоты автоатак за побеждённого босса, включая предыдущих; открывает автоатаку",
+        "id": "autocomplete.boss.015",
+        "max": 1,
+        "name": "Эволюция автоматизации",
+        "rarity": "L",
+        "requires": "",
+        "scope": "autocomplete",
+        "source": "boss"
+      },
+      {
+        "effect": "+1",
+        "id": "autocomplete.shop.001",
         "max": null,
-        "name": "Широкий Антиспам",
+        "name": "Заряды ракет",
+        "rarity": "C",
+        "requires": "",
+        "scope": "autocomplete",
+        "source": "shop"
+      },
+      {
+        "effect": "+2",
+        "id": "autocomplete.shop.002",
+        "max": null,
+        "name": "Заряды ракет",
         "rarity": "U",
         "requires": "",
-        "scope": "spammer"
+        "scope": "autocomplete",
+        "source": "shop"
       },
       {
-        "effect": "+5 пуль в широком веере, обычный расход",
-        "id": "spammer.wave.040",
-        "max": 1,
-        "name": "Веерная батарея",
+        "effect": "+3",
+        "id": "autocomplete.shop.003",
+        "max": null,
+        "name": "Заряды ракет",
+        "rarity": "R",
+        "requires": "",
+        "scope": "autocomplete",
+        "source": "shop"
+      },
+      {
+        "effect": "+4",
+        "id": "autocomplete.shop.004",
+        "max": null,
+        "name": "Заряды ракет",
         "rarity": "E",
         "requires": "",
-        "scope": "spammer"
+        "scope": "autocomplete",
+        "source": "shop"
+      },
+      {
+        "effect": "+10% haste",
+        "id": "autocomplete.shop.005",
+        "max": null,
+        "name": "Восстановление зарядов",
+        "rarity": "C",
+        "requires": "",
+        "scope": "autocomplete",
+        "source": "shop"
+      },
+      {
+        "effect": "+20% haste",
+        "id": "autocomplete.shop.006",
+        "max": null,
+        "name": "Восстановление зарядов",
+        "rarity": "U",
+        "requires": "",
+        "scope": "autocomplete",
+        "source": "shop"
+      },
+      {
+        "effect": "+35% haste",
+        "id": "autocomplete.shop.007",
+        "max": null,
+        "name": "Восстановление зарядов",
+        "rarity": "R",
+        "requires": "",
+        "scope": "autocomplete",
+        "source": "shop"
+      },
+      {
+        "effect": "+60% haste",
+        "id": "autocomplete.shop.008",
+        "max": null,
+        "name": "Восстановление зарядов",
+        "rarity": "E",
+        "requires": "",
+        "scope": "autocomplete",
+        "source": "shop"
+      },
+      {
+        "effect": "+10%",
+        "id": "autocomplete.shop.009",
+        "max": null,
+        "name": "Урон ПКМ",
+        "rarity": "C",
+        "requires": "",
+        "scope": "autocomplete",
+        "source": "shop"
+      },
+      {
+        "effect": "+20%",
+        "id": "autocomplete.shop.010",
+        "max": null,
+        "name": "Урон ПКМ",
+        "rarity": "U",
+        "requires": "",
+        "scope": "autocomplete",
+        "source": "shop"
+      },
+      {
+        "effect": "+35%",
+        "id": "autocomplete.shop.011",
+        "max": null,
+        "name": "Урон ПКМ",
+        "rarity": "R",
+        "requires": "",
+        "scope": "autocomplete",
+        "source": "shop"
+      },
+      {
+        "effect": "+60%",
+        "id": "autocomplete.shop.012",
+        "max": null,
+        "name": "Урон ПКМ",
+        "rarity": "E",
+        "requires": "",
+        "scope": "autocomplete",
+        "source": "shop"
+      },
+      {
+        "effect": "+10%",
+        "id": "autocomplete.shop.013",
+        "max": null,
+        "name": "Дальность Skip",
+        "rarity": "C",
+        "requires": "",
+        "scope": "autocomplete",
+        "source": "shop"
+      },
+      {
+        "effect": "+20%",
+        "id": "autocomplete.shop.014",
+        "max": null,
+        "name": "Дальность Skip",
+        "rarity": "U",
+        "requires": "",
+        "scope": "autocomplete",
+        "source": "shop"
+      },
+      {
+        "effect": "+35%",
+        "id": "autocomplete.shop.015",
+        "max": null,
+        "name": "Дальность Skip",
+        "rarity": "R",
+        "requires": "",
+        "scope": "autocomplete",
+        "source": "shop"
+      },
+      {
+        "effect": "+60%",
+        "id": "autocomplete.shop.016",
+        "max": null,
+        "name": "Дальность Skip",
+        "rarity": "E",
+        "requires": "",
+        "scope": "autocomplete",
+        "source": "shop"
       },
       {
         "effect": "+1 ракета за ручной залп",
@@ -902,7 +1030,8 @@
         "name": "Дополнительная ракета",
         "rarity": "U",
         "requires": "",
-        "scope": "autocomplete"
+        "scope": "autocomplete",
+        "source": "wave"
       },
       {
         "effect": "+3 ракеты за залп",
@@ -911,7 +1040,8 @@
         "name": "Ракетный шквал",
         "rarity": "E",
         "requires": "",
-        "scope": "autocomplete"
+        "scope": "autocomplete",
+        "source": "wave"
       },
       {
         "effect": "Ракета раз в 1,6с с 40% урона ручной, без ресурса",
@@ -920,7 +1050,8 @@
         "name": "Автоматическая атака",
         "rarity": "R",
         "requires": "",
-        "scope": "autocomplete"
+        "scope": "autocomplete",
+        "source": "wave"
       },
       {
         "effect": "+20% частоты автоатак",
@@ -929,7 +1060,8 @@
         "name": "Быстрая автоматизация",
         "rarity": "U",
         "requires": "Автоматическая атака",
-        "scope": "autocomplete"
+        "scope": "autocomplete",
+        "source": "wave"
       },
       {
         "effect": "+25% урона автоатак",
@@ -938,7 +1070,8 @@
         "name": "Усиленная автоматизация",
         "rarity": "R",
         "requires": "Автоматическая атака",
-        "scope": "autocomplete"
+        "scope": "autocomplete",
+        "source": "wave"
       },
       {
         "effect": "+1 ракета автоатаки",
@@ -947,7 +1080,8 @@
         "name": "Множественная автоматизация",
         "rarity": "R",
         "requires": "Автоматическая атака",
-        "scope": "autocomplete"
+        "scope": "autocomplete",
+        "source": "wave"
       },
       {
         "effect": "2 бессмертных орбитальных дрона",
@@ -956,7 +1090,8 @@
         "name": "Дроны",
         "rarity": "R",
         "requires": "",
-        "scope": "autocomplete"
+        "scope": "autocomplete",
+        "source": "wave"
       },
       {
         "effect": "+1 дрон",
@@ -965,7 +1100,8 @@
         "name": "Резерв дронов",
         "rarity": "R",
         "requires": "Дроны",
-        "scope": "autocomplete"
+        "scope": "autocomplete",
+        "source": "wave"
       },
       {
         "effect": "+20% урона дронов",
@@ -974,7 +1110,8 @@
         "name": "Мощные дроны",
         "rarity": "U",
         "requires": "Дроны",
-        "scope": "autocomplete"
+        "scope": "autocomplete",
+        "source": "wave"
       },
       {
         "effect": "+15% частоты атак дронов",
@@ -983,7 +1120,8 @@
         "name": "Быстрые дроны",
         "rarity": "U",
         "requires": "Дроны",
-        "scope": "autocomplete"
+        "scope": "autocomplete",
+        "source": "wave"
       },
       {
         "effect": "+1 снаряд за атаку дрона",
@@ -992,7 +1130,8 @@
         "name": "Многоствольные дроны",
         "rarity": "R",
         "requires": "Дроны",
-        "scope": "autocomplete"
+        "scope": "autocomplete",
+        "source": "wave"
       },
       {
         "effect": "+3 ракеты ПКМ",
@@ -1001,7 +1140,8 @@
         "name": "Расширенный запуск",
         "rarity": "U",
         "requires": "",
-        "scope": "autocomplete"
+        "scope": "autocomplete",
+        "source": "wave"
       },
       {
         "effect": "ПКМ восстанавливает все основные заряды",
@@ -1010,7 +1150,8 @@
         "name": "Пополнение",
         "rarity": "E",
         "requires": "",
-        "scope": "autocomplete"
+        "scope": "autocomplete",
+        "source": "wave"
       },
       {
         "effect": "Ракеты передают электрический разряд 3 дополнительным врагам по 35% урона",
@@ -1019,7 +1160,8 @@
         "name": "Цепная молния",
         "rarity": "U",
         "requires": "",
-        "scope": "autocomplete"
+        "scope": "autocomplete",
+        "source": "wave"
       },
       {
         "effect": "Атаки дронов создают цепную молнию",
@@ -1028,52 +1170,1128 @@
         "name": "Электрические дроны",
         "rarity": "R",
         "requires": "Дроны",
-        "scope": "autocomplete"
+        "scope": "autocomplete",
+        "source": "wave"
       },
       {
-        "effect": "+50% урона ауры в ядре R90",
-        "id": "context.wave.001",
-        "max": 5,
-        "name": "Ядро",
+        "effect": "Раз за волну пережить смертельный удар; восстановить 30% HP, защита 2с",
+        "id": "common.boss.001",
+        "max": 1,
+        "name": "Последний шанс",
+        "rarity": "L",
+        "requires": "",
+        "scope": "common",
+        "source": "boss"
+      },
+      {
+        "effect": "Каждое убийство +2% урона на собственные 6с",
+        "id": "common.boss.002",
+        "max": 1,
+        "name": "Снежный ком",
+        "rarity": "L",
+        "requires": "",
+        "scope": "common",
+        "source": "boss"
+      },
+      {
+        "effect": "Удвоить итоговый максимум HP",
+        "id": "common.boss.003",
+        "max": 1,
+        "name": "Абсолютная выносливость",
+        "rarity": "L",
+        "requires": "",
+        "scope": "common",
+        "source": "boss"
+      },
+      {
+        "effect": "Получаемые временные положительные эффекты на 50% сильнее; не повторять по владельцу и его сущностям",
+        "id": "common.boss.004",
+        "max": 1,
+        "name": "Двойная эффективность",
+        "rarity": "L",
+        "requires": "",
+        "scope": "common",
+        "source": "boss"
+      },
+      {
+        "effect": "×1,5 итогового исходящего урона",
+        "id": "common.boss.005",
+        "max": 1,
+        "name": "Абсолютная мощность",
+        "rarity": "L",
+        "requires": "",
+        "scope": "common",
+        "source": "boss"
+      },
+      {
+        "effect": "10% шанс тройного урона каждого независимого попадания; без дополнительных proc",
+        "id": "common.boss.006",
+        "max": 1,
+        "name": "Критическая ошибка",
+        "rarity": "L",
+        "requires": "",
+        "scope": "common",
+        "source": "boss"
+      },
+      {
+        "effect": "Каждые 8с личный барьер 20% максимального HP",
+        "id": "common.boss.007",
+        "max": 1,
+        "name": "Аварийный буфер",
+        "rarity": "L",
+        "requires": "",
+        "scope": "common",
+        "source": "boss"
+      },
+      {
+        "effect": "×2 скорости восстановления ПКМ и Shift",
+        "id": "common.boss.008",
+        "max": 1,
+        "name": "Неутомимость",
+        "rarity": "L",
+        "requires": "",
+        "scope": "common",
+        "source": "boss"
+      },
+      {
+        "effect": "−30% итогового получаемого урона",
+        "id": "common.boss.009",
+        "max": 1,
+        "name": "Абсолютная защита",
+        "rarity": "L",
+        "requires": "",
+        "scope": "common",
+        "source": "boss"
+      },
+      {
+        "effect": "×2 регенерации и получаемого лечения",
+        "id": "common.boss.010",
+        "max": 1,
+        "name": "Совершенное восстановление",
+        "rarity": "L",
+        "requires": "",
+        "scope": "common",
+        "source": "boss"
+      },
+      {
+        "effect": "×2 итоговой брони",
+        "id": "common.boss.011",
+        "max": 1,
+        "name": "Несокрушимость",
+        "rarity": "L",
+        "requires": "",
+        "scope": "common",
+        "source": "boss"
+      },
+      {
+        "effect": "−75% длительности отрицательных эффектов",
+        "id": "common.boss.012",
+        "max": 1,
+        "name": "Стойкость",
+        "rarity": "L",
+        "requires": "",
+        "scope": "common",
+        "source": "boss"
+      },
+      {
+        "effect": "+3% урона за обычную волну, +6% за босса; включая предыдущие",
+        "id": "common.boss.013",
+        "max": 1,
+        "name": "Боевой опыт",
+        "rarity": "L",
+        "requires": "",
+        "scope": "common",
+        "source": "boss"
+      },
+      {
+        "effect": "+40 HP за обычную волну, +100 HP за босса; включая предыдущие",
+        "id": "common.boss.014",
+        "max": 1,
+        "name": "Закалённый студент",
+        "rarity": "L",
+        "requires": "",
+        "scope": "common",
+        "source": "boss"
+      },
+      {
+        "effect": "+1% скорости за обычную волну, +2% за босса; включая предыдущие",
+        "id": "common.boss.015",
+        "max": 1,
+        "name": "Лёгкий шаг",
+        "rarity": "L",
+        "requires": "",
+        "scope": "common",
+        "source": "boss"
+      },
+      {
+        "effect": "+6%",
+        "id": "common.shop.001",
+        "max": null,
+        "name": "Исходящий урон",
+        "rarity": "C",
+        "requires": "",
+        "scope": "common",
+        "source": "shop"
+      },
+      {
+        "effect": "+12%",
+        "id": "common.shop.002",
+        "max": null,
+        "name": "Исходящий урон",
         "rarity": "U",
         "requires": "",
-        "scope": "context"
+        "scope": "common",
+        "source": "shop"
       },
       {
-        "effect": "Открывает тяжёлый боевой профиль",
-        "id": "orchestrator.wave.001",
-        "max": 1,
-        "name": "Тяжёлый агент",
-        "rarity": "U",
-        "requires": "",
-        "scope": "orchestrator"
-      },
-      {
-        "effect": "Открывает снайперский профиль",
-        "id": "orchestrator.wave.002",
-        "max": 1,
-        "name": "Снайпер",
+        "effect": "+20%",
+        "id": "common.shop.003",
+        "max": null,
+        "name": "Исходящий урон",
         "rarity": "R",
         "requires": "",
-        "scope": "orchestrator"
+        "scope": "common",
+        "source": "shop"
       },
       {
-        "effect": "+1 заряд создания",
-        "id": "orchestrator.wave.004",
-        "max": 5,
-        "name": "Резерв создания",
-        "rarity": "R",
+        "effect": "+35%",
+        "id": "common.shop.004",
+        "max": null,
+        "name": "Исходящий урон",
+        "rarity": "E",
         "requires": "",
-        "scope": "orchestrator"
+        "scope": "common",
+        "source": "shop"
       },
       {
-        "effect": "Агенты восстанавливают 2% HP/с за уровень",
-        "id": "orchestrator.wave.017",
-        "max": 5,
-        "name": "Саморемонт",
+        "effect": "+100 HP",
+        "id": "common.shop.005",
+        "max": null,
+        "name": "Максимальное здоровье",
+        "rarity": "C",
+        "requires": "",
+        "scope": "common",
+        "source": "shop"
+      },
+      {
+        "effect": "+200 HP",
+        "id": "common.shop.006",
+        "max": null,
+        "name": "Максимальное здоровье",
         "rarity": "U",
         "requires": "",
-        "scope": "orchestrator"
+        "scope": "common",
+        "source": "shop"
+      },
+      {
+        "effect": "+350 HP",
+        "id": "common.shop.007",
+        "max": null,
+        "name": "Максимальное здоровье",
+        "rarity": "R",
+        "requires": "",
+        "scope": "common",
+        "source": "shop"
+      },
+      {
+        "effect": "+600 HP",
+        "id": "common.shop.008",
+        "max": null,
+        "name": "Максимальное здоровье",
+        "rarity": "E",
+        "requires": "",
+        "scope": "common",
+        "source": "shop"
+      },
+      {
+        "effect": "+4",
+        "id": "common.shop.009",
+        "max": null,
+        "name": "Броня",
+        "rarity": "C",
+        "requires": "",
+        "scope": "common",
+        "source": "shop"
+      },
+      {
+        "effect": "+8",
+        "id": "common.shop.010",
+        "max": null,
+        "name": "Броня",
+        "rarity": "U",
+        "requires": "",
+        "scope": "common",
+        "source": "shop"
+      },
+      {
+        "effect": "+14",
+        "id": "common.shop.011",
+        "max": null,
+        "name": "Броня",
+        "rarity": "R",
+        "requires": "",
+        "scope": "common",
+        "source": "shop"
+      },
+      {
+        "effect": "+24",
+        "id": "common.shop.012",
+        "max": null,
+        "name": "Броня",
+        "rarity": "E",
+        "requires": "",
+        "scope": "common",
+        "source": "shop"
+      },
+      {
+        "effect": "+2 HP/с",
+        "id": "common.shop.013",
+        "max": null,
+        "name": "Регенерация",
+        "rarity": "C",
+        "requires": "",
+        "scope": "common",
+        "source": "shop"
+      },
+      {
+        "effect": "+4 HP/с",
+        "id": "common.shop.014",
+        "max": null,
+        "name": "Регенерация",
+        "rarity": "U",
+        "requires": "",
+        "scope": "common",
+        "source": "shop"
+      },
+      {
+        "effect": "+7 HP/с",
+        "id": "common.shop.015",
+        "max": null,
+        "name": "Регенерация",
+        "rarity": "R",
+        "requires": "",
+        "scope": "common",
+        "source": "shop"
+      },
+      {
+        "effect": "+12 HP/с",
+        "id": "common.shop.016",
+        "max": null,
+        "name": "Регенерация",
+        "rarity": "E",
+        "requires": "",
+        "scope": "common",
+        "source": "shop"
+      },
+      {
+        "effect": "+5%",
+        "id": "common.shop.017",
+        "max": null,
+        "name": "Скорость движения",
+        "rarity": "C",
+        "requires": "",
+        "scope": "common",
+        "source": "shop"
+      },
+      {
+        "effect": "+10%",
+        "id": "common.shop.018",
+        "max": null,
+        "name": "Скорость движения",
+        "rarity": "U",
+        "requires": "",
+        "scope": "common",
+        "source": "shop"
+      },
+      {
+        "effect": "+17%",
+        "id": "common.shop.019",
+        "max": null,
+        "name": "Скорость движения",
+        "rarity": "R",
+        "requires": "",
+        "scope": "common",
+        "source": "shop"
+      },
+      {
+        "effect": "+28%",
+        "id": "common.shop.020",
+        "max": null,
+        "name": "Скорость движения",
+        "rarity": "E",
+        "requires": "",
+        "scope": "common",
+        "source": "shop"
+      },
+      {
+        "effect": "+8%",
+        "id": "common.shop.021",
+        "max": null,
+        "name": "Частота основных атак",
+        "rarity": "C",
+        "requires": "",
+        "scope": "common",
+        "source": "shop"
+      },
+      {
+        "effect": "+15%",
+        "id": "common.shop.022",
+        "max": null,
+        "name": "Частота основных атак",
+        "rarity": "U",
+        "requires": "",
+        "scope": "common",
+        "source": "shop"
+      },
+      {
+        "effect": "+25%",
+        "id": "common.shop.023",
+        "max": null,
+        "name": "Частота основных атак",
+        "rarity": "R",
+        "requires": "",
+        "scope": "common",
+        "source": "shop"
+      },
+      {
+        "effect": "+40%",
+        "id": "common.shop.024",
+        "max": null,
+        "name": "Частота основных атак",
+        "rarity": "E",
+        "requires": "",
+        "scope": "common",
+        "source": "shop"
+      },
+      {
+        "effect": "+10%",
+        "id": "common.shop.025",
+        "max": null,
+        "name": "Восстановление ПКМ",
+        "rarity": "C",
+        "requires": "",
+        "scope": "common",
+        "source": "shop"
+      },
+      {
+        "effect": "+20%",
+        "id": "common.shop.026",
+        "max": null,
+        "name": "Восстановление ПКМ",
+        "rarity": "U",
+        "requires": "",
+        "scope": "common",
+        "source": "shop"
+      },
+      {
+        "effect": "+35%",
+        "id": "common.shop.027",
+        "max": null,
+        "name": "Восстановление ПКМ",
+        "rarity": "R",
+        "requires": "",
+        "scope": "common",
+        "source": "shop"
+      },
+      {
+        "effect": "+60%",
+        "id": "common.shop.028",
+        "max": null,
+        "name": "Восстановление ПКМ",
+        "rarity": "E",
+        "requires": "",
+        "scope": "common",
+        "source": "shop"
+      },
+      {
+        "effect": "+10%",
+        "id": "common.shop.029",
+        "max": null,
+        "name": "Восстановление Shift",
+        "rarity": "C",
+        "requires": "",
+        "scope": "common",
+        "source": "shop"
+      },
+      {
+        "effect": "+20%",
+        "id": "common.shop.030",
+        "max": null,
+        "name": "Восстановление Shift",
+        "rarity": "U",
+        "requires": "",
+        "scope": "common",
+        "source": "shop"
+      },
+      {
+        "effect": "+35%",
+        "id": "common.shop.031",
+        "max": null,
+        "name": "Восстановление Shift",
+        "rarity": "R",
+        "requires": "",
+        "scope": "common",
+        "source": "shop"
+      },
+      {
+        "effect": "+60%",
+        "id": "common.shop.032",
+        "max": null,
+        "name": "Восстановление Shift",
+        "rarity": "E",
+        "requires": "",
+        "scope": "common",
+        "source": "shop"
+      },
+      {
+        "effect": "+10%",
+        "id": "common.shop.033",
+        "max": null,
+        "name": "Получаемое лечение",
+        "rarity": "C",
+        "requires": "",
+        "scope": "common",
+        "source": "shop"
+      },
+      {
+        "effect": "+20%",
+        "id": "common.shop.034",
+        "max": null,
+        "name": "Получаемое лечение",
+        "rarity": "U",
+        "requires": "",
+        "scope": "common",
+        "source": "shop"
+      },
+      {
+        "effect": "+35%",
+        "id": "common.shop.035",
+        "max": null,
+        "name": "Получаемое лечение",
+        "rarity": "R",
+        "requires": "",
+        "scope": "common",
+        "source": "shop"
+      },
+      {
+        "effect": "+60%",
+        "id": "common.shop.036",
+        "max": null,
+        "name": "Получаемое лечение",
+        "rarity": "E",
+        "requires": "",
+        "scope": "common",
+        "source": "shop"
+      },
+      {
+        "effect": "+15%",
+        "id": "common.shop.037",
+        "max": null,
+        "name": "Прочность создаваемых барьеров",
+        "rarity": "C",
+        "requires": "есть источник барьеров",
+        "scope": "common",
+        "source": "shop"
+      },
+      {
+        "effect": "+30%",
+        "id": "common.shop.038",
+        "max": null,
+        "name": "Прочность создаваемых барьеров",
+        "rarity": "U",
+        "requires": "есть источник барьеров",
+        "scope": "common",
+        "source": "shop"
+      },
+      {
+        "effect": "+50%",
+        "id": "common.shop.039",
+        "max": null,
+        "name": "Прочность создаваемых барьеров",
+        "rarity": "R",
+        "requires": "есть источник барьеров",
+        "scope": "common",
+        "source": "shop"
+      },
+      {
+        "effect": "+85%",
+        "id": "common.shop.040",
+        "max": null,
+        "name": "Прочность создаваемых барьеров",
+        "rarity": "E",
+        "requires": "есть источник барьеров",
+        "scope": "common",
+        "source": "shop"
+      },
+      {
+        "effect": "+10%",
+        "id": "common.shop.041",
+        "max": null,
+        "name": "Сопротивление отрицательным эффектам",
+        "rarity": "C",
+        "requires": "",
+        "scope": "common",
+        "source": "shop"
+      },
+      {
+        "effect": "+20%",
+        "id": "common.shop.042",
+        "max": null,
+        "name": "Сопротивление отрицательным эффектам",
+        "rarity": "U",
+        "requires": "",
+        "scope": "common",
+        "source": "shop"
+      },
+      {
+        "effect": "+35%",
+        "id": "common.shop.043",
+        "max": null,
+        "name": "Сопротивление отрицательным эффектам",
+        "rarity": "R",
+        "requires": "",
+        "scope": "common",
+        "source": "shop"
+      },
+      {
+        "effect": "+60%",
+        "id": "common.shop.044",
+        "max": null,
+        "name": "Сопротивление отрицательным эффектам",
+        "rarity": "E",
+        "requires": "",
+        "scope": "common",
+        "source": "shop"
+      },
+      {
+        "effect": "1% фактического нанесённого врагам урона возвращается здоровьем за уровень",
+        "id": "common.wave.001",
+        "max": 10,
+        "name": "Вампиризм",
+        "rarity": "U",
+        "requires": "",
+        "scope": "common",
+        "source": "wave"
+      },
+      {
+        "effect": "+30% скорости спасения",
+        "id": "common.wave.002",
+        "max": 5,
+        "name": "Быстрая помощь",
+        "rarity": "U",
+        "requires": "кооператив",
+        "scope": "common",
+        "source": "wave"
+      },
+      {
+        "effect": "+15% урона обычным врагам",
+        "id": "common.wave.003",
+        "max": null,
+        "name": "Разминка",
+        "rarity": "U",
+        "requires": "",
+        "scope": "common",
+        "source": "wave"
+      },
+      {
+        "effect": "+20% урона элитам и преподавателям",
+        "id": "common.wave.004",
+        "max": null,
+        "name": "Курсовая работа",
+        "rarity": "R",
+        "requires": "",
+        "scope": "common",
+        "source": "wave"
+      },
+      {
+        "effect": "+4 брони за получение урона на 4с, независимые стеки; максимум 5 активных срабатываний на уровень",
+        "id": "common.wave.005",
+        "max": 5,
+        "name": "Адаптивная броня",
+        "rarity": "R",
+        "requires": "",
+        "scope": "common",
+        "source": "wave"
+      },
+      {
+        "effect": "+25% урона первые 15с волны",
+        "id": "common.wave.006",
+        "max": 5,
+        "name": "Бодрый старт",
+        "rarity": "R",
+        "requires": "",
+        "scope": "common",
+        "source": "wave"
+      },
+      {
+        "effect": "После урона +30% скорости 2с, обновление",
+        "id": "common.wave.007",
+        "max": 1,
+        "name": "Адреналин",
+        "rarity": "R",
+        "requires": "",
+        "scope": "common",
+        "source": "wave"
+      },
+      {
+        "effect": "Убийство сокращает оставшееся восстановление обеих способностей на 0,1с за уровень",
+        "id": "common.wave.008",
+        "max": 3,
+        "name": "Поток",
+        "rarity": "E",
+        "requires": "",
+        "scope": "common",
+        "source": "wave"
+      },
+      {
+        "effect": "4 предложения вместо 3 после обычной волны; не влияет на магазин/боссов",
+        "id": "common.wave.009",
+        "max": 1,
+        "name": "Свобода выбора",
+        "rarity": "E",
+        "requires": "",
+        "scope": "common",
+        "source": "wave"
+      },
+      {
+        "effect": "+25% движения; −5% итогового урона",
+        "id": "common.wave.010",
+        "max": 1,
+        "name": "Облегчённая конструкция",
+        "rarity": "R",
+        "requires": "",
+        "scope": "common",
+        "source": "wave"
+      },
+      {
+        "effect": "+75% урона; −30% итогового HP",
+        "id": "common.wave.011",
+        "max": 1,
+        "name": "Стеклянная пушка",
+        "rarity": "R",
+        "requires": "",
+        "scope": "common",
+        "source": "wave"
+      },
+      {
+        "effect": "+40 брони; −15% итоговой скорости движения",
+        "id": "common.wave.012",
+        "max": 1,
+        "name": "Тяжёлая броня",
+        "rarity": "R",
+        "requires": "",
+        "scope": "common",
+        "source": "wave"
+      },
+      {
+        "effect": "+100% регенерации; −20% итогового HP",
+        "id": "common.wave.013",
+        "max": 1,
+        "name": "Быстрое восстановление",
+        "rarity": "R",
+        "requires": "",
+        "scope": "common",
+        "source": "wave"
+      },
+      {
+        "effect": "+100% HP; −30% итоговой регенерации",
+        "id": "common.wave.014",
+        "max": 1,
+        "name": "Мощный организм",
+        "rarity": "R",
+        "requires": "",
+        "scope": "common",
+        "source": "wave"
+      },
+      {
+        "effect": "+100% haste ПКМ; −25% итоговой скорости восстановления Shift",
+        "id": "common.wave.015",
+        "max": 1,
+        "name": "Специалист",
+        "rarity": "R",
+        "requires": "",
+        "scope": "common",
+        "source": "wave"
+      },
+      {
+        "effect": "+100% haste Shift; −25% итоговой скорости восстановления ПКМ",
+        "id": "common.wave.016",
+        "max": 1,
+        "name": "Самосохранение",
+        "rarity": "R",
+        "requires": "",
+        "scope": "common",
+        "source": "wave"
+      },
+      {
+        "effect": "+125% урона преподавателям; −25% итогового урона обычным врагам",
+        "id": "common.wave.017",
+        "max": 1,
+        "name": "Охотник на преподавателей",
+        "rarity": "R",
+        "requires": "",
+        "scope": "common",
+        "source": "wave"
+      },
+      {
+        "effect": "+75% урона обычным врагам; −25% итогового урона преподавателям",
+        "id": "common.wave.018",
+        "max": 1,
+        "name": "Истребитель",
+        "rarity": "R",
+        "requires": "",
+        "scope": "common",
+        "source": "wave"
+      },
+      {
+        "effect": "+200% прочности создаваемых барьеров; −40% итогового HP",
+        "id": "common.wave.019",
+        "max": 1,
+        "name": "Защитная оболочка",
+        "rarity": "E",
+        "requires": "есть источник барьеров",
+        "scope": "common",
+        "source": "wave"
+      },
+      {
+        "effect": "+200% HP; −25% итоговой скорости",
+        "id": "common.wave.020",
+        "max": 1,
+        "name": "Титан",
+        "rarity": "E",
+        "requires": "",
+        "scope": "common",
+        "source": "wave"
+      },
+      {
+        "effect": "+200% урона; +50% получаемого урона",
+        "id": "common.wave.021",
+        "max": 1,
+        "name": "Полная концентрация",
+        "rarity": "E",
+        "requires": "",
+        "scope": "common",
+        "source": "wave"
+      },
+      {
+        "effect": "Энергия не теряется при прекращении стрельбы; не начисляется сама без источника",
+        "id": "compiler.boss.005",
+        "max": 1,
+        "name": "Сохранённая энергия",
+        "rarity": "L",
+        "requires": "",
+        "scope": "compiler",
+        "source": "boss"
+      },
+      {
+        "effect": "Нет штрафов движения/поворота ЛКМ и ПКМ; Shift дополнительно +40% движения",
+        "id": "compiler.boss.011",
+        "max": 1,
+        "name": "Свободная компиляция",
+        "rarity": "L",
+        "requires": "",
+        "scope": "compiler",
+        "source": "boss"
+      },
+      {
+        "effect": "При отсутствии движения двойной урон лазеров",
+        "id": "compiler.boss.012",
+        "max": 1,
+        "name": "Статическая компиляция",
+        "rarity": "L",
+        "requires": "",
+        "scope": "compiler",
+        "source": "boss"
+      },
+      {
+        "effect": "+20% лазерного урона за побеждённого преподавателя, включая предыдущих",
+        "id": "compiler.boss.015",
+        "max": 1,
+        "name": "Опыт компиляции",
+        "rarity": "L",
+        "requires": "",
+        "scope": "compiler",
+        "source": "boss"
+      },
+      {
+        "effect": "+15%",
+        "id": "compiler.shop.001",
+        "max": null,
+        "name": "Ширина луча",
+        "rarity": "C",
+        "requires": "",
+        "scope": "compiler",
+        "source": "shop"
+      },
+      {
+        "effect": "+30%",
+        "id": "compiler.shop.002",
+        "max": null,
+        "name": "Ширина луча",
+        "rarity": "U",
+        "requires": "",
+        "scope": "compiler",
+        "source": "shop"
+      },
+      {
+        "effect": "+50%",
+        "id": "compiler.shop.003",
+        "max": null,
+        "name": "Ширина луча",
+        "rarity": "R",
+        "requires": "",
+        "scope": "compiler",
+        "source": "shop"
+      },
+      {
+        "effect": "+85%",
+        "id": "compiler.shop.004",
+        "max": null,
+        "name": "Ширина луча",
+        "rarity": "E",
+        "requires": "",
+        "scope": "compiler",
+        "source": "shop"
+      },
+      {
+        "effect": "+15%",
+        "id": "compiler.shop.005",
+        "max": null,
+        "name": "Дальность луча",
+        "rarity": "C",
+        "requires": "",
+        "scope": "compiler",
+        "source": "shop"
+      },
+      {
+        "effect": "+25%",
+        "id": "compiler.shop.006",
+        "max": null,
+        "name": "Дальность луча",
+        "rarity": "U",
+        "requires": "",
+        "scope": "compiler",
+        "source": "shop"
+      },
+      {
+        "effect": "+40%",
+        "id": "compiler.shop.007",
+        "max": null,
+        "name": "Дальность луча",
+        "rarity": "R",
+        "requires": "",
+        "scope": "compiler",
+        "source": "shop"
+      },
+      {
+        "effect": "+65%",
+        "id": "compiler.shop.008",
+        "max": null,
+        "name": "Дальность луча",
+        "rarity": "E",
+        "requires": "",
+        "scope": "compiler",
+        "source": "shop"
+      },
+      {
+        "effect": "+15% haste",
+        "id": "compiler.shop.009",
+        "max": null,
+        "name": "Накопление энергии",
+        "rarity": "C",
+        "requires": "",
+        "scope": "compiler",
+        "source": "shop"
+      },
+      {
+        "effect": "+30% haste",
+        "id": "compiler.shop.010",
+        "max": null,
+        "name": "Накопление энергии",
+        "rarity": "U",
+        "requires": "",
+        "scope": "compiler",
+        "source": "shop"
+      },
+      {
+        "effect": "+50% haste",
+        "id": "compiler.shop.011",
+        "max": null,
+        "name": "Накопление энергии",
+        "rarity": "R",
+        "requires": "",
+        "scope": "compiler",
+        "source": "shop"
+      },
+      {
+        "effect": "+85% haste",
+        "id": "compiler.shop.012",
+        "max": null,
+        "name": "Накопление энергии",
+        "rarity": "E",
+        "requires": "",
+        "scope": "compiler",
+        "source": "shop"
+      },
+      {
+        "effect": "+15%",
+        "id": "compiler.shop.013",
+        "max": null,
+        "name": "Поворот при стрельбе",
+        "rarity": "C",
+        "requires": "",
+        "scope": "compiler",
+        "source": "shop"
+      },
+      {
+        "effect": "+30%",
+        "id": "compiler.shop.014",
+        "max": null,
+        "name": "Поворот при стрельбе",
+        "rarity": "U",
+        "requires": "",
+        "scope": "compiler",
+        "source": "shop"
+      },
+      {
+        "effect": "+50%",
+        "id": "compiler.shop.015",
+        "max": null,
+        "name": "Поворот при стрельбе",
+        "rarity": "R",
+        "requires": "",
+        "scope": "compiler",
+        "source": "shop"
+      },
+      {
+        "effect": "+85%",
+        "id": "compiler.shop.016",
+        "max": null,
+        "name": "Поворот при стрельбе",
+        "rarity": "E",
+        "requires": "",
+        "scope": "compiler",
+        "source": "shop"
+      },
+      {
+        "effect": "+5 номинальных п.п.",
+        "id": "compiler.shop.017",
+        "max": null,
+        "name": "Мобильность при стрельбе",
+        "rarity": "C",
+        "requires": "",
+        "scope": "compiler",
+        "source": "shop"
+      },
+      {
+        "effect": "+10 номинальных п.п.",
+        "id": "compiler.shop.018",
+        "max": null,
+        "name": "Мобильность при стрельбе",
+        "rarity": "U",
+        "requires": "",
+        "scope": "compiler",
+        "source": "shop"
+      },
+      {
+        "effect": "+20 номинальных п.п.",
+        "id": "compiler.shop.019",
+        "max": null,
+        "name": "Мобильность при стрельбе",
+        "rarity": "R",
+        "requires": "",
+        "scope": "compiler",
+        "source": "shop"
+      },
+      {
+        "effect": "+35 номинальных п.п. (мягкий предел в журнале)",
+        "id": "compiler.shop.020",
+        "max": null,
+        "name": "Мобильность при стрельбе",
+        "rarity": "E",
+        "requires": "",
+        "scope": "compiler",
+        "source": "shop"
+      },
+      {
+        "effect": "+10%",
+        "id": "compiler.shop.021",
+        "max": null,
+        "name": "Урон ПКМ",
+        "rarity": "C",
+        "requires": "",
+        "scope": "compiler",
+        "source": "shop"
+      },
+      {
+        "effect": "+20%",
+        "id": "compiler.shop.022",
+        "max": null,
+        "name": "Урон ПКМ",
+        "rarity": "U",
+        "requires": "",
+        "scope": "compiler",
+        "source": "shop"
+      },
+      {
+        "effect": "+35%",
+        "id": "compiler.shop.023",
+        "max": null,
+        "name": "Урон ПКМ",
+        "rarity": "R",
+        "requires": "",
+        "scope": "compiler",
+        "source": "shop"
+      },
+      {
+        "effect": "+60%",
+        "id": "compiler.shop.024",
+        "max": null,
+        "name": "Урон ПКМ",
+        "rarity": "E",
+        "requires": "",
+        "scope": "compiler",
+        "source": "shop"
+      },
+      {
+        "effect": "+0,2с",
+        "id": "compiler.shop.025",
+        "max": null,
+        "name": "Длительность ПКМ",
+        "rarity": "C",
+        "requires": "",
+        "scope": "compiler",
+        "source": "shop"
+      },
+      {
+        "effect": "+0,4с",
+        "id": "compiler.shop.026",
+        "max": null,
+        "name": "Длительность ПКМ",
+        "rarity": "U",
+        "requires": "",
+        "scope": "compiler",
+        "source": "shop"
+      },
+      {
+        "effect": "+0,7с",
+        "id": "compiler.shop.027",
+        "max": null,
+        "name": "Длительность ПКМ",
+        "rarity": "R",
+        "requires": "",
+        "scope": "compiler",
+        "source": "shop"
+      },
+      {
+        "effect": "+1с",
+        "id": "compiler.shop.028",
+        "max": null,
+        "name": "Длительность ПКМ",
+        "rarity": "E",
+        "requires": "",
+        "scope": "compiler",
+        "source": "shop"
       },
       {
         "effect": "Лучи проходят через всех врагов",
@@ -1082,7 +2300,838 @@
         "name": "Абсолютное пробитие",
         "rarity": "E",
         "requires": "",
-        "scope": "compiler"
+        "scope": "compiler",
+        "source": "wave"
+      },
+      {
+        "effect": "Сжатие ауры наносит тройной урон по прежней площади",
+        "id": "context.boss.003",
+        "max": 1,
+        "name": "Схлопывание",
+        "rarity": "L",
+        "requires": "",
+        "scope": "context",
+        "source": "boss"
+      },
+      {
+        "effect": "Каждая секунда цели в ауре +10% исходного урона ауры по ней, сброс при выходе",
+        "id": "context.boss.008",
+        "max": 1,
+        "name": "Нарастающее поле",
+        "rarity": "L",
+        "requires": "",
+        "scope": "context",
+        "source": "boss"
+      },
+      {
+        "effect": "ПКМ и Shift сокращают восстановление другой способности на 3с",
+        "id": "context.boss.012",
+        "max": 1,
+        "name": "Синхронный контекст",
+        "rarity": "L",
+        "requires": "",
+        "scope": "context",
+        "source": "boss"
+      },
+      {
+        "effect": "ПКМ удваивает все атакующие механики ауры",
+        "id": "context.boss.015",
+        "max": 1,
+        "name": "Абсолютная перегрузка",
+        "rarity": "L",
+        "requires": "",
+        "scope": "context",
+        "source": "boss"
+      },
+      {
+        "effect": "+15%",
+        "id": "context.shop.001",
+        "max": null,
+        "name": "Площадь ауры",
+        "rarity": "C",
+        "requires": "",
+        "scope": "context",
+        "source": "shop"
+      },
+      {
+        "effect": "+30%",
+        "id": "context.shop.002",
+        "max": null,
+        "name": "Площадь ауры",
+        "rarity": "U",
+        "requires": "",
+        "scope": "context",
+        "source": "shop"
+      },
+      {
+        "effect": "+50%",
+        "id": "context.shop.003",
+        "max": null,
+        "name": "Площадь ауры",
+        "rarity": "R",
+        "requires": "",
+        "scope": "context",
+        "source": "shop"
+      },
+      {
+        "effect": "+85%",
+        "id": "context.shop.004",
+        "max": null,
+        "name": "Площадь ауры",
+        "rarity": "E",
+        "requires": "",
+        "scope": "context",
+        "source": "shop"
+      },
+      {
+        "effect": "+20%",
+        "id": "context.shop.005",
+        "max": null,
+        "name": "Дополнительная площадь ЛКМ",
+        "rarity": "C",
+        "requires": "",
+        "scope": "context",
+        "source": "shop"
+      },
+      {
+        "effect": "+35%",
+        "id": "context.shop.006",
+        "max": null,
+        "name": "Дополнительная площадь ЛКМ",
+        "rarity": "U",
+        "requires": "",
+        "scope": "context",
+        "source": "shop"
+      },
+      {
+        "effect": "+55%",
+        "id": "context.shop.007",
+        "max": null,
+        "name": "Дополнительная площадь ЛКМ",
+        "rarity": "R",
+        "requires": "",
+        "scope": "context",
+        "source": "shop"
+      },
+      {
+        "effect": "+90%",
+        "id": "context.shop.008",
+        "max": null,
+        "name": "Дополнительная площадь ЛКМ",
+        "rarity": "E",
+        "requires": "",
+        "scope": "context",
+        "source": "shop"
+      },
+      {
+        "effect": "+15% haste",
+        "id": "context.shop.009",
+        "max": null,
+        "name": "Восстановление ЛКМ",
+        "rarity": "C",
+        "requires": "",
+        "scope": "context",
+        "source": "shop"
+      },
+      {
+        "effect": "+30% haste",
+        "id": "context.shop.010",
+        "max": null,
+        "name": "Восстановление ЛКМ",
+        "rarity": "U",
+        "requires": "",
+        "scope": "context",
+        "source": "shop"
+      },
+      {
+        "effect": "+50% haste",
+        "id": "context.shop.011",
+        "max": null,
+        "name": "Восстановление ЛКМ",
+        "rarity": "R",
+        "requires": "",
+        "scope": "context",
+        "source": "shop"
+      },
+      {
+        "effect": "+80% haste",
+        "id": "context.shop.012",
+        "max": null,
+        "name": "Восстановление ЛКМ",
+        "rarity": "E",
+        "requires": "",
+        "scope": "context",
+        "source": "shop"
+      },
+      {
+        "effect": "+10%",
+        "id": "context.shop.013",
+        "max": null,
+        "name": "Урон ПКМ",
+        "rarity": "C",
+        "requires": "",
+        "scope": "context",
+        "source": "shop"
+      },
+      {
+        "effect": "+20%",
+        "id": "context.shop.014",
+        "max": null,
+        "name": "Урон ПКМ",
+        "rarity": "U",
+        "requires": "",
+        "scope": "context",
+        "source": "shop"
+      },
+      {
+        "effect": "+35%",
+        "id": "context.shop.015",
+        "max": null,
+        "name": "Урон ПКМ",
+        "rarity": "R",
+        "requires": "",
+        "scope": "context",
+        "source": "shop"
+      },
+      {
+        "effect": "+60%",
+        "id": "context.shop.016",
+        "max": null,
+        "name": "Урон ПКМ",
+        "rarity": "E",
+        "requires": "",
+        "scope": "context",
+        "source": "shop"
+      },
+      {
+        "effect": "+0,3с",
+        "id": "context.shop.017",
+        "max": null,
+        "name": "Длительность ПКМ",
+        "rarity": "C",
+        "requires": "",
+        "scope": "context",
+        "source": "shop"
+      },
+      {
+        "effect": "+0,6с",
+        "id": "context.shop.018",
+        "max": null,
+        "name": "Длительность ПКМ",
+        "rarity": "U",
+        "requires": "",
+        "scope": "context",
+        "source": "shop"
+      },
+      {
+        "effect": "+1с",
+        "id": "context.shop.019",
+        "max": null,
+        "name": "Длительность ПКМ",
+        "rarity": "R",
+        "requires": "",
+        "scope": "context",
+        "source": "shop"
+      },
+      {
+        "effect": "+1,5с",
+        "id": "context.shop.020",
+        "max": null,
+        "name": "Длительность ПКМ",
+        "rarity": "E",
+        "requires": "",
+        "scope": "context",
+        "source": "shop"
+      },
+      {
+        "effect": "+50% урона ауры в ядре R90",
+        "id": "context.wave.001",
+        "max": 5,
+        "name": "Ядро",
+        "rarity": "U",
+        "requires": "",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "+25% площади ядра и +20% его урона",
+        "id": "context.wave.002",
+        "max": 5,
+        "name": "Большое ядро",
+        "rarity": "R",
+        "requires": "Ядро",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "Создать первый вращающийся поражающий шар",
+        "id": "context.wave.004",
+        "max": 1,
+        "name": "Орбитальный шар",
+        "rarity": "U",
+        "requires": "",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "+1 шар",
+        "id": "context.wave.005",
+        "max": null,
+        "name": "Дополнительная орбита",
+        "rarity": "U",
+        "requires": "Орбитальный шар или любой источник шаров",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "+2 шара",
+        "id": "context.wave.006",
+        "max": null,
+        "name": "Множественная орбита",
+        "rarity": "R",
+        "requires": "есть шары",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "+20% урона шаров",
+        "id": "context.wave.007",
+        "max": null,
+        "name": "Мощный шар",
+        "rarity": "C",
+        "requires": "есть шары",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "+20% размера и +15% урона шаров",
+        "id": "context.wave.008",
+        "max": null,
+        "name": "Увеличенный шар",
+        "rarity": "U",
+        "requires": "есть шары",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "+25% вращения и частоты попаданий шаров",
+        "id": "context.wave.009",
+        "max": null,
+        "name": "Быстрая орбита",
+        "rarity": "U",
+        "requires": "есть шары",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "Шары уничтожают пули при физическом контакте",
+        "id": "context.wave.011",
+        "max": 1,
+        "name": "Контактное гашение",
+        "rarity": "R",
+        "requires": "есть шары",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "Второй противоположный контур с таким же количеством шаров",
+        "id": "context.wave.012",
+        "max": 1,
+        "name": "Встречная орбита",
+        "rarity": "E",
+        "requires": "есть шары",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "Открывает первую вращающуюся радиальную полосу",
+        "id": "context.wave.015",
+        "max": 1,
+        "name": "Энергетическая полоса",
+        "rarity": "U",
+        "requires": "",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "+20% урона полос",
+        "id": "context.wave.016",
+        "max": null,
+        "name": "Мощная полоса",
+        "rarity": "C",
+        "requires": "есть полосы",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "+25% ширины полос",
+        "id": "context.wave.017",
+        "max": null,
+        "name": "Широкая полоса",
+        "rarity": "U",
+        "requires": "есть полосы",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "+1 полоса",
+        "id": "context.wave.018",
+        "max": null,
+        "name": "Дополнительная полоса",
+        "rarity": "U",
+        "requires": "есть полосы",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "+2 полосы",
+        "id": "context.wave.019",
+        "max": null,
+        "name": "Множественные полосы",
+        "rarity": "R",
+        "requires": "есть полосы",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "+30% вращения и частоты попаданий",
+        "id": "context.wave.020",
+        "max": null,
+        "name": "Быстрые полосы",
+        "rarity": "R",
+        "requires": "есть полосы",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "+50% урона полос щитам",
+        "id": "context.wave.021",
+        "max": 5,
+        "name": "Подавление щитов",
+        "rarity": "R",
+        "requires": "есть полосы",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "Полоса уничтожает пули при физическом пересечении",
+        "id": "context.wave.022",
+        "max": 1,
+        "name": "Гашение полосой",
+        "rarity": "R",
+        "requires": "есть полосы",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "Второй противоположно вращающийся набор полос",
+        "id": "context.wave.023",
+        "max": 1,
+        "name": "Встречное вращение",
+        "rarity": "E",
+        "requires": "есть полосы",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "×2 урона полос",
+        "id": "context.wave.024",
+        "max": 1,
+        "name": "Мощность полос",
+        "rarity": "E",
+        "requires": "есть полосы",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "ПКМ удваивает число полос",
+        "id": "context.wave.025",
+        "max": 1,
+        "name": "Временное удвоение",
+        "rarity": "E",
+        "requires": "есть полосы",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "Убийства полосами восстанавливают здоровье",
+        "id": "context.wave.026",
+        "max": 1,
+        "name": "Восстановление полос",
+        "rarity": "E",
+        "requires": "есть полосы",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "Shift удваивает урон шаров и полос",
+        "id": "context.wave.029",
+        "max": 1,
+        "name": "Ускоренный контур",
+        "rarity": "E",
+        "requires": "",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "+10% урона совместимым союзникам и себе",
+        "id": "context.wave.047",
+        "max": 5,
+        "name": "Боевая аура",
+        "rarity": "U",
+        "requires": "",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "+8% движения союзникам и себе",
+        "id": "context.wave.048",
+        "max": 5,
+        "name": "Мобильная аура",
+        "rarity": "U",
+        "requires": "",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "+5 брони союзникам и себе",
+        "id": "context.wave.049",
+        "max": 5,
+        "name": "Защитная аура",
+        "rarity": "U",
+        "requires": "",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "+1 HP/с союзникам и себе",
+        "id": "context.wave.050",
+        "max": 5,
+        "name": "Регенерирующая аура",
+        "rarity": "U",
+        "requires": "",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "+12% частоты атак союзникам и себе",
+        "id": "context.wave.051",
+        "max": 5,
+        "name": "Ускоряющая аура",
+        "rarity": "R",
+        "requires": "",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "+15% haste способностей союзникам и себе",
+        "id": "context.wave.052",
+        "max": 5,
+        "name": "Восстанавливающая аура",
+        "rarity": "R",
+        "requires": "",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "20 HP барьера каждые 3с союзникам и себе",
+        "id": "context.wave.053",
+        "max": 5,
+        "name": "Барьерная аура",
+        "rarity": "R",
+        "requires": "",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "−20% длительности отрицательных эффектов союзникам и себе",
+        "id": "context.wave.054",
+        "max": 4,
+        "name": "Устойчивость",
+        "rarity": "R",
+        "requires": "",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "−25% получаемого урона от снарядов союзникам в ауре",
+        "id": "context.wave.055",
+        "max": 1,
+        "name": "Защита от снарядов",
+        "rarity": "E",
+        "requires": "",
+        "scope": "context",
+        "source": "wave"
+      },
+      {
+        "effect": "Сооружение восстанавливает HP на 5% фактического нанесённого им урона",
+        "id": "deployer.boss.002",
+        "max": 1,
+        "name": "Самодостаточная инфраструктура",
+        "rarity": "L",
+        "requires": "",
+        "scope": "deployer",
+        "source": "boss"
+      },
+      {
+        "effect": "Удваивает все базовые бонусы за локальные уровни зданий",
+        "id": "deployer.boss.006",
+        "max": 1,
+        "name": "Орудие судного дня",
+        "rarity": "L",
+        "requires": "",
+        "scope": "deployer",
+        "source": "boss"
+      },
+      {
+        "effect": "+2 места и +15% haste строительства за побеждённого босса, включая предыдущих",
+        "id": "deployer.boss.013",
+        "max": 1,
+        "name": "Промышленная революция",
+        "rarity": "L",
+        "requires": "",
+        "scope": "deployer",
+        "source": "boss"
+      },
+      {
+        "effect": "+1",
+        "id": "deployer.shop.001",
+        "max": null,
+        "name": "Места сооружений",
+        "rarity": "C",
+        "requires": "",
+        "scope": "deployer",
+        "source": "shop"
+      },
+      {
+        "effect": "+2",
+        "id": "deployer.shop.002",
+        "max": null,
+        "name": "Места сооружений",
+        "rarity": "U",
+        "requires": "",
+        "scope": "deployer",
+        "source": "shop"
+      },
+      {
+        "effect": "+3",
+        "id": "deployer.shop.003",
+        "max": null,
+        "name": "Места сооружений",
+        "rarity": "R",
+        "requires": "",
+        "scope": "deployer",
+        "source": "shop"
+      },
+      {
+        "effect": "+4",
+        "id": "deployer.shop.004",
+        "max": null,
+        "name": "Места сооружений",
+        "rarity": "E",
+        "requires": "",
+        "scope": "deployer",
+        "source": "shop"
+      },
+      {
+        "effect": "+15%",
+        "id": "deployer.shop.005",
+        "max": null,
+        "name": "HP сооружений",
+        "rarity": "C",
+        "requires": "",
+        "scope": "deployer",
+        "source": "shop"
+      },
+      {
+        "effect": "+30%",
+        "id": "deployer.shop.006",
+        "max": null,
+        "name": "HP сооружений",
+        "rarity": "U",
+        "requires": "",
+        "scope": "deployer",
+        "source": "shop"
+      },
+      {
+        "effect": "+50%",
+        "id": "deployer.shop.007",
+        "max": null,
+        "name": "HP сооружений",
+        "rarity": "R",
+        "requires": "",
+        "scope": "deployer",
+        "source": "shop"
+      },
+      {
+        "effect": "+85%",
+        "id": "deployer.shop.008",
+        "max": null,
+        "name": "HP сооружений",
+        "rarity": "E",
+        "requires": "",
+        "scope": "deployer",
+        "source": "shop"
+      },
+      {
+        "effect": "+4",
+        "id": "deployer.shop.009",
+        "max": null,
+        "name": "Броня сооружений",
+        "rarity": "C",
+        "requires": "",
+        "scope": "deployer",
+        "source": "shop"
+      },
+      {
+        "effect": "+8",
+        "id": "deployer.shop.010",
+        "max": null,
+        "name": "Броня сооружений",
+        "rarity": "U",
+        "requires": "",
+        "scope": "deployer",
+        "source": "shop"
+      },
+      {
+        "effect": "+14",
+        "id": "deployer.shop.011",
+        "max": null,
+        "name": "Броня сооружений",
+        "rarity": "R",
+        "requires": "",
+        "scope": "deployer",
+        "source": "shop"
+      },
+      {
+        "effect": "+24",
+        "id": "deployer.shop.012",
+        "max": null,
+        "name": "Броня сооружений",
+        "rarity": "E",
+        "requires": "",
+        "scope": "deployer",
+        "source": "shop"
+      },
+      {
+        "effect": "+10%",
+        "id": "deployer.shop.013",
+        "max": null,
+        "name": "Дальность сооружений",
+        "rarity": "C",
+        "requires": "",
+        "scope": "deployer",
+        "source": "shop"
+      },
+      {
+        "effect": "+20%",
+        "id": "deployer.shop.014",
+        "max": null,
+        "name": "Дальность сооружений",
+        "rarity": "U",
+        "requires": "",
+        "scope": "deployer",
+        "source": "shop"
+      },
+      {
+        "effect": "+35%",
+        "id": "deployer.shop.015",
+        "max": null,
+        "name": "Дальность сооружений",
+        "rarity": "R",
+        "requires": "",
+        "scope": "deployer",
+        "source": "shop"
+      },
+      {
+        "effect": "+60%",
+        "id": "deployer.shop.016",
+        "max": null,
+        "name": "Дальность сооружений",
+        "rarity": "E",
+        "requires": "",
+        "scope": "deployer",
+        "source": "shop"
+      },
+      {
+        "effect": "+10% haste",
+        "id": "deployer.shop.017",
+        "max": null,
+        "name": "Восстановление строительных зарядов",
+        "rarity": "C",
+        "requires": "",
+        "scope": "deployer",
+        "source": "shop"
+      },
+      {
+        "effect": "+20% haste",
+        "id": "deployer.shop.018",
+        "max": null,
+        "name": "Восстановление строительных зарядов",
+        "rarity": "U",
+        "requires": "",
+        "scope": "deployer",
+        "source": "shop"
+      },
+      {
+        "effect": "+35% haste",
+        "id": "deployer.shop.019",
+        "max": null,
+        "name": "Восстановление строительных зарядов",
+        "rarity": "R",
+        "requires": "",
+        "scope": "deployer",
+        "source": "shop"
+      },
+      {
+        "effect": "+60% haste",
+        "id": "deployer.shop.020",
+        "max": null,
+        "name": "Восстановление строительных зарядов",
+        "rarity": "E",
+        "requires": "",
+        "scope": "deployer",
+        "source": "shop"
+      },
+      {
+        "effect": "+1с",
+        "id": "deployer.shop.021",
+        "max": null,
+        "name": "Длительность разгона ПКМ",
+        "rarity": "C",
+        "requires": "",
+        "scope": "deployer",
+        "source": "shop"
+      },
+      {
+        "effect": "+2с",
+        "id": "deployer.shop.022",
+        "max": null,
+        "name": "Длительность разгона ПКМ",
+        "rarity": "U",
+        "requires": "",
+        "scope": "deployer",
+        "source": "shop"
+      },
+      {
+        "effect": "+3с",
+        "id": "deployer.shop.023",
+        "max": null,
+        "name": "Длительность разгона ПКМ",
+        "rarity": "R",
+        "requires": "",
+        "scope": "deployer",
+        "source": "shop"
+      },
+      {
+        "effect": "+5с",
+        "id": "deployer.shop.024",
+        "max": null,
+        "name": "Длительность разгона ПКМ",
+        "rarity": "E",
+        "requires": "",
+        "scope": "deployer",
+        "source": "shop"
       },
       {
         "effect": "+1 заряд строительства",
@@ -1091,7 +3140,8 @@
         "name": "Запас стройматериалов",
         "rarity": "R",
         "requires": "",
-        "scope": "deployer"
+        "scope": "deployer",
+        "source": "wave"
       },
       {
         "effect": "+1 ствол каждой турели; максимум 5 дополнительных",
@@ -1100,7 +3150,8 @@
         "name": "Двойное вооружение",
         "rarity": "R",
         "requires": "",
-        "scope": "deployer"
+        "scope": "deployer",
+        "source": "wave"
       },
       {
         "effect": "+4 ствола турели; суммарно с базой и Двойным вооружением максимум 10",
@@ -1109,34 +3160,318 @@
         "name": "Четырёхствольная батарея",
         "rarity": "E",
         "requires": "",
-        "scope": "deployer"
+        "scope": "deployer",
+        "source": "wave"
       },
       {
-        "effect": "−1 попадание до разрыва; минимум 3",
-        "id": "pusher.wave.015",
-        "max": 5,
-        "name": "Низкий порог",
-        "rarity": "R",
-        "requires": "",
-        "scope": "pusher"
-      },
-      {
-        "effect": "+20 п.п. шанса ввести ещё одну дозу",
-        "id": "patcher.wave.049",
-        "max": 5,
-        "name": "Дополнительная доза",
-        "rarity": "R",
-        "requires": "",
-        "scope": "patcher"
-      },
-      {
-        "effect": "×2 итоговой дозировки",
-        "id": "patcher.wave.050",
+        "effect": "Каждый другой обычный агент даёт агенту +10% HP и урона",
+        "id": "orchestrator.boss.002",
         "max": 1,
-        "name": "Концентрат",
+        "name": "Единая армия",
+        "rarity": "L",
+        "requires": "",
+        "scope": "orchestrator",
+        "source": "boss"
+      },
+      {
+        "effect": "+2 места за каждого побеждённого босса, включая предыдущих",
+        "id": "orchestrator.boss.003",
+        "max": 1,
+        "name": "Расширение штата",
+        "rarity": "L",
+        "requires": "",
+        "scope": "orchestrator",
+        "source": "boss"
+      },
+      {
+        "effect": "Каждое свободное обычное место +50% HP и урона агентов, максимум +200%",
+        "id": "orchestrator.boss.006",
+        "max": 1,
+        "name": "Качество вместо количества",
+        "rarity": "L",
+        "requires": "",
+        "scope": "orchestrator",
+        "source": "boss"
+      },
+      {
+        "effect": "+1",
+        "id": "orchestrator.shop.001",
+        "max": null,
+        "name": "Места агентов",
+        "rarity": "C",
+        "requires": "",
+        "scope": "orchestrator",
+        "source": "shop"
+      },
+      {
+        "effect": "+2",
+        "id": "orchestrator.shop.002",
+        "max": null,
+        "name": "Места агентов",
+        "rarity": "U",
+        "requires": "",
+        "scope": "orchestrator",
+        "source": "shop"
+      },
+      {
+        "effect": "+3",
+        "id": "orchestrator.shop.003",
+        "max": null,
+        "name": "Места агентов",
+        "rarity": "R",
+        "requires": "",
+        "scope": "orchestrator",
+        "source": "shop"
+      },
+      {
+        "effect": "+4",
+        "id": "orchestrator.shop.004",
+        "max": null,
+        "name": "Места агентов",
         "rarity": "E",
         "requires": "",
-        "scope": "patcher"
+        "scope": "orchestrator",
+        "source": "shop"
+      },
+      {
+        "effect": "+15%",
+        "id": "orchestrator.shop.005",
+        "max": null,
+        "name": "HP агентов",
+        "rarity": "C",
+        "requires": "",
+        "scope": "orchestrator",
+        "source": "shop"
+      },
+      {
+        "effect": "+30%",
+        "id": "orchestrator.shop.006",
+        "max": null,
+        "name": "HP агентов",
+        "rarity": "U",
+        "requires": "",
+        "scope": "orchestrator",
+        "source": "shop"
+      },
+      {
+        "effect": "+50%",
+        "id": "orchestrator.shop.007",
+        "max": null,
+        "name": "HP агентов",
+        "rarity": "R",
+        "requires": "",
+        "scope": "orchestrator",
+        "source": "shop"
+      },
+      {
+        "effect": "+85%",
+        "id": "orchestrator.shop.008",
+        "max": null,
+        "name": "HP агентов",
+        "rarity": "E",
+        "requires": "",
+        "scope": "orchestrator",
+        "source": "shop"
+      },
+      {
+        "effect": "+4",
+        "id": "orchestrator.shop.009",
+        "max": null,
+        "name": "Броня агентов",
+        "rarity": "C",
+        "requires": "",
+        "scope": "orchestrator",
+        "source": "shop"
+      },
+      {
+        "effect": "+8",
+        "id": "orchestrator.shop.010",
+        "max": null,
+        "name": "Броня агентов",
+        "rarity": "U",
+        "requires": "",
+        "scope": "orchestrator",
+        "source": "shop"
+      },
+      {
+        "effect": "+14",
+        "id": "orchestrator.shop.011",
+        "max": null,
+        "name": "Броня агентов",
+        "rarity": "R",
+        "requires": "",
+        "scope": "orchestrator",
+        "source": "shop"
+      },
+      {
+        "effect": "+24",
+        "id": "orchestrator.shop.012",
+        "max": null,
+        "name": "Броня агентов",
+        "rarity": "E",
+        "requires": "",
+        "scope": "orchestrator",
+        "source": "shop"
+      },
+      {
+        "effect": "+10%",
+        "id": "orchestrator.shop.013",
+        "max": null,
+        "name": "Скорость движения агентов",
+        "rarity": "C",
+        "requires": "",
+        "scope": "orchestrator",
+        "source": "shop"
+      },
+      {
+        "effect": "+20%",
+        "id": "orchestrator.shop.014",
+        "max": null,
+        "name": "Скорость движения агентов",
+        "rarity": "U",
+        "requires": "",
+        "scope": "orchestrator",
+        "source": "shop"
+      },
+      {
+        "effect": "+35%",
+        "id": "orchestrator.shop.015",
+        "max": null,
+        "name": "Скорость движения агентов",
+        "rarity": "R",
+        "requires": "",
+        "scope": "orchestrator",
+        "source": "shop"
+      },
+      {
+        "effect": "+60%",
+        "id": "orchestrator.shop.016",
+        "max": null,
+        "name": "Скорость движения агентов",
+        "rarity": "E",
+        "requires": "",
+        "scope": "orchestrator",
+        "source": "shop"
+      },
+      {
+        "effect": "+10% haste",
+        "id": "orchestrator.shop.017",
+        "max": null,
+        "name": "Восстановление зарядов",
+        "rarity": "C",
+        "requires": "",
+        "scope": "orchestrator",
+        "source": "shop"
+      },
+      {
+        "effect": "+20% haste",
+        "id": "orchestrator.shop.018",
+        "max": null,
+        "name": "Восстановление зарядов",
+        "rarity": "U",
+        "requires": "",
+        "scope": "orchestrator",
+        "source": "shop"
+      },
+      {
+        "effect": "+35% haste",
+        "id": "orchestrator.shop.019",
+        "max": null,
+        "name": "Восстановление зарядов",
+        "rarity": "R",
+        "requires": "",
+        "scope": "orchestrator",
+        "source": "shop"
+      },
+      {
+        "effect": "+60% haste",
+        "id": "orchestrator.shop.020",
+        "max": null,
+        "name": "Восстановление зарядов",
+        "rarity": "E",
+        "requires": "",
+        "scope": "orchestrator",
+        "source": "shop"
+      },
+      {
+        "effect": "+1с",
+        "id": "orchestrator.shop.021",
+        "max": null,
+        "name": "Длительность ПКМ",
+        "rarity": "C",
+        "requires": "",
+        "scope": "orchestrator",
+        "source": "shop"
+      },
+      {
+        "effect": "+2с",
+        "id": "orchestrator.shop.022",
+        "max": null,
+        "name": "Длительность ПКМ",
+        "rarity": "U",
+        "requires": "",
+        "scope": "orchestrator",
+        "source": "shop"
+      },
+      {
+        "effect": "+3с",
+        "id": "orchestrator.shop.023",
+        "max": null,
+        "name": "Длительность ПКМ",
+        "rarity": "R",
+        "requires": "",
+        "scope": "orchestrator",
+        "source": "shop"
+      },
+      {
+        "effect": "+5с",
+        "id": "orchestrator.shop.024",
+        "max": null,
+        "name": "Длительность ПКМ",
+        "rarity": "E",
+        "requires": "",
+        "scope": "orchestrator",
+        "source": "shop"
+      },
+      {
+        "effect": "Открывает тяжёлый боевой профиль",
+        "id": "orchestrator.wave.001",
+        "max": 1,
+        "name": "Тяжёлый агент",
+        "rarity": "U",
+        "requires": "",
+        "scope": "orchestrator",
+        "source": "wave"
+      },
+      {
+        "effect": "Открывает снайперский профиль",
+        "id": "orchestrator.wave.002",
+        "max": 1,
+        "name": "Снайпер",
+        "rarity": "R",
+        "requires": "",
+        "scope": "orchestrator",
+        "source": "wave"
+      },
+      {
+        "effect": "+1 заряд создания",
+        "id": "orchestrator.wave.004",
+        "max": 5,
+        "name": "Резерв создания",
+        "rarity": "R",
+        "requires": "",
+        "scope": "orchestrator",
+        "source": "wave"
+      },
+      {
+        "effect": "Агенты восстанавливают 2% HP/с за уровень",
+        "id": "orchestrator.wave.017",
+        "max": 5,
+        "name": "Саморемонт",
+        "rarity": "U",
+        "requires": "",
+        "scope": "orchestrator",
+        "source": "wave"
       },
       {
         "effect": "×3 итоговой дозировки; сочетается с Концентратом и Дополнительной дозой до ×12",
@@ -1145,11 +3480,2210 @@
         "name": "Идеальная формула",
         "rarity": "L",
         "requires": "",
-        "scope": "patcher"
+        "scope": "patcher",
+        "source": "boss"
+      },
+      {
+        "effect": "Лечение ×(1+2×доля потерянного HP), максимум ×3",
+        "id": "patcher.boss.004",
+        "max": 1,
+        "name": "Адаптивная медицина",
+        "rarity": "L",
+        "requires": "",
+        "scope": "patcher",
+        "source": "boss"
+      },
+      {
+        "effect": "Успешная независимая атака экспериментальным шприцем продлевает ПКМ на 0,1с, не за каждую цель/копию",
+        "id": "patcher.boss.008",
+        "max": 1,
+        "name": "Бессрочный эксперимент",
+        "rarity": "L",
+        "requires": "",
+        "scope": "patcher",
+        "source": "boss"
+      },
+      {
+        "effect": "Каждый заражённый данным вирусом враг +0,5% исходного урона следующих заражений этого вируса; открывает вирус",
+        "id": "patcher.boss.011",
+        "max": 1,
+        "name": "Доминирующий штамм",
+        "rarity": "L",
+        "requires": "",
+        "scope": "patcher",
+        "source": "boss"
+      },
+      {
+        "effect": "После 5 заражений вирус создаёт одну независимую копию от наиболее удалённого живого носителя, с новым сроком и собственной историей; копия не реплицируется; открывает вирус",
+        "id": "patcher.boss.012",
+        "max": 1,
+        "name": "Вирусная репликация",
+        "rarity": "L",
+        "requires": "",
+        "scope": "patcher",
+        "source": "boss"
+      },
+      {
+        "effect": "+6",
+        "id": "patcher.shop.001",
+        "max": null,
+        "name": "Магазин",
+        "rarity": "C",
+        "requires": "",
+        "scope": "patcher",
+        "source": "shop"
+      },
+      {
+        "effect": "+12",
+        "id": "patcher.shop.002",
+        "max": null,
+        "name": "Магазин",
+        "rarity": "U",
+        "requires": "",
+        "scope": "patcher",
+        "source": "shop"
+      },
+      {
+        "effect": "+20",
+        "id": "patcher.shop.003",
+        "max": null,
+        "name": "Магазин",
+        "rarity": "R",
+        "requires": "",
+        "scope": "patcher",
+        "source": "shop"
+      },
+      {
+        "effect": "+35",
+        "id": "patcher.shop.004",
+        "max": null,
+        "name": "Магазин",
+        "rarity": "E",
+        "requires": "",
+        "scope": "patcher",
+        "source": "shop"
+      },
+      {
+        "effect": "+20% haste",
+        "id": "patcher.shop.005",
+        "max": null,
+        "name": "Перезарядка",
+        "rarity": "C",
+        "requires": "",
+        "scope": "patcher",
+        "source": "shop"
+      },
+      {
+        "effect": "+35% haste",
+        "id": "patcher.shop.006",
+        "max": null,
+        "name": "Перезарядка",
+        "rarity": "U",
+        "requires": "",
+        "scope": "patcher",
+        "source": "shop"
+      },
+      {
+        "effect": "+55% haste",
+        "id": "patcher.shop.007",
+        "max": null,
+        "name": "Перезарядка",
+        "rarity": "R",
+        "requires": "",
+        "scope": "patcher",
+        "source": "shop"
+      },
+      {
+        "effect": "+85% haste",
+        "id": "patcher.shop.008",
+        "max": null,
+        "name": "Перезарядка",
+        "rarity": "E",
+        "requires": "",
+        "scope": "patcher",
+        "source": "shop"
+      },
+      {
+        "effect": "+15%",
+        "id": "patcher.shop.009",
+        "max": null,
+        "name": "Лечение шприцами",
+        "rarity": "C",
+        "requires": "",
+        "scope": "patcher",
+        "source": "shop"
+      },
+      {
+        "effect": "+30%",
+        "id": "patcher.shop.010",
+        "max": null,
+        "name": "Лечение шприцами",
+        "rarity": "U",
+        "requires": "",
+        "scope": "patcher",
+        "source": "shop"
+      },
+      {
+        "effect": "+50%",
+        "id": "patcher.shop.011",
+        "max": null,
+        "name": "Лечение шприцами",
+        "rarity": "R",
+        "requires": "",
+        "scope": "patcher",
+        "source": "shop"
+      },
+      {
+        "effect": "+85%",
+        "id": "patcher.shop.012",
+        "max": null,
+        "name": "Лечение шприцами",
+        "rarity": "E",
+        "requires": "",
+        "scope": "patcher",
+        "source": "shop"
+      },
+      {
+        "effect": "+10%",
+        "id": "patcher.shop.013",
+        "max": null,
+        "name": "Сила положительных препаратов",
+        "rarity": "C",
+        "requires": "есть положительные препараты",
+        "scope": "patcher",
+        "source": "shop"
+      },
+      {
+        "effect": "+20%",
+        "id": "patcher.shop.014",
+        "max": null,
+        "name": "Сила положительных препаратов",
+        "rarity": "U",
+        "requires": "есть положительные препараты",
+        "scope": "patcher",
+        "source": "shop"
+      },
+      {
+        "effect": "+35%",
+        "id": "patcher.shop.015",
+        "max": null,
+        "name": "Сила положительных препаратов",
+        "rarity": "R",
+        "requires": "есть положительные препараты",
+        "scope": "patcher",
+        "source": "shop"
+      },
+      {
+        "effect": "+60%",
+        "id": "patcher.shop.016",
+        "max": null,
+        "name": "Сила положительных препаратов",
+        "rarity": "E",
+        "requires": "есть положительные препараты",
+        "scope": "patcher",
+        "source": "shop"
+      },
+      {
+        "effect": "+10%",
+        "id": "patcher.shop.017",
+        "max": null,
+        "name": "Сила отрицательных препаратов",
+        "rarity": "C",
+        "requires": "есть отрицательные препараты",
+        "scope": "patcher",
+        "source": "shop"
+      },
+      {
+        "effect": "+20%",
+        "id": "patcher.shop.018",
+        "max": null,
+        "name": "Сила отрицательных препаратов",
+        "rarity": "U",
+        "requires": "есть отрицательные препараты",
+        "scope": "patcher",
+        "source": "shop"
+      },
+      {
+        "effect": "+35%",
+        "id": "patcher.shop.019",
+        "max": null,
+        "name": "Сила отрицательных препаратов",
+        "rarity": "R",
+        "requires": "есть отрицательные препараты",
+        "scope": "patcher",
+        "source": "shop"
+      },
+      {
+        "effect": "+60%",
+        "id": "patcher.shop.020",
+        "max": null,
+        "name": "Сила отрицательных препаратов",
+        "rarity": "E",
+        "requires": "есть отрицательные препараты",
+        "scope": "patcher",
+        "source": "shop"
+      },
+      {
+        "effect": "+10%",
+        "id": "patcher.shop.021",
+        "max": null,
+        "name": "Длительность препаратов",
+        "rarity": "C",
+        "requires": "есть длительные препараты",
+        "scope": "patcher",
+        "source": "shop"
+      },
+      {
+        "effect": "+20%",
+        "id": "patcher.shop.022",
+        "max": null,
+        "name": "Длительность препаратов",
+        "rarity": "U",
+        "requires": "есть длительные препараты",
+        "scope": "patcher",
+        "source": "shop"
+      },
+      {
+        "effect": "+35%",
+        "id": "patcher.shop.023",
+        "max": null,
+        "name": "Длительность препаратов",
+        "rarity": "R",
+        "requires": "есть длительные препараты",
+        "scope": "patcher",
+        "source": "shop"
+      },
+      {
+        "effect": "+60%",
+        "id": "patcher.shop.024",
+        "max": null,
+        "name": "Длительность препаратов",
+        "rarity": "E",
+        "requires": "есть длительные препараты",
+        "scope": "patcher",
+        "source": "shop"
+      },
+      {
+        "effect": "+1 шприц за атаку, обычный расход",
+        "id": "patcher.wave.001",
+        "max": null,
+        "name": "Двойная инъекция",
+        "rarity": "U",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "+2 шприца за атаку, обычный расход",
+        "id": "patcher.wave.002",
+        "max": null,
+        "name": "Массовая инъекция",
+        "rarity": "R",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "+4 шприца за атаку, обычный расход",
+        "id": "patcher.wave.003",
+        "max": null,
+        "name": "Медицинский залп",
+        "rarity": "E",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "+1 пробитый враг",
+        "id": "patcher.wave.004",
+        "max": 5,
+        "name": "Сквозные шприцы",
+        "rarity": "U",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "Шприцы проходят стены; не отменяет уровни пробития",
+        "id": "patcher.wave.005",
+        "max": 1,
+        "name": "Фазовые шприцы",
+        "rarity": "E",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "+10 п.п. шанса не тратить шприц",
+        "id": "patcher.wave.006",
+        "max": 5,
+        "name": "Экономная инъекция",
+        "rarity": "U",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "+10 п.п. шанса мгновенной перезарядки",
+        "id": "patcher.wave.007",
+        "max": 5,
+        "name": "Быстрая замена",
+        "rarity": "R",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "+2 HP/с регенерации на 6с",
+        "id": "patcher.wave.009",
+        "max": 5,
+        "name": "Регенератор",
+        "rarity": "U",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "+6 брони на 6с",
+        "id": "patcher.wave.010",
+        "max": 5,
+        "name": "Укрепляющий препарат",
+        "rarity": "U",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "15 HP барьера",
+        "id": "patcher.wave.011",
+        "max": 5,
+        "name": "Защитный препарат",
+        "rarity": "R",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "Снимает отрицательные эффекты при инъекции",
+        "id": "patcher.wave.012",
+        "max": 1,
+        "name": "Антидот",
+        "rarity": "U",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "Двойное лечение целей ниже 40% HP",
+        "id": "patcher.wave.014",
+        "max": 1,
+        "name": "Экстренная помощь",
+        "rarity": "R",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "Излишек лечения становится барьером",
+        "id": "patcher.wave.015",
+        "max": 1,
+        "name": "Резерв здоровья",
+        "rarity": "E",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "+10% исходящего урона на 6с",
+        "id": "patcher.wave.017",
+        "max": 5,
+        "name": "Боевой стимулятор",
+        "rarity": "U",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "+10% частоты атак на 6с",
+        "id": "patcher.wave.018",
+        "max": 5,
+        "name": "Инъекция адреналина",
+        "rarity": "U",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "+10% движения на 6с",
+        "id": "patcher.wave.019",
+        "max": 5,
+        "name": "Моторный стимулятор",
+        "rarity": "U",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "+15% haste ПКМ/Shift на 6с",
+        "id": "patcher.wave.020",
+        "max": 5,
+        "name": "Ускоритель процессов",
+        "rarity": "R",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "+15% haste зарядов и перезарядки на 6с",
+        "id": "patcher.wave.021",
+        "max": 5,
+        "name": "Стимулятор восстановления",
+        "rarity": "R",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "+50% силы стимулирующих препаратов",
+        "id": "patcher.wave.022",
+        "max": 1,
+        "name": "Усиленная стимуляция",
+        "rarity": "E",
+        "requires": "есть стимуляторы",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "Двойная длительность положительных препаратов",
+        "id": "patcher.wave.023",
+        "max": 1,
+        "name": "Длительная стимуляция",
+        "rarity": "E",
+        "requires": "есть положительные препараты",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "+10% силы замедления врагов",
+        "id": "patcher.wave.024",
+        "max": 5,
+        "name": "Нейротоксин",
+        "rarity": "U",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "−8% исходящего урона врагов",
+        "id": "patcher.wave.025",
+        "max": 5,
+        "name": "Ингибитор",
+        "rarity": "U",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "+10% получаемого врагом урона",
+        "id": "patcher.wave.027",
+        "max": 5,
+        "name": "Цитотоксин",
+        "rarity": "U",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "+50% силы отрицательных препаратов",
+        "id": "patcher.wave.032",
+        "max": 1,
+        "name": "Полное истощение",
+        "rarity": "E",
+        "requires": "есть отрицательные препараты",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "+20 п.п. шанса ввести ещё одну дозу",
+        "id": "patcher.wave.049",
+        "max": 5,
+        "name": "Дополнительная доза",
+        "rarity": "R",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "×2 итоговой дозировки",
+        "id": "patcher.wave.050",
+        "max": 1,
+        "name": "Концентрат",
+        "rarity": "E",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "Каждый пятый шприц создаёт дополнительный независимый вирус, в том числе при Вирусных инъекциях",
+        "id": "patcher.wave.053",
+        "max": 1,
+        "name": "Вирусный препарат",
+        "rarity": "U",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "Все шприцы создают новый вирус",
+        "id": "patcher.wave.054",
+        "max": 1,
+        "name": "Вирусные инъекции",
+        "rarity": "E",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "Экспериментальные шприцы создают дополнительный независимый вирус, в том числе при Вирусных инъекциях",
+        "id": "patcher.wave.055",
+        "max": 1,
+        "name": "Экспериментальный штамм",
+        "rarity": "R",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "+20% урона вируса",
+        "id": "patcher.wave.057",
+        "max": null,
+        "name": "Агрессивный штамм",
+        "rarity": "C",
+        "requires": "есть вирус",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "+15% дальности передачи",
+        "id": "patcher.wave.058",
+        "max": null,
+        "name": "Заразность",
+        "rarity": "C",
+        "requires": "есть вирус",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "+25% скорости передачи",
+        "id": "patcher.wave.059",
+        "max": null,
+        "name": "Ускоренная передача",
+        "rarity": "U",
+        "requires": "есть вирус",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "+1с времени существования вируса",
+        "id": "patcher.wave.060",
+        "max": 5,
+        "name": "Жизнеспособность",
+        "rarity": "U",
+        "requires": "есть вирус",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "+20 п.п. шанса создать ещё один независимый вирус",
+        "id": "patcher.wave.061",
+        "max": 5,
+        "name": "Дополнительный штамм",
+        "rarity": "U",
+        "requires": "есть вирус",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "+1 новая цель на переносчика за интервал",
+        "id": "patcher.wave.062",
+        "max": null,
+        "name": "Массовое заражение",
+        "rarity": "R",
+        "requires": "есть вирус",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "Вирусы распространяются через стены",
+        "id": "patcher.wave.064",
+        "max": 1,
+        "name": "Воздушная передача",
+        "rarity": "R",
+        "requires": "есть вирус",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "Вместо одного вируса три независимых; дополнительный штамм сочетается",
+        "id": "patcher.wave.065",
+        "max": 1,
+        "name": "Множественная инфекция",
+        "rarity": "E",
+        "requires": "есть вирус",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "При окончании вирус наносит урон повторно уже заражённой цели",
+        "id": "patcher.wave.067",
+        "max": 1,
+        "name": "Вторичная инфекция",
+        "rarity": "E",
+        "requires": "есть вирус",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "+1с длительности ПКМ",
+        "id": "patcher.wave.076",
+        "max": 5,
+        "name": "Продолжительный эксперимент",
+        "rarity": "U",
+        "requires": "",
+        "scope": "patcher",
+        "source": "wave"
+      },
+      {
+        "effect": "Новый разрыв сокращает CD Shift на 0,25с, до 2с за исходную цепь; слияние не proc",
+        "id": "pusher.boss.001",
+        "max": 1,
+        "name": "Резонансный двигатель",
+        "rarity": "L",
+        "requires": "",
+        "scope": "pusher",
+        "source": "boss"
+      },
+      {
+        "effect": "Разрыв расширяется на 10% своей площади в секунду, фактическое объединение",
+        "id": "pusher.boss.005",
+        "max": 1,
+        "name": "Распространение трещин",
+        "rarity": "L",
+        "requires": "",
+        "scope": "pusher",
+        "source": "boss"
+      },
+      {
+        "effect": "+20% урона и площади разрывов за побеждённого преподавателя, включая предыдущих",
+        "id": "pusher.boss.010",
+        "max": 1,
+        "name": "Абсолютный резонанс",
+        "rarity": "L",
+        "requires": "",
+        "scope": "pusher",
+        "source": "boss"
+      },
+      {
+        "effect": "Каждый поражённый волной враг +10% урона волны по следующим, максимум +100%",
+        "id": "pusher.boss.014",
+        "max": 1,
+        "name": "Фронт давления",
+        "rarity": "L",
+        "requires": "",
+        "scope": "pusher",
+        "source": "boss"
+      },
+      {
+        "effect": "+15%",
+        "id": "pusher.shop.001",
+        "max": null,
+        "name": "Ширина волн",
+        "rarity": "C",
+        "requires": "",
+        "scope": "pusher",
+        "source": "shop"
+      },
+      {
+        "effect": "+30%",
+        "id": "pusher.shop.002",
+        "max": null,
+        "name": "Ширина волн",
+        "rarity": "U",
+        "requires": "",
+        "scope": "pusher",
+        "source": "shop"
+      },
+      {
+        "effect": "+50%",
+        "id": "pusher.shop.003",
+        "max": null,
+        "name": "Ширина волн",
+        "rarity": "R",
+        "requires": "",
+        "scope": "pusher",
+        "source": "shop"
+      },
+      {
+        "effect": "+85%",
+        "id": "pusher.shop.004",
+        "max": null,
+        "name": "Ширина волн",
+        "rarity": "E",
+        "requires": "",
+        "scope": "pusher",
+        "source": "shop"
+      },
+      {
+        "effect": "+15%",
+        "id": "pusher.shop.005",
+        "max": null,
+        "name": "Дальность волн",
+        "rarity": "C",
+        "requires": "",
+        "scope": "pusher",
+        "source": "shop"
+      },
+      {
+        "effect": "+25%",
+        "id": "pusher.shop.006",
+        "max": null,
+        "name": "Дальность волн",
+        "rarity": "U",
+        "requires": "",
+        "scope": "pusher",
+        "source": "shop"
+      },
+      {
+        "effect": "+40%",
+        "id": "pusher.shop.007",
+        "max": null,
+        "name": "Дальность волн",
+        "rarity": "R",
+        "requires": "",
+        "scope": "pusher",
+        "source": "shop"
+      },
+      {
+        "effect": "+65%",
+        "id": "pusher.shop.008",
+        "max": null,
+        "name": "Дальность волн",
+        "rarity": "E",
+        "requires": "",
+        "scope": "pusher",
+        "source": "shop"
+      },
+      {
+        "effect": "+10% haste",
+        "id": "pusher.shop.009",
+        "max": null,
+        "name": "Восстановление зарядов",
+        "rarity": "C",
+        "requires": "",
+        "scope": "pusher",
+        "source": "shop"
+      },
+      {
+        "effect": "+20% haste",
+        "id": "pusher.shop.010",
+        "max": null,
+        "name": "Восстановление зарядов",
+        "rarity": "U",
+        "requires": "",
+        "scope": "pusher",
+        "source": "shop"
+      },
+      {
+        "effect": "+35% haste",
+        "id": "pusher.shop.011",
+        "max": null,
+        "name": "Восстановление зарядов",
+        "rarity": "R",
+        "requires": "",
+        "scope": "pusher",
+        "source": "shop"
+      },
+      {
+        "effect": "+60% haste",
+        "id": "pusher.shop.012",
+        "max": null,
+        "name": "Восстановление зарядов",
+        "rarity": "E",
+        "requires": "",
+        "scope": "pusher",
+        "source": "shop"
+      },
+      {
+        "effect": "+1",
+        "id": "pusher.shop.013",
+        "max": null,
+        "name": "Заряды волн",
+        "rarity": "C",
+        "requires": "",
+        "scope": "pusher",
+        "source": "shop"
+      },
+      {
+        "effect": "+2",
+        "id": "pusher.shop.014",
+        "max": null,
+        "name": "Заряды волн",
+        "rarity": "U",
+        "requires": "",
+        "scope": "pusher",
+        "source": "shop"
+      },
+      {
+        "effect": "+3",
+        "id": "pusher.shop.015",
+        "max": null,
+        "name": "Заряды волн",
+        "rarity": "R",
+        "requires": "",
+        "scope": "pusher",
+        "source": "shop"
+      },
+      {
+        "effect": "+4",
+        "id": "pusher.shop.016",
+        "max": null,
+        "name": "Заряды волн",
+        "rarity": "E",
+        "requires": "",
+        "scope": "pusher",
+        "source": "shop"
+      },
+      {
+        "effect": "+15%",
+        "id": "pusher.shop.017",
+        "max": null,
+        "name": "Урон разрыва",
+        "rarity": "C",
+        "requires": "",
+        "scope": "pusher",
+        "source": "shop"
+      },
+      {
+        "effect": "+30%",
+        "id": "pusher.shop.018",
+        "max": null,
+        "name": "Урон разрыва",
+        "rarity": "U",
+        "requires": "",
+        "scope": "pusher",
+        "source": "shop"
+      },
+      {
+        "effect": "+50%",
+        "id": "pusher.shop.019",
+        "max": null,
+        "name": "Урон разрыва",
+        "rarity": "R",
+        "requires": "",
+        "scope": "pusher",
+        "source": "shop"
+      },
+      {
+        "effect": "+85%",
+        "id": "pusher.shop.020",
+        "max": null,
+        "name": "Урон разрыва",
+        "rarity": "E",
+        "requires": "",
+        "scope": "pusher",
+        "source": "shop"
+      },
+      {
+        "effect": "+15%",
+        "id": "pusher.shop.021",
+        "max": null,
+        "name": "Площадь разрыва",
+        "rarity": "C",
+        "requires": "",
+        "scope": "pusher",
+        "source": "shop"
+      },
+      {
+        "effect": "+30%",
+        "id": "pusher.shop.022",
+        "max": null,
+        "name": "Площадь разрыва",
+        "rarity": "U",
+        "requires": "",
+        "scope": "pusher",
+        "source": "shop"
+      },
+      {
+        "effect": "+50%",
+        "id": "pusher.shop.023",
+        "max": null,
+        "name": "Площадь разрыва",
+        "rarity": "R",
+        "requires": "",
+        "scope": "pusher",
+        "source": "shop"
+      },
+      {
+        "effect": "+85%",
+        "id": "pusher.shop.024",
+        "max": null,
+        "name": "Площадь разрыва",
+        "rarity": "E",
+        "requires": "",
+        "scope": "pusher",
+        "source": "shop"
+      },
+      {
+        "effect": "−1 попадание до разрыва; минимум 3",
+        "id": "pusher.wave.015",
+        "max": 5,
+        "name": "Низкий порог",
+        "rarity": "R",
+        "requires": "",
+        "scope": "pusher",
+        "source": "wave"
+      },
+      {
+        "effect": "Каждые 3 попадания по врагам возвращают патрон",
+        "id": "spammer.boss.002",
+        "max": 1,
+        "name": "Боеприпасы за попадания",
+        "rarity": "L",
+        "requires": "",
+        "scope": "spammer",
+        "source": "boss"
+      },
+      {
+        "effect": "+25% урона взрывов и +100% площади; открывает взрывы",
+        "id": "spammer.boss.005",
+        "max": 1,
+        "name": "Мегавзрыв",
+        "rarity": "L",
+        "requires": "",
+        "scope": "spammer",
+        "source": "boss"
+      },
+      {
+        "effect": "ПКМ срабатывает в четырёх направлениях",
+        "id": "spammer.boss.008",
+        "max": 1,
+        "name": "Крестовой Антиспам",
+        "rarity": "L",
+        "requires": "",
+        "scope": "spammer",
+        "source": "boss"
+      },
+      {
+        "effect": "За каждого побеждённого преподавателя +10% урона и скорострельности, +3% движения; включая предыдущих",
+        "id": "spammer.boss.014",
+        "max": 1,
+        "name": "Опыт стрелка",
+        "rarity": "L",
+        "requires": "",
+        "scope": "spammer",
+        "source": "boss"
+      },
+      {
+        "effect": "+10 патронов",
+        "id": "spammer.shop.001",
+        "max": null,
+        "name": "Магазин",
+        "rarity": "C",
+        "requires": "",
+        "scope": "spammer",
+        "source": "shop"
+      },
+      {
+        "effect": "+10 патронов и +10%",
+        "id": "spammer.shop.002",
+        "max": null,
+        "name": "Магазин",
+        "rarity": "U",
+        "requires": "",
+        "scope": "spammer",
+        "source": "shop"
+      },
+      {
+        "effect": "+30%",
+        "id": "spammer.shop.003",
+        "max": null,
+        "name": "Магазин",
+        "rarity": "R",
+        "requires": "",
+        "scope": "spammer",
+        "source": "shop"
+      },
+      {
+        "effect": "+50%",
+        "id": "spammer.shop.004",
+        "max": null,
+        "name": "Магазин",
+        "rarity": "E",
+        "requires": "",
+        "scope": "spammer",
+        "source": "shop"
+      },
+      {
+        "effect": "+20% haste",
+        "id": "spammer.shop.005",
+        "max": null,
+        "name": "Перезарядка",
+        "rarity": "C",
+        "requires": "",
+        "scope": "spammer",
+        "source": "shop"
+      },
+      {
+        "effect": "+35% haste",
+        "id": "spammer.shop.006",
+        "max": null,
+        "name": "Перезарядка",
+        "rarity": "U",
+        "requires": "",
+        "scope": "spammer",
+        "source": "shop"
+      },
+      {
+        "effect": "+55% haste",
+        "id": "spammer.shop.007",
+        "max": null,
+        "name": "Перезарядка",
+        "rarity": "R",
+        "requires": "",
+        "scope": "spammer",
+        "source": "shop"
+      },
+      {
+        "effect": "+85% haste",
+        "id": "spammer.shop.008",
+        "max": null,
+        "name": "Перезарядка",
+        "rarity": "E",
+        "requires": "",
+        "scope": "spammer",
+        "source": "shop"
+      },
+      {
+        "effect": "+15%",
+        "id": "spammer.shop.009",
+        "max": null,
+        "name": "Скорость пули",
+        "rarity": "C",
+        "requires": "",
+        "scope": "spammer",
+        "source": "shop"
+      },
+      {
+        "effect": "+25%",
+        "id": "spammer.shop.010",
+        "max": null,
+        "name": "Скорость пули",
+        "rarity": "U",
+        "requires": "",
+        "scope": "spammer",
+        "source": "shop"
+      },
+      {
+        "effect": "+40%",
+        "id": "spammer.shop.011",
+        "max": null,
+        "name": "Скорость пули",
+        "rarity": "R",
+        "requires": "",
+        "scope": "spammer",
+        "source": "shop"
+      },
+      {
+        "effect": "+65%",
+        "id": "spammer.shop.012",
+        "max": null,
+        "name": "Скорость пули",
+        "rarity": "E",
+        "requires": "",
+        "scope": "spammer",
+        "source": "shop"
+      },
+      {
+        "effect": "+10%",
+        "id": "spammer.shop.013",
+        "max": null,
+        "name": "Дальность пули",
+        "rarity": "C",
+        "requires": "",
+        "scope": "spammer",
+        "source": "shop"
+      },
+      {
+        "effect": "+20%",
+        "id": "spammer.shop.014",
+        "max": null,
+        "name": "Дальность пули",
+        "rarity": "U",
+        "requires": "",
+        "scope": "spammer",
+        "source": "shop"
+      },
+      {
+        "effect": "+35%",
+        "id": "spammer.shop.015",
+        "max": null,
+        "name": "Дальность пули",
+        "rarity": "R",
+        "requires": "",
+        "scope": "spammer",
+        "source": "shop"
+      },
+      {
+        "effect": "+55%",
+        "id": "spammer.shop.016",
+        "max": null,
+        "name": "Дальность пули",
+        "rarity": "E",
+        "requires": "",
+        "scope": "spammer",
+        "source": "shop"
+      },
+      {
+        "effect": "+8%",
+        "id": "spammer.shop.017",
+        "max": null,
+        "name": "Размер пули",
+        "rarity": "C",
+        "requires": "",
+        "scope": "spammer",
+        "source": "shop"
+      },
+      {
+        "effect": "+15%",
+        "id": "spammer.shop.018",
+        "max": null,
+        "name": "Размер пули",
+        "rarity": "U",
+        "requires": "",
+        "scope": "spammer",
+        "source": "shop"
+      },
+      {
+        "effect": "+25%",
+        "id": "spammer.shop.019",
+        "max": null,
+        "name": "Размер пули",
+        "rarity": "R",
+        "requires": "",
+        "scope": "spammer",
+        "source": "shop"
+      },
+      {
+        "effect": "+40%",
+        "id": "spammer.shop.020",
+        "max": null,
+        "name": "Размер пули",
+        "rarity": "E",
+        "requires": "",
+        "scope": "spammer",
+        "source": "shop"
+      },
+      {
+        "effect": "+10%",
+        "id": "spammer.shop.021",
+        "max": null,
+        "name": "Урон Антиспама",
+        "rarity": "C",
+        "requires": "",
+        "scope": "spammer",
+        "source": "shop"
+      },
+      {
+        "effect": "+20%",
+        "id": "spammer.shop.022",
+        "max": null,
+        "name": "Урон Антиспама",
+        "rarity": "U",
+        "requires": "",
+        "scope": "spammer",
+        "source": "shop"
+      },
+      {
+        "effect": "+35%",
+        "id": "spammer.shop.023",
+        "max": null,
+        "name": "Урон Антиспама",
+        "rarity": "R",
+        "requires": "",
+        "scope": "spammer",
+        "source": "shop"
+      },
+      {
+        "effect": "+60%",
+        "id": "spammer.shop.024",
+        "max": null,
+        "name": "Урон Антиспама",
+        "rarity": "E",
+        "requires": "",
+        "scope": "spammer",
+        "source": "shop"
+      },
+      {
+        "effect": "+1 пуля за залп, расход патрона",
+        "id": "spammer.wave.001",
+        "max": null,
+        "name": "Дополнительный ствол",
+        "rarity": "U",
+        "requires": "",
+        "scope": "spammer",
+        "source": "wave"
+      },
+      {
+        "effect": "+3 пули в веере, каждая расходует патрон",
+        "id": "spammer.wave.005",
+        "max": null,
+        "name": "Рассеянный огонь",
+        "rarity": "R",
+        "requires": "",
+        "scope": "spammer",
+        "source": "wave"
+      },
+      {
+        "effect": "+25% дистанции Shift",
+        "id": "spammer.wave.023",
+        "max": 5,
+        "name": "Длинный рывок",
+        "rarity": "U",
+        "requires": "",
+        "scope": "spammer",
+        "source": "wave"
+      },
+      {
+        "effect": "Попадание создаёт взрыв",
+        "id": "spammer.wave.027",
+        "max": 1,
+        "name": "Взрывные боеприпасы",
+        "rarity": "R",
+        "requires": "",
+        "scope": "spammer",
+        "source": "wave"
+      },
+      {
+        "effect": "+2 осколка при попадании",
+        "id": "spammer.wave.028",
+        "max": null,
+        "name": "Ударные осколки",
+        "rarity": "R",
+        "requires": "",
+        "scope": "spammer",
+        "source": "wave"
+      },
+      {
+        "effect": "+4 осколка при взрыве",
+        "id": "spammer.wave.031",
+        "max": null,
+        "name": "Осколочный взрыв",
+        "rarity": "E",
+        "requires": "Взрывные боеприпасы",
+        "scope": "spammer",
+        "source": "wave"
+      },
+      {
+        "effect": "+25% ширины и дальности ПКМ",
+        "id": "spammer.wave.033",
+        "max": null,
+        "name": "Широкий Антиспам",
+        "rarity": "U",
+        "requires": "",
+        "scope": "spammer",
+        "source": "wave"
+      },
+      {
+        "effect": "+5 пуль в широком веере, обычный расход",
+        "id": "spammer.wave.040",
+        "max": 1,
+        "name": "Веерная батарея",
+        "rarity": "E",
+        "requires": "",
+        "scope": "spammer",
+        "source": "wave"
+      }
+    ],
+    "projects": [
+      {
+        "effect": "Всем игрокам +250 HP, +12 брони, +5 HP/с",
+        "name": "Медицинская программа"
+      },
+      {
+        "effect": "+20% урона, +15% частоты атак, +10% урона боссам",
+        "name": "Военная модернизация"
+      },
+      {
+        "effect": "+35% восстановления ПКМ/Shift, +20% восстановления зарядов и перезарядки оружия",
+        "name": "Оптимизация процессов"
+      },
+      {
+        "effect": "+15% скорости игроков/агентов, +20% сопротивления контролю",
+        "name": "Мобильная инфраструктура"
+      },
+      {
+        "effect": "+30% HP игроков, +50% создаваемых барьеров, −10% получаемого урона",
+        "name": "Защитные технологии"
+      },
+      {
+        "effect": "Агентам/строениям +50% HP, +20% эффективности, регенерация 1% HP/с",
+        "name": "Инженерная поддержка"
+      },
+      {
+        "effect": "+40% HP, +30 брони, восстанавливаемый барьер 15% HP",
+        "name": "Укрепление разработчика"
+      },
+      {
+        "effect": "После волны разработчику +15% максимального HP лечением, агентам/зданиям +25%",
+        "name": "Автоматическое обслуживание"
+      },
+      {
+        "effect": "Один раз на сессию предотвращение гибели критического объекта с 20% HP, −20% получаемого им урона",
+        "name": "Аварийная инфраструктура"
+      },
+      {
+        "effect": "+75% скорости спасения, 75% HP после спасения, защита 4 с",
+        "name": "Спасательная программа"
+      },
+      {
+        "effect": "Каждому +300 денег и скидка 10% в магазине",
+        "name": "Финансовая программа"
+      },
+      {
+        "effect": "+15% урона всем, перераспределение 10 п.п. вероятности магазина из низшей доступной в высшую не легендарную редкость",
+        "name": "Научный прорыв"
+      },
+      {
+        "effect": "Разработчику +20 брони, +50% скорости восстановления барьера, импульс отталкивания раз в 6 с в радиусе 180",
+        "name": "Система безопасности"
+      },
+      {
+        "effect": "+25% магазин (минимум +1), +1 максимум основного заряда, +20% их восстановления; неприменимое пропускается",
+        "name": "Резервное снабжение"
+      },
+      {
+        "effect": "+150 HP, +15% урона, +8% скорости движения, +15% восстановления способностей",
+        "name": "Программа развития"
       }
     ],
     "reach": 70.0,
     "revive": 160,
+    "roster": [
+      {
+        "boss": true,
+        "cost": 0.0,
+        "fam": 0,
+        "hp": 1.0,
+        "key": "shizik",
+        "name": "Шизик",
+        "r": 58.0,
+        "role": "boss",
+        "spd": 86.0
+      },
+      {
+        "boss": true,
+        "cost": 0.0,
+        "fam": 1,
+        "hp": 1.0,
+        "key": "pryanik",
+        "name": "Пряниковая дама",
+        "r": 56.0,
+        "role": "boss",
+        "spd": 88.0
+      },
+      {
+        "boss": true,
+        "cost": 0.0,
+        "fam": 2,
+        "hp": 1.0,
+        "key": "nadoeda",
+        "name": "Надоеда",
+        "r": 60.0,
+        "role": "boss",
+        "spd": 92.0
+      },
+      {
+        "boss": true,
+        "cost": 0.0,
+        "fam": 3,
+        "hp": 1.0,
+        "key": "starets",
+        "name": "Старец",
+        "r": 60.0,
+        "role": "boss",
+        "spd": 88.0
+      },
+      {
+        "boss": true,
+        "cost": 0.0,
+        "fam": 4,
+        "hp": 1.0,
+        "key": "bezumets",
+        "name": "Безумец",
+        "r": 62.0,
+        "role": "boss",
+        "spd": 92.0
+      },
+      {
+        "boss": true,
+        "cost": 0.0,
+        "fam": 5,
+        "hp": 1.0,
+        "key": "svinomatka",
+        "name": "Свиноматка",
+        "r": 64.0,
+        "role": "boss",
+        "spd": 92.0
+      },
+      {
+        "boss": true,
+        "cost": 0.0,
+        "fam": 6,
+        "hp": 1.0,
+        "key": "demon",
+        "name": "Демон",
+        "r": 66.0,
+        "role": "boss",
+        "spd": 96.0
+      },
+      {
+        "boss": true,
+        "cost": 0.0,
+        "fam": 7,
+        "hp": 1.0,
+        "key": "samorodok",
+        "name": "Жирный самородок",
+        "r": 70.0,
+        "role": "boss",
+        "spd": 86.0
+      },
+      {
+        "boss": true,
+        "cost": 0.0,
+        "fam": 8,
+        "hp": 1.0,
+        "key": "chistoe_zlo",
+        "name": "Чистое зло",
+        "r": 62.0,
+        "role": "boss",
+        "spd": 92.0
+      },
+      {
+        "boss": false,
+        "cost": 1.0,
+        "fam": 0,
+        "hp": 26.0,
+        "key": "reptiloid",
+        "name": "Рептилоид",
+        "r": 11.0,
+        "role": "swarm",
+        "spd": 150.0
+      },
+      {
+        "boss": false,
+        "cost": 1.7000000476837158,
+        "fam": 0,
+        "hp": 34.0,
+        "key": "ufo",
+        "name": "Летающая тарелка",
+        "r": 14.0,
+        "role": "ranged",
+        "spd": 112.0
+      },
+      {
+        "boss": false,
+        "cost": 1.899999976158142,
+        "fam": 0,
+        "hp": 40.0,
+        "key": "antilev",
+        "name": "Антилев",
+        "r": 13.0,
+        "role": "special",
+        "spd": 136.0
+      },
+      {
+        "boss": false,
+        "cost": 2.5999999046325684,
+        "fam": 0,
+        "hp": 95.0,
+        "key": "spacejunk",
+        "name": "Космохлам",
+        "r": 24.0,
+        "role": "elite",
+        "spd": 62.0
+      },
+      {
+        "boss": false,
+        "cost": 2.200000047683716,
+        "fam": 0,
+        "hp": 30.0,
+        "key": "badlaunch",
+        "name": "Неудачный запуск",
+        "r": 10.0,
+        "role": "siege",
+        "spd": 185.0
+      },
+      {
+        "boss": false,
+        "cost": 1.0,
+        "fam": 1,
+        "hp": 24.0,
+        "key": "ginger",
+        "name": "Пряник",
+        "r": 10.0,
+        "role": "swarm",
+        "spd": 188.0
+      },
+      {
+        "boss": false,
+        "cost": 2.200000047683716,
+        "fam": 1,
+        "hp": 62.0,
+        "key": "textbook",
+        "name": "Оживший учебник",
+        "r": 17.0,
+        "role": "ranged",
+        "spd": 98.0
+      },
+      {
+        "boss": false,
+        "cost": 2.799999952316284,
+        "fam": 1,
+        "hp": 112.0,
+        "key": "many",
+        "name": "Many",
+        "r": 22.0,
+        "role": "elite",
+        "spd": 86.0
+      },
+      {
+        "boss": false,
+        "cost": 3.5999999046325684,
+        "fam": 1,
+        "hp": 265.0,
+        "key": "much",
+        "name": "Much",
+        "r": 30.0,
+        "role": "elite",
+        "spd": 58.0
+      },
+      {
+        "boss": false,
+        "cost": 2.4000000953674316,
+        "fam": 1,
+        "hp": 72.0,
+        "key": "homework",
+        "name": "Домашнее задание",
+        "r": 16.0,
+        "role": "support",
+        "spd": 104.0
+      },
+      {
+        "boss": false,
+        "cost": 2.5999999046325684,
+        "fam": 2,
+        "hp": 175.0,
+        "key": "ancient",
+        "name": "Древний компьютер",
+        "r": 26.0,
+        "role": "siege",
+        "spd": 66.0
+      },
+      {
+        "boss": false,
+        "cost": 1.7999999523162842,
+        "fam": 2,
+        "hp": 42.0,
+        "key": "cursor",
+        "name": "Безумный курсор",
+        "r": 12.0,
+        "role": "swarm",
+        "spd": 168.0
+      },
+      {
+        "boss": false,
+        "cost": 2.4000000953674316,
+        "fam": 2,
+        "hp": 88.0,
+        "key": "ramus",
+        "name": "Блок Ramus",
+        "r": 20.0,
+        "role": "support",
+        "spd": 82.0
+      },
+      {
+        "boss": false,
+        "cost": 2.200000047683716,
+        "fam": 2,
+        "hp": 78.0,
+        "key": "syserror",
+        "name": "Системная ошибка",
+        "r": 18.0,
+        "role": "siege",
+        "spd": 112.0
+      },
+      {
+        "boss": false,
+        "cost": 2.5999999046325684,
+        "fam": 2,
+        "hp": 96.0,
+        "key": "techz",
+        "name": "Техническое задание",
+        "r": 16.0,
+        "role": "siege",
+        "spd": 132.0
+      },
+      {
+        "boss": false,
+        "cost": 3.0,
+        "fam": 2,
+        "hp": 130.0,
+        "key": "tracemode",
+        "name": "Модуль TRACE MODE 6",
+        "r": 22.0,
+        "role": "siege",
+        "spd": 78.0
+      },
+      {
+        "boss": false,
+        "cost": 2.299999952316284,
+        "fam": 3,
+        "hp": 40.0,
+        "key": "recursion",
+        "name": "Рекурсия",
+        "r": 15.0,
+        "role": "special",
+        "spd": 100.0
+      },
+      {
+        "boss": false,
+        "cost": 1.0,
+        "fam": 3,
+        "hp": 26.0,
+        "key": "bug",
+        "name": "Баг",
+        "r": 11.0,
+        "role": "swarm",
+        "spd": 150.0
+      },
+      {
+        "boss": false,
+        "cost": 1.7999999523162842,
+        "fam": 3,
+        "hp": 34.0,
+        "key": "process",
+        "name": "Процесс",
+        "r": 14.0,
+        "role": "ranged",
+        "spd": 108.0
+      },
+      {
+        "boss": false,
+        "cost": 1.899999976158142,
+        "fam": 3,
+        "hp": 30.0,
+        "key": "pointer",
+        "name": "Указатель",
+        "r": 12.0,
+        "role": "siege",
+        "spd": 118.0
+      },
+      {
+        "boss": false,
+        "cost": 2.700000047683716,
+        "fam": 3,
+        "hp": 55.0,
+        "key": "memleak",
+        "name": "Утечка памяти",
+        "r": 16.0,
+        "role": "elite",
+        "spd": 72.0
+      },
+      {
+        "boss": false,
+        "cost": 2.4000000953674316,
+        "fam": 3,
+        "hp": 45.0,
+        "key": "scheduler",
+        "name": "Планировщик",
+        "r": 15.0,
+        "role": "support",
+        "spd": 96.0
+      },
+      {
+        "boss": false,
+        "cost": 1.100000023841858,
+        "fam": 4,
+        "hp": 22.0,
+        "key": "discharge",
+        "name": "Электрический разряд",
+        "r": 9.0,
+        "role": "swarm",
+        "spd": 300.0
+      },
+      {
+        "boss": false,
+        "cost": 1.899999976158142,
+        "fam": 4,
+        "hp": 36.0,
+        "key": "capacitor",
+        "name": "Конденсатор",
+        "r": 14.0,
+        "role": "ranged",
+        "spd": 96.0
+      },
+      {
+        "boss": false,
+        "cost": 2.200000047683716,
+        "fam": 4,
+        "hp": 44.0,
+        "key": "inductor",
+        "name": "Катушка индуктивности",
+        "r": 16.0,
+        "role": "support",
+        "spd": 84.0
+      },
+      {
+        "boss": false,
+        "cost": 2.0,
+        "fam": 4,
+        "hp": 70.0,
+        "key": "resistor",
+        "name": "Резистор",
+        "r": 17.0,
+        "role": "swarm",
+        "spd": 68.0
+      },
+      {
+        "boss": false,
+        "cost": 2.0999999046325684,
+        "fam": 4,
+        "hp": 38.0,
+        "key": "acsource",
+        "name": "Источник переменного тока",
+        "r": 15.0,
+        "role": "ranged",
+        "spd": 100.0
+      },
+      {
+        "boss": false,
+        "cost": 1.600000023841858,
+        "fam": 4,
+        "hp": 30.0,
+        "key": "imaginary",
+        "name": "Мнимая единица",
+        "r": 12.0,
+        "role": "swarm",
+        "spd": 190.0
+      },
+      {
+        "boss": false,
+        "cost": 2.299999952316284,
+        "fam": 4,
+        "hp": 40.0,
+        "key": "elecnode",
+        "name": "Электрический узел",
+        "r": 15.0,
+        "role": "support",
+        "spd": 92.0
+      },
+      {
+        "boss": false,
+        "cost": 1.0,
+        "fam": 5,
+        "hp": 32.0,
+        "key": "dbrow",
+        "name": "Строка таблицы",
+        "r": 11.0,
+        "role": "swarm",
+        "spd": 158.0
+      },
+      {
+        "boss": false,
+        "cost": 3.200000047683716,
+        "fam": 5,
+        "hp": 280.0,
+        "key": "dbelephant",
+        "name": "Postgres-слон",
+        "r": 27.0,
+        "role": "siege",
+        "spd": 54.0
+      },
+      {
+        "boss": false,
+        "cost": 2.5999999046325684,
+        "fam": 5,
+        "hp": 78.0,
+        "key": "dbadmin",
+        "name": "pgAdmin",
+        "r": 16.0,
+        "role": "ranged",
+        "spd": 92.0
+      },
+      {
+        "boss": false,
+        "cost": 2.5,
+        "fam": 5,
+        "hp": 92.0,
+        "key": "dbfkey",
+        "name": "Внешний ключ",
+        "r": 15.0,
+        "role": "support",
+        "spd": 82.0
+      },
+      {
+        "boss": false,
+        "cost": 2.200000047683716,
+        "fam": 5,
+        "hp": 64.0,
+        "key": "dbindex",
+        "name": "Индекс",
+        "r": 14.0,
+        "role": "support",
+        "spd": 100.0
+      },
+      {
+        "boss": false,
+        "cost": 2.4000000953674316,
+        "fam": 5,
+        "hp": 96.0,
+        "key": "dblock",
+        "name": "Блокировка",
+        "r": 18.0,
+        "role": "siege",
+        "spd": 74.0
+      },
+      {
+        "boss": false,
+        "cost": 2.5999999046325684,
+        "fam": 5,
+        "hp": 82.0,
+        "key": "dbduplicate",
+        "name": "Дубликат",
+        "r": 15.0,
+        "role": "special",
+        "spd": 104.0
+      },
+      {
+        "boss": false,
+        "cost": 2.700000047683716,
+        "fam": 5,
+        "hp": 124.0,
+        "key": "dbtwins",
+        "name": "Близнецы",
+        "r": 17.0,
+        "role": "special",
+        "spd": 116.0
+      },
+      {
+        "boss": false,
+        "cost": 1.7000000476837158,
+        "fam": 5,
+        "hp": 36.0,
+        "key": "dbrat",
+        "name": "Подвальная крыса",
+        "r": 11.0,
+        "role": "siege",
+        "spd": 208.0
+      },
+      {
+        "boss": false,
+        "cost": 2.0,
+        "fam": 6,
+        "hp": 46.0,
+        "key": "ntcp",
+        "name": "TCP",
+        "r": 14.0,
+        "role": "ranged",
+        "spd": 108.0
+      },
+      {
+        "boss": false,
+        "cost": 1.600000023841858,
+        "fam": 6,
+        "hp": 34.0,
+        "key": "nudp",
+        "name": "UDP",
+        "r": 12.0,
+        "role": "swarm",
+        "spd": 128.0
+      },
+      {
+        "boss": false,
+        "cost": 2.5999999046325684,
+        "fam": 6,
+        "hp": 72.0,
+        "key": "nrouter",
+        "name": "Маршрутизатор",
+        "r": 17.0,
+        "role": "support",
+        "spd": 88.0
+      },
+      {
+        "boss": false,
+        "cost": 2.5,
+        "fam": 6,
+        "hp": 64.0,
+        "key": "nswitch",
+        "name": "Коммутатор",
+        "r": 16.0,
+        "role": "ranged",
+        "spd": 100.0
+      },
+      {
+        "boss": false,
+        "cost": 2.4000000953674316,
+        "fam": 6,
+        "hp": 118.0,
+        "key": "nfirewall",
+        "name": "Firewall",
+        "r": 19.0,
+        "role": "support",
+        "spd": 0.0
+      },
+      {
+        "boss": false,
+        "cost": 2.5,
+        "fam": 6,
+        "hp": 86.0,
+        "key": "ndhcp",
+        "name": "DHCP",
+        "r": 16.0,
+        "role": "support",
+        "spd": 92.0
+      },
+      {
+        "boss": false,
+        "cost": 2.700000047683716,
+        "fam": 6,
+        "hp": 74.0,
+        "key": "nworm",
+        "name": "Сетевой червь",
+        "r": 15.0,
+        "role": "siege",
+        "spd": 118.0
+      },
+      {
+        "boss": false,
+        "cost": 1.7999999523162842,
+        "fam": 6,
+        "hp": 44.0,
+        "key": "nping",
+        "name": "Ping",
+        "r": 13.0,
+        "role": "support",
+        "spd": 116.0
+      },
+      {
+        "boss": false,
+        "cost": 1.2000000476837158,
+        "fam": 7,
+        "hp": 30.0,
+        "key": "impulse",
+        "name": "Импульс",
+        "r": 11.0,
+        "role": "swarm",
+        "spd": 165.0
+      },
+      {
+        "boss": false,
+        "cost": 2.0,
+        "fam": 7,
+        "hp": 42.0,
+        "key": "harmonic",
+        "name": "Гармоника",
+        "r": 14.0,
+        "role": "ranged",
+        "spd": 100.0
+      },
+      {
+        "boss": false,
+        "cost": 2.0999999046325684,
+        "fam": 7,
+        "hp": 58.0,
+        "key": "filter",
+        "name": "Фильтр",
+        "r": 16.0,
+        "role": "support",
+        "spd": 86.0
+      },
+      {
+        "boss": false,
+        "cost": 2.299999952316284,
+        "fam": 7,
+        "hp": 62.0,
+        "key": "amplifier",
+        "name": "Усилитель",
+        "r": 15.0,
+        "role": "support",
+        "spd": 94.0
+      },
+      {
+        "boss": false,
+        "cost": 2.200000047683716,
+        "fam": 7,
+        "hp": 46.0,
+        "key": "whitenoise",
+        "name": "Белый шум",
+        "r": 14.0,
+        "role": "ranged",
+        "spd": 118.0
+      },
+      {
+        "boss": false,
+        "cost": 1.7000000476837158,
+        "fam": 7,
+        "hp": 34.0,
+        "key": "phantom",
+        "name": "Фазовый фантом",
+        "r": 12.0,
+        "role": "swarm",
+        "spd": 152.0
+      },
+      {
+        "boss": false,
+        "cost": 2.4000000953674316,
+        "fam": 7,
+        "hp": 52.0,
+        "key": "relay",
+        "name": "Ретранслятор",
+        "r": 15.0,
+        "role": "special",
+        "spd": 96.0
+      },
+      {
+        "boss": false,
+        "cost": 1.899999976158142,
+        "fam": 7,
+        "hp": 38.0,
+        "key": "parasite",
+        "name": "Спектральный паразит",
+        "r": 12.0,
+        "role": "special",
+        "spd": 138.0
+      },
+      {
+        "boss": false,
+        "cost": 2.9000000953674316,
+        "fam": 7,
+        "hp": 92.0,
+        "key": "admin",
+        "name": "Администратор",
+        "r": 21.0,
+        "role": "support",
+        "spd": 74.0
+      },
+      {
+        "boss": false,
+        "cost": 2.5999999046325684,
+        "fam": 7,
+        "hp": 70.0,
+        "key": "observer",
+        "name": "Наблюдатель",
+        "r": 17.0,
+        "role": "ranged",
+        "spd": 88.0
+      },
+      {
+        "boss": false,
+        "cost": 2.200000047683716,
+        "fam": 8,
+        "hp": 56.0,
+        "key": "integral",
+        "name": "Интеграл",
+        "r": 16.0,
+        "role": "ranged",
+        "spd": 92.0
+      },
+      {
+        "boss": false,
+        "cost": 3.0,
+        "fam": 8,
+        "hp": 115.0,
+        "key": "matrix",
+        "name": "Матрица",
+        "r": 26.0,
+        "role": "elite",
+        "spd": 56.0
+      },
+      {
+        "boss": false,
+        "cost": 2.4000000953674316,
+        "fam": 8,
+        "hp": 62.0,
+        "key": "graph",
+        "name": "Граф",
+        "r": 16.0,
+        "role": "support",
+        "spd": 90.0
+      },
+      {
+        "boss": false,
+        "cost": 2.0,
+        "fam": 8,
+        "hp": 46.0,
+        "key": "series",
+        "name": "Бесконечный ряд",
+        "r": 14.0,
+        "role": "special",
+        "spd": 112.0
+      },
+      {
+        "boss": false,
+        "cost": 2.200000047683716,
+        "fam": 8,
+        "hp": 50.0,
+        "key": "randomvar",
+        "name": "Случайная величина",
+        "r": 15.0,
+        "role": "special",
+        "spd": 118.0
+      },
+      {
+        "boss": false,
+        "cost": 1.899999976158142,
+        "fam": 8,
+        "hp": 38.0,
+        "key": "function",
+        "name": "Функция",
+        "r": 13.0,
+        "role": "swarm",
+        "spd": 128.0
+      },
+      {
+        "boss": false,
+        "cost": 2.5,
+        "fam": 8,
+        "hp": 66.0,
+        "key": "distribution",
+        "name": "Распределение",
+        "r": 18.0,
+        "role": "ranged",
+        "spd": 84.0
+      },
+      {
+        "boss": false,
+        "cost": 2.700000047683716,
+        "fam": 8,
+        "hp": 74.0,
+        "key": "singularity",
+        "name": "Сингулярность",
+        "r": 17.0,
+        "role": "special",
+        "spd": 104.0
+      },
+      {
+        "boss": false,
+        "cost": 3.5999999046325684,
+        "fam": 8,
+        "hp": 155.0,
+        "key": "infinity",
+        "name": "Бесконечность",
+        "r": 24.0,
+        "role": "elite",
+        "spd": 68.0
+      }
+    ],
     "v": 8
   },
   {
@@ -1157,6 +5691,8 @@
     "enemies": [
       {
         "art": "shizik",
+        "boss": true,
+        "elite": false,
         "hp": 800.0,
         "id": 101,
         "max_hp": 800.0,
@@ -1170,6 +5706,8 @@
       },
       {
         "art": "reptiloid",
+        "boss": false,
+        "elite": false,
         "hp": 60.0,
         "id": 102,
         "max_hp": 60.0,
@@ -1183,6 +5721,8 @@
       },
       {
         "art": "ufo",
+        "boss": false,
+        "elite": false,
         "hp": 75.0,
         "id": 103,
         "max_hp": 75.0,
@@ -1196,6 +5736,8 @@
       },
       {
         "art": "antilev",
+        "boss": false,
+        "elite": false,
         "hp": 60.0,
         "id": 104,
         "max_hp": 60.0,
@@ -1209,6 +5751,8 @@
       },
       {
         "art": "reptiloid",
+        "boss": false,
+        "elite": false,
         "hp": 60.0,
         "id": 105,
         "max_hp": 60.0,
@@ -1237,11 +5781,13 @@
       "drones": [],
       "fronts": [],
       "heat": {},
+      "infections": {},
       "lines": [],
       "needles": [],
       "pull": null,
       "resonance": {},
       "rifts": [],
+      "shapes": [],
       "units": [],
       "weakened": {}
     },
@@ -1250,6 +5796,7 @@
     "mode": "practice",
     "objectives": [
       {
+        "armor": 0.0,
         "critical": true,
         "hp": 500.0,
         "id": 1,
@@ -1260,6 +5807,7 @@
           "shield": 0.0
         },
         "r": 42.0,
+        "reduction": 0.0,
         "x": 1840.0,
         "y": 2200.0
       }
@@ -1275,6 +5823,7 @@
         "aura": 0.0,
         "boost_until": 0,
         "class": 0,
+        "confirmed": false,
         "dash_ticks": 0,
         "dead": false,
         "downed_until": 0,
@@ -1294,6 +5843,7 @@
           "profile": 0,
           "progress": 0,
           "regen": 0.0,
+          "slots": 0,
           "speed": 0.0,
           "stock": 0,
           "volley": [
@@ -1301,9 +5851,11 @@
             0.0
           ]
         },
+        "last_tx": 0,
         "levels": {},
         "max_hp": 100,
         "missiles": 0,
+        "offer": null,
         "online": true,
         "primary_until": 0,
         "protection": {
@@ -1315,10 +5867,51 @@
         "rescue": 0,
         "secondary_until": 0,
         "shift_until": 0,
+        "stats": {
+          "adrenaline": 0,
+          "aura": {
+            "armor": 0.0,
+            "damage": 0.0,
+            "haste": 0.0,
+            "projectile": 0.0,
+            "rate": 0.0,
+            "regen": 0.0,
+            "resistance": 0.0,
+            "shield": 0.0,
+            "speed": 0.0
+          },
+          "bonuses": {},
+          "completed": 0,
+          "last_chance": false,
+          "projects": [],
+          "slow_until": 0,
+          "tonic": {
+            "armor": 0.0,
+            "damage": 0.0,
+            "haste": 0.0,
+            "rate": 0.0,
+            "regen": 0.0,
+            "reload": 0.0,
+            "speed": 0.0,
+            "until": 0
+          }
+        },
+        "vote": null,
+        "wallet": 0,
         "x": 2020.0,
         "y": 2160.0
       }
     ],
+    "run": {
+      "ballot": [],
+      "budget": 0,
+      "credited": 0,
+      "difficulty": 0,
+      "emergency_used": false,
+      "left": 0,
+      "projects": [],
+      "remaining": 0
+    },
     "session": 2,
     "snapshot_id": 0,
     "sweeps": [],
@@ -1343,6 +5936,8 @@
     "enemies": [
       {
         "art": "shizik",
+        "boss": true,
+        "elite": false,
         "hp": 800.0,
         "id": 101,
         "max_hp": 800.0,
@@ -1356,6 +5951,8 @@
       },
       {
         "art": "reptiloid",
+        "boss": false,
+        "elite": false,
         "hp": 60.0,
         "id": 102,
         "max_hp": 60.0,
@@ -1369,6 +5966,8 @@
       },
       {
         "art": "ufo",
+        "boss": false,
+        "elite": false,
         "hp": 75.0,
         "id": 103,
         "max_hp": 75.0,
@@ -1382,6 +5981,8 @@
       },
       {
         "art": "antilev",
+        "boss": false,
+        "elite": false,
         "hp": 60.0,
         "id": 104,
         "max_hp": 60.0,
@@ -1395,6 +5996,8 @@
       },
       {
         "art": "reptiloid",
+        "boss": false,
+        "elite": false,
         "hp": 60.0,
         "id": 105,
         "max_hp": 60.0,
@@ -1433,11 +6036,13 @@
       "drones": [],
       "fronts": [],
       "heat": {},
+      "infections": {},
       "lines": [],
       "needles": [],
       "pull": null,
       "resonance": {},
       "rifts": [],
+      "shapes": [],
       "units": [],
       "weakened": {}
     },
@@ -1446,6 +6051,7 @@
     "mode": "practice",
     "objectives": [
       {
+        "armor": 0.0,
         "critical": true,
         "hp": 500.0,
         "id": 1,
@@ -1456,6 +6062,7 @@
           "shield": 0.0
         },
         "r": 42.0,
+        "reduction": 0.0,
         "x": 1840.0,
         "y": 2200.0
       }
@@ -1471,6 +6078,7 @@
         "aura": 0.0,
         "boost_until": 0,
         "class": 0,
+        "confirmed": false,
         "dash_ticks": 0,
         "dead": false,
         "downed_until": 0,
@@ -1490,6 +6098,7 @@
           "profile": 0,
           "progress": 0,
           "regen": 0.0,
+          "slots": 0,
           "speed": 0.0,
           "stock": 0,
           "volley": [
@@ -1497,9 +6106,11 @@
             0.0
           ]
         },
+        "last_tx": 0,
         "levels": {},
         "max_hp": 100,
         "missiles": 0,
+        "offer": null,
         "online": true,
         "primary_until": 0,
         "protection": {
@@ -1511,10 +6122,51 @@
         "rescue": 0,
         "secondary_until": 0,
         "shift_until": 0,
+        "stats": {
+          "adrenaline": 0,
+          "aura": {
+            "armor": 0.0,
+            "damage": 0.0,
+            "haste": 0.0,
+            "projectile": 0.0,
+            "rate": 0.0,
+            "regen": 0.0,
+            "resistance": 0.0,
+            "shield": 0.0,
+            "speed": 0.0
+          },
+          "bonuses": {},
+          "completed": 0,
+          "last_chance": false,
+          "projects": [],
+          "slow_until": 0,
+          "tonic": {
+            "armor": 0.0,
+            "damage": 0.0,
+            "haste": 0.0,
+            "rate": 0.0,
+            "regen": 0.0,
+            "reload": 0.0,
+            "speed": 0.0,
+            "until": 0
+          }
+        },
+        "vote": null,
+        "wallet": 0,
         "x": 2020.0,
         "y": 2160.0
       }
     ],
+    "run": {
+      "ballot": [],
+      "budget": 0,
+      "credited": 0,
+      "difficulty": 0,
+      "emergency_used": false,
+      "left": 0,
+      "projects": [],
+      "remaining": 0
+    },
     "session": 2,
     "snapshot_id": 0,
     "sweeps": [],
@@ -1539,6 +6191,8 @@
     "enemies": [
       {
         "art": "shizik",
+        "boss": true,
+        "elite": false,
         "hp": 800.0,
         "id": 101,
         "max_hp": 800.0,
@@ -1552,6 +6206,8 @@
       },
       {
         "art": "reptiloid",
+        "boss": false,
+        "elite": false,
         "hp": 60.0,
         "id": 102,
         "max_hp": 60.0,
@@ -1565,6 +6221,8 @@
       },
       {
         "art": "ufo",
+        "boss": false,
+        "elite": false,
         "hp": 75.0,
         "id": 103,
         "max_hp": 75.0,
@@ -1578,6 +6236,8 @@
       },
       {
         "art": "antilev",
+        "boss": false,
+        "elite": false,
         "hp": 60.0,
         "id": 104,
         "max_hp": 60.0,
@@ -1591,6 +6251,8 @@
       },
       {
         "art": "reptiloid",
+        "boss": false,
+        "elite": false,
         "hp": 60.0,
         "id": 105,
         "max_hp": 60.0,
@@ -1629,11 +6291,13 @@
       "drones": [],
       "fronts": [],
       "heat": {},
+      "infections": {},
       "lines": [],
       "needles": [],
       "pull": null,
       "resonance": {},
       "rifts": [],
+      "shapes": [],
       "units": [],
       "weakened": {}
     },
@@ -1642,6 +6306,7 @@
     "mode": "practice",
     "objectives": [
       {
+        "armor": 0.0,
         "critical": true,
         "hp": 500.0,
         "id": 1,
@@ -1652,6 +6317,7 @@
           "shield": 0.0
         },
         "r": 42.0,
+        "reduction": 0.0,
         "x": 1840.0,
         "y": 2200.0
       }
@@ -1667,6 +6333,7 @@
         "aura": 0.0,
         "boost_until": 0,
         "class": 0,
+        "confirmed": false,
         "dash_ticks": 0,
         "dead": false,
         "downed_until": 0,
@@ -1686,6 +6353,7 @@
           "profile": 0,
           "progress": 0,
           "regen": 0.0,
+          "slots": 0,
           "speed": 0.0,
           "stock": 0,
           "volley": [
@@ -1693,9 +6361,11 @@
             0.0
           ]
         },
+        "last_tx": 0,
         "levels": {},
         "max_hp": 100,
         "missiles": 0,
+        "offer": null,
         "online": true,
         "primary_until": 0,
         "protection": {
@@ -1707,10 +6377,51 @@
         "rescue": 0,
         "secondary_until": 0,
         "shift_until": 0,
+        "stats": {
+          "adrenaline": 0,
+          "aura": {
+            "armor": 0.0,
+            "damage": 0.0,
+            "haste": 0.0,
+            "projectile": 0.0,
+            "rate": 0.0,
+            "regen": 0.0,
+            "resistance": 0.0,
+            "shield": 0.0,
+            "speed": 0.0
+          },
+          "bonuses": {},
+          "completed": 0,
+          "last_chance": false,
+          "projects": [],
+          "slow_until": 0,
+          "tonic": {
+            "armor": 0.0,
+            "damage": 0.0,
+            "haste": 0.0,
+            "rate": 0.0,
+            "regen": 0.0,
+            "reload": 0.0,
+            "speed": 0.0,
+            "until": 0
+          }
+        },
+        "vote": null,
+        "wallet": 0,
         "x": 2020.0,
         "y": 2160.0
       }
     ],
+    "run": {
+      "ballot": [],
+      "budget": 0,
+      "credited": 0,
+      "difficulty": 0,
+      "emergency_used": false,
+      "left": 0,
+      "projects": [],
+      "remaining": 0
+    },
     "session": 2,
     "snapshot_id": 0,
     "sweeps": [],
@@ -1735,6 +6446,8 @@
     "enemies": [
       {
         "art": "shizik",
+        "boss": true,
+        "elite": false,
         "hp": 800.0,
         "id": 101,
         "max_hp": 800.0,
@@ -1748,6 +6461,8 @@
       },
       {
         "art": "reptiloid",
+        "boss": false,
+        "elite": false,
         "hp": 60.0,
         "id": 102,
         "max_hp": 60.0,
@@ -1761,6 +6476,8 @@
       },
       {
         "art": "ufo",
+        "boss": false,
+        "elite": false,
         "hp": 75.0,
         "id": 103,
         "max_hp": 75.0,
@@ -1774,6 +6491,8 @@
       },
       {
         "art": "antilev",
+        "boss": false,
+        "elite": false,
         "hp": 60.0,
         "id": 104,
         "max_hp": 60.0,
@@ -1787,6 +6506,8 @@
       },
       {
         "art": "reptiloid",
+        "boss": false,
+        "elite": false,
         "hp": 60.0,
         "id": 105,
         "max_hp": 60.0,
@@ -1825,11 +6546,13 @@
       "drones": [],
       "fronts": [],
       "heat": {},
+      "infections": {},
       "lines": [],
       "needles": [],
       "pull": null,
       "resonance": {},
       "rifts": [],
+      "shapes": [],
       "units": [],
       "weakened": {}
     },
@@ -1838,6 +6561,7 @@
     "mode": "practice",
     "objectives": [
       {
+        "armor": 0.0,
         "critical": true,
         "hp": 500.0,
         "id": 1,
@@ -1848,6 +6572,7 @@
           "shield": 0.0
         },
         "r": 42.0,
+        "reduction": 0.0,
         "x": 1840.0,
         "y": 2200.0
       }
@@ -1863,6 +6588,7 @@
         "aura": 0.0,
         "boost_until": 0,
         "class": 0,
+        "confirmed": false,
         "dash_ticks": 0,
         "dead": false,
         "downed_until": 0,
@@ -1882,6 +6608,7 @@
           "profile": 0,
           "progress": 0,
           "regen": 0.0,
+          "slots": 0,
           "speed": 0.0,
           "stock": 0,
           "volley": [
@@ -1889,9 +6616,11 @@
             0.0
           ]
         },
+        "last_tx": 0,
         "levels": {},
         "max_hp": 100,
         "missiles": 0,
+        "offer": null,
         "online": true,
         "primary_until": 0,
         "protection": {
@@ -1903,10 +6632,51 @@
         "rescue": 0,
         "secondary_until": 0,
         "shift_until": 0,
+        "stats": {
+          "adrenaline": 0,
+          "aura": {
+            "armor": 0.0,
+            "damage": 0.0,
+            "haste": 0.0,
+            "projectile": 0.0,
+            "rate": 0.0,
+            "regen": 0.0,
+            "resistance": 0.0,
+            "shield": 0.0,
+            "speed": 0.0
+          },
+          "bonuses": {},
+          "completed": 0,
+          "last_chance": false,
+          "projects": [],
+          "slow_until": 0,
+          "tonic": {
+            "armor": 0.0,
+            "damage": 0.0,
+            "haste": 0.0,
+            "rate": 0.0,
+            "regen": 0.0,
+            "reload": 0.0,
+            "speed": 0.0,
+            "until": 0
+          }
+        },
+        "vote": null,
+        "wallet": 0,
         "x": 2020.0,
         "y": 2160.0
       }
     ],
+    "run": {
+      "ballot": [],
+      "budget": 0,
+      "credited": 0,
+      "difficulty": 0,
+      "emergency_used": false,
+      "left": 0,
+      "projects": [],
+      "remaining": 0
+    },
     "session": 2,
     "snapshot_id": 0,
     "sweeps": [],

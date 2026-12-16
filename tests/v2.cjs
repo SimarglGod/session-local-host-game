@@ -338,6 +338,69 @@ async function mapsAndModes(url){
     await page.click('#sandbox [data-action=reset]');
     await page.waitForFunction(id=>state.session===id+1 && me.protection.shield===0,session);
     assert.deepEqual(errors,[]);
+    await page.click('#back');
+    await page.waitForSelector('#lobby');
+    await launch('campus','campaign',2);
+    await page.keyboard.down('KeyA');
+    await page.waitForFunction(()=>me.x<1900);
+    await page.keyboard.up('KeyA');
+    await page.screenshot({path:join(out,'campaign.png')});
+    await page.mouse.click(620,380,{button:'right'});
+    await page.waitForFunction(()=>state.phase==='reward'||state.phase==='lost',null,{timeout:30000});
+    assert.equal(await page.evaluate(()=>state.phase),'reward');
+    assert.equal(await page.locator('#decisions .pick').count(),3);
+    await page.screenshot({path:join(out,'reward.png')});
+    await page.locator('#decisions button').first().click();
+    await page.waitForSelector('#proceed');
+    assert.equal(await page.evaluate(()=>me.wallet),150);
+    await page.screenshot({path:join(out,'market.png')});
+    await page.click('[data-price="150"]');
+    await page.waitForFunction(()=>me.offer && me.wallet===0);
+    const offer=await page.evaluate(()=>me.offer);
+    await page.reload();
+    await page.waitForSelector('#decisions .pick');
+    assert.deepEqual(await page.evaluate(()=>me.offer),offer);
+    await page.locator('#decisions button').nth(1).click();
+    await page.click('#proceed');
+    await page.waitForFunction(()=>state.wave===2 && state.phase==='practice');
+    assert.equal(await page.evaluate(k=>me.levels[k],offer.choices[1]),1);
+    assert.deepEqual(errors,[]);
+    for(const wave of [2,3,4]){
+      await page.waitForFunction(w=>state.phase==='practice'&&state.wave===w,wave);
+      await page.mouse.move(680,320);
+      await page.mouse.down();
+      if(wave===4){
+        await page.waitForFunction(()=>state.bullets.length>0);
+        await page.screenshot({path:join(out,'teacher.png')});
+      }
+      for(let t=0;t<45;t++){
+        const s=await page.evaluate(()=>[state.phase,me.secondary_until<=state.tick,me.hp,state.run.remaining]);
+        if(s[0]!=='practice')break;
+        if(s[1])await page.mouse.click(680,320,{button:'right'});
+        await page.waitForTimeout(600);
+      }
+      await page.mouse.up();
+      const stage=await page.evaluate(()=>[state.phase,state.wave,state.run.remaining,me.hp,me.x,state.enemies.slice(0,3).map(e=>[e.art,e.hp,e.x,e.y])]);
+      assert.equal(stage[0],'reward',JSON.stringify(stage));
+      if(wave===4){
+        assert.equal(await page.locator('#decisions button').count(),5);
+        await page.screenshot({path:join(out,'legendary.png')});
+      }
+      await page.locator('#decisions button').first().click();
+      await page.waitForSelector('#proceed');
+      if(wave===4)break;
+      await page.click('#proceed');
+      if(wave===3){
+        await page.waitForSelector('#decisions .project');
+        assert.equal(await page.locator('#decisions .project').count(),3);
+        await page.screenshot({path:join(out,'ballot.png')});
+        await page.locator('#decisions .project').first().click();
+        await page.waitForFunction(()=>state.run.projects.length===1);
+      }
+    }
+    assert.deepEqual(errors,[]);
+    console.log('PASS project vote and teacher, 5 legendary choices');
+    console.log('PASS campaign wave, choice, shop, paid offer after reload, second wave');
     console.log('PASS Twin, Drill, barrage, solo pause, Complex, aura, sandbox barrier and reset');
   }finally{await browser.close();}
 }

@@ -18,6 +18,11 @@ pub(super) struct Control {
     pub kick: [f32; 2],
     pub channel: u32,
     pub cadence: f32,
+    pub syringes: u32,
+    pub peak: f32,
+    pub contacts: BTreeMap<(u32, u32), u32>,
+    pub aura_targets: BTreeMap<u32, u32>,
+    pub refunds: u32,
     pub automatic: f64,
     pub drone_clock: f64,
     pub history: VecDeque<(u32, f32, f32, f32)>,
@@ -40,6 +45,7 @@ pub(super) struct Kit {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub threshold: Option<u32>,
     pub profile: u32,
+    pub slots: usize,
     pub stock: usize,
     pub next_charge: u32,
     pub order: u8,
@@ -58,15 +64,20 @@ pub(super) struct Kit {
 pub(super) struct Line {
     pub start: [f32; 2],
     pub end: [f32; 2],
+    pub width: f32,
     pub kind: &'static str,
     pub until: u32,
 }
 #[derive(Default, Serialize)]
 pub(super) struct Field {
+    pub shapes: Vec<context::Shape>,
     pub units: Vec<squad::Unit>,
     pub drones: Vec<arsenal::Drone>,
     pub lines: Vec<Line>,
     pub heat: BTreeMap<u32, f32>,
+    #[serde(skip)]
+    pub outbreaks: Vec<infection::Outbreak>,
+    pub infections: BTreeMap<u32, u32>,
     pub needles: Vec<patcher::Needle>,
     pub weakened: BTreeMap<u32, f32>,
     pub fronts: Vec<pusher::Front>,
@@ -95,7 +106,7 @@ impl Field {
 impl Player {
     pub(super) fn ready_alt(&mut self, now: u32, cd: u32) -> bool {
         if std::mem::take(&mut self.secondary) && now >= self.secondary_until {
-            self.secondary_until = now + cd * HZ;
+            self.secondary_until = now + self.cd(cd, false);
             true
         } else {
             false
@@ -107,10 +118,34 @@ impl Player {
             self.y + self.control.cursor * self.angle.sin(),
         ]
     }
+    fn constraint(&self, now: u32, turn: bool) -> f32 {
+        if self.level("compiler.boss.011") > 0 {
+            return 1.;
+        }
+        let (base, cap) = if self.kit.active > now {
+            (0.10, 0.30)
+        } else if self.fire && self.boost_until <= now {
+            (0.25, 0.50)
+        } else {
+            return 1.;
+        };
+        let b = if turn {
+            base * self.bonus("compiler.turn")
+        } else {
+            self.bonus("compiler.mobility")
+        };
+        base + (cap - base) * b / (cap - base + b)
+    }
     pub(super) fn mobility(&self, now: u32) -> f32 {
         match self.class {
-            Some(4) if self.kit.active > now => 0.1,
-            Some(4) if self.fire && self.boost_until <= now => 0.25,
+            Some(4) => {
+                self.constraint(now, false)
+                    + if self.boost_until > now {
+                        0.4 * self.level("compiler.boss.011") as f32
+                    } else {
+                        0.
+                    }
+            }
             Some(2) if self.boost_until > now => 1.8,
             Some(5) if self.boost_until > now => 1.1,
             _ => 1.,
@@ -119,16 +154,16 @@ impl Player {
     pub(super) fn prepare(&mut self, now: u32) {
         if self.class == Some(4) {
             if self.ready_alt(now, 12) {
-                self.kit.active = now + HZ * 3 / 2;
+                self.kit.active = now + self.duration(1.5, "compiler.secondary_duration");
                 self.shot = now;
             }
             if std::mem::take(&mut self.shift) && now >= self.shift_until {
                 self.boost_until = now + 4 * HZ;
-                self.shift_until = now + 10 * HZ;
+                self.shift_until = now + self.cd(10, true);
             }
             let delta = self.control.aim - self.angle;
             let turn = delta.sin().atan2(delta.cos());
-            let max = std::f32::consts::TAU * self.mobility(now) / HZ as f32;
+            let max = std::f32::consts::TAU * self.constraint(now, true) / HZ as f32;
             let a = self.angle + turn.clamp(-max, max);
             self.angle = a.sin().atan2(a.cos());
         }
@@ -139,7 +174,7 @@ impl Player {
         self.kit.next_charge = self.charges.first().copied().unwrap_or_default();
     }
     pub(super) fn spend(&mut self, now: u32, seconds: u32, max: usize) {
-        self.charges.push(now + seconds * HZ);
+        self.charges.push(now + self.charge_ticks(seconds));
         self.refresh(now, max);
     }
     // Preserve fractional cadence rather than rounding every cooldown to whole ticks.
@@ -184,7 +219,7 @@ impl Game {
         if let Some(p) = self.players.values_mut().find(|p| p.class == Some(4)) {
             let alt = p.kit.active > now;
             let firing = p.hp > 0. && p.online && (alt || p.fire);
-            if !firing || alt {
+            if (!firing || alt) && p.level("compiler.boss.005") == 0 {
                 p.control.channel = 0;
                 p.kit.power = 0.;
             }
@@ -193,19 +228,29 @@ impl Game {
                     true
                 } else {
                     p.control.channel += 1;
-                    p.kit.power =
-                        (p.control.channel.saturating_sub(30) as f32 / (2 * HZ) as f32).min(1.);
+                    p.kit.power = (p.control.channel.saturating_sub(30) as f32
+                        * (1. + p.bonus("compiler.energy_haste"))
+                        / (2 * HZ) as f32)
+                        .min(1.);
                     p.control.channel >= 30
                 };
                 let (sin, cos) = p.angle.sin_cos();
                 let start = [p.x, p.y];
-                let length = self.map.distance(start, p.angle, 760., 8.);
+                let width = 16. * (1. + p.bonus("compiler.width"));
+                let length = self.map.distance(
+                    start,
+                    p.angle,
+                    760. * (1. + p.bonus("compiler.range")),
+                    width / 2.,
+                );
                 let mut end = [p.x + cos * length, p.y + sin * length];
                 let mut hits: Vec<_> = self
                     .enemies
                     .iter_mut()
                     .filter(|e| e.hp > 0.)
-                    .filter_map(|e| contact(start, end, [e.x, e.y], e.r + 8.).map(|t| (t, e)))
+                    .filter_map(|e| {
+                        contact(start, end, [e.x, e.y], e.r + width / 2.).map(|t| (t, e))
+                    })
                     .collect();
                 hits.sort_by(|a, b| a.0.total_cmp(&b.0));
                 let pierce = p.level("compiler.wave.001") > 0;
@@ -223,13 +268,24 @@ impl Game {
                             *heat = (*heat + 20. / HZ as f32).min(100.);
                         }
                         if now >= p.shot {
-                            let damage = if alt { 50. } else { 10. * (1. + p.kit.power) };
+                            let damage = if alt {
+                                50. * (1. + p.bonus("compiler.secondary_damage"))
+                            } else {
+                                10. * (1. + p.kit.power) * p.rate()
+                            };
                             let hot =
                                 self.field.heat.get(&e.id).copied().unwrap_or_default() >= 100.;
                             e.impact(
                                 now,
                                 p.id,
-                                damage * if hot { 1.25 } else { 1. },
+                                damage
+                                    * (1. + 0.2 * p.per_boss("compiler.boss.015"))
+                                    * if p.dir == [0., 0.] && p.level("compiler.boss.012") > 0 {
+                                        2.
+                                    } else {
+                                        1.
+                                    }
+                                    * if hot { 1.25 } else { 1. },
                                 &mut self.journal,
                             );
                         }
@@ -239,6 +295,7 @@ impl Game {
                     p.shot = now + HZ / 8;
                 }
                 self.field.lines.push(Line {
+                    width,
                     start,
                     end,
                     kind: if alt {

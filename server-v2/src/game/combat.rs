@@ -72,7 +72,12 @@ impl Game {
                 })
                 .min_by(|a, b| a.1.total_cmp(&b.1));
             if let Some((id, _)) = pick {
-                assisting.push((id, p.id));
+                assisting.push((
+                    id,
+                    p.id,
+                    1. + 0.3 * p.w(2) + 0.75 * p.project(9),
+                    p.project(9) > 0.,
+                ));
             }
         }
         for p in self.players.values_mut().filter(|p| p.downed_until != 0) {
@@ -85,18 +90,20 @@ impl Game {
                     .record(now, "death", p.id, p.id, [p.x, p.y], 0.);
                 continue;
             }
-            let helper = assisting
-                .iter()
-                .find(|(target, _)| *target == p.id)
-                .map(|(_, h)| *h);
+            let helper = assisting.iter().find(|item| item.0 == p.id);
+            let (speed, program) = helper.map_or((1., false), |h| (h.2, h.3));
+            let helper = helper.map(|h| h.1);
             if helper != p.helper {
                 p.rescue = 0;
                 p.helper = helper;
             }
             if let Some(id) = helper {
                 p.rescue += 1;
-                if p.rescue >= REVIVE {
-                    p.revive(now, 0.4);
+                if p.rescue as f32 * speed >= REVIVE as f32 {
+                    p.revive(now, if program { 0.75 } else { 0.4 });
+                    if program {
+                        p.protection.immune_until = now + 4 * HZ;
+                    }
                     self.journal
                         .record(now, "revived", id, p.id, [p.x, p.y], p.hp);
                 }

@@ -3,7 +3,7 @@ const Scene = (() => {
   const {atlas:A,render:R} = window.G;
   const colors = ['#fa6469','#5c9aff','#c490fe','#f8db62','#ff934b','#ff88be','#52dbc7','#66df8d'];
   const names = ['Спамер','Автокомплит','Контекст','Оркестратор','Компилятор','Деплойер','Пушер','Патчер'];
-  const monsters = ['shizik','reptiloid','ufo','antilev'];
+  const monsters = [];
   const quality = document.querySelector('#quality');
   const mini=document.querySelector('#minimap').getContext('2d');
   const modules={power:'aux1',compute:'aux3',service:'aux2',storage:'aux4'};
@@ -25,7 +25,7 @@ const Scene = (() => {
     function dot(obj,r,color){
       mini.fillStyle=color;mini.beginPath();mini.arc(obj.x*k,obj.y*k,r,0,Math.PI*2);mini.fill();
     }
-    for(const e of s.enemies)dot(e,e.art==='shizik'?7:4,'#ff746f');
+    for(const e of s.enemies)dot(e,e.boss?7:4,'#ff746f');
     for(const o of s.objectives)dot(o,o.critical?10:7,o.hp<=0?'#222':o.critical?'#6cbaff':'#8cddcb');
     for(const p of s.players)dot(p,p.id===me.id?7:5,p.hp<=0?'#ffbf56':p.id===me.id?'#fff':colors[p.class]);
     mini.strokeStyle='#ffffff99';mini.lineWidth=2;
@@ -51,7 +51,7 @@ const Scene = (() => {
     A.st(0,'#ff88be');
     A.ag(8,'Т','#ffd462');A.ag(16,'С','#ffe392');
     config.classes.forEach((key,i)=>A.pl(i,names[i],colors[i]));
-    monsters.forEach((key,i)=>A.et(i,key,0,'swarm',!i));
+    config.roster.forEach(({key,fam,role,boss},i)=>{monsters.push(key);A.et(i,key,fam,role,boss)});
     A.pk(0,'missile','#8bd2ff','');
     A.pk(1,'syringe','#74f5a8','');
     art=A.loadArt({cls:config.classes.map(key=>[key]),et:monsters.map((key,i)=>[i,key]),pk:[['missile',0,0,'#8bd2ff'],['syringe',0,0,'#74f5a8']]})
@@ -115,10 +115,21 @@ const Scene = (() => {
       rect(x-18,y+21,36,3,'#151921');
       rect(x-18,y+21,36*hp/max,3,turret?'#ffabdf':'#ffdd71');
     }
+    for(const shape of f.shapes){
+      const color=shape.cancel?'#72ffd7':'#bd9cff';
+      if(shape.orb){
+        sprite('glow',...shape.a,shape.r*4,color,0.42);
+        sprite('disc',...shape.a,shape.r*2,color,0.62);
+        sprite('ring',...shape.a,shape.r*2.08,color);
+      }else{
+        segment(...shape.a,...shape.b,shape.r*2,color,0.28);
+        segment(...shape.a,...shape.b,2,color,0.95);
+      }
+    }
     for(const l of f.lines){
       const aim=l.kind==='aim',beam=l.kind==='beam'||l.kind==='overdrive';
       const color=l.kind==='arc'?'#86d8ff':l.kind==='turret'?'#ffabdf':l.kind==='agent'?'#ffe177':l.kind==='overdrive'?'#ff471f':'#ff9b46';
-      segment(...l.start,...l.end,aim?2:beam?16:3,color,aim?0.48:0.87);
+      segment(...l.start,...l.end,aim?2:l.width,color,aim?0.48:0.87);
       if(beam){
         segment(...l.start,...l.end,5,'#fff6ca');
         sprite('glow',...l.end,76,color,0.8);
@@ -173,6 +184,14 @@ const Scene = (() => {
       if(!low) for(let i=12;i<bw-14;i+=40) rect(x+i,y+10,9,3,'#626b77');
     }
     for(const o of s.objectives){
+      if(o.critical&&o.hp>0){
+        const installed=s.run.projects.slice(-9);
+        installed.forEach((key,i)=>{
+          const a=Math.PI*(1.16+i*0.085),r=o.r*1.82;
+          const tint=['#71edc6','#ff9678','#ffdd75','#78dafa','#9bb9ff'][key%5];
+          sprite('disc',o.x+r*Math.cos(a),o.y+r*Math.sin(a),11,tint);
+        });
+      }
       if(o.protection.shield>0)sprite('ring',o.x,o.y,o.r*3.25,'#a8e8ff');
       if(!low && o.hp>0) sprite('glow',o.x,o.y,high?280:180,'#469aff',0.36);
       sprite('ring',o.x,o.y,o.r*2.9,o.critical?'#57bfff':'#82e1c4',0.55);
@@ -195,9 +214,11 @@ const Scene = (() => {
       R.spr(A.sprites.white,x+length*Math.cos(angle),y+length*Math.sin(angle),4,half_width*2,angle,R.col('#ffaba3'),1,0);
     }
     for(const e of s.enemies){
+      const infections=s.field.infections[e.id];
+      if(infections)R.number(String(infections),e.x+e.r+12,e.y-8,20,R.col('#caff68'),1);
       const heat=s.field.heat[e.id];
       if(heat) sprite('glow',e.x,e.y,e.r*3.4,'#ff7625',0.15+heat*0.006);
-      const boss=e.art==='shizik';
+      const boss=e.boss;
       if(boss){
         const preparing=s.threats.some(t=>s.tick<t.active);
         const casting=s.threats.some(t=>s.tick>=t.active && s.tick<t.fade);
@@ -265,7 +286,7 @@ const Scene = (() => {
         const ink=b.kind==='shard'?'#ffc894':'#77ddff';
         segment(b.x,b.y,b.x-b.vx/65,b.y-b.vy/65,3,ink);
         sprite('disc',b.x,b.y,b.r*2.2,ink);
-      }else if(b.kind==='missile'||b.kind==='auto_missile'){
+      }else if(['missile','auto_missile','barrage'].includes(b.kind)){
         sprite('pk0',b.x,b.y,b.r*3,null,1,Math.atan2(b.vy,b.vx));
       }else{
         if(high) sprite('glow',b.x,b.y,23,'#ffd57d');

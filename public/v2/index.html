@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Сессия · Тренировка</title>
+<title>Сессия · Защита разработчика</title>
 <link rel="icon" href="/assets/players/spamer.svg">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -34,7 +34,12 @@
       <label>Режим <select id="modeChoice" aria-label="Режим">
         <option value="practice">Тренировка</option>
         <option value="drill">Три волны</option>
+        <option value="campaign">Кампания · 36 волн</option>
+        <option value="endless">Вечная сессия</option>
         <option value="sandbox">Песочница</option>
+      </select></label>
+      <label id="diffLabel" hidden>Уровень <select id="difficulty" aria-label="Сложность">
+        <option value="0">Легко</option><option value="1">Обычно</option><option value="2">Сложно</option><option value="3">Кошмар</option>
       </select></label>
     </div>
     <div class="eyebrow">Команда <span id="count"></span></div>
@@ -46,7 +51,7 @@
   </aside>
 </main>
 <div id="hud" hidden>
-  <div id="timing"><span id="time"></span><span id="boss"></span></div>
+  <div id="timing"><span id="time"></span><span id="boss"></span><span id="money" hidden></span></div>
   <div class="meter" id="player"></div><div class="meter" id="developer"></div>
   <div id="hint">WASD · Движение</div>
   <section id="controls" hidden></section>
@@ -79,6 +84,12 @@
   <div id="options"></div>
   <p id="detail"></p>
 </dialog>
+<section id="break" hidden aria-labelledby="breakTitle"><div id="desk">
+  <div class="eyebrow"><span id="round"></span><span class="spacer"></span><span id="purse"></span><span id="seconds"></span></div>
+  <h2 id="breakTitle"></h2><p id="subtitle"></p>
+  <div id="decisions"></div>
+  <div id="actions"></div>
+</div></section>
 <div id="result" hidden><div class="eyebrow">Тренировка</div><h2></h2><p></p></div>
 <div role="status" id="status">Подключение…</div>
 <pre id="stats" hidden></pre>
@@ -87,5 +98,6 @@
 <script src="scene.js"></script>
 <script src="offers.js"></script>
 <script src="snapshot.js"></script>
+<script src="progression.js"></script>
 <script src="client.js"></script>
 </body></html>

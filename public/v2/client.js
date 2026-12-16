@@ -23,10 +23,13 @@ function describe(i){
   const [main,alt,shift,extra]=guide[i];
   return 'ЛКМ · '+main+'     ПКМ · '+alt+'     Shift · '+shift+'\n'+extra;
 }
-const modes={practice:'Тренировка',drill:'Три волны',sandbox:'Песочница'};
+const modes={campaign:'Кампания',endless:'Вечная сессия',practice:'Тренировка',drill:'Три волны',sandbox:'Песочница'};
 const names={dev:'Разработчик',power:'Энергия',compute:'Вычисления',service:'Обслуживание',storage:'Резерв'};
 const messages={
   unavailable:'Талант ещё не доступен',ineligible:'Проверьте класс и уровень таланта',
+  pool:'Недостаточно доступных направлений. Смените фокус. Деньги сохранены.',
+  invalid_vote:'Голос уже принят или голосование закрыто',funds:'Недостаточно средств',
+  invalid_tx:'Проверьте сумму и получателя',shop_closed:'Магазин закрыт',invalid_offer:'Выбор уже принят или время истекло',
   no_boss:'Шизик побеждён. Начните новую волну.',
   full:'Все восемь мест заняты',duplicate:'Это место уже занято в другой вкладке',
   in_progress:'Тренировка уже идёт',version:'Версия клиента устарела',occupied:'Класс уже занят',
@@ -99,7 +102,11 @@ function lobby(){
   $('mapChoice').value=state.map_id;
   $('modeChoice').value=state.mode;
   $('modeChoice').disabled=$('mapChoice').disabled=state.host!==me.id;
-  $('mission').textContent=state.mode==='sandbox'?'Хост управляет сценой через F2. Для спасения союзника удерживайте E.':
+  const campaign=['campaign','endless'].includes(state.mode);
+  $('diffLabel').hidden=!campaign;
+  $('difficulty').disabled=state.host!==me.id;
+  $('difficulty').value=state.run.difficulty;
+  $('mission').textContent=campaign?(state.mode==='campaign'?'Защитите разработчиков в 27 волнах и победите 9 преподавателей.':'Все семейства врагов с первой волны. После девятого этапа преподаватели выступают парами.'):state.mode==='sandbox'?'Хост управляет сценой через F2. Для спасения союзника удерживайте E.':
     'Защитите '+(state.map_id==='twin'?'обоих разработчиков':'разработчика')+
     (state.mode==='drill'?' в трёх волнах по ':' в течение ')+config.limit/config.hz+' с. Для спасения союзника удерживайте E.';
   $('count').textContent=state.players.length+' / '+config.classes.length;
@@ -137,7 +144,7 @@ function update(next){
   config.map=config.maps[state.map_id];
   document.querySelector('.mode').textContent=config.map.title+' · '+modes[state.mode];
   me=state.players.find(p=>p.id===config.id);
-  if(reset||next.paused)clearInput();
+  if(reset||next.paused||next.phase!=='practice')clearInput();
   if(reset){
     seq=0;
     lastFrame=0;
@@ -157,22 +164,28 @@ function update(next){
   $('hud').hidden=waiting;
   $('restart').hidden=$('back').hidden=waiting || me.id!==state.host || replay;
   $('result').hidden=!['won','lost'].includes(state.phase);
+  drawProgression();
   if(waiting){lobby();return;}
   if(!$('result').hidden){
+    $('result').querySelector('.eyebrow').textContent=modes[state.mode]+' · Волна '+state.wave;
     $('result').querySelector('h2').textContent=state.phase==='won'?'Зачёт!':'Попробуйте ещё';
     $('result').querySelector('p').textContent=me.id===state.host?'Начните заново или вернитесь в лобби.':'Ожидаем решения хоста.';
   }
-  $('time').textContent=state.mode==='sandbox'?(me.id===state.host?'F2':'∞'):(state.mode==='drill'?state.wave+'/3 · ':'')+
+  const series=['campaign','endless'].includes(state.mode);
+  $('money').hidden=!series;
+  $('money').textContent=me.wallet+' ₽ · Проекты '+state.run.projects.length;
+  $('money').title=state.run.projects.map(i=>config.projects[i].name).join('\n');
+  $('time').textContent=series?'Волна '+state.wave+(state.mode==='campaign'?'/36':''):state.mode==='sandbox'?(me.id===state.host?'F2':'∞'):(state.mode==='drill'?state.wave+'/3 · ':'')+
     Math.ceil((config.limit-state.tick+state.wave_start)/config.hz)+' с';
-  const boss=state.enemies.find(e=>e.art==='shizik');
-  $('boss').textContent=boss?'I  ·  Шизик   '+Math.ceil(100*boss.hp/boss.max_hp)+'%':'Врагов '+state.enemies.length;
+  const bosses=state.enemies.filter(e=>e.boss);
+  $('boss').textContent=bosses.length?bosses.map(e=>config.roster.find(t=>t.key===e.art).name+' '+Math.ceil(100*e.hp/e.max_hp)+'%').join(' · '):'Врагов '+(series?state.run.remaining:state.enemies.length);
   const targets=state.objectives.filter(o=>o.critical);
   $('minimap').title=state.objectives.map(o=>names[o.kind]+' '+Math.ceil(o.hp)+' / '+o.max_hp).join('\n');
   const total=targets.reduce((hp,o)=>hp+o.hp,0);
   const shield=targets[0].protection.shield;
   const title=targets.length===1?'Разработчик'+(shield?' ◈ '+Math.ceil(shield):''):
-    'А '+Math.ceil(targets[0].hp)+'   Б '+Math.ceil(targets[1].hp);
-  meter('developer',title,total,config.dev_max*targets.length);
+    targets.map((o,i)=>(i?'Б ':'А ')+Math.ceil(o.hp)+(o.protection.shield?' ◈ '+Math.ceil(o.protection.shield):'')).join('   ');
+  meter('developer',title,total,targets.reduce((sum,o)=>sum+o.max_hp,0));
   meter('player',Scene.names[me.class]+(me.protection.shield?' ◈ '+Math.ceil(me.protection.shield):''),me.hp,me.max_hp);
   const secs=until=>Math.ceil(Math.max(0,until-state.tick)/config.hz);
   const ability=(key,until)=>key+' '+(secs(until)||'✓');
@@ -182,12 +195,14 @@ function update(next){
   const unitCount=state.field.units.filter(u=>u.owner===me.id && !u.until).length;
   const stock=k.stock+(k.next_charge?' · +1 через '+secs(k.next_charge)+' с':'');
   const resource=['Патроны '+magazine,'Ракеты '+me.missiles,ability('Расширение',me.primary_until),
-    profiles[k.profile]+' · '+orders[k.order]+' · '+unitCount+'/5 · Заряды '+stock,'Энергия '+Math.round(k.power*100)+'%',
-    k.progress?'Улучшение '+Math.floor(100*k.progress/(3*config.hz))+'%':'Турели '+unitCount+'/8 · Заряды '+stock,
+    profiles[k.profile]+' · '+orders[k.order]+' · '+unitCount+'/'+(k.slots||5)+' · Заряды '+stock,'Энергия '+Math.round(k.power*100)+'%',
+    k.progress?'Улучшение '+Math.floor(100*k.progress/(3*config.hz))+'%':'Турели '+unitCount+'/'+(k.slots||8)+' · Заряды '+stock,
     'Волны '+stock,'Шприцы '+magazine+' · '+k.hits+'/5'];
   const statusKey=(label,end,active)=>secs(active)>0?label+' ● '+secs(active):ability(label,end);
   $('hint').textContent=me.hp<=0?'Наблюдение':resource[me.class]+'   /   '+
     statusKey('ПКМ',me.secondary_until,k.active)+'   /   '+statusKey('Shift',me.shift_until,me.boost_until)+'   /   Tab';
+  if(me.stats.tonic.until>state.tick)$('hint').textContent+=' · Препараты '+secs(me.stats.tonic.until)+' с';
+  if(me.stats.slow_until>state.tick)$('hint').textContent+=' · Замедление '+secs(me.stats.slow_until)+' с';
   const [factor,doubled,extra]=k.formula||[];
   const formula=me.class===7 && keys.has('KeyQ');
   $('controls').hidden=!keys.has('Tab')&&!formula;
@@ -195,6 +210,7 @@ function update(next){
     (me.class===7?'\nДоза ×'+factor+(extra?' · ×'+doubled+' с шансом '+extra+'%':'')+' · лечение 4 за дозу · урон 9 · мутаций '+k.mutations:'')+
     (me.class===3?'\nV · Профиль агента · '+profiles[k.profile]:'')+
     (me.class===6?'\nДо разрыва · '+k.threshold+' попаданий':'')+
+    state.run.projects.map(i=>'\n◆ '+config.projects[i].name).join('')+
     config.playable.filter(t=>me.levels[t.id]).map(t=>'\n'+t.name+' · '+me.levels[t.id]).join('');
   const team=state.players.filter(p=>p.id!==me.id);
   $('team').textContent=team.map(p=>Scene.names[p.class]+'   '+(!p.online?'Нет связи':p.dead?'Погиб':p.downed_until?'✚ '+secs(p.downed_until)+' с':Math.ceil(p.hp)+' HP')).join('\n');
@@ -209,6 +225,7 @@ function update(next){
   $('rescue').textContent=me.dead?'Возвращение после волны':me.downed_until?'До гибели '+secs(me.downed_until)+' с':
     ally?'Удерживайте E · '+Math.floor(ally.rescue/config.revive*100)+'%':selection;
 }
+$('difficulty').onchange=()=>command('difficulty',{value:Number($('difficulty').value)});
 $('mapChoice').onchange=$('modeChoice').onchange=()=>command('configure',{map:$('mapChoice').value,mode:$('modeChoice').value});
 $('pause').onclick=()=>command('pause',{value:!state.paused});
 for(const button of document.querySelectorAll('#sandbox [data-action]'))button.onclick=()=>command('sandbox',{action:button.dataset.action});
@@ -225,11 +242,21 @@ function syncGrants(){
   }
   const recipient=state.players.find(p=>p.id===Number(target.value));
   if(!recipient)return;
-  const cards=config.playable.filter(t=>t.scope===config.classes[recipient.class]);
+  const cards=config.playable.filter(t=>t.scope==='common'||t.scope===config.classes[recipient.class]);
   const revision=target.value+JSON.stringify(recipient.levels);
   if(menuKey!==revision){
     const previous=talent.value;
-    talent.replaceChildren(...cards.map(t=>new Option(t.name+' · '+(recipient.levels[t.id]||0)+'/'+(t.max??'∞'),t.id)));
+    talent.replaceChildren();
+    for(const [kind,label] of Object.entries({wave:'Волна',boss:'Преподаватель',shop:'Магазин'})){
+      for(const common of [false,true]){
+        const group=document.createElement('optgroup');
+        group.label=label+' · '+(common?'Общие':Scene.names[recipient.class]);
+        for(const t of cards.filter(t=>t.source===kind && (t.scope==='common')===common)){
+          group.append(new Option(t.name+' · '+(recipient.levels[t.id]||0)+'/'+(t.max??'∞'),t.id));
+        }
+        if(group.children.length)talent.append(group);
+      }
+    }
     if(cards.some(c=>c.id===previous))talent.value=previous;
     menuKey=revision;
   }
@@ -244,7 +271,7 @@ $('give').onclick=()=>command('grant',{player:Number($('recipient').value),talen
 $('ready').onclick=()=>command('ready',{value:!me.ready});
 $('start').onclick=()=>command('start');
 $('release').onclick=()=>command('release');
-$('restart').onclick=()=>{if(confirm('Начать тренировку заново для всей команды?'))command('restart',{confirm:true});};
+$('restart').onclick=()=>{if(confirm('Начать сессию заново для всей команды?'))command('restart',{confirm:true});};
 $('back').onclick=()=>{if(confirm('Вернуть всю команду в лобби?'))command('lobby',{confirm:true});};
 function clearInput(){keys.clear();fire=false;}
 function input(shift=false,secondary=false,action=null){
@@ -265,7 +292,7 @@ window.addEventListener('keydown',e=>{
     e.preventDefault();if(!e.repeat){$('sandbox').hidden=!$('sandbox').hidden;syncGrants();}return;
   }
   if(e.code==='Tab' && state?.phase==='practice')e.preventDefault();
-  if(!e.repeat && !state?.paused){
+  if(!e.repeat && state?.phase==='practice' && !state.paused){
     keys.add(e.code);
     input(e.code.startsWith('Shift'),false,e.code==='KeyQ'?'cycle':e.code==='KeyX'?'remove':e.code==='KeyV'?'profile':null);
   }

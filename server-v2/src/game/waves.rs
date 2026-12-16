@@ -7,6 +7,13 @@ pub enum Mode {
     Practice,
     Drill,
     Sandbox,
+    Campaign,
+    Endless,
+}
+impl Mode {
+    pub fn campaign(self) -> bool {
+        matches!(self, Self::Campaign | Self::Endless)
+    }
 }
 
 #[derive(Serialize)]
@@ -18,12 +25,15 @@ pub(super) struct Objective {
     pub critical: bool,
     pub(super) kind: String,
     pub hp: f32,
-    max_hp: f32,
+    pub max_hp: f32,
+    pub armor: f32,
+    pub reduction: f32,
     pub(super) protection: Protection,
 }
 impl Objective {
     pub fn damage(&mut self, now: u32, raw: f32) -> f32 {
-        self.protection.damage(&mut self.hp, now, raw, 0.)
+        self.protection
+            .damage(&mut self.hp, now, raw * (1. - self.reduction), self.armor)
     }
 }
 
@@ -98,6 +108,8 @@ impl Game {
                 critical,
                 hp,
                 max_hp: hp,
+                armor: 0.,
+                reduction: 0.,
                 protection: Protection::default(),
             });
         }
@@ -116,7 +128,14 @@ impl Game {
         }
         self.next += 1;
         self.enemies.push(Enemy {
+            motion: Default::default(),
+            condition: Default::default(),
             id: self.next,
+            boss: art == "shizik",
+            elite: false,
+            weight: 0,
+            speed: 0.,
+            role: "training",
             art,
             x,
             y,
@@ -129,6 +148,13 @@ impl Game {
     }
     pub(super) fn spawn_wave(&mut self) {
         self.field.new_wave();
+        for p in self.players.values_mut() {
+            p.stats.last_chance = false;
+        }
+        if self.mode.campaign() {
+            self.plan_wave();
+            return;
+        }
         let [x, y] = self.center();
         for (art, dx, dy) in [
             ("shizik", 0., -224.),
@@ -149,7 +175,8 @@ impl Game {
         }
     }
     pub(super) fn advance_mobs(&mut self) {
-        for e in self.enemies.iter_mut().filter(|e| e.art != "shizik") {
+        let power = self.intensity();
+        for e in self.enemies.iter_mut().filter(|e| !e.boss) {
             let Some((goal, point)) = self.flow.route([e.x, e.y]) else {
                 continue;
             };
@@ -159,7 +186,10 @@ impl Game {
                 if self.tick % HZ == 0 {
                     let amount = o.damage(
                         self.tick,
-                        4. * self.field.weakened.get(&e.id).copied().unwrap_or(1.),
+                        (if e.role == "siege" { 7. } else { 4. })
+                            * power
+                            * e.condition.output(self.tick)
+                            * self.field.weakened.get(&e.id).copied().unwrap_or(1.),
                     );
                     self.journal
                         .record(self.tick, "objective_hit", e.id, o.id, [o.x, o.y], amount);
@@ -168,8 +198,14 @@ impl Game {
             }
             let [x, y] = if dist < 120. { [o.x, o.y] } else { point };
             let d = (x - e.x).hypot(y - e.y);
-            let stride = if self.map_id == "twin" { 90. } else { 45. } / HZ as f32;
-            let fraction = (stride / d).min(1.);
+            let stride = if e.speed > 0. {
+                e.speed
+            } else if self.map_id == "twin" {
+                90.
+            } else {
+                45.
+            } / HZ as f32;
+            let fraction = (stride * e.condition.mobility(self.tick) / d).min(1.);
             let (nx, ny) = (e.x + (x - e.x) * fraction, e.y + (y - e.y) * fraction);
             if self.map.free(nx, ny, e.r) {
                 e.x = nx;
@@ -185,6 +221,10 @@ impl Game {
                 self.journal
                     .record(self.tick, "respawn", p.id, p.id, [p.x, p.y], p.hp);
             }
+        }
+        if self.mode.campaign() {
+            self.rewards();
+            return;
         }
         if self.mode != Mode::Drill || self.wave >= 3 {
             self.phase = "won";

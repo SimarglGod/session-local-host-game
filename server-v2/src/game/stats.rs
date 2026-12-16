@@ -1,0 +1,306 @@
+use super::*;
+pub(super) const WAVE: [&str; 21] = [
+    "common.wave.001",
+    "common.wave.002",
+    "common.wave.003",
+    "common.wave.004",
+    "common.wave.005",
+    "common.wave.006",
+    "common.wave.007",
+    "common.wave.008",
+    "common.wave.009",
+    "common.wave.010",
+    "common.wave.011",
+    "common.wave.012",
+    "common.wave.013",
+    "common.wave.014",
+    "common.wave.015",
+    "common.wave.016",
+    "common.wave.017",
+    "common.wave.018",
+    "common.wave.019",
+    "common.wave.020",
+    "common.wave.021",
+];
+pub(super) const BOSS: [&str; 15] = [
+    "common.boss.001",
+    "common.boss.002",
+    "common.boss.003",
+    "common.boss.004",
+    "common.boss.005",
+    "common.boss.006",
+    "common.boss.007",
+    "common.boss.008",
+    "common.boss.009",
+    "common.boss.010",
+    "common.boss.011",
+    "common.boss.012",
+    "common.boss.013",
+    "common.boss.014",
+    "common.boss.015",
+];
+use std::collections::VecDeque;
+
+#[derive(Default, Serialize)]
+pub(super) struct Stats {
+    pub aura: context::Support,
+    pub tonic: patcher::Tonic,
+    pub bonuses: BTreeMap<String, f32>,
+    pub projects: Vec<u8>,
+    pub completed: u32,
+    pub slow_until: u32,
+    pub adrenaline: u32,
+    pub last_chance: bool,
+    #[serde(skip)]
+    pub armor_buffs: VecDeque<u32>,
+    #[serde(skip)]
+    pub kills: VecDeque<u32>,
+}
+#[derive(Default, Clone, Copy)]
+pub(super) struct Offense {
+    pub ordinary: f32,
+    pub elite: f32,
+    pub boss: f32,
+    pub critical: bool,
+}
+impl Player {
+    pub(super) fn per_boss(&self, key: &str) -> f32 {
+        (self.stats.completed / 4 * self.level(key)) as f32
+    }
+    pub(super) fn bonus(&self, key: &str) -> f32 {
+        self.stats.bonuses.get(key).copied().unwrap_or_default()
+    }
+    pub(super) fn project(&self, id: u8) -> f32 {
+        self.stats.projects.iter().filter(|&&i| i == id).count() as f32
+    }
+    pub(super) fn w(&self, n: usize) -> f32 {
+        self.level(WAVE[n - 1]) as f32
+    }
+    pub(super) fn l(&self, n: usize) -> f32 {
+        self.level(BOSS[n - 1]) as f32
+    }
+    pub(super) fn recalculate(&mut self, catalog: &Catalog) {
+        self.stats.bonuses.clear();
+        for (id, level) in &self.levels {
+            if let Some(m) = catalog.shop.get(id) {
+                for (raw, unit) in &m.values {
+                    let pct = matches!(
+                        unit.as_str(),
+                        "percent" | "haste_percent" | "percentage_points"
+                    );
+                    let key = if pct && m.stat == "spammer.magazine" {
+                        "spammer.magazine_pct"
+                    } else {
+                        &m.stat
+                    };
+                    *self.stats.bonuses.entry(key.into()).or_default() +=
+                        (*raw as f32) * (*level as f32) * if pct { 0.01 } else { 1. };
+                }
+            }
+        }
+        let bosses = self.stats.completed / 4;
+        let progress = self.l(14) * (40 * self.stats.completed + 60 * bosses) as f32;
+        let base = HP[self.class.unwrap()] as f32
+            + self.bonus("common.hp")
+            + 250. * self.project(0)
+            + 150. * self.project(14)
+            + progress;
+        let total = base
+            * (1. + self.w(14) + 2. * self.w(20) + 0.3 * self.project(4))
+            * (1. - 0.3 * self.w(11))
+            * (1. - 0.2 * self.w(13))
+            * (1. - 0.4 * self.w(19))
+            * (1. + self.l(3));
+        let max = total.round().max(1.) as u32;
+        if self.hp > 0. {
+            self.hp = (self.hp + max.saturating_sub(self.max_hp) as f32).min(max as f32);
+        }
+        self.max_hp = max;
+        self.refresh_build();
+    }
+    pub(super) fn offense(&self, early: bool) -> Offense {
+        let progress = (self.stats.completed + self.stats.completed / 4) as f32;
+        let base = 1.
+            + 0.10 * self.per_boss("spammer.boss.014")
+            + self.stats.tonic.damage
+            + self.bonus("common.damage")
+            + 0.75 * self.w(11)
+            + 2. * self.w(21)
+            + self.l(13) * 0.03 * progress
+            + self.stats.kills.len() as f32 * 0.02
+            + 0.2 * self.project(1)
+            + 0.15 * (self.project(11) + self.project(14))
+            + if early { 0.25 * self.w(6) } else { 0. };
+        let factor =
+            (1. + self.stats.aura.damage) * (1. - 0.05 * self.w(10)) * (1. + 0.5 * self.l(5));
+        let ordinary =
+            (base + 0.15 * self.w(3) + 0.75 * self.w(18)) * (1. - 0.25 * self.w(17)) * factor;
+        let elite = (base + 0.2 * self.w(4)) * factor;
+        let boss = (base + 0.2 * self.w(4) + 1.25 * self.w(17) + 0.1 * self.project(1))
+            * (1. - 0.25 * self.w(18))
+            * factor;
+        Offense {
+            ordinary,
+            elite,
+            boss,
+            critical: self.l(6) > 0.,
+        }
+    }
+    pub(super) fn armor(&self) -> f32 {
+        (ARMOR[self.class.unwrap()]
+            + self.stats.aura.armor
+            + self.stats.tonic.armor
+            + self.bonus("common.armor")
+            + 12. * self.project(0)
+            + 40. * self.w(12)
+            + 4. * (1. + 0.5 * self.l(4)) * self.stats.armor_buffs.len() as f32)
+            * (1. + self.kit.armor)
+            * (1. + self.l(11))
+    }
+    pub(super) fn speed(&self, now: u32) -> f32 {
+        let b = self.bonus("common.move")
+            + 0.03 * self.per_boss("spammer.boss.014")
+            + 0.25 * self.w(10)
+            + 0.15 * self.project(3)
+            + 0.08 * self.project(14)
+            + self.l(15) * 0.01 * (self.stats.completed + self.stats.completed / 4) as f32
+            + self.kit.speed
+            + self.stats.aura.speed
+            + self.stats.tonic.speed
+            + if now < self.stats.adrenaline {
+                0.3 * (1. + 0.5 * self.l(4))
+            } else {
+                0.
+            };
+        (1. + 2. * b / (2. + b))
+            * (1. - 0.15 * self.w(12))
+            * (1. - 0.25 * self.w(20))
+            * if now < self.stats.slow_until { 0.7 } else { 1. }
+    }
+    pub(super) fn recovery(&self) -> f32 {
+        (REGEN[self.class.unwrap()]
+            + self.stats.aura.regen
+            + self.stats.tonic.regen
+            + self.bonus("common.regen")
+            + 5. * self.project(0))
+            * (1. + self.kit.regen + self.w(13))
+            * (1. - 0.3 * self.w(14))
+            * (1. + self.l(10))
+    }
+    pub(super) fn healing(&self) -> f32 {
+        (1. + self.bonus("common.healing")) * (1. + self.l(10))
+    }
+    pub(super) fn shield(&self) -> f32 {
+        1. + self.bonus("common.barrier") + 2. * self.w(19) + 0.5 * self.project(4)
+    }
+    pub(super) fn rate(&self) -> f32 {
+        1. + 0.1 * self.per_boss("spammer.boss.014")
+            + self.stats.aura.rate
+            + self.stats.tonic.rate
+            + self.bonus("common.primary_rate")
+            + 0.15 * self.project(1)
+    }
+    pub(super) fn cd(&self, seconds: u32, shift: bool) -> u32 {
+        let (key, fast, slow) = if shift {
+            ("common.shift_haste", 16, 15)
+        } else {
+            ("common.secondary_haste", 15, 16)
+        };
+        let haste = 1.
+            + self.stats.aura.haste
+            + self.stats.tonic.haste
+            + self.bonus(key)
+            + self.w(fast)
+            + 0.35 * self.project(2)
+            + 0.15 * self.project(14);
+        ((seconds * HZ) as f32 / (haste * (1. - 0.25 * self.w(slow)) * (1. + self.l(8))))
+            .ceil()
+            .max(1.) as u32
+    }
+    pub(super) fn duration(&self, base: f32, key: &str) -> u32 {
+        ((base + self.bonus(key)) * HZ as f32).round() as u32
+    }
+    pub(super) fn magazine(&self) -> u32 {
+        let size = match self.class {
+            Some(0) => {
+                (40. + self.bonus("spammer.magazine")) * (1. + self.bonus("spammer.magazine_pct"))
+            }
+            Some(7) => 30. + self.bonus("patcher.magazine"),
+            _ => 0.,
+        };
+        (size * (1. + 0.25 * self.project(13))).round() as u32
+    }
+    pub(super) fn reload_ticks(&self) -> u32 {
+        (96. / (1.
+            + self.stats.tonic.reload
+            + self.bonus(if self.class == Some(7) {
+                "patcher.reload"
+            } else {
+                "spammer.reload"
+            })
+            + 0.2 * self.project(2)))
+        .ceil()
+        .max(1.) as u32
+    }
+    pub(super) fn charge_ticks(&self, seconds: u32) -> u32 {
+        let key = match self.class {
+            Some(1) => "autocomplete.charge_haste",
+            Some(3) => "orchestrator.charge_haste",
+            Some(5) => "deployer.charge_haste",
+            _ => "pusher.charge_haste",
+        };
+        ((HZ * seconds) as f32
+            / (1.
+                + self.stats.tonic.reload
+                + 0.15 * self.per_boss("deployer.boss.013")
+                + self.bonus(key)
+                + 0.2 * (self.project(2) + self.project(13))))
+        .ceil()
+        .max(1.) as u32
+    }
+}
+impl Game {
+    pub(super) fn before_combat(&mut self) {
+        for p in self.players.values_mut() {
+            while p.stats.armor_buffs.front().is_some_and(|&t| t <= self.tick) {
+                p.stats.armor_buffs.pop_front();
+            }
+            while p.stats.kills.front().is_some_and(|&t| t <= self.tick) {
+                p.stats.kills.pop_front();
+            }
+            if p.hp > 0. && self.tick % (8 * HZ) == 0 && p.l(7) > 0. {
+                p.protection.shield += p.max_hp as f32 * 0.2 * p.shield();
+            }
+            self.journal
+                .power
+                .insert(p.id, p.offense(self.tick - self.wave_start <= 15 * HZ));
+        }
+    }
+    pub(super) fn after_combat(&mut self) {
+        for ev in self
+            .journal
+            .events
+            .iter()
+            .rev()
+            .take_while(|e| e.tick == self.tick)
+        {
+            let Some(p) = self.players.get_mut(&ev.actor) else {
+                continue;
+            };
+            if ev.kind == "enemy_hit" && p.w(1) > 0. {
+                let gain = ev.amount * 0.01 * p.w(1) * p.healing();
+                combat::heal(&mut p.hp, p.max_hp as f32, gain);
+            }
+            if ev.kind == "enemy_defeated" {
+                let refund = (p.w(8) * HZ as f32 * 0.1).round() as u32;
+                if refund > 0 {
+                    p.shift_until = p.shift_until.saturating_sub(refund);
+                    p.secondary_until = p.secondary_until.saturating_sub(refund);
+                }
+                if p.l(2) > 0. {
+                    p.stats.kills.push_back(self.tick + 6 * HZ);
+                }
+            }
+        }
+    }
+}

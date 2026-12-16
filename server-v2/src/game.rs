@@ -6,12 +6,17 @@ use std::collections::BTreeMap;
 
 mod abilities;
 mod arsenal;
+mod campaign;
 mod combat;
+mod context;
+mod infection;
 mod nav;
 mod patcher;
+mod progression;
 mod pusher;
 mod specialists;
 mod squad;
+mod stats;
 pub mod stream;
 mod talents;
 #[cfg(test)]
@@ -81,6 +86,32 @@ pub enum Command {
     Pause {
         value: bool,
     },
+    Difficulty {
+        value: u8,
+    },
+    Buy {
+        wave: u32,
+        tx: u32,
+        price: u32,
+        focus: String,
+    },
+    Transfer {
+        wave: u32,
+        tx: u32,
+        to: u32,
+        amount: u32,
+    },
+    Choose {
+        offer: u32,
+        talent: String,
+    },
+    Vote {
+        wave: u32,
+        project: u8,
+    },
+    Continue {
+        wave: u32,
+    },
     Grant {
         player: u32,
         talent: String,
@@ -149,6 +180,12 @@ pub struct Player {
     #[serde(skip)]
     overload_until: u32,
     angle: f32,
+    wallet: u32,
+    offer: Option<progression::Offer>,
+    confirmed: bool,
+    vote: Option<u8>,
+    last_tx: u32,
+    stats: stats::Stats,
     levels: BTreeMap<String, u32>,
     kit: specialists::Kit,
     #[serde(skip)]
@@ -194,12 +231,29 @@ impl Player {
         self.secondary = false;
     }
     fn hit(&mut self, now: u32, amount: f32) -> f32 {
-        let lost = self.protection.damage(
-            &mut self.hp,
-            now,
-            amount,
-            ARMOR[self.class.unwrap()] * (1. + self.kit.armor),
-        );
+        let armor = self.armor();
+        let amount = amount
+            * (1. + 0.5 * self.w(21))
+            * (1. - 0.30 * self.l(9))
+            * (1. - 0.10 * self.project(4));
+        let lost = self.protection.damage(&mut self.hp, now, amount, armor);
+        if lost > 0. {
+            if self.w(7) > 0. {
+                self.stats.adrenaline = now + 2 * HZ;
+            }
+            let limit = self.w(5) as usize * 5;
+            if limit > 0 {
+                if self.stats.armor_buffs.len() >= limit {
+                    self.stats.armor_buffs.pop_front();
+                }
+                self.stats.armor_buffs.push_back(now + 4 * HZ);
+            }
+            if self.hp == 0. && self.l(1) > 0. && !self.stats.last_chance {
+                self.stats.last_chance = true;
+                self.hp = self.max_hp as f32 * 0.3;
+                self.protection.immune_until = now + 2 * HZ;
+            }
+        }
         if lost > 0. && self.hp == 0. {
             self.downed_until = now + HZ * 30;
             self.stop_input();
@@ -219,6 +273,18 @@ impl Player {
 struct Enemy {
     id: u32,
     protection: Protection,
+    boss: bool,
+    elite: bool,
+    #[serde(skip)]
+    motion: campaign::Motion,
+    #[serde(skip)]
+    condition: patcher::Condition,
+    #[serde(skip)]
+    role: &'static str,
+    #[serde(skip)]
+    speed: f32,
+    #[serde(skip)]
+    weight: u32,
     art: &'static str,
     x: f32,
     y: f32,
@@ -267,6 +333,8 @@ struct Event {
 
 #[derive(Default)]
 struct Journal {
+    crit_rng: Option<StdRng>,
+    power: BTreeMap<u32, stats::Offense>,
     seq: u64,
     events: std::collections::VecDeque<Event>,
 }
@@ -309,6 +377,7 @@ pub struct Game {
     pub map_id: String,
     pub mode: Mode,
     pub wave: u32,
+    pub run: progression::Run,
     pub paused: bool,
     wave_start: u32,
     objectives: Vec<Objective>,
@@ -330,6 +399,7 @@ impl Default for Game {
             flow,
             mode: Mode::Practice,
             wave: 0,
+            run: Default::default(),
             paused: false,
             wave_start: 0,
             objectives: vec![],
@@ -433,6 +503,33 @@ impl Game {
                 self.paused = value;
                 self.players.get_mut(&id).unwrap().stop_input();
             }
+            Command::Difficulty { value } => {
+                if id != self.host {
+                    return Err("host_only");
+                }
+                if self.phase != "lobby" || value > 3 {
+                    return Err("invalid_difficulty");
+                }
+                self.run.difficulty = value;
+                for p in self.players.values_mut() {
+                    p.ready = false;
+                }
+            }
+            Command::Buy {
+                wave,
+                tx,
+                price,
+                focus,
+            } => return self.buy(id, wave, tx, price, &focus),
+            Command::Transfer {
+                wave,
+                tx,
+                to,
+                amount,
+            } => return self.transfer(id, wave, tx, to, amount),
+            Command::Choose { offer, talent } => return self.choose(id, offer, talent),
+            Command::Vote { wave, project } => return self.vote(id, wave, project),
+            Command::Continue { wave } => return self.proceed(id, wave),
             Command::Grant { player, talent } => return self.grant(id, player, talent),
             Command::Sandbox { action } => {
                 if id != self.host {
@@ -490,10 +587,10 @@ impl Game {
                 if reload
                     && p.hp > 0.
                     && matches!(p.class, Some(0 | 7))
-                    && p.ammo < if p.class == Some(7) { 30 } else { 40 }
+                    && p.ammo < p.magazine()
                     && p.reload == 0
                 {
-                    p.reload = 96;
+                    p.reload = p.reload_ticks();
                 }
             }
             _ if self.phase != "lobby" => return Err("in_progress"),
@@ -532,6 +629,10 @@ impl Game {
         self.session += 1;
         self.tick = 0;
         self.next = 100;
+        self.run = progression::Run {
+            difficulty: self.run.difficulty,
+            ..Default::default()
+        };
         self.journal = Journal::default();
         self.sweeps.clear();
         self.field = Default::default();
@@ -568,10 +669,19 @@ impl Game {
         });
     }
     pub fn step(&mut self) {
+        if self.intermission() && self.players.values().any(|p| p.online) {
+            self.advance_intermission();
+            return;
+        }
         if self.paused || self.phase != "practice" || !self.players.values().any(|p| p.online) {
             return;
         }
         self.tick += 1;
+        for p in self.players.values_mut() {
+            if p.stats.tonic.until <= self.tick {
+                p.stats.tonic = Default::default();
+            }
+        }
         while self
             .journal
             .events
@@ -580,32 +690,38 @@ impl Game {
         {
             self.journal.events.pop_front();
         }
+        self.support();
         if self.tick % HZ == 0 {
             self.auxiliary_effects();
             for p in self.players.values_mut() {
-                combat::heal(
-                    &mut p.hp,
-                    p.max_hp as f32,
-                    REGEN[p.class.unwrap()] * (1. + p.kit.regen),
-                );
+                let regen = p.recovery();
+                combat::heal(&mut p.hp, p.max_hp as f32, regen);
             }
         }
+        self.before_combat();
         self.spatial.rebuild(&self.enemies);
         self.abilities();
+        self.geometry();
         self.automation();
         self.specialists();
+        self.spread();
         self.projectiles();
+        self.after_combat();
+        if self.mode.campaign() {
+            self.credit();
+        }
         self.enemies.retain(|e| e.hp > 0.);
         self.field.cleanup(&self.enemies);
         let [dx, dy] = self.center();
-        let boss = self.enemies.iter().any(|e| e.art == "shizik");
-        let intensity = self
-            .enemies
-            .iter()
-            .find(|e| e.art == "shizik")
-            .and_then(|e| self.field.weakened.get(&e.id))
-            .copied()
-            .unwrap_or(1.);
+        let boss = self.enemies.iter().any(|e| e.boss);
+        let intensity = self.intensity()
+            * self
+                .enemies
+                .iter()
+                .find(|e| e.boss)
+                .and_then(|e| self.field.weakened.get(&e.id))
+                .copied()
+                .unwrap_or(1.);
         if !boss {
             for t in &self.threats {
                 self.journal
@@ -614,7 +730,10 @@ impl Game {
             self.threats.clear();
         }
         self.advance_mobs();
-        if boss && (self.tick - 1) % (HZ * 3) == 0 {
+        if self.mode.campaign() {
+            self.campaign_attacks();
+        }
+        if !self.mode.campaign() && boss && (self.tick - self.wave_start - 1) % (HZ * 3) == 0 {
             let mut targets: Vec<_> = self
                 .players
                 .values()
@@ -630,6 +749,7 @@ impl Game {
             }
         }
         self.threats.retain(|t| self.tick < t.end);
+        let mut struck = std::collections::BTreeSet::new();
         for t in self
             .threats
             .iter_mut()
@@ -642,7 +762,9 @@ impl Game {
                     }
                 }
                 for o in &mut self.objectives {
-                    if (o.x - t.x).hypot(o.y - t.y) <= t.r + o.r {
+                    if (o.x - t.x).hypot(o.y - t.y) <= t.r + o.r
+                        && (!self.mode.campaign() || struck.insert(o.id))
+                    {
                         let amount = o.damage(self.tick, 24. * intensity);
                         self.journal.record(
                             self.tick,
@@ -678,12 +800,14 @@ impl Game {
         }
         self.field.units.retain(|u| u.hp > 0.);
         self.rescue_step();
+        self.emergency();
         if self.objectives.iter().any(|o| o.critical && o.hp <= 0.)
             || self.players.values().all(|p| p.hp <= 0.)
         {
             self.phase = "lost";
         } else if self.mode != Mode::Sandbox
-            && (self.tick - self.wave_start >= LIMIT || self.enemies.is_empty())
+            && ((!self.mode.campaign() && self.tick - self.wave_start >= LIMIT)
+                || (self.enemies.is_empty() && self.run.pending.is_empty()))
         {
             self.finish_wave();
         }
@@ -691,7 +815,7 @@ impl Game {
     pub fn welcome(&self, id: u32) -> Value {
         let card = &self.catalog.cards[CARD];
         let (amount, unit) = &self.catalog.shop[CARD].values[0];
-        json!({"op":"welcome","playable":self.playable(),"v":PROTOCOL,"id":id,"hz":HZ,"limit":LIMIT,"dev_max":DEV_MAX,"maps":maps(),"reach":combat::REACH,"revive":combat::REVIVE,
+        json!({"op":"welcome","roster":campaign::roster(),"projects":serde_json::from_str::<BTreeMap<String,Value>>(include_str!("../data/projects.json")).unwrap().into_values().collect::<Vec<_>>(),"playable":self.playable(),"v":PROTOCOL,"id":id,"hz":HZ,"limit":LIMIT,"dev_max":DEV_MAX,"maps":maps(),"reach":combat::REACH,"revive":combat::REVIVE,
             "classes":CLASSES,"hp":HP,"card":{"id":CARD,"name":card.name,"effect":card.effect,
                 "rarity":card.rarity,"before":HP[0],"after":HP[0] as f64 + amount,"unit":unit}})
     }
@@ -720,6 +844,7 @@ impl Game {
             bullets: &'a [Bullet],
             threats: &'a [Threat],
             sweeps: &'a [abilities::Sweep],
+            run: &'a progression::Run,
             field: &'a specialists::Field,
             events: &'a std::collections::VecDeque<Event>,
         }
@@ -742,6 +867,7 @@ impl Game {
             bullets: &self.bullets,
             threats: &self.threats,
             sweeps: &self.sweeps,
+            run: &self.run,
             field: &self.field,
             events: &self.journal.events,
         })

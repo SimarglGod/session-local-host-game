@@ -7,14 +7,18 @@ pub(super) struct Unit {
     pub owner: u32,
     pub x: f32,
     pub y: f32,
+    #[serde(skip)]
+    pub aura: context::Support,
+    pub shield: f32,
     pub hp: f32,
-    max_hp: f32,
+    pub max_hp: f32,
     pub turret: bool,
     pub until: u32,
     escort: Option<u32>,
     pub level: u32,
     pub profile: u32,
     pub barrels: u32,
+    armor: f32,
     angle: f32,
     #[serde(skip)]
     cooldown: f32,
@@ -28,6 +32,8 @@ impl Unit {
             x,
             y,
             hp,
+            shield: 0.,
+            aura: Default::default(),
             max_hp: hp,
             turret,
             until: 0,
@@ -35,6 +41,7 @@ impl Unit {
             level: 0,
             profile: 0,
             barrels: 1,
+            armor: 0.,
             angle: 0.,
             cooldown: 0.,
         }
@@ -43,7 +50,10 @@ impl Unit {
         (self.x - x).hypot(self.y - y)
     }
     pub fn hit(&mut self, raw: f32, now: u32, source: u32, log: &mut Journal) {
-        let lost = raw.min(self.hp);
+        let amount = raw * 100. / (100. + self.armor + self.aura.armor);
+        let blocked = self.shield.min(amount);
+        self.shield -= blocked;
+        let lost = (amount - blocked).min(self.hp);
         self.hp -= lost;
         if lost > 0. {
             log.record(now, "unit_hit", source, self.id, [self.x, self.y], lost);
@@ -78,13 +88,22 @@ impl Game {
             .filter(|p| p.hp > 0. && matches!(p.class, Some(3 | 5)))
         {
             let turret = p.class == Some(5);
-            let max = if turret { 8 } else { 5 };
-            let [x, y] = p.cursor();
-            let capacity = 3 + p.level(if turret {
-                "deployer.wave.008"
+            let max = if turret {
+                8 + p.bonus("deployer.slots") as usize
+                    + 2 * p.per_boss("deployer.boss.013") as usize
             } else {
-                "orchestrator.wave.004"
-            }) as usize;
+                5 + p.bonus("orchestrator.slots") as usize
+                    + 2 * p.per_boss("orchestrator.boss.003") as usize
+            };
+            p.kit.slots = max;
+            let [x, y] = p.cursor();
+            let capacity = 3
+                + p.project(13) as usize
+                + p.level(if turret {
+                    "deployer.wave.008"
+                } else {
+                    "orchestrator.wave.004"
+                }) as usize;
             p.refresh(now, capacity);
             if !turret && p.control.action == Some(Action::Profile) {
                 let unlocked = [
@@ -144,8 +163,7 @@ impl Game {
                     p.kit.progress += 1;
                     if p.kit.progress >= 3 * HZ {
                         u.level += 1;
-                        u.max_hp = 150. + 30. * u.level as f32;
-                        u.hp = u.max_hp;
+
                         p.spend(now, 20, capacity);
                         p.kit.progress = 0;
                     }
@@ -192,13 +210,14 @@ impl Game {
             }
             if turret {
                 if p.ready_alt(now, 20) {
-                    p.kit.active = now + 8 * HZ;
+                    p.kit.active = now + p.duration(8., "deployer.secondary_duration");
                 }
                 if std::mem::take(&mut p.shift) && now >= p.shift_until {
                     let amount = 25. + 5. * units.iter().filter(|u| u.owner == p.id).count() as f32;
+                    let amount = amount * p.shield();
                     p.protection.shield += amount;
                     p.boost_until = now + 4 * HZ;
-                    p.shift_until = now + 12 * HZ;
+                    p.shift_until = now + p.cd(12, true);
                     self.journal
                         .record(now, "barrier", p.id, p.id, [p.x, p.y], amount);
                 }
@@ -208,7 +227,7 @@ impl Game {
                     for &(id, px, py) in &team {
                         self.next += 1;
                         let mut u = Unit::new(self.next, p.id, false, [px, py]);
-                        u.until = now + 14 * HZ;
+                        u.until = now + p.duration(14., "orchestrator.secondary_duration");
                         u.escort = Some(id);
                         units.push(u);
                     }
@@ -224,12 +243,51 @@ impl Game {
                 {
                     std::mem::swap(&mut p.x, &mut u.x);
                     std::mem::swap(&mut p.y, &mut u.y);
-                    p.shift_until = now + 6 * HZ;
+                    p.shift_until = now + p.cd(6, true);
                 }
             }
         }
+        let army = units
+            .iter()
+            .filter(|u| !u.turret && u.until == 0 && u.hp > 0.)
+            .count();
         for u in units {
             let owner = &self.players[&u.owner];
+            let formation = if u.turret {
+                1.
+            } else {
+                1. + 0.10
+                    * army.saturating_sub(usize::from(u.until == 0)) as f32
+                    * owner.level("orchestrator.boss.002") as f32
+                    + 0.50
+                        * owner.kit.slots.saturating_sub(army).min(4) as f32
+                        * owner.level("orchestrator.boss.006") as f32
+            };
+            let level = u.level as f32 * (1. + owner.level("deployer.boss.006") as f32);
+            let hp = if u.turret {
+                150. + 30. * level
+            } else {
+                [100., 300., 60.][u.profile as usize]
+            };
+            let max = hp
+                * formation
+                * (1.
+                    + owner.bonus(if u.turret {
+                        "deployer.hp"
+                    } else {
+                        "orchestrator.hp"
+                    })
+                    + 0.5 * owner.project(5));
+            u.hp = (u.hp + (max - u.max_hp).max(0.)).min(max);
+            u.max_hp = max;
+            u.armor = owner.bonus(if u.turret {
+                "deployer.armor"
+            } else {
+                "orchestrator.armor"
+            });
+            if now % HZ == 0 && owner.project(5) > 0. {
+                u.hp = (u.hp + 0.01 * max).min(max);
+            }
             let boost = u.turret && owner.kit.active > now;
             let order = if u.until > 0 { 2 } else { owner.kit.order };
             u.barrels = if u.turret { owner.barrels() } else { 1 };
@@ -243,6 +301,12 @@ impl Game {
                 u.hp = (u.hp + u.max_hp * 0.02 * owner.level("orchestrator.wave.017") as f32)
                     .min(u.max_hp);
             }
+            let range = range
+                * if u.turret {
+                    1. + owner.bonus("deployer.range")
+                } else {
+                    1.
+                };
             let target = self
                 .enemies
                 .iter_mut()
@@ -287,7 +351,12 @@ impl Game {
                 } else {
                     (dest.1 - u.y).atan2(dest.0 - u.x)
                 };
-                let stride = if d < 30. { -180. } else { 260. } / HZ as f32;
+                let stride = (1.
+                    + u.aura.speed
+                    + owner.bonus("orchestrator.move")
+                    + 0.15 * owner.project(3))
+                    * if d < 30. { -180. } else { 260. }
+                    / HZ as f32;
                 let (x, y) = (u.x + a.cos() * stride, u.y + a.sin() * stride);
                 if self.map.free(x, u.y, 14.) {
                     u.x = x;
@@ -296,7 +365,10 @@ impl Game {
                     u.y = y;
                 }
             }
-            let rate = frequency * (1. + 0.10 * u.level as f32) * if boost { 1.5 } else { 1. };
+            let rate = (owner.rate() - owner.stats.aura.rate + u.aura.rate)
+                * frequency
+                * (1. + 0.10 * level)
+                * if boost { 1.5 } else { 1. };
             u.cooldown = (u.cooldown - rate / HZ as f32).max(-rate / HZ as f32);
             let Some(e) = target else { continue };
             let distance = u.dist(e.x, e.y);
@@ -308,11 +380,21 @@ impl Game {
                 continue;
             }
             u.cooldown += 1.;
-            let damage = damage * (1. + 0.15 * u.level as f32) * if boost { 2. } else { 1. };
+            let damage = damage * (1. + u.aura.damage) / (1. + owner.stats.aura.damage)
+                * formation
+                * (1. + 0.2 * owner.project(5))
+                * (1. + 0.15 * level)
+                * if boost { 2. } else { 1. };
             for barrel in 0..u.barrels {
+                let before = e.hp + e.protection.shield;
                 e.impact(now, u.owner, damage, &mut self.journal);
+                if u.turret && owner.level("deployer.boss.002") > 0 {
+                    let dealt = (before - e.hp - e.protection.shield).max(0.);
+                    combat::heal(&mut u.hp, u.max_hp, 0.05 * dealt);
+                }
                 let across = (barrel as f32 - (u.barrels - 1) as f32 / 2.) * 4.;
                 self.field.lines.push(Line {
+                    width: 3.,
                     start: [u.x - u.angle.sin() * across, u.y + u.angle.cos() * across],
                     end: [e.x, e.y],
                     kind: if u.turret { "turret" } else { "agent" },

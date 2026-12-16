@@ -130,3 +130,28 @@ h3 {font-size:17px;margin:6px 0}
 #talentInfo {color:#ced5df;font-size:13px;line-height:1.4}
 #give:enabled {background:var(--amber);color:#191c22}
 body:has(#sandbox:not([hidden])) #minimap {display:none}
+
+#money,#purse {color:var(--amber)}
+#break {position:fixed;inset:68px 0 0;background:#11141bd9;display:grid;place-items:center;overflow:auto;padding:3vw;z-index:1}
+#desk {width:min(100%,1250px);background:#21252d;border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,42px);box-shadow:0 12px 40px #0005}
+#seconds {font:600 16px monospace;color:white;border-left:1px solid var(--line);padding-left:16px;min-width:65px}
+#subtitle {max-width:none}
+#decisions {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px}
+#actions {display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:24px}
+#actions input {font:inherit;width:85px;background:#32363e;border-radius:8px;padding:8px;color:white;border:1px solid var(--line)}
+#proceed {margin-left:auto}
+#desk .pick {--accent:#c0c6d6;display:flex;flex-direction:column;align-items:flex-start;text-align:left;justify-content:start;padding:20px;gap:14px;min-height:230px;background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 10%,#21252d),#292d36 72%);border-top:3px solid var(--accent)}
+#desk .pick:enabled:is(:hover,:focus-visible),#desk .selected {border-color:var(--accent);box-shadow:0 0 0 2px var(--accent);opacity:1}
+#desk .U {--accent:#83e5bb}
+#desk .R {--accent:#84c7ff}
+#desk .E {--accent:#d4a0ff}
+#desk .L,#desk .project {--accent:var(--amber)}
+#desk .pick small {letter-spacing:1px;font-size:11px}
+#desk .pick small,#desk .pick b {color:var(--accent)}
+#desk .pick strong {font-size:21px;line-height:1.15;hyphens:auto;overflow-wrap:anywhere}
+#desk .pick.L {padding:16px}
+#desk .pick.L strong {font-size:clamp(16px,1.3vw,19px);letter-spacing:-.25px}
+#desk .pick span {color:#dae0eb;font:400 15px/1.5 "Segoe UI",sans-serif}
+#desk .pick b {margin-top:auto}
+#controls {max-height:70vh;overflow:auto}
+@media(max-width:850px){#desk .pick{min-height:150px}#timing{top:105px;flex-wrap:wrap}#break{padding-top:55px}}
