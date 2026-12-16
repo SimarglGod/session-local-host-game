@@ -1,0 +1,6 @@
+OK: structural checks only.
+Cards: 1044 shop families: 57 legendary: 135
+By rarity: {'C': 77, 'U': 207, 'R': 310, 'E': 315, 'L': 135}
+By source: {'shop': 228, 'wave': 681, 'boss': 135}
+OK: revision invariants, scope names, counts, reproducible JSON/Markdown. No game mechanics tested.
+OK: all 1043 previous IDs preserved; 1 new ID.
