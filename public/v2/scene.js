@@ -48,7 +48,7 @@ const Scene = (() => {
     quality.onchange=preset;
     window.addEventListener('resize',()=>R.resize());
     A.dev();
-    A.st(0,'#ff88be');
+    ['#ff88be','#fdab76','#d7adff','#71eabc','#81cbff','#ffdb71','#70efff','#bfccdb'].forEach((color,i)=>A.st(i,color));
     A.ag(8,'Т','#ffd462');A.ag(16,'С','#ffe392');
     config.classes.forEach((key,i)=>A.pl(i,names[i],colors[i]));
     config.roster.forEach(({key,fam,role,boss},i)=>{monsters.push(key);A.et(i,key,fam,role,boss)});
@@ -104,8 +104,11 @@ const Scene = (() => {
     for(const unit of f.units){
       const {x,y,turret,angle,until,level,hp,max_hp:max}=unit;
       if(turret){
-        sprite('st0',x,y,52);
-        for(let i=0;i<unit.barrels;i++){
+        const icon='st'+unit.profile;
+        sprite(A.sprites[icon]?icon:'st0',x,y,unit.profile===8?62:52,null,unit.disabled?0.35:1);
+        if(unit.profile===8)sprite('ring',x,y,65,'#82f8ff',0.95);
+        if(unit.disabled)segment(x-16,y-16,x+16,y+16,4,'#ff746f');
+        for(let i=0;unit.profile===0&&i<unit.barrels;i++){
           const offset=(i-(unit.barrels-1)/2)*4;
           R.spr(A.sprites.barrel0,x-Math.sin(angle)*offset,y+Math.cos(angle)*offset,52,unit.barrels===1?52:18,angle,R.WHITE,1,0);
         }
@@ -137,10 +140,11 @@ const Scene = (() => {
         segment(...shape.a,...shape.b,2,color,0.95);
       }
     }
+    for(const a of f.strikes||[])sprite('ring',...a.pos,a.radius*2,'#ffabe4',0.85);
     for(const l of f.lines){
       const aim=l.kind==='aim',beam=l.kind==='beam'||l.kind==='overdrive';
-      const color=l.kind==='arc'?'#86d8ff':l.kind==='turret'?'#ffabdf':l.kind==='agent'?'#ffe177':l.kind==='overdrive'?'#ff471f':'#ff9b46';
-      segment(...l.start,...l.end,aim?2:l.width,color,aim?0.48:l.kind==='thermal'?0.18:0.87);
+      const color=l.kind==='roll'?'#ffaf55':l.kind==='link'?'#65b4dc':l.kind==='wall'?'#79859f':l.kind.startsWith('laser_')?'#ff8bdf':l.kind==='arc'?'#86d8ff':l.kind==='turret'?'#ffabdf':l.kind==='agent'?'#ffe177':l.kind==='overdrive'?'#ff471f':'#ff9b46';
+      segment(...l.start,...l.end,aim?2:l.width,color,l.kind==='roll'?0.24:aim?0.48:l.kind==='thermal'?0.18:0.87);
       if(beam){
         segment(...l.start,...l.end,5,'#fff6ca');
         sprite('glow',...l.end,76,color,0.8);
@@ -226,6 +230,8 @@ const Scene = (() => {
     }
     for(const e of s.enemies){
       if(s.field.controlled[e.id])sprite('ring',e.x,e.y,e.r*2.7,'#4eafff');
+      const plasma=s.field.plasma?.[e.id];
+      if(plasma)R.number(String(plasma),e.x-e.r-14,e.y-8,20,R.col('#80eaff'),1);
       const infections=s.field.infections[e.id];
       if(infections)R.number(String(infections),e.x+e.r+12,e.y-8,20,R.col('#caff68'),1);
       const heat=s.field.heat[e.id];

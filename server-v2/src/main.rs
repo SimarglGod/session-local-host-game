@@ -154,7 +154,7 @@ async fn simulate(mut rx: mpsc::Receiver<Request>) {
                     if room.game.phase!=phase || room.game.run.left%16==0{room.publish();}
                 }else if room.game.phase=="practice" && !room.game.paused && room.snapshots.receiver_count()>0{
                     room.game.step();
-                    if room.game.tick%2==0 || room.game.phase!="practice"{room.publish();}
+                    if room.game.snapshot_due() || room.game.phase!="practice"{room.publish();}
                 }
             }
             req=rx.recv()=>match req{

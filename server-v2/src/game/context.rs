@@ -83,6 +83,7 @@ impl Game {
                 .chain(self.field.units.iter().map(|u| [u.x, u.y]));
             for pos in centers.filter(|a| (a[0] - x).hypot(a[1] - y) <= r) {
                 self.field.echoes.push(Echo {
+                    born: now,
                     pos,
                     r: r * 0.7,
                     end: now + HZ / 2,
@@ -137,6 +138,7 @@ impl Game {
         }
     }
     pub(super) fn geometry(&mut self) {
+        self.field.echoes.retain(|e| e.end > self.tick);
         let now = self.tick;
         let f = &mut self.field;
         f.shapes.clear();
@@ -311,9 +313,12 @@ pub(super) struct Ring {
 }
 #[derive(Serialize)]
 pub(super) struct Echo {
+    #[serde(skip)]
+    pub born: u32,
     pos: [f32; 2],
     r: f32,
-    end: u32,
+    pub end: u32,
+    #[serde(skip)]
     power: f32,
 }
 impl Player {
@@ -358,6 +363,7 @@ impl Player {
             }
             if self.skill(63) > 0 {
                 field.echoes.push(Echo {
+                    born: now,
                     pos,
                     r: 180.,
                     power: 16.,
@@ -462,6 +468,7 @@ impl Player {
             && (moving && self.skill(33) > 0 || now < self.boost_until && self.skill(77) > 0)
         {
             field.echoes.push(Echo {
+                born: now,
                 pos,
                 r: if now < self.boost_until && self.skill(77) > 0 {
                     self.aura
@@ -553,6 +560,7 @@ impl Player {
                 }
                 if self.legend(5) > 0 {
                     field.echoes.push(Echo {
+                        born: now,
                         pos: [e.x, e.y],
                         r: 180.,
                         end: now + 3 * HZ,
@@ -643,9 +651,9 @@ impl Player {
             }
             ring.r > 0.
         });
-        f.echoes.retain(|e| e.end > now);
+
         if now % (HZ / 2) == 0 {
-            for e in enemies {
+            for e in enemies.iter_mut().filter(|e| e.hp > 0.) {
                 let power = f
                     .echoes
                     .iter()

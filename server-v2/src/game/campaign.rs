@@ -24,24 +24,21 @@ pub(super) fn roster() -> &'static [Template<'static>] {
     static ALL: OnceLock<Vec<Template<'static>>> = OnceLock::new();
     ALL.get_or_init(|| serde_json::from_str(include_str!("../../data/enemies.json")).unwrap())
 }
-const COUNTS: [[usize; 3]; 9] = [
-    [78, 105, 140],
-    [140, 180, 215],
-    [170, 225, 280],
-    [250, 320, 420],
-    [300, 410, 525],
-    [450, 560, 690],
-    [520, 670, 850],
-    [700, 910, 1150],
-    [850, 1120, 1420],
-];
-// Spawn count, health, damage. All scaling uses the initial team, never measured DPS.
-const SCALE: [[f32; 3]; 4] = [
-    [0.18, 0.42, 0.5],
-    [1., 1., 1.],
-    [1.2, 1.3, 1.15],
-    [1.5, 1.6, 1.35],
-];
+#[derive(Deserialize)]
+struct Balance {
+    counts: [[usize; 3]; 9],
+    scale: [[f32; 3]; 4],
+    boss_hp: [f32; 9],
+    extra_player: f32,
+    period: [u32; 9],
+    volleys: [usize; 9],
+}
+fn balance() -> &'static Balance {
+    static DATA: OnceLock<Balance> = OnceLock::new();
+    DATA.get_or_init(|| {
+        serde_json::from_str(include_str!("../../data/campaign.json")).expect("campaign balance")
+    })
+}
 fn weight(index: usize) -> u32 {
     (roster()[index].cost * 100.).round() as u32
 }
@@ -50,7 +47,8 @@ impl Game {
         if !self.mode.campaign() {
             return 1.;
         }
-        SCALE[self.run.difficulty as usize][2] * (1. + 0.035 * ((self.wave - 1) / 4) as f32)
+        balance().scale[self.run.difficulty as usize][2]
+            * (1. + 0.035 * ((self.wave - 1) / 4) as f32)
     }
     pub(super) fn plan_wave(&mut self) {
         let stage = ((self.wave - 1) / 4) as usize;
@@ -71,7 +69,8 @@ impl Game {
                 .filter(|(_, t)| !t.boss && (self.mode == Mode::Endless || t.fam <= stage))
                 .map(|(i, _)| i)
                 .collect();
-            let count = (COUNTS[stage.min(8)][slot] as f32 * SCALE[self.run.difficulty as usize][0])
+            let count = (balance().counts[stage.min(8)][slot] as f32
+                * balance().scale[self.run.difficulty as usize][0])
                 .round() as usize;
             for _ in 0..count {
                 self.run
@@ -127,14 +126,10 @@ impl Game {
                             .all(|p| (p.x - a).hypot(p.y - b) > 75.)
                 })
                 .unwrap_or([cx, cy - 224.]);
-            let scale = SCALE[self.run.difficulty as usize][1]
-                * (1. + (self.players.len() - 1) as f32 * 0.52);
+            let scale = balance().scale[self.run.difficulty as usize][1]
+                * (1. + (self.players.len() - 1) as f32 * balance().extra_player);
             let hp = if t.boss {
-                [
-                    1100., 1550., 2000., 3200., 3800., 4400., 5800., 9200., 7900.,
-                ][idx]
-                    * (1. + (stage / 9) as f32)
-                    * scale
+                balance().boss_hp[idx] * (1. + (stage / 9) as f32) * scale
             } else {
                 t.hp * scale * (1. + stage as f32 * 0.09)
             };
@@ -246,7 +241,33 @@ impl Game {
             let (sy, sx) = aim.sin_cos();
             let phase = (age - 1) % (3 * HZ);
             let cycle = (age - 1) / (3 * HZ);
-            if phase == 0 {
+            if i == 8 {
+                if let Some((kind, group)) = exam::schedule(age) {
+                    let start = warnings.len();
+                    exam::cast(
+                        kind,
+                        group,
+                        e,
+                        aim,
+                        [tx, ty],
+                        &mut warnings,
+                        &mut self.bullets,
+                        &mut self.next,
+                        self.tick,
+                    );
+                    let mut j = start;
+                    while j < warnings.len() {
+                        let (x, y) = warnings[j];
+                        if !self.map.free(x, y, 1.) {
+                            warnings.swap_remove(j);
+                        } else {
+                            j += 1;
+                        }
+                    }
+                    self.journal
+                        .record(self.tick, "exam_cast", e.id, kind, [tx, ty], group as f32);
+                }
+            } else if phase == 0 {
                 e.motion.target = [tx, ty];
                 e.motion.contacts.clear();
                 let mut pattern = vec![(tx, ty)];
@@ -284,7 +305,7 @@ impl Game {
                         }
                     }
                     5 => pattern.push((tx + 160. * sx, ty + 160. * sy)),
-                    6 | 8 => {
+                    6 => {
                         for j in 0..6 {
                             if j != cycle % 6 {
                                 let a = j as f32 * std::f32::consts::TAU / 6.;
@@ -303,6 +324,18 @@ impl Game {
             let speed = e.speed * e.condition.mobility(self.tick);
             if i == 7 {
                 if phase < 80 {
+                    let [x, y] = e.motion.target;
+                    let a = (y - e.y).atan2(x - e.x);
+                    let d = self.map.distance([e.x, e.y], a, 350., e.r);
+                    self.field.lines.push(specialists::Line {
+                        start: [e.x, e.y],
+                        end: [e.x + d * a.cos(), e.y + d * a.sin()],
+                        width: e.r * 2.,
+                        kind: "roll",
+                        until: self.tick + 1,
+                    });
+                }
+                if phase < 80 {
                     e.motion.velocity = [0., 0.];
                 }
                 if phase == 80 {
@@ -320,6 +353,10 @@ impl Game {
                         if distance(p.x, p.y) <= e.r + R && !e.motion.contacts.contains(&p.id) {
                             e.motion.contacts.push(p.id);
                             let amount = p.hit(self.tick, 32. * intensity);
+                            let a = e.motion.velocity[1].atan2(e.motion.velocity[0]);
+                            let d = self.map.distance([p.x, p.y], a, 92., R);
+                            p.x += a.cos() * d;
+                            p.y += a.sin() * d;
                             self.journal.record(
                                 self.tick,
                                 "player_hit",
@@ -331,6 +368,12 @@ impl Game {
                         }
                     }
                 }
+            } else if i == 8 {
+                e.motion.velocity = if player.is_some() {
+                    exam::motion(age, distance(tx, ty), speed, aim)
+                } else {
+                    [sx * speed, sy * speed]
+                };
             } else {
                 let desired = [145., 255., 300., 200., 175., 165., 240., 0., 210.][i];
                 let approach = ((distance(tx, ty) - desired) / 100.).clamp(-0.65, 1.);
@@ -354,6 +397,24 @@ impl Game {
                         _ => 1.5 * (age as f32 * 0.02).cos(),
                     }
                 };
+                let (approach, orbit) = if player.is_some() && cycle % 2 == 1 {
+                    let f = phase as f32 / (3 * HZ) as f32;
+                    match i {
+                        0 if f < 0.24 => (2.4, 0.),
+                        1 => (-0.4, (f * std::f32::consts::TAU).cos() * 1.7),
+                        2 if f < 0.5 => (1.4, 0.),
+                        3 => (0., if phase < HZ { -1.6 } else { 0.8 }),
+                        4 => ((f * std::f32::consts::TAU).sin() * 1.8, 0.),
+                        5 => {
+                            let a = (o.y - e.y).atan2(o.x - e.x) - aim;
+                            (a.cos(), a.sin())
+                        }
+                        6 if f > 0.6 => (2.2, 0.8),
+                        _ => (approach, orbit),
+                    }
+                } else {
+                    (approach, orbit)
+                };
                 e.motion.velocity = [
                     speed * (sx * approach - sy * orbit),
                     speed * (sy * approach + sx * orbit),
@@ -371,12 +432,15 @@ impl Game {
             } else {
                 e.motion.velocity[1] = 0.;
             }
-            let period = [130, 118, 104, 96, 88, 84, 76, 72, 64][i];
+            if i == 8 {
+                continue;
+            }
+            let period = balance().period[i];
             let period = e.condition.interval(self.tick, period);
             if age % period != 0 {
                 continue;
             }
-            let count = [8, 10, 6, 12, 16, 15, 20, 18, 24][i];
+            let count = balance().volleys[i];
             let twist = age as f32 / period as f32;
             let base = match i {
                 0 | 3 | 5 => twist * 0.25,
@@ -393,7 +457,6 @@ impl Game {
                     }
                     4 => aim + std::f32::consts::FRAC_PI_2 * (j % 4) as f32 + 0.12 * (j / 4) as f32,
                     5 => aim + std::f32::consts::TAU * (j % 3) as f32 / 3. + 0.08 * (j / 3) as f32,
-                    8 if cycle % 2 == 1 => aim + (fraction - 0.5) * 2.,
                     _ => base + std::f32::consts::TAU * fraction,
                 };
                 let speed = 140. + (i * 10 + j % 3 * 25) as f32;

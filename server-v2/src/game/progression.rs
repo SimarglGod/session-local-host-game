@@ -1,6 +1,23 @@
 //! Intermissions have their own clock. Combat time and cooldowns stand still.
 use super::*;
 use rand::{Rng, seq::SliceRandom};
+/// Independently useful mechanics. Only eligible, previously unlearned cards
+/// from this subset can fill the introductory slot.
+pub(super) fn opening(class: usize, key: &str) -> bool {
+    const IDS: [&[usize]; 8] = [
+        &[2, 5, 8, 27],
+        &[41, 53],
+        &[1, 4, 61],
+        &[1, 2, 3, 22, 49],
+        &[2, 9, 21],
+        &[1, 2, 3, 4, 5, 6, 7],
+        &[4, 6, 7, 10],
+        &[9, 10, 11, 17, 24, 25, 53],
+    ];
+    key.rsplit_once('.')
+        .and_then(|(_, n)| n.parse().ok())
+        .is_some_and(|n: usize| IDS[class].contains(&n))
+}
 #[derive(Serialize, Default)]
 pub struct Run {
     pub difficulty: u8,
@@ -116,10 +133,14 @@ impl Game {
             let prefer = (source == "wave" && self.wave <= 3 && slot == 0
                 || source == "boss" && slot < quota)
                 && pool.iter().any(|c| c.3);
+            let intro = |c: &(&str, &str, usize, bool)| {
+                c.3 && p.level(c.0) == 0 && opening(p.class.unwrap(), c.0)
+            };
+            let fresh = source == "wave" && self.wave == 1 && slot == 0 && pool.iter().any(intro);
             let mut buckets: [Vec<usize>; 5] = Default::default();
             for (i, c) in pool.iter().enumerate() {
                 let common = source == "boss" && slot >= quota && pool.iter().any(|entry| !entry.3);
-                if (!prefer || c.3) && (!common || !c.3) {
+                if (!fresh || intro(c)) && (!prefer || c.3) && (!common || !c.3) {
                     buckets[c.2].push(i)
                 }
             }

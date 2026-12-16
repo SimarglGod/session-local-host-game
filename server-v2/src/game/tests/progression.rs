@@ -66,6 +66,15 @@ fn full_route_and_budget() {
                     .len(),
                 o.choices.len()
             );
+            if wave % 4 == 0 {
+                let class = o
+                    .choices
+                    .iter()
+                    .filter(|k| g.catalog.cards[*k].scope != "common")
+                    .count();
+                assert!((3..=4).contains(&class));
+                assert!(o.choices.iter().all(|k| p.level(k) == 0));
+            }
             for k in &o.choices {
                 assert_eq!(
                     g.catalog.cards[k].source,
@@ -275,7 +284,7 @@ fn all_supported_shop_modifiers_and_common() {
     assert_eq!(p.hp, (p.max_hp as f32) * 0.3);
     p.hit(10 + 2 * HZ, 100000.);
     assert_eq!(p.hp, 0.);
-    assert_eq!(g.playable().len(), 830);
+    assert_eq!(g.playable().len(), 1044);
 }
 
 #[test]
@@ -286,6 +295,10 @@ fn campaign_eligibility_all_classes_and_votes_without_quorum() {
     complete(&mut g);
     for p in g.players.values() {
         let o = p.offer.as_ref().unwrap();
+        assert!(crate::game::progression::opening(
+            p.class.unwrap(),
+            &o.choices[0]
+        ));
         assert_eq!(
             g.catalog.cards[&o.choices[0]].scope,
             CLASSES[p.class.unwrap()]
@@ -312,5 +325,30 @@ fn campaign_eligibility_all_classes_and_votes_without_quorum() {
             .count();
         assert!(matches!(classes, 3 | 4));
         assert_eq!(choices.len(), 5);
+    }
+}
+
+#[test]
+fn roster_all_team_sizes() {
+    for map in ["campus", "complex", "twin"] {
+        for n in 1..=8 {
+            let mut g = room(map, Mode::Campaign, n);
+            for wave in 1..=36 {
+                g.wave = wave;
+                g.enemies.clear();
+                g.spawn_wave();
+                assert!(!g.enemies.is_empty(), "{map}/{n}/{wave}");
+                assert_eq!(g.enemies[0].boss, wave % 4 == 0);
+                for e in &g.enemies {
+                    assert!(
+                        g.map.free(e.x, e.y, e.r) && e.hp.is_finite() && e.hp > 0.,
+                        "{map}/{n}/{wave} {}",
+                        e.art
+                    );
+                }
+                g.step();
+                assert_eq!(g.phase, "practice");
+            }
+        }
     }
 }

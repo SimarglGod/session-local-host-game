@@ -1,0 +1,1003 @@
+use super::*;
+const BASE: [f32; 9] = [150., 180., 140., 150., 170., 130., 120., 400., 500.];
+#[derive(Default)]
+pub(in crate::game) struct Deployment {
+    pub cover: bool,
+    pub pool: f32,
+    pub accel: bool,
+    pub armor: f32,
+    pub damage: f32,
+    pub haste: f32,
+    pub haste_charge: f32,
+    pub triple: bool,
+    extra_shift: u32,
+    extra_alt: u32,
+    share: f32,
+    plans: Vec<(f32, f32, u32, u32)>,
+    confirm_id: u32,
+}
+#[derive(Default)]
+pub(super) struct Building {
+    pub reserve: bool,
+    pub spent: bool,
+    pub share: usize,
+    pub debt: f32,
+    pub last_hit: u32,
+    pub saved: bool,
+    repair: bool,
+    global: u32,
+    boost: u32,
+    last_shot: u32,
+    chain: u32,
+    work: f32,
+    pulse: u32,
+    effect: f32,
+    rate: f32,
+}
+#[derive(Serialize)]
+pub(in crate::game) struct Strike {
+    pub pos: [f32; 2],
+    pub radius: f32,
+    pub until: u32,
+    #[serde(skip)]
+    damage: f32,
+    #[serde(skip)]
+    id: u32,
+}
+fn linked(p: &Player) -> bool {
+    p.skill(22) + p.legend(1) + p.legend(3) + p.legend(11) + p.legend(14) + p.legend(15) > 0
+}
+fn max_level(p: &Player) -> u32 {
+    4 + p.skill(15)
+}
+fn unlocked(p: &Player, k: u32) -> bool {
+    match k {
+        0 => true,
+        1 => p.skill(1) + p.legend(7) > 0,
+        4 => p.skill(4) + p.legend(15) > 0,
+        8 => p.legend(14) > 0,
+        _ => p.skill(k as usize) > 0,
+    }
+}
+fn controls(
+    p: &mut Player,
+    t: u32,
+    units: &mut Vec<Unit>,
+    map: &Map,
+    objectives: &[Objective],
+    next: &mut u32,
+    rng: &mut StdRng,
+    log: &mut Journal,
+) {
+    let slots = 8
+        + p.bonus("deployer.slots") as usize
+        + 2 * p.per_boss("deployer.boss.013") as usize
+        + 3 * p.skill(100) as usize
+        + 6 * p.skill(104) as usize;
+    p.kit.slots = (slots / (1 + p.skill(105) as usize)).max(1);
+    let cap = 3 + p.project(13) as usize + (p.skill(8) + p.skill(100) + 3 * p.skill(101)) as usize;
+    p.refresh(t, cap);
+    let [x, y] = p.cursor();
+    let act = p.control.action;
+    let nearest = units.iter().position(|u| u.turret && u.dist(x, y) <= 40.);
+    if act == Some(Action::Profile) {
+        p.kit.moving = None;
+        loop {
+            p.kit.profile = (p.kit.profile + 1) % 9;
+            if unlocked(p, p.kit.profile) {
+                break;
+            }
+        }
+    }
+    if act == Some(Action::Cycle) && p.skill(14) > 0 {
+        p.kit.moving = nearest.map(|i| units[i].id);
+    }
+    if act == Some(Action::Remove)
+        && let Some(i) = nearest
+    {
+        if units[i].profile == 8 && (p.kit.confirm <= t || p.deploy.confirm_id != units[i].id) {
+            p.kit.confirm = t + 3 * HZ;
+            p.deploy.confirm_id = units[i].id;
+        } else {
+            if units[i].profile == 8 {
+                p.kit.offline = t + 30 * HZ;
+                p.kit.confirm = 0;
+            }
+            units.remove(i);
+            p.kit.moving = None;
+        }
+    } else if p.interact
+        && let Some(i) = nearest
+        && units[i].dist(p.x, p.y) <= if p.skill(21) > 0 { 460. } else { 100. }
+    {
+        let u = &mut units[i];
+        if p.control.upgrading != Some(u.id) {
+            p.kit.progress = 0;
+            p.control.upgrading = Some(u.id);
+        }
+        if u.hp < u.max_hp {
+            u.hp = (u.hp + u.max_hp * 0.25 * (1. + 0.25 * p.skill(84) as f32) / HZ as f32)
+                .min(u.max_hp);
+            p.kit.progress = 0;
+            if u.hp == u.max_hp && p.skill(57) > 0 {
+                u.building.boost = t + 4 * HZ;
+            }
+        } else if u.level < max_level(p) && p.kit.stock > 0 {
+            p.kit.progress += 1;
+            if p.kit.progress >= 3 * HZ {
+                u.level = (u.level + 1 + p.skill(18)).min(max_level(p));
+                let (cx, cy, kind, net) = (u.x, u.y, u.profile, u.component);
+                p.spend(t, 20, cap);
+                p.kit.progress = 0;
+                if p.legend(3) > 0
+                    && net != 0
+                    && let Some(b) = units
+                        .iter_mut()
+                        .filter(|v| {
+                            v.turret
+                                && v.component == net
+                                && v.profile != kind
+                                && v.level < max_level(p)
+                        })
+                        .min_by(|a, b| a.dist(cx, cy).total_cmp(&b.dist(cx, cy)))
+                {
+                    b.level += 1;
+                }
+            }
+        }
+    } else {
+        p.kit.progress = 0;
+        p.control.upgrading = None;
+    }
+    let min = (100. * (1. - 0.15 * p.skill(11) as f32)).max(36.);
+    let moving = p
+        .kit
+        .moving
+        .and_then(|id| units.iter().position(|u| u.id == id));
+    let plan = p
+        .deploy
+        .plans
+        .iter()
+        .position(|a| (a.0 - x).hypot(a.1 - y) < 40.);
+    let kind = if let Some(i) = moving {
+        units[i].profile
+    } else if let Some(i) = plan {
+        p.deploy.plans[i].2
+    } else {
+        p.kit.profile
+    };
+    let count = if kind == 8 || moving.is_some() || plan.is_some() {
+        1
+    } else {
+        1 + p.skill(12) + 2 * p.skill(13)
+    };
+    let mut pos = vec![];
+    let mut valid = p.kit.stock > 0
+        && count as usize <= p.kit.slots
+        && (kind != 8 || moving.is_some() || !units.iter().any(|u| u.turret && u.profile == 8));
+    let spacing = if kind == 7 {
+        min.max(104. + 25. * p.skill(78) as f32)
+    } else {
+        min
+    } + 0.1;
+    for j in 0..count {
+        let delta = spacing * j.div_ceil(2) as f32 * if j % 2 == 1 { 1. } else { -1. };
+        let (a, b) = (x - delta * p.angle.sin(), y + delta * p.angle.cos());
+        valid &= (a - p.x).hypot(b - p.y) <= 460.
+            && map.free(a, b, 18.)
+            && units
+                .iter()
+                .all(|u| !u.turret || Some(u.id) == p.kit.moving || u.dist(a, b) >= min)
+            && objectives
+                .iter()
+                .all(|o| (o.x - a).hypot(o.y - b) >= o.r + 18.);
+        if kind == 7 {
+            for sign in [-1., 1.] {
+                let d = sign * 50. * (1. + 0.25 * p.skill(78) as f32);
+                valid &= map.free(a - p.angle.sin() * d, b + p.angle.cos() * d, 12.);
+            }
+        }
+        pos.push([a, b]);
+    }
+    let total = units.iter().filter(|u| u.turret).count();
+    let replace =
+        (total + if moving.is_some() { 0 } else { count as usize }).saturating_sub(p.kit.slots);
+    valid &= replace <= units.iter().filter(|u| u.turret && u.profile != 8).count();
+    p.kit.preview = Some((x, y, valid));
+    if p.control.press && valid {
+        if let Some(i) = moving {
+            let u = &mut units[i];
+            u.x = x;
+            u.y = y;
+            u.angle = p.angle;
+            p.kit.moving = None;
+            p.spend(t, 20, cap);
+        } else {
+            for _ in 0..replace {
+                let i = units
+                    .iter()
+                    .position(|u| u.turret && u.profile != 8)
+                    .unwrap();
+                units.remove(i);
+            }
+            let level = if let Some(i) = plan {
+                p.deploy.plans.remove(i).3
+            } else {
+                2 * p.skill(19) + p.skill(20)
+            };
+            for xy in pos {
+                *next += 1;
+                let mut u = Unit::new(*next, p.id, true, xy);
+                u.angle = p.angle;
+                u.level = level.min(max_level(p));
+                u.profile = kind;
+                u.building.global = p.skill(20);
+                u.hp = BASE[kind as usize];
+                u.max_hp = u.hp;
+                units.push(u);
+                log.record(t, "placed", p.id, *next, xy, 0.);
+            }
+            if plan.is_some() || rng.random_range(0..100) >= 10 * p.skill(9) {
+                p.spend(t, 20, cap);
+            }
+        }
+    }
+    if std::mem::take(&mut p.secondary)
+        && (t >= p.secondary_until || p.skill(92) > 0 && t >= p.deploy.extra_alt)
+    {
+        if t >= p.secondary_until {
+            p.secondary_until = t + p.cd(20, false)
+        } else {
+            p.deploy.extra_alt = t + p.cd(20, false)
+        }
+        p.kit.active = t + p.duration(8., "deployer.secondary_duration");
+        if p.skill(91) > 0 {
+            p.charges.clear();
+            p.refresh(t, cap);
+        }
+    }
+    if std::mem::take(&mut p.shift)
+        && (t >= p.shift_until || p.skill(99) > 0 && t >= p.deploy.extra_shift)
+    {
+        if t >= p.shift_until {
+            p.shift_until = t + p.cd(12, true)
+        } else {
+            p.deploy.extra_shift = t + p.cd(12, true)
+        }
+        let amount = (25. + 5. * units.iter().filter(|u| u.turret).count() as f32)
+            * (1. + 0.25 * p.skill(94) as f32);
+        p.protection.shield += amount * p.shield();
+        p.boost_until = t + 4 * HZ;
+        if p.skill(97) > 0 {
+            for u in units.iter_mut().filter(|u| u.turret) {
+                u.shield += amount;
+            }
+        }
+        if p.skill(98) > 0 {
+            p.deploy.share = amount;
+        }
+        if let Some(c) = p.charges.first_mut() {
+            *c = c.saturating_sub(3 * HZ * p.levels.get("deployer.wave.109").copied().unwrap_or(0));
+        }
+        log.record(t, "barrier", p.id, p.id, [p.x, p.y], amount);
+    }
+}
+fn graph(units: &mut [Unit], p: &Player, t: u32, lines: &mut Vec<Line>) {
+    let w = |k| p.skill(k) as f32;
+    let reach = 280. * (1. + 0.25 * w(25));
+    for u in units.iter_mut().filter(|u| u.turret) {
+        if w(87) > 0. && u.hp < 0.2 * u.max_hp {
+            u.building.repair = true;
+        }
+        if u.hp >= 0.4 * u.max_hp {
+            u.building.repair = false;
+        }
+        u.disabled = p.kit.offline > t || u.building.repair || u.building.saved || u.hp <= 0.;
+        u.component = if u.disabled { 0 } else { u.id };
+        u.length = if u.profile == 7 {
+            100. * (1. + 0.25 * w(78))
+        } else {
+            0.
+        };
+    }
+    if linked(p) {
+        for i in 0..units.len() {
+            if units[i].component == 0 {
+                continue;
+            }
+            for j in 0..i {
+                if units[j].component == 0 || units[i].dist(units[j].x, units[j].y) > reach {
+                    continue;
+                }
+                let a = &units[i];
+                let b = &units[j];
+                lines.push(Line {
+                    start: [a.x, a.y],
+                    end: [b.x, b.y],
+                    width: 1.5,
+                    kind: "link",
+                    until: t + 1,
+                });
+                let from = a.component;
+                let to = b.component;
+                if from != to {
+                    for v in units.iter_mut().filter(|v| v.component == from) {
+                        v.component = to;
+                    }
+                }
+            }
+        }
+    }
+    for i in 0..units.len() {
+        let u = &units[i];
+        if !u.turret {
+            continue;
+        }
+        let mut types = [0u32; 9];
+        let mut support = [false; 5];
+        let mut node = false;
+        for v in units.iter().filter(|v| v.turret && !v.disabled) {
+            let same = u.component != 0 && u.component == v.component;
+            if same {
+                types[v.profile as usize] += 1;
+            }
+            let d = u.dist(v.x, v.y);
+            if v.profile == 6 && (d <= 300. * (1. + 0.25 * w(72)).sqrt() || w(31) > 0. && same) {
+                node = true;
+            }
+            if (3..=7).contains(&v.profile) && d <= 280. {
+                support[(v.profile - 3) as usize] = true;
+            }
+        }
+        let size = types.iter().sum::<u32>();
+        let net = size > 1;
+        let unique = types[..8].iter().filter(|&&n| n > 0).count();
+        let sets = (*types[..8].iter().min().unwrap()).max(1);
+        let mega = 1.
+            + 0.2
+                * p.legend(1) as f32
+                * (unique.saturating_sub(1) as f32 * sets as f32 + f32::from(types[8] > 0 && net));
+        let u = &mut units[i];
+        let b = &mut u.building;
+        u.level = (u.level + p.skill(20).saturating_sub(b.global)).min(max_level(p));
+        b.global = p.skill(20);
+        if p.legend(4) > 0 && b.work >= 50. {
+            let n = (b.work / 50.) as u32;
+            u.level = (u.level + n).min(max_level(p));
+            b.work -= 50. * n as f32;
+        }
+        let lv = u.level as f32 * (1. + p.legend(6) as f32);
+        let max = BASE[u.profile as usize]
+            * (1. + 0.2 * lv + 0.1 * w(16) * u.level as f32)
+            * (1. + p.bonus("deployer.hp") + 0.5 * p.project(5))
+            * mega
+            * (1. + w(103))
+            * (1. - 0.3 * w(104))
+            * (1. + 1.5 * w(105))
+            * (1. - 0.3 * w(106))
+            * (1. - 0.25 * w(107))
+            * if net {
+                1. + 0.15 * (1. + 0.15 * w(24))
+            } else {
+                1.
+            }
+            * if u.profile == 7 { 1. + 0.3 * w(77) } else { 1. };
+        u.hp = (u.hp + (max - u.max_hp).max(0.)).min(max);
+        u.max_hp = max;
+        u.barrels = if u.profile == 0 { p.barrels() } else { 1 };
+        u.armor = p.bonus("deployer.armor");
+        b.share = if net && w(29) > 0. { size as usize } else { 1 };
+        b.reserve = w(88) > 0. && !b.spent;
+        let boost = if p.kit.active > t {
+            (1. + 0.25 * w(89)) * (1. + w(93)) * (1. + w(107))
+        } else {
+            0.
+        };
+        let node = if node {
+            0.15 * (1. + 0.2 * w(71)) * (1. + w(76))
+        } else {
+            0.
+        };
+        b.effect = mega
+            * (1. + 0.15 * lv + 0.1 * w(17) * u.level as f32)
+            * (1. + node)
+            * if net {
+                1. + 0.1 * (1. + 0.15 * w(23))
+            } else {
+                1.
+            }
+            * if net && types[8] > 0 { 2. } else { 1. };
+        b.rate = (1. + 0.1 * lv) * (1. + 0.5 * boost) * (1. + node * w(73)) * (1. - 0.25 * w(102));
+        if u.profile <= 2 {
+            b.effect *= (1. + boost)
+                * (1. + 0.2 * p.project(5))
+                * (1. + 0.25 * p.legend(9) as f32 * u.level as f32)
+                * (1. + 0.5 * p.legend(10) as f32 * support.iter().filter(|&&a| a).count() as f32)
+                * (1. - 0.2 * w(100))
+                * (1. + 0.75 * w(102))
+                * (1. - 0.2 * w(103))
+                * (1. - 0.3 * w(104))
+                * (1. + 1.5 * w(105))
+                * (1. - 0.25 * w(108))
+                * if b.boost > t { 2. } else { 1. }
+                * if net && u.profile == 0 {
+                    1. + 0.5 * w(30)
+                } else {
+                    1.
+                };
+        } else {
+            b.effect *= (1. + 0.5 * boost) * (1. + w(108));
+        }
+        if t % HZ == 0 && t >= p.kit.offline {
+            let regen = if b.repair {
+                0.05
+            } else if u.disabled {
+                0.
+            } else {
+                (0.01 * w(85)
+                    + 0.01 * p.project(5)
+                    + if net { 0.02 * w(26) } else { 0. }
+                    + if u.profile == 7 { 0.02 * w(79) } else { 0. })
+                    * if t > b.last_hit + 4 * HZ {
+                        1. + w(86)
+                    } else {
+                        1.
+                    }
+                    + if boost > 0. { 0.05 * w(90) } else { 0. }
+            };
+            combat::heal(&mut u.hp, max, max * regen);
+        }
+    }
+}
+impl Game {
+    pub(super) fn buildings(&mut self) {
+        let t = self.tick;
+        let Some(p) = self.players.values_mut().find(|p| p.class == Some(5)) else {
+            return;
+        };
+        let id = p.id;
+        let units = &mut self.field.units;
+        if p.hp > 0. {
+            controls(
+                p,
+                t,
+                units,
+                &self.map,
+                &self.objectives,
+                &mut self.next,
+                &mut self.rng,
+                &mut self.journal,
+            );
+        }
+        graph(units, p, t, &mut self.field.lines);
+        let skills: [u32; 110] = std::array::from_fn(|k| p.skill(k));
+        let w = |k: usize| skills[k] as f32;
+        let global = p.legend(11) > 0;
+        let cover = p.legend(12) > 0;
+        let generator = p.legend(15) > 0;
+        let share = std::mem::take(&mut p.deploy.share);
+        let (px, py) = (p.x, p.y);
+        let mut reserve = 0.;
+        for u in units
+            .iter_mut()
+            .filter(|u| u.turret && !u.disabled && u.profile == 4)
+        {
+            if u.building.pulse <= t {
+                u.building.pulse = t + (3. * HZ as f32 / (1. + 0.2 * w(59))) as u32;
+                reserve += 20. * u.building.effect * (1. + 0.2 * w(58)) * w(63);
+            }
+        }
+        let alive = self.players.values().filter(|p| p.hp > 0.).count().max(1) as f32;
+        for target in self.players.values_mut() {
+            let d = &mut target.deploy;
+            d.cover = false;
+            d.haste = 0.;
+            d.damage = 0.;
+            d.haste_charge = 0.;
+            d.accel = false;
+            d.armor = if target.id == id && target.boost_until > t {
+                10. * w(95)
+            } else {
+                0.
+            };
+            d.triple = target.id == id && target.boost_until > t && w(96) > 0.;
+            if target.id != id && (target.x - px).hypot(target.y - py) <= 240. && target.hp > 0. {
+                target.protection.shield += share;
+            }
+            let mut best = [None; 9];
+            let nets: Vec<_> = units
+                .iter()
+                .filter(|u| u.turret && !u.disabled && u.dist(target.x, target.y) <= 180.)
+                .map(|u| u.component)
+                .collect();
+            d.cover = cover && !nets.is_empty();
+            for (i, u) in units
+                .iter()
+                .enumerate()
+                .filter(|(_, u)| u.turret && !u.disabled)
+            {
+                let k = u.profile as usize;
+                let radius = match k {
+                    3 => 240. * (1. + 0.25 * w(53)).sqrt(),
+                    4 => 260. * (1. + 0.25 * w(60)).sqrt(),
+                    6 => 300. * (1. + 0.25 * w(72)).sqrt(),
+                    _ => continue,
+                };
+                if u.dist(target.x, target.y) <= radius || global && nets.contains(&u.component) {
+                    if best[k].is_none_or(|j: usize| units[j].building.effect < u.building.effect) {
+                        best[k] = Some(i);
+                    }
+                }
+            }
+            if let Some(i) = best[3] {
+                let u = &mut units[i];
+                if target.hp == 0. && w(56) > 0. && target.downed_until > t {
+                    target.hp = 0.3 * target.max_hp as f32;
+                    target.downed_until = 0;
+                    u.building.saved = true;
+                    u.disabled = true;
+                } else if t % HZ == 0 && target.hp > 0. {
+                    let amount = 5.
+                        * (1. + 0.2 * w(52))
+                        * u.building.effect
+                        * if target.hp < target.max_hp as f32 * 0.4 {
+                            1. + w(54)
+                        } else {
+                            1.
+                        };
+                    u.building.work +=
+                        combat::heal(&mut target.hp, target.max_hp as f32, amount) / 100.;
+                    if t % (3 * HZ) == 0 && w(55) > 0. {
+                        target.protection.shield += 10. * u.building.effect;
+                    }
+                }
+            }
+            if let Some(i) = best[4] {
+                let u = &units[i];
+                d.armor += 10. * w(62);
+                d.accel = w(64) > 0.;
+                if t + (3. * HZ as f32 / (1. + 0.2 * w(59))) as u32 == u.building.pulse
+                    && target.hp > 0.
+                {
+                    target.protection.shield = target
+                        .protection
+                        .shield
+                        .max(20. * (1. + 0.2 * w(58)) * u.building.effect);
+                    d.pool = d.pool.max(reserve / alive);
+                }
+            } else {
+                d.pool = 0.;
+            }
+            if let Some(i) = best[6] {
+                let strength = units[i].building.effect * (1. + 0.2 * w(71)) * (1. + w(76));
+                d.damage = 0.1 * strength;
+                d.haste = 0.15 * w(74) * strength;
+                d.haste_charge = 0.15 * w(75) * strength;
+            }
+        }
+        if generator && t % (3 * HZ) == 0 {
+            let n = units
+                .iter()
+                .filter(|u| {
+                    u.turret
+                        && u.profile == 4
+                        && !u.disabled
+                        && units
+                            .iter()
+                            .any(|a| a.id != u.id && a.component == u.component)
+                })
+                .count()
+                .min(6);
+            for o in self
+                .objectives
+                .iter_mut()
+                .filter(|o| o.critical && o.hp > 0.)
+            {
+                o.protection.shield = o.protection.shield.max(o.max_hp * 0.05 * n as f32);
+            }
+        }
+        for j in 0..units.len() {
+            if !units[j].turret || units[j].hp <= 0. {
+                continue;
+            }
+            let u = &units[j];
+            let mut heal = 0.;
+            let mut station = None;
+            let mut shield = 0f32;
+            for (i, s) in units
+                .iter()
+                .enumerate()
+                .filter(|(_, s)| s.turret && !s.disabled)
+            {
+                let dist = s.dist(u.x, u.y);
+                if s.profile == 3
+                    && t % HZ == 0
+                    && (dist <= 240. * (1. + 0.25 * w(53)).sqrt()
+                        || w(32) > 0. && s.component == u.component)
+                {
+                    let amount = 0.02
+                        * u.max_hp
+                        * (1. + 0.2 * w(52))
+                        * s.building.effect
+                        * if u.hp < 0.4 * u.max_hp {
+                            1. + w(54)
+                        } else {
+                            1.
+                        };
+                    if amount > heal {
+                        heal = amount;
+                        station = Some(i);
+                    }
+                }
+                if s.profile == 4
+                    && w(61) > 0.
+                    && dist <= 260. * (1. + 0.25 * w(60)).sqrt()
+                    && s.building.pulse == t + (3. * HZ as f32 / (1. + 0.2 * w(59))) as u32
+                {
+                    shield = shield.max(20. * s.building.effect * (1. + 0.2 * w(58)));
+                }
+            }
+            let b = &mut units[j];
+            b.shield = b.shield.max(shield);
+            if let Some(i) = station {
+                let amount = combat::heal(&mut b.hp, b.max_hp, heal);
+                if amount > 0. && b.hp == b.max_hp && w(57) > 0. {
+                    b.building.boost = t + 4 * HZ;
+                }
+                units[i].building.work += amount / 100.;
+            }
+        }
+        for j in 0..units.len() {
+            let u = &units[j];
+            if !u.turret || u.disabled {
+                continue;
+            }
+            if u.profile == 5 && u.building.pulse <= t {
+                let mut count = 0;
+                let range = 210. * (1. + 0.25 * w(66)).sqrt();
+                self.bullets.retain(|b| {
+                    if count <= skills[67]
+                        && b.kind == "hostile"
+                        && (u.dist(b.x, b.y) <= range
+                            || w(69) > 0.
+                                && units
+                                    .iter()
+                                    .any(|s| s.component == u.component && s.dist(b.x, b.y) < 100.))
+                    {
+                        count += 1;
+                        false
+                    } else {
+                        true
+                    }
+                });
+                if count > 0 {
+                    let (x, y) = (u.x, u.y);
+                    let delay =
+                        (HZ as f32 / (2. * (1. + 0.2 * w(65)) * u.building.effect)).ceil() as u32;
+                    units[j].building.work += count as f32 / 5.;
+                    units[j].building.pulse = t + delay;
+                    for s in units
+                        .iter_mut()
+                        .filter(|u| u.hp > 0. && u.dist(x, y) <= range)
+                    {
+                        if w(70) > 0. && s.turret && s.profile <= 2 {
+                            s.building.boost = t + HZ;
+                        }
+                        combat::heal(&mut s.hp, s.max_hp, 4. * w(68));
+                    }
+                    for ally in self
+                        .players
+                        .values_mut()
+                        .filter(|a| a.hp > 0. && (a.x - x).hypot(a.y - y) < range)
+                    {
+                        ally.restore(4. * w(68));
+                    }
+                }
+            }
+        }
+        let p = &self.players[&id];
+        for i in 0..units.len() {
+            let u = &units[i];
+            if !u.turret || u.disabled {
+                continue;
+            }
+            if u.profile == 7 {
+                let d = u.length / 2.;
+                let (sin, cos) = u.angle.sin_cos();
+                self.field.lines.push(Line {
+                    start: [u.x - d * sin, u.y + d * cos],
+                    end: [u.x + d * sin, u.y - d * cos],
+                    width: 24.,
+                    kind: "wall",
+                    until: t + 1,
+                });
+            }
+            for v in units[..i]
+                .iter()
+                .filter(|v| v.turret && !v.disabled && v.profile == u.profile)
+            {
+                let dist = u.dist(v.x, v.y);
+                let kind = if u.profile == 2 && w(51) > 0. && dist <= 550. {
+                    "laser_link"
+                } else if u.profile == 7 && w(82) > 0. && dist <= u.length * 2. {
+                    "wall"
+                } else {
+                    continue;
+                };
+                self.field.lines.push(Line {
+                    start: [u.x, u.y],
+                    end: [v.x, v.y],
+                    width: if kind == "wall" { 24. } else { 4. },
+                    kind,
+                    until: t + 1,
+                });
+            }
+        }
+        for l in self
+            .field
+            .lines
+            .iter()
+            .filter(|l| matches!(l.kind, "link" | "laser_link" | "wall"))
+        {
+            let wall = l.kind == "wall";
+            let dmg = match l.kind {
+                "wall" => 20. * w(80),
+                "link" => 12. * w(27),
+                _ => 25.,
+            };
+            if dmg > 0. && t % HZ == 0 {
+                for e in self.enemies.iter_mut().filter(|e| {
+                    e.hp > 0. && contact(l.start, l.end, [e.x, e.y], e.r + l.width / 2.).is_some()
+                }) {
+                    e.impact(t, id, dmg, &mut self.journal);
+                }
+            }
+            if wall && w(81) + w(83) > 0. || l.kind == "link" && w(28) > 0. {
+                self.bullets.retain_mut(|b| {
+                    if b.kind != "hostile"
+                        || contact(l.start, l.end, [b.x, b.y], b.r + l.width / 2. + 2.).is_none()
+                    {
+                        return true;
+                    }
+                    if !wall {
+                        return self.rng.random_range(0..100) >= 25 * skills[28];
+                    }
+                    if w(83) > 0. && self.rng.random_bool(0.5) {
+                        b.owner = id;
+                        b.kind = "missile";
+                        b.vx *= -1.;
+                        b.vy *= -1.;
+                        return true;
+                    }
+                    if let Some(a) = units
+                        .iter_mut()
+                        .filter(|a| a.turret && a.profile == 7 && !a.disabled)
+                        .min_by(|a, b2| a.dist(b.x, b.y).total_cmp(&b2.dist(b.x, b.y)))
+                    {
+                        a.hit(12., t, b.id, &mut self.journal);
+                    }
+                    false
+                });
+            }
+        }
+        self.field.strikes.retain(|s| {
+            if t < s.until {
+                return true;
+            }
+            for e in self
+                .enemies
+                .iter_mut()
+                .filter(|e| e.hp > 0. && (s.pos[0] - e.x).hypot(s.pos[1] - e.y) <= s.radius + e.r)
+            {
+                let old = e.hp;
+                e.impact(
+                    t,
+                    id,
+                    s.damage * if e.boss { 1. + w(43) } else { 1. },
+                    &mut self.journal,
+                );
+                if let Some(u) = units.iter_mut().find(|u| u.id == s.id) {
+                    credit(u, p, old, e);
+                }
+            }
+            false
+        });
+        for u in units
+            .iter_mut()
+            .filter(|u| u.turret && !u.disabled && u.profile <= 2 && u.hp > 0.)
+        {
+            shoot(
+                u,
+                p,
+                &mut self.enemies,
+                t,
+                &self.map,
+                &mut self.journal,
+                &mut self.field.lines,
+                &mut self.field.strikes,
+            );
+        }
+    }
+    pub(in crate::game) fn building_deaths(&mut self) {
+        let units = &mut self.field.units;
+        let mut hits = vec![];
+        for u in units
+            .iter_mut()
+            .filter(|u| u.turret && u.building.debt > 0.)
+        {
+            hits.push((u.component, std::mem::take(&mut u.building.debt)));
+        }
+        for (net, dmg) in hits {
+            let n = units
+                .iter()
+                .filter(|u| u.component == net && u.hp > 0.)
+                .count()
+                .max(1);
+            for u in units.iter_mut().filter(|u| u.component == net && u.hp > 0.) {
+                u.direct(dmg / n as f32, self.tick, 0, &mut self.journal);
+            }
+        }
+        for u in units.iter().filter(|u| u.turret && u.hp <= 0.) {
+            let p = self.players.get_mut(&u.owner).unwrap();
+            if u.profile == 8 {
+                p.kit.offline = self.tick + 30 * HZ;
+            }
+            if p.skill(10) > 0
+                && let Some(c) = p.charges.first_mut()
+            {
+                *c = c.saturating_sub(2 * HZ);
+            }
+            if p.legend(5) > 0 {
+                p.deploy.plans.push((u.x, u.y, u.profile, u.level));
+            }
+        }
+    }
+}
+fn credit(u: &mut Unit, p: &Player, old: f32, e: &Enemy) {
+    if e.hp == 0. && old > 0. {
+        u.building.work += 1.;
+    }
+    if p.legend(2) > 0 {
+        combat::heal(&mut u.hp, u.max_hp, (old - e.hp).max(0.) * 0.05);
+    }
+}
+fn shoot(
+    u: &mut Unit,
+    p: &Player,
+    enemies: &mut [Enemy],
+    t: u32,
+    map: &Map,
+    log: &mut Journal,
+    lines: &mut Vec<Line>,
+    strikes: &mut Vec<Strike>,
+) {
+    let w = |k| p.skill(k) as f32;
+    let (range, freq, base) = match u.profile {
+        1 => (750., 0.4, 80. * (1. + 0.3 * w(39))),
+        2 => (550., 5., 5. * (1. + 0.3 * w(46))),
+        _ => (650., 1.5, 12. * (1. + 0.3 * w(33))),
+    };
+    let range = range * (1. + p.bonus("deployer.range"));
+    let rate = freq * u.building.rate * (p.rate() - p.stats.aura.rate + u.aura.rate);
+    u.cooldown = (u.cooldown - rate / HZ as f32).max(-rate / HZ as f32);
+    if u.cooldown > 0. {
+        return;
+    }
+    let mut targets: Vec<_> = enemies
+        .iter()
+        .enumerate()
+        .filter(|(_, e)| e.hp > 0. && u.dist(e.x, e.y) <= range)
+        .map(|(i, e)| (u.dist(e.x, e.y), i))
+        .collect();
+    targets.sort_unstable_by(|a, b| a.0.total_cmp(&b.0));
+    let n = match u.profile {
+        1 => (1 + p.skill(41)) * (1 + 2 * p.legend(7)),
+        2 => 1 + p.skill(47),
+        _ => u.barrels,
+    };
+    let split = match u.profile {
+        1 => p.legend(7) > 0 || w(45) > 0.,
+        2 => true,
+        _ => w(37) > 0.,
+    };
+    let targets: Vec<_> = targets
+        .into_iter()
+        .filter(|&(d, i)| {
+            let e = &enemies[i];
+            u.profile == 1 && w(42) > 0.
+                || map.distance([u.x, u.y], (e.y - u.y).atan2(e.x - u.x), d, 1.) >= d
+        })
+        .take(if split { n as usize } else { 1 })
+        .map(|(_, i)| i)
+        .collect();
+    if targets.is_empty() {
+        u.building.chain = u.building.chain.saturating_sub(2);
+        return;
+    }
+    u.cooldown += 1.;
+    if u.building.last_shot != 0 && t - u.building.last_shot <= (HZ as f32 / rate).ceil() as u32 + 1
+    {
+        u.building.chain += t - u.building.last_shot;
+    }
+    u.building.last_shot = t;
+    let damage = base * u.building.effect * (1. + u.aura.damage) / (1. + p.stats.aura.damage)
+        * (1. + 0.02 * p.legend(8) as f32 * u.building.chain as f32 / HZ as f32);
+    for j in 0..n {
+        if u.profile == 2 && j as usize >= targets.len()
+            || u.profile == 1 && p.legend(7) > 0 && j as usize % 3 >= targets.len()
+        {
+            continue;
+        }
+        let i = targets[j as usize % targets.len()];
+        let e = &enemies[i];
+        let end = [e.x, e.y];
+        u.angle = (e.y - u.y).atan2(e.x - u.x);
+        let (sin, cos) = u.angle.sin_cos();
+        if u.profile == 1 {
+            let radius = 90. * (1. + 0.25 * w(40)).sqrt();
+            for k in 0..=3 * p.skill(44) {
+                let a = k as f32 * std::f32::consts::TAU / 3.;
+                let d = if k == 0 { 0. } else { radius * 1.35 };
+                strikes.push(Strike {
+                    pos: [end[0] + a.cos() * d, end[1] + a.sin() * d],
+                    radius,
+                    until: t + HZ / 2,
+                    damage,
+                    id: u.id,
+                });
+            }
+            continue;
+        }
+        let laser = u.profile == 2;
+        let end = if laser && w(48) > 0. {
+            let len = map.distance([u.x, u.y], u.angle, range, 1.);
+            [u.x + cos * len, u.y + sin * len]
+        } else {
+            end
+        };
+        for beam in 0..=if laser { p.skill(50) } else { 0 } {
+            let off = if laser {
+                4. * beam as f32
+            } else {
+                (j as f32 - (n - 1) as f32 * 0.5) * 4.
+            };
+            lines.push(Line {
+                start: [u.x - sin * off, u.y + cos * off],
+                end,
+                width: 3.,
+                kind: if laser { "laser_link_shot" } else { "turret" },
+                until: t + if laser { HZ / 5 } else { 5 },
+            });
+            for (index, e) in enemies.iter_mut().enumerate() {
+                if e.hp <= 0.
+                    || index != i
+                        && (!laser
+                            || w(48) == 0.
+                            || contact([u.x, u.y], end, [e.x, e.y], e.r + 2.).is_none())
+                {
+                    continue;
+                }
+                let old = e.hp;
+                if laser {
+                    e.condition.laser += 0.2 * w(49);
+                } else if w(38) > 0. {
+                    e.status.slow = 0.2;
+                    e.status.slow_until = t + HZ;
+                }
+                let shield = if e.protection.shield > 0. && !laser {
+                    1. + 0.25 * w(36)
+                } else {
+                    1.
+                };
+                e.armored_hit(
+                    t,
+                    p.id,
+                    damage * shield,
+                    if laser { 0. } else { (0.25 * w(36)).min(1.) },
+                    log,
+                );
+                credit(u, p, old, e);
+            }
+        }
+    }
+}

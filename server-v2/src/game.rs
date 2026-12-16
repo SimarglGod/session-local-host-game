@@ -9,6 +9,7 @@ mod arsenal;
 mod campaign;
 mod combat;
 mod context;
+mod exam;
 mod infection;
 mod nav;
 mod network;
@@ -217,6 +218,10 @@ pub struct Player {
     control: specialists::Control,
     #[serde(skip)]
     clinic: patcher::Clinic,
+    #[serde(skip)]
+    army: squad::Army,
+    #[serde(skip)]
+    deploy: squad::Deployment,
     ammo: u32,
     reload: u32,
     ack: u32,
@@ -283,8 +288,25 @@ impl Player {
         } else {
             amount
         };
+        let amount = if self.army.guard.is_some() {
+            self.army.redirect += amount * 0.25;
+            amount * 0.75
+        } else {
+            amount
+        };
+        let amount = if self.deploy.cover {
+            amount * 0.5
+        } else {
+            amount
+        };
+        let absorbed = self.deploy.pool.min(amount);
+        self.deploy.pool -= absorbed;
+        let amount = amount - absorbed;
         let barrier = self.protection.shield;
         let lost = self.protection.damage(&mut self.hp, now, amount, armor);
+        if barrier > 0. && self.protection.shield <= 0. && self.deploy.accel {
+            self.stats.adrenaline = now + 2 * HZ;
+        }
         if barrier > 0. && self.protection.shield <= 0. && self.clinic.break_armor > now {
             self.stats.armor_buffs.push_back(now + 4 * HZ);
         }
@@ -647,6 +669,13 @@ impl Game {
                     p.angle = angle;
                 }
                 p.control.cursor = cursor;
+                if p.hp == 0.
+                    && p.class == Some(3)
+                    && p.legend(14) > 0
+                    && action == Some(specialists::Action::Remove)
+                {
+                    p.control.action = action;
+                }
                 if p.hp > 0. {
                     p.control.press |= fire && !p.fire;
                     if let Some(key) = action {
@@ -765,6 +794,7 @@ impl Game {
             self.journal.events.pop_front();
         }
         self.support();
+        self.army_support();
         if self.tick % HZ == 0 {
             self.auxiliary_effects();
             for p in self.players.values_mut() {
@@ -782,6 +812,7 @@ impl Game {
         self.fire_effects();
         self.after_combat();
         self.commands();
+        self.plasma();
         self.spread();
         self.transfer_mutations();
         if self.mode.campaign() {
@@ -884,6 +915,8 @@ impl Game {
                 }
             }
         }
+        self.building_deaths();
+        self.unit_deaths();
         self.field.units.retain(|u| u.hp > 0.);
         self.rescue_step();
         self.emergency();
@@ -906,6 +939,22 @@ impl Game {
                 "rarity":card.rarity,"before":HP[0],"after":HP[0] as f64 + amount,"unit":unit}})
     }
     /// Serialize borrowed entities once, then share the encoded packet between sockets.
+    /// Keep simulation frequency independent of rendering and network load.
+    pub fn snapshot_due(&self) -> bool {
+        let load = self.bullets.len()
+            + self.field.echoes.len()
+            + self.field.fronts.len()
+            + self.enemies.len() * 2;
+        let rate = if load >= 4000 {
+            16
+        } else if load >= 1400 {
+            20
+        } else {
+            32
+        };
+        let phase = self.tick % HZ;
+        phase == 0 || phase * rate / HZ != (phase - 1) * rate / HZ
+    }
     pub fn packet(&self) -> Vec<u8> {
         self.full_packet(0)
     }
@@ -931,8 +980,8 @@ impl Game {
             threats: &'a [Threat],
             sweeps: &'a [abilities::Sweep],
             run: &'a progression::Run,
-            field: &'a specialists::Field,
-            events: &'a std::collections::VecDeque<Event>,
+            field: specialists::View<'a>,
+            events: Vec<&'a Event>,
         }
         serde_json::to_vec(&Full {
             snapshot_id,
@@ -954,8 +1003,13 @@ impl Game {
             threats: &self.threats,
             sweeps: &self.sweeps,
             run: &self.run,
-            field: &self.field,
-            events: &self.journal.events,
+            field: self.field.view(0),
+            events: self
+                .journal
+                .events
+                .iter()
+                .filter(|e| snapshot_id == 0 || self.tick - e.tick <= HZ / 2)
+                .collect(),
         })
         .unwrap()
     }

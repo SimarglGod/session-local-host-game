@@ -12,11 +12,12 @@ const guide=[
   ['Расширение','Перегрузка','Ускорение','Аура наносит урон автоматически'],
   ['Вызов агента','Агенты команде','Обмен позициями','Q меняет приказ, X распускает агента под курсором'],
   ['Лазер','Мощный луч','Свободный ход','Удерживайте луч на цели для нагрева'],
-  ['Установка турели','Разгон сети','Барьер','Удерживайте E рядом с турелью для ремонта и улучшения, X для демонтажа'],
+  ['Строительство','Разгон сети','Барьер','Удерживайте E для ремонта или улучшения. V меняет тип, X разбирает здание'],
   ['Волна','Сингулярность','Инерция','Восемь попаданий открывают разрыв'],
   ['Инъекция','Мутаген','Откат','Лечите союзников на линии выстрела. R перезаряжает, Q показывает состав']
 ];
-const profiles=['Штурмовой','Тяжёлый','Снайпер'];
+const structures=['Турель','Артиллерия','Лазер','Станция','Генератор','Перехватчик','Узел','Стена','Сервер'];
+const profiles=['Штурмовой','Тяжёлый','Снайпер','Диверсант'];
 const orders=['Свободный бой','Следовать','Эскорт','Охрана'];
 function describe(i){
   if(i==null)return 'Выберите свободный класс, чтобы посмотреть его умения. В бою удерживайте Tab для подсказки.';
@@ -196,11 +197,15 @@ function update(next){
   const stock=k.stock+(k.next_charge?' · +1 через '+secs(k.next_charge)+' с':'');
   const resource=['Патроны '+magazine,'Ракеты '+me.missiles,ability('Расширение',me.primary_until),
     profiles[k.profile]+' · '+orders[k.order]+' · '+unitCount+'/'+(k.slots||5)+' · Заряды '+stock,'Энергия '+Math.round(k.power*100)+'%',
-    k.progress?'Улучшение '+Math.floor(100*k.progress/(3*config.hz))+'%':'Турели '+unitCount+'/'+(k.slots||8)+' · Заряды '+stock,
+    k.progress?'Улучшение '+Math.floor(100*k.progress/(3*config.hz))+'%':(k.moving?'Перенос':structures[k.profile])+' · '+unitCount+'/'+(k.slots||8)+' · Заряды '+stock,
     'Волны '+stock,'Шприцы '+magazine+' · '+k.hits+'/5'];
   const statusKey=(label,end,active)=>secs(active)>0?label+' ● '+secs(active):ability(label,end);
   $('hint').textContent=me.hp<=0?'Наблюдение':resource[me.class]+'   /   '+
     statusKey('ПКМ',me.secondary_until,k.active)+'   /   '+statusKey('Shift',me.shift_until,me.boost_until)+'   /   Tab';
+  if(me.class===5&&k.offline>state.tick)$('hint').textContent+=' · Сеть отключена на '+secs(k.offline)+' с';
+  if(me.class===5&&k.confirm>state.tick)$('hint').textContent='Сервер отключит здания на 30 с. Ещё раз X для демонтажа';
+  if(me.hp<=0&&me.levels?.['orchestrator.boss.014'])$('hint').textContent+=' · X пожертвовать агентом';
+  if(me.levels?.['patcher.wave.103']&&k.active<=state.tick)$('hint').textContent+=' · Огонь по союзникам!';
   if(me.stats.tonic.until>state.tick)$('hint').textContent+=' · Препараты '+secs(me.stats.tonic.until)+' с';
   if(me.stats.slow_until>state.tick)$('hint').textContent+=' · Замедление '+secs(me.stats.slow_until)+' с';
   const [factor,doubled,extra]=k.formula||[];
@@ -208,6 +213,7 @@ function update(next){
   $('controls').hidden=!keys.has('Tab')&&!formula;
   if(!$('controls').hidden)$('controls').textContent=Scene.names[me.class]+'    ·    '+me.max_hp+' HP\n'+describe(me.class)+
     (me.class===7?'\nДоза ×'+factor+(extra?' · ×'+doubled+' с шансом '+extra+'%':'')+' · лечение 4 за дозу · урон 9 · мутаций '+k.mutations:'')+
+    (me.class===5?'\nV · Выбор здания · '+structures[k.profile]+'    Q · Перенести    X · Демонтаж':'')+
     (me.class===3?'\nV · Профиль агента · '+profiles[k.profile]:'')+
     (me.class===6?'\nДо разрыва · '+k.threshold+' попаданий':'')+
     state.run.projects.map(i=>'\n◆ '+config.projects[i].name).join('')+
@@ -217,7 +223,7 @@ function update(next){
   const point=me.kit.preview;
   const target=point && state.field.units.filter(u=>u.owner===me.id && !u.until && Math.hypot(u.x-point[0],u.y-point[1])<=48)
     .sort((a,b)=>Math.hypot(a.x-point[0],a.y-point[1])-Math.hypot(b.x-point[0],b.y-point[1]))[0];
-  const selection=target?(target.turret?'Турель · ур. '+target.level:profiles[target.profile])+
+  const selection=target?(target.turret?structures[target.profile]+' · ур. '+target.level:profiles[target.profile])+
     ' · '+Math.ceil(target.hp)+' / '+target.max_hp+' HP'+(target.turret && Math.hypot(me.x-target.x,me.y-target.y)<=100?
       target.hp<target.max_hp?' · E ремонт':target.level<4?' · E улучшить':'':'')+' · X убрать':'';
   const ally=team.filter(p=>p.downed_until && Math.hypot(me.x-p.x,me.y-p.y)<=config.reach)

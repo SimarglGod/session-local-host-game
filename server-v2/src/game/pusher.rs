@@ -122,11 +122,14 @@ impl Rift {
         // Concentric duplicates have no influence on the union or its lifetime.
         let mut unique: Vec<Disk> = vec![];
         for p in parts {
-            if let Some(q) = unique.iter_mut().find(|q| q.x == p.x && q.y == p.y) {
-                q.r = q.r.max(p.r);
-            } else {
-                unique.push(p);
+            if unique
+                .iter()
+                .any(|q| q.r >= p.r && (q.x - p.x).hypot(q.y - p.y) <= q.r - p.r)
+            {
+                continue;
             }
+            unique.retain(|q| q.r > p.r || (q.x - p.x).hypot(q.y - p.y) > p.r - q.r);
+            unique.push(p);
         }
         let size = area(&unique) / (PI * 10000.);
         list.push(Self {
@@ -165,8 +168,28 @@ impl Rift {
                 hi = mid
             }
         }
-        for d in test.into_iter().filter(|d| d.r > 0.) {
-            Self::insert(next, d, self.owner);
+        test.retain(|d| d.r > 0.);
+        while let Some(d) = test.pop() {
+            let mut parts = vec![d];
+            let mut k = 0;
+            while k < parts.len() && !test.is_empty() {
+                let q = parts[k];
+                test.retain(|v| {
+                    if q.contains(v.x, v.y, v.r) {
+                        parts.push(*v);
+                        false
+                    } else {
+                        true
+                    }
+                });
+                k += 1;
+            }
+            let size = area(&parts) / (PI * 10000.);
+            next.push(Self {
+                parts,
+                size,
+                owner: self.owner,
+            });
         }
     }
 }
@@ -414,6 +437,15 @@ impl Game {
             }
         }
         let mut fronts = vec![];
+        let mut hostile: Vec<_> = self
+            .bullets
+            .iter()
+            .enumerate()
+            .filter(|(_, b)| b.kind == "hostile")
+            .map(|(i, _)| i)
+            .collect();
+        let mut canceled = false;
+        let mut recoil = false;
         for mut w in std::mem::take(&mut f.fronts) {
             if w.start > now {
                 fronts.push(w);
@@ -432,7 +464,10 @@ impl Game {
                         .is_some_and(|q| (q.x - x).hypot(q.y - y) <= q.r))
             {
                 if p.legend(9) > 0 && p.boost_until > now && rift {
-                    p.control.kick = p.control.kick.map(|v| v * 2.);
+                    if !recoil {
+                        p.control.kick = p.control.kick.map(|v| (v * 2.).clamp(-1000., 1000.));
+                        recoil = true;
+                    }
                 }
                 w.boost = true;
                 w.power *= 1. + p.legend(11) as f32;
@@ -536,7 +571,8 @@ impl Game {
             }
             let reflect = p.boost_until > now && (p.skill(61) + p.legend(13) > 0);
             if reflect || p.skill(66) + p.legend(15) > 0 {
-                self.bullets.retain_mut(|b| {
+                hostile.retain(|&i| {
+                    let b = &mut self.bullets[i];
                     if b.kind != "hostile"
                         || !w.intersects(b.x, b.y, b.r, last)
                         || !w.bullets.insert(b.id)
@@ -564,8 +600,10 @@ impl Game {
                         b.flight.changed = true;
                         b.flight.power = 4. * (1. + 2. * p.legend(13) as f32);
                         b.flight.origin = w.id;
-                        true
+                        false
                     } else {
+                        b.expires = 0;
+                        canceled = true;
                         false
                     }
                 });
@@ -587,10 +625,13 @@ impl Game {
                 });
             }
         }
+        if canceled {
+            self.bullets.retain(|b| b.expires != 0);
+        }
         f.aftershocks.retain(|a| a.end > now);
         if now % 16 == 0 {
             for field in &f.aftershocks {
-                for e in &mut self.enemies {
+                for e in self.enemies.iter_mut().filter(|e| e.hp > 0.) {
                     if (e.x - field.pos[0]).hypot(e.y - field.pos[1]) <= 80. + e.r {
                         e.impact(now, p.id, 5., &mut self.journal);
                         marks.push_back((e.id, field.source));
@@ -734,7 +775,7 @@ impl Game {
             self.journal
                 .record(now, "rift", p.id, e.id, [e.x, e.y], disk.r);
             if p.skill(20) + p.legend(6) > 0 {
-                for v in &self.enemies {
+                for v in self.enemies.iter().filter(|v| v.hp > 0.) {
                     let d = (e.x - v.x).hypot(e.y - v.y);
                     if (p.skill(20) > 0 && d <= r + 65. || p.legend(6) > 0 && d > r && d <= 2. * r)
                         && !p.physics.seen[&source].contains(&v.id)

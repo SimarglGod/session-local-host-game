@@ -787,3 +787,250 @@ fn mutation_transfer_prefers_boss() {
     assert_eq!(g.enemies[1].condition.mutations, 0);
     assert_eq!(g.enemies[2].condition.mutations, 2);
 }
+
+#[test]
+fn server_offline_survives_reconstruction_and_shift() {
+    let mut g = fixture(5);
+    for key in ["deployer.boss.014", "deployer.boss.005"] {
+        give(&mut g, key, 1);
+    }
+    let p = g.players.get_mut(&1).unwrap();
+    p.control.action = Some(Action::Profile);
+    p.control.press = true;
+    g.specialists();
+    assert_eq!(g.field.units[0].profile, 8);
+    g.field.units[0].level = 3;
+    g.field.units[0].hit(5000., g.tick, 1, &mut g.journal);
+    g.building_deaths();
+    g.field.units.retain(|u| u.hp > 0.);
+    let p = g.players.get_mut(&1).unwrap();
+    p.control.press = true;
+    p.shift = true;
+    p.kit.profile = 0;
+    g.tick += 1;
+    g.specialists();
+    let b = &g.field.units[0];
+    assert_eq!((b.profile, b.level, b.disabled), (8, 3, true));
+    g.tick = 30 * HZ;
+    g.specialists();
+    assert!(g.field.units[0].disabled);
+    g.tick += 1;
+    g.specialists();
+    assert!(!g.field.units[0].disabled);
+}
+#[test]
+fn component_break_and_manual_upgrade_do_not_recurse() {
+    let mut g = fixture(5);
+    for key in [
+        "deployer.wave.001",
+        "deployer.boss.003",
+        "deployer.wave.008",
+    ] {
+        give(&mut g, key, 1);
+    }
+    for (idx, x) in [100., 250., 400.].into_iter().enumerate() {
+        let p = g.players.get_mut(&1).unwrap();
+        p.control.cursor = x;
+        p.kit.profile = if idx == 1 { 1 } else { 0 };
+        p.control.press = true;
+        g.specialists();
+    }
+    assert_eq!(g.field.units.len(), 3);
+    assert_eq!(g.field.units[0].component, g.field.units[2].component);
+    let p = g.players.get_mut(&1).unwrap();
+    p.control.cursor = 100.;
+    p.interact = true;
+    for _ in 0..3 * HZ {
+        g.tick += 1;
+        g.specialists();
+    }
+    assert_eq!(
+        g.field.units.iter().map(|u| u.level).collect::<Vec<_>>(),
+        [1, 1, 0]
+    );
+    let p = g.players.get_mut(&1).unwrap();
+    p.interact = false;
+    p.control.cursor = 250.;
+    p.control.action = Some(Action::Remove);
+    g.specialists();
+    assert_eq!(g.field.units.len(), 2);
+    assert_ne!(g.field.units[0].component, g.field.units[1].component);
+    assert_eq!(g.field.units[0].max_hp, 180.);
+}
+#[test]
+fn agent_fusion_keeps_one_body_and_plasma_survives_ticks() {
+    let mut g = fixture(3);
+    give(&mut g, "orchestrator.boss.009", 1);
+    give(&mut g, "orchestrator.wave.050", 1);
+    enemy(&mut g, 2010.);
+    for _ in 0..2 {
+        g.players.get_mut(&1).unwrap().control.press = true;
+        g.specialists();
+    }
+    assert_eq!(g.field.units.len(), 1);
+    assert_eq!(g.field.units[0].max_hp, 300.);
+    let id = g.enemies[0].id;
+    assert_eq!(g.field.plasma[&id], 1);
+    let hp = g.enemies[0].hp;
+    g.tick = HZ;
+    g.plasma();
+    assert!((hp - g.enemies[0].hp - 0.2).abs() < 0.001);
+    assert_eq!(g.field.plasma[&id], 1);
+}
+#[test]
+fn failed_multibuild_is_atomic() {
+    let mut g = fixture(5);
+    give(&mut g, "deployer.wave.012", 1);
+    let p = g.players.get_mut(&1).unwrap();
+    p.control.cursor = 460.;
+    p.control.press = true;
+    g.specialists();
+    assert!(g.field.units.is_empty());
+    assert_eq!(g.players[&1].kit.stock, 3);
+    let p = g.players.get_mut(&1).unwrap();
+    p.control.cursor = 120.;
+    p.control.press = true;
+    g.specialists();
+    assert_eq!(g.field.units.len(), 2);
+    assert_eq!(g.players[&1].kit.stock, 2);
+}
+
+#[test]
+fn profiles_preserve_full_rate_simulation_and_keyframes() {
+    let mut g = fixture(3);
+    for (n, hz) in [(0, 32), (700, 20), (2000, 16)] {
+        while g.enemies.len() < n {
+            enemy(&mut g, 2010.);
+        }
+        let mut frames = 0;
+        let mut last = 0;
+        for t in 1..=HZ {
+            g.tick = t;
+            if g.snapshot_due() {
+                assert!(t - last <= 4);
+                last = t;
+                frames += 1;
+            }
+        }
+        assert_eq!(frames, hz);
+        assert_eq!(last, HZ);
+    }
+}
+#[test]
+fn friendly_fire_is_opt_in_and_alt_is_safe() {
+    let mut g = fixture(7);
+    give(&mut g, "patcher.wave.103", 1);
+    let mut ally = Player {
+        id: 2,
+        class: Some(0),
+        online: true,
+        ..Default::default()
+    };
+    ally.spawn([1860., 2050.]);
+    ally.hp = 60.;
+    g.players.insert(2, ally);
+    for test in 0..2 {
+        let p = g.players.get_mut(&1).unwrap();
+        p.control.press = true;
+        p.secondary = test == 1;
+        let hp = g.players[&2].hp;
+        for _ in 0..20 {
+            g.tick += 1;
+            g.specialists();
+        }
+        if test == 0 {
+            assert!(g.players[&2].hp < hp);
+        } else {
+            assert!(g.players[&2].hp > hp);
+            assert_eq!(g.players[&2].kit.mutations, 1);
+        }
+    }
+}
+
+// Run every class card through its real input path. This catches stale loadouts,
+// mismatched class indices, non-finite geometry and state leaking between sessions.
+// Individual balance and proc assertions live in the focused tests above.
+#[test]
+fn every_class_card_survives_combat_and_reset() {
+    let mut g = room("campus", Mode::Sandbox, 8);
+    let mut seen = std::collections::BTreeSet::new();
+    for (index, &key) in talents::ACTIVE.iter().enumerate() {
+        assert!(seen.insert(key));
+        let card = &g.catalog.cards[key];
+        let class = CLASSES.iter().position(|k| *k == card.scope).unwrap();
+        let id = class as u32 + 1;
+        let levels = card.max_level.unwrap_or(1);
+        let boss = card.source == "boss";
+        let n = key.rsplit_once('.').unwrap().1.parse::<usize>().unwrap();
+        g.reset(true);
+        g.enemies.clear();
+        assert!(g.players[&id].levels.is_empty());
+        if g.grant(1, id, key.to_string()).is_err() {
+            // Dependencies precede their consumers in the class registry.
+            for &base in &talents::ACTIVE[..index] {
+                if g.catalog.cards[base].scope != CLASSES[class] {
+                    continue;
+                }
+                g.grant(1, id, base.to_string()).unwrap();
+                if g.grant(1, id, key.to_string()).is_ok() {
+                    break;
+                }
+            }
+        }
+        for _ in 1..levels {
+            g.grant(1, id, key.to_string()).unwrap();
+        }
+        let p = g.players.get_mut(&id).unwrap();
+        assert_eq!(if boss { p.legend(n) } else { p.skill(n) }, levels, "{key}");
+        p.x = 1800.;
+        p.y = 2050.;
+        p.control.cursor = 100.;
+        p.control.press = true;
+        if class == 5 && n <= 7 && !boss {
+            p.kit.profile = n as u32;
+        }
+        if class == 3 && n <= 3 && !boss {
+            p.kit.profile = n as u32;
+        }
+        for x in [1950., 1975., 2070.] {
+            enemy(&mut g, x);
+        }
+        for t in 0..HZ {
+            let p = g.players.get_mut(&id).unwrap();
+            p.fire = true;
+            p.last_input = t;
+            p.secondary = t == 10;
+            p.shift = t == 36;
+            g.step();
+            let p = &g.players[&id];
+            assert!(
+                p.x.is_finite()
+                    && p.y.is_finite()
+                    && p.hp.is_finite()
+                    && p.protection.shield.is_finite(),
+                "{key} at {t}"
+            );
+            assert!(
+                g.enemies
+                    .iter()
+                    .all(|e| e.hp.is_finite() && e.x.is_finite() && e.y.is_finite()),
+                "{key} at {t}"
+            );
+            assert!(
+                g.bullets
+                    .iter()
+                    .all(|b| b.vx.is_finite() && b.vy.is_finite()),
+                "{key} at {t}"
+            );
+        }
+        assert_eq!(g.phase, "practice", "{key}");
+        assert!(
+            g.field
+                .units
+                .iter()
+                .all(|u| u.hp > 0. && u.hp <= u.max_hp && u.max_hp.is_finite()),
+            "{key}"
+        );
+    }
+    assert_eq!(seen.len(), 780);
+}

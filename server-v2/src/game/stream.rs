@@ -43,7 +43,7 @@ struct Changes<'a> {
     threats: &'a [Threat],
     sweeps: &'a [abilities::Sweep],
     run: &'a progression::Run,
-    field: &'a specialists::Field,
+    field: specialists::View<'a>,
     enemies: Vec<&'a Enemy>,
     moving: Vec<(u32, f32, f32, f32, f32, u32)>,
     bullets: Vec<&'a Bullet>,
@@ -98,7 +98,7 @@ impl Stream {
             threats: &g.threats,
             sweeps: &g.sweeps,
             run: &g.run,
-            field: &g.field,
+            field: g.field.view(self.tick),
             enemies,
             moving,
             bullets,
@@ -107,7 +107,11 @@ impl Stream {
                 .journal
                 .events
                 .iter()
-                .filter(|e| e.id > self.last_event)
+                .rev()
+                .take_while(|e| e.id > self.last_event)
+                .collect::<Vec<_>>()
+                .into_iter()
+                .rev()
                 .collect(),
         })
         .unwrap()
@@ -117,8 +121,9 @@ impl Stream {
         let delta = if self.session == g.session
             && self.wave == g.wave
             && g.phase == "practice"
+            && self.tick > 0
             && g.tick > self.tick
-            && g.tick - self.tick <= 2
+            && g.tick - self.tick <= 4
             && g.tick % (2 * HZ) != 0
         {
             let bytes = self.changes(g);

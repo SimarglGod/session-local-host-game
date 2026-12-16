@@ -162,6 +162,7 @@ async function mixedSession(url){
   const team=await Promise.all(Array.from({length:8},()=>connect(url)));
   team.sort((a,b)=>a.first.id-b.first.id);
   const [host,guest]=team;
+  assert.equal(new Set(host.first.playable.map(c=>c.id)).size,1044);
   const ids=['spammer.wave.040','autocomplete.wave.001','context.wave.001','orchestrator.wave.001',
     'compiler.wave.001','deployer.wave.035','pusher.wave.015','patcher.boss.003'];
   try{
@@ -253,6 +254,28 @@ async function specialists(url){
           await page.mouse.click(820,345);
           await page.waitForFunction(()=>!me.kit.preview[2]);
           assert.equal(await page.evaluate(()=>me.kit.stock),2);
+          await page.keyboard.press('F2');
+          await page.selectOption('#talent','deployer.boss.014');
+          await page.click('#give');
+          await page.waitForFunction(()=>me.levels['deployer.boss.014']===1);
+          await page.keyboard.press('F2');
+          await page.keyboard.press('KeyV');
+          await page.waitForFunction(()=>me.kit.profile===8);
+          let placement;
+          for(const [x,y] of [[820,512],[680,220],[550,280],[680,560],[920,385]]){
+            await page.mouse.move(x,y);
+            await page.waitForTimeout(300);
+            if(await page.evaluate(()=>me.kit.preview?.[2])){placement=[x,y];break;}
+          }
+          assert.ok(placement,'No valid free building site');
+          await page.mouse.click(...placement);
+          await page.waitForFunction(()=>state.field.units.some(u=>u.profile===8));
+          await page.keyboard.press('KeyX');
+          await page.waitForFunction(()=>me.kit.confirm>state.tick);
+          await page.screenshot({path:join(out,'network-server.png')});
+          await page.keyboard.press('KeyX');
+          await page.waitForFunction(()=>me.kit.offline>state.tick&&state.field.units.every(u=>u.disabled));
+
         }
       }
       if(i===4){

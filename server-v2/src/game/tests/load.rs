@@ -83,7 +83,7 @@ fn run(players: usize, enemies: usize, bullets: usize, seconds: u32) -> Value {
         let start = Instant::now();
         g.step();
         let logic = start.elapsed().as_secs_f64() * 1e6;
-        if tick % 2 == 0 {
+        if g.snapshot_due() {
             let frame = stream.encode(&g);
             let packet = frame.select(last);
             last = Some(frame.id);
@@ -98,7 +98,7 @@ fn run(players: usize, enemies: usize, bullets: usize, seconds: u32) -> Value {
     let elapsed = wall.elapsed().as_secs_f64();
     assert!(g.journal.seq > 0);
     json!({"players":players,"enemy_floor":enemies,"bullet_floor":bullets,"seconds_simulated":seconds,
-        "elapsed_s":elapsed,"ticks_s":g.tick as f64/elapsed,"events":g.journal.seq,
+        "elapsed_s":elapsed,"frames":encoding.len(),"ticks_s":g.tick as f64/elapsed,"events":g.journal.seq,
         "full_bytes_s":full_bytes/seconds as usize,"bytes_per_second_per_client":bytes/seconds as usize,
         "step_us":stats(sim),"tick_us":stats(full),"packet_us":stats(encoding)})
 }
@@ -116,8 +116,31 @@ fn engine_series() {
             rows.push(row);
         }
     }
-    let report = json!({"talents":talents::ACTIVE,"seed":211,"hz":HZ,"snapshots_hz":HZ/2,"warmup_seconds_per_profile":2,"runs":rows});
+    let report = json!({"talents":talents::ACTIVE,"seed":211,"hz":HZ,"snapshot_profiles":[32,20,16],"warmup_seconds_per_profile":2,"runs":rows});
     if let Some(path) = std::env::var_os("SESSION_ENGINE_REPORT") {
         std::fs::write(path, serde_json::to_string_pretty(&report).unwrap() + "\n").unwrap();
+    }
+}
+
+#[test]
+#[ignore = "short release smoke before the longer series"]
+fn stacked_smoke() {
+    assert!(!cfg!(debug_assertions));
+    let mut rows = vec![];
+    for (n, e, b) in [(1, 100, 500), (4, 300, 2000), (8, 500, 5000)] {
+        let row = run(n, e, b, 3);
+        println!("{n} players, {} ticks/s", row["ticks_s"]);
+        rows.push(row);
+    }
+    if let Some(path) = std::env::var_os("SESSION_SMOKE_REPORT") {
+        std::fs::write(
+            path,
+            serde_json::to_string_pretty(
+                &json!({"hz":HZ,"snapshot_profiles":[32,20,16],"seed":211,"runs":rows}),
+            )
+            .unwrap()
+                + "\n",
+        )
+        .unwrap();
     }
 }

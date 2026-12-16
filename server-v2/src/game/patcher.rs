@@ -19,6 +19,9 @@ pub(super) struct Condition {
     viral: [f32; 3],
     virus_until: u32,
     pub mutations: u32,
+    pub plasma_armor: f32,
+    pub laser: f32,
+    pub sabotage: (u32, f32),
     pub penalty: f32,
     pub broad: f32,
     armor: f32,
@@ -32,7 +35,14 @@ pub(super) struct Condition {
 }
 impl Condition {
     pub fn interval(&self, t: u32, base: u32) -> u32 {
-        (base as f32 * (1. + self.broad + if t < self.until { self.delay } else { 0. })) as u32
+        (base as f32
+            / (1.
+                - if t < self.sabotage.0 {
+                    self.sabotage.1
+                } else {
+                    0.
+                })
+            * (1. + self.broad + if t < self.until { self.delay } else { 0. })) as u32
     }
     pub fn healing(&self, t: u32) -> f32 {
         1. / (1. + self.broad)
@@ -61,7 +71,11 @@ impl Condition {
         }
     }
     pub fn output(&self, t: u32) -> f32 {
-        (1. - self.virus(t, 0))
+        (1. - if t < self.sabotage.0 {
+            self.sabotage.1
+        } else {
+            0.
+        }) * (1. - self.virus(t, 0))
             * if t < self.until {
                 1. / (1. + self.weak)
             } else {

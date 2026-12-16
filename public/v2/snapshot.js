@@ -3,7 +3,7 @@
 function restoreSnapshot(base,patch,hz){
   if(patch.op==='full')return patch;
   if(!base || patch.session!==base.session || patch.base_id!==base.snapshot_id ||
-     patch.tick<=base.tick || patch.tick-base.tick>2)return null;
+     patch.tick<=base.tick || patch.tick-base.tick>4)return null;
   const {moving,gone,base_id,...next}=patch;
   const byId=new Map(base.enemies.map(e=>[e.id,e]));
   const enemies=[];
@@ -32,7 +32,9 @@ function restoreSnapshot(base,patch,hz){
     bullets.push({...b,x,y});
   }
   bullets.push(...changed.values());
-  const events=base.events.filter(e=>patch.tick-e.tick<2*hz).concat(patch.events);
-  return {...base,...next,op:'full',enemies,bullets,events};
+  // The server appends stationary echoes. Their end tick is authoritative.
+  const echoes=base.field.echoes.filter(e=>e.end>patch.tick).concat(patch.field.echoes);
+  const events=base.events.filter(e=>patch.tick-e.tick<=hz/2).concat(patch.events);
+  return {...base,...next,op:'full',field:{...patch.field,echoes},enemies,bullets,events};
 }
 if(typeof module!=='undefined')module.exports=restoreSnapshot;

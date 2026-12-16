@@ -1,29 +1,29 @@
 # Доступность талантов
 
-В списке серверной выдачи 830 из 1044 ID. Условия класса, требований и предельного уровня проверяются отдельно. Наличие ID в списке не подтверждает полноту всех взаимодействий.
+В списке серверной выдачи 1044 из 1044 ID. Условия класса, требований и предельного уровня проверяются отдельно. Наличие ID в списке не подтверждает полноту всех взаимодействий.
 
 | Источник | В выдаче | В каталоге | Осталось |
 |---|---:|---:|---:|
-| wave | 491 | 681 | 190 |
-| boss | 111 | 135 | 24 |
+| wave | 681 | 681 | 0 |
+| boss | 135 | 135 | 0 |
 | shop | 228 | 228 | 0 |
 
 | Редкость | В выдаче | В каталоге | Осталось |
 |---|---:|---:|---:|
-| C | 67 | 77 | 10 |
-| U | 167 | 207 | 40 |
-| R | 249 | 310 | 61 |
-| E | 236 | 315 | 79 |
-| L | 111 | 135 | 24 |
+| C | 77 | 77 | 0 |
+| U | 207 | 207 | 0 |
+| R | 310 | 310 | 0 |
+| E | 315 | 315 | 0 |
+| L | 135 | 135 | 0 |
 
 | Область | В выдаче | В каталоге | Осталось |
 |---|---:|---:|---:|
 | spammer | 80 | 80 | 0 |
 | autocomplete | 105 | 105 | 0 |
 | context | 126 | 126 | 0 |
-| orchestrator | 31 | 127 | 96 |
+| orchestrator | 127 | 127 | 0 |
 | compiler | 110 | 110 | 0 |
-| deployer | 30 | 148 | 118 |
+| deployer | 148 | 148 | 0 |
 | pusher | 120 | 120 | 0 |
 | patcher | 148 | 148 | 0 |
 | common | 80 | 80 | 0 |
@@ -453,21 +453,21 @@
 | context.wave.089 | Пространственный контекст | E | да |
 | context.wave.090 | Поддерживающий контекст | E | да |
 | context.wave.091 | Критическая перегрузка | E | да |
-| deployer.boss.001 | Мегаструктура | L | нет |
+| deployer.boss.001 | Мегаструктура | L | да |
 | deployer.boss.002 | Самодостаточная инфраструктура | L | да |
-| deployer.boss.003 | Комплексная модернизация | L | нет |
-| deployer.boss.004 | Промышленная эволюция | L | нет |
-| deployer.boss.005 | Резервный чертёж | L | нет |
+| deployer.boss.003 | Комплексная модернизация | L | да |
+| deployer.boss.004 | Промышленная эволюция | L | да |
+| deployer.boss.005 | Резервный чертёж | L | да |
 | deployer.boss.006 | Орудие судного дня | L | да |
-| deployer.boss.007 | Осадный комплекс | L | нет |
-| deployer.boss.008 | Абсолютный разгон | L | нет |
-| deployer.boss.009 | Промышленное превосходство | L | нет |
-| deployer.boss.010 | Оборонительный комплекс | L | нет |
-| deployer.boss.011 | Единая энергосистема | L | нет |
-| deployer.boss.012 | Защищённая территория | L | нет |
+| deployer.boss.007 | Осадный комплекс | L | да |
+| deployer.boss.008 | Абсолютный разгон | L | да |
+| deployer.boss.009 | Промышленное превосходство | L | да |
+| deployer.boss.010 | Оборонительный комплекс | L | да |
+| deployer.boss.011 | Единая энергосистема | L | да |
+| deployer.boss.012 | Защищённая территория | L | да |
 | deployer.boss.013 | Промышленная революция | L | да |
-| deployer.boss.014 | Центральный сервер | L | нет |
-| deployer.boss.015 | Эгида разработчика | L | нет |
+| deployer.boss.014 | Центральный сервер | L | да |
+| deployer.boss.015 | Эгида разработчика | L | да |
 | deployer.shop.001 | Места сооружений | C | да |
 | deployer.shop.002 | Места сооружений | U | да |
 | deployer.shop.003 | Места сооружений | R | да |
@@ -492,130 +492,130 @@
 | deployer.shop.022 | Длительность разгона ПКМ | U | да |
 | deployer.shop.023 | Длительность разгона ПКМ | R | да |
 | deployer.shop.024 | Длительность разгона ПКМ | E | да |
-| deployer.wave.001 | Артиллерия | U | нет |
-| deployer.wave.002 | Лазерное сооружение | U | нет |
-| deployer.wave.003 | Сервисная станция | U | нет |
-| deployer.wave.004 | Генератор | U | нет |
-| deployer.wave.005 | Перехватчик | R | нет |
-| deployer.wave.006 | Вычислительный узел | R | нет |
-| deployer.wave.007 | Стена | R | нет |
+| deployer.wave.001 | Артиллерия | U | да |
+| deployer.wave.002 | Лазерное сооружение | U | да |
+| deployer.wave.003 | Сервисная станция | U | да |
+| deployer.wave.004 | Генератор | U | да |
+| deployer.wave.005 | Перехватчик | R | да |
+| deployer.wave.006 | Вычислительный узел | R | да |
+| deployer.wave.007 | Стена | R | да |
 | deployer.wave.008 | Запас стройматериалов | R | да |
-| deployer.wave.009 | Экономное строительство | U | нет |
-| deployer.wave.010 | Переработка материалов | R | нет |
-| deployer.wave.011 | Плотная застройка | U | нет |
-| deployer.wave.012 | Двойное строительство | E | нет |
-| deployer.wave.013 | Строительный комплекс | E | нет |
-| deployer.wave.014 | Переброска инфраструктуры | E | нет |
-| deployer.wave.015 | Глубокая модернизация | U | нет |
-| deployer.wave.016 | Усиленный каркас | U | нет |
-| deployer.wave.017 | Продвинутая модернизация | R | нет |
-| deployer.wave.018 | Двойная модернизация | E | нет |
-| deployer.wave.019 | Заводская сборка | E | нет |
-| deployer.wave.020 | Стандарт качества | E | нет |
-| deployer.wave.021 | Удалённая модернизация | E | нет |
-| deployer.wave.022 | Инфраструктурная сеть | U | нет |
-| deployer.wave.023 | Усиленные соединения | C | нет |
-| deployer.wave.024 | Прочная сеть | C | нет |
-| deployer.wave.025 | Длинные соединения | U | нет |
-| deployer.wave.026 | Сетевое обслуживание | R | нет |
-| deployer.wave.027 | Энергетические соединения | R | нет |
-| deployer.wave.028 | Защитные соединения | R | нет |
-| deployer.wave.029 | Распределённая защита | E | нет |
-| deployer.wave.030 | Единый огневой контур | E | нет |
-| deployer.wave.031 | Сетевое усиление | E | нет |
-| deployer.wave.032 | Сетевой ремонт | E | нет |
-| deployer.wave.033 | Крупнокалиберная турель | U | нет |
+| deployer.wave.009 | Экономное строительство | U | да |
+| deployer.wave.010 | Переработка материалов | R | да |
+| deployer.wave.011 | Плотная застройка | U | да |
+| deployer.wave.012 | Двойное строительство | E | да |
+| deployer.wave.013 | Строительный комплекс | E | да |
+| deployer.wave.014 | Переброска инфраструктуры | E | да |
+| deployer.wave.015 | Глубокая модернизация | U | да |
+| deployer.wave.016 | Усиленный каркас | U | да |
+| deployer.wave.017 | Продвинутая модернизация | R | да |
+| deployer.wave.018 | Двойная модернизация | E | да |
+| deployer.wave.019 | Заводская сборка | E | да |
+| deployer.wave.020 | Стандарт качества | E | да |
+| deployer.wave.021 | Удалённая модернизация | E | да |
+| deployer.wave.022 | Инфраструктурная сеть | U | да |
+| deployer.wave.023 | Усиленные соединения | C | да |
+| deployer.wave.024 | Прочная сеть | C | да |
+| deployer.wave.025 | Длинные соединения | U | да |
+| deployer.wave.026 | Сетевое обслуживание | R | да |
+| deployer.wave.027 | Энергетические соединения | R | да |
+| deployer.wave.028 | Защитные соединения | R | да |
+| deployer.wave.029 | Распределённая защита | E | да |
+| deployer.wave.030 | Единый огневой контур | E | да |
+| deployer.wave.031 | Сетевое усиление | E | да |
+| deployer.wave.032 | Сетевой ремонт | E | да |
+| deployer.wave.033 | Крупнокалиберная турель | U | да |
 | deployer.wave.034 | Двойное вооружение | R | да |
 | deployer.wave.035 | Четырёхствольная батарея | E | да |
-| deployer.wave.036 | Бронебойная турель | R | нет |
-| deployer.wave.037 | Независимые стволы | E | нет |
-| deployer.wave.038 | Режим подавления | E | нет |
-| deployer.wave.039 | Тяжёлая артиллерия | U | нет |
-| deployer.wave.040 | Крупный снаряд | U | нет |
-| deployer.wave.041 | Дополнительное орудие | R | нет |
-| deployer.wave.042 | Дальнобойная артиллерия | R | нет |
-| deployer.wave.043 | Осадный огонь | E | нет |
-| deployer.wave.044 | Ковровая бомбардировка | E | нет |
-| deployer.wave.045 | Миномётная батарея | E | нет |
-| deployer.wave.046 | Мощный лазерный излучатель | U | нет |
-| deployer.wave.047 | Дополнительный лазер | R | нет |
-| deployer.wave.048 | Сквозной лазер | R | нет |
-| deployer.wave.049 | Точный нагрев | R | нет |
-| deployer.wave.050 | Сдвоенный излучатель | E | нет |
-| deployer.wave.051 | Энергетическая решётка | E | нет |
-| deployer.wave.052 | Улучшенное обслуживание | C | нет |
-| deployer.wave.053 | Расширенная мастерская | U | нет |
-| deployer.wave.054 | Неотложный ремонт | R | нет |
-| deployer.wave.055 | Медицинский резерв | R | нет |
-| deployer.wave.056 | Реанимационная станция | E | нет |
-| deployer.wave.057 | Промышленное обслуживание | E | нет |
-| deployer.wave.058 | Мощный генератор | C | нет |
-| deployer.wave.059 | Быстрая генерация | U | нет |
-| deployer.wave.060 | Широкая защита | U | нет |
-| deployer.wave.061 | Защита инфраструктуры | R | нет |
-| deployer.wave.062 | Усиленная защита | R | нет |
-| deployer.wave.063 | Защитный купол | E | нет |
-| deployer.wave.064 | Аварийный щит | E | нет |
-| deployer.wave.065 | Быстрый перехват | C | нет |
-| deployer.wave.066 | Расширенный перехват | U | нет |
-| deployer.wave.067 | Многоканальный перехват | R | нет |
-| deployer.wave.068 | Энергетическое восстановление | R | нет |
-| deployer.wave.069 | Распределённый перехват | E | нет |
-| deployer.wave.070 | Утилизация энергии | E | нет |
-| deployer.wave.071 | Мощные вычисления | C | нет |
-| deployer.wave.072 | Расширенная зона | U | нет |
-| deployer.wave.073 | Ускорение инфраструктуры | R | нет |
-| deployer.wave.074 | Ускорение способностей | R | нет |
-| deployer.wave.075 | Ускорение строительства | R | нет |
-| deployer.wave.076 | Сверхвычислительный узел | E | нет |
-| deployer.wave.077 | Прочная стена | C | нет |
-| deployer.wave.078 | Длинная стена | U | нет |
-| deployer.wave.079 | Восстановление стены | U | нет |
-| deployer.wave.080 | Поражающая поверхность | R | нет |
-| deployer.wave.081 | Защита от снарядов | R | нет |
-| deployer.wave.082 | Укреплённая линия | E | нет |
-| deployer.wave.083 | Отражающая поверхность | E | нет |
-| deployer.wave.084 | Быстрый ремонт | C | нет |
-| deployer.wave.085 | Самовосстановление | U | нет |
-| deployer.wave.086 | Безопасное восстановление | R | нет |
-| deployer.wave.087 | Аварийное отключение | E | нет |
-| deployer.wave.088 | Резервный каркас | E | нет |
-| deployer.wave.089 | Мощный разгон | U | нет |
-| deployer.wave.090 | Ремонтный разгон | R | нет |
-| deployer.wave.091 | Аварийное строительство | E | нет |
-| deployer.wave.092 | Резерв разгона | E | нет |
-| deployer.wave.093 | Предельная мощность | E | нет |
-| deployer.wave.094 | Резервный барьер | U | нет |
-| deployer.wave.095 | Резервная броня | U | нет |
-| deployer.wave.096 | Защитное восстановление | E | нет |
-| deployer.wave.097 | Инфраструктурная защита | E | нет |
-| deployer.wave.098 | Коллективная защита | E | нет |
-| deployer.wave.099 | Резерв защиты | E | нет |
-| deployer.wave.100 | Инженерный корпус | R | нет |
-| deployer.wave.101 | Запас материалов | R | нет |
-| deployer.wave.102 | Тяжёлая инфраструктура | R | нет |
-| deployer.wave.103 | Усиленное строительство | R | нет |
-| deployer.wave.104 | Промышленный масштаб | E | нет |
-| deployer.wave.105 | Монументальные сооружения | E | нет |
-| deployer.wave.106 | Ускоренное производство | E | нет |
-| deployer.wave.107 | Перегруженный контур | E | нет |
-| deployer.wave.108 | Сервисная инфраструктура | E | нет |
-| deployer.wave.109 | Ускорение монтажа | R | нет |
-| orchestrator.boss.001 | Рекурсивное делегирование | L | нет |
+| deployer.wave.036 | Бронебойная турель | R | да |
+| deployer.wave.037 | Независимые стволы | E | да |
+| deployer.wave.038 | Режим подавления | E | да |
+| deployer.wave.039 | Тяжёлая артиллерия | U | да |
+| deployer.wave.040 | Крупный снаряд | U | да |
+| deployer.wave.041 | Дополнительное орудие | R | да |
+| deployer.wave.042 | Дальнобойная артиллерия | R | да |
+| deployer.wave.043 | Осадный огонь | E | да |
+| deployer.wave.044 | Ковровая бомбардировка | E | да |
+| deployer.wave.045 | Миномётная батарея | E | да |
+| deployer.wave.046 | Мощный лазерный излучатель | U | да |
+| deployer.wave.047 | Дополнительный лазер | R | да |
+| deployer.wave.048 | Сквозной лазер | R | да |
+| deployer.wave.049 | Точный нагрев | R | да |
+| deployer.wave.050 | Сдвоенный излучатель | E | да |
+| deployer.wave.051 | Энергетическая решётка | E | да |
+| deployer.wave.052 | Улучшенное обслуживание | C | да |
+| deployer.wave.053 | Расширенная мастерская | U | да |
+| deployer.wave.054 | Неотложный ремонт | R | да |
+| deployer.wave.055 | Медицинский резерв | R | да |
+| deployer.wave.056 | Реанимационная станция | E | да |
+| deployer.wave.057 | Промышленное обслуживание | E | да |
+| deployer.wave.058 | Мощный генератор | C | да |
+| deployer.wave.059 | Быстрая генерация | U | да |
+| deployer.wave.060 | Широкая защита | U | да |
+| deployer.wave.061 | Защита инфраструктуры | R | да |
+| deployer.wave.062 | Усиленная защита | R | да |
+| deployer.wave.063 | Защитный купол | E | да |
+| deployer.wave.064 | Аварийный щит | E | да |
+| deployer.wave.065 | Быстрый перехват | C | да |
+| deployer.wave.066 | Расширенный перехват | U | да |
+| deployer.wave.067 | Многоканальный перехват | R | да |
+| deployer.wave.068 | Энергетическое восстановление | R | да |
+| deployer.wave.069 | Распределённый перехват | E | да |
+| deployer.wave.070 | Утилизация энергии | E | да |
+| deployer.wave.071 | Мощные вычисления | C | да |
+| deployer.wave.072 | Расширенная зона | U | да |
+| deployer.wave.073 | Ускорение инфраструктуры | R | да |
+| deployer.wave.074 | Ускорение способностей | R | да |
+| deployer.wave.075 | Ускорение строительства | R | да |
+| deployer.wave.076 | Сверхвычислительный узел | E | да |
+| deployer.wave.077 | Прочная стена | C | да |
+| deployer.wave.078 | Длинная стена | U | да |
+| deployer.wave.079 | Восстановление стены | U | да |
+| deployer.wave.080 | Поражающая поверхность | R | да |
+| deployer.wave.081 | Защита от снарядов | R | да |
+| deployer.wave.082 | Укреплённая линия | E | да |
+| deployer.wave.083 | Отражающая поверхность | E | да |
+| deployer.wave.084 | Быстрый ремонт | C | да |
+| deployer.wave.085 | Самовосстановление | U | да |
+| deployer.wave.086 | Безопасное восстановление | R | да |
+| deployer.wave.087 | Аварийное отключение | E | да |
+| deployer.wave.088 | Резервный каркас | E | да |
+| deployer.wave.089 | Мощный разгон | U | да |
+| deployer.wave.090 | Ремонтный разгон | R | да |
+| deployer.wave.091 | Аварийное строительство | E | да |
+| deployer.wave.092 | Резерв разгона | E | да |
+| deployer.wave.093 | Предельная мощность | E | да |
+| deployer.wave.094 | Резервный барьер | U | да |
+| deployer.wave.095 | Резервная броня | U | да |
+| deployer.wave.096 | Защитное восстановление | E | да |
+| deployer.wave.097 | Инфраструктурная защита | E | да |
+| deployer.wave.098 | Коллективная защита | E | да |
+| deployer.wave.099 | Резерв защиты | E | да |
+| deployer.wave.100 | Инженерный корпус | R | да |
+| deployer.wave.101 | Запас материалов | R | да |
+| deployer.wave.102 | Тяжёлая инфраструктура | R | да |
+| deployer.wave.103 | Усиленное строительство | R | да |
+| deployer.wave.104 | Промышленный масштаб | E | да |
+| deployer.wave.105 | Монументальные сооружения | E | да |
+| deployer.wave.106 | Ускоренное производство | E | да |
+| deployer.wave.107 | Перегруженный контур | E | да |
+| deployer.wave.108 | Сервисная инфраструктура | E | да |
+| deployer.wave.109 | Ускорение монтажа | R | да |
+| orchestrator.boss.001 | Рекурсивное делегирование | L | да |
 | orchestrator.boss.002 | Единая армия | L | да |
 | orchestrator.boss.003 | Расширение штата | L | да |
-| orchestrator.boss.004 | Плазменная эволюция | L | нет |
-| orchestrator.boss.005 | Резерв полного штата | L | нет |
+| orchestrator.boss.004 | Плазменная эволюция | L | да |
+| orchestrator.boss.005 | Резерв полного штата | L | да |
 | orchestrator.boss.006 | Качество вместо количества | L | да |
-| orchestrator.boss.007 | Боевой опыт агентов | L | нет |
-| orchestrator.boss.008 | Плазменная сингулярность | L | нет |
-| orchestrator.boss.009 | Слияние агентов | L | нет |
-| orchestrator.boss.010 | Суперагент | L | нет |
-| orchestrator.boss.011 | Личный помощник | L | нет |
-| orchestrator.boss.012 | Синхронный эскорт | L | нет |
-| orchestrator.boss.013 | Массовый обмен | L | нет |
-| orchestrator.boss.014 | Резервная жизнь | L | нет |
-| orchestrator.boss.015 | Абсолютное управление | L | нет |
+| orchestrator.boss.007 | Боевой опыт агентов | L | да |
+| orchestrator.boss.008 | Плазменная сингулярность | L | да |
+| orchestrator.boss.009 | Слияние агентов | L | да |
+| orchestrator.boss.010 | Суперагент | L | да |
+| orchestrator.boss.011 | Личный помощник | L | да |
+| orchestrator.boss.012 | Синхронный эскорт | L | да |
+| orchestrator.boss.013 | Массовый обмен | L | да |
+| orchestrator.boss.014 | Резервная жизнь | L | да |
+| orchestrator.boss.015 | Абсолютное управление | L | да |
 | orchestrator.shop.001 | Места агентов | C | да |
 | orchestrator.shop.002 | Места агентов | U | да |
 | orchestrator.shop.003 | Места агентов | R | да |
@@ -642,92 +642,92 @@
 | orchestrator.shop.024 | Длительность ПКМ | E | да |
 | orchestrator.wave.001 | Тяжёлый агент | U | да |
 | orchestrator.wave.002 | Снайпер | R | да |
-| orchestrator.wave.003 | Диверсант | R | нет |
+| orchestrator.wave.003 | Диверсант | R | да |
 | orchestrator.wave.004 | Резерв создания | R | да |
-| orchestrator.wave.005 | Экономное создание | U | нет |
-| orchestrator.wave.006 | Дополнительный агент | R | нет |
-| orchestrator.wave.007 | Двойное создание | E | нет |
-| orchestrator.wave.008 | Массовое создание | E | нет |
-| orchestrator.wave.009 | Переработка агентов | R | нет |
-| orchestrator.wave.010 | Быстрый поиск | R | нет |
-| orchestrator.wave.011 | Огонь в движении | E | нет |
-| orchestrator.wave.012 | Фазовые агенты | E | нет |
-| orchestrator.wave.013 | Многоствольность | U | нет |
-| orchestrator.wave.014 | Пробитие агентов | U | нет |
-| orchestrator.wave.015 | Бронебойное вооружение | R | нет |
-| orchestrator.wave.016 | Аварийный огонь | R | нет |
+| orchestrator.wave.005 | Экономное создание | U | да |
+| orchestrator.wave.006 | Дополнительный агент | R | да |
+| orchestrator.wave.007 | Двойное создание | E | да |
+| orchestrator.wave.008 | Массовое создание | E | да |
+| orchestrator.wave.009 | Переработка агентов | R | да |
+| orchestrator.wave.010 | Быстрый поиск | R | да |
+| orchestrator.wave.011 | Огонь в движении | E | да |
+| orchestrator.wave.012 | Фазовые агенты | E | да |
+| orchestrator.wave.013 | Многоствольность | U | да |
+| orchestrator.wave.014 | Пробитие агентов | U | да |
+| orchestrator.wave.015 | Бронебойное вооружение | R | да |
+| orchestrator.wave.016 | Аварийный огонь | R | да |
 | orchestrator.wave.017 | Саморемонт | U | да |
-| orchestrator.wave.018 | Возврат прочности | R | нет |
-| orchestrator.wave.019 | Элитные агенты | E | нет |
-| orchestrator.wave.020 | Двойной залп | E | нет |
-| orchestrator.wave.021 | Распределённая атака | E | нет |
-| orchestrator.wave.022 | Медицинский модуль | U | нет |
-| orchestrator.wave.023 | Мощная медицина | C | нет |
-| orchestrator.wave.024 | Взаимопомощь | R | нет |
-| orchestrator.wave.025 | Неотложная помощь | R | нет |
-| orchestrator.wave.026 | Спасатель | E | нет |
-| orchestrator.wave.027 | Избыточная помощь | E | нет |
-| orchestrator.wave.028 | Модуль перехвата | U | нет |
-| orchestrator.wave.029 | Быстрый перехват | U | нет |
-| orchestrator.wave.030 | Многоканальный модуль | R | нет |
-| orchestrator.wave.031 | Барьерный модуль | R | нет |
-| orchestrator.wave.032 | Броня эскорта | R | нет |
-| orchestrator.wave.033 | Телохранитель | E | нет |
-| orchestrator.wave.034 | Боевой модуль | U | нет |
-| orchestrator.wave.035 | Модуль темпа | U | нет |
-| orchestrator.wave.036 | Модуль мобильности | U | нет |
-| orchestrator.wave.037 | Вычислительный модуль | R | нет |
-| orchestrator.wave.038 | Сверхподдержка | E | нет |
-| orchestrator.wave.039 | Инженерный модуль | R | нет |
-| orchestrator.wave.040 | Аварийный ремонт | E | нет |
-| orchestrator.wave.041 | Штурмовой залп | R | нет |
-| orchestrator.wave.042 | Штурмовая ярость | E | нет |
-| orchestrator.wave.043 | Таран тяжёлого агента | U | нет |
-| orchestrator.wave.044 | Тяжёлая атака | E | нет |
-| orchestrator.wave.045 | Точная стрельба | R | нет |
-| orchestrator.wave.046 | Сквозной выстрел | E | нет |
-| orchestrator.wave.047 | Усиленная диверсия | U | нет |
-| orchestrator.wave.048 | Массовая диверсия | E | нет |
-| orchestrator.wave.049 | Плазменное вооружение | U | нет |
-| orchestrator.wave.050 | Плазменные боеприпасы | E | нет |
-| orchestrator.wave.051 | Насыщение плазмой | U | нет |
-| orchestrator.wave.052 | Плотная плазма | R | нет |
-| orchestrator.wave.053 | Неограниченная плазма | E | нет |
-| orchestrator.wave.054 | Горячая плазма | C | нет |
-| orchestrator.wave.055 | Плазменный клинок | R | нет |
-| orchestrator.wave.056 | Плазменная диверсия | R | нет |
-| orchestrator.wave.057 | Плазменное плавление | R | нет |
-| orchestrator.wave.058 | Разрушение плазмой | R | нет |
-| orchestrator.wave.059 | Плазменное проникновение | E | нет |
-| orchestrator.wave.060 | Перенос плазмы | E | нет |
-| orchestrator.wave.061 | Плазменная пушка | E | нет |
-| orchestrator.wave.062 | Самонасыщение | E | нет |
-| orchestrator.wave.063 | Плазменная оболочка | E | нет |
-| orchestrator.wave.064 | Плазменное восстановление | E | нет |
-| orchestrator.wave.065 | Плазменный режим | E | нет |
-| orchestrator.wave.066 | Личный резерв | R | нет |
-| orchestrator.wave.067 | Мощные помощники | U | нет |
-| orchestrator.wave.068 | Резервная армия | E | нет |
-| orchestrator.wave.069 | Экстренное пополнение | E | нет |
-| orchestrator.wave.070 | Резерв ПКМ | E | нет |
-| orchestrator.wave.071 | Боевой режим | E | нет |
-| orchestrator.wave.072 | Дальний обмен | U | нет |
-| orchestrator.wave.073 | Защита при обмене | R | нет |
-| orchestrator.wave.074 | Лечебный обмен | R | нет |
-| orchestrator.wave.075 | Резерв обмена | E | нет |
-| orchestrator.wave.076 | Копия при обмене | E | нет |
-| orchestrator.wave.077 | Аварийный обмен | E | нет |
-| orchestrator.wave.078 | Большой штат | R | нет |
-| orchestrator.wave.079 | Рой зарядов | R | нет |
-| orchestrator.wave.080 | Тяжёлая армия | R | нет |
-| orchestrator.wave.081 | Прочные агенты | R | нет |
-| orchestrator.wave.082 | Массовая армия | E | нет |
-| orchestrator.wave.083 | Монументальные агенты | E | нет |
-| orchestrator.wave.084 | Быстрое производство | E | нет |
-| orchestrator.wave.085 | Армия поддержки | E | нет |
-| orchestrator.wave.086 | Плазменный приоритет | R | нет |
-| orchestrator.wave.087 | Тяжёлая плазма | E | нет |
-| orchestrator.wave.088 | Насыщенный залп | E | нет |
+| orchestrator.wave.018 | Возврат прочности | R | да |
+| orchestrator.wave.019 | Элитные агенты | E | да |
+| orchestrator.wave.020 | Двойной залп | E | да |
+| orchestrator.wave.021 | Распределённая атака | E | да |
+| orchestrator.wave.022 | Медицинский модуль | U | да |
+| orchestrator.wave.023 | Мощная медицина | C | да |
+| orchestrator.wave.024 | Взаимопомощь | R | да |
+| orchestrator.wave.025 | Неотложная помощь | R | да |
+| orchestrator.wave.026 | Спасатель | E | да |
+| orchestrator.wave.027 | Избыточная помощь | E | да |
+| orchestrator.wave.028 | Модуль перехвата | U | да |
+| orchestrator.wave.029 | Быстрый перехват | U | да |
+| orchestrator.wave.030 | Многоканальный модуль | R | да |
+| orchestrator.wave.031 | Барьерный модуль | R | да |
+| orchestrator.wave.032 | Броня эскорта | R | да |
+| orchestrator.wave.033 | Телохранитель | E | да |
+| orchestrator.wave.034 | Боевой модуль | U | да |
+| orchestrator.wave.035 | Модуль темпа | U | да |
+| orchestrator.wave.036 | Модуль мобильности | U | да |
+| orchestrator.wave.037 | Вычислительный модуль | R | да |
+| orchestrator.wave.038 | Сверхподдержка | E | да |
+| orchestrator.wave.039 | Инженерный модуль | R | да |
+| orchestrator.wave.040 | Аварийный ремонт | E | да |
+| orchestrator.wave.041 | Штурмовой залп | R | да |
+| orchestrator.wave.042 | Штурмовая ярость | E | да |
+| orchestrator.wave.043 | Таран тяжёлого агента | U | да |
+| orchestrator.wave.044 | Тяжёлая атака | E | да |
+| orchestrator.wave.045 | Точная стрельба | R | да |
+| orchestrator.wave.046 | Сквозной выстрел | E | да |
+| orchestrator.wave.047 | Усиленная диверсия | U | да |
+| orchestrator.wave.048 | Массовая диверсия | E | да |
+| orchestrator.wave.049 | Плазменное вооружение | U | да |
+| orchestrator.wave.050 | Плазменные боеприпасы | E | да |
+| orchestrator.wave.051 | Насыщение плазмой | U | да |
+| orchestrator.wave.052 | Плотная плазма | R | да |
+| orchestrator.wave.053 | Неограниченная плазма | E | да |
+| orchestrator.wave.054 | Горячая плазма | C | да |
+| orchestrator.wave.055 | Плазменный клинок | R | да |
+| orchestrator.wave.056 | Плазменная диверсия | R | да |
+| orchestrator.wave.057 | Плазменное плавление | R | да |
+| orchestrator.wave.058 | Разрушение плазмой | R | да |
+| orchestrator.wave.059 | Плазменное проникновение | E | да |
+| orchestrator.wave.060 | Перенос плазмы | E | да |
+| orchestrator.wave.061 | Плазменная пушка | E | да |
+| orchestrator.wave.062 | Самонасыщение | E | да |
+| orchestrator.wave.063 | Плазменная оболочка | E | да |
+| orchestrator.wave.064 | Плазменное восстановление | E | да |
+| orchestrator.wave.065 | Плазменный режим | E | да |
+| orchestrator.wave.066 | Личный резерв | R | да |
+| orchestrator.wave.067 | Мощные помощники | U | да |
+| orchestrator.wave.068 | Резервная армия | E | да |
+| orchestrator.wave.069 | Экстренное пополнение | E | да |
+| orchestrator.wave.070 | Резерв ПКМ | E | да |
+| orchestrator.wave.071 | Боевой режим | E | да |
+| orchestrator.wave.072 | Дальний обмен | U | да |
+| orchestrator.wave.073 | Защита при обмене | R | да |
+| orchestrator.wave.074 | Лечебный обмен | R | да |
+| orchestrator.wave.075 | Резерв обмена | E | да |
+| orchestrator.wave.076 | Копия при обмене | E | да |
+| orchestrator.wave.077 | Аварийный обмен | E | да |
+| orchestrator.wave.078 | Большой штат | R | да |
+| orchestrator.wave.079 | Рой зарядов | R | да |
+| orchestrator.wave.080 | Тяжёлая армия | R | да |
+| orchestrator.wave.081 | Прочные агенты | R | да |
+| orchestrator.wave.082 | Массовая армия | E | да |
+| orchestrator.wave.083 | Монументальные агенты | E | да |
+| orchestrator.wave.084 | Быстрое производство | E | да |
+| orchestrator.wave.085 | Армия поддержки | E | да |
+| orchestrator.wave.086 | Плазменный приоритет | R | да |
+| orchestrator.wave.087 | Тяжёлая плазма | E | да |
+| orchestrator.wave.088 | Насыщенный залп | E | да |
 | patcher.boss.001 | Универсальный препарат | L | да |
 | patcher.boss.002 | Коллективная вакцинация | L | да |
 | patcher.boss.003 | Идеальная формула | L | да |

@@ -68,7 +68,9 @@ impl Enemy {
                     1.
                 }
                 * (1. + self.status.exposed + self.status.resonance),
-            armor * (1. - penetration) * self.condition.armor(now),
+            (armor - self.condition.plasma_armor - self.condition.laser).max(0.)
+                * (1. - penetration)
+                * self.condition.armor(now),
         );
         if amount <= 0. {
             return;

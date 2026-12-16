@@ -133,7 +133,7 @@ impl Player {
             + if early { 0.25 * self.w(6) } else { 0. };
         let factor = (1. + self.aura_state.fury)
             * (1. - 0.3 * self.level("context.wave.090") as f32)
-            * (1. + self.stats.aura.damage)
+            * (1. + self.stats.aura.damage + self.army.buff.damage + self.deploy.damage)
             * (1. - 0.05 * self.w(10))
             * (1. + 0.5 * self.l(5));
         let ordinary =
@@ -152,6 +152,8 @@ impl Player {
     pub(super) fn armor(&self) -> f32 {
         (ARMOR[self.class.unwrap()]
             + self.stats.aura.armor
+            + self.army.buff.armor
+            + self.deploy.armor
             + self.aura_state.armor.len() as f32 * 5.
             + self.aura_state.shell
             + self.stats.tonic.armor
@@ -171,6 +173,12 @@ impl Player {
             + self.l(15) * 0.01 * (self.stats.completed + self.stats.completed / 4) as f32
             + self.kit.speed
             + self.stats.aura.speed
+            + if self.class == Some(5) && now < self.boost_until {
+                0.1
+            } else {
+                0.
+            }
+            + self.army.buff.speed
             + self.stats.tonic.speed
             + if now < self.stats.adrenaline {
                 0.3 * (1. + 0.5 * self.l(4))
@@ -193,6 +201,11 @@ impl Player {
                 }
             + self.bonus("common.regen")
             + 5. * self.project(0))
+            * if self.deploy.triple && self.protection.shield > 0. {
+                3.
+            } else {
+                1.
+            }
             * (1. + self.kit.regen + self.w(13))
             * (1. - 0.3 * self.w(14))
             * (1. + self.l(10))
@@ -206,6 +219,7 @@ impl Player {
     pub(super) fn rate(&self) -> f32 {
         1. + 0.1 * self.per_boss("spammer.boss.014")
             + self.stats.aura.rate
+            + self.army.buff.rate
             + self.stats.tonic.rate
             + self.bonus("common.primary_rate")
             + 0.15 * self.project(1)
@@ -218,6 +232,8 @@ impl Player {
         };
         let haste = 1.
             + self.stats.aura.haste
+            + self.army.buff.haste
+            + self.deploy.haste
             + self.stats.tonic.haste
             + self.bonus(key)
             + self.w(fast)
@@ -268,6 +284,11 @@ impl Player {
             _ => "pusher.charge_haste",
         };
         ((HZ * seconds) as f32
+            / (1. + 2. * self.level("orchestrator.wave.084") as f32)
+            / (1. - 0.25 * self.level("orchestrator.wave.079") as f32)
+            / (1. + 2. * self.level("deployer.wave.106") as f32)
+            / (1. - 0.25 * self.level("deployer.wave.101") as f32)
+            / (1. + self.deploy.haste_charge)
             / (1. - 0.25 * self.level("pusher.wave.073") as f32)
             / (1.
                 + self.stats.tonic.reload

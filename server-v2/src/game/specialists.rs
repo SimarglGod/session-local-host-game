@@ -44,6 +44,9 @@ pub(super) struct Kit {
     pub formula: Option<(u32, u32, u32)>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub threshold: Option<u32>,
+    pub offline: u32,
+    pub moving: Option<u32>,
+    pub confirm: u32,
     pub profile: u32,
     pub slots: usize,
     pub stock: usize,
@@ -71,6 +74,7 @@ pub(super) struct Line {
 #[derive(Default, Serialize)]
 pub(super) struct Field {
     pub rings: Vec<context::Ring>,
+    #[serde(skip)]
     pub echoes: Vec<context::Echo>,
     pub electric: Vec<network::Field>,
     pub controlled: BTreeMap<u32, u32>,
@@ -79,6 +83,8 @@ pub(super) struct Field {
     pub units: Vec<squad::Unit>,
     pub drones: Vec<arsenal::Drone>,
     pub lines: Vec<Line>,
+    pub strikes: Vec<squad::Strike>,
+    pub plasma: BTreeMap<u32, u32>,
     pub heat: BTreeMap<u32, f32>,
     #[serde(skip)]
     pub outbreaks: Vec<infection::Outbreak>,
@@ -93,9 +99,29 @@ pub(super) struct Field {
     pub resonance: BTreeMap<u32, (u32, u32)>,
     pub rifts: Vec<pusher::Rift>,
 }
+#[derive(Serialize)]
+pub(super) struct View<'a> {
+    #[serde(flatten)]
+    field: &'a Field,
+    echoes: Vec<&'a context::Echo>,
+}
 impl Field {
+    pub fn view(&self, after: u32) -> View<'_> {
+        View {
+            field: self,
+            echoes: self
+                .echoes
+                .iter()
+                .filter(|e| after == 0 || e.born > after)
+                .collect(),
+        }
+    }
+
     pub fn new_wave(&mut self) {
         self.units.retain(|u| u.until == 0);
+        for u in &mut self.units {
+            u.reset_station();
+        }
         *self = Self {
             units: std::mem::take(&mut self.units),
             ..Default::default()
