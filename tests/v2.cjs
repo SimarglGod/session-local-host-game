@@ -152,22 +152,41 @@ async function network(url){
 }
 async function eightPages(url,separate=false){
   const browsers=[];
-  const launch=async()=>{const b=await chromium.launch({headless:true,args:['--enable-unsafe-swiftshader']});browsers.push(b);return b;};
+  const launch=async()=>{
+    const b=await chromium.launch({headless:true,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+    browsers.push(b);
+    return b;
+  };
   const errors=[];
   try {
     for(let i=0;i<(separate?8:1);i++)await launch();
     const pages=await Promise.all(Array.from({length:8},(_,i)=>browsers[i%browsers.length].newPage({viewport:{width:1100,height:720}})));
-    await Promise.all(pages.map(async(page,i)=>{
-      page.on('pageerror',e=>errors.push(e.message));
+    // Load the eight atlases before starting the timed training. Avoid
+    // saturating a shared software GPU with eight simultaneous uploads.
+    for(const [i,page] of pages.entries()){
+      page.on('pageerror',e=>{errors.push(e.message);console.error(i,e.message);});
+      page.on('console',msg=>{if(msg.type()==='warning'&&msg.text().includes('WebGL2'))console.warn(i,msg.text());});
       await page.goto(url);
       await page.locator('.slot').nth(i).click();
+      await page.waitForFunction(id=>me.class===id,i);
       await page.selectOption('#quality',['high','medium','low'][i%3]);
       await page.click('#ready');
-    }));
+      await page.waitForFunction(()=>me.ready);
+      assert.equal(await page.evaluate(()=>G.render.mode),'webgl2','WebGL2 client '+i);
+    }
+    await Promise.all(pages.map(page=>page.waitForFunction(()=>state.players.length===8&&state.players.every(p=>p.ready&&p.online))));
     const host=pages[(await Promise.all(pages.map(p=>p.isVisible('#start')))).indexOf(true)];
+    console.log('Ready:',browsers.length,'processes, eight clients with WebGL2');
     await host.click('#start');
     await Promise.all(pages.map(async(page,i)=>{
-      await page.waitForFunction(()=>state?.phase==='practice' && state.players.length===8 && G.render.inst>0);
+      try{
+        await page.waitForFunction(()=>state.phase==='practice' && state.players.length===8,null,{polling:100});
+        await page.waitForFunction(()=>state.phase==='practice' && G.render.inst>0);
+      }catch(err){
+        console.error('Client',i,await page.evaluate(()=>({phase:state.phase,tick:state.tick,players:state.players.length,
+          status:document.getElementById('status').textContent,mode:G.render.mode,instances:G.render.inst})));
+        throw err;
+      }
       assert.equal(await page.evaluate(()=>me.class),i);
       await page.keyboard.down('KeyA');
       await page.waitForFunction(()=>me.ack>0);
@@ -340,6 +359,14 @@ async function specialists(url){
         assert.match(await page.textContent('#controls'),/Урон шприца/);
       }
       await page.keyboard.up('Tab');
+      if(i===7){
+        await page.waitForSelector('#controls',{state:'hidden'});
+        await page.keyboard.down('KeyQ');
+        await page.waitForSelector('#controls .sheetNotice');
+        assert.match(await page.textContent('#controls'),/Урон шприца/);
+        await page.keyboard.up('KeyQ');
+        await page.waitForSelector('#controls',{state:'hidden'});
+      }
       await page.click('#back');
       await page.waitForSelector('#lobby');
     }
@@ -537,7 +564,7 @@ async function visual(url){
   } finally {await browser.close();}
 }
 (async()=>{
-  const scenarios=process.env.SESSION_EIGHT_PROCESSES==='1'?[url=>eightPages(url,true)]:[network,deltas,mixedSession,specialists,mapsAndModes,visual,eightPages];
+  const scenarios=process.env.SESSION_EIGHT_PROCESSES==='1'?[url=>eightPages(url,true)]:[network,deltas,mixedSession,specialists,mapsAndModes,visual,url=>eightPages(url,process.env.SESSION_ISOLATE_CLIENTS==='1')];
   for(const test of scenarios){
     const [server,url]=await boot();
     try {await test(url);} finally {server.kill();}
