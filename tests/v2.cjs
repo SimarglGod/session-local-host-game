@@ -161,13 +161,19 @@ async function eightPages(url,separate=false){
   const errors=[];
   try {
     for(let i=0;i<(separate?8:1);i++)await launch();
-    const pages=await Promise.all(Array.from({length:8},(_,i)=>browsers[i%browsers.length].newPage({viewport:{width:1100,height:720}})));
+    const viewport=process.env.SESSION_ECO_CLIENTS==='1'?{width:960,height:620}:{width:1100,height:720};
+    // Limit raster work on shared software-only runners. Retain all eight
+    // real WebGL contexts, render passes, sockets and input streams.
+    const deviceScaleFactor=process.env.SESSION_ECO_CLIENTS==='1'?0.75:1;
+    const pages=await Promise.all(Array.from({length:8},(_,i)=>browsers[i%browsers.length].newPage({viewport,deviceScaleFactor})));
+    const dropped=Array(8).fill(0);
+    const ready={polling:200,timeout:90000};
     // Load the eight atlases before starting the timed training. Avoid
     // saturating a shared software GPU with eight simultaneous uploads.
     for(const [i,page] of pages.entries()){
       page.on('pageerror',e=>{errors.push(e.message);console.error(i,e.stack);});
       page.on('console',msg=>{if(msg.type()==='warning'&&/WebGL2|Snapshot/.test(msg.text()))console.warn(i,msg.text());});
-      page.on('websocket',socket=>socket.on('close',()=>{if(!closing)console.log('WebSocket closed',i);}));
+      page.on('websocket',socket=>socket.on('close',()=>{if(!closing)console.log('WebSocket closed',i,++dropped[i]);}));
       await page.goto(url);
       await page.locator('.slot').nth(i).click();
       await page.waitForFunction(id=>me.class===id,i);
@@ -189,35 +195,48 @@ async function eightPages(url,separate=false){
     await host.click('#start');
     await Promise.all(pages.map(async(page,i)=>{
       try{
-        await page.waitForFunction(()=>state?.phase==='practice' && state.players.length===8,null,{polling:100});
-        await page.waitForFunction(()=>state?.phase==='practice' && G.render.inst>0,null,{polling:100});
+        await page.waitForFunction(role=>state?.phase==='practice' && state.players.length===8 &&
+          me?.class===role && me.online && G.render.inst>0,i,ready);
       }catch(err){
         console.error('Client',i,await page.evaluate(()=>({phase:state?.phase,tick:state?.tick,players:state?.players.length,
           status:document.getElementById('status').textContent,mode:G.render.mode,instances:G.render.inst})));
         throw err;
       }
-      assert.equal(await page.evaluate(()=>me.class),i);
       await page.keyboard.down('KeyA');
-      await page.waitForFunction(()=>me?.ack>0,null,{polling:100});
+      await page.waitForFunction(role=>me?.class===role&&me.ack>0,i,ready);
       await page.keyboard.up('KeyA');
     }));
     if(separate || process.env.SESSION_ECO_CLIENTS==='1'){
       await Promise.all(pages.map(async page=>{
         await page.keyboard.press('F3');
-        await page.waitForFunction(()=>state?.diagnostics&&historySeconds.some(s=>s.server&&s.packed));
+        await page.waitForFunction(()=>state?.diagnostics&&historySeconds.some(s=>s.server&&s.packed),null,ready);
       }));
       await host.waitForTimeout(5000);
-      const clients=await Promise.all(pages.map(p=>p.evaluate(()=>({role:me.class,mode:G.render.mode,samples:historySeconds.filter(row=>row.server)}))));
+      // A reconnect clears the session, player and sample window. Capture
+      // them in the same page task after the original slot has resumed.
+      const clients=await Promise.all(pages.map(async(p,i)=>{
+        const sample=await p.waitForFunction(role=>{
+          if(me?.class!==role||!me.online||state?.session!==2||ws.readyState!==WebSocket.OPEN)return false;
+          const samples=historySeconds.filter(row=>row.server);
+          return samples.some(s=>s.packed&&s.fps>0&&s.players===8)
+            ? {role:me.class,mode:G.render.mode,samples}:false;
+        },i,ready);
+        try{return await sample.jsonValue();}finally{await sample.dispose();}
+      }));
       for(const client of clients){
         assert.ok(client.samples.length&&client.samples.some(s=>s.packed&&s.fps>0&&s.players===8));
       }
       fs.writeFileSync(join(out,separate?'eight-processes.json':'eight-contexts.json'),JSON.stringify({
         chromium:browsers[0].version(),processes:browsers.length,software:true,
-        eco:process.env.SESSION_ECO_CLIENTS==='1',clients},null,2)+'\n');
+        eco:process.env.SESSION_ECO_CLIENTS==='1',viewport,deviceScaleFactor,disconnectsBeforeRestart:dropped,clients},null,2)+'\n');
     }
+    await host.waitForFunction(()=>me?.id===state?.host && state?.session===2 &&
+      state.players.length===8 && state.players.every(p=>p.online),null,ready);
     host.on('dialog',d=>d.accept());
     await host.click('#restart');
-    await Promise.all(pages.map(page=>page.waitForFunction(()=>state?.session===3 && state.phase==='practice')));
+    await Promise.all(pages.map((page,i)=>page.waitForFunction(role=>state?.session===3 &&
+      state.phase==='practice' && me?.class===role && state.players.length===8 &&
+      state.players.every(p=>p.online),i,ready)));
     assert.deepEqual(errors,[]);
     console.log('PASS 8 pages in',browsers.length,'headless Chromium processes, all classes, mixed presets, restart');
   }finally{closing=true;await Promise.all(browsers.map(b=>b.close()));}
