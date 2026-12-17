@@ -1034,3 +1034,57 @@ fn every_class_card_survives_combat_and_reset() {
     }
     assert_eq!(seen.len(), 780);
 }
+
+#[test]
+fn shared_generator_spends_once_across_players() {
+    let mut g = fixture(5);
+    give(&mut g, "deployer.wave.004", 1);
+    give(&mut g, "deployer.wave.063", 1);
+    let mut ally = Player {
+        id: 2,
+        class: Some(0),
+        online: true,
+        ..Default::default()
+    };
+    ally.spawn([1850., 2050.]);
+    g.players.insert(2, ally);
+    let p = g.players.get_mut(&1).unwrap();
+    p.kit.profile = 4;
+    p.control.press = true;
+    g.specialists();
+    for p in g.players.values_mut() {
+        p.protection.shield = 0.;
+    }
+    assert_eq!(g.players.get_mut(&1).unwrap().hit(g.tick, 18.), 0.);
+    assert!(g.players.get_mut(&2).unwrap().hit(g.tick, 5.) > 0.);
+    g.tick += 1;
+    g.specialists();
+    assert!(g.players.get_mut(&1).unwrap().hit(g.tick, 1.) > 0.);
+    g.tick = 3 * HZ + 1;
+    g.specialists();
+    g.players.get_mut(&2).unwrap().protection.shield = 0.;
+    assert_eq!(g.players.get_mut(&2).unwrap().hit(g.tick, 20.), 0.);
+}
+#[test]
+fn solo_station_rescues_before_loss_once_per_wave() {
+    let mut g = fixture(5);
+    give(&mut g, "deployer.wave.003", 1);
+    give(&mut g, "deployer.wave.056", 1);
+    let p = g.players.get_mut(&1).unwrap();
+    p.kit.profile = 3;
+    p.control.press = true;
+    g.step();
+    g.players.get_mut(&1).unwrap().hit(g.tick, 10000.);
+    g.station_rescue();
+    assert!(g.players[&1].hp > 0.);
+    assert!(g.field.units[0].disabled);
+    g.tick += 3 * HZ;
+    g.players.get_mut(&1).unwrap().hit(g.tick, 10000.);
+    g.station_rescue();
+    assert_eq!(g.players[&1].hp, 0.);
+    g.mode = Mode::Drill;
+    g.finish_wave();
+    g.specialists();
+    assert_eq!(g.wave, 2);
+    assert!(!g.field.units[0].disabled);
+}

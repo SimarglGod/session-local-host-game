@@ -1,9 +1,36 @@
 use super::*;
+use std::sync::{Arc, Mutex};
+/// Each recipient references the same finite pool owned by the generator.
+/// Only the room simulation changes its balance. No reserve is allocated per player.
+#[derive(Clone, Default)]
+pub(in crate::game) struct Pool(Arc<Mutex<(f32, f32)>>);
+impl Pool {
+    pub fn absorb(&self, amount: f32) -> f32 {
+        let mut account = self.0.lock().unwrap();
+        let paid = account.0.min(amount.max(0.));
+        account.0 -= paid;
+        account.1 += paid;
+        paid
+    }
+    fn collect(&self) -> f32 {
+        std::mem::take(&mut self.0.lock().unwrap().1)
+    }
+    fn refill(&self, n: f32) {
+        self.0.lock().unwrap().0 = n;
+    }
+}
+#[derive(Default)]
+struct Network {
+    layout: Vec<(u32, f32, f32, bool)>,
+    reach: f32,
+    edges: Vec<([f32; 2], [f32; 2])>,
+}
 const BASE: [f32; 9] = [150., 180., 140., 150., 170., 130., 120., 400., 500.];
 #[derive(Default)]
 pub(in crate::game) struct Deployment {
     pub cover: bool,
-    pub pool: f32,
+    pub pool: Option<Pool>,
+    graph: Network,
     pub accel: bool,
     pub armor: f32,
     pub damage: f32,
@@ -18,6 +45,8 @@ pub(in crate::game) struct Deployment {
 }
 #[derive(Default)]
 pub(super) struct Building {
+    supply: Option<Pool>,
+    pub pool: Option<Pool>,
     pub reserve: bool,
     pub spent: bool,
     pub share: usize,
@@ -282,7 +311,7 @@ fn controls(
         log.record(t, "barrier", p.id, p.id, [p.x, p.y], amount);
     }
 }
-fn graph(units: &mut [Unit], p: &Player, t: u32, lines: &mut Vec<Line>) {
+fn graph(units: &mut [Unit], p: &Player, t: u32, lines: &mut Vec<Line>, cache: &mut Network) {
     let w = |k| p.skill(k) as f32;
     let reach = 280. * (1. + 0.25 * w(25));
     for u in units.iter_mut().filter(|u| u.turret) {
@@ -293,41 +322,55 @@ fn graph(units: &mut [Unit], p: &Player, t: u32, lines: &mut Vec<Line>) {
             u.building.repair = false;
         }
         u.disabled = p.kit.offline > t || u.building.repair || u.building.saved || u.hp <= 0.;
-        u.component = if u.disabled { 0 } else { u.id };
         u.length = if u.profile == 7 {
             100. * (1. + 0.25 * w(78))
         } else {
             0.
         };
     }
-    if linked(p) {
-        for i in 0..units.len() {
-            if units[i].component == 0 {
-                continue;
-            }
-            for j in 0..i {
-                if units[j].component == 0 || units[i].dist(units[j].x, units[j].y) > reach {
+    let distance = if linked(p) { reach } else { 0. };
+    let layout = units
+        .iter()
+        .filter(|u| u.turret)
+        .map(|u| (u.id, u.x, u.y, u.disabled));
+    if cache.reach != distance || !cache.layout.iter().copied().eq(layout.clone()) {
+        cache.layout.clear();
+        cache.layout.extend(layout);
+        cache.reach = distance;
+        cache.edges.clear();
+        for u in units.iter_mut().filter(|u| u.turret) {
+            u.component = if u.disabled { 0 } else { u.id };
+        }
+        if linked(p) {
+            for i in 0..units.len() {
+                if units[i].component == 0 {
                     continue;
                 }
-                let a = &units[i];
-                let b = &units[j];
-                lines.push(Line {
-                    start: [a.x, a.y],
-                    end: [b.x, b.y],
-                    width: 1.5,
-                    kind: "link",
-                    until: t + 1,
-                });
-                let from = a.component;
-                let to = b.component;
-                if from != to {
-                    for v in units.iter_mut().filter(|v| v.component == from) {
-                        v.component = to;
+                for j in 0..i {
+                    if units[j].component == 0 || units[i].dist(units[j].x, units[j].y) > reach {
+                        continue;
+                    }
+                    let a = &units[i];
+                    let b = &units[j];
+                    cache.edges.push(([a.x, a.y], [b.x, b.y]));
+                    let from = a.component;
+                    let to = b.component;
+                    if from != to {
+                        for v in units.iter_mut().filter(|v| v.component == from) {
+                            v.component = to;
+                        }
                     }
                 }
             }
         }
     }
+    lines.extend(cache.edges.iter().map(|&(start, end)| Line {
+        start,
+        end,
+        width: 1.5,
+        kind: "link",
+        until: t + 1,
+    }));
     for i in 0..units.len() {
         let u = &units[i];
         if !u.turret {
@@ -469,7 +512,10 @@ impl Game {
                 &mut self.journal,
             );
         }
-        graph(units, p, t, &mut self.field.lines);
+        let mut cache = std::mem::take(&mut p.deploy.graph);
+        graph(units, p, t, &mut self.field.lines, &mut cache);
+        p.deploy.graph = cache;
+        self.field.blueprints.clone_from(&p.deploy.plans);
         let skills: [u32; 110] = std::array::from_fn(|k| p.skill(k));
         let w = |k: usize| skills[k] as f32;
         let global = p.legend(11) > 0;
@@ -477,17 +523,19 @@ impl Game {
         let generator = p.legend(15) > 0;
         let share = std::mem::take(&mut p.deploy.share);
         let (px, py) = (p.x, p.y);
-        let mut reserve = 0.;
+
         for u in units
             .iter_mut()
             .filter(|u| u.turret && !u.disabled && u.profile == 4)
         {
+            let pool = u.building.supply.get_or_insert_with(Default::default);
+            u.building.work += pool.collect() / 100.;
             if u.building.pulse <= t {
                 u.building.pulse = t + (3. * HZ as f32 / (1. + 0.2 * w(59))) as u32;
-                reserve += 20. * u.building.effect * (1. + 0.2 * w(58)) * w(63);
+                pool.refill(20. * u.building.effect * (1. + 0.2 * w(58)) * w(63));
             }
         }
-        let alive = self.players.values().filter(|p| p.hp > 0.).count().max(1) as f32;
+
         for target in self.players.values_mut() {
             let d = &mut target.deploy;
             d.cover = false;
@@ -532,8 +580,15 @@ impl Game {
             if let Some(i) = best[3] {
                 let u = &mut units[i];
                 if target.hp == 0. && w(56) > 0. && target.downed_until > t {
-                    target.hp = 0.3 * target.max_hp as f32;
-                    target.downed_until = 0;
+                    target.revive(t, 0.3);
+                    self.journal.record(
+                        t,
+                        "revived",
+                        u.id,
+                        target.id,
+                        [target.x, target.y],
+                        target.hp,
+                    );
                     u.building.saved = true;
                     u.disabled = true;
                 } else if t % HZ == 0 && target.hp > 0. {
@@ -552,8 +607,14 @@ impl Game {
                     }
                 }
             }
+            let d = &mut target.deploy;
             if let Some(i) = best[4] {
                 let u = &units[i];
+                d.pool = if w(63) > 0. {
+                    u.building.supply.clone()
+                } else {
+                    None
+                };
                 d.armor += 10. * w(62);
                 d.accel = w(64) > 0.;
                 if t + (3. * HZ as f32 / (1. + 0.2 * w(59))) as u32 == u.building.pulse
@@ -563,10 +624,9 @@ impl Game {
                         .protection
                         .shield
                         .max(20. * (1. + 0.2 * w(58)) * u.building.effect);
-                    d.pool = d.pool.max(reserve / alive);
                 }
             } else {
-                d.pool = 0.;
+                d.pool = None;
             }
             if let Some(i) = best[6] {
                 let strength = units[i].building.effect * (1. + 0.2 * w(71)) * (1. + w(76));
@@ -604,6 +664,8 @@ impl Game {
             let mut heal = 0.;
             let mut station = None;
             let mut shield = 0f32;
+            let mut supply = None;
+            let mut best = 0.;
             for (i, s) in units
                 .iter()
                 .enumerate()
@@ -629,15 +691,18 @@ impl Game {
                         station = Some(i);
                     }
                 }
-                if s.profile == 4
-                    && w(61) > 0.
-                    && dist <= 260. * (1. + 0.25 * w(60)).sqrt()
-                    && s.building.pulse == t + (3. * HZ as f32 / (1. + 0.2 * w(59))) as u32
-                {
-                    shield = shield.max(20. * s.building.effect * (1. + 0.2 * w(58)));
+                if s.profile == 4 && w(61) > 0. && dist <= 260. * (1. + 0.25 * w(60)).sqrt() {
+                    if s.building.effect > best && w(63) > 0. {
+                        best = s.building.effect;
+                        supply = s.building.supply.clone();
+                    }
+                    if s.building.pulse == t + (3. * HZ as f32 / (1. + 0.2 * w(59))) as u32 {
+                        shield = shield.max(20. * s.building.effect * (1. + 0.2 * w(58)));
+                    }
                 }
             }
             let b = &mut units[j];
+            b.building.pool = supply;
             b.shield = b.shield.max(shield);
             if let Some(i) = station {
                 let amount = combat::heal(&mut b.hp, b.max_hp, heal);
@@ -816,6 +881,30 @@ impl Game {
                 &mut self.field.lines,
                 &mut self.field.strikes,
             );
+        }
+    }
+    pub(in crate::game) fn station_rescue(&mut self) {
+        let Some(owner) = self.players.values().find(|p| p.class == Some(5)) else {
+            return;
+        };
+        if owner.skill(56) == 0 || owner.kit.offline > self.tick {
+            return;
+        }
+        let radius = 240. * (1. + 0.25 * owner.skill(53) as f32).sqrt();
+        for p in self
+            .players
+            .values_mut()
+            .filter(|p| p.hp <= 0. && p.downed_until > self.tick)
+        {
+            if let Some(u) = self.field.units.iter_mut().find(|u| {
+                u.turret && u.profile == 3 && u.hp > 0. && !u.disabled && u.dist(p.x, p.y) <= radius
+            }) {
+                u.building.saved = true;
+                u.disabled = true;
+                p.revive(self.tick, 0.3);
+                self.journal
+                    .record(self.tick, "revived", u.id, p.id, [p.x, p.y], p.hp);
+            }
         }
     }
     pub(in crate::game) fn building_deaths(&mut self) {

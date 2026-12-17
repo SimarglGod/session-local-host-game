@@ -263,6 +263,9 @@ impl Player {
         self.secondary = false;
     }
     fn hit(&mut self, now: u32, amount: f32) -> f32 {
+        if self.hp <= 0. || now < self.protection.immune_until {
+            return 0.;
+        }
         let armor = self.armor();
         let amount = if self.class == Some(2) {
             amount
@@ -299,8 +302,14 @@ impl Player {
         } else {
             amount
         };
-        let absorbed = self.deploy.pool.min(amount);
-        self.deploy.pool -= absorbed;
+        let absorbed = if now >= self.protection.immune_until && self.hp > 0. {
+            self.deploy
+                .pool
+                .as_ref()
+                .map_or(0., |pool| pool.absorb(amount))
+        } else {
+            0.
+        };
         let amount = amount - absorbed;
         let barrier = self.protection.shield;
         let lost = self.protection.damage(&mut self.hp, now, amount, armor);
@@ -918,6 +927,7 @@ impl Game {
         self.building_deaths();
         self.unit_deaths();
         self.field.units.retain(|u| u.hp > 0.);
+        self.station_rescue();
         self.rescue_step();
         self.emergency();
         if self.objectives.iter().any(|o| o.critical && o.hp <= 0.)

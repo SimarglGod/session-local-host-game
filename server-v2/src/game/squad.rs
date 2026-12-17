@@ -79,6 +79,12 @@ impl Unit {
     fn direct(&mut self, raw: f32, now: u32, source: u32, log: &mut Journal) {
         self.building.last_hit = now;
         let amount = raw * 100. / (100. + self.armor + self.aura.armor);
+        let amount = amount
+            - self
+                .building
+                .pool
+                .as_ref()
+                .map_or(0., |pool| pool.absorb(amount));
         let blocked = self.shield.min(amount);
         self.shield -= blocked;
         let lost = (amount - blocked).min(self.hp);

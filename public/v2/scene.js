@@ -101,6 +101,11 @@ const Scene = (() => {
         segment(u-sn*w,v+c*w,u+sn*w,v-c*w,i?3:6,'#5bfadd',1-i*0.36);
       }
     }
+    for(const [x,y,profile,level] of f.blueprints||[]){
+      sprite('ring',x,y,62,'#66cfff',0.85);
+      sprite(A.sprites['st'+profile]?'st'+profile:'st0',x,y,48,null,0.46);
+      R.number(String(level),x+21,y-20,14,R.col('#8fd6ff'),1);
+    }
     for(const unit of f.units){
       const {x,y,turret,angle,until,level,hp,max_hp:max}=unit;
       if(turret){

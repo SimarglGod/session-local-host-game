@@ -83,6 +83,7 @@ pub(super) struct Field {
     pub units: Vec<squad::Unit>,
     pub drones: Vec<arsenal::Drone>,
     pub lines: Vec<Line>,
+    pub blueprints: Vec<(f32, f32, u32, u32)>,
     pub strikes: Vec<squad::Strike>,
     pub plasma: BTreeMap<u32, u32>,
     pub heat: BTreeMap<u32, f32>,
