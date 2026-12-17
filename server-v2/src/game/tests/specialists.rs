@@ -1143,3 +1143,5 @@ fn patcher_details_match_the_actual_shot() {
     let sheet = g.snapshot()["players"][0]["stats"]["sheet"].clone();
     assert_eq!(sheet["needle"], json!([2., 18.]));
 }
+
+mod triggers;

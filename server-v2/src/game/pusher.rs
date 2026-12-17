@@ -17,6 +17,8 @@ pub(super) struct Front {
     #[serde(skip)]
     echo: bool,
     #[serde(skip)]
+    scheduled: bool,
+    #[serde(skip)]
     // Echoes from the same parent with equal launch delay follow the
     // same geometry. Draw it once, while every copy still hits separately.
     pub(super) coincident: bool,
@@ -255,6 +257,27 @@ impl Front {
             start,
             power,
             ..Default::default()
+        }
+    }
+    // A primary front can already have emitted its ordinary echoes and
+    // still trigger reflected echoes. Copies never start another series.
+    fn schedule_echoes(&self, p: &Player, now: u32, fronts: &mut Vec<Front>) {
+        let depth = if p.legend(4) > 0 { 5 } else { 1 };
+        for j in 0..1 + p.skill(8) {
+            for depth_index in 0..depth {
+                fronts.push(Front {
+                    d: 0.,
+                    echo: true,
+                    contacts: None,
+                    start: now + 36 * (1 + j + depth_index),
+                    coincident: j > 0 && depth_index + 1 < depth,
+                    power: self.power
+                        * 0.35
+                        * (1. + 0.25 * p.skill(9) as f32)
+                        * (1. - 0.2 * depth_index as f32),
+                    ..self.clone()
+                });
+            }
         }
     }
     // Conservative swept bounds. Ambiguous segments still use Map::free
@@ -537,6 +560,10 @@ impl Game {
                     0.
                 };
             }
+            if !w.echo && !w.scheduled && p.skill(7) + p.legend(4) > 0 {
+                w.scheduled = true;
+                w.schedule_echoes(p, now, &mut fronts);
+            }
             if !w.circle && w.clear_range < range && !self.map.free(x, y, 2.) {
                 if w.bounces < p.skill(10) + p.skill(11) {
                     let prev = [w.origin[0] + cos * last, w.origin[1] + sin * last];
@@ -550,12 +577,11 @@ impl Game {
                     w.power *= 0.7;
                     w.bounces += 1;
                     if p.skill(14) > 0 && !w.echo {
-                        fronts.push(Front {
-                            echo: true,
-                            start: now + 36,
-                            power: w.power * 0.35,
-                            ..w.clone()
-                        });
+                        // Each echo has its own contacts. Avoid copying the
+                        // primary's hit lists into every delayed front.
+                        let contacts = w.contacts.take();
+                        w.schedule_echoes(p, now, &mut fronts);
+                        w.contacts = contacts;
                     }
                     fronts.push(w);
                 }
@@ -570,25 +596,6 @@ impl Game {
                         clear_range: 0.,
                         ..w.clone()
                     });
-                }
-            }
-            if !w.echo && p.skill(7) + p.legend(4) > 0 {
-                w.echo = true;
-                let depth = if p.legend(4) > 0 { 5 } else { 1 };
-                for j in 0..1 + p.skill(8) {
-                    for depth_index in 0..depth {
-                        fronts.push(Front {
-                            d: 0.,
-                            contacts: None,
-                            start: now + 36 * (1 + j + depth_index),
-                            coincident: j > 0 && depth_index + 1 < depth,
-                            power: w.power
-                                * 0.35
-                                * (1. + 0.25 * p.skill(9) as f32)
-                                * (1. - 0.2 * depth_index as f32),
-                            ..w.clone()
-                        });
-                    }
                 }
             }
             for &i in &alive {

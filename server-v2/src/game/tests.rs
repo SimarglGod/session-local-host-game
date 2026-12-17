@@ -317,4 +317,5 @@ fn slow_reader_and_rollover_get_full_state() {
 
 mod progression;
 
+mod paired;
 mod playthrough;

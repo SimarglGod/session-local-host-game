@@ -1,0 +1,634 @@
+//! Controlled triggers for effects not distinguished in the full-room probe.
+use super::*;
+
+fn wall(g: &mut Game, x: f32) {
+    let c = g.map.cell;
+    g.map.rects.push([x / c, 1800. / c, 20. / c, 500. / c]);
+}
+fn place(g: &mut Game, profile: u32, cursor: f32) {
+    let p = g.players.get_mut(&1).unwrap();
+    p.kit.profile = profile;
+    p.control.cursor = cursor;
+    p.control.press = true;
+    g.specialists();
+}
+#[test]
+fn kill_refunds_both_timers_and_round_returns_once() {
+    let mut g = fixture(0);
+    give(&mut g, "common.wave.008", 3);
+    give(&mut g, "spammer.wave.008", 1);
+    let p = g.players.get_mut(&1).unwrap();
+    p.shift_until = 200;
+    p.secondary_until = 400;
+    p.fire = true;
+    g.abilities();
+    g.journal
+        .record(g.tick, "enemy_defeated", 1, 100, [1900., 2050.], 0.);
+    g.after_combat();
+    assert_eq!(
+        (g.players[&1].shift_until, g.players[&1].secondary_until),
+        (181, 381)
+    );
+    let b = &mut g.bullets[0];
+    b.x = 1940.;
+    let speed = b.vx.hypot(b.vy);
+    g.tick = b.expires;
+    g.projectiles();
+    assert_eq!(g.bullets.len(), 1);
+    assert!((g.bullets[0].vx + speed).abs() < 0.01);
+    g.tick = g.bullets[0].expires;
+    g.projectiles();
+    assert!(g.bullets.is_empty());
+}
+#[test]
+fn controlled_attack_gets_half_offense_bonus() {
+    for learned in [false, true] {
+        let mut g = fixture(1);
+        give(&mut g, "autocomplete.wave.041", 1);
+        if learned {
+            give(&mut g, "autocomplete.wave.052", 1);
+        }
+        g.players.get_mut(&1).unwrap().stats.tonic.damage = 0.5;
+        enemy(&mut g, 1900.);
+        enemy(&mut g, 2000.);
+        g.enemies[0].signal.until = HZ;
+        g.before_combat();
+        assert!((g.players[&1].offense(false).ordinary - 1.5).abs() < 0.001);
+        g.commands();
+        assert_eq!(10000. - g.enemies[1].hp, if learned { 30. } else { 24. });
+    }
+}
+#[test]
+fn moving_pulse_comes_after_one_and_a_half_seconds() {
+    for moving in [false, true] {
+        let mut g = fixture(2);
+        give(&mut g, "context.wave.032", 1);
+        give(&mut g, "context.wave.040", 1);
+        enemy(&mut g, 1850.);
+        let p = g.players.get_mut(&1).unwrap();
+        if moving {
+            p.dir = [1., 0.];
+        }
+        for t in 1..=3 * HZ / 2 {
+            p.pulse(
+                &g.map,
+                t,
+                false,
+                &mut g.enemies,
+                &mut g.field,
+                &mut g.journal,
+            );
+        }
+        assert_eq!(
+            10000. - g.enemies[0].hp,
+            48. + if moving { 25. } else { 0. }
+        );
+    }
+}
+#[test]
+fn extra_bounces_and_shift_rays() {
+    for (skill, n) in [(0, 2), (3, 3), (4, 4)] {
+        let mut g = fixture(4);
+        wall(&mut g, 1700.);
+        wall(&mut g, 1900.);
+        give(&mut g, "compiler.wave.038", 1);
+        give(&mut g, "compiler.wave.002", 1);
+        if skill > 0 {
+            give(&mut g, &format!("compiler.wave.{skill:03}"), 1);
+        }
+        g.players.get_mut(&1).unwrap().fire = true;
+        g.specialists();
+        assert_eq!(g.field.lines.len(), n);
+    }
+    for shifted in [false, true] {
+        let mut g = fixture(4);
+        for k in [
+            "compiler.wave.038",
+            "compiler.wave.015",
+            "compiler.wave.058",
+        ] {
+            give(&mut g, k, 1);
+        }
+        let p = g.players.get_mut(&1).unwrap();
+        p.fire = true;
+        p.boost_until = if shifted { HZ } else { 0 };
+        g.specialists();
+        assert_eq!(g.field.lines.len(), if shifted { 3 } else { 2 });
+    }
+}
+#[test]
+fn residual_zone_receives_quarter_bonus() {
+    let mut damage = vec![];
+    for learned in [false, true] {
+        let mut g = fixture(4);
+        for k in ["compiler.wave.038", "compiler.wave.029"] {
+            give(&mut g, k, 1);
+        }
+        if learned {
+            give(&mut g, "compiler.wave.030", 1);
+        }
+        g.players.get_mut(&1).unwrap().fire = true;
+        g.specialists();
+        g.players.get_mut(&1).unwrap().fire = false;
+        enemy(&mut g, 1950.);
+        g.tick = HZ / 8;
+        g.specialists();
+        damage.push(10000. - g.enemies[0].hp);
+    }
+    assert!(damage[0] > 0.);
+    assert!((damage[1] - 1.25 * damage[0]).abs() < 0.002, "{damage:?}");
+}
+#[test]
+fn agent_overflow_lifetime_and_sacrifice_cooldown() {
+    let mut g = fixture(3);
+    for k in ["orchestrator.boss.005", "orchestrator.boss.014"] {
+        give(&mut g, k, 1);
+    }
+    give(&mut g, "orchestrator.wave.004", 4);
+    for _ in 0..7 {
+        place(&mut g, 0, 100.);
+    }
+    assert_eq!(g.field.units.len(), 6);
+    assert_eq!(
+        g.field
+            .units
+            .iter()
+            .filter(|u| u.until == 1 + 12 * HZ)
+            .count(),
+        1
+    );
+    for (t, saved) in [(2, true), (3, false), (2 + 30 * HZ, true)] {
+        g.tick = t;
+        let p = g.players.get_mut(&1).unwrap();
+        p.hp = 0.;
+        p.downed_until = t + HZ;
+        p.control.action = Some(Action::Remove);
+        let before = g.field.units.len();
+        g.army_support();
+        let p = &g.players[&1];
+        assert_eq!(p.hp, if saved { 0.3 * p.max_hp as f32 } else { 0. });
+        assert_eq!(g.field.units.len(), before - usize::from(saved));
+    }
+}
+#[test]
+fn agent_crosses_wall_and_swaps_beyond_base_radius() {
+    for learned in [false, true] {
+        let mut g = fixture(3);
+        if learned {
+            give(&mut g, "orchestrator.wave.012", 1);
+            give(&mut g, "orchestrator.wave.072", 1);
+        }
+        place(&mut g, 0, 100.);
+        wall(&mut g, 1980.);
+        g.field.units[0].x = 2015.;
+        g.specialists();
+        assert_eq!(g.field.units[0].x < 2015., learned);
+        g.field.units[0].x = 1150.;
+        g.players.get_mut(&1).unwrap().shift = true;
+        g.specialists();
+        assert_eq!(g.players[&1].x, if learned { 1150. } else { 1800. });
+    }
+}
+#[test]
+fn sniper_bonus_and_interception_interval() {
+    for learned in [false, true] {
+        let mut g = fixture(3);
+        for k in ["orchestrator.wave.002", "orchestrator.wave.028"] {
+            give(&mut g, k, 1);
+        }
+        if learned {
+            give(&mut g, "orchestrator.wave.029", 1);
+            give(&mut g, "orchestrator.wave.045", 1);
+        }
+        enemy(&mut g, 2100.);
+        g.enemies[0].boss = true;
+        place(&mut g, 2, 100.);
+        assert_eq!(10000. - g.enemies[0].hp, if learned { 180. } else { 120. });
+        for id in 20..22 {
+            g.bullets.push(Bullet {
+                id,
+                owner: 100,
+                kind: "hostile",
+                x: 1900.,
+                y: 2050.,
+                r: 4.,
+                vx: 0.,
+                vy: 0.,
+                expires: HZ,
+                flight: Default::default(),
+                ignore: None,
+            });
+        }
+        g.army_support();
+        assert_eq!(g.bullets.len(), 1);
+        g.tick += 32;
+        g.army_support();
+        assert_eq!(g.bullets.is_empty(), learned);
+    }
+}
+#[test]
+fn repairs_respect_critical_flag_and_health_threshold() {
+    let mut g = fixture(3);
+    give(&mut g, "orchestrator.wave.039", 1);
+    give(&mut g, "orchestrator.wave.040", 1);
+    place(&mut g, 0, 100.);
+    g.tick = HZ;
+    let o = &mut g.objectives[0];
+    o.x = 1900.;
+    o.y = 2050.;
+    o.max_hp = 1000.;
+    for (critical, hp, expected) in [(true, 100., 100.), (false, 100., 140.), (false, 400., 420.)] {
+        g.objectives[0].critical = critical;
+        g.objectives[0].hp = hp;
+        g.army_support();
+        assert_eq!(g.objectives[0].hp, expected);
+    }
+}
+
+#[test]
+fn upgrade_increments_and_local_cap() {
+    for (skill, initial, expected) in [(0, 4, 4), (15, 4, 5), (18, 0, 2)] {
+        let mut g = fixture(5);
+        if skill > 0 {
+            give(&mut g, &format!("deployer.wave.{skill:03}"), 1);
+        }
+        place(&mut g, 0, 100.);
+        g.field.units[0].level = initial;
+        g.players.get_mut(&1).unwrap().interact = true;
+        for _ in 0..3 * HZ {
+            g.tick += 1;
+            g.specialists();
+        }
+        assert_eq!(g.field.units[0].level, expected);
+        assert_eq!(g.players[&1].kit.stock, if skill == 0 { 2 } else { 1 });
+    }
+}
+#[test]
+fn regeneration_and_full_repair_damage() {
+    let mut g = fixture(5);
+    for k in [
+        "deployer.wave.003",
+        "deployer.wave.057",
+        "deployer.wave.085",
+        "deployer.wave.086",
+    ] {
+        give(&mut g, k, 1);
+    }
+    place(&mut g, 0, 100.);
+    g.field.units[0].hp = 100.;
+    g.tick = 4 * HZ;
+    g.specialists();
+    assert_eq!(g.field.units[0].hp, 101.5);
+    g.tick += HZ;
+    g.specialists();
+    assert_eq!(g.field.units[0].hp, 104.5);
+    g.field.units[0].hp = 149.9;
+    g.players.get_mut(&1).unwrap().interact = true;
+    enemy(&mut g, 2100.);
+    g.tick += 1;
+    g.specialists();
+    assert_eq!(g.field.units[0].hp, 150.);
+    assert_eq!(g.enemies[0].hp, 9976.);
+    g.players.get_mut(&1).unwrap().interact = false;
+    for _ in 0..4 * HZ {
+        g.tick += 1;
+        g.specialists();
+    }
+    let hp = g.enemies[0].hp;
+    for _ in 0..HZ {
+        g.tick += 1;
+        g.specialists();
+        if g.enemies[0].hp < hp {
+            break;
+        }
+    }
+    assert_eq!(hp - g.enemies[0].hp, 12.);
+}
+#[test]
+fn node_charge_time_and_distinct_support_types() {
+    let mut g = fixture(5);
+    give(&mut g, "deployer.wave.006", 1);
+    give(&mut g, "deployer.wave.075", 1);
+    assert_eq!(g.players[&1].charge_ticks(20), 1280);
+    place(&mut g, 6, 100.);
+    // The base node amplifies its own aura by 15%.
+    assert_eq!(
+        g.players[&1].charge_ticks(20),
+        (1280_f32 / (1. + 0.15 * 1.15)).ceil() as u32
+    );
+    let mut g = fixture(5);
+    give(&mut g, "deployer.wave.003", 1);
+    give(&mut g, "deployer.boss.010", 1);
+    place(&mut g, 3, 100.);
+    place(&mut g, 3, 350.);
+    enemy(&mut g, 2150.);
+    place(&mut g, 0, 225.);
+    assert_eq!(g.field.units.len(), 3);
+    assert_eq!(10000. - g.enemies[0].hp, 18.);
+    g.field.units.retain(|u| u.profile == 0);
+    for _ in 0..HZ {
+        g.tick += 1;
+        g.specialists();
+    }
+    assert_eq!(9982. - g.enemies[0].hp, 12.);
+}
+#[test]
+fn network_contact_once_per_second() {
+    let mut g = fixture(5);
+    for k in [
+        "deployer.wave.003",
+        "deployer.wave.022",
+        "deployer.wave.027",
+    ] {
+        give(&mut g, k, 1);
+    }
+    place(&mut g, 3, 100.);
+    place(&mut g, 3, 250.);
+    enemy(&mut g, 1975.);
+    for t in 2..2 * HZ {
+        g.tick = t;
+        g.specialists();
+    }
+    assert_eq!(10000. - g.enemies[0].hp, 12.);
+}
+#[test]
+fn artillery_clears_obstruction_and_splits_salvo() {
+    for through in [false, true] {
+        let mut g = fixture(5);
+        for k in [
+            "deployer.wave.001",
+            "deployer.wave.041",
+            "deployer.wave.045",
+        ] {
+            give(&mut g, k, 1);
+        }
+        if through {
+            give(&mut g, "deployer.wave.042", 1);
+        }
+        wall(&mut g, 2120.);
+        enemy(&mut g, 2000.);
+        enemy(&mut g, 2250.);
+        place(&mut g, 1, 100.);
+        for t in 2..=1 + HZ / 2 {
+            g.tick = t;
+            g.specialists();
+        }
+        assert_eq!(10000. - g.enemies[0].hp, if through { 80. } else { 160. });
+        assert_eq!(10000. - g.enemies[1].hp, if through { 80. } else { 0. });
+    }
+}
+#[test]
+fn fifty_turret_kills_grant_one_level() {
+    let mut g = fixture(5);
+    give(&mut g, "deployer.boss.004", 1);
+    place(&mut g, 0, 100.);
+    for kill in 1..=50 {
+        enemy(&mut g, 2100.);
+        g.enemies[0].hp = 1.;
+        for _ in 0..HZ {
+            g.tick += 1;
+            g.specialists();
+            if g.enemies[0].hp == 0. {
+                break;
+            }
+        }
+        assert_eq!(g.enemies[0].hp, 0.);
+        g.enemies.clear();
+        g.tick += 1;
+        g.specialists();
+        assert_eq!(g.field.units[0].level, u32::from(kill == 50));
+    }
+}
+
+#[test]
+fn wave_rebounds_twice_and_schedules_echo() {
+    for skill in [0, 11, 14] {
+        let mut g = fixture(6);
+        wall(&mut g, 1700.);
+        wall(&mut g, 1900.);
+        give(&mut g, "pusher.wave.010", 1);
+        if skill == 14 {
+            give(&mut g, "pusher.wave.007", 1);
+        }
+        if skill != 0 {
+            give(&mut g, &format!("pusher.wave.{skill:03}"), 1);
+        }
+        g.players.get_mut(&1).unwrap().control.press = true;
+        for t in 1..=35 {
+            g.tick = t;
+            g.specialists();
+            if t == 12 && skill == 14 {
+                assert!(g.field.fronts.iter().any(|w| w.start == t + 36));
+            }
+        }
+        if skill != 14 {
+            assert_eq!(g.field.fronts.len(), usize::from(skill == 11));
+        } else {
+            // At tick 35 the primary has stopped at the opposite wall.
+            // Introduce a target behind the origin. Both delayed waves pass it.
+            enemy(&mut g, 1750.);
+            for t in 36..=110 {
+                g.tick = t;
+                g.specialists();
+            }
+            assert!((10000. - g.enemies[0].hp - 2. * 40. * 0.7 * 0.35).abs() < 0.002);
+            assert_eq!(g.field.resonance[&g.enemies[0].id].0, 1);
+            assert!(g.field.fronts.is_empty());
+        }
+    }
+}
+#[test]
+fn collision_stuns_and_marks_other_victim_once() {
+    let mut stuns = 0;
+    for seed in 1..=12 {
+        let mut g = fixture(6);
+        g.rng = StdRng::seed_from_u64(seed);
+        give(&mut g, "pusher.wave.030", 1);
+        give(&mut g, "pusher.wave.031", 1);
+        give(&mut g, "pusher.wave.033", 5);
+        give(&mut g, "pusher.wave.037", 1);
+        enemy(&mut g, 1820.);
+        g.players.get_mut(&1).unwrap().control.press = true;
+        for t in 1..=4 {
+            g.tick = t;
+            g.specialists();
+        }
+        assert_eq!(g.enemies[0].hp, 9960.);
+        // Isolate the existing impulse from any further wave contacts.
+        g.field.fronts.clear();
+        let x = g.enemies[0].x + 2. * g.enemies[0].r + 0.5;
+        enemy(&mut g, x);
+        g.tick += 1;
+        g.specialists();
+        for (i, e) in g.enemies.iter().enumerate() {
+            assert_eq!(e.hp, if i == 0 { 9940. } else { 9980. });
+            assert_eq!(g.field.resonance[&e.id].0, 1);
+            if e.status.stun > 0 {
+                assert_eq!(e.status.stun, g.tick + HZ / 3);
+                stuns += 1;
+            }
+        }
+    }
+    assert!(stuns > 0 && stuns < 24);
+}
+fn trigger_rift(g: &mut Game, index: usize, source: u32) {
+    let target = g.enemies[index].id;
+    g.field.resonance.insert(target, (7, 12 * HZ));
+    g.players
+        .get_mut(&1)
+        .unwrap()
+        .physics
+        .reflected
+        .push((target, source));
+}
+#[test]
+fn rift_expands_across_gap_and_future_damage_scales() {
+    let mut g = fixture(6);
+    give(&mut g, "pusher.wave.018", 1);
+    enemy(&mut g, 1900.);
+    enemy(&mut g, 2110.);
+    for i in 0..2 {
+        trigger_rift(&mut g, i, 10 + i as u32);
+    }
+    g.specialists();
+    let radii: Vec<_> = g
+        .journal
+        .events
+        .iter()
+        .filter(|e| e.kind == "rift")
+        .map(|e| e.amount)
+        .collect();
+    assert_eq!(radii.len(), 2);
+    assert_eq!(radii[0], 100.);
+    assert!((radii[1] - 105.).abs() < 0.02);
+    let mut samples = vec![];
+    for learned in [false, true] {
+        let mut g = fixture(6);
+        if learned {
+            give(&mut g, "pusher.boss.003", 1);
+        }
+        enemy(&mut g, 1900.);
+        g.enemies[0].hp = 100.;
+        for i in 1..=2 {
+            g.tick = i;
+            trigger_rift(&mut g, 0, 10 + i);
+            let hp = g.enemies[0].hp;
+            g.specialists();
+            samples.push(hp - g.enemies[0].hp);
+        }
+    }
+    assert_eq!(samples[0], samples[2]);
+    assert!(
+        samples[1] > 0. && (samples[3] - 1.1 * samples[1]).abs() < 0.0001,
+        "{samples:?}"
+    );
+}
+#[test]
+fn instant_reload_can_succeed_or_fail() {
+    let mut successes = 0;
+    for seed in 1..=16 {
+        let mut g = fixture(7);
+        g.rng = StdRng::seed_from_u64(seed);
+        give(&mut g, "patcher.wave.007", 5);
+        let p = g.players.get_mut(&1).unwrap();
+        p.ammo = 1;
+        p.control.press = true;
+        g.specialists();
+        let p = &g.players[&1];
+        if p.reload == 0 {
+            assert_eq!(p.ammo, p.magazine());
+            successes += 1;
+        } else {
+            assert_eq!(p.ammo, 0);
+        }
+    }
+    assert!(successes > 0 && successes < 16);
+}
+#[test]
+fn transfer_cloud_and_wall_have_distinct_triggers() {
+    for skill in [0, 63, 64, 66] {
+        let mut g = fixture(7);
+        give(&mut g, "patcher.wave.053", 1);
+        if skill != 0 {
+            give(&mut g, &format!("patcher.wave.{skill:03}"), 1);
+        }
+        enemy(&mut g, 1900.);
+        let outbreak =
+            infection::Outbreak::launch(&g.players[&1], 1, &mut g.enemies[0], &mut g.journal, 1.);
+        g.field.outbreaks.push(outbreak);
+        if skill == 64 || skill == 0 {
+            wall(&mut g, 1940.);
+        } else {
+            g.enemies[0].hp = 0.;
+        }
+        enemy(&mut g, 2000.);
+        g.spatial.rebuild(&g.enemies);
+        g.tick = 2;
+        g.spread();
+        assert_eq!(
+            g.enemies[1].hp,
+            if matches!(skill, 63 | 66) {
+                9998.
+            } else {
+                10000.
+            }
+        );
+        // Only a cloud can infect a new target after all carriers are gone.
+        if matches!(skill, 63 | 66) {
+            g.enemies[1].hp = 0.;
+            enemy(&mut g, 1800.);
+            g.spatial.rebuild(&g.enemies);
+        }
+        g.tick = 12;
+        g.spread();
+        let hp = g.enemies.last().unwrap().hp;
+        assert_eq!(
+            hp,
+            if matches!(skill, 64 | 66) {
+                9998.
+            } else {
+                10000.
+            }
+        );
+        g.tick = 1 + 4 * HZ;
+        g.spread();
+        assert!(g.field.outbreaks.is_empty());
+    }
+}
+#[test]
+fn reagents_and_mutations_modify_distinct_factors() {
+    let mut g = fixture(7);
+    for k in ["patcher.wave.026", "patcher.wave.075", "patcher.boss.007"] {
+        give(&mut g, k, 1);
+    }
+    enemy(&mut g, 1900.);
+    let e = &mut g.enemies[0];
+    e.condition.mutations = 10;
+    assert_eq!(e.drug(&g.players[&1], 1, 1.), 1.);
+    assert!((e.condition.armor(1) - 0.835).abs() < 0.0001);
+    give(&mut g, "patcher.wave.024", 1);
+    assert!((g.enemies[0].drug(&g.players[&1], 2, 1.) - 1.6).abs() < 0.0001);
+}
+#[test]
+fn rewind_restores_only_unexpired_historical_tonic() {
+    for learned in [false, true] {
+        let mut g = fixture(7);
+        if learned {
+            give(&mut g, "patcher.wave.091", 1);
+        }
+        let p = g.players.get_mut(&1).unwrap();
+        p.stats.tonic.until = 1 + HZ;
+        p.stats.tonic.armor = 8.;
+        g.specialists();
+        g.players.get_mut(&1).unwrap().stats.tonic = Default::default();
+        for t in 2..=4 * HZ + 1 {
+            g.tick = t;
+            g.players.get_mut(&1).unwrap().shift = t == 4 * HZ + 1;
+            g.specialists();
+        }
+        let p = &g.players[&1];
+        assert_eq!(p.shift_until, g.tick + 8 * HZ);
+        assert_eq!(p.stats.tonic.armor, if learned { 8. } else { 0. });
+        assert_eq!(p.stats.tonic.until, if learned { g.tick + HZ } else { 0 });
+    }
+}
