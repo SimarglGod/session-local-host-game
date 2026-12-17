@@ -27,8 +27,7 @@ jobs:
     timeout-minutes: 40
     env:
       PYTHONUTF8: '1'
-      SESSION_ISOLATE_CLIENTS: '1'
-      # Software rasterization of eight independent windows on a shared runner.
+      # Keep independent storage and WebSockets while sharing the software GPU.
       SESSION_ECO_CLIENTS: '1'
       RUSTUP_TOOLCHAIN: '1.94.0-x86_64-pc-windows-msvc'
       CARGO_TARGET_DIR: ${{ github.workspace }}/target
@@ -63,4 +62,35 @@ jobs:
           name: Session-v2-win64
           path: Session-v2-win64.zip
           retention-days: 14
+          if-no-files-found: error
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: Session-v2-Windows-telemetry
+          path: tests/_browser/v2/eight-contexts.json
+          if-no-files-found: error
+
+  isolated-clients:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      SESSION_EIGHT_PROCESSES: '1'
+      SESSION_ECO_CLIENTS: '1'
+      RUSTUP_TOOLCHAIN: '1.94.0-x86_64-unknown-linux-gnu'
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6.2.0
+        with:
+          node-version: '24.20.0'
+          package-manager-cache: false
+      - run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+      - run: cargo build --manifest-path server-v2/Cargo.toml --release --locked
+      - run: npm ci --prefix tests --ignore-scripts
+      - run: node tests/node_modules/playwright/cli.js install chromium --only-shell --with-deps
+      - run: node tests/v2.cjs server-v2/target/release/session-server .
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: Session-v2-Linux-telemetry
+          path: tests/_browser/v2/eight-processes.json
           if-no-files-found: error

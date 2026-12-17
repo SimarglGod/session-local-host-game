@@ -190,7 +190,7 @@ async function eightPages(url,separate=false){
     await Promise.all(pages.map(async(page,i)=>{
       try{
         await page.waitForFunction(()=>state?.phase==='practice' && state.players.length===8,null,{polling:100});
-        await page.waitForFunction(()=>state?.phase==='practice' && G.render.inst>0);
+        await page.waitForFunction(()=>state?.phase==='practice' && G.render.inst>0,null,{polling:100});
       }catch(err){
         console.error('Client',i,await page.evaluate(()=>({phase:state?.phase,tick:state?.tick,players:state?.players.length,
           status:document.getElementById('status').textContent,mode:G.render.mode,instances:G.render.inst})));
@@ -198,10 +198,10 @@ async function eightPages(url,separate=false){
       }
       assert.equal(await page.evaluate(()=>me.class),i);
       await page.keyboard.down('KeyA');
-      await page.waitForFunction(()=>me?.ack>0);
+      await page.waitForFunction(()=>me?.ack>0,null,{polling:100});
       await page.keyboard.up('KeyA');
     }));
-    if(separate){
+    if(separate || process.env.SESSION_ECO_CLIENTS==='1'){
       await Promise.all(pages.map(async page=>{
         await page.keyboard.press('F3');
         await page.waitForFunction(()=>state?.diagnostics&&historySeconds.some(s=>s.server&&s.packed));
@@ -211,11 +211,13 @@ async function eightPages(url,separate=false){
       for(const client of clients){
         assert.ok(client.samples.length&&client.samples.some(s=>s.packed&&s.fps>0&&s.players===8));
       }
-      fs.writeFileSync(join(out,'eight-processes.json'),JSON.stringify({chromium:browsers[0].version(),software:true,clients},null,2)+'\n');
+      fs.writeFileSync(join(out,separate?'eight-processes.json':'eight-contexts.json'),JSON.stringify({
+        chromium:browsers[0].version(),processes:browsers.length,software:true,
+        eco:process.env.SESSION_ECO_CLIENTS==='1',clients},null,2)+'\n');
     }
     host.on('dialog',d=>d.accept());
     await host.click('#restart');
-    await Promise.all(pages.map(page=>page.waitForFunction(()=>state.session===3 && state.phase==='practice')));
+    await Promise.all(pages.map(page=>page.waitForFunction(()=>state?.session===3 && state.phase==='practice')));
     assert.deepEqual(errors,[]);
     console.log('PASS 8 pages in',browsers.length,'headless Chromium processes, all classes, mixed presets, restart');
   }finally{closing=true;await Promise.all(browsers.map(b=>b.close()));}
