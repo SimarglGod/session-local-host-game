@@ -1,0 +1,63 @@
+name: Session v2 Windows
+on:
+  workflow_dispatch:
+  push:
+    branches: ['v2/**']
+    paths-ignore:
+      - 'docs/v2/*.json'
+      - 'docs/v2/evidence/**'
+      - 'docs/v2/stream.md'
+      - 'docs/v2/README.md'
+      - 'README.md'
+  pull_request:
+    paths:
+      - '.github/workflows/session-v2.yml'
+      - 'server-v2/**'
+      - 'public/**'
+      - 'tools/**'
+      - 'docs/v2/**'
+      - 'tests/**'
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 40
+    env:
+      PYTHONUTF8: '1'
+      RUSTUP_TOOLCHAIN: '1.94.0-x86_64-pc-windows-msvc'
+      CARGO_TARGET_DIR: ${{ github.workspace }}/target
+      CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS: '-C target-feature=+crt-static'
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: '3.12.10'
+      - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6.2.0
+        with:
+          node-version: '24.20.0'
+          package-manager-cache: false
+      - run: rustup toolchain install $env:RUSTUP_TOOLCHAIN --profile minimal --component rustfmt
+      - run: python tools/v2_catalog.py
+      - run: python tools/v2_roster.py
+      - run: python tools/v2_coverage.py
+      - run: python tools/verify_revision.py
+      - run: cargo fmt --manifest-path server-v2/Cargo.toml --check
+      - run: cargo test --manifest-path server-v2/Cargo.toml --release --locked --target x86_64-pc-windows-msvc
+      - run: cargo build --manifest-path server-v2/Cargo.toml --release --locked --target x86_64-pc-windows-msvc
+      - run: python tools/package_v2.py target/x86_64-pc-windows-msvc/release/session-server.exe Session-v2-win64.zip
+      - run: npm ci --prefix tests --ignore-scripts
+      - run: node tests/node_modules/playwright/cli.js install chromium --only-shell
+      - run: Expand-Archive -LiteralPath Session-v2-win64.zip -DestinationPath 'Проверка сборки'
+      - run: node tests/v2.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+      - run: Get-FileHash -Algorithm SHA256 Session-v2-win64.zip
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: Session-v2-win64
+          path: Session-v2-win64.zip
+          retention-days: 14
+          if-no-files-found: error
