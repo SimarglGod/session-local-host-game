@@ -18,6 +18,10 @@ use session_server::{
 use std::{
     collections::HashMap,
     net::SocketAddr,
+    sync::{
+        Arc,
+        atomic::{AtomicU64, Ordering},
+    },
     time::{Duration, Instant},
 };
 use tokio::{
@@ -37,6 +41,8 @@ struct Hello {
     v: u8,
     #[serde(default)]
     delta: bool,
+    #[serde(default)]
+    lz4: bool,
     token: Option<String>,
 }
 #[derive(Deserialize)]
@@ -49,6 +55,7 @@ struct Envelope {
 enum Request {
     Join(
         Option<String>,
+        Option<Arc<AtomicU64>>,
         oneshot::Sender<Result<(u32, Value, Snapshots)>>,
     ),
     Act(u32, Envelope, oneshot::Sender<Result<()>>),
@@ -62,6 +69,7 @@ struct Room {
     offline: HashMap<u32, Instant>,
     snapshots: watch::Sender<Frame>,
     stream: Stream,
+    delivered: HashMap<u32, Option<Arc<AtomicU64>>>,
 }
 impl Room {
     fn new() -> Self {
@@ -72,6 +80,7 @@ impl Room {
             next_id: 0,
             snapshots: watch::channel(Frame::default()).0,
             stream: Stream::default(),
+            delivered: HashMap::new(),
         }
     }
 
@@ -95,13 +104,23 @@ impl Room {
         };
         let mut welcome = self.game.welcome(id);
         welcome["token"] = json!(token);
+        self.delivered.insert(id, None);
         self.publish();
         Ok((id, welcome, self.snapshots.subscribe()))
     }
     fn publish(&mut self) {
-        self.snapshots.send_replace(self.stream.encode(&self.game));
+        let current = self.stream.last_id();
+        let all = current > 0
+            && !self.delivered.is_empty()
+            && self.delivered.values().all(|sent| {
+                sent.as_ref()
+                    .is_some_and(|s| s.load(Ordering::Acquire) == current)
+            });
+        self.snapshots
+            .send_replace(self.stream.publish(&self.game, all));
     }
     fn leave(&mut self, id: u32) {
+        self.delivered.remove(&id);
         self.game.disconnect(id);
         self.offline.insert(id, Instant::now());
         self.publish();
@@ -138,10 +157,49 @@ impl Room {
     }
 }
 
+#[derive(Default)]
+struct SampleWindow {
+    session: u32,
+    steps: Vec<u64>,
+    queued: usize,
+    snapshots: u32,
+}
+impl SampleWindow {
+    fn record(&mut self, game: &mut Game, micros: u64, queued: usize, published: bool) {
+        if self.session != game.session {
+            *self = Self {
+                session: game.session,
+                ..Default::default()
+            };
+        }
+        self.steps.push(micros);
+        self.queued = self.queued.max(queued);
+        self.snapshots += u32::from(published);
+        if self.steps.len() == HZ as usize {
+            self.steps.sort_unstable();
+            let percentile = |p: usize| self.steps[(p * self.steps.len()).div_ceil(100) - 1];
+            game.diagnostics = Some(session_server::game::Diagnostics {
+                tick_p95_us: percentile(95),
+                tick_p99_us: percentile(99),
+                queue_peak: self.queued,
+                snapshots: self.snapshots,
+                over_budget: self
+                    .steps
+                    .iter()
+                    .filter(|&&us| us > 1_000_000 / HZ as u64)
+                    .count() as u32,
+            });
+            self.steps.clear();
+            self.snapshots = 0;
+            self.queued = 0;
+        }
+    }
+}
 async fn simulate(mut rx: mpsc::Receiver<Request>) {
     let mut room = Room::new();
     let mut clock = interval(Duration::from_secs_f64(1. / HZ as f64));
     let mut steps = 0u32;
+    let mut samples = SampleWindow::default();
     loop {
         tokio::select! {
             biased;
@@ -153,14 +211,18 @@ async fn simulate(mut rx: mpsc::Receiver<Request>) {
                     room.game.step();
                     if room.game.phase!=phase || room.game.run.left%16==0{room.publish();}
                 }else if room.game.phase=="practice" && !room.game.paused && room.snapshots.receiver_count()>0{
+                    let started=Instant::now();
                     room.game.step();
-                    if room.game.snapshot_due() || room.game.phase!="practice"{room.publish();}
+                    let published=room.game.snapshot_due() || room.game.phase!="practice";
+                    if published{room.publish();}
+                    samples.record(&mut room.game,started.elapsed().as_micros()as u64,rx.len(),published);
                 }
             }
             req=rx.recv()=>match req{
                 None=>break,
-                Some(Request::Join(token,tx))=>{
+                Some(Request::Join(token,progress,tx))=>{
                     let result=room.connect(token);
+                    if let Ok((id,_,_))=&result{room.delivered.insert(*id,progress);}
                     if let Err(Ok((id,_,_)))=tx.send(result){room.leave(id)}
                 }
                 Some(Request::Leave(id))=>room.leave(id),
@@ -198,7 +260,12 @@ async fn handle(mut ws: WebSocket, hub: Hub) {
         return;
     }
     let (tx, rx) = oneshot::channel();
-    if hub.send(Request::Join(hello.token, tx)).await.is_err() {
+    let progress = hello.delta.then(|| Arc::new(AtomicU64::new(0)));
+    if hub
+        .send(Request::Join(hello.token, progress.clone(), tx))
+        .await
+        .is_err()
+    {
         return;
     }
     let (id, welcome, mut snapshots) = match rx.await {
@@ -223,9 +290,12 @@ async fn handle(mut ws: WebSocket, hub: Hub) {
                 changed=snapshots.changed()=>{
                     if changed.is_err(){break}
                     let frame=snapshots.borrow_and_update().clone();
-                    let data=frame.select(last);
-                    if hello.delta {last=Some(frame.id);}
-                    if !send(&mut ws,data).await{break}
+                    let data=frame.wire(last,hello.lz4);
+                    if data.is_empty()||!send(&mut ws,data).await{break}
+                    if let Some(sent)=&progress {
+                        last=Some(frame.id);
+                        sent.store(frame.id,Ordering::Release);
+                    }
                 }
                 message=ws.recv()=>{
                     last_seen=Instant::now();
@@ -316,5 +386,38 @@ mod tests {
             b
         );
         assert_eq!(room.tokens.len(), 1);
+    }
+    #[test]
+    fn one_slow_writer_restores_full_for_the_whole_room() {
+        let mut room = Room::new();
+        let (id, _, rx) = room.connect(None).unwrap();
+        let (other, hello, _) = room.connect(None).unwrap();
+        room.leave(other);
+        let sent = Arc::new(AtomicU64::new(0));
+        room.delivered.insert(id, Some(sent.clone()));
+        room.game.phase = "practice";
+        room.game.tick = 2;
+        room.publish();
+        let first = rx.borrow().clone();
+        assert!(!first.select(None).is_empty());
+        sent.store(first.id, Ordering::Release);
+        room.game.tick = 4;
+        room.publish();
+        let next = rx.borrow().clone();
+        assert!(next.select(None).is_empty());
+        assert!(!next.select(Some(first.id)).is_empty());
+        // Skip acknowledgement, which can occur while a writer is blocked.
+        room.game.tick = 6;
+        room.publish();
+        let recovery = rx.borrow().clone();
+        let full: Value = serde_json::from_slice(&recovery.select(Some(first.id))).unwrap();
+        assert_eq!(full["op"], "full");
+        assert_eq!(full["tick"], 6);
+        sent.store(recovery.id, Ordering::Release);
+        room.game.tick = 8;
+        let (_, _, second) = room
+            .connect(Some(hello["token"].as_str().unwrap().into()))
+            .unwrap();
+        assert!(!second.borrow().select(None).is_empty());
     }
 }

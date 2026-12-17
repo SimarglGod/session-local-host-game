@@ -1,6 +1,32 @@
 //! One delta base per room. A slow socket gets the newest full snapshot on a gap.
 use super::*;
 use axum::body::Bytes;
+use std::sync::{Arc, OnceLock};
+
+/// LZ4 block with little-endian original size. The leading 0x04 cannot
+/// begin a JSON object. Small or incompressible packets retain raw JSON.
+const MAX_BLOCK: usize = 64 * 1024 * 1024;
+fn compress(data: &Bytes) -> Bytes {
+    if !(1024..=MAX_BLOCK).contains(&data.len()) {
+        return data.clone();
+    }
+    let mut buf = vec![0; 5 + lz4_flex::block::get_maximum_output_size(data.len())];
+    buf[0] = 4;
+    buf[1..5].copy_from_slice(&(data.len() as u32).to_le_bytes());
+    let Ok(n) = lz4_flex::block::compress_into(data, &mut buf[5..]) else {
+        return data.clone();
+    };
+    if n + 5 >= data.len() {
+        return data.clone();
+    }
+    buf.truncate(n + 5);
+    buf.into()
+}
+#[derive(Default)]
+struct Encoded {
+    full: OnceLock<Bytes>,
+    delta: OnceLock<Bytes>,
+}
 
 #[derive(Default)]
 pub struct Stream {
@@ -17,15 +43,30 @@ pub struct Frame {
     pub id: u64,
     full: Bytes,
     delta: Option<Bytes>,
+    encoded: Arc<Encoded>,
 }
 impl Frame {
     pub fn select(&self, last: Option<u64>) -> Bytes {
+        self.wire(last, false)
+    }
+    pub fn wire(&self, last: Option<u64>, packed: bool) -> Bytes {
         if let Some(delta) = &self.delta
             && last == Some(self.id - 1)
         {
-            return delta.clone();
+            return if packed {
+                self.encoded.delta.get_or_init(|| compress(delta)).clone()
+            } else {
+                delta.clone()
+            };
         }
-        self.full.clone()
+        if packed {
+            self.encoded
+                .full
+                .get_or_init(|| compress(&self.full))
+                .clone()
+        } else {
+            self.full.clone()
+        }
     }
 }
 
@@ -38,6 +79,8 @@ struct Changes<'a> {
     tick: u32,
     host: u32,
     paused: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    diagnostics: Option<Diagnostics>,
     players: Vec<&'a Player>,
     objectives: &'a [Objective],
     threats: &'a [Threat],
@@ -93,12 +136,13 @@ impl Stream {
             tick: g.tick,
             host: g.host,
             paused: g.paused,
+            diagnostics: g.diagnostics,
             players: g.players.values().collect(),
             objectives: &g.objectives,
             threats: &g.threats,
             sweeps: &g.sweeps,
             run: &g.run,
-            field: g.field.view(self.tick),
+            field: g.field.view(self.tick, g.tick),
             enemies,
             moving,
             bullets,
@@ -117,7 +161,15 @@ impl Stream {
         .unwrap()
     }
     pub fn encode(&mut self, g: &Game) -> Frame {
-        let full = Bytes::from(g.full_packet(self.serial + 1));
+        self.publish(g, false)
+    }
+    pub fn last_id(&self) -> u64 {
+        self.serial
+    }
+    /// Omit the recovery payload only after every current socket has successfully
+    /// sent the previous base. A join, a delayed writer, or a gap forces full.
+    pub fn publish(&mut self, g: &Game, all_delivered: bool) -> Frame {
+        let mut full = Bytes::new();
         let delta = if self.session == g.session
             && self.wave == g.wave
             && g.phase == "practice"
@@ -127,10 +179,14 @@ impl Stream {
             && g.tick % (2 * HZ) != 0
         {
             let bytes = self.changes(g);
-            (bytes.len() < full.len()).then(|| Bytes::from(bytes))
+            Some(Bytes::from(bytes))
         } else {
             None
         };
+        if delta.is_none() || !all_delivered {
+            full = Bytes::from(g.full_packet(self.serial + 1));
+        }
+        let delta = delta.filter(|d| full.is_empty() || d.len() < full.len());
         self.serial += 1;
         self.session = g.session;
         self.wave = g.wave;
@@ -143,6 +199,33 @@ impl Stream {
             id: self.serial,
             full,
             delta,
+            encoded: Default::default(),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn packed_frames_are_lossless_and_share_buffers() {
+        let payload = Bytes::from("многократное совпадение 0123456789".repeat(4096));
+        let frame = Frame {
+            id: 7,
+            full: payload.clone(),
+            delta: Some(Bytes::from_static(b"{}")),
+            ..Default::default()
+        };
+        let a = frame.wire(None, true);
+        let b = frame.clone().wire(Some(5), true);
+        assert_eq!(a.as_ptr(), b.as_ptr());
+        assert_eq!(a[0], 4);
+        assert!(a.len() < payload.len() / 5);
+        assert_eq!(
+            lz4_flex::block::decompress_size_prepended(&a[1..]).unwrap(),
+            payload
+        );
+        assert_eq!(frame.wire(Some(6), true), Bytes::from_static(b"{}"));
+        assert_eq!(frame.wire(None, false), payload);
     }
 }

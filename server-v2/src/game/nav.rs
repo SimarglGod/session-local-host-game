@@ -75,7 +75,7 @@ impl Spatial {
             v.clear()
         }
         self.radius = 0.;
-        for (i, e) in enemies.iter().enumerate() {
+        for (i, e) in enemies.iter().enumerate().filter(|(_, e)| e.hp > 0.) {
             self.radius = self.radius.max(e.r);
             self.bins
                 .entry(((e.x / 80.) as i32, (e.y / 80.) as i32))

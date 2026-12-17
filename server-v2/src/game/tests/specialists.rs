@@ -757,6 +757,29 @@ fn multiple_fronts_share_one_resonance() {
     assert!(g.field.fronts.is_empty());
 }
 #[test]
+fn echo_damage_keeps_distinct_hits_when_paths_overlap() {
+    let mut g = fixture(6);
+    enemy(&mut g, 1900.);
+    for key in ["pusher.wave.007", "pusher.wave.008", "pusher.boss.004"] {
+        give(&mut g, key, 1);
+    }
+    g.players.get_mut(&1).unwrap().control.press = true;
+    for t in 1..=310 {
+        g.tick = t;
+        g.specialists();
+        if t == 75 {
+            // At 37 and 73 ticks the first two echo generations are live.
+            // Two different powers coincide in the second generation.
+            let view = g.snapshot();
+            assert_eq!(view["field"]["fronts"].as_array().unwrap().len(), 2);
+        }
+    }
+    let spent = 10000. - g.enemies[0].hp;
+    // The primary attack plus two series of five echoes at 100/80/60/40/20%.
+    assert!((spent - (40. + 2. * 14. * 3.)).abs() < 0.01, "{spent}");
+    assert_eq!(g.field.resonance[&g.enemies[0].id].0, 1);
+}
+#[test]
 fn instant_beam_pierces_on_first_tick() {
     let mut g = fixture(4);
     enemy(&mut g, 1950.);
@@ -1087,4 +1110,36 @@ fn solo_station_rescues_before_loss_once_per_wave() {
     g.specialists();
     assert_eq!(g.wave, 2);
     assert!(!g.field.units[0].disabled);
+}
+
+#[test]
+fn team_score_uses_actual_hits_once_and_clears_on_reset() {
+    let mut g = fixture(4);
+    enemy(&mut g, 1950.);
+    g.enemies[0].hp = 4.;
+    g.enemies[0].protection.shield = 3.;
+    give(&mut g, "compiler.wave.038", 1);
+    g.players.get_mut(&1).unwrap().fire = true;
+    g.step();
+    g.step();
+    let s = &g.players[&1].stats.score;
+    assert_eq!(s.dealt, 7.);
+    assert_eq!(s.defeated, 1);
+    g.reset(true);
+    assert_eq!(g.players[&1].stats.score.dealt, 0.);
+}
+#[test]
+fn patcher_details_match_the_actual_shot() {
+    let mut g = fixture(7);
+    give(&mut g, "patcher.wave.096", 1);
+    let p = g.players.get_mut(&1).unwrap();
+    assert_eq!(p.needle_values(), [2., 18.]);
+    p.control.press = true;
+    enemy(&mut g, 1850.);
+    for _ in 0..10 {
+        g.step();
+    }
+    assert_eq!(g.enemies[0].hp, 9982.);
+    let sheet = g.snapshot()["players"][0]["stats"]["sheet"].clone();
+    assert_eq!(sheet["needle"], json!([2., 18.]));
 }

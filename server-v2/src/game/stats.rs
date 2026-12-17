@@ -42,7 +42,30 @@ pub(super) const BOSS: [&str; 15] = [
 use std::collections::VecDeque;
 
 #[derive(Default, Serialize)]
+pub(super) struct Score {
+    pub dealt: f64,
+    pub received: f64,
+    pub defeated: u32,
+    pub rescues: u32,
+    pub placed: u32,
+}
+#[derive(Serialize)]
+pub(super) struct Sheet {
+    armor: f32,
+    regen: f32,
+    rate: f32,
+    speed: f32,
+    ordinary: f32,
+    boss: f32,
+    elite: f32,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    needle: Option<[f32; 2]>,
+}
+#[derive(Default, Serialize)]
 pub(super) struct Stats {
+    pub score: Score,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sheet: Option<Sheet>,
     pub aura: context::Support,
     pub tonic: patcher::Tonic,
     pub bonuses: BTreeMap<String, f32>,
@@ -300,6 +323,59 @@ impl Player {
     }
 }
 impl Game {
+    pub(super) fn scoreboard(&mut self) {
+        for e in self
+            .journal
+            .events
+            .iter()
+            .rev()
+            .take_while(|e| e.tick == self.tick)
+        {
+            let owner = if e.kind == "player_hit" {
+                e.target
+            } else if e.kind == "revived" {
+                self.field
+                    .units
+                    .iter()
+                    .find(|u| u.id == e.actor)
+                    .map_or(e.actor, |u| u.owner)
+            } else {
+                e.actor
+            };
+            let Some(p) = self.players.get_mut(&owner) else {
+                continue;
+            };
+            let s = &mut p.stats.score;
+            match e.kind {
+                "enemy_hit" => s.dealt += e.amount as f64,
+                "enemy_defeated" => s.defeated += 1,
+                "player_hit" => s.received += e.amount as f64,
+                "placed" => s.placed += 1,
+                "revived" => s.rescues += 1,
+                _ => {}
+            }
+        }
+        for p in self.players.values_mut() {
+            if self.tick % 8 != 0 && p.stats.sheet.is_some() {
+                continue;
+            }
+            let power = p.offense(self.tick - self.wave_start <= 15 * HZ);
+            p.stats.sheet = Some(Sheet {
+                armor: p.armor(),
+                regen: p.recovery(),
+                rate: p.rate(),
+                speed: p.speed(self.tick),
+                ordinary: power.ordinary,
+                boss: power.boss,
+                elite: power.elite,
+                needle: if p.class == Some(7) {
+                    Some(p.needle_values())
+                } else {
+                    None
+                },
+            });
+        }
+    }
     pub(super) fn before_combat(&mut self) {
         for p in self.players.values_mut() {
             while p.stats.armor_buffs.front().is_some_and(|&t| t <= self.tick) {

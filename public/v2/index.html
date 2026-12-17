@@ -54,7 +54,7 @@
   <div id="timing"><span id="time"></span><span id="boss"></span><span id="money" hidden></span></div>
   <div class="meter" id="player"></div><div class="meter" id="developer"></div>
   <div id="hint">WASD · Движение</div>
-  <section id="controls" hidden></section>
+  <section id="controls" aria-label="Способности и вклад" hidden></section>
   <div id="team"></div><div id="rescue"></div>
   <div id="paused" hidden>Пауза · Esc</div>
   <canvas id="minimap" width="360" height="250"></canvas>
@@ -90,7 +90,7 @@
   <div id="decisions"></div>
   <div id="actions"></div>
 </div></section>
-<div id="result" hidden><div class="eyebrow">Тренировка</div><h2></h2><p></p></div>
+<div id="result" hidden><div class="eyebrow">Тренировка</div><h2></h2><div id="scoreboard"></div><p></p></div>
 <div role="status" id="status">Подключение…</div>
 <pre id="stats" hidden></pre>
 <script src="/js/atlas.js"></script>
@@ -99,5 +99,6 @@
 <script src="offers.js"></script>
 <script src="snapshot.js"></script>
 <script src="progression.js"></script>
+<script src="sheet.js"></script>
 <script src="client.js"></script>
 </body></html>

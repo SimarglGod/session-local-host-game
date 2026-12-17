@@ -15,11 +15,20 @@ const boot=async()=>{
   return [server,String(data).trim().split(' ').pop()];
 };
 const encode=x=>Buffer.from(JSON.stringify(x));
+const {snapshotBytes}=require('../public/v2/snapshot.js');
+assert.throws(()=>snapshotBytes(Uint8Array.from([4,1,0,0,0,0,0,0])));
+assert.throws(()=>snapshotBytes(Uint8Array.from([4,255,255,255,255,0])));
+assert.throws(()=>snapshotBytes(Uint8Array.from([4,1,0,0,0,240])));
+assert.equal(Buffer.from(snapshotBytes(Uint8Array.from([4,6,0,0,0,17,65,1,0]))).toString(),'AAAAAA');
 async function connect(url,hello={v:8}){
   const ws=new WebSocket(new URL('/ws',url).href.replace('http:','ws:'));
   ws.binaryType='arraybuffer';
   const queue=[];
-  ws.onmessage=e=>queue.push(JSON.parse(Buffer.from(e.data).toString()));
+  ws.packed=0;
+  ws.onmessage=e=>{
+    if(new Uint8Array(e.data)[0]===4){assert.ok(hello.lz4);ws.packed++;}
+    queue.push(JSON.parse(Buffer.from(snapshotBytes(e.data)).toString()));
+  };
   await once(ws,'open');
   const wait=async match=>{
     const deadline=Date.now()+4000;
@@ -44,24 +53,29 @@ async function connect(url,hello={v:8}){
 async function deltas(url){
   const restore=require('../public/v2/snapshot.js');
   const full=await connect(url);
-  const peer=await connect(url,{v:8,delta:true});
+  const peer=await connect(url,{v:8,delta:true,lz4:true});
+  const pusher=await connect(url);
   try {
     full.send(1,'configure',{map:'campus',mode:'sandbox'});
     await peer.wait(s=>s.mode==='sandbox');
     full.send(1,'select',{class:'spammer'});
     peer.send(1,'select',{class:'autocomplete'});
-    for(const c of [full,peer])c.send(1,'ready',{value:true});
-    await full.wait(s=>s.players?.length===2 && s.players.every(p=>p.ready));
+    pusher.send(1,'select',{class:'pusher'});
+    for(const c of [full,peer,pusher])c.send(1,'ready',{value:true});
+    await full.wait(s=>s.players?.length===3 && s.players.every(p=>p.ready));
     full.send(1,'start');
     let base=await peer.wait(s=>s.phase==='practice');
     const hz=peer.first.hz;
+    full.send(2,'grant',{player:pusher.first.id,talent:'pusher.wave.013'});
+    let retained=false,expired=false;
     const canonical=s=>({...s,bullets:s.bullets.map(b=>({...b,x:Math.fround(b.x),y:Math.fround(b.y)}))});
     let deltas=0,steps=0,refreshes=0,missile=false,linear=false;
-    while(base.tick<160){
+    while(base.tick<280){
       if(steps%8===0){
         const cmd={seq:steps+1,dx:0,dy:0,angle:0,fire:true,reload:false,secondary:steps===0};
         full.send(2,'input',cmd);
         peer.send(2,'input',cmd);
+        pusher.send(2,'input',{...cmd,angle:-Math.PI/2,secondary:false,fire:steps<16});
       }
       const msg=await peer.wait(s=>s.session===2 && s.snapshot_id>base.snapshot_id);
       const reference=await full.wait(s=>s.snapshot_id>=msg.snapshot_id);
@@ -69,6 +83,10 @@ async function deltas(url){
         assert.equal(restore(null,msg,hz),null);
         deltas++;
       }else refreshes++;
+      if(msg.op==='delta'){
+        retained ||= base.field.aftershocks.some(a=>a.end>msg.tick) && !msg.field.aftershocks.length;
+        expired ||= base.field.aftershocks.some(a=>a.end<=msg.tick);
+      }
       base=restore(base,msg,hz);
       assert.ok(base);
       steps++;
@@ -77,9 +95,11 @@ async function deltas(url){
       linear ||= base.bullets.some(b=>b.kind==='bullet');
       assert.deepEqual(canonical(base),canonical(reference));
     }
-    assert.ok(deltas>50 && refreshes>0 && missile && linear);
+    assert.ok(base.diagnostics?.tick_p99_us>=base.diagnostics?.tick_p95_us);
+    assert.ok(retained && expired,'delta retains stationary fields until their expiry tick');
+    assert.ok(deltas>50 && refreshes>0 && missile && linear);assert.ok(peer.ws.packed>30);assert.equal(full.ws.packed,0);
     console.log('PASS full vs delta,',deltas,'deltas,',refreshes,'keyframes, missiles and linear motion');
-  }finally{peer.ws.close();full.ws.close();}
+  }finally{peer.ws.close();full.ws.close();pusher.ws.close();}
 }
 async function network(url){
   const wrong=await connect(url,{v:7});
@@ -130,11 +150,13 @@ async function network(url){
   for(const c of [...team,resumed])c.ws.close();
   console.log('PASS 8 peers, unique classes, host permissions, resume, stale session, restart and lobby');
 }
-async function eightPages(url){
-  const browser=await chromium.launch({headless:true,args:['--enable-unsafe-swiftshader']});
+async function eightPages(url,separate=false){
+  const browsers=[];
+  const launch=async()=>{const b=await chromium.launch({headless:true,args:['--enable-unsafe-swiftshader']});browsers.push(b);return b;};
   const errors=[];
   try {
-    const pages=await Promise.all(Array.from({length:8},()=>browser.newPage({viewport:{width:1100,height:720}})));
+    for(let i=0;i<(separate?8:1);i++)await launch();
+    const pages=await Promise.all(Array.from({length:8},(_,i)=>browsers[i%browsers.length].newPage({viewport:{width:1100,height:720}})));
     await Promise.all(pages.map(async(page,i)=>{
       page.on('pageerror',e=>errors.push(e.message));
       await page.goto(url);
@@ -151,12 +173,24 @@ async function eightPages(url){
       await page.waitForFunction(()=>me.ack>0);
       await page.keyboard.up('KeyA');
     }));
+    if(separate){
+      await Promise.all(pages.map(async page=>{
+        await page.keyboard.press('F3');
+        await page.waitForFunction(()=>state?.diagnostics&&historySeconds.some(s=>s.server&&s.packed));
+      }));
+      await host.waitForTimeout(5000);
+      const clients=await Promise.all(pages.map(p=>p.evaluate(()=>({role:me.class,mode:G.render.mode,samples:historySeconds.filter(row=>row.server)}))));
+      for(const client of clients){
+        assert.ok(client.samples.length&&client.samples.some(s=>s.packed&&s.fps>0&&s.players===8));
+      }
+      fs.writeFileSync(join(out,'eight-processes.json'),JSON.stringify({chromium:browsers[0].version(),software:true,clients},null,2)+'\n');
+    }
     host.on('dialog',d=>d.accept());
     await host.click('#restart');
     await Promise.all(pages.map(page=>page.waitForFunction(()=>state.session===3 && state.phase==='practice')));
     assert.deepEqual(errors,[]);
-    console.log('PASS 8 isolated pages in one headless Chromium, all classes, mixed presets, restart');
-  }finally{await browser.close();}
+    console.log('PASS 8 pages in',browsers.length,'headless Chromium processes, all classes, mixed presets, restart');
+  }finally{await Promise.all(browsers.map(b=>b.close()));}
 }
 async function mixedSession(url){
   const team=await Promise.all(Array.from({length:8},()=>connect(url)));
@@ -299,6 +333,12 @@ async function specialists(url){
       await page.mouse.up();
       await page.keyboard.down('Tab');
       await page.waitForSelector('#controls');
+      await page.waitForSelector('#controls .sheetMetrics');
+      assert.ok(await page.locator('#controls .sheetRow').count());
+      if(i===7){
+        await page.screenshot({path:join(out,'player-sheet.png')});
+        assert.match(await page.textContent('#controls'),/Урон шприца/);
+      }
       await page.keyboard.up('Tab');
       await page.click('#back');
       await page.waitForSelector('#lobby');
@@ -497,7 +537,8 @@ async function visual(url){
   } finally {await browser.close();}
 }
 (async()=>{
-  for(const test of [network,deltas,mixedSession,specialists,mapsAndModes,visual,eightPages]){
+  const scenarios=process.env.SESSION_EIGHT_PROCESSES==='1'?[url=>eightPages(url,true)]:[network,deltas,mixedSession,specialists,mapsAndModes,visual,eightPages];
+  for(const test of scenarios){
     const [server,url]=await boot();
     try {await test(url);} finally {server.kill();}
   }

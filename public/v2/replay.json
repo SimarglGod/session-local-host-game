@@ -12368,6 +12368,22 @@
           "completed": 0,
           "last_chance": false,
           "projects": [],
+          "score": {
+            "dealt": 0.0,
+            "defeated": 0,
+            "placed": 0,
+            "received": 0.0,
+            "rescues": 0
+          },
+          "sheet": {
+            "armor": 10.0,
+            "boss": 1.0,
+            "elite": 1.0,
+            "ordinary": 1.0,
+            "rate": 1.0,
+            "regen": 0.5,
+            "speed": 1.0
+          },
           "slow_until": 0,
           "tonic": {
             "armor": 0.0,
@@ -12648,6 +12664,22 @@
           "completed": 0,
           "last_chance": false,
           "projects": [],
+          "score": {
+            "dealt": 0.0,
+            "defeated": 0,
+            "placed": 0,
+            "received": 21.81818199157715,
+            "rescues": 0
+          },
+          "sheet": {
+            "armor": 10.0,
+            "boss": 1.0,
+            "elite": 1.0,
+            "ordinary": 1.0,
+            "rate": 1.0,
+            "regen": 0.5,
+            "speed": 1.0
+          },
           "slow_until": 0,
           "tonic": {
             "armor": 0.0,
@@ -12928,6 +12960,22 @@
           "completed": 0,
           "last_chance": false,
           "projects": [],
+          "score": {
+            "dealt": 0.0,
+            "defeated": 0,
+            "placed": 0,
+            "received": 21.81818199157715,
+            "rescues": 0
+          },
+          "sheet": {
+            "armor": 10.0,
+            "boss": 1.0,
+            "elite": 1.0,
+            "ordinary": 1.0,
+            "rate": 1.0,
+            "regen": 0.5,
+            "speed": 1.0
+          },
           "slow_until": 0,
           "tonic": {
             "armor": 0.0,
@@ -13208,6 +13256,22 @@
           "completed": 0,
           "last_chance": false,
           "projects": [],
+          "score": {
+            "dealt": 0.0,
+            "defeated": 0,
+            "placed": 0,
+            "received": 21.81818199157715,
+            "rescues": 0
+          },
+          "sheet": {
+            "armor": 10.0,
+            "boss": 1.0,
+            "elite": 1.0,
+            "ordinary": 1.0,
+            "rate": 1.0,
+            "regen": 0.5,
+            "speed": 1.0
+          },
           "slow_until": 0,
           "tonic": {
             "armor": 0.0,

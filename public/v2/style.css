@@ -155,3 +155,30 @@ body:has(#sandbox:not([hidden])) #minimap {display:none}
 #desk .pick b {margin-top:auto}
 #controls {max-height:70vh;overflow:auto}
 @media(max-width:850px){#desk .pick{min-height:150px}#timing{top:105px;flex-wrap:wrap}#break{padding-top:55px}}
+
+#controls {inset:50% auto auto 50%;transform:translate(-50%,-50%);width:min(720px,92vw);max-height:76vh;padding:20px;text-align:left;background:#1a1e25fa;box-shadow:0 12px 56px #0008;z-index:5;overscroll-behavior:contain;line-height:1.45;white-space:normal;scrollbar-color:#586273 transparent}
+#controls .sheetTop {position:static;background:none;padding:0 0 12px;justify-content:space-between;font-size:21px;border-bottom:1px solid var(--line);white-space:pre-wrap}
+.sheetTop small {font-size:14px;color:#e3e9f1;font-weight:600}
+.sheetGuide,.sheetNotice,.sheetRisk {margin-top:12px;white-space:pre-wrap}
+.sheetNotice,.sheetLabel {color:var(--amber)}
+.sheetRisk {color:#ff979a}
+.sheetMetrics {margin:16px 0 0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.sheetMetrics div {display:grid;gap:3px;padding:10px;background:#282e38;border-radius:8px;font-variant-numeric:tabular-nums}
+.sheetMetrics b {font-size:16px}
+.sheetMetrics small,.sheetRow>div+div {color:var(--sub)}
+.sheetProjects {display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.sheetProjects span {padding:4px 8px;color:#9be7e9;background:#213845;border-radius:6px}
+.sheetLabel {display:block;margin:20px 0 6px;font-size:12px;letter-spacing:1.2px;text-transform:uppercase}
+.sheetRow {font-size:13px;border-top:1px solid var(--line);padding:10px 0}
+.sheetRow>div:first-child {display:flex;justify-content:space-between;margin-bottom:3px;gap:10px}
+.sheetRow>div.sheetRisk {color:#ff979a;margin-top:4px}
+.sheetRow span {flex-shrink:0;color:#e6edf7}
+#result {top:50%;transform:translate(-50%,-50%);max-width:94vw;max-height:76vh;overflow:auto}
+.teamScores {border-collapse:collapse;min-width:min(580px,80vw);font-variant-numeric:tabular-nums;font-size:14px}
+.teamScores th {font-size:12px;color:var(--sub);font-weight:500}
+.teamScores td,.teamScores th {border-bottom:1px solid var(--line);text-align:right;padding:8px;white-space:nowrap}
+.teamScores :is(td,th):first-child {text-align:left;font-weight:600}
+@media(max-width:620px){.sheetMetrics{grid-template-columns:repeat(2,1fr)}#controls .sheetTop {flex-wrap:wrap}#controls{padding:14px}#result{padding:12px}}
+
+#desk .pick em {display:block;color:#86e2b9;font-style:normal}
+#desk .pick em+em {color:#ff979a;margin-top:8px}

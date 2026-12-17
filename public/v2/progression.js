@@ -21,8 +21,16 @@ function drawProgression(){
   const card=(data,caption,footer,fn)=>{
     const b=button('',fn);
     b.className='pick '+(data.rarity||'project');
-    b.title=data.requires||data.effect;
-    b.append(node('small',caption),node('strong',data.name),node('span',data.effect),node('b',footer));
+    b.title=data.effect+(data.requires?' · Требуется '+data.requires:'');
+    const text=node('span',data.effect);
+    const split=data.effect.match(/^(.+?);\s*(−.+)$/);
+    if(data.id==='patcher.wave.103'){
+      const [bonus]=data.effect.split(';');
+      text.replaceChildren(node('em',bonus),node('em','Огонь по союзникам! Обычные шприцы наносят урон. Лечение безопасно при ПКМ.'));
+    }else if(split){
+      text.replaceChildren(node('em',split[1]),node('em',split[2]));
+    }
+    b.append(node('small',caption),node('strong',data.name),text,node('b',footer));
     decisions.append(b);
     return b;
   };

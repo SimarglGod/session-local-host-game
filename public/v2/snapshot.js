@@ -1,4 +1,38 @@
 'use strict';
+// Negotiated server-to-client LZ4 blocks. Offsets may refer to bytes
+// produced in the same match, so a plain slice copy would lose repetitions.
+function snapshotBytes(buffer){
+  const src=buffer instanceof Uint8Array?buffer:new Uint8Array(buffer);
+  if(src[0]!==4)return src;
+  if(src.length<6)throw Error('short block');
+  const size=new DataView(src.buffer,src.byteOffset,src.length).getUint32(1,true);
+  if(!size||size>64*1024*1024)throw Error('bad block size');
+  const dst=new Uint8Array(size);
+  let i=5,j=0;
+  function length(n){
+    if(n===15){
+      let extra;
+      do{
+        if(i>=src.length)throw Error('missing length');
+        extra=src[i++]; n+=extra;
+      }while(extra===255);
+    }
+    return n;
+  }
+  while(i<src.length){
+    const token=src[i++],raw=length(token>>4);
+    if(i+raw>src.length||j+raw>size)throw Error('bad literal');
+    if(raw<32){for(let k=0;k<raw;k++)dst[j++]=src[i++];}
+    else{dst.set(src.subarray(i,i+raw),j);i+=raw;j+=raw;}
+    if(i===src.length)break;
+    if(i+2>src.length)throw Error('missing offset');
+    const off=src[i++]|(src[i++]<<8),n=length(token&15)+4;
+    if(!off||off>j||j+n>size)throw Error('bad match');
+    for(let k=0;k<n;k++){dst[j]=dst[j-off];j++;}
+  }
+  if(j!==size)throw Error('short output');
+  return dst;
+}
 // A full frame is also the recovery path after a skipped watch update.
 function restoreSnapshot(base,patch,hz){
   if(patch.op==='full')return patch;
@@ -34,7 +68,8 @@ function restoreSnapshot(base,patch,hz){
   bullets.push(...changed.values());
   // The server appends stationary echoes. Their end tick is authoritative.
   const echoes=base.field.echoes.filter(e=>e.end>patch.tick).concat(patch.field.echoes);
+  const aftershocks=base.field.aftershocks.filter(a=>a.end>patch.tick).concat(patch.field.aftershocks);
   const events=base.events.filter(e=>patch.tick-e.tick<=hz/2).concat(patch.events);
-  return {...base,...next,op:'full',field:{...patch.field,echoes},enemies,bullets,events};
+  return {...base,...next,op:'full',field:{...patch.field,echoes,aftershocks},enemies,bullets,events};
 }
-if(typeof module!=='undefined')module.exports=restoreSnapshot;
+if(typeof module!=='undefined')module.exports=Object.assign(restoreSnapshot,{snapshotBytes});

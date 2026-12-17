@@ -467,7 +467,16 @@ impl Journal {
     }
 }
 
+#[derive(Serialize, Clone, Copy)]
+pub struct Diagnostics {
+    pub tick_p95_us: u64,
+    pub tick_p99_us: u64,
+    pub over_budget: u32,
+    pub queue_peak: usize,
+    pub snapshots: u32,
+}
 pub struct Game {
+    pub diagnostics: Option<Diagnostics>,
     pub map: Map,
     pub catalog: Catalog,
     pub session: u32,
@@ -522,6 +531,7 @@ impl Default for Game {
             threats: vec![],
 
             journal: Journal::default(),
+            diagnostics: None,
             sweeps: vec![],
             field: Default::default(),
         }
@@ -746,6 +756,7 @@ impl Game {
             ..Default::default()
         };
         self.journal = Journal::default();
+        self.diagnostics = None;
         self.sweeps.clear();
         self.field = Default::default();
         self.wave = if start { 1 } else { 0 };
@@ -930,6 +941,7 @@ impl Game {
         self.station_rescue();
         self.rescue_step();
         self.emergency();
+        self.scoreboard();
         if self.objectives.iter().any(|o| o.critical && o.hp <= 0.)
             || self.players.values().all(|p| p.hp <= 0.)
         {
@@ -983,6 +995,8 @@ impl Game {
             mode: Mode,
             wave: u32,
             paused: bool,
+            #[serde(skip_serializing_if = "Option::is_none")]
+            diagnostics: Option<Diagnostics>,
             wave_start: u32,
             objectives: &'a [Objective],
             enemies: &'a [Enemy],
@@ -1006,6 +1020,7 @@ impl Game {
             mode: self.mode,
             wave: self.wave,
             paused: self.paused,
+            diagnostics: self.diagnostics,
             wave_start: self.wave_start,
             objectives: &self.objectives,
             enemies: &self.enemies,
@@ -1013,7 +1028,7 @@ impl Game {
             threats: &self.threats,
             sweeps: &self.sweeps,
             run: &self.run,
-            field: self.field.view(0),
+            field: self.field.view(0, self.tick),
             events: self
                 .journal
                 .events

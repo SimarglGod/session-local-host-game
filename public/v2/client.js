@@ -3,6 +3,7 @@ const $=id=>document.getElementById(id);
 const query=new URLSearchParams(location.search);
 const replay=query.has('replay');
 const encoder=new TextEncoder(),decoder=new TextDecoder();
+let decoded=0,packed=0,received=0;
 let ws,config,state,me,seq=0,fire=false,angle=0,lastSent=0,bytes=0,frames=0;
 const keys=new Set();
 let cursorPixels=0;
@@ -49,7 +50,7 @@ function command(op,extra={}){
 function connect(){
   ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws');
   ws.binaryType='arraybuffer';
-  ws.onopen=()=>send({v:8,delta:true,token:sessionStorage.getItem('v2.token')});
+  ws.onopen=()=>send({v:8,delta:true,lz4:true,token:sessionStorage.getItem('v2.token')});
   ws.onclose=()=>{
     clearInput();
     status('Восстанавливаем соединение…');
@@ -57,7 +58,15 @@ function connect(){
   };
   ws.onmessage=e=>{
     bytes+=e.data.byteLength;
-    const packet=JSON.parse(decoder.decode(e.data));
+    let packet;
+    try{
+      const data=snapshotBytes(e.data);
+      decoded+=data.length;
+      if(data.buffer!==e.data)packed++;
+      received++;
+      packet=JSON.parse(decoder.decode(data));
+    }
+    catch{ws.close();return;}
     if(packet.op==='error'){
       if(packet.code==='expired'){sessionStorage.removeItem('v2.token');return;}
       if(['version','full','in_progress'].includes(packet.code)){
@@ -150,7 +159,7 @@ function update(next){
     seq=0;
     lastFrame=0;
     samples.length=historySeconds.length=0;
-    frames=bytes=0;
+    decoded=received=packed=frames=bytes=0;
     measuredAt=performance.now();
   }
   seq=Math.max(seq,me.ack);
@@ -168,6 +177,7 @@ function update(next){
   drawProgression();
   if(waiting){lobby();return;}
   if(!$('result').hidden){
+    drawScoreboard();
     $('result').querySelector('.eyebrow').textContent=modes[state.mode]+' · Волна '+state.wave;
     $('result').querySelector('h2').textContent=state.phase==='won'?'Зачёт!':'Попробуйте ещё';
     $('result').querySelector('p').textContent=me.id===state.host?'Начните заново или вернитесь в лобби.':'Ожидаем решения хоста.';
@@ -208,18 +218,9 @@ function update(next){
   if(me.levels?.['patcher.wave.103']&&k.active<=state.tick)$('hint').textContent+=' · Огонь по союзникам!';
   if(me.stats.tonic.until>state.tick)$('hint').textContent+=' · Препараты '+secs(me.stats.tonic.until)+' с';
   if(me.stats.slow_until>state.tick)$('hint').textContent+=' · Замедление '+secs(me.stats.slow_until)+' с';
-  const [factor,doubled,extra]=k.formula||[];
-  const formula=me.class===7 && keys.has('KeyQ');
-  $('controls').hidden=!keys.has('Tab')&&!formula;
-  if(!$('controls').hidden)$('controls').textContent=Scene.names[me.class]+'    ·    '+me.max_hp+' HP\n'+describe(me.class)+
-    (me.class===7?'\nДоза ×'+factor+(extra?' · ×'+doubled+' с шансом '+extra+'%':'')+' · лечение 4 за дозу · урон 9 · мутаций '+k.mutations:'')+
-    (me.class===5?'\nV · Выбор здания · '+structures[k.profile]+'    Q · Перенести    X · Демонтаж':'')+
-    (me.class===3?'\nV · Профиль агента · '+profiles[k.profile]:'')+
-    (me.class===6?'\nДо разрыва · '+k.threshold+' попаданий':'')+
-    state.run.projects.map(i=>'\n◆ '+config.projects[i].name).join('')+
-    config.playable.filter(t=>me.levels[t.id]).map(t=>'\n'+t.name+' · '+me.levels[t.id]).join('');
+  drawSheet();
   const team=state.players.filter(p=>p.id!==me.id);
-  $('team').textContent=team.map(p=>Scene.names[p.class]+'   '+(!p.online?'Нет связи':p.dead?'Погиб':p.downed_until?'✚ '+secs(p.downed_until)+' с':Math.ceil(p.hp)+' HP')).join('\n');
+  $('team').textContent=team.map(p=>Scene.names[p.class]+'   '+(!p.online?'Нет связи':p.dead?'Погиб':p.downed_until?'✚ '+secs(p.downed_until)+' с':Math.ceil(p.hp)+' HP'+(p.protection.shield>0?' · ◇ '+Math.ceil(p.protection.shield):''))).join('\n');
   const point=me.kit.preview;
   const target=point && state.field.units.filter(u=>u.owner===me.id && !u.until && Math.hypot(u.x-point[0],u.y-point[1])<=48)
     .sort((a,b)=>Math.hypot(a.x-point[0],a.y-point[1])-Math.hypot(b.x-point[0],b.y-point[1]))[0];
@@ -345,15 +346,24 @@ setInterval(()=>{
     const tail=[...samples].sort((a,b)=>b-a).slice(0,Math.ceil(samples.length/100));
     const rate=Math.round(frames/seconds),low=tail.length?Math.round(tail.length*1000/tail.reduce((a,b)=>a+b,0)):0;
     const traffic=Math.round(bytes/seconds);
-    historySeconds.push({seconds,quality:$('quality').value,tick:state.tick,paused:state.paused,fps:rate,low1:low,
+    const timing=state.diagnostics;
+    const queue=ws?.bufferedAmount||0;
+    const heap=performance.memory?.usedJSHeapSize??null;
+    const objects=state.field.units.length+state.field.drones.length+state.field.fronts.length+state.field.echoes.length;
+    historySeconds.push({seconds,server:timing??null,decodedBytesPerSecond:Math.round(decoded/seconds),packed,received,queue,heap,objects,quality:$('quality').value,tick:state.tick,paused:state.paused,fps:rate,low1:low,
       bytesPerSecond:traffic,enemies:state.enemies.length,bullets:state.bullets.length,players:state.players.length});
     if(historySeconds.length>120)historySeconds.shift();
     $('stats').textContent=G.render.mode+' · '+rate+' FPS · 1% low '+low+'\n'+config.hz+' Гц · тик '+state.tick+
       '\n'+traffic+' Б/с · сеанс '+state.session+'\nВраги '+state.enemies.length+' · снаряды '+state.bullets.length+
+      '\nСущности '+objects+' · LZ4 '+packed+'/'+received+
+      (timing?'\nШаг p95 / p99 '+(timing.tick_p95_us/1000).toFixed(2)+' / '+(timing.tick_p99_us/1000).toFixed(2)+' мс'+
+      '\nЗа бюджетом '+timing.over_budget+'/'+config.hz+' · снимков '+timing.snapshots+
+      '\nОчередь команд '+timing.queue_peak+' · отправка '+queue+' Б':'')+
+      (heap?'\nПамять JS '+Math.round(heap/1048576)+' МБ':'')+
       '\nShift + F3 · сохранить JSON';
   }
   measuredAt=now;
-  bytes=0;frames=0;
+  decoded=received=packed=0;bytes=0;frames=0;
 },1000);
 async function showReplay(){
   const [welcome,...snapshots]=await (await fetch('replay.json')).json();

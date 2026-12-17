@@ -23,11 +23,12 @@ fn run(players: usize, enemies: usize, bullets: usize, seconds: u32) -> Value {
     }
     let mut rng = StdRng::seed_from_u64(211);
     let mut sim = Vec::new();
+    let (mut fronts, mut shocks, mut echoes, mut shots) = (0, 0, 0, 0);
     let mut full = Vec::new();
     let mut encoding = Vec::new();
     let mut stream = stream::Stream::default();
     let mut last = None;
-    let mut full_bytes = 0usize;
+    let mut uncompressed_bytes = 0usize;
     let mut bytes = 0usize;
     let [cx, cy] = g.center();
     let wall = Instant::now();
@@ -84,13 +85,18 @@ fn run(players: usize, enemies: usize, bullets: usize, seconds: u32) -> Value {
         g.step();
         let logic = start.elapsed().as_secs_f64() * 1e6;
         if g.snapshot_due() {
-            let frame = stream.encode(&g);
-            let packet = frame.select(last);
+            let frame = stream.publish(&g, last.is_some());
+            let packet = frame.wire(last, true);
+            assert!(!packet.is_empty());
+            uncompressed_bytes += frame.select(last).len();
             last = Some(frame.id);
-            full_bytes += frame.select(None).len();
             bytes += std::hint::black_box(packet).len();
             encoding.push(start.elapsed().as_secs_f64() * 1e6 - logic);
         }
+        fronts = fronts.max(g.field.fronts.len());
+        shocks = shocks.max(g.field.aftershocks.len());
+        echoes = echoes.max(g.field.echoes.len());
+        shots = shots.max(g.bullets.len());
         full.push(start.elapsed().as_secs_f64() * 1e6);
         sim.push(logic);
         assert_eq!(g.phase, "practice");
@@ -98,8 +104,9 @@ fn run(players: usize, enemies: usize, bullets: usize, seconds: u32) -> Value {
     let elapsed = wall.elapsed().as_secs_f64();
     assert!(g.journal.seq > 0);
     json!({"players":players,"enemy_floor":enemies,"bullet_floor":bullets,"seconds_simulated":seconds,
+        "peaks":{"fronts":fronts,"aftershocks":shocks,"echoes":echoes,"bullets":shots},
         "elapsed_s":elapsed,"frames":encoding.len(),"ticks_s":g.tick as f64/elapsed,"events":g.journal.seq,
-        "full_bytes_s":full_bytes/seconds as usize,"bytes_per_second_per_client":bytes/seconds as usize,
+        "uncompressed_bytes_s":uncompressed_bytes/seconds as usize,"bytes_per_second_per_client":bytes/seconds as usize,
         "step_us":stats(sim),"tick_us":stats(full),"packet_us":stats(encoding)})
 }
 

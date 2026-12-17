@@ -303,6 +303,9 @@ impl Game {
         let scale = self.intensity();
         let mut spawned = vec![];
         let mut reserved: BTreeMap<u32, f32> = BTreeMap::new();
+        // Impacts cannot add enemies during this pass. Once a field has cleared
+        // the room, trajectories, wall collisions and expiration still run.
+        let has_targets = self.enemies.iter().any(|e| e.hp > 0.);
         self.bullets.retain_mut(|b| {
             let spam = self
                 .players
@@ -328,7 +331,7 @@ impl Game {
                 }
             }
             let rocket = b.homing();
-            if rocket {
+            if rocket && has_targets {
                 let owner = &self.players[&b.owner];
                 let distribute = owner.skill(5) + owner.skill(11) > 0;
                 let target = self
@@ -336,6 +339,9 @@ impl Game {
                     .nearby(b.x, b.y, 760.)
                     .filter_map(|i| {
                         let e = &self.enemies[i];
+                        if e.hp <= 0. || (!e.boss && now < e.signal.until) {
+                            return None;
+                        }
                         let d = (e.x - b.x).hypot(e.y - b.y);
                         let taken = reserved.get(&e.id).copied().unwrap_or_default();
                         let penalty = if distribute
@@ -346,8 +352,7 @@ impl Game {
                         } else {
                             0.
                         };
-                        (e.hp > 0. && (e.boss || now >= e.signal.until) && d <= 760.)
-                            .then_some((d + penalty, e))
+                        (d <= 760.).then_some((d + penalty, e))
                     })
                     .min_by(|a, b| a.0.total_cmp(&b.0).then(a.1.id.cmp(&b.1.id)));
                 if let Some((_, target)) = target {
@@ -429,7 +434,7 @@ impl Game {
                     }
                     return false;
                 }
-            } else {
+            } else if has_targets {
                 let hit = self
                     .spatial
                     .nearby(b.x, b.y, b.r + b.vx.hypot(b.vy) / HZ as f32)

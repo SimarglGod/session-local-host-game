@@ -93,8 +93,10 @@ pub(super) struct Field {
     pub clouds: Vec<patcher::Cloud>,
     pub needles: Vec<patcher::Needle>,
     pub weakened: BTreeMap<u32, f32>,
+    #[serde(skip)]
     pub aftershocks: Vec<pusher::Aftershock>,
     pub critical: f32,
+    #[serde(skip)]
     pub fronts: Vec<pusher::Front>,
     pub pull: Option<pusher::Pull>,
     pub resonance: BTreeMap<u32, (u32, u32)>,
@@ -105,11 +107,19 @@ pub(super) struct View<'a> {
     #[serde(flatten)]
     field: &'a Field,
     echoes: Vec<&'a context::Echo>,
+    aftershocks: &'a [pusher::Aftershock],
+    fronts: Vec<&'a pusher::Front>,
 }
 impl Field {
-    pub fn view(&self, after: u32) -> View<'_> {
+    pub fn view(&self, after: u32, now: u32) -> View<'_> {
         View {
             field: self,
+            aftershocks: pusher::Aftershock::since(&self.aftershocks, after),
+            fronts: self
+                .fronts
+                .iter()
+                .filter(|w| !w.coincident && w.start <= now)
+                .collect(),
             echoes: self
                 .echoes
                 .iter()

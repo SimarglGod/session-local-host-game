@@ -421,12 +421,7 @@ impl Game {
                             healed: vec![],
                             pierced: vec![],
                             formula: Formula::mix(p, dose * (1. + 0.2 * p.skill(48) as f32)),
-                            direct: 9.
-                                * (1. + p.skill(96) as f32)
-                                * (1. - 0.3 * p.skill(97) as f32)
-                                * (1. + 1.5 * p.skill(102) as f32)
-                                * (1. + p.skill(103) as f32)
-                                * (1. - 0.4 * p.skill(107) as f32),
+                            direct: p.needle_damage(),
                             hostile: p.skill(103) > 0 && p.kit.active <= now,
                             share: p.legend(2) > 0,
                             fifth: p.control.syringes % 5 == 0,
@@ -738,6 +733,19 @@ fn mutate(p: &mut Player, f: Formula, rng: &mut StdRng) {
     }
 }
 impl Player {
+    fn needle_damage(&self) -> f32 {
+        9. * (1. + self.skill(96) as f32)
+            * (1. - 0.3 * self.skill(97) as f32)
+            * (1. + 1.5 * self.skill(102) as f32)
+            * (1. + self.skill(103) as f32)
+            * (1. - 0.4 * self.skill(107) as f32)
+    }
+    pub(super) fn needle_values(&self) -> [f32; 2] {
+        [
+            Formula::mix(self, 1. + 0.2 * self.skill(48) as f32).heal,
+            self.needle_damage(),
+        ]
+    }
     fn activate(&mut self, now: u32) {
         self.kit.active =
             now + ((6 + self.skill(76)) * HZ) * if self.skill(106) > 0 { 3 } else { 5 } / 5;

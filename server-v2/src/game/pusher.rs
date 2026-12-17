@@ -2,7 +2,7 @@ use super::*;
 use std::f32::consts::{PI, TAU};
 #[derive(Serialize, Default, Clone)]
 pub(super) struct Front {
-    start: u32,
+    pub start: u32,
     circle: bool,
     #[serde(skip)]
     power: f32,
@@ -17,17 +17,24 @@ pub(super) struct Front {
     #[serde(skip)]
     echo: bool,
     #[serde(skip)]
-    generation: u32,
+    // Echoes from the same parent with equal launch delay follow the
+    // same geometry. Draw it once, while every copy still hits separately.
+    pub(super) coincident: bool,
     #[serde(skip)]
-    bullets: BTreeSet<u32>,
+    clear_range: f32,
+    #[serde(skip)]
+    contacts: Option<Box<Contacts>>,
     id: u32,
     owner: u32,
     origin: [f32; 2],
     angle: f32,
     d: f32,
     width: f32,
-    #[serde(skip)]
+}
+#[derive(Clone, Default)]
+struct Contacts {
     hits: Vec<u32>,
+    bullets: BTreeSet<u32>,
 }
 #[derive(Serialize)]
 pub(super) struct Pull {
@@ -198,6 +205,8 @@ use std::collections::{BTreeSet, VecDeque};
 
 #[derive(Default)]
 pub(super) struct Physics {
+    // Keep the allocation across ticks, preserving insertion and collision order.
+    scratch: Vec<Front>,
     pub reflected: Vec<(u32, u32)>,
     collisions: BTreeSet<u32>,
     shifts: Vec<u32>,
@@ -224,6 +233,18 @@ pub(super) struct Aftershock {
     source: u32,
     end: u32,
 }
+const AFTER_LIFE: u32 = 3 * HZ;
+impl Aftershock {
+    // All fields have the same lifetime and are appended in tick order.
+    pub(super) fn since(fields: &[Self], tick: u32) -> &[Self] {
+        let start = if tick == 0 {
+            0
+        } else {
+            fields.partition_point(|a| a.end <= tick + AFTER_LIFE)
+        };
+        &fields[start..]
+    }
+}
 impl Front {
     fn new(source: u32, owner: u32, origin: [f32; 2], angle: f32, start: u32, power: f32) -> Self {
         Self {
@@ -236,8 +257,30 @@ impl Front {
             ..Default::default()
         }
     }
-    fn intersects(&self, x: f32, y: f32, r: f32, last: f32) -> bool {
-        let (s, c) = self.angle.sin_cos();
+    // Conservative swept bounds. Ambiguous segments still use Map::free
+    // every tick. Direction and origin changes invalidate this cache.
+    fn open_path(&self, map: &Map, range: f32, sin: f32, cos: f32) -> bool {
+        let [x, y] = self.origin;
+        let x2 = x + cos * range;
+        let y2 = y + sin * range;
+        let (l, r, t, b) = (
+            x.min(x2) - 2.,
+            x.max(x2) + 2.,
+            y.min(y2) - 2.,
+            y.max(y2) + 2.,
+        );
+        l >= 0.
+            && r <= map.w
+            && t >= 0.
+            && b <= map.h
+            && map.rects.iter().all(|[a, v, w, h]| {
+                r < a * map.cell
+                    || b < v * map.cell
+                    || l > (a + w) * map.cell
+                    || t > (v + h) * map.cell
+            })
+    }
+    fn intersects(&self, x: f32, y: f32, r: f32, last: f32, (s, c): (f32, f32)) -> bool {
         let (x, y) = (x - self.origin[0], y - self.origin[1]);
         if self.circle {
             let d = x.hypot(y);
@@ -436,7 +479,18 @@ impl Game {
                 f.pull = None;
             }
         }
-        let mut fronts = vec![];
+        let mut fronts = std::mem::take(&mut p.physics.scratch);
+        fronts.reserve(f.fronts.len());
+        let range = 430. * (1. + p.bonus("pusher.range"));
+        let width_factor = 1. + p.bonus("pusher.width");
+        let reflect = p.boost_until > now && (p.skill(61) + p.legend(13) > 0);
+        let intercept = reflect || p.skill(66) + p.legend(15) > 0;
+        let alive: Vec<usize> = self
+            .enemies
+            .iter()
+            .enumerate()
+            .filter_map(|(i, e)| (e.hp > 0.).then_some(i))
+            .collect();
         let mut hostile: Vec<_> = self
             .bullets
             .iter()
@@ -446,14 +500,13 @@ impl Game {
             .collect();
         let mut canceled = false;
         let mut recoil = false;
-        for mut w in std::mem::take(&mut f.fronts) {
+        for mut w in f.fronts.drain(..) {
             if w.start > now {
                 fronts.push(w);
                 continue;
             }
             let (sin, cos) = w.angle.sin_cos();
             let last = w.d;
-            let range = 430. * (1. + p.bonus("pusher.range"));
             w.d = (w.d + 540. / HZ as f32).min(range);
             let [x, y] = [w.origin[0] + cos * w.d, w.origin[1] + sin * w.d];
             let rift = f.rifts.iter().any(|r| r.contains(x, y, 0.));
@@ -473,11 +526,18 @@ impl Game {
                 w.power *= 1. + p.legend(11) as f32;
             }
             w.width = (58. + w.d * 0.16)
-                * (1. + p.bonus("pusher.width"))
+                * width_factor
                 * (1. - 0.4 * p.skill(70) as f32)
                 * (1. + p.skill(71) as f32)
                 * (1. + if w.boost { p.legend(11) as f32 } else { 0. });
-            if !w.circle && !self.map.free(x, y, 2.) {
+            if !w.circle && (last == 0. || w.clear_range > 0. && range > w.clear_range) {
+                w.clear_range = if w.open_path(&self.map, range, sin, cos) {
+                    range
+                } else {
+                    0.
+                };
+            }
+            if !w.circle && w.clear_range < range && !self.map.free(x, y, 2.) {
                 if w.bounces < p.skill(10) + p.skill(11) {
                     let prev = [w.origin[0] + cos * last, w.origin[1] + sin * last];
                     w.angle = if self.map.free(x, prev[1], 2.) {
@@ -507,20 +567,21 @@ impl Game {
                 for sign in [-1., 1.] {
                     fronts.push(Front {
                         angle: w.angle + sign * 0.35,
+                        clear_range: 0.,
                         ..w.clone()
                     });
                 }
             }
-            if w.generation == 0 && (p.skill(7) + p.legend(4) > 0) && !w.echo {
+            if !w.echo && p.skill(7) + p.legend(4) > 0 {
                 w.echo = true;
                 let depth = if p.legend(4) > 0 { 5 } else { 1 };
                 for j in 0..1 + p.skill(8) {
                     for depth_index in 0..depth {
                         fronts.push(Front {
                             d: 0.,
-                            hits: vec![],
+                            contacts: None,
                             start: now + 36 * (1 + j + depth_index),
-                            generation: depth_index + 1,
+                            coincident: j > 0 && depth_index + 1 < depth,
                             power: w.power
                                 * 0.35
                                 * (1. + 0.25 * p.skill(9) as f32)
@@ -530,13 +591,17 @@ impl Game {
                     }
                 }
             }
-            for e in self.enemies.iter_mut().filter(|e| e.hp > 0.) {
-                if !w.intersects(e.x, e.y, e.r, last) || w.hits.contains(&e.id) {
+            for &i in &alive {
+                let e = &mut self.enemies[i];
+                if e.hp <= 0.
+                    || !w.intersects(e.x, e.y, e.r, last, (sin, cos))
+                    || w.contacts.as_ref().is_some_and(|c| c.hits.contains(&e.id))
+                {
                     continue;
                 }
-                let damage =
-                    w.power * (1. + 0.1 * w.hits.len().min(10) as f32 * p.legend(14) as f32);
-                w.hits.push(e.id);
+                let hits = &mut w.contacts.get_or_insert_with(Default::default).hits;
+                let damage = w.power * (1. + 0.1 * hits.len().min(10) as f32 * p.legend(14) as f32);
+                hits.push(e.id);
                 e.impact(now, w.owner, damage, &mut self.journal);
                 marks.push_back((e.id, w.id));
                 if p.skill(39) > 0 {
@@ -569,13 +634,16 @@ impl Game {
                     );
                 }
             }
-            let reflect = p.boost_until > now && (p.skill(61) + p.legend(13) > 0);
-            if reflect || p.skill(66) + p.legend(15) > 0 {
+            if intercept && !hostile.is_empty() {
                 hostile.retain(|&i| {
                     let b = &mut self.bullets[i];
                     if b.kind != "hostile"
-                        || !w.intersects(b.x, b.y, b.r, last)
-                        || !w.bullets.insert(b.id)
+                        || !w.intersects(b.x, b.y, b.r, last, (sin, cos))
+                        || !w
+                            .contacts
+                            .get_or_insert_with(Default::default)
+                            .bullets
+                            .insert(b.id)
                     {
                         return true;
                     }
@@ -615,28 +683,37 @@ impl Game {
                 w.origin = [x, y];
                 w.angle = (p.y - y).atan2(p.x - x);
                 w.d = 0.;
-                w.hits.clear();
+                if let Some(c) = &mut w.contacts {
+                    c.hits.clear();
+                }
                 fronts.push(w);
             } else if p.skill(13) > 0 {
                 f.aftershocks.push(Aftershock {
                     source: w.id,
                     pos: [x, y],
-                    end: now + 3 * HZ,
+                    end: now + AFTER_LIFE,
                 });
             }
         }
         if canceled {
             self.bullets.retain(|b| b.expires != 0);
         }
-        f.aftershocks.retain(|a| a.end > now);
-        if now % 16 == 0 {
+        let expired = f.aftershocks.partition_point(|a| a.end <= now);
+        f.aftershocks.drain(..expired);
+        if now % 16 == 0 && !alive.is_empty() {
+            let mut active = alive;
             for field in &f.aftershocks {
-                for e in self.enemies.iter_mut().filter(|e| e.hp > 0.) {
-                    if (e.x - field.pos[0]).hypot(e.y - field.pos[1]) <= 80. + e.r {
+                if active.is_empty() {
+                    break;
+                }
+                active.retain(|&i| {
+                    let e = &mut self.enemies[i];
+                    if e.hp > 0. && (e.x - field.pos[0]).hypot(e.y - field.pos[1]) <= 80. + e.r {
                         e.impact(now, p.id, 5., &mut self.journal);
                         marks.push_back((e.id, field.source));
                     }
-                }
+                    e.hp > 0.
+                });
             }
         }
         for (id, mut force) in std::mem::take(&mut p.physics.forces) {
@@ -729,7 +806,7 @@ impl Game {
                 p.physics.forces.insert(id, force);
             }
         }
-        f.fronts = fronts;
+        p.physics.scratch = std::mem::replace(&mut f.fronts, fronts);
         marks.extend(std::mem::take(&mut p.physics.reflected));
         while let Some((id, source)) = marks.pop_front() {
             if !p.physics.seen.entry(source).or_default().insert(id) {
@@ -900,6 +977,7 @@ mod tests {
 
 impl Physics {
     pub fn new_wave(&mut self) {
+        self.scratch = Vec::new();
         self.seen.clear();
         self.refunds.clear();
         self.blocks.clear();
