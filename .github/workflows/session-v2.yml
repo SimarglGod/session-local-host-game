@@ -50,6 +50,9 @@ jobs:
       - run: python tools/verify_revision.py
       - run: cargo fmt --manifest-path server-v2/Cargo.toml --check
       - run: cargo test --manifest-path server-v2/Cargo.toml --release --locked --target x86_64-pc-windows-msvc
+      - run: cargo test --manifest-path server-v2/Cargo.toml --release --locked --target x86_64-pc-windows-msvc --lib paired_talent_probe -- --ignored --nocapture
+        env:
+          SESSION_PAIRED_REPORT: ../paired-talents.json
       - run: cargo build --manifest-path server-v2/Cargo.toml --release --locked --target x86_64-pc-windows-msvc
       - run: python tools/package_v2.py target/x86_64-pc-windows-msvc/release/session-server.exe Session-v2-win64.zip
       - run: npm ci --prefix tests --ignore-scripts
@@ -66,7 +69,9 @@ jobs:
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: Session-v2-Windows-telemetry
-          path: tests/_browser/v2/eight-contexts.json
+          path: |
+            tests/_browser/v2/eight-contexts.json
+            paired-talents.json
           if-no-files-found: error
 
   isolated-clients:

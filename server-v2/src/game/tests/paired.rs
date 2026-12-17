@@ -672,6 +672,51 @@ fn difference(a: &Value, b: &Value, path: String) -> Option<String> {
     Some(path)
 }
 
+// Only these cards need a focused assertion instead of a visible
+// whole-room difference. Keep the test name in the exported trace.
+fn focused_case(key: &str) -> Option<&'static str> {
+    Some(match key {
+        "common.wave.008" | "spammer.wave.008" => "kill_refunds_both_timers_and_round_returns_once",
+        "autocomplete.wave.052" => "controlled_attack_gets_half_offense_bonus",
+        "context.wave.040" => "moving_pulse_comes_after_one_and_a_half_seconds",
+        "compiler.wave.003" | "compiler.wave.004" | "compiler.wave.058" => {
+            "extra_bounces_and_shift_rays"
+        }
+        "compiler.wave.030" => "residual_zone_receives_quarter_bonus",
+        "orchestrator.boss.005" | "orchestrator.boss.014" => {
+            "agent_overflow_lifetime_and_sacrifice_cooldown"
+        }
+        "orchestrator.wave.012" | "orchestrator.wave.072" => {
+            "agent_crosses_wall_and_swaps_beyond_base_radius"
+        }
+        "orchestrator.wave.029" | "orchestrator.wave.045" => {
+            "sniper_bonus_and_interception_interval"
+        }
+        "orchestrator.wave.039" | "orchestrator.wave.040" => {
+            "repairs_respect_critical_flag_and_health_threshold"
+        }
+        "deployer.wave.015" | "deployer.wave.018" => "upgrade_increments_and_local_cap",
+        "deployer.wave.057" | "deployer.wave.086" => "regeneration_and_full_repair_damage",
+        "deployer.wave.075" | "deployer.boss.010" => "node_charge_time_and_distinct_support_types",
+        "deployer.wave.027" => "network_contact_once_per_second",
+        "deployer.wave.042" | "deployer.wave.045" => {
+            "artillery_clears_obstruction_and_splits_salvo"
+        }
+        "deployer.boss.004" => "fifty_turret_kills_grant_one_level",
+        "pusher.wave.011" => "wave_rebounds_twice_and_schedules_echo",
+        "pusher.wave.033" | "pusher.wave.037" => "collision_stuns_and_marks_other_victim_once",
+        "pusher.wave.018" | "pusher.boss.003" => "rift_expands_across_gap_and_future_damage_scales",
+        "patcher.wave.007" => "instant_reload_can_succeed_or_fail",
+        "patcher.wave.063" | "patcher.wave.064" | "patcher.wave.066" => {
+            "transfer_cloud_and_wall_have_distinct_triggers"
+        }
+        "patcher.wave.075" | "patcher.boss.007" => "reagents_and_mutations_modify_distinct_factors",
+        "patcher.wave.091" => "rewind_restores_only_unexpired_historical_tonic",
+        "patcher.boss.013" => "mutation_transfer_prefers_boss",
+        _ => return None,
+    })
+}
+
 #[test]
 #[ignore = "explicit paired campaign-card probe"]
 fn paired_talent_probe() {
@@ -719,8 +764,10 @@ fn paired_talent_probe() {
                 assert_eq!(extra, specialist_setup(&mut b, id, &key));
             }
             assert!(projection(&a) == projection(&b), "baseline drift {key}");
-            for _ in 0..level {
+            assert_eq!(a.players[&id].level(&key), 0, "control already has {key}");
+            for expected in 1..=level {
                 assert!(grant(&mut b, id, &key), "{key}");
+                assert_eq!(b.players[&id].level(&key), expected, "{key}");
             }
             let step = match scene {
                 "volley" => advance,
@@ -743,14 +790,22 @@ fn paired_talent_probe() {
                 }
             }
         }
-        results.insert(key, json!([id, level, needs, first, support, extra]));
+        let focused = focused_case(&key);
+        results.insert(
+            key,
+            json!([id, level, needs, first, support, extra, focused]),
+        );
     }
     assert_eq!(results.len(), 1044);
-    for (key, result) in &results {
-        if key.contains(".shop.") {
-            assert!(!result[3].is_null(), "no observable shop effect for {key}");
-        }
-    }
+    let missing: Vec<_> = results
+        .iter()
+        .filter(|(_, row)| row[3].is_null() && row[6].is_null())
+        .map(|(key, _)| key)
+        .collect();
+    assert!(
+        missing.is_empty(),
+        "lost observable effects for {missing:?}"
+    );
     assert_eq!(
         results["common.wave.009"][3],
         json!(["team", 10 * HZ, "/players/0/offer/count"])
@@ -758,7 +813,7 @@ fn paired_talent_probe() {
     println!("{} of {} diverged", observed, results.len());
     if let Some(output) = std::env::var_os("SESSION_PAIRED_REPORT") {
         let mut out = format!(
-            "{{\n  \"seed\":211,\"team_seed\":411,\"ticks\":[192,384,512,448,640,448,640],\"observed\":{},\n  \"columns\":[\"player\",\"level\",\"prerequisites\",\"first_difference_scene_tick_and_path\",\"late_support\",\"specialist_support\"],\n  \"cards\":{{\n",
+            "{{\n  \"seed\":211,\"team_seed\":411,\"ticks\":[192,384,512,448,640,448,640],\"observed\":{},\n  \"columns\":[\"player\",\"level\",\"prerequisites\",\"first_difference_scene_tick_and_path\",\"late_support\",\"specialist_support\",\"focused_test\"],\n  \"cards\":{{\n",
             observed
         );
         for (i, (k, v)) in results.iter().enumerate() {
