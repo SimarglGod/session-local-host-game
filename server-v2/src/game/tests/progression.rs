@@ -352,3 +352,96 @@ fn roster_all_team_sizes() {
         }
     }
 }
+
+// Isolate the wave draw from shopping and projects. Compare two paths
+// through the same seeded rewards without giving the player arbitrary cards.
+#[test]
+fn reward_pools_after_milestones() {
+    use std::collections::BTreeSet;
+    let output = std::env::var_os("SESSION_POOL_REPORT");
+    let samples = if output.is_some() { 256 } else { 4 };
+    let mut rows = vec![];
+    for (class, name) in CLASSES.iter().enumerate() {
+        for prefer in [false, true] {
+            let mut g = room("campus", Mode::Campaign, 1);
+            let player = g.players.get_mut(&1).unwrap();
+            player.class = Some(class);
+            player.spawn(g.map.spawns[0]);
+            let mut opened = BTreeSet::new();
+            for wave in 1..=33 {
+                g.wave = wave;
+                if [1, 6, 13, 21, 33].contains(&wave) {
+                    let p = &g.players[&1];
+                    let build = g.catalog.build(
+                        name,
+                        1,
+                        p.levels.iter().map(|(k, &v)| (k.as_str(), v)).collect(),
+                    );
+                    let pool: BTreeSet<_> = g
+                        .catalog
+                        .cards
+                        .keys()
+                        .filter(|k| g.catalog.eligible(k, "wave", &build) && g.supported(k))
+                        .cloned()
+                        .collect();
+                    let slots = if p.w(9) > 0. { 4 } else { 3 };
+                    let mut rarities = BTreeMap::new();
+                    let mut seen = BTreeSet::new();
+                    let mut first = BTreeSet::new();
+                    let saved = g.rng.clone();
+                    let next = g.next;
+                    for _ in 0..samples {
+                        g.rewards();
+                        let offer = g.players[&1].offer.as_ref().unwrap();
+                        let keys = &offer.choices;
+                        assert_eq!(keys.len(), slots);
+                        assert_eq!(keys.iter().collect::<BTreeSet<_>>().len(), slots);
+                        first.insert(keys[0].clone());
+                        for k in keys {
+                            assert!(pool.contains(k), "{name} {wave} {k}");
+                            let c = &g.catalog.cards[k];
+                            assert!(matches!(c.rarity.as_str(), "C" | "U" | "R" | "E"));
+                            *rarities.entry(c.rarity.clone()).or_insert(0u32) += 1;
+                            seen.insert(k.clone());
+                        }
+                    }
+                    g.rng = saved;
+                    g.next = next;
+                    rows.push(
+                        json!({"class":name,"completed":wave-1,"prefer_opening":prefer,
+                        "taken_openings":opened,"eligible":pool.len(),"observed":seen.len(),
+                        "unseen":pool.difference(&seen).collect::<Vec<_>>(),
+                        "first_slot_unique":first.len(),"slots":slots,"rarities":rarities}),
+                    );
+                }
+                if wave == 33 {
+                    break;
+                }
+                g.rewards();
+                let p = &g.players[&1];
+                let offer = p.offer.as_ref().unwrap();
+                let intro = |k: &String| {
+                    wave % 4 != 0
+                        && g.catalog.cards[k].scope == *name
+                        && super::super::progression::opening(class, k)
+                        && p.level(k) == 0
+                };
+                let id = offer
+                    .choices
+                    .iter()
+                    .find(|k| intro(k) == prefer)
+                    .unwrap_or(&offer.choices[0])
+                    .clone();
+                if intro(&id) {
+                    opened.insert(id.clone());
+                }
+                g.choose(1, offer.id, id).unwrap();
+            }
+        }
+    }
+    assert_eq!(rows.len(), 80);
+    if let Some(path) = output {
+        let data = json!({"seed":211,"players":1,"offers_per_row":samples,"rows":rows});
+        std::fs::write(path, serde_json::to_string_pretty(&data).unwrap() + "\n").unwrap();
+    }
+}

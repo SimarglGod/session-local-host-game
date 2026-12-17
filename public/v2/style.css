@@ -182,3 +182,13 @@ body:has(#sandbox:not([hidden])) #minimap {display:none}
 
 #desk .pick em {display:block;color:#86e2b9;font-style:normal}
 #desk .pick em+em {color:#ff979a;margin-top:8px}
+#display {position:relative}
+#display summary {border:1px solid var(--line);border-radius:8px;padding:9px 12px;color:#e5e9f1;cursor:pointer;font-size:14px;font-weight:600;white-space:nowrap}
+#display[open] summary,#display summary:hover {background:#32363e;border-color:#ffffff75}
+#display>div {position:absolute;right:0;top:calc(100% + 10px);width:318px;max-width:92vw;display:grid;gap:12px;padding:18px;border:1px solid var(--line);border-radius:14px;background:#232830;box-shadow:0 12px 40px #0007}
+#display label {justify-content:space-between}
+#display small {letter-spacing:0;text-transform:none;color:var(--sub);font-weight:400}
+body>header:has(#display[open]) {z-index:9}
+@media(max-width:1150px){body>header .mode {display:none}}
+@media(max-width:880px){body>header {gap:6px;flex-wrap:wrap;height:auto}body>header .brand{display:none}}
+@media(max-width:680px){#display>div {position:fixed;right:4vw;top:66px}}

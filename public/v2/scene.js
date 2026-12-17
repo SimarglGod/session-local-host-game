@@ -5,6 +5,9 @@ const Scene = (() => {
   const names = ['Спамер','Автокомплит','Контекст','Оркестратор','Компилятор','Деплойер','Пушер','Патчер'];
   const monsters = [];
   const quality = document.querySelector('#quality');
+  const sceneScale = document.querySelector('#sceneScale');
+  const fpsLimit = document.querySelector('#fpsLimit');
+  let frameInterval=15;
   const mini=document.querySelector('#minimap').getContext('2d');
   const modules={power:'aux1',compute:'aux3',service:'aux2',storage:'aux4'};
   let zoom=1;
@@ -35,7 +38,10 @@ const Scene = (() => {
   let loaded = false, art, camera, scale;
   function preset(){
     localStorage.setItem('v2.quality',quality.value);
-    R.renderScale = {high:1,medium:0.9,low:0.7}[quality.value];
+    localStorage.setItem('v2.sceneScale',sceneScale.value);
+    localStorage.setItem('v2.fpsLimit',fpsLimit.value);
+    frameInterval=Number(fpsLimit.value)?1000/Number(fpsLimit.value)-0.25:quality.value==='low'?32:15;
+    R.renderScale = Number(sceneScale.value)||{high:1,medium:0.9,low:0.7}[quality.value];
     R.resize();
   }
   async function init(config){
@@ -44,8 +50,14 @@ const Scene = (() => {
     R.init(document.querySelector('canvas'),new URLSearchParams(location.search).has('canvas'));
     quality.value = localStorage.getItem('v2.quality') || 'high';
     if (!quality.value) quality.value='high';
+    for(const field of [sceneScale,fpsLimit]){
+      field.value=localStorage.getItem('v2.'+field.id)||'0';
+      if(!field.value)field.value='0';
+    }
     preset();
-    quality.onchange=preset;
+    quality.onchange=sceneScale.onchange=fpsLimit.onchange=preset;
+    const display=document.getElementById('display');
+    document.addEventListener('pointerdown',e=>{if(!display.contains(e.target))display.open=false;});
     window.addEventListener('resize',()=>R.resize());
     A.dev();
     ['#ff88be','#fdab76','#d7adff','#71eabc','#81cbff','#ffdb71','#70efff','#bfccdb'].forEach((color,i)=>A.st(i,color));
@@ -329,5 +341,5 @@ const Scene = (() => {
     }
     R.flush();
   }
-  return {init,paint,names,colors,get zoom(){return zoom;},get scale(){return scale||1;}};
+  return {init,paint,names,colors,get frameInterval(){return frameInterval;},get zoom(){return zoom;},get scale(){return scale||1;}};
 })();

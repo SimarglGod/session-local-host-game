@@ -16,6 +16,23 @@
   <label>Графика <select id="quality" aria-label="Графика">
     <option value="high">Высокая</option><option value="medium">Средняя</option><option value="low">Низкая</option>
   </select></label>
+  <details id="display">
+    <summary>Экран</summary>
+    <div>
+      <label>Частота кадров <select id="fpsLimit">
+        <option value="0">По профилю</option>
+        <option value="10">10 FPS</option><option value="20">20 FPS</option>
+        <option value="30">30 FPS</option><option value="60">60 FPS</option>
+        <option value="120">120 FPS</option>
+      </select></label>
+      <label>Масштаб сцены <select id="sceneScale">
+        <option value="0">По профилю</option>
+        <option value="0.5">50%</option><option value="0.7">70%</option>
+        <option value="0.85">85%</option><option value="1">100%</option>
+      </select></label>
+      <small>Интерфейс сохраняет чёткость. Настройки действуют на этом устройстве.</small>
+    </div>
+  </details>
   <button id="pause" hidden>Пауза</button>
   <button id="restart" hidden>Заново</button>
   <button id="back" hidden>В лобби</button>

@@ -152,6 +152,7 @@ async function network(url){
 }
 async function eightPages(url,separate=false){
   const browsers=[];
+  let closing=false;
   const launch=async()=>{
     const b=await chromium.launch({headless:true,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
     browsers.push(b);
@@ -164,12 +165,20 @@ async function eightPages(url,separate=false){
     // Load the eight atlases before starting the timed training. Avoid
     // saturating a shared software GPU with eight simultaneous uploads.
     for(const [i,page] of pages.entries()){
-      page.on('pageerror',e=>{errors.push(e.message);console.error(i,e.message);});
-      page.on('console',msg=>{if(msg.type()==='warning'&&msg.text().includes('WebGL2'))console.warn(i,msg.text());});
+      page.on('pageerror',e=>{errors.push(e.message);console.error(i,e.stack);});
+      page.on('console',msg=>{if(msg.type()==='warning'&&/WebGL2|Snapshot/.test(msg.text()))console.warn(i,msg.text());});
+      page.on('websocket',socket=>socket.on('close',()=>{if(!closing)console.log('WebSocket closed',i);}));
       await page.goto(url);
       await page.locator('.slot').nth(i).click();
       await page.waitForFunction(id=>me.class===id,i);
       await page.selectOption('#quality',['high','medium','low'][i%3]);
+      if(process.env.SESSION_ECO_CLIENTS==='1'){
+        await page.click('#display summary');
+        await page.selectOption('#fpsLimit','10');
+        await page.selectOption('#sceneScale','0.5');
+        await page.keyboard.press('Escape');
+        assert.equal(await page.evaluate(()=>G.render.renderScale),0.5);
+      }
       await page.click('#ready');
       await page.waitForFunction(()=>me.ready);
       assert.equal(await page.evaluate(()=>G.render.mode),'webgl2','WebGL2 client '+i);
@@ -180,16 +189,16 @@ async function eightPages(url,separate=false){
     await host.click('#start');
     await Promise.all(pages.map(async(page,i)=>{
       try{
-        await page.waitForFunction(()=>state.phase==='practice' && state.players.length===8,null,{polling:100});
-        await page.waitForFunction(()=>state.phase==='practice' && G.render.inst>0);
+        await page.waitForFunction(()=>state?.phase==='practice' && state.players.length===8,null,{polling:100});
+        await page.waitForFunction(()=>state?.phase==='practice' && G.render.inst>0);
       }catch(err){
-        console.error('Client',i,await page.evaluate(()=>({phase:state.phase,tick:state.tick,players:state.players.length,
+        console.error('Client',i,await page.evaluate(()=>({phase:state?.phase,tick:state?.tick,players:state?.players.length,
           status:document.getElementById('status').textContent,mode:G.render.mode,instances:G.render.inst})));
         throw err;
       }
       assert.equal(await page.evaluate(()=>me.class),i);
       await page.keyboard.down('KeyA');
-      await page.waitForFunction(()=>me.ack>0);
+      await page.waitForFunction(()=>me?.ack>0);
       await page.keyboard.up('KeyA');
     }));
     if(separate){
@@ -209,7 +218,7 @@ async function eightPages(url,separate=false){
     await Promise.all(pages.map(page=>page.waitForFunction(()=>state.session===3 && state.phase==='practice')));
     assert.deepEqual(errors,[]);
     console.log('PASS 8 pages in',browsers.length,'headless Chromium processes, all classes, mixed presets, restart');
-  }finally{await Promise.all(browsers.map(b=>b.close()));}
+  }finally{closing=true;await Promise.all(browsers.map(b=>b.close()));}
 }
 async function mixedSession(url){
   const team=await Promise.all(Array.from({length:8},()=>connect(url)));
@@ -515,6 +524,13 @@ async function visual(url){
     await page.waitForFunction(()=>me.ammo<40 && me.x>2020);
     await page.mouse.up();
     await page.keyboard.up('KeyD');
+    const before=await page.evaluate(()=>{
+      const stamp={session:state.session,tick:state.tick,id:me.id,last:lastFrame};
+      ws.close();
+      return stamp;
+    });
+    await page.waitForFunction(old=>ws.readyState===WebSocket.OPEN&&state?.session===old.session&&
+      me?.id===old.id&&state.tick>old.tick&&lastFrame>old.last&&config.map?.w>0,before);
     await page.reload();
     await page.waitForSelector('#player');
     page.on('dialog',d=>d.accept());
@@ -554,9 +570,19 @@ async function visual(url){
       await page.screenshot({path:join(out,source+'.png')});
     }
     await page.keyboard.press('Escape');
+    await page.click('#display summary');
+    await page.selectOption('#fpsLimit','30');
+    await page.selectOption('#sceneScale','0.5');
+    await page.keyboard.press('Escape');
     await page.goto(url+'?replay&canvas');
     await page.waitForSelector('#replay');
     assert.equal(await page.evaluate(()=>G.render.mode),'canvas2d');
+    assert.equal(await page.inputValue('#fpsLimit'),'30');
+    assert.equal(await page.evaluate(()=>G.render.renderScale),0.5);
+    await page.click('#display summary');
+    await page.selectOption('#fpsLimit','0');
+    await page.selectOption('#sceneScale','0');
+    await page.keyboard.press('Escape');
     await page.waitForTimeout(300);
     await page.screenshot({path:join(out,'canvas.png')});
     assert.deepEqual(errors,[]);

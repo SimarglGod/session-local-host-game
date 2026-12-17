@@ -48,6 +48,11 @@ function command(op,extra={}){
   if(!replay && state) send({session:state.session,command:{op,...extra}});
 }
 function connect(){
+  // No command or paint may reuse the previous socket's base. A welcome
+  // has maps, but no selected map or session until the first full snapshot.
+  state=null;
+  me=null;
+  clearInput();
   ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws');
   ws.binaryType='arraybuffer';
   ws.onopen=()=>send({v:8,delta:true,lz4:true,token:sessionStorage.getItem('v2.token')});
@@ -66,7 +71,7 @@ function connect(){
       received++;
       packet=JSON.parse(decoder.decode(data));
     }
-    catch{ws.close();return;}
+    catch(error){console.warn('Snapshot decoding failed',error);ws.close();return;}
     if(packet.op==='error'){
       if(packet.code==='expired'){sessionStorage.removeItem('v2.token');return;}
       if(['version','full','in_progress'].includes(packet.code)){
@@ -83,7 +88,7 @@ function connect(){
       setup(packet);
     }else if(packet.op==='full'||packet.op==='delta'){
       const next=restoreSnapshot(state,packet,config.hz);
-      if(!next){ws.close();return;}
+      if(!next){console.warn('Snapshot base mismatch',state?.snapshot_id,packet.base_id);ws.close();return;}
       update(next);
     }
   };
@@ -294,6 +299,7 @@ window.addEventListener('keydown',e=>{
     else if(!e.repeat)$('stats').hidden=!$('stats').hidden;
     return;
   }
+  if(e.code==='Escape' && $('display').open){$('display').open=false;return;}
   if(e.code==='Escape' && !$('pause').hidden && !e.repeat){$('pause').click();return;}
   if(e.code==='F2' && !replay && state?.mode==='sandbox' && me?.id===state.host && state.phase==='practice'){
     e.preventDefault();if(!e.repeat){$('sandbox').hidden=!$('sandbox').hidden;syncGrants();}return;
@@ -320,7 +326,7 @@ const samples=[],historySeconds=[];
 let measuredAt=performance.now();
 function exportStats(){
   const report={session:state.session,mode:state.mode,map:state.map_id,hz:config.hz,
-    viewport:[innerWidth,innerHeight],renderer:G.render.mode,historySeconds};
+    viewport:[innerWidth,innerHeight],renderer:G.render.mode,scale:G.render.renderScale,fpsLimit:Number($('fpsLimit').value),historySeconds};
   const link=document.createElement('a');
   link.download='session-'+state.session+'-'+state.tick+'.json';
   link.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));
@@ -328,7 +334,7 @@ function exportStats(){
   setTimeout(()=>URL.revokeObjectURL(link.href),2000);
 }
 function draw(t){
-  if(state && state.phase!=='lobby' && t-lastFrame>=($('quality').value==='low'?32:15)){
+  if(state && state.phase!=='lobby' && t-lastFrame>=Scene.frameInterval){
     Scene.paint(config,state,me);
     if(lastFrame){
       samples.push(t-lastFrame);
