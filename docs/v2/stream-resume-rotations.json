@@ -1,0 +1,180 @@
+{
+  "node": "v24.20.0",
+  "clients": 8,
+  "offline_ms": 1100,
+  "counts": {
+    "full": 610,
+    "delta": 1121,
+    "compressed": 1731
+  },
+  "records": [
+    {
+      "session": 3,
+      "slots": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "restored_ms": 36,
+      "acknowledged_ms": 62,
+      "tick": 76
+    },
+    {
+      "session": 4,
+      "slots": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "restored_ms": 36,
+      "acknowledged_ms": 92,
+      "tick": 76
+    },
+    {
+      "session": 5,
+      "slots": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "restored_ms": 47,
+      "acknowledged_ms": 94,
+      "tick": 78
+    },
+    {
+      "session": 6,
+      "slots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        0
+      ],
+      "restored_ms": 46,
+      "acknowledged_ms": 77,
+      "tick": 76
+    },
+    {
+      "session": 7,
+      "slots": [
+        4,
+        5,
+        6,
+        7,
+        0,
+        1
+      ],
+      "restored_ms": 25,
+      "acknowledged_ms": 63,
+      "tick": 76
+    },
+    {
+      "session": 8,
+      "slots": [
+        5,
+        6,
+        7,
+        0,
+        1,
+        2
+      ],
+      "restored_ms": 47,
+      "acknowledged_ms": 78,
+      "tick": 76
+    },
+    {
+      "session": 9,
+      "slots": [
+        6,
+        7,
+        0,
+        1,
+        2,
+        3
+      ],
+      "restored_ms": 325,
+      "acknowledged_ms": 357,
+      "tick": 94
+    },
+    {
+      "session": 10,
+      "slots": [
+        7,
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "restored_ms": 46,
+      "acknowledged_ms": 92,
+      "tick": 78
+    },
+    {
+      "session": 11,
+      "slots": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "restored_ms": 24,
+      "acknowledged_ms": 62,
+      "tick": 76
+    },
+    {
+      "session": 12,
+      "slots": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "restored_ms": 46,
+      "acknowledged_ms": 76,
+      "tick": 76
+    },
+    {
+      "session": 13,
+      "slots": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "restored_ms": 47,
+      "acknowledged_ms": 77,
+      "tick": 76
+    },
+    {
+      "session": 14,
+      "slots": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        0
+      ],
+      "restored_ms": 46,
+      "acknowledged_ms": 92,
+      "tick": 78
+    }
+  ]
+}

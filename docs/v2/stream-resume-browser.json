@@ -1,0 +1,177 @@
+{
+  "chromium": "159.0.8154.6",
+  "rounds": [
+    {
+      "session": 3,
+      "beforeRestart": true,
+      "slots": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "samples": [
+        {
+          "id": 1,
+          "role": 0,
+          "tick": 116,
+          "session": 3,
+          "resumes": 0,
+          "ack": 54,
+          "initialSample": true
+        },
+        {
+          "id": 2,
+          "role": 1,
+          "tick": 110,
+          "session": 3,
+          "resumes": 0,
+          "ack": 54,
+          "initialSample": true
+        },
+        {
+          "id": 3,
+          "role": 2,
+          "tick": 86,
+          "session": 3,
+          "resumes": 0,
+          "ack": 43,
+          "initialSample": true
+        },
+        {
+          "id": 4,
+          "role": 3,
+          "tick": 80,
+          "session": 3,
+          "resumes": 0,
+          "ack": 40,
+          "initialSample": true
+        },
+        {
+          "id": 5,
+          "role": 4,
+          "tick": 116,
+          "session": 3,
+          "resumes": 0,
+          "ack": 57,
+          "initialSample": true
+        },
+        {
+          "id": 6,
+          "role": 5,
+          "tick": 104,
+          "session": 3,
+          "resumes": 0,
+          "ack": 51,
+          "initialSample": true
+        },
+        {
+          "id": 7,
+          "role": 6,
+          "tick": 96,
+          "session": 3,
+          "resumes": 0,
+          "ack": 47,
+          "initialSample": true
+        },
+        {
+          "id": 8,
+          "role": 7,
+          "tick": 102,
+          "session": 3,
+          "resumes": 0,
+          "ack": 50,
+          "initialSample": true
+        }
+      ]
+    },
+    {
+      "session": 4,
+      "beforeRestart": false,
+      "slots": [
+        0,
+        1,
+        2,
+        3,
+        5,
+        7
+      ],
+      "samples": [
+        {
+          "id": 1,
+          "role": 0,
+          "tick": 256,
+          "session": 4,
+          "resumes": 1,
+          "ack": 89,
+          "initialSample": true
+        },
+        {
+          "id": 2,
+          "role": 1,
+          "tick": 242,
+          "session": 4,
+          "resumes": 1,
+          "ack": 82,
+          "initialSample": true
+        },
+        {
+          "id": 3,
+          "role": 2,
+          "tick": 226,
+          "session": 4,
+          "resumes": 1,
+          "ack": 76,
+          "initialSample": true
+        },
+        {
+          "id": 4,
+          "role": 3,
+          "tick": 276,
+          "session": 4,
+          "resumes": 1,
+          "ack": 100,
+          "initialSample": true
+        },
+        {
+          "id": 5,
+          "role": 4,
+          "tick": 212,
+          "session": 4,
+          "resumes": 0,
+          "ack": 102,
+          "initialSample": true
+        },
+        {
+          "id": 6,
+          "role": 5,
+          "tick": 242,
+          "session": 4,
+          "resumes": 1,
+          "ack": 84,
+          "initialSample": true
+        },
+        {
+          "id": 7,
+          "role": 6,
+          "tick": 212,
+          "session": 4,
+          "resumes": 0,
+          "ack": 104,
+          "initialSample": true
+        },
+        {
+          "id": 8,
+          "role": 7,
+          "tick": 242,
+          "session": 4,
+          "resumes": 1,
+          "ack": 84,
+          "initialSample": true
+        }
+      ]
+    }
+  ]
+}
