@@ -94,10 +94,12 @@ pub(super) struct Field {
     pub needles: Vec<patcher::Needle>,
     pub weakened: BTreeMap<u32, f32>,
     #[serde(skip)]
-    pub aftershocks: Vec<pusher::Aftershock>,
+    pub aftershocks: VecDeque<pusher::Aftershock>,
     pub critical: f32,
     #[serde(skip)]
     pub fronts: Vec<pusher::Front>,
+    #[serde(skip)]
+    pub pending_echoes: usize,
     pub pull: Option<pusher::Pull>,
     pub resonance: BTreeMap<u32, (u32, u32)>,
     pub rifts: Vec<pusher::Rift>,
@@ -107,13 +109,27 @@ pub(super) struct View<'a> {
     #[serde(flatten)]
     field: &'a Field,
     echoes: Vec<&'a context::Echo>,
-    aftershocks: &'a [pusher::Aftershock],
+    aftershocks: pusher::ActiveFields<'a>,
     fronts: Vec<&'a pusher::Front>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    front_table: Option<pusher::FrontTable>,
+}
+impl View<'_> {
+    pub fn compact_fronts(&mut self) {
+        if self.fronts.len() >= 12 {
+            self.front_table = Some(pusher::FrontTable::encode(&self.fronts));
+            self.fronts.clear();
+        }
+    }
 }
 impl Field {
+    pub fn front_count(&self) -> usize {
+        self.fronts.len() + self.pending_echoes
+    }
     pub fn view(&self, after: u32, now: u32) -> View<'_> {
         View {
             field: self,
+            front_table: None,
             aftershocks: pusher::Aftershock::since(&self.aftershocks, after),
             fronts: self
                 .fronts

@@ -27,6 +27,7 @@ fn run(players: usize, enemies: usize, bullets: usize, seconds: u32) -> Value {
     let mut full = Vec::new();
     let mut encoding = Vec::new();
     let mut stream = stream::Stream::default();
+    stream.front_tables = true;
     let mut last = None;
     let mut uncompressed_bytes = 0usize;
     let mut bytes = 0usize;
@@ -93,7 +94,7 @@ fn run(players: usize, enemies: usize, bullets: usize, seconds: u32) -> Value {
             bytes += std::hint::black_box(packet).len();
             encoding.push(start.elapsed().as_secs_f64() * 1e6 - logic);
         }
-        fronts = fronts.max(g.field.fronts.len());
+        fronts = fronts.max(g.field.front_count());
         shocks = shocks.max(g.field.aftershocks.len());
         echoes = echoes.max(g.field.echoes.len());
         shots = shots.max(g.bullets.len());

@@ -30,6 +30,7 @@ struct Encoded {
 
 #[derive(Default)]
 pub struct Stream {
+    pub front_tables: bool,
     serial: u64,
     session: u32,
     tick: u32,
@@ -128,6 +129,10 @@ impl Stream {
             }
         }
         gone.extend(previous);
+        let mut field = g.field.view(self.tick, g.tick);
+        if self.front_tables {
+            field.compact_fronts();
+        }
         serde_json::to_vec(&Changes {
             op: "delta",
             session: g.session,
@@ -142,7 +147,7 @@ impl Stream {
             threats: &g.threats,
             sweeps: &g.sweeps,
             run: &g.run,
-            field: g.field.view(self.tick, g.tick),
+            field,
             enemies,
             moving,
             bullets,

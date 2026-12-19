@@ -39,6 +39,21 @@ function restoreSnapshot(base,patch,hz){
   if(!base || patch.session!==base.session || patch.base_id!==base.snapshot_id ||
      patch.tick<=base.tick || patch.tick-base.tick>4)return null;
   const {moving,gone,base_id,...next}=patch;
+  const {front_table:table,...field}=patch.field;
+  if(table){
+    if(!Array.isArray(table.rows)||!Array.isArray(table.paths)||!Array.isArray(table.sizes)||
+       !Array.isArray(field.fronts)||field.fronts.length)return null;
+    const fronts=[];
+    for(const row of table.rows){
+      if(!Array.isArray(row)||row.length!==3||!row.every(Number.isSafeInteger))return null;
+      const path=table.paths[row[0]], size=table.sizes[row[1]];
+      if(!Array.isArray(path)||path.length!==5||!Array.isArray(path[3])||path[3].length!==2||
+         !Array.isArray(size)||size.length!==2)return null;
+      const [id,owner,circle,origin,angle]=path;
+      fronts.push({start:row[2],circle,id,owner,origin,angle,d:size[0],width:size[1]});
+    }
+    field.fronts=fronts;
+  }
   const byId=new Map(base.enemies.map(e=>[e.id,e]));
   const enemies=[];
   for(const [id,x,y,hp,shield,immune_until] of moving){
@@ -70,6 +85,6 @@ function restoreSnapshot(base,patch,hz){
   const echoes=base.field.echoes.filter(e=>e.end>patch.tick).concat(patch.field.echoes);
   const aftershocks=base.field.aftershocks.filter(a=>a.end>patch.tick).concat(patch.field.aftershocks);
   const events=base.events.filter(e=>patch.tick-e.tick<=hz/2).concat(patch.events);
-  return {...base,...next,op:'full',field:{...patch.field,echoes,aftershocks},enemies,bullets,events};
+  return {...base,...next,op:'full',field:{...field,echoes,aftershocks},enemies,bullets,events};
 }
 if(typeof module!=='undefined')module.exports=Object.assign(restoreSnapshot,{snapshotBytes});

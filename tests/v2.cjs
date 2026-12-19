@@ -53,7 +53,7 @@ async function connect(url,hello={v:8}){
 async function deltas(url){
   const restore=require('../public/v2/snapshot.js');
   const full=await connect(url);
-  const peer=await connect(url,{v:8,delta:true,lz4:true});
+  const peer=await connect(url,{v:8,delta:true,lz4:true,front_tables:true});
   const pusher=await connect(url);
   try {
     full.send(1,'configure',{map:'campus',mode:'sandbox'});
@@ -66,8 +66,12 @@ async function deltas(url){
     full.send(1,'start');
     let base=await peer.wait(s=>s.phase==='practice');
     const hz=peer.first.hz;
-    full.send(2,'grant',{player:pusher.first.id,talent:'pusher.wave.013'});
-    let retained=false,expired=false;
+    for(const talent of ['pusher.wave.013','pusher.wave.004','pusher.wave.006','pusher.wave.007',
+        'pusher.boss.004',...Array(8).fill('pusher.wave.001')]){
+      full.send(2,'grant',{player:pusher.first.id,talent});
+    }
+    let reference=await full.wait(s=>s.session===2 && s.players[2].levels['pusher.wave.001']===8);
+    let retained=false,expired=false,tables=0,compared=0;
     const canonical=s=>({...s,bullets:s.bullets.map(b=>({...b,x:Math.fround(b.x),y:Math.fround(b.y)}))});
     let deltas=0,steps=0,refreshes=0,missile=false,linear=false;
     while(base.tick<280){
@@ -78,9 +82,16 @@ async function deltas(url){
         pusher.send(2,'input',{...cmd,angle:-Math.PI/2,secondary:false,fire:steps<16});
       }
       const msg=await peer.wait(s=>s.session===2 && s.snapshot_id>base.snapshot_id);
-      const reference=await full.wait(s=>s.snapshot_id>=msg.snapshot_id);
+      // A watch receiver may skip publications. Keep a newer full frame
+      // until the delta stream reaches its id instead of discarding it.
+      if(reference.snapshot_id<msg.snapshot_id)
+        reference=await full.wait(s=>s.snapshot_id>=msg.snapshot_id);
       if(msg.op==='delta'){
         assert.equal(restore(null,msg,hz),null);
+        if(msg.field.front_table){
+          assert.equal(restore(base,{...msg,field:{...msg.field,
+            front_table:{...msg.field.front_table,paths:[]}}},hz),null);
+        }
         deltas++;
       }else refreshes++;
       if(msg.op==='delta'){
@@ -91,15 +102,49 @@ async function deltas(url){
       assert.ok(base);
       steps++;
       if(reference.snapshot_id!==msg.snapshot_id)continue;
+      compared++;
+      if(msg.field.front_table){
+        tables++;
+        assert.ok(base.field.fronts.length>=12);
+      }
       missile ||= base.bullets.some(b=>b.kind==='missile');
       linear ||= base.bullets.some(b=>b.kind==='bullet');
       assert.deepEqual(canonical(base),canonical(reference));
     }
     assert.ok(base.diagnostics?.tick_p99_us>=base.diagnostics?.tick_p95_us);
+    assert.ok(compared>50,'matched full and delta snapshots by id');
+    assert.ok(tables>0,'compared a negotiated front table with the full frame');
     assert.ok(retained && expired,'delta retains stationary fields until their expiry tick');
     assert.ok(deltas>50 && refreshes>0 && missile && linear);assert.ok(peer.ws.packed>30);assert.equal(full.ws.packed,0);
-    console.log('PASS full vs delta,',deltas,'deltas,',refreshes,'keyframes, missiles and linear motion');
+    console.log('PASS full vs delta,',compared,'matching ids,',tables,'front tables,',deltas,'deltas,',refreshes,'keyframes, missiles and linear motion');
   }finally{peer.ws.close();full.ws.close();pusher.ws.close();}
+}
+async function mixedFrontFormats(url){
+  const host=await connect(url,{v:8,delta:true,front_tables:true});
+  const old=await connect(url,{v:8,delta:true});
+  try {
+    host.send(1,'configure',{map:'campus',mode:'sandbox'});
+    await old.wait(s=>s.mode==='sandbox');
+    host.send(1,'select',{class:'pusher'});
+    old.send(1,'select',{class:'context'});
+    for(const c of [host,old])c.send(1,'ready',{value:true});
+    await host.wait(s=>s.players?.length===2 && s.players.every(p=>p.ready));
+    host.send(1,'start');
+    await host.wait(s=>s.phase==='practice');
+    for(const talent of ['pusher.wave.004','pusher.wave.006','pusher.wave.007','pusher.boss.004',
+        ...Array(12).fill('pusher.wave.001')]){
+      host.send(2,'grant',{player:host.first.id,talent});
+    }
+    await host.wait(s=>s.session===2 && s.players[0].levels['pusher.wave.001']===12);
+    host.send(2,'input',{seq:1,dx:0,dy:0,angle:-Math.PI/2,fire:true,reload:false});
+    const frame=await old.wait(s=>s.op==='delta'&&s.field.fronts.length>=12);
+    assert.equal(frame.field.front_table,undefined);
+    old.ws.close();
+    const table=await host.wait(s=>s.op==='delta'&&s.tick>frame.tick&&s.field.front_table);
+    assert.equal(table.players[1].online,false);
+    assert.ok(table.field.front_table.rows.length>=12);
+    console.log('PASS legacy delta fallback and front tables after disconnect');
+  }finally{host.ws.close();old.ws.close();}
 }
 async function network(url){
   const wrong=await connect(url,{v:7});
@@ -611,7 +656,7 @@ async function visual(url){
   } finally {await browser.close();}
 }
 (async()=>{
-  const scenarios=process.env.SESSION_EIGHT_PROCESSES==='1'?[url=>eightPages(url,true)]:[network,deltas,mixedSession,specialists,mapsAndModes,visual,url=>eightPages(url,process.env.SESSION_ISOLATE_CLIENTS==='1')];
+  const scenarios=process.env.SESSION_EIGHT_PROCESSES==='1'?[url=>eightPages(url,true)]:[network,deltas,mixedFrontFormats,mixedSession,specialists,mapsAndModes,visual,url=>eightPages(url,process.env.SESSION_ISOLATE_CLIENTS==='1')];
   for(const test of scenarios){
     const [server,url]=await boot();
     try {await test(url);} finally {server.kill();}

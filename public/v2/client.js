@@ -55,7 +55,7 @@ function connect(){
   clearInput();
   ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws');
   ws.binaryType='arraybuffer';
-  ws.onopen=()=>send({v:8,delta:true,lz4:true,token:sessionStorage.getItem('v2.token')});
+  ws.onopen=()=>send({v:8,delta:true,lz4:true,front_tables:true,token:sessionStorage.getItem('v2.token')});
   ws.onclose=()=>{
     clearInput();
     status('Восстанавливаем соединение…');

@@ -965,7 +965,7 @@ impl Game {
     pub fn snapshot_due(&self) -> bool {
         let load = self.bullets.len()
             + self.field.echoes.len()
-            + self.field.fronts.len()
+            + self.field.front_count()
             + self.enemies.len() * 2;
         let rate = if load >= 4000 {
             16

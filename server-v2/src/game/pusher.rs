@@ -19,6 +19,8 @@ pub(super) struct Front {
     #[serde(skip)]
     scheduled: bool,
     #[serde(skip)]
+    generations: u8,
+    #[serde(skip)]
     // Echoes from the same parent with equal launch delay follow the
     // same geometry. Draw it once, while every copy still hits separately.
     pub(super) coincident: bool,
@@ -32,6 +34,47 @@ pub(super) struct Front {
     angle: f32,
     d: f32,
     width: f32,
+}
+// Only used by clients that negotiated front tables. Every row still
+// identifies exactly one visible front, in original drawing order.
+#[derive(Serialize, Default)]
+pub(super) struct FrontTable {
+    paths: Vec<(u32, u32, bool, [f32; 2], f32)>,
+    sizes: Vec<(f32, f32)>,
+    rows: Vec<(u32, u32, u32)>,
+}
+impl FrontTable {
+    pub fn encode(fronts: &[&Front]) -> Self {
+        // A collision only adds a duplicate table entry. The cache is
+        // bounded independently of the number of paths in a snapshot.
+        let mut table = Self::default();
+        table.rows.reserve(fronts.len());
+        let mut paths = vec![usize::MAX; fronts.len().clamp(64, 16384).next_power_of_two()];
+        let mut sizes = [usize::MAX; 512];
+        for w in fronts {
+            let hash = w.id
+                ^ w.origin[0].to_bits().rotate_left(7)
+                ^ w.origin[1].to_bits().rotate_left(17)
+                ^ w.angle.to_bits();
+            let slot = (hash.wrapping_mul(0x9e3779b9) as usize >> 12) & (paths.len() - 1);
+            let path = (w.id, w.owner, w.circle, w.origin, w.angle);
+            if table.paths.get(paths[slot]) != Some(&path) {
+                paths[slot] = table.paths.len();
+                table.paths.push(path);
+            }
+            let size = (w.d, w.width);
+            let tag = w.d.to_bits() ^ w.width.to_bits().rotate_left(9);
+            let index = (tag.wrapping_mul(0x9e3779b9) >> 23) as usize;
+            if table.sizes.get(sizes[index]) != Some(&size) {
+                sizes[index] = table.sizes.len();
+                table.sizes.push(size);
+            }
+            table
+                .rows
+                .push((paths[slot] as u32, sizes[index] as u32, w.start));
+        }
+        table
+    }
 }
 #[derive(Clone, Default)]
 struct Contacts {
@@ -236,15 +279,25 @@ pub(super) struct Aftershock {
     end: u32,
 }
 const AFTER_LIFE: u32 = 3 * HZ;
+pub(super) struct ActiveFields<'a>(std::collections::vec_deque::Iter<'a, Aftershock>);
+impl Serialize for ActiveFields<'_> {
+    fn serialize<S: serde::Serializer>(
+        &self,
+        serializer: S,
+    ) -> std::result::Result<S::Ok, S::Error> {
+        serializer.collect_seq(self.0.clone())
+    }
+}
 impl Aftershock {
-    // All fields have the same lifetime and are appended in tick order.
-    pub(super) fn since(fields: &[Self], tick: u32) -> &[Self] {
+    // Chronological ring buffer. Expiration advances the head without
+    // shifting all surviving fields or making a contiguous snapshot copy.
+    pub(super) fn since(fields: &VecDeque<Self>, tick: u32) -> ActiveFields<'_> {
         let start = if tick == 0 {
             0
         } else {
             fields.partition_point(|a| a.end <= tick + AFTER_LIFE)
         };
-        &fields[start..]
+        ActiveFields(fields.range(start..))
     }
 }
 impl Front {
@@ -261,25 +314,45 @@ impl Front {
     }
     // A primary front can already have emitted its ordinary echoes and
     // still trigger reflected echoes. Copies never start another series.
-    fn schedule_echoes(&self, p: &Player, now: u32, fronts: &mut Vec<Front>) {
+    fn schedule_echoes(&self, p: &Player, now: u32, fronts: &mut Vec<Front>) -> usize {
+        let series = 1 + p.skill(8);
         let depth = if p.legend(4) > 0 { 5 } else { 1 };
-        for j in 0..1 + p.skill(8) {
-            for depth_index in 0..depth {
-                fronts.push(Front {
-                    d: 0.,
-                    echo: true,
-                    contacts: None,
-                    start: now + 36 * (1 + j + depth_index),
-                    coincident: j > 0 && depth_index + 1 < depth,
-                    power: self.power
-                        * 0.35
-                        * (1. + 0.25 * p.skill(9) as f32)
-                        * (1. - 0.2 * depth_index as f32),
-                    ..self.clone()
-                });
-            }
+        let power = self.power * 0.35 * (1. + 0.25 * p.skill(9) as f32);
+        for j in 0..series {
+            // Reserve exactly one position per series. Children are expanded
+            // in place, in the same order as the original nested loops.
+            fronts.push(Front {
+                d: 0.,
+                echo: true,
+                contacts: None,
+                start: now + 36 * (1 + j),
+                coincident: j > 0 && depth > 1,
+                generations: if depth > 1 { depth } else { 0 },
+                power,
+                ..self.clone()
+            });
         }
+        series as usize * (depth as usize - 1)
     }
+
+    fn activate(&mut self, pending: &mut usize) -> Option<Front> {
+        let remaining = std::mem::take(&mut self.generations);
+        let tail = if remaining > 1 {
+            *pending -= 1;
+            Some(Front {
+                start: self.start + 36,
+                generations: remaining - 1,
+                // The last generation is never covered by an earlier series.
+                coincident: self.coincident && remaining > 2,
+                ..self.clone()
+            })
+        } else {
+            None
+        };
+        self.power *= 1. - 0.2 * (5 - remaining) as f32;
+        tail
+    }
+
     // Conservative swept bounds. Ambiguous segments still use Map::free
     // every tick. Direction and origin changes invalidate this cache.
     fn open_path(&self, map: &Map, range: f32, sin: f32, cos: f32) -> bool {
@@ -528,11 +601,16 @@ impl Game {
                 fronts.push(w);
                 continue;
             }
+            let tail = if w.generations != 0 {
+                w.activate(&mut f.pending_echoes)
+            } else {
+                None
+            };
             let (sin, cos) = w.angle.sin_cos();
             let last = w.d;
             w.d = (w.d + 540. / HZ as f32).min(range);
             let [x, y] = [w.origin[0] + cos * w.d, w.origin[1] + sin * w.d];
-            let rift = f.rifts.iter().any(|r| r.contains(x, y, 0.));
+            let rift = !w.boost && f.rifts.iter().any(|r| r.contains(x, y, 0.));
             if !w.boost
                 && (rift
                     || f.pull
@@ -562,7 +640,7 @@ impl Game {
             }
             if !w.echo && !w.scheduled && p.skill(7) + p.legend(4) > 0 {
                 w.scheduled = true;
-                w.schedule_echoes(p, now, &mut fronts);
+                f.pending_echoes += w.schedule_echoes(p, now, &mut fronts);
             }
             if !w.circle && w.clear_range < range && !self.map.free(x, y, 2.) {
                 if w.bounces < p.skill(10) + p.skill(11) {
@@ -580,10 +658,13 @@ impl Game {
                         // Each echo has its own contacts. Avoid copying the
                         // primary's hit lists into every delayed front.
                         let contacts = w.contacts.take();
-                        w.schedule_echoes(p, now, &mut fronts);
+                        f.pending_echoes += w.schedule_echoes(p, now, &mut fronts);
                         w.contacts = contacts;
                     }
                     fronts.push(w);
+                }
+                if let Some(tail) = tail {
+                    fronts.push(tail);
                 }
                 continue;
             }
@@ -695,11 +776,14 @@ impl Game {
                 }
                 fronts.push(w);
             } else if p.skill(13) > 0 {
-                f.aftershocks.push(Aftershock {
+                f.aftershocks.push_back(Aftershock {
                     source: w.id,
                     pos: [x, y],
                     end: now + AFTER_LIFE,
                 });
+            }
+            if let Some(tail) = tail {
+                fronts.push(tail);
             }
         }
         if canceled {
@@ -964,6 +1048,58 @@ impl Game {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn table_handles_cache_eviction_and_restores_draw_order() {
+        let fronts: Vec<_> = (0..10000)
+            .map(|i| Front {
+                id: i % 7,
+                owner: 1,
+                circle: i % 2 == 0,
+                start: i,
+                d: (i % 1024) as f32 * 0.125,
+                width: i as f32 * 0.01,
+                origin: [(i % 31) as f32, (i % 127) as f32],
+                angle: (i % 103) as f32 * 0.01,
+                ..Default::default()
+            })
+            .collect();
+        let table = FrontTable::encode(&fronts.iter().collect::<Vec<_>>());
+        assert_eq!(table.rows.len(), fronts.len());
+        for (f, (a, b, start)) in fronts.iter().zip(table.rows) {
+            assert_eq!(
+                table.paths[a as usize],
+                (f.id, f.owner, f.circle, f.origin, f.angle)
+            );
+            assert_eq!(table.sizes[b as usize], (f.d, f.width));
+            assert_eq!(start, f.start);
+        }
+    }
+
+    #[test]
+    fn aftershock_delta_spans_wrapped_queue() {
+        let mut fields = VecDeque::with_capacity(8);
+        let capacity = fields.capacity() as u32;
+        let field = |born| Aftershock {
+            source: born,
+            end: born + AFTER_LIFE,
+            pos: [0., 0.],
+        };
+        fields.extend((1..=capacity).map(field));
+        fields.drain(..3);
+        fields.extend((capacity + 1..=capacity + 3).map(field));
+        assert!(!fields.as_slices().1.is_empty());
+        for tick in [0, 5, capacity, capacity + 3] {
+            let encoded = json!(Aftershock::since(&fields, tick));
+            let ids: Vec<u32> = encoded
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|r| r["source"].as_u64().unwrap() as u32)
+                .collect();
+            assert_eq!(ids, (4.max(tick + 1)..=capacity + 3).collect::<Vec<_>>());
+        }
+    }
+
     #[test]
     fn exact_union_and_split() {
         let mut list = vec![];

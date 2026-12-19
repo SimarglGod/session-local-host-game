@@ -767,6 +767,11 @@ fn echo_damage_keeps_distinct_hits_when_paths_overlap() {
     for t in 1..=310 {
         g.tick = t;
         g.specialists();
+        if t == 1 {
+            assert_eq!(g.field.front_count(), 11);
+            assert_eq!(g.field.fronts.len(), 3);
+            assert_eq!(g.field.pending_echoes, 8);
+        }
         if t == 75 {
             // At 37 and 73 ticks the first two echo generations are live.
             // Two different powers coincide in the second generation.
@@ -774,6 +779,7 @@ fn echo_damage_keeps_distinct_hits_when_paths_overlap() {
             assert_eq!(view["field"]["fronts"].as_array().unwrap().len(), 2);
         }
     }
+    assert_eq!(g.field.front_count(), 0);
     let spent = 10000. - g.enemies[0].hp;
     // The primary attack plus two series of five echoes at 100/80/60/40/20%.
     assert!((spent - (40. + 2. * 14. * 3.)).abs() < 0.01, "{spent}");
