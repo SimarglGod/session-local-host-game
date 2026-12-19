@@ -257,14 +257,13 @@ async function eightPages(url,separate=false){
         await page.waitForFunction(()=>state?.diagnostics&&historySeconds.some(s=>s.server&&s.packed),null,ready);
       }));
       await host.waitForTimeout(5000);
-      // A reconnect clears the session, player and sample window. Capture
-      // them in the same page task after the original slot has resumed.
+      // Capture the active slot and its session history atomically.
       const clients=await Promise.all(pages.map(async(p,i)=>{
         const sample=await p.waitForFunction(role=>{
           if(me?.class!==role||!me.online||state?.session!==2||ws.readyState!==WebSocket.OPEN)return false;
           const samples=historySeconds.filter(row=>row.server);
           return samples.some(s=>s.packed&&s.fps>0&&s.players===8)
-            ? {role:me.class,mode:G.render.mode,samples}:false;
+            ? {role:me.class,mode:G.render.mode,resumes,samples}:false;
         },i,ready);
         try{return await sample.jsonValue();}finally{await sample.dispose();}
       }));
@@ -275,7 +274,7 @@ async function eightPages(url,separate=false){
         chromium:browsers[0].version(),processes:browsers.length,software:true,
         eco:process.env.SESSION_ECO_CLIENTS==='1',viewport,deviceScaleFactor,disconnectsBeforeRestart:dropped,clients},null,2)+'\n');
     }
-    await host.waitForFunction(()=>me?.id===state?.host && state?.session===2 &&
+    await host.waitForFunction(()=>me && state?.session===2 && me.id===state.host &&
       state.players.length===8 && state.players.every(p=>p.online),null,ready);
     host.on('dialog',d=>d.accept());
     await host.click('#restart');
@@ -579,11 +578,30 @@ async function mapsAndModes(url){
       if(wave===4){
         assert.equal(await page.locator('#decisions button').count(),5);
         await page.screenshot({path:join(out,'legendary.png')});
+        // After the wave there are no regular combat packets. A resume
+        // must keep its last active samples and the unclaimed reward.
+        const saved=await page.evaluate(()=>{
+          const sample=historySeconds.find(s=>s.server&&s.packed&&s.fps>0);
+          const before={sample,resumes,session:state.session,offer:me.offer,id:me.id};
+          ws.close();
+          return before;
+        });
+        assert.ok(saved.sample);
+        await page.waitForFunction(s=>state?.session===s.session && me?.id===s.id &&
+          me.online && resumes>s.resumes && state.phase==='reward',saved,{timeout:15000});
+        await page.waitForFunction(()=>historySeconds.some(s=>s.resumes===resumes));
+        const [file]=await Promise.all([page.waitForEvent('download'),page.keyboard.press('Shift+F3')]);
+        const stats=JSON.parse(fs.readFileSync(await file.path(),'utf8'));
+        assert.ok(stats.resumes>saved.resumes);
+        assert.ok(stats.historySeconds.some(s=>s.resumes===stats.resumes));
+        assert.deepEqual(stats.historySeconds.find(s=>s.server&&s.packed&&s.fps>0),saved.sample);
+        assert.deepEqual(await page.evaluate(()=>me.offer),saved.offer);
+        assert.equal(await page.locator('#decisions button').count(),5);
       }
       await page.locator('#decisions button').first().click();
       await page.waitForSelector('#proceed');
-      if(wave===4)break;
       await page.click('#proceed');
+      if(wave===4)await page.waitForFunction(()=>state.wave===5 && state.phase==='practice');
       if(wave===3){
         await page.waitForSelector('#decisions .project');
         assert.equal(await page.locator('#decisions .project').count(),3);
@@ -592,6 +610,9 @@ async function mapsAndModes(url){
         await page.waitForFunction(()=>state.run.projects.length===1);
       }
     }
+    await page.click('#back');
+    await page.waitForSelector('#lobby');
+    assert.deepEqual(await page.evaluate(()=>[resumes,historySeconds.length]),[0,0]);
     assert.deepEqual(errors,[]);
     console.log('PASS project vote and teacher, 5 legendary choices');
     console.log('PASS campaign wave, choice, shop, paid offer after reload, second wave');

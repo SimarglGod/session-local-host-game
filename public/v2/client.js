@@ -94,6 +94,7 @@ function connect(){
   };
 }
 async function setup(packet){
+  if(config?.token!==packet.token || config?.id!==packet.id) measuredSession=null;
   config=packet;
   $('mapChoice').replaceChildren(...Object.entries(config.maps).map(([id,m])=>new Option(m.title,id)));
   status('');
@@ -163,7 +164,16 @@ function update(next){
   if(reset){
     seq=0;
     lastFrame=0;
-    samples.length=historySeconds.length=0;
+    // Discard the incomplete interval and frame timings across sockets.
+    // Keep completed samples on a resume, even after the last combat tick.
+    samples.length=0;
+    if(measuredSession===next.session){
+      resumes++;
+    }else{
+      historySeconds.length=0;
+      resumes=0;
+      measuredSession=next.session;
+    }
     decoded=received=packed=frames=bytes=0;
     measuredAt=performance.now();
   }
@@ -323,10 +333,10 @@ window.addEventListener('blur',()=>{clearInput();input();});
 setInterval(()=>{if(performance.now()-lastSent>25)input();},16);
 let lastFrame=0;
 const samples=[],historySeconds=[];
-let measuredAt=performance.now();
+let measuredAt=performance.now(),measuredSession=null,resumes=0;
 function exportStats(){
   const report={session:state.session,mode:state.mode,map:state.map_id,hz:config.hz,
-    viewport:[innerWidth,innerHeight],renderer:G.render.mode,scale:G.render.renderScale,fpsLimit:Number($('fpsLimit').value),historySeconds};
+    viewport:[innerWidth,innerHeight],renderer:G.render.mode,scale:G.render.renderScale,fpsLimit:Number($('fpsLimit').value),resumes,historySeconds};
   const link=document.createElement('a');
   link.download='session-'+state.session+'-'+state.tick+'.json';
   link.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));
@@ -356,7 +366,7 @@ setInterval(()=>{
     const queue=ws?.bufferedAmount||0;
     const heap=performance.memory?.usedJSHeapSize??null;
     const objects=state.field.units.length+state.field.drones.length+state.field.fronts.length+state.field.echoes.length;
-    historySeconds.push({seconds,server:timing??null,decodedBytesPerSecond:Math.round(decoded/seconds),packed,received,queue,heap,objects,quality:$('quality').value,tick:state.tick,paused:state.paused,fps:rate,low1:low,
+    historySeconds.push({seconds,resumes,server:timing??null,decodedBytesPerSecond:Math.round(decoded/seconds),packed,received,queue,heap,objects,quality:$('quality').value,tick:state.tick,paused:state.paused,fps:rate,low1:low,
       bytesPerSecond:traffic,enemies:state.enemies.length,bullets:state.bullets.length,players:state.players.length});
     if(historySeconds.length>120)historySeconds.shift();
     $('stats').textContent=G.render.mode+' · '+rate+' FPS · 1% low '+low+'\n'+config.hz+' Гц · тик '+state.tick+
