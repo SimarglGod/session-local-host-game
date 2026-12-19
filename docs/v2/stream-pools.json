@@ -1,0 +1,1601 @@
+{
+  "offers_per_row": 256,
+  "players": 1,
+  "rows": [
+    {
+      "class": "spammer",
+      "completed": 0,
+      "eligible": 56,
+      "first_slot_unique": 4,
+      "observed": 56,
+      "prefer_opening": false,
+      "rarities": {
+        "E": 153,
+        "R": 376,
+        "U": 239
+      },
+      "slots": 3,
+      "taken_openings": [],
+      "unseen": []
+    },
+    {
+      "class": "spammer",
+      "completed": 5,
+      "eligible": 54,
+      "first_slot_unique": 50,
+      "observed": 54,
+      "prefer_opening": false,
+      "rarities": {
+        "E": 121,
+        "R": 287,
+        "U": 360
+      },
+      "slots": 3,
+      "taken_openings": [],
+      "unseen": []
+    },
+    {
+      "class": "spammer",
+      "completed": 12,
+      "eligible": 51,
+      "first_slot_unique": 50,
+      "observed": 51,
+      "prefer_opening": false,
+      "rarities": {
+        "E": 120,
+        "R": 284,
+        "U": 364
+      },
+      "slots": 3,
+      "taken_openings": [],
+      "unseen": []
+    },
+    {
+      "class": "spammer",
+      "completed": 20,
+      "eligible": 52,
+      "first_slot_unique": 51,
+      "observed": 52,
+      "prefer_opening": false,
+      "rarities": {
+        "E": 122,
+        "R": 287,
+        "U": 359
+      },
+      "slots": 3,
+      "taken_openings": [],
+      "unseen": []
+    },
+    {
+      "class": "spammer",
+      "completed": 32,
+      "eligible": 53,
+      "first_slot_unique": 51,
+      "observed": 53,
+      "prefer_opening": false,
+      "rarities": {
+        "E": 106,
+        "R": 296,
+        "U": 366
+      },
+      "slots": 3,
+      "taken_openings": [],
+      "unseen": []
+    },
+    {
+      "class": "spammer",
+      "completed": 0,
+      "eligible": 56,
+      "first_slot_unique": 4,
+      "observed": 56,
+      "prefer_opening": true,
+      "rarities": {
+        "E": 153,
+        "R": 376,
+        "U": 239
+      },
+      "slots": 3,
+      "taken_openings": [],
+      "unseen": []
+    },
+    {
+      "class": "spammer",
+      "completed": 5,
+      "eligible": 55,
+      "first_slot_unique": 50,
+      "observed": 55,
+      "prefer_opening": true,
+      "rarities": {
+        "E": 121,
+        "R": 287,
+        "U": 360
+      },
+      "slots": 3,
+      "taken_openings": [
+        "spammer.wave.005"
+      ],
+      "unseen": []
+    },
+    {
+      "class": "spammer",
+      "completed": 12,
+      "eligible": 52,
+      "first_slot_unique": 50,
+      "observed": 52,
+      "prefer_opening": true,
+      "rarities": {
+        "E": 120,
+        "R": 284,
+        "U": 364
+      },
+      "slots": 3,
+      "taken_openings": [
+        "spammer.wave.005"
+      ],
+      "unseen": []
+    },
+    {
+      "class": "spammer",
+      "completed": 20,
+      "eligible": 53,
+      "first_slot_unique": 52,
+      "observed": 53,
+      "prefer_opening": true,
+      "rarities": {
+        "E": 122,
+        "R": 287,
+        "U": 359
+      },
+      "slots": 3,
+      "taken_openings": [
+        "spammer.wave.005"
+      ],
+      "unseen": []
+    },
+    {
+      "class": "spammer",
+      "completed": 32,
+      "eligible": 52,
+      "first_slot_unique": 50,
+      "observed": 52,
+      "prefer_opening": true,
+      "rarities": {
+        "E": 106,
+        "R": 296,
+        "U": 366
+      },
+      "slots": 3,
+      "taken_openings": [
+        "spammer.wave.005",
+        "spammer.wave.008"
+      ],
+      "unseen": []
+    },
+    {
+      "class": "autocomplete",
+      "completed": 0,
+      "eligible": 55,
+      "first_slot_unique": 2,
+      "observed": 55,
+      "prefer_opening": false,
+      "rarities": {
+        "E": 81,
+        "R": 192,
+        "U": 495
+      },
+      "slots": 3,
+      "taken_openings": [],
+      "unseen": []
+    },
+    {
+      "class": "autocomplete",
+      "completed": 5,
+      "eligible": 61,
+      "first_slot_unique": 56,
+      "observed": 61,
+      "prefer_opening": false,
+      "rarities": {
+        "E": 121,
+        "R": 287,
+        "U": 360
+      },
+      "slots": 3,
+      "taken_openings": [],
+      "unseen": []
+    },
+    {
+      "class": "autocomplete",
+      "completed": 12,
+      "eligible": 60,
+      "first_slot_unique": 57,
+      "observed": 60,
+      "prefer_opening": false,
+      "rarities": {
+        "E": 120,
+        "R": 284,
+        "U": 364
+      },
+      "slots": 3,
+      "taken_openings": [],
+      "unseen": []
+    },
+    {
+      "class": "autocomplete",
+      "completed": 20,
+      "eligible": 83,
+      "first_slot_unique": 68,
+      "observed": 83,
+      "prefer_opening": false,
+      "rarities": {
+        "C": 151,
+        "E": 96,
+        "R": 245,
+        "U": 276
+      },
+      "slots": 3,
+      "taken_openings": [],
+      "unseen": []
+    },
+    {
+      "class": "autocomplete",
+      "completed": 32,
+      "eligible": 81,
+      "first_slot_unique": 66,
+      "observed": 79,
+      "prefer_opening": false,
+      "rarities": {
+        "C": 153,
+        "E": 88,
+        "R": 238,
+        "U": 289
+      },
+      "slots": 3,
+      "taken_openings": [],
+      "unseen": [
+        "autocomplete.wave.051",
+        "common.wave.009"
+      ]
+    },
+    {
+      "class": "autocomplete",
+      "completed": 0,
+      "eligible": 55,
+      "first_slot_unique": 2,
+      "observed": 55,
+      "prefer_opening": true,
+      "rarities": {
+        "E": 81,
+        "R": 192,
+        "U": 495
+      },
+      "slots": 3,
+      "taken_openings": [],
+      "unseen": []
+    },
+    {
+      "class": "autocomplete",
+      "completed": 5,
+      "eligible": 78,
+      "first_slot_unique": 65,
+      "observed": 78,
+      "prefer_opening": true,
+      "rarities": {
+        "C": 150,
+        "E": 100,
+        "R": 245,
+        "U": 273
+      },
+      "slots": 3,
+      "taken_openings": [
+        "autocomplete.wave.053"
+      ],
+      "unseen": []
+    },
+    {
+      "class": "autocomplete",
+      "completed": 12,
+      "eligible": 76,
+      "first_slot_unique": 59,
+      "observed": 75,
+      "prefer_opening": true,
+      "rarities": {
+        "C": 155,
+        "E": 102,
+        "R": 237,
+        "U": 274
+      },
+      "slots": 3,
+      "taken_openings": [
+        "autocomplete.wave.053"
+      ],
+      "unseen": [
+        "common.wave.009"
+      ]
+    },
+    {
+      "class": "autocomplete",
+      "completed": 20,
+      "eligible": 79,
+      "first_slot_unique": 66,
+      "observed": 79,
+      "prefer_opening": true,
+      "rarities": {
+        "C": 151,
+        "E": 96,
+        "R": 245,
+        "U": 276
+      },
+      "slots": 3,
+      "taken_openings": [
+        "autocomplete.wave.053"
+      ],
+      "unseen": []
+    },
+    {
+      "class": "autocomplete",
+      "completed": 32,
+      "eligible": 86,
+      "first_slot_unique": 67,
+      "observed": 85,
+      "prefer_opening": true,
+      "rarities": {
+        "C": 153,
+        "E": 88,
+        "R": 238,
+        "U": 289
+      },
+      "slots": 3,
+      "taken_openings": [
+        "autocomplete.wave.053"
+      ],
+      "unseen": [
+        "common.wave.009"
+      ]
+    },
+    {
+      "class": "context",
+      "completed": 0,
+      "eligible": 69,
+      "first_slot_unique": 3,
+      "observed": 68,
+      "prefer_opening": false,
+      "rarities": {
+        "E": 81,
+        "R": 300,
+        "U": 387
+      },
+      "slots": 3,
+      "taken_openings": [],
+      "unseen": [
+        "context.wave.079"
+      ]
+    },
+    {
+      "class": "context",
+      "completed": 5,
+      "eligible": 81,
+      "first_slot_unique": 72,
+      "observed": 80,
+      "prefer_opening": false,
+      "rarities": {
+        "C": 150,
+        "E": 100,
+        "R": 245,
+        "U": 273
+      },
+      "slots": 3,
+      "taken_openings": [],
+      "unseen": [
+        "context.wave.064"
+      ]
+    },
+    {
+      "class": "context",
+      "completed": 12,
+      "eligible": 78,
+      "first_slot_unique": 66,
+      "observed": 78,
+      "prefer_opening": false,
+      "rarities": {
+        "C": 155,
+        "E": 102,
+        "R": 237,
+        "U": 274
+      },
+      "slots": 3,
+      "taken_openings": [],
+      "unseen": []
+    },
+    {
+      "class": "context",
+      "completed": 20,
+      "eligible": 81,
+      "first_slot_unique": 64,
+      "observed": 80,
+      "prefer_opening": false,
+      "rarities": {
+        "C": 151,
+        "E": 96,
+        "R": 245,
+        "U": 276
+      },
+      "slots": 3,
+      "taken_openings": [],
+      "unseen": [
+        "context.wave.063"
+      ]
+    },
+    {
+      "class": "context",
+      "completed": 32,
+      "eligible": 80,
+      "first_slot_unique": 67,
+      "observed": 80,
+      "prefer_opening": false,
+      "rarities": {
+        "C": 153,
+        "E": 88,
+        "R": 238,
+        "U": 289
+      },
+      "slots": 3,
+      "taken_openings": [],
+      "unseen": []
+    },
+    {
+      "class": "context",
+      "completed": 0,
+      "eligible": 69,
+      "first_slot_unique": 3,
+      "observed": 68,
+      "prefer_opening": true,
+      "rarities": {
+        "E": 81,
+        "R": 300,
+        "U": 387
+      },
+      "slots": 3,
+      "taken_openings": [],
+      "unseen": [
+        "context.wave.079"
+      ]
+    },
+    {
+      "class": "context",
+      "completed": 5,
+      "eligible": 90,
+      "first_slot_unique": 74,
+      "observed": 89,
+      "prefer_opening": true,
+      "rarities": {
+        "C": 184,
+        "E": 95,
+        "R": 222,
+        "U": 267
+      },
+      "slots": 3,
+      "taken_openings": [
+        "context.wave.061"
+      ],
+      "unseen": [
+        "context.wave.070"
+      ]
+    },
+    {
+      "class": "context",
+      "completed": 12,
+      "eligible": 87,
+      "first_slot_unique": 73,
+      "observed": 86,
+      "prefer_opening": true,
+      "rarities": {
+        "C": 192,
+        "E": 96,
+        "R": 216,
+        "U": 264
+      },
+      "slots": 3,
+      "taken_openings": [
+        "context.wave.061"
+      ],
+      "unseen": [
+        "context.wave.088"
+      ]
+    },
+    {
+      "class": "context",
+      "completed": 20,
+      "eligible": 86,
+      "first_slot_unique": 73,
+      "observed": 86,
+      "prefer_opening": true,
+      "rarities": {
+        "C": 186,
+        "E": 95,
+        "R": 221,
+        "U": 266
+      },
+      "slots": 3,
+      "taken_openings": [
+        "context.wave.061"
+      ],
+      "unseen": []
+    },
+    {
+      "class": "context",
+      "completed": 32,
+      "eligible": 87,
+      "first_slot_unique": 72,
+      "observed": 86,
+      "prefer_opening": true,
+      "rarities": {
+        "C": 182,
+        "E": 81,
+        "R": 219,
+        "U": 286
+      },
+      "slots": 3,
+      "taken_openings": [
+        "context.wave.001",
+        "context.wave.061"
+      ],
+      "unseen": [
+        "context.wave.024"
+      ]
+    },
+    {
+      "class": "orchestrator",
+      "completed": 0,
+      "eligible": 77,
+      "first_slot_unique": 5,
+      "observed": 75,
+      "prefer_opening": false,
+      "rarities": {
+        "E": 81,
+        "R": 300,
+        "U": 387
+      },
+      "slots": 3,
+      "taken_openings": [],
+      "unseen": [
+        "common.wave.008",
+        "orchestrator.wave.071"
+      ]
+    },
+    {
+      "class": "orchestrator",
+      "completed": 5,
+      "eligible": 86,
+      "first_slot_unique": 67,
+      "observed": 83,
+      "prefer_opening": false,
+      "rarities": {
+        "C": 150,
+        "E": 100,
+        "R": 245,
+        "U": 273
+      },
+      "slots": 3,
+      "taken_openings": [],
+      "unseen": [
+        "orchestrator.wave.062",
+        "orchestrator.wave.068",
+        "orchestrator.wave.084"
+      ]
+    },
+    {
+      "class": "orchestrator",
+      "completed": 12,
+      "eligible": 83,
+      "first_slot_unique": 67,
+      "observed": 81,
+      "prefer_opening": false,
+      "rarities": {
+        "C": 155,
+        "E": 102,
+        "R": 237,
+        "U": 274
+      },
+      "slots": 3,
+      "taken_openings": [],
+      "unseen": [
+        "orchestrator.wave.068",
+        "orchestrator.wave.083"
+      ]
+    },
+    {
+      "class": "orchestrator",
+      "completed": 20,
+      "eligible": 85,
+      "first_slot_unique": 70,
+      "observed": 84,
+      "prefer_opening": false,
+      "rarities": {
+        "C": 151,
+        "E": 96,
+        "R": 245,
+        "U": 276
+      },
+      "slots": 3,
+      "taken_openings": [],
+      "unseen": [
+        "orchestrator.wave.021"
+      ]
+    },
+    {
+      "class": "orchestrator",
+      "completed": 32,
+      "eligible": 84,
+      "first_slot_unique": 66,
+      "observed": 81,
+      "prefer_opening": false,
+      "rarities": {
+        "C": 153,
+        "E": 88,
+        "R": 238,
+        "U": 289
+      },
+      "slots": 3,
+      "taken_openings": [],
+      "unseen": [
+        "common.wave.021",
+        "orchestrator.wave.069",
+        "orchestrator.wave.082"
+      ]
+    },
+    {
+      "class": "orchestrator",
+      "completed": 0,
+      "eligible": 77,
+      "first_slot_unique": 5,
+      "observed": 75,
+      "prefer_opening": true,
+      "rarities": {
+        "E": 81,
+        "R": 300,
+        "U": 387
+      },
+      "slots": 3,
+      "taken_openings": [],
+      "unseen": [
+        "common.wave.008",
+        "orchestrator.wave.071"
+      ]
+    },
+    {
+      "class": "orchestrator",
+      "completed": 5,
+      "eligible": 83,
+      "first_slot_unique": 68,
+      "observed": 82,
+      "prefer_opening": true,
+      "rarities": {
+        "C": 150,
+        "E": 100,
+        "R": 245,
+        "U": 273
+      },
+      "slots": 3,
+      "taken_openings": [
+        "orchestrator.wave.003",
+        "orchestrator.wave.022"
+      ],
+      "unseen": [
+        "orchestrator.wave.083"
+      ]
+    },
+    {
+      "class": "orchestrator",
+      "completed": 12,
+      "eligible": 81,
+      "first_slot_unique": 65,
+      "observed": 79,
+      "prefer_opening": true,
+      "rarities": {
+        "C": 155,
+        "E": 102,
+        "R": 237,
+        "U": 274
+      },
+      "slots": 3,
+      "taken_openings": [
+        "orchestrator.wave.003",
+        "orchestrator.wave.022"
+      ],
+      "unseen": [
+        "orchestrator.wave.065",
+        "orchestrator.wave.082"
+      ]
+    },
+    {
+      "class": "orchestrator",
+      "completed": 20,
+      "eligible": 92,
+      "first_slot_unique": 70,
+      "observed": 89,
+      "prefer_opening": true,
+      "rarities": {
+        "C": 186,
+        "E": 95,
+        "R": 221,
+        "U": 266
+      },
+      "slots": 3,
+      "taken_openings": [
+        "orchestrator.wave.003",
+        "orchestrator.wave.022",
+        "orchestrator.wave.049"
+      ],
+      "unseen": [
+        "orchestrator.wave.038",
+        "orchestrator.wave.061",
+        "orchestrator.wave.065"
+      ]
+    },
+    {
+      "class": "orchestrator",
+      "completed": 32,
+      "eligible": 94,
+      "first_slot_unique": 68,
+      "observed": 90,
+      "prefer_opening": true,
+      "rarities": {
+        "C": 182,
+        "E": 81,
+        "R": 219,
+        "U": 286
+      },
+      "slots": 3,
+      "taken_openings": [
+        "orchestrator.wave.001",
+        "orchestrator.wave.002",
+        "orchestrator.wave.003",
+        "orchestrator.wave.022",
+        "orchestrator.wave.049"
+      ],
+      "unseen": [
+        "orchestrator.wave.007",
+        "orchestrator.wave.050",
+        "orchestrator.wave.065",
+        "orchestrator.wave.085"
+      ]
+    },
+    {
+      "class": "compiler",
+      "completed": 0,
+      "eligible": 58,
+      "first_slot_unique": 3,
+      "observed": 57,
+      "prefer_opening": false,
+      "rarities": {
+        "E": 81,
+        "R": 300,
+        "U": 387
+      },
+      "slots": 3,
+      "taken_openings": [],
+      "unseen": [
+        "compiler.wave.057"
+      ]
+    },
+    {
+      "class": "compiler",
+      "completed": 5,
+      "eligible": 56,
+      "first_slot_unique": 52,
+      "observed": 55,
+      "prefer_opening": false,
+      "rarities": {
+        "E": 121,
+        "R": 287,
+        "U": 360
+      },
+      "slots": 3,
+      "taken_openings": [],
+      "unseen": [
+        "compiler.wave.065"
+      ]
+    },
+    {
+      "class": "compiler",
+      "completed": 12,
+      "eligible": 61,
+      "first_slot_unique": 52,
+      "observed": 61,
+      "prefer_opening": false,
+      "rarities": {
+        "C": 155,
+        "E": 102,
+        "R": 237,
+        "U": 274
+      },
+      "slots": 3,
+      "taken_openings": [],
+      "unseen": []
+    },
+    {
+      "class": "compiler",
+      "completed": 20,
+      "eligible": 61,
+      "first_slot_unique": 52,
+      "observed": 61,
+      "prefer_opening": false,
+      "rarities": {
+        "C": 151,
+        "E": 96,
+        "R": 245,
+        "U": 276
+      },
+      "slots": 3,
+      "taken_openings": [],
+      "unseen": []
+    },
+    {
+      "class": "compiler",
+      "completed": 32,
+      "eligible": 66,
+      "first_slot_unique": 52,
+      "observed": 65,
+      "prefer_opening": false,
+      "rarities": {
+        "C": 153,
+        "E": 88,
+        "R": 238,
+        "U": 289
+      },
+      "slots": 3,
+      "taken_openings": [],
+      "unseen": [
+        "compiler.wave.066"
+      ]
+    },
+    {
+      "class": "compiler",
+      "completed": 0,
+      "eligible": 58,
+      "first_slot_unique": 3,
+      "observed": 57,
+      "prefer_opening": true,
+      "rarities": {
+        "E": 81,
+        "R": 300,
+        "U": 387
+      },
+      "slots": 3,
+      "taken_openings": [],
+      "unseen": [
+        "compiler.wave.057"
+      ]
+    },
+    {
+      "class": "compiler",
+      "completed": 5,
+      "eligible": 66,
+      "first_slot_unique": 58,
+      "observed": 66,
+      "prefer_opening": true,
+      "rarities": {
+        "C": 150,
+        "E": 100,
+        "R": 245,
+        "U": 273
+      },
+      "slots": 3,
+      "taken_openings": [
+        "compiler.wave.009",
+        "compiler.wave.021"
+      ],
+      "unseen": []
+    },
+    {
+      "class": "compiler",
+      "completed": 12,
+      "eligible": 69,
+      "first_slot_unique": 56,
+      "observed": 69,
+      "prefer_opening": true,
+      "rarities": {
+        "C": 155,
+        "E": 102,
+        "R": 237,
+        "U": 274
+      },
+      "slots": 3,
+      "taken_openings": [
+        "compiler.wave.002",
+        "compiler.wave.009",
+        "compiler.wave.021"
+      ],
+      "unseen": []
+    },
+    {
+      "class": "compiler",
+      "completed": 20,
+      "eligible": 69,
+      "first_slot_unique": 58,
+      "observed": 69,
+      "prefer_opening": true,
+      "rarities": {
+        "C": 151,
+        "E": 96,
+        "R": 245,
+        "U": 276
+      },
+      "slots": 3,
+      "taken_openings": [
+        "compiler.wave.002",
+        "compiler.wave.009",
+        "compiler.wave.021"
+      ],
+      "unseen": []
+    },
+    {
+      "class": "compiler",
+      "completed": 32,
+      "eligible": 68,
+      "first_slot_unique": 55,
+      "observed": 67,
+      "prefer_opening": true,
+      "rarities": {
+        "C": 153,
+        "E": 88,
+        "R": 238,
+        "U": 289
+      },
+      "slots": 3,
+      "taken_openings": [
+        "compiler.wave.002",
+        "compiler.wave.009",
+        "compiler.wave.021"
+      ],
+      "unseen": [
+        "compiler.wave.065"
+      ]
+    },
+    {
+      "class": "deployer",
+      "completed": 0,
+      "eligible": 73,
+      "first_slot_unique": 7,
+      "observed": 69,
+      "prefer_opening": false,
+      "rarities": {
+        "C": 108,
+        "E": 64,
+        "R": 259,
+        "U": 337
+      },
+      "slots": 3,
+      "taken_openings": [],
+      "unseen": [
+        "common.wave.008",
+        "common.wave.020",
+        "deployer.wave.098",
+        "deployer.wave.104"
+      ]
+    },
+    {
+      "class": "deployer",
+      "completed": 5,
+      "eligible": 73,
+      "first_slot_unique": 61,
+      "observed": 73,
+      "prefer_opening": false,
+      "rarities": {
+        "C": 150,
+        "E": 100,
+        "R": 245,
+        "U": 273
+      },
+      "slots": 3,
+      "taken_openings": [],
+      "unseen": []
+    },
+    {
+      "class": "deployer",
+      "completed": 12,
+      "eligible": 79,
+      "first_slot_unique": 65,
+      "observed": 78,
+      "prefer_opening": false,
+      "rarities": {
+        "C": 194,
+        "E": 95,
+        "R": 215,
+        "U": 264
+      },
+      "slots": 3,
+      "taken_openings": [],
+      "unseen": [
+        "deployer.wave.105"
+      ]
+    },
+    {
+      "class": "deployer",
+      "completed": 20,
+      "eligible": 86,
+      "first_slot_unique": 69,
+      "observed": 85,
+      "prefer_opening": false,
+      "rarities": {
+        "C": 190,
+        "E": 94,
+        "R": 220,
+        "U": 264
+      },
+      "slots": 3,
+      "taken_openings": [],
+      "unseen": [
+        "deployer.wave.091"
+      ]
+    },
+    {
+      "class": "deployer",
+      "completed": 32,
+      "eligible": 84,
+      "first_slot_unique": 66,
+      "observed": 83,
+      "prefer_opening": false,
+      "rarities": {
+        "C": 188,
+        "E": 81,
+        "R": 218,
+        "U": 281
+      },
+      "slots": 3,
+      "taken_openings": [],
+      "unseen": [
+        "common.wave.020"
+      ]
+    },
+    {
+      "class": "deployer",
+      "completed": 0,
+      "eligible": 73,
+      "first_slot_unique": 7,
+      "observed": 69,
+      "prefer_opening": true,
+      "rarities": {
+        "C": 108,
+        "E": 64,
+        "R": 259,
+        "U": 337
+      },
+      "slots": 3,
+      "taken_openings": [],
+      "unseen": [
+        "common.wave.008",
+        "common.wave.020",
+        "deployer.wave.098",
+        "deployer.wave.104"
+      ]
+    },
+    {
+      "class": "deployer",
+      "completed": 5,
+      "eligible": 83,
+      "first_slot_unique": 70,
+      "observed": 82,
+      "prefer_opening": true,
+      "rarities": {
+        "C": 188,
+        "E": 95,
+        "R": 218,
+        "U": 267
+      },
+      "slots": 3,
+      "taken_openings": [
+        "deployer.wave.004",
+        "deployer.wave.006"
+      ],
+      "unseen": [
+        "deployer.wave.076"
+      ]
+    },
+    {
+      "class": "deployer",
+      "completed": 12,
+      "eligible": 96,
+      "first_slot_unique": 75,
+      "observed": 95,
+      "prefer_opening": true,
+      "rarities": {
+        "C": 194,
+        "E": 95,
+        "R": 215,
+        "U": 264
+      },
+      "slots": 3,
+      "taken_openings": [
+        "deployer.wave.003",
+        "deployer.wave.004",
+        "deployer.wave.006"
+      ],
+      "unseen": [
+        "deployer.wave.105"
+      ]
+    },
+    {
+      "class": "deployer",
+      "completed": 20,
+      "eligible": 101,
+      "first_slot_unique": 80,
+      "observed": 99,
+      "prefer_opening": true,
+      "rarities": {
+        "C": 190,
+        "E": 94,
+        "R": 220,
+        "U": 264
+      },
+      "slots": 3,
+      "taken_openings": [
+        "deployer.wave.003",
+        "deployer.wave.004",
+        "deployer.wave.005",
+        "deployer.wave.006"
+      ],
+      "unseen": [
+        "deployer.wave.031",
+        "deployer.wave.104"
+      ]
+    },
+    {
+      "class": "deployer",
+      "completed": 32,
+      "eligible": 106,
+      "first_slot_unique": 79,
+      "observed": 101,
+      "prefer_opening": true,
+      "rarities": {
+        "C": 188,
+        "E": 81,
+        "R": 218,
+        "U": 281
+      },
+      "slots": 3,
+      "taken_openings": [
+        "deployer.wave.001",
+        "deployer.wave.003",
+        "deployer.wave.004",
+        "deployer.wave.005",
+        "deployer.wave.006"
+      ],
+      "unseen": [
+        "common.wave.021",
+        "deployer.wave.020",
+        "deployer.wave.043",
+        "deployer.wave.098",
+        "deployer.wave.105"
+      ]
+    },
+    {
+      "class": "pusher",
+      "completed": 0,
+      "eligible": 84,
+      "first_slot_unique": 4,
+      "observed": 80,
+      "prefer_opening": false,
+      "rarities": {
+        "E": 114,
+        "R": 294,
+        "U": 360
+      },
+      "slots": 3,
+      "taken_openings": [],
+      "unseen": [
+        "common.wave.008",
+        "common.wave.021",
+        "pusher.wave.063",
+        "pusher.wave.064"
+      ]
+    },
+    {
+      "class": "pusher",
+      "completed": 5,
+      "eligible": 82,
+      "first_slot_unique": 67,
+      "observed": 81,
+      "prefer_opening": false,
+      "rarities": {
+        "C": 150,
+        "E": 100,
+        "R": 245,
+        "U": 273
+      },
+      "slots": 3,
+      "taken_openings": [],
+      "unseen": [
+        "pusher.wave.048"
+      ]
+    },
+    {
+      "class": "pusher",
+      "completed": 12,
+      "eligible": 85,
+      "first_slot_unique": 70,
+      "observed": 83,
+      "prefer_opening": false,
+      "rarities": {
+        "C": 155,
+        "E": 102,
+        "R": 237,
+        "U": 274
+      },
+      "slots": 3,
+      "taken_openings": [],
+      "unseen": [
+        "pusher.wave.055",
+        "pusher.wave.076"
+      ]
+    },
+    {
+      "class": "pusher",
+      "completed": 20,
+      "eligible": 89,
+      "first_slot_unique": 71,
+      "observed": 87,
+      "prefer_opening": false,
+      "rarities": {
+        "C": 151,
+        "E": 96,
+        "R": 245,
+        "U": 276
+      },
+      "slots": 3,
+      "taken_openings": [],
+      "unseen": [
+        "pusher.wave.047",
+        "pusher.wave.056"
+      ]
+    },
+    {
+      "class": "pusher",
+      "completed": 32,
+      "eligible": 87,
+      "first_slot_unique": 69,
+      "observed": 85,
+      "prefer_opening": false,
+      "rarities": {
+        "C": 153,
+        "E": 88,
+        "R": 238,
+        "U": 289
+      },
+      "slots": 3,
+      "taken_openings": [],
+      "unseen": [
+        "pusher.wave.013",
+        "pusher.wave.069"
+      ]
+    },
+    {
+      "class": "pusher",
+      "completed": 0,
+      "eligible": 84,
+      "first_slot_unique": 4,
+      "observed": 80,
+      "prefer_opening": true,
+      "rarities": {
+        "E": 114,
+        "R": 294,
+        "U": 360
+      },
+      "slots": 3,
+      "taken_openings": [],
+      "unseen": [
+        "common.wave.008",
+        "common.wave.021",
+        "pusher.wave.063",
+        "pusher.wave.064"
+      ]
+    },
+    {
+      "class": "pusher",
+      "completed": 5,
+      "eligible": 81,
+      "first_slot_unique": 66,
+      "observed": 81,
+      "prefer_opening": true,
+      "rarities": {
+        "E": 121,
+        "R": 287,
+        "U": 360
+      },
+      "slots": 3,
+      "taken_openings": [
+        "pusher.wave.004",
+        "pusher.wave.010"
+      ],
+      "unseen": []
+    },
+    {
+      "class": "pusher",
+      "completed": 12,
+      "eligible": 85,
+      "first_slot_unique": 70,
+      "observed": 83,
+      "prefer_opening": true,
+      "rarities": {
+        "C": 155,
+        "E": 102,
+        "R": 237,
+        "U": 274
+      },
+      "slots": 3,
+      "taken_openings": [
+        "pusher.wave.004",
+        "pusher.wave.010"
+      ],
+      "unseen": [
+        "pusher.wave.055",
+        "pusher.wave.076"
+      ]
+    },
+    {
+      "class": "pusher",
+      "completed": 20,
+      "eligible": 90,
+      "first_slot_unique": 68,
+      "observed": 86,
+      "prefer_opening": true,
+      "rarities": {
+        "C": 151,
+        "E": 96,
+        "R": 245,
+        "U": 276
+      },
+      "slots": 3,
+      "taken_openings": [
+        "pusher.wave.004",
+        "pusher.wave.007",
+        "pusher.wave.010"
+      ],
+      "unseen": [
+        "common.wave.021",
+        "pusher.wave.024",
+        "pusher.wave.034",
+        "pusher.wave.047"
+      ]
+    },
+    {
+      "class": "pusher",
+      "completed": 32,
+      "eligible": 88,
+      "first_slot_unique": 69,
+      "observed": 87,
+      "prefer_opening": true,
+      "rarities": {
+        "C": 153,
+        "E": 88,
+        "R": 238,
+        "U": 289
+      },
+      "slots": 3,
+      "taken_openings": [
+        "pusher.wave.004",
+        "pusher.wave.007",
+        "pusher.wave.010"
+      ],
+      "unseen": [
+        "pusher.wave.034"
+      ]
+    },
+    {
+      "class": "patcher",
+      "completed": 0,
+      "eligible": 91,
+      "first_slot_unique": 7,
+      "observed": 87,
+      "prefer_opening": false,
+      "rarities": {
+        "E": 81,
+        "R": 300,
+        "U": 387
+      },
+      "slots": 3,
+      "taken_openings": [],
+      "unseen": [
+        "common.wave.008",
+        "common.wave.021",
+        "patcher.wave.094",
+        "patcher.wave.095"
+      ]
+    },
+    {
+      "class": "patcher",
+      "completed": 5,
+      "eligible": 91,
+      "first_slot_unique": 75,
+      "observed": 90,
+      "prefer_opening": false,
+      "rarities": {
+        "E": 121,
+        "R": 287,
+        "U": 360
+      },
+      "slots": 3,
+      "taken_openings": [],
+      "unseen": [
+        "patcher.wave.103"
+      ]
+    },
+    {
+      "class": "patcher",
+      "completed": 12,
+      "eligible": 109,
+      "first_slot_unique": 81,
+      "observed": 106,
+      "prefer_opening": false,
+      "rarities": {
+        "C": 192,
+        "E": 96,
+        "R": 216,
+        "U": 264
+      },
+      "slots": 3,
+      "taken_openings": [],
+      "unseen": [
+        "patcher.wave.054",
+        "patcher.wave.085",
+        "patcher.wave.103"
+      ]
+    },
+    {
+      "class": "patcher",
+      "completed": 20,
+      "eligible": 111,
+      "first_slot_unique": 86,
+      "observed": 109,
+      "prefer_opening": false,
+      "rarities": {
+        "C": 190,
+        "E": 94,
+        "R": 220,
+        "U": 264
+      },
+      "slots": 3,
+      "taken_openings": [],
+      "unseen": [
+        "patcher.wave.052",
+        "patcher.wave.102"
+      ]
+    },
+    {
+      "class": "patcher",
+      "completed": 32,
+      "eligible": 108,
+      "first_slot_unique": 82,
+      "observed": 105,
+      "prefer_opening": false,
+      "rarities": {
+        "C": 188,
+        "E": 81,
+        "R": 218,
+        "U": 281
+      },
+      "slots": 3,
+      "taken_openings": [],
+      "unseen": [
+        "patcher.wave.003",
+        "patcher.wave.022",
+        "patcher.wave.103"
+      ]
+    },
+    {
+      "class": "patcher",
+      "completed": 0,
+      "eligible": 91,
+      "first_slot_unique": 7,
+      "observed": 87,
+      "prefer_opening": true,
+      "rarities": {
+        "E": 81,
+        "R": 300,
+        "U": 387
+      },
+      "slots": 3,
+      "taken_openings": [],
+      "unseen": [
+        "common.wave.008",
+        "common.wave.021",
+        "patcher.wave.094",
+        "patcher.wave.095"
+      ]
+    },
+    {
+      "class": "patcher",
+      "completed": 5,
+      "eligible": 91,
+      "first_slot_unique": 78,
+      "observed": 90,
+      "prefer_opening": true,
+      "rarities": {
+        "E": 121,
+        "R": 287,
+        "U": 360
+      },
+      "slots": 3,
+      "taken_openings": [
+        "patcher.wave.009",
+        "patcher.wave.011"
+      ],
+      "unseen": [
+        "patcher.wave.083"
+      ]
+    },
+    {
+      "class": "patcher",
+      "completed": 12,
+      "eligible": 109,
+      "first_slot_unique": 78,
+      "observed": 108,
+      "prefer_opening": true,
+      "rarities": {
+        "C": 192,
+        "E": 96,
+        "R": 216,
+        "U": 264
+      },
+      "slots": 3,
+      "taken_openings": [
+        "patcher.wave.009",
+        "patcher.wave.011"
+      ],
+      "unseen": [
+        "patcher.wave.103"
+      ]
+    },
+    {
+      "class": "patcher",
+      "completed": 20,
+      "eligible": 111,
+      "first_slot_unique": 82,
+      "observed": 108,
+      "prefer_opening": true,
+      "rarities": {
+        "C": 190,
+        "E": 94,
+        "R": 220,
+        "U": 264
+      },
+      "slots": 3,
+      "taken_openings": [
+        "patcher.wave.009",
+        "patcher.wave.011",
+        "patcher.wave.024"
+      ],
+      "unseen": [
+        "patcher.wave.052",
+        "patcher.wave.069",
+        "patcher.wave.085"
+      ]
+    },
+    {
+      "class": "patcher",
+      "completed": 32,
+      "eligible": 109,
+      "first_slot_unique": 80,
+      "observed": 106,
+      "prefer_opening": true,
+      "rarities": {
+        "C": 188,
+        "E": 81,
+        "R": 218,
+        "U": 281
+      },
+      "slots": 3,
+      "taken_openings": [
+        "patcher.wave.009",
+        "patcher.wave.011",
+        "patcher.wave.024"
+      ],
+      "unseen": [
+        "common.wave.021",
+        "patcher.wave.016",
+        "patcher.wave.103"
+      ]
+    }
+  ],
+  "seed": 211
+}
