@@ -221,6 +221,91 @@ fn protection_twin_and_endless() {
     assert_eq!(g.phase, "shop");
 }
 #[test]
+fn twin_mobs_knocked_against_wall_walk_around_it() {
+    let mut g = room("twin", Mode::Campaign, 7);
+    g.enemies.clear();
+    for (x, y, r) in [
+        (1097.6561, 1253.0349, 26.),
+        (1100.9417, 1259.9648, 20.),
+        (1080.0984, 1257.8091, 22.),
+        (1100., 1250., 30.),
+        (1100., 1271., 9.),
+    ] {
+        assert!(g.map.free(x, y, r));
+        assert!(g.flow.route([x, y]).is_none());
+        g.spawn("reptiloid", [1100., 1200.]).unwrap();
+        let e = g.enemies.last_mut().unwrap();
+        (e.x, e.y, e.r, e.speed) = (x, y, r, 66. * 0.72);
+    }
+    let o = &g.objectives[0];
+    let (x, y, r) = (o.x, o.y, o.r);
+    for tick in 1..=60 * HZ {
+        g.tick = tick;
+        g.advance_mobs();
+        assert!(g.enemies.iter().all(|e| g.map.free(e.x, e.y, e.r)));
+    }
+    assert_eq!(g.enemies.len(), 5);
+    for e in &g.enemies {
+        assert!(
+            (e.x - x).hypot(e.y - y) <= e.r + r,
+            "{} {} {}",
+            e.x,
+            e.y,
+            e.r
+        );
+    }
+    assert!(g.objectives[0].hp < DEV_MAX);
+}
+
+#[test]
+fn teacher_health_by_party_and_difficulty() {
+    let eighth = [
+        300_000., 600_000., 975_000., 1_500_000., 1_950_000., 2_550_000., 3_150_000., 3_900_000.,
+    ];
+    for (i, expected) in eighth.into_iter().enumerate() {
+        let mut g = room("campus", Mode::Campaign, i + 1);
+        for (difficulty, scale) in [0.42, 1., 1.3, 1.6].into_iter().enumerate() {
+            g.run.difficulty = difficulty as u8;
+            let mut hp = vec![];
+            for teacher in 1..=9 {
+                g.wave = teacher * 4;
+                g.enemies.clear();
+                g.spawn_wave();
+                assert_eq!(g.enemies.len(), 1);
+                let e = &g.enemies[0];
+                assert!(e.boss && e.hp == e.max_hp && e.hp > 0.);
+                hp.push(e.hp);
+            }
+            assert!(hp[..8].windows(2).all(|pair| pair[0] < pair[1]));
+            assert_eq!(hp[7], expected * scale);
+            assert!((1.5..=2.).contains(&(hp[7] / hp[8])));
+        }
+    }
+}
+
+#[test]
+fn teacher_health_ignores_build_and_keeps_endless_multiplier() {
+    let mut g = room("complex", Mode::Endless, 8);
+    g.run.difficulty = 1;
+    for (wave, expected) in [(32, 3_900_000.), (32, 3_900_000.), (68, 7_800_000.)] {
+        g.wave = wave;
+        g.enemies.clear();
+        g.spawn_wave();
+        let boss = g
+            .enemies
+            .iter()
+            .find(|e| e.art == campaign::roster()[7].key)
+            .unwrap();
+        assert_eq!(boss.max_hp, expected);
+        assert_eq!(g.enemies.len(), if wave == 68 { 2 } else { 1 });
+        if g.players[&1].levels.is_empty() {
+            g.apply_card(1, "common.wave.001".into()).unwrap();
+            assert!(!g.players[&1].levels.is_empty());
+        }
+    }
+}
+
+#[test]
 fn roster_and_placement() {
     for map in ["campus", "complex", "twin"] {
         let mut g = room(map, Mode::Campaign, 8);

@@ -29,6 +29,7 @@ struct Balance {
     counts: [[usize; 3]; 9],
     scale: [[f32; 3]; 4],
     boss_hp: [f32; 9],
+    boss_party_scale: [f32; 8],
     extra_player: f32,
     period: [u32; 9],
     volleys: [usize; 9],
@@ -126,11 +127,15 @@ impl Game {
                             .all(|p| (p.x - a).hypot(p.y - b) > 75.)
                 })
                 .unwrap_or([cx, cy - 224.]);
-            let scale = balance().scale[self.run.difficulty as usize][1]
-                * (1. + (self.players.len() - 1) as f32 * balance().extra_player);
+            let party = self.players.len() - 1;
+            let scale = balance().scale[self.run.difficulty as usize][1];
             let hp = if t.boss {
-                balance().boss_hp[idx] * (1. + (stage / 9) as f32) * scale
+                balance().boss_hp[idx]
+                    * balance().boss_party_scale[party]
+                    * (1. + (stage / 9) as f32)
+                    * scale
             } else {
+                let scale = scale * (1. + party as f32 * balance().extra_player);
                 t.hp * scale * (1. + stage as f32 * 0.09)
             };
             self.next += 1;

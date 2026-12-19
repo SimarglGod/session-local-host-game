@@ -113,7 +113,9 @@ impl Game {
                 protection: Protection::default(),
             });
         }
-        self.flow = Flow::new(&self.map, 21., &goals);
+        // The largest ordinary campaign enemy has a radius of 30.
+        let clearance = if self.mode.campaign() { 30. } else { 21. };
+        self.flow = Flow::new(&self.map, clearance, &goals);
     }
     pub(super) fn spawn(&mut self, art: &'static str, [x, y]: [f32; 2]) -> Result<()> {
         let (r, hp) = match art {
@@ -189,7 +191,11 @@ impl Game {
     pub(super) fn advance_mobs(&mut self) {
         let power = self.intensity();
         for e in self.enemies.iter_mut().filter(|e| !e.boss) {
-            let Some((goal, point)) = self.flow.route([e.x, e.y]) else {
+            let Some((goal, point)) = self
+                .flow
+                .route([e.x, e.y])
+                .or_else(|| self.flow.rejoin([e.x, e.y]))
+            else {
                 continue;
             };
             let o = &mut self.objectives[goal];

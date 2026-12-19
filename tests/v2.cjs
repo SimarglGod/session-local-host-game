@@ -565,7 +565,9 @@ async function mapsAndModes(url){
         await page.waitForFunction(()=>state.bullets.length>0);
         await page.screenshot({path:join(out,'teacher.png')});
       }
-      for(let t=0;t<45;t++){
+      // Allow the teacher to complete several attacks with campaign HP.
+      const attempts=wave===4?120:45;
+      for(let t=0;t<attempts;t++){
         const s=await page.evaluate(()=>[state.phase,me.secondary_until<=state.tick,me.hp,state.run.remaining]);
         if(s[0]!=='practice')break;
         if(s[1])await page.mouse.click(680,320,{button:'right'});

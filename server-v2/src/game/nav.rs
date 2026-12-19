@@ -61,6 +61,30 @@ impl Flow {
         let next = *self.parent.get(at)?;
         (next != usize::MAX).then(|| (self.goal[at], self.center(next)))
     }
+
+    /// Knockback can put a free body closer to the wall than the field's
+    /// clearance. Steer back to a reachable cell before following its parent.
+    pub fn rejoin(&self, [x, y]: [f32; 2]) -> Option<(usize, [f32; 2])> {
+        let col = (x / GRID).round() as isize;
+        let row = (y / GRID).round() as isize;
+        let mut best = None;
+        let mut distance = f32::INFINITY;
+        for j in (row - 2).max(0)..=(row + 2).min((self.parent.len() / self.width) as isize - 1) {
+            for i in (col - 2).max(0)..=(col + 2).min(self.width as isize - 1) {
+                let at = j as usize * self.width + i as usize;
+                if self.goal[at] == usize::MAX {
+                    continue;
+                }
+                let [a, b] = self.center(at);
+                let d = (x - a).powi(2) + (y - b).powi(2);
+                if d < distance {
+                    distance = d;
+                    best = Some((self.goal[at], [a, b]));
+                }
+            }
+        }
+        best
+    }
 }
 
 /// Bucket by enemy center. Query padding is the maximum live radius plus projectile radius.
