@@ -422,7 +422,11 @@ async function specialists(url){
       await page.mouse.up({button:'right'});
       await page.waitForFunction(()=>me.secondary_until>0);
       if(i===0)await page.waitForFunction(()=>me.ammo<40);
-      if(i===3)await page.waitForFunction(()=>state.field.units.length===2);
+      if(i===3){
+        await page.waitForFunction(()=>state.field.units.length===2);
+        await page.waitForFunction(()=>state.field.agent_shots?.some(s=>
+          s.owner===me.id && s.profile===0 && s.r>0 && s.pos.every(Number.isFinite)));
+      }
       if(i===4)await page.waitForFunction(()=>state.field.lines.some(l=>l.kind==='overdrive'));
       if(i===6 || i===7){
         await page.mouse.down();

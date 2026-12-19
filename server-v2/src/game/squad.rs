@@ -2,7 +2,7 @@ use super::*;
 use rand::Rng;
 mod agents;
 mod buildings;
-pub(super) use agents::Army;
+pub(super) use agents::{AgentShot, Army};
 pub(super) use buildings::{Deployment, Strike};
 use specialists::{Action, Line};
 
@@ -208,8 +208,6 @@ impl Game {
             }
             agents::orders(units, p, &team, now, &mut self.next, &self.map, capacity);
         }
-        let mut births = vec![];
-        let mut kills = 0;
         let army = units
             .iter()
             .filter(|u| !u.turret && u.until == 0 && u.hp > 0.)
@@ -223,7 +221,7 @@ impl Game {
                 + 0.50
                     * owner.kit.slots.saturating_sub(army).min(4) as f32
                     * owner.level("orchestrator.boss.006") as f32;
-            let hp = [100., 300., 60., 85.][u.profile as usize] * agents::vitality(u, owner);
+            let hp = [100., 300., 60., 90.][u.profile as usize] * agents::vitality(u, owner);
             let max =
                 hp * formation * (1. + owner.bonus("orchestrator.hp") + 0.5 * owner.project(5));
             u.hp = (u.hp + (max - u.max_hp).max(0.)).min(max);
@@ -242,7 +240,7 @@ impl Game {
             let (range, damage, frequency) = match u.profile {
                 1 => (72., 45., 1.),
                 2 => (900., 120., 0.4),
-                3 => (440., 9., 2.),
+                3 => (440., 15., 1.2),
                 _ => (460., 12., 1.5),
             };
             if now % HZ == 0 {
@@ -336,26 +334,18 @@ impl Game {
             let damage = damage * (1. + u.aura.damage) / (1. + owner.stats.aura.damage)
                 * formation
                 * (1. + 0.2 * owner.project(5));
-            let id = e.id;
-            kills += agents::attack(
+            agents::attack(
                 u,
                 owner,
-                id,
-                &mut self.enemies,
-                &mut self.field.plasma,
-                &mut self.field.lines,
-                &mut self.journal,
+                e,
+                &mut self.field.agent_shots,
                 now,
                 damage,
+                range,
                 &mut self.rng,
                 &mut self.next,
-                &mut births,
-                &self.map,
             );
         }
-        self.field.units.extend(births);
-        if let Some(p) = self.players.values_mut().find(|p| p.class == Some(3)) {
-            p.army.kills += kills;
-        }
+        self.agent_shots();
     }
 }

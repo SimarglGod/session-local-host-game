@@ -168,6 +168,12 @@ const Scene = (() => {
       }
     }
     for(const d of f.drones)sprite('autoDrone',d.x,d.y,35,null,1,d.angle);
+    for(const shot of f.agent_shots||[]){
+      const [x,y]=shot.pos,len=shot.profile===2?24:12;
+      const color=shot.layers?'#71f2ff':shot.profile===3?'#d8a4ff':'#ffe177';
+      segment(x-len*Math.cos(shot.angle),y-len*Math.sin(shot.angle),x,y,shot.r*1.6,color,0.9);
+      sprite('glow',x,y,shot.r*5,color,0.85);
+    }
     for(const n of f.needles){
       if(n.experimental)sprite('glow',n.x,n.y,36,'#b6ff44',0.9);
       sprite('pk1',n.x,n.y,28,null,1,n.angle);

@@ -92,6 +92,8 @@ pub(super) struct Field {
     pub infections: BTreeMap<u32, u32>,
     pub clouds: Vec<patcher::Cloud>,
     pub needles: Vec<patcher::Needle>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub agent_shots: Vec<squad::AgentShot>,
     pub weakened: BTreeMap<u32, f32>,
     #[serde(skip)]
     pub aftershocks: VecDeque<pusher::Aftershock>,

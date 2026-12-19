@@ -899,6 +899,13 @@ fn agent_fusion_keeps_one_body_and_plasma_survives_ticks() {
     assert_eq!(g.field.units.len(), 1);
     assert_eq!(g.field.units[0].max_hp, 300.);
     let id = g.enemies[0].id;
+    assert!(g.field.plasma.is_empty());
+    assert_eq!(g.field.agent_shots.len(), 1);
+    for t in 2..16 {
+        g.tick = t;
+        g.agent_shots();
+    }
+    assert!(g.field.agent_shots.is_empty());
     assert_eq!(g.field.plasma[&id], 1);
     let hp = g.enemies[0].hp;
     g.tick = HZ;

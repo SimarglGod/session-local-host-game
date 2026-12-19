@@ -29,7 +29,7 @@ fn spawn(next: &mut u32, owner: u32, pos: [f32; 2], profile: u32, mult: f32) -> 
     let mut u = Unit::new(*next, owner, false, pos);
     u.profile = profile;
     u.agent.factor = mult;
-    u.max_hp = [100., 300., 60., 85.][profile as usize] * mult;
+    u.max_hp = [100., 300., 60., 90.][profile as usize] * mult;
     u.hp = u.max_hp;
     u
 }
@@ -249,21 +249,39 @@ fn plasma(p: &Player, id: u32, stacks: &mut BTreeMap<u32, u32>, layers: u32) {
         )
         .min(cap);
 }
+#[derive(Serialize)]
+pub(in crate::game) struct AgentShot {
+    id: u32,
+    owner: u32,
+    agent: u32,
+    pos: [f32; 2],
+    angle: f32,
+    r: f32,
+    layers: u32,
+    profile: u32,
+    #[serde(skip)]
+    damage: f32,
+    #[serde(skip)]
+    range: f32,
+    #[serde(skip)]
+    remaining: u32,
+    #[serde(skip)]
+    hit: Vec<u32>,
+    #[serde(skip)]
+    melee: Option<(u32, [f32; 2])>,
+}
+
 pub(super) fn attack(
     u: &mut Unit,
     p: &Player,
-    target: u32,
-    enemies: &mut [Enemy],
-    stacks: &mut BTreeMap<u32, u32>,
-    lines: &mut Vec<Line>,
-    log: &mut Journal,
+    target: &Enemy,
+    shots: &mut Vec<AgentShot>,
     t: u32,
     dmg: f32,
+    range: f32,
     rng: &mut StdRng,
     next: &mut u32,
-    births: &mut Vec<Unit>,
-    map: &Map,
-) -> u32 {
+) {
     let w = |k| p.skill(k) as f32;
     let count = (1 + p.skill(13))
         * (1 + p.skill(20))
@@ -277,7 +295,6 @@ pub(super) fn attack(
         } else {
             1
         };
-    let mut kills = 0;
     let base = dmg
         * strength(u, p)
         * (1. + 0.75 * w(80))
@@ -291,31 +308,6 @@ pub(super) fn attack(
         } else {
             1.
         };
-    let Some(main) = enemies.iter().find(|e| e.id == target) else {
-        return 0;
-    };
-    let end = [main.x, main.y];
-    let (sin, cos) = u.angle.sin_cos();
-    let mut path = vec![];
-    for (i, e) in enemies.iter_mut().enumerate().filter(|(_, e)| e.hp > 0.) {
-        let near = (e.x - end[0]).hypot(e.y - end[1]) < 110.;
-        if u.profile == 3 && (e.id == target || near && w(48) > 0.) {
-            e.condition.sabotage = (t + 3 * HZ, 0.1 * (1. + 0.25 * w(47)));
-        }
-        let x = e.x - u.x;
-        let y = e.y - u.y;
-        let d = x * cos + y * sin;
-        if e.id == target
-            || u.profile == 1 && near && w(44) > 0.
-            || u.profile != 1
-                && d > 0.
-                && d <= if u.profile == 2 { 900. } else { 460. }
-                && (x * sin - y * cos).abs() < e.r + 3. * (1. + 0.75 * w(87))
-        {
-            path.push((if e.id == target { 0. } else { d }, i));
-        }
-    }
-    path.sort_unstable_by(|a, b| a.0.total_cmp(&b.0));
     for _ in 0..count {
         u.agent.shots += 1;
         let fifth = u.agent.shots % 5 == 0;
@@ -336,19 +328,130 @@ pub(super) fn attack(
             * if layers > 0 { 1. + 1.5 * w(87) } else { 1. };
         let echo = p.skill(21) > 0 && rng.random_range(0..100) < 15;
         for _ in 0..=u32::from(echo) {
-            let mut last = end;
-            for &(_, i) in path.iter().take(if all {
-                usize::MAX
+            *next += 1;
+            let r = if layers > 0 {
+                3. * (1. + 0.75 * w(87)) * if fifth && w(61) > 0. { 1.5 } else { 1. }
             } else {
-                1 + p.skill(14) as usize
-            }) {
-                let e = &mut enemies[i];
-                if e.hp <= 0. {
-                    continue;
+                3.
+            };
+            shots.push(AgentShot {
+                id: *next,
+                owner: p.id,
+                agent: u.id,
+                pos: [u.x, u.y],
+                angle: u.angle,
+                r,
+                layers,
+                profile: u.profile,
+                damage,
+                range,
+                remaining: if all { u32::MAX } else { 1 + p.skill(14) },
+                hit: vec![],
+                melee: (u.profile == 1).then_some((target.id, [target.x, target.y])),
+            });
+        }
+    }
+}
+
+fn reward_kill(
+    u: &mut Unit,
+    p: &Player,
+    coated: bool,
+    t: u32,
+    next: &mut u32,
+    births: &mut Vec<Unit>,
+) {
+    combat::heal(
+        &mut u.hp,
+        u.max_hp,
+        u.max_hp * (0.2 * p.skill(18) as f32 + if coated { 0.1 * p.skill(64) as f32 } else { 0. }),
+    );
+    if u.profile == 0 && p.skill(42) > 0 {
+        u.agent.frenzy = t + 3 * HZ;
+    }
+    if p.legend(1) > 0 && !u.agent.junior && t >= u.agent.child {
+        let mut a = spawn(next, p.id, [u.x, u.y], u.profile, 0.5 * u.agent.factor);
+        a.until = t + 10 * HZ;
+        a.agent.junior = true;
+        births.push(a);
+        u.agent.child = t + 5 * HZ;
+    }
+}
+
+impl Game {
+    pub(in crate::game) fn agent_shots(&mut self) {
+        if self.field.agent_shots.is_empty() {
+            return;
+        }
+        let t = self.tick;
+        let mut births = vec![];
+        let mut contacts = vec![];
+        let mut kills = 0;
+        // A heavy strike can move a target into another cell while resolving the volley.
+        self.spatial.rebuild(&self.enemies);
+        self.field.agent_shots.retain_mut(|s| {
+            let Some(p) = self.players.get(&s.owner) else {
+                return false;
+            };
+            let w = |k| p.skill(k) as f32;
+            let (sin, cos) = s.angle.sin_cos();
+            contacts.clear();
+            let start = s.pos;
+            let mut flying = false;
+            if let Some((id, center)) = s.melee {
+                for i in self.spatial.nearby(center[0], center[1], 110.) {
+                    let e = &self.enemies[i];
+                    if e.hp > 0.
+                        && (e.id == id
+                            || w(44) > 0. && (e.x - center[0]).hypot(e.y - center[1]) <= 110.)
+                    {
+                        contacts.push((0., i));
+                    }
                 }
-                last = [e.x, e.y];
-                plasma(p, e.id, stacks, layers);
-                let mult = if e.boss && u.profile == 2 {
+                self.field.lines.push(Line {
+                    start,
+                    end: center,
+                    until: t + 5,
+                    kind: "agent",
+                    width: 2. * s.r,
+                });
+            } else {
+                let speed = if s.profile == 2 { 1440. } else { 800. };
+                let step = s.range.min(speed / HZ as f32);
+                let d = self.map.distance(start, s.angle, step, s.r);
+                s.pos = [start[0] + cos * d, start[1] + sin * d];
+                s.range -= d;
+                flying = d == step && s.range > 0.;
+                for i in self.spatial.nearby(start[0], start[1], d + s.r) {
+                    let e = &self.enemies[i];
+                    if e.hp > 0.
+                        && !s.hit.contains(&e.id)
+                        && let Some(f) = contact(start, s.pos, [e.x, e.y], e.r + s.r)
+                    {
+                        contacts.push((f, i));
+                    }
+                }
+            }
+            contacts.sort_unstable_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
+            let mut moved = false;
+            for &(_, i) in &contacts {
+                if s.profile == 3 {
+                    let e = &self.enemies[i];
+                    let (x, y) = (e.x, e.y);
+                    let status = (t + 3 * HZ, 0.1 * (1. + 0.25 * w(47)));
+                    self.enemies[i].condition.sabotage = status;
+                    if w(48) > 0. {
+                        for j in self.spatial.nearby(x, y, 110.) {
+                            let other = &mut self.enemies[j];
+                            if other.hp > 0. && (other.x - x).hypot(other.y - y) <= 110. {
+                                other.condition.sabotage = status;
+                            }
+                        }
+                    }
+                }
+                let e = &mut self.enemies[i];
+                plasma(p, e.id, &mut self.field.plasma, s.layers);
+                let mult = if e.boss && s.profile == 2 {
                     1. + 0.5 * w(45)
                 } else {
                     1.
@@ -357,51 +460,58 @@ pub(super) fn attack(
                 } else {
                     1.
                 };
-                e.armored_hit(t, p.id, damage * mult, (0.2 * w(15)).min(1.), log);
-                if u.profile == 1 && !e.boss {
-                    let d = map.distance(last, u.angle, 14. * (1. + 0.3 * w(43)), e.r);
+                e.armored_hit(
+                    t,
+                    p.id,
+                    s.damage * mult,
+                    (0.2 * w(15)).min(1.),
+                    &mut self.journal,
+                );
+                if s.profile == 1 && !e.boss {
+                    let d = self
+                        .map
+                        .distance([e.x, e.y], s.angle, 14. * (1. + 0.3 * w(43)), e.r);
                     e.x += cos * d;
                     e.y += sin * d;
+                    moved |= d > 0.;
                 }
                 if e.hp == 0. {
                     kills += 1;
-                    combat::heal(
-                        &mut u.hp,
-                        u.max_hp,
-                        u.max_hp
-                            * (0.2 * w(18)
-                                + if stacks.contains_key(&e.id) {
-                                    0.1 * w(64)
-                                } else {
-                                    0.
-                                }),
-                    );
-                    if u.profile == 0 && w(42) > 0. {
-                        u.agent.frenzy = t + 3 * HZ;
-                    }
-                    if p.legend(1) > 0 && !u.agent.junior && t >= u.agent.child {
-                        let mut a = spawn(next, p.id, [u.x, u.y], u.profile, 0.5 * u.agent.factor);
-                        a.until = t + 10 * HZ;
-                        a.agent.junior = true;
-                        births.push(a);
-                        u.agent.child = t + 5 * HZ;
+                    if let Some(u) = self
+                        .field
+                        .units
+                        .iter_mut()
+                        .find(|u| u.id == s.agent && u.hp > 0.)
+                    {
+                        reward_kill(
+                            u,
+                            p,
+                            self.field.plasma.contains_key(&e.id),
+                            t,
+                            &mut self.next,
+                            &mut births,
+                        );
                     }
                 }
+                s.remaining -= 1;
+                if s.remaining == 0 {
+                    break;
+                }
+                if flying {
+                    s.hit.push(e.id);
+                }
             }
-            if lines.len() < 4096 {
-                lines.push(Line {
-                    start: [u.x, u.y],
-                    end: last,
-                    until: t + 5,
-                    kind: "agent",
-                    width: if layers > 0 { 3. + 2.25 * w(87) } else { 3. },
-                });
+            if moved {
+                self.spatial.rebuild(&self.enemies);
             }
+            flying && s.remaining > 0
+        });
+        self.field.units.extend(births);
+        if let Some(p) = self.players.values_mut().find(|p| p.class == Some(3)) {
+            p.army.kills += kills;
         }
     }
-    kills
-}
-impl Game {
+
     pub(in crate::game) fn army_support(&mut self) {
         let t = self.tick;
         for p in self.players.values_mut() {

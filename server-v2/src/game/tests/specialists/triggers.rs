@@ -203,6 +203,11 @@ fn sniper_bonus_and_interception_interval() {
         enemy(&mut g, 2100.);
         g.enemies[0].boss = true;
         place(&mut g, 2, 100.);
+        assert_eq!(g.enemies[0].hp, 10000.);
+        for t in 2..16 {
+            g.tick = t;
+            g.agent_shots();
+        }
         assert_eq!(10000. - g.enemies[0].hp, if learned { 180. } else { 120. });
         for id in 20..22 {
             g.bullets.push(Bullet {
@@ -690,4 +695,113 @@ fn distant_boss_cannot_inherit_mutations_outside_radius() {
     g.transfer_mutations();
     assert_eq!(g.enemies[1].condition.mutations, 2);
     assert_eq!(g.enemies[2].condition.mutations, 0);
+}
+
+fn finish_volley(g: &mut Game) {
+    for _ in 0..50 {
+        if g.field.agent_shots.is_empty() {
+            return;
+        }
+        g.tick += 1;
+        g.agent_shots();
+    }
+    assert!(g.field.agent_shots.is_empty());
+}
+
+#[test]
+fn agent_round_can_miss_or_be_stopped_by_a_wall() {
+    for dodge in [true, false] {
+        let mut g = fixture(3);
+        give(&mut g, "orchestrator.wave.050", 1);
+        enemy(&mut g, 2100.);
+        place(&mut g, 0, 100.);
+        assert_eq!(g.field.agent_shots.len(), 1);
+        assert!(g.field.plasma.is_empty());
+        if dodge {
+            g.enemies[0].y += 100.;
+        } else {
+            wall(&mut g, 1990.);
+        }
+        finish_volley(&mut g);
+        assert_eq!(g.enemies[0].hp, 10000.);
+        assert!(g.field.plasma.is_empty());
+    }
+}
+
+#[test]
+fn piercing_contacts_are_ordered_once_per_target_and_independent_of_the_shooter() {
+    let mut g = fixture(3);
+    give(&mut g, "orchestrator.wave.014", 1);
+    give(&mut g, "orchestrator.wave.050", 1);
+    for x in [2200., 2100., 2000.] {
+        enemy(&mut g, x);
+    }
+    place(&mut g, 0, 100.);
+    g.field.units.clear();
+    finish_volley(&mut g);
+    assert_eq!(g.enemies[0].hp, 10000.);
+    assert_eq!(g.enemies[1].hp, 9988.);
+    assert_eq!(g.enemies[2].hp, 9988.);
+    assert_eq!(g.field.plasma.len(), 2);
+    assert!(g.field.plasma.values().all(|n| *n == 1));
+}
+
+#[test]
+fn fifth_shot_has_its_own_plasma_and_direct_damage() {
+    let mut g = fixture(3);
+    give(&mut g, "orchestrator.wave.013", 4);
+    for k in [
+        "orchestrator.wave.049",
+        "orchestrator.wave.050",
+        "orchestrator.wave.061",
+    ] {
+        give(&mut g, k, 1);
+    }
+    enemy(&mut g, 2100.);
+    place(&mut g, 0, 100.);
+    let view = g.snapshot();
+    let shots = view["field"]["agent_shots"].as_array().unwrap();
+    assert_eq!(shots.len(), 5);
+    assert_eq!(shots[0]["layers"], 1);
+    assert_eq!(shots[4]["layers"], 2);
+    assert_eq!(shots[4]["r"], 4.5);
+    finish_volley(&mut g);
+    assert_eq!(g.enemies[0].hp, 10000. - (4. + 3.) * 12.);
+    assert_eq!(g.field.plasma[&g.enemies[0].id], 6);
+}
+
+#[test]
+fn saboteur_applies_area_effect_only_at_impact() {
+    let mut g = fixture(3);
+    for k in ["orchestrator.wave.003", "orchestrator.wave.048"] {
+        give(&mut g, k, 1);
+    }
+    for x in [2100., 2170., 2300.] {
+        enemy(&mut g, x);
+    }
+    place(&mut g, 3, 100.);
+    assert_eq!(g.field.units[0].max_hp, 90.);
+    assert_eq!(g.enemies[0].condition.output(g.tick), 1.);
+    finish_volley(&mut g);
+    assert_eq!(g.enemies[0].hp, 9985.);
+    for e in &g.enemies[..2] {
+        assert_eq!(e.condition.output(g.tick), 0.9);
+        assert_eq!(e.condition.interval(g.tick, 90), 100);
+        assert_eq!(e.condition.output(g.tick + 3 * HZ), 1.);
+    }
+    assert_eq!(g.enemies[2].condition.output(g.tick), 1.);
+}
+
+#[test]
+fn heavy_strike_is_immediate_and_new_wave_clears_projectiles() {
+    let mut g = fixture(3);
+    give(&mut g, "orchestrator.wave.001", 1);
+    enemy(&mut g, 1950.);
+    place(&mut g, 1, 100.);
+    assert_eq!(g.enemies[0].hp, 9955.);
+    assert!(g.field.agent_shots.is_empty());
+    place(&mut g, 0, 100.);
+    assert_eq!(g.field.agent_shots.len(), 1);
+    g.field.new_wave();
+    assert!(g.field.agent_shots.is_empty());
 }
