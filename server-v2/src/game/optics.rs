@@ -3,7 +3,7 @@
 use super::*;
 use rand::Rng;
 use specialists::Line;
-use std::collections::{BTreeSet, VecDeque};
+use std::collections::{BTreeSet, HashMap, HashSet, VecDeque};
 use std::f32::consts::{PI, TAU};
 
 #[derive(Default)]
@@ -44,6 +44,168 @@ struct Ray {
     ignore: u32,
     secondary: bool,
 }
+// Keep exact floating point inputs. Different range, penetration origin,
+// remaining bounces or secondary status can change subsequent outcomes.
+#[derive(PartialEq, Eq, Hash)]
+struct RayKey {
+    path: [u32; 5],
+    depth: u32,
+    bounces: u32,
+    ignore: u32,
+    split: bool,
+    secondary: bool,
+}
+impl From<Ray> for RayKey {
+    fn from(ray: Ray) -> Self {
+        Self {
+            path: [
+                ray.origin[0],
+                ray.origin[1],
+                ray.angle,
+                ray.range,
+                ray.power,
+            ]
+            .map(f32::to_bits),
+            depth: ray.depth,
+            bounces: ray.bounces,
+            ignore: ray.ignore,
+            split: ray.split,
+            secondary: ray.secondary,
+        }
+    }
+}
+
+// One breadth-first level at a time, retaining first encounter order.
+// Only merge during steady exposure. Damage and ignition can kill a target
+// between two coincident rays and therefore must keep individual attacks.
+struct Rays {
+    current: VecDeque<(Ray, u64)>,
+    next: VecDeque<(Ray, u64)>,
+    indices: HashMap<RayKey, usize>,
+    merge: bool,
+    count: u64,
+}
+impl Rays {
+    fn new(merge: bool) -> Self {
+        Self {
+            current: VecDeque::new(),
+            next: VecDeque::new(),
+            indices: HashMap::new(),
+            merge,
+            count: 1,
+        }
+    }
+    fn push_back(&mut self, ray: Ray) {
+        if self.merge && ray.depth > 0 {
+            use std::collections::hash_map::Entry;
+            match self.indices.entry(ray.into()) {
+                Entry::Occupied(i) => {
+                    self.next[*i.get()].1 += self.count;
+                    return;
+                }
+                Entry::Vacant(i) => {
+                    i.insert(self.next.len());
+                }
+            }
+        }
+        self.next.push_back((ray, self.count));
+    }
+    fn pop_front(&mut self) -> Option<Ray> {
+        if self.current.is_empty() {
+            std::mem::swap(&mut self.current, &mut self.next);
+            self.indices.clear();
+        }
+        let (ray, count) = self.current.pop_front()?;
+        self.count = count;
+        Some(ray)
+    }
+}
+impl Map {
+    // Match Map::distance's 4-unit samples, including the final partial step.
+    // The widened slabs only discard empty stretches. A corner is tested with
+    // the same circle/rectangle predicate as Map::free, never a square hitbox.
+    fn beam_length(&self, origin: [f32; 2], angle: f32, range: f32, r: f32) -> f32 {
+        if range <= 4. {
+            return self.distance(origin, angle, range, r);
+        }
+        let [x, y] = origin;
+        let (dy, dx) = angle.sin_cos();
+        let boundary = |d: f32| {
+            let (px, py) = (x + dx * d, y + dy * d);
+            px >= r && px <= self.w - r && py >= r && py <= self.h - r
+        };
+        if !boundary(4.) {
+            return 0.;
+        }
+        let mut length = range;
+        if !boundary(range) {
+            let mut hi = (range.min(2. * (self.w + self.h)) / 4.).ceil() as u32;
+            let mut lo = 1;
+            while hi > lo + 1 {
+                let mid = (hi + lo) / 2;
+                if boundary(mid as f32 * 4.) {
+                    lo = mid;
+                } else {
+                    hi = mid;
+                }
+            }
+            length = lo as f32 * 4.;
+        }
+        let pad = r + 0.125;
+        let ix = dx.recip();
+        let iy = dy.recip();
+        for &[a, b, w, h] in &self.rects {
+            let (x0, y0, x1, y1) = (
+                a * self.cell,
+                b * self.cell,
+                (a + w) * self.cell,
+                (b + h) * self.cell,
+            );
+            let mut enter = 0f32;
+            let mut exit = length;
+            if dx == 0. {
+                if x < x0 - pad || x > x1 + pad {
+                    continue;
+                }
+            } else {
+                let (u, v) = ((x0 - pad - x) * ix, (x1 + pad - x) * ix);
+                enter = enter.max(u.min(v));
+                exit = exit.min(u.max(v));
+                if exit < enter {
+                    continue;
+                }
+            }
+            if dy == 0. {
+                if y < y0 - pad || y > y1 + pad {
+                    continue;
+                }
+            } else {
+                let (u, v) = ((y0 - pad - y) * iy, (y1 + pad - y) * iy);
+                enter = enter.max(u.min(v));
+                exit = exit.min(u.max(v));
+                if exit < enter {
+                    continue;
+                }
+            }
+            let mut d = ((enter * 0.25).floor() - 1.).max(0.) * 4.;
+            while d < length && d <= exit {
+                let next = (d + 4.).min(length);
+                let (px, py) = (x + dx * next, y + dy * next);
+                let (cx, cy) = (px - px.clamp(x0, x1), py - py.clamp(y0, y1));
+                if cx * cx + cy * cy < r * r {
+                    if d == 0. {
+                        return 0.;
+                    }
+                    length = d;
+                    break;
+                }
+                d = next;
+            }
+        }
+        length
+    }
+}
+
 impl Player {
     pub(super) fn capacity(&self) -> f32 {
         if self.legend(1) > 0 {
@@ -181,12 +343,24 @@ impl Game {
             ignore: 0,
             secondary: false,
         };
-        let mut queue = VecDeque::new();
+        let tick = now >= p.shot;
+        let heat_step =
+            20. * (1. + 0.2 * p.skill(22) as f32) * (1. + 2. * p.skill(66) as f32) / HZ as f32;
+        let ignition =
+            !alt && p.skill(27) > 0 && f.heat.values().any(|&h| h < 100. && h + heat_step >= 100.);
+        let mut queue = Rays::new(!tick && !ignition);
+        let mut drawn = HashSet::new();
         let mut focus = BTreeSet::new();
         let mut affected = BTreeSet::new();
         let mut contacts = BTreeSet::new();
         let mut splash = vec![];
-        let tick = now >= p.shot;
+        // A bullet gets a single roll on entering the beam union. Once seen
+        // it cannot trigger again on this tick, even when it survives.
+        let mut candidates = vec![];
+        let mut intercepted = HashSet::new();
+        if p.skill(41) + p.legend(13) > 0 {
+            candidates.extend(self.bullets.iter().filter(|b| b.kind == "hostile"));
+        }
         let heat_enabled = p.skill(21) + p.legend(3) + p.legend(9) + p.skill(34) > 0;
         if firing {
             queue.push_back(root);
@@ -268,20 +442,25 @@ impl Game {
             let (dy, dx) = ray.angle.sin_cos();
             let length = self
                 .map
-                .distance(ray.origin, ray.angle, ray.range, width / 2.);
+                .beam_length(ray.origin, ray.angle, ray.range, width / 2.);
             if length <= 0. {
                 continue;
             }
             let mut end = [x + length * dx, y + length * dy];
-            let mut hits: Vec<_> = self
-                .enemies
-                .iter()
-                .enumerate()
-                .filter(|(_, e)| e.hp > 0. && e.id != ray.ignore)
-                .filter_map(|(i, e)| {
-                    contact(ray.origin, end, [e.x, e.y], e.r + width / 2.).map(|t| (t, i))
-                })
-                .collect();
+            let prism = optical && p.skill(9) + p.legend(6) > 0 && ray.depth < 1 + 2 * p.legend(6);
+            let needs_hits = p.skill(1) == 0 || active && (prism || tick || !alt && heat_enabled);
+            let mut hits: Vec<_> = if needs_hits {
+                self.enemies
+                    .iter()
+                    .enumerate()
+                    .filter(|(_, e)| e.hp > 0. && e.id != ray.ignore)
+                    .filter_map(|(i, e)| {
+                        contact(ray.origin, end, [e.x, e.y], e.r + width / 2.).map(|t| (t, i))
+                    })
+                    .collect()
+            } else {
+                vec![]
+            };
             hits.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
             let stop = p.skill(1) == 0 && !hits.is_empty();
             if stop {
@@ -295,19 +474,26 @@ impl Game {
                 width,
                 power: ray.power,
             };
-            f.lines.push(Line {
-                start: ray.origin,
-                end,
-                width,
-                kind: if !active {
-                    "aim"
-                } else if alt {
-                    "overdrive"
-                } else {
-                    "beam"
-                },
-                until: now + 1,
-            });
+            let kind = if !active {
+                "aim"
+            } else if alt {
+                "overdrive"
+            } else {
+                "beam"
+            };
+            // Geometry is immutable during this step. Emit the first copy
+            // only, without skipping any individual damage calculations.
+            if ray.depth == 0
+                || drawn.insert((kind, ray.origin.map(f32::to_bits), end.map(f32::to_bits)))
+            {
+                f.lines.push(Line {
+                    start: ray.origin,
+                    end,
+                    width,
+                    kind,
+                    until: now + 1,
+                });
+            }
             if !active {
                 continue;
             }
@@ -344,9 +530,11 @@ impl Game {
                 }
             }
             if ray.bounces > 0 && p.legend(14) > 0 {
-                p.optics.reflected.push(line);
+                p.optics.reflected.push(Segment {
+                    power: line.power * queue.count as f32,
+                    ..line
+                });
             }
-            let prism = optical && p.skill(9) + p.legend(6) > 0 && ray.depth < 1 + 2 * p.legend(6);
             for (index, (_, i)) in hits.into_iter().enumerate() {
                 let e = &mut self.enemies[i];
                 if prism && (index == 0 || p.skill(14) > 0) {
@@ -370,8 +558,7 @@ impl Game {
                 if !alt && heat_enabled && focus.insert(e.id) {
                     let h = f.heat.entry(e.id).or_default();
                     let old = *h;
-                    *h += 20. * (1. + 0.2 * p.skill(22) as f32) * (1. + 2. * p.skill(66) as f32)
-                        / HZ as f32;
+                    *h += heat_step;
                     if p.legend(3) == 0 {
                         *h = h.min(100.);
                     }
@@ -412,18 +599,18 @@ impl Game {
                     }
                 }
             }
-            if p.skill(41) + p.legend(13) > 0 {
-                self.bullets.retain(|b| {
-                    if b.kind != "hostile"
-                        || contact(ray.origin, end, [b.x, b.y], width / 2. + b.r).is_none()
-                        || !contacts.insert(b.id)
-                        || p.optics.touching.contains(&b.id)
+            if !candidates.is_empty() {
+                candidates.retain(|b| {
+                    if contact(ray.origin, end, [b.x, b.y], width / 2. + b.r).is_none() {
+                        return true;
+                    }
+                    contacts.insert(b.id);
+                    if p.optics.touching.contains(&b.id)
+                        || self.rng.random_range(0..100) >= 25 + 10 * p.skill(42)
                     {
-                        return true;
+                        return false;
                     }
-                    if self.rng.random_range(0..100) >= 25 + 10 * p.skill(42) {
-                        return true;
-                    }
+                    intercepted.insert(b.id);
                     if p.legend(13) > 0 {
                         p.optics.blocked += 1;
                     }
@@ -468,6 +655,9 @@ impl Game {
                     });
                 }
             }
+        }
+        if !intercepted.is_empty() {
+            self.bullets.retain(|b| !intercepted.contains(&b.id));
         }
         p.optics.touching = contacts;
         if tick && (ready || !p.optics.bursts.is_empty()) {
@@ -515,5 +705,105 @@ impl Game {
             }
             *h > 0.
         });
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn clipped_sample_windows_match_the_reference_walk() {
+        let mut rng = StdRng::seed_from_u64(20261219);
+        for (name, m) in maps() {
+            for i in 0..12000 {
+                let origin = [rng.random_range(0.0..m.w), rng.random_range(0.0..m.h)];
+                let angle = match i % 10 {
+                    0 => 0.,
+                    1 => PI,
+                    2 => PI / 2.,
+                    3 => -PI / 2.,
+                    _ => rng.random_range(-TAU..TAU),
+                };
+                let length = match i % 6 {
+                    0 => 4.,
+                    1 => 760.,
+                    2 => 1520.,
+                    3 => 15000.,
+                    _ => rng.random_range(0.1..3200.),
+                };
+                let radius = rng.random_range(0.1..60.);
+                assert_eq!(
+                    m.beam_length(origin, angle, length, radius),
+                    m.distance(origin, angle, length, radius),
+                    "{name} {origin:?} {angle} {length} {radius}"
+                );
+            }
+        }
+    }
+
+    fn sample() -> Ray {
+        Ray {
+            origin: [10., 20.],
+            angle: 0.,
+            range: 760.,
+            power: 10.,
+            depth: 1,
+            bounces: 1,
+            split: false,
+            ignore: 42,
+            secondary: false,
+        }
+    }
+    #[test]
+    fn steady_rays_keep_their_weight_and_first_seen_order() {
+        let ray = sample();
+        let other = Ray { ignore: 7, ..ray };
+        let mut q = Rays::new(true);
+        q.push_back(ray);
+        q.push_back(other);
+        q.push_back(ray);
+        assert_eq!(q.pop_front().unwrap().ignore, 42);
+        assert_eq!(q.count, 2);
+        q.push_back(ray);
+        q.push_back(ray);
+        assert_eq!(q.pop_front().unwrap().ignore, 7);
+        assert_eq!(q.count, 1);
+        q.push_back(ray);
+        assert_eq!(q.pop_front().unwrap().ignore, 42);
+        assert_eq!(q.count, 5);
+        assert!(q.pop_front().is_none());
+    }
+    #[test]
+    fn never_merge_damage_or_distinct_paths() {
+        let ray = sample();
+        let mut q = Rays::new(false);
+        q.push_back(ray);
+        q.push_back(ray);
+        assert!(q.pop_front().is_some() && q.count == 1);
+        assert!(q.pop_front().is_some() && q.count == 1);
+        let mut q = Rays::new(true);
+        for item in [
+            ray,
+            Ray { range: 759., ..ray },
+            Ray {
+                angle: 0.00001,
+                ..ray
+            },
+            Ray { power: 5., ..ray },
+            Ray { bounces: 2, ..ray },
+            Ray { depth: 2, ..ray },
+            Ray {
+                secondary: true,
+                ..ray
+            },
+            Ray { split: true, ..ray },
+            Ray {
+                origin: [10., 21.],
+                ..ray
+            },
+        ] {
+            q.push_back(item);
+        }
+        assert_eq!(q.next.len(), 9);
     }
 }

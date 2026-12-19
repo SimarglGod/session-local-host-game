@@ -11,6 +11,16 @@ fn stats(mut us: Vec<f64>) -> Value {
 }
 
 fn run(players: usize, enemies: usize, bullets: usize, seconds: u32) -> Value {
+    run_observed(players, enemies, bullets, seconds, |_, _| {})
+}
+
+fn run_observed(
+    players: usize,
+    enemies: usize,
+    bullets: usize,
+    seconds: u32,
+    mut observe: impl FnMut(&mut Game, f64),
+) -> Value {
     let mut g = room("campus", Mode::Sandbox, players);
     for &id in talents::ACTIVE {
         let c = &g.catalog.cards[id];
@@ -85,6 +95,7 @@ fn run(players: usize, enemies: usize, bullets: usize, seconds: u32) -> Value {
         let start = Instant::now();
         g.step();
         let logic = start.elapsed().as_secs_f64() * 1e6;
+        observe(&mut g, logic);
         if g.snapshot_due() {
             let frame = stream.publish(&g, last.is_some());
             let packet = frame.wire(last, true);
@@ -150,5 +161,48 @@ fn stacked_smoke() {
                 + "\n",
         )
         .unwrap();
+    }
+}
+
+/// Reproducible snapshot comparison for recursive prisms. The only omitted
+/// entries are additional copies of a visible beam occupying the same pixels.
+/// Use this same file on both commits. Do not use the traced run for packet timing.
+#[test]
+#[ignore = "optional optical replay, 64 full frames"]
+fn prism_replay() {
+    use std::io::Write;
+    assert!(!cfg!(debug_assertions));
+    let mut output = std::env::var_os("SESSION_PRISM_TRACE")
+        .map(|path| std::io::BufWriter::new(std::fs::File::create(path).unwrap()));
+    let mut frames = 0;
+    run_observed(8, 500, 5000, 1, |g, us| {
+        let mut seen = std::collections::BTreeSet::new();
+        let raw = g.field.lines.len();
+        g.field.lines.retain(|l| {
+            !matches!(l.kind, "beam" | "aim" | "overdrive" | "thermal")
+                || seen.insert((
+                    l.kind,
+                    l.start.map(f32::to_bits),
+                    l.end.map(f32::to_bits),
+                    l.width.to_bits(),
+                ))
+        });
+        if raw > 3000 || us > 30000. {
+            println!(
+                "tick {} logic {us:.1} us, {raw} lines, {} distinct, {} reflected",
+                g.tick,
+                g.field.lines.len(),
+                g.players[&5].optics.reflected.len()
+            );
+        }
+        if let Some(writer) = output.as_mut() {
+            serde_json::to_writer(&mut *writer, &g.snapshot()).unwrap();
+            writeln!(writer).unwrap();
+        }
+        frames += 1;
+    });
+    assert_eq!(frames, 64);
+    if let Some(writer) = output.as_mut() {
+        writer.flush().unwrap();
     }
 }
