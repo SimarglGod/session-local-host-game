@@ -1,0 +1,20 @@
+{
+  "sha256": "ba8ae9acbf232493c2b54118b7f68f581ac5da284d7f8e5015947897a7d8ad01",
+  "bytes": 560926526,
+  "frames": 3072,
+  "peaks_sampled_every_16_ticks": {
+    "fronts": 847,
+    "rifts": 0,
+    "aftershocks": 4725
+  },
+  "base": "113498a",
+  "candidate": "3118706",
+  "maps": [
+    "campus",
+    "complex",
+    "twin"
+  ],
+  "seconds_per_map": 16,
+  "seed": 211,
+  "hz": 64
+}
