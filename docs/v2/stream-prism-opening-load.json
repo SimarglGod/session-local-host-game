@@ -1,0 +1,1133 @@
+{
+  "hz": 64,
+  "party_order": [
+    "context",
+    "spammer",
+    "compiler",
+    "autocomplete",
+    "orchestrator",
+    "deployer",
+    "pusher",
+    "patcher"
+  ],
+  "runs": [
+    {
+      "damage": [
+        206.21999263763428
+      ],
+      "difficulty": 0,
+      "enemies_peak_sampled": 5,
+      "load": {
+        "bytes": 327646,
+        "frames": 208,
+        "over_budget": 0,
+        "p95_us": 9.9,
+        "p99_us": 21.0
+      },
+      "map": "campus",
+      "objectives_hp": [
+        500.0
+      ],
+      "players_hp": [
+        140.0
+      ],
+      "result": "cleared",
+      "size": 1,
+      "tick": 416
+    },
+    {
+      "damage": [
+        179.58933353424072,
+        129.53599739074707,
+        65.21919822692871,
+        153.57866287231445
+      ],
+      "difficulty": 0,
+      "enemies_peak_sampled": 6,
+      "load": {
+        "bytes": 484579,
+        "frames": 207,
+        "over_budget": 0,
+        "p95_us": 88.8,
+        "p99_us": 98.3
+      },
+      "map": "campus",
+      "objectives_hp": [
+        500.0
+      ],
+      "players_hp": [
+        140.0,
+        95.045456,
+        110.0,
+        100.0
+      ],
+      "result": "cleared",
+      "size": 4,
+      "tick": 414
+    },
+    {
+      "damage": [
+        88.46612644195557,
+        32.165992736816406,
+        70.25779342651367,
+        15.135990142822266,
+        90.0,
+        448.2401809692383,
+        197.1306610107422,
+        15.463996887207031
+      ],
+      "difficulty": 0,
+      "enemies_peak_sampled": 3,
+      "load": {
+        "bytes": 632859,
+        "frames": 140,
+        "over_budget": 0,
+        "p95_us": 128.7,
+        "p99_us": 152.4
+      },
+      "map": "campus",
+      "objectives_hp": [
+        500.0
+      ],
+      "players_hp": [
+        140.0,
+        100.0,
+        110.0,
+        100.0,
+        90.0,
+        140.0,
+        96.0,
+        118.0
+      ],
+      "result": "cleared",
+      "size": 8,
+      "tick": 280
+    },
+    {
+      "damage": [
+        3381.9999599456787
+      ],
+      "difficulty": 1,
+      "enemies_peak_sampled": 35,
+      "load": {
+        "bytes": 1128071,
+        "frames": 576,
+        "over_budget": 0,
+        "p95_us": 18.1,
+        "p99_us": 27.4
+      },
+      "map": "campus",
+      "objectives_hp": [
+        500.0
+      ],
+      "players_hp": [
+        41.01051
+      ],
+      "result": "cleared",
+      "size": 1,
+      "tick": 1152
+    },
+    {
+      "damage": [
+        1836.6016311645508,
+        505.41330337524414,
+        759.7316455841064,
+        642.2666511535645
+      ],
+      "difficulty": 1,
+      "enemies_peak_sampled": 47,
+      "load": {
+        "bytes": 998870,
+        "frames": 342,
+        "over_budget": 0,
+        "p95_us": 89.3,
+        "p99_us": 100.3
+      },
+      "map": "campus",
+      "objectives_hp": [
+        470.0
+      ],
+      "players_hp": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "result": "lost",
+      "size": 4,
+      "tick": 684
+    },
+    {
+      "damage": [
+        2724.7465982437134,
+        987.0999126434326,
+        1443.8930959701538,
+        2266.4131393432617,
+        2173.759822845459,
+        1391.439956665039,
+        4181.493160247803,
+        523.6333074569702
+      ],
+      "difficulty": 1,
+      "enemies_peak_sampled": 36,
+      "load": {
+        "bytes": 2923487,
+        "frames": 611,
+        "over_budget": 0,
+        "p95_us": 119.4,
+        "p99_us": 145.3
+      },
+      "map": "campus",
+      "objectives_hp": [
+        488.3359
+      ],
+      "players_hp": [
+        140.0,
+        61.587536,
+        96.72751,
+        35.242596,
+        90.0,
+        107.80086,
+        59.894928,
+        57.790234
+      ],
+      "result": "cleared",
+      "size": 8,
+      "tick": 1222
+    },
+    {
+      "damage": [
+        2672.966577529907
+      ],
+      "difficulty": 2,
+      "enemies_peak_sampled": 34,
+      "load": {
+        "bytes": 727950,
+        "frames": 340,
+        "over_budget": 0,
+        "p95_us": 18.8,
+        "p99_us": 35.2
+      },
+      "map": "campus",
+      "objectives_hp": [
+        486.19998
+      ],
+      "players_hp": [
+        0.0
+      ],
+      "result": "lost",
+      "size": 1,
+      "tick": 681
+    },
+    {
+      "damage": [
+        3866.597150802612,
+        1093.591914176941,
+        534.4932775497437,
+        1303.055923461914
+      ],
+      "difficulty": 2,
+      "enemies_peak_sampled": 43,
+      "load": {
+        "bytes": 1093955,
+        "frames": 384,
+        "over_budget": 0,
+        "p95_us": 62.0,
+        "p99_us": 87.0
+      },
+      "map": "campus",
+      "objectives_hp": [
+        399.94998
+      ],
+      "players_hp": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "result": "lost",
+      "size": 4,
+      "tick": 769
+    },
+    {
+      "damage": [
+        6502.419713973999,
+        1115.759910583496,
+        1876.6508102416992,
+        2534.431838989258,
+        2325.289794921875,
+        1648.0399169921875,
+        5016.282440185547,
+        661.6359558105469
+      ],
+      "difficulty": 2,
+      "enemies_peak_sampled": 40,
+      "load": {
+        "bytes": 3592256,
+        "frames": 768,
+        "over_budget": 0,
+        "p95_us": 78.8,
+        "p99_us": 115.3
+      },
+      "map": "campus",
+      "objectives_hp": [
+        300.62442
+      ],
+      "players_hp": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "result": "lost",
+      "size": 8,
+      "tick": 1536
+    },
+    {
+      "damage": [
+        4176.000011444092
+      ],
+      "difficulty": 3,
+      "enemies_peak_sampled": 40,
+      "load": {
+        "bytes": 901686,
+        "frames": 409,
+        "over_budget": 0,
+        "p95_us": 20.8,
+        "p99_us": 32.5
+      },
+      "map": "campus",
+      "objectives_hp": [
+        500.0
+      ],
+      "players_hp": [
+        0.0
+      ],
+      "result": "lost",
+      "size": 1,
+      "tick": 818
+    },
+    {
+      "damage": [
+        2917.880040168762,
+        1278.282684326172,
+        399.2233476638794,
+        1103.1520538330078
+      ],
+      "difficulty": 3,
+      "enemies_peak_sampled": 51,
+      "load": {
+        "bytes": 988300,
+        "frames": 340,
+        "over_budget": 0,
+        "p95_us": 68.8,
+        "p99_us": 88.6
+      },
+      "map": "campus",
+      "objectives_hp": [
+        236.74985
+      ],
+      "players_hp": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "result": "lost",
+      "size": 4,
+      "tick": 680
+    },
+    {
+      "damage": [
+        4412.158162117004,
+        952.2079381942748,
+        1394.376651763916,
+        1596.1919555664062,
+        2574.987685203552,
+        1529.7200012207031,
+        3346.485252380371,
+        467.9159851074219
+      ],
+      "difficulty": 3,
+      "enemies_peak_sampled": 74,
+      "load": {
+        "bytes": 2989772,
+        "frames": 576,
+        "over_budget": 0,
+        "p95_us": 81.4,
+        "p99_us": 118.9
+      },
+      "map": "campus",
+      "objectives_hp": [
+        0.0
+      ],
+      "players_hp": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        21.676437,
+        0.0,
+        0.0
+      ],
+      "result": "lost",
+      "size": 8,
+      "tick": 1152
+    },
+    {
+      "damage": [
+        206.21999263763428
+      ],
+      "difficulty": 0,
+      "enemies_peak_sampled": 4,
+      "load": {
+        "bytes": 354923,
+        "frames": 208,
+        "over_budget": 0,
+        "p95_us": 11.2,
+        "p99_us": 18.2
+      },
+      "map": "complex",
+      "objectives_hp": [
+        500.0
+      ],
+      "players_hp": [
+        140.0
+      ],
+      "result": "cleared",
+      "size": 1,
+      "tick": 416
+    },
+    {
+      "damage": [
+        256.80853176116943,
+        90.46719932556152,
+        22.256000518798828,
+        158.39146041870117
+      ],
+      "difficulty": 0,
+      "enemies_peak_sampled": 6,
+      "load": {
+        "bytes": 531472,
+        "frames": 217,
+        "over_budget": 0,
+        "p95_us": 94.4,
+        "p99_us": 100.2
+      },
+      "map": "complex",
+      "objectives_hp": [
+        500.0
+      ],
+      "players_hp": [
+        140.0,
+        100.0,
+        110.0,
+        100.0
+      ],
+      "result": "cleared",
+      "size": 4,
+      "tick": 434
+    },
+    {
+      "damage": [
+        190.2634563446045,
+        67.41879653930664,
+        11.25,
+        0.0,
+        84.46399688720703,
+        451.33383083343506,
+        143.1306610107422,
+        9.0
+      ],
+      "difficulty": 0,
+      "enemies_peak_sampled": 5,
+      "load": {
+        "bytes": 693908,
+        "frames": 147,
+        "over_budget": 0,
+        "p95_us": 147.1,
+        "p99_us": 154.6
+      },
+      "map": "complex",
+      "objectives_hp": [
+        500.0
+      ],
+      "players_hp": [
+        140.0,
+        100.0,
+        110.0,
+        100.0,
+        90.0,
+        140.0,
+        96.0,
+        118.0
+      ],
+      "result": "cleared",
+      "size": 8,
+      "tick": 294
+    },
+    {
+      "damage": [
+        3308.666630744934
+      ],
+      "difficulty": 1,
+      "enemies_peak_sampled": 37,
+      "load": {
+        "bytes": 1152755,
+        "frames": 526,
+        "over_budget": 0,
+        "p95_us": 23.1,
+        "p99_us": 33.8
+      },
+      "map": "complex",
+      "objectives_hp": [
+        500.0
+      ],
+      "players_hp": [
+        0.0
+      ],
+      "result": "lost",
+      "size": 1,
+      "tick": 1053
+    },
+    {
+      "damage": [
+        5123.679906845093,
+        401.9866418838501,
+        594.3999671936035,
+        495.9199752807617
+      ],
+      "difficulty": 1,
+      "enemies_peak_sampled": 44,
+      "load": {
+        "bytes": 1357667,
+        "frames": 440,
+        "over_budget": 0,
+        "p95_us": 88.7,
+        "p99_us": 103.5
+      },
+      "map": "complex",
+      "objectives_hp": [
+        447.0
+      ],
+      "players_hp": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "result": "lost",
+      "size": 4,
+      "tick": 881
+    },
+    {
+      "damage": [
+        3168.226587295532,
+        756.3266077041626,
+        1813.6645755767825,
+        2008.4131088256836,
+        2163.788148880005,
+        1565.8465576171875,
+        3776.7131576538086,
+        439.5
+      ],
+      "difficulty": 1,
+      "enemies_peak_sampled": 37,
+      "load": {
+        "bytes": 2911124,
+        "frames": 581,
+        "over_budget": 0,
+        "p95_us": 126.6,
+        "p99_us": 142.4
+      },
+      "map": "complex",
+      "objectives_hp": [
+        500.0
+      ],
+      "players_hp": [
+        64.96737,
+        100.0,
+        110.0,
+        37.48516,
+        39.12046,
+        89.69897,
+        30.769169,
+        63.287422
+      ],
+      "result": "cleared",
+      "size": 8,
+      "tick": 1162
+    },
+    {
+      "damage": [
+        2034.033259391785
+      ],
+      "difficulty": 2,
+      "enemies_peak_sampled": 37,
+      "load": {
+        "bytes": 706558,
+        "frames": 310,
+        "over_budget": 0,
+        "p95_us": 23.6,
+        "p99_us": 35.5
+      },
+      "map": "complex",
+      "objectives_hp": [
+        500.0
+      ],
+      "players_hp": [
+        0.0
+      ],
+      "result": "lost",
+      "size": 1,
+      "tick": 620
+    },
+    {
+      "damage": [
+        4369.984178543091,
+        499.46129608154297,
+        591.2796497344971,
+        978.6239242553712
+      ],
+      "difficulty": 2,
+      "enemies_peak_sampled": 50,
+      "load": {
+        "bytes": 1215835,
+        "frames": 390,
+        "over_budget": 0,
+        "p95_us": 65.5,
+        "p99_us": 93.8
+      },
+      "map": "complex",
+      "objectives_hp": [
+        367.3499
+      ],
+      "players_hp": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "result": "lost",
+      "size": 4,
+      "tick": 780
+    },
+    {
+      "damage": [
+        3379.9304895401,
+        1014.3279485702516,
+        826.9919395446777,
+        2709.838466644287,
+        2240.927841186523,
+        1484.055923461914,
+        6024.901100158691,
+        597.2638120651245
+      ],
+      "difficulty": 2,
+      "enemies_peak_sampled": 44,
+      "load": {
+        "bytes": 3437760,
+        "frames": 672,
+        "over_budget": 0,
+        "p95_us": 88.1,
+        "p99_us": 132.6
+      },
+      "map": "complex",
+      "objectives_hp": [
+        0.0
+      ],
+      "players_hp": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        19.100779
+      ],
+      "result": "lost",
+      "size": 8,
+      "tick": 1344
+    },
+    {
+      "damage": [
+        2640.5333461761475
+      ],
+      "difficulty": 3,
+      "enemies_peak_sampled": 40,
+      "load": {
+        "bytes": 762325,
+        "frames": 332,
+        "over_budget": 0,
+        "p95_us": 23.1,
+        "p99_us": 33.0
+      },
+      "map": "complex",
+      "objectives_hp": [
+        500.0
+      ],
+      "players_hp": [
+        0.0
+      ],
+      "result": "lost",
+      "size": 1,
+      "tick": 665
+    },
+    {
+      "damage": [
+        4718.790024757385,
+        365.73902320861816,
+        518.391019821167,
+        1285.1520538330078
+      ],
+      "difficulty": 3,
+      "enemies_peak_sampled": 54,
+      "load": {
+        "bytes": 1203014,
+        "frames": 384,
+        "over_budget": 0,
+        "p95_us": 67.0,
+        "p99_us": 91.6
+      },
+      "map": "complex",
+      "objectives_hp": [
+        230.4499
+      ],
+      "players_hp": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "result": "lost",
+      "size": 4,
+      "tick": 769
+    },
+    {
+      "damage": [
+        3804.431894302368,
+        1043.8146305084229,
+        1214.254581451416,
+        1582.9119567871094,
+        2354.6401052474976,
+        1374.5533599853516,
+        5080.051791152684,
+        429.0
+      ],
+      "difficulty": 3,
+      "enemies_peak_sampled": 58,
+      "load": {
+        "bytes": 2560674,
+        "frames": 466,
+        "over_budget": 0,
+        "p95_us": 98.1,
+        "p99_us": 132.8
+      },
+      "map": "complex",
+      "objectives_hp": [
+        322.8686
+      ],
+      "players_hp": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "result": "lost",
+      "size": 8,
+      "tick": 932
+    },
+    {
+      "damage": [
+        102.899995803833
+      ],
+      "difficulty": 0,
+      "enemies_peak_sampled": 14,
+      "load": {
+        "bytes": 1669300,
+        "frames": 960,
+        "over_budget": 0,
+        "p95_us": 11.0,
+        "p99_us": 14.8
+      },
+      "map": "twin",
+      "objectives_hp": [
+        500.0,
+        0.0
+      ],
+      "players_hp": [
+        140.0
+      ],
+      "result": "lost",
+      "size": 1,
+      "tick": 1920
+    },
+    {
+      "damage": [
+        166.65599632263184,
+        215.4751987457275,
+        96.76800155639648,
+        49.023996353149414
+      ],
+      "difficulty": 0,
+      "enemies_peak_sampled": 14,
+      "load": {
+        "bytes": 1103833,
+        "frames": 455,
+        "over_budget": 0,
+        "p95_us": 99.7,
+        "p99_us": 109.1
+      },
+      "map": "twin",
+      "objectives_hp": [
+        491.0,
+        478.5
+      ],
+      "players_hp": [
+        140.0,
+        88.63637,
+        105.23684,
+        100.0
+      ],
+      "result": "cleared",
+      "size": 4,
+      "tick": 910
+    },
+    {
+      "damage": [
+        60.925859451293945,
+        29.46399688720703,
+        125.85598754882812,
+        109.13279342651369,
+        197.55412673950195,
+        154.46399688720703,
+        198.46399307250977,
+        81.0
+      ],
+      "difficulty": 0,
+      "enemies_peak_sampled": 14,
+      "load": {
+        "bytes": 2079623,
+        "frames": 500,
+        "over_budget": 0,
+        "p95_us": 128.9,
+        "p99_us": 137.4
+      },
+      "map": "twin",
+      "objectives_hp": [
+        489.5,
+        493.10193
+      ],
+      "players_hp": [
+        140.0,
+        100.0,
+        110.0,
+        100.0,
+        90.0,
+        140.0,
+        90.28887,
+        118.0
+      ],
+      "result": "cleared",
+      "size": 8,
+      "tick": 1001
+    },
+    {
+      "damage": [
+        718.333327293396
+      ],
+      "difficulty": 1,
+      "enemies_peak_sampled": 64,
+      "load": {
+        "bytes": 1377098,
+        "frames": 544,
+        "over_budget": 0,
+        "p95_us": 29.7,
+        "p99_us": 35.1
+      },
+      "map": "twin",
+      "objectives_hp": [
+        456.0,
+        0.0
+      ],
+      "players_hp": [
+        59.66316
+      ],
+      "result": "lost",
+      "size": 1,
+      "tick": 1088
+    },
+    {
+      "damage": [
+        1780.1599597930908,
+        669.7333145141602,
+        1176.319953918457,
+        1365.946678161621
+      ],
+      "difficulty": 1,
+      "enemies_peak_sampled": 61,
+      "load": {
+        "bytes": 2557676,
+        "frames": 832,
+        "over_budget": 0,
+        "p95_us": 88.1,
+        "p99_us": 110.6
+      },
+      "map": "twin",
+      "objectives_hp": [
+        373.0,
+        0.0
+      ],
+      "players_hp": [
+        38.88423,
+        0.0,
+        87.42106,
+        0.0
+      ],
+      "result": "lost",
+      "size": 4,
+      "tick": 1664
+    },
+    {
+      "damage": [
+        2055.0132608413696,
+        668.813310623169,
+        1791.3332290649414,
+        1718.2399291992188,
+        2603.5963048934937,
+        2551.4599609375,
+        2493.056688457727,
+        632.1399993896484
+      ],
+      "difficulty": 1,
+      "enemies_peak_sampled": 54,
+      "load": {
+        "bytes": 4545359,
+        "frames": 928,
+        "over_budget": 0,
+        "p95_us": 113.3,
+        "p99_us": 149.9
+      },
+      "map": "twin",
+      "objectives_hp": [
+        405.0,
+        0.0
+      ],
+      "players_hp": [
+        83.38941,
+        0.0,
+        110.0,
+        0.0,
+        0.0,
+        59.187084,
+        43.133297,
+        20.50622
+      ],
+      "result": "lost",
+      "size": 8,
+      "tick": 1856
+    },
+    {
+      "damage": [
+        1249.2666330337524
+      ],
+      "difficulty": 2,
+      "enemies_peak_sampled": 79,
+      "load": {
+        "bytes": 1057870,
+        "frames": 416,
+        "over_budget": 0,
+        "p95_us": 32.2,
+        "p99_us": 44.4
+      },
+      "map": "twin",
+      "objectives_hp": [
+        456.3,
+        0.0
+      ],
+      "players_hp": [
+        64.863144
+      ],
+      "result": "lost",
+      "size": 1,
+      "tick": 832
+    },
+    {
+      "damage": [
+        2325.317240715027,
+        954.3332242965698,
+        469.5199890136719,
+        1355.8745346069336
+      ],
+      "difficulty": 2,
+      "enemies_peak_sampled": 75,
+      "load": {
+        "bytes": 1723986,
+        "frames": 512,
+        "over_budget": 0,
+        "p95_us": 95.2,
+        "p99_us": 114.5
+      },
+      "map": "twin",
+      "objectives_hp": [
+        321.74988,
+        0.0
+      ],
+      "players_hp": [
+        32.14736,
+        0.0,
+        75.68421,
+        3.177772
+      ],
+      "result": "lost",
+      "size": 4,
+      "tick": 1024
+    },
+    {
+      "damage": [
+        2162.399908065796,
+        824.754641532898,
+        746.2533168792725,
+        1664.986557006836,
+        1489.4639282226562,
+        744.9599914550781,
+        1597.514575958252,
+        400.7799835205078
+      ],
+      "difficulty": 2,
+      "enemies_peak_sampled": 72,
+      "load": {
+        "bytes": 3030156,
+        "frames": 576,
+        "over_budget": 0,
+        "p95_us": 128.4,
+        "p99_us": 144.5
+      },
+      "map": "twin",
+      "objectives_hp": [
+        337.85013,
+        0.0
+      ],
+      "players_hp": [
+        128.98946,
+        0.0,
+        76.68421,
+        34.1277,
+        62.643417,
+        62.084587,
+        64.866646,
+        10.825063
+      ],
+      "result": "lost",
+      "size": 8,
+      "tick": 1152
+    },
+    {
+      "damage": [
+        362.6666679382324
+      ],
+      "difficulty": 3,
+      "enemies_peak_sampled": 53,
+      "load": {
+        "bytes": 503973,
+        "frames": 231,
+        "over_budget": 0,
+        "p95_us": 22.6,
+        "p99_us": 31.8
+      },
+      "map": "twin",
+      "objectives_hp": [
+        441.95004,
+        435.19998
+      ],
+      "players_hp": [
+        0.0
+      ],
+      "result": "lost",
+      "size": 1,
+      "tick": 462
+    },
+    {
+      "damage": [
+        410.6666641235352,
+        874.5120391845703,
+        452.2560119628906,
+        620.0
+      ],
+      "difficulty": 3,
+      "enemies_peak_sampled": 84,
+      "load": {
+        "bytes": 1345557,
+        "frames": 406,
+        "over_budget": 0,
+        "p95_us": 95.6,
+        "p99_us": 104.0
+      },
+      "map": "twin",
+      "objectives_hp": [
+        113.9002,
+        229.9999
+      ],
+      "players_hp": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "result": "lost",
+      "size": 4,
+      "tick": 813
+    },
+    {
+      "damage": [
+        3258.53671002388,
+        1123.415985107422,
+        528.1600036621094,
+        2052.1759338378906,
+        1203.2479553222656,
+        552.0,
+        2335.052188987145,
+        147.72000122070312
+      ],
+      "difficulty": 3,
+      "enemies_peak_sampled": 78,
+      "load": {
+        "bytes": 2581096,
+        "frames": 480,
+        "over_budget": 0,
+        "p95_us": 129.4,
+        "p99_us": 165.1
+      },
+      "map": "twin",
+      "objectives_hp": [
+        273.19998,
+        0.0
+      ],
+      "players_hp": [
+        65.53683,
+        0.0,
+        110.0,
+        45.399986,
+        0.0,
+        56.29998,
+        26.99999,
+        0.0
+      ],
+      "result": "lost",
+      "size": 8,
+      "tick": 960
+    }
+  ],
+  "seed": 211,
+  "wave": 1
+}

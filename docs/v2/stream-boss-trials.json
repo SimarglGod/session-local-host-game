@@ -1,0 +1,368 @@
+{
+  "hz": 64,
+  "party_order": [
+    "context",
+    "spammer",
+    "compiler",
+    "autocomplete",
+    "orchestrator",
+    "deployer",
+    "pusher",
+    "patcher"
+  ],
+  "runs": [
+    {
+      "difficulty": 1,
+      "elapsed_ticks": 54,
+      "initial": {
+        "choices": 480,
+        "objective_hp": [
+          700.0
+        ],
+        "original_hp": 42688.0,
+        "player_hp": [
+          590.0,
+          550.0,
+          560.0,
+          550.0,
+          640.0,
+          840.0,
+          1338.0,
+          562.5573120117188
+        ],
+        "projects": [
+          2,
+          12,
+          13,
+          14,
+          6,
+          10,
+          1,
+          11
+        ],
+        "purchases": 232,
+        "tick": 40694
+      },
+      "map": "complex",
+      "objective_hp": [
+        700.0
+      ],
+      "phase": "reward",
+      "player_hp": [
+        590.0,
+        550.0,
+        560.0,
+        550.0,
+        640.0,
+        840.0,
+        1338.0,
+        568.0
+      ],
+      "remaining": 0.0,
+      "set_hp": 0.0,
+      "size": 8
+    },
+    {
+      "difficulty": 1,
+      "elapsed_ticks": 1891,
+      "initial": {
+        "choices": 480,
+        "objective_hp": [
+          700.0
+        ],
+        "original_hp": 42688.0,
+        "player_hp": [
+          590.0,
+          550.0,
+          560.0,
+          550.0,
+          640.0,
+          840.0,
+          1338.0,
+          562.5573120117188
+        ],
+        "projects": [
+          2,
+          12,
+          13,
+          14,
+          6,
+          10,
+          1,
+          11
+        ],
+        "purchases": 232,
+        "tick": 40694
+      },
+      "map": "complex",
+      "objective_hp": [
+        700.0
+      ],
+      "phase": "reward",
+      "player_hp": [
+        590.0,
+        550.0,
+        560.0,
+        550.0,
+        640.0,
+        840.0,
+        1338.0,
+        568.0
+      ],
+      "remaining": 0.0,
+      "set_hp": 3000000.0,
+      "size": 8
+    },
+    {
+      "difficulty": 1,
+      "elapsed_ticks": 2355,
+      "initial": {
+        "choices": 480,
+        "objective_hp": [
+          700.0
+        ],
+        "original_hp": 42688.0,
+        "player_hp": [
+          590.0,
+          550.0,
+          560.0,
+          550.0,
+          640.0,
+          840.0,
+          1338.0,
+          562.5573120117188
+        ],
+        "projects": [
+          2,
+          12,
+          13,
+          14,
+          6,
+          10,
+          1,
+          11
+        ],
+        "purchases": 232,
+        "tick": 40694
+      },
+      "map": "complex",
+      "objective_hp": [
+        700.0
+      ],
+      "phase": "reward",
+      "player_hp": [
+        590.0,
+        550.0,
+        560.0,
+        550.0,
+        640.0,
+        840.0,
+        1338.0,
+        568.0
+      ],
+      "remaining": 0.0,
+      "set_hp": 4000000.0,
+      "size": 8
+    },
+    {
+      "difficulty": 1,
+      "elapsed_ticks": 2795,
+      "initial": {
+        "choices": 480,
+        "objective_hp": [
+          700.0
+        ],
+        "original_hp": 42688.0,
+        "player_hp": [
+          590.0,
+          550.0,
+          560.0,
+          550.0,
+          640.0,
+          840.0,
+          1338.0,
+          562.5573120117188
+        ],
+        "projects": [
+          2,
+          12,
+          13,
+          14,
+          6,
+          10,
+          1,
+          11
+        ],
+        "purchases": 232,
+        "tick": 40694
+      },
+      "map": "complex",
+      "objective_hp": [
+        700.0
+      ],
+      "phase": "reward",
+      "player_hp": [
+        590.0,
+        535.1420288085938,
+        552.50634765625,
+        534.345947265625,
+        625.8218383789062,
+        827.279296875,
+        1324.0496826171875,
+        548.5360107421875
+      ],
+      "remaining": 0.0,
+      "set_hp": 5000000.0,
+      "size": 8
+    },
+    {
+      "difficulty": 0,
+      "elapsed_ticks": 44,
+      "initial": {
+        "choices": 60,
+        "objective_hp": [
+          700.0
+        ],
+        "original_hp": 3864.0,
+        "player_hp": [
+          1476.36865234375
+        ],
+        "projects": [
+          7,
+          6,
+          1,
+          2,
+          11,
+          10,
+          14,
+          0
+        ],
+        "purchases": 29,
+        "tick": 21845
+      },
+      "map": "campus",
+      "objective_hp": [
+        700.0
+      ],
+      "phase": "reward",
+      "player_hp": [
+        1482.568603515625
+      ],
+      "remaining": 0.0,
+      "set_hp": 0.0,
+      "size": 1
+    },
+    {
+      "difficulty": 0,
+      "elapsed_ticks": 4927,
+      "initial": {
+        "choices": 60,
+        "objective_hp": [
+          700.0
+        ],
+        "original_hp": 3864.0,
+        "player_hp": [
+          1476.36865234375
+        ],
+        "projects": [
+          7,
+          6,
+          1,
+          2,
+          11,
+          10,
+          14,
+          0
+        ],
+        "purchases": 29,
+        "tick": 21845
+      },
+      "map": "campus",
+      "objective_hp": [
+        700.0
+      ],
+      "phase": "reward",
+      "player_hp": [
+        904.0157470703125
+      ],
+      "remaining": 0.0,
+      "set_hp": 200000.0,
+      "size": 1
+    },
+    {
+      "difficulty": 0,
+      "elapsed_ticks": 6995,
+      "initial": {
+        "choices": 60,
+        "objective_hp": [
+          700.0
+        ],
+        "original_hp": 3864.0,
+        "player_hp": [
+          1476.36865234375
+        ],
+        "projects": [
+          7,
+          6,
+          1,
+          2,
+          11,
+          10,
+          14,
+          0
+        ],
+        "purchases": 29,
+        "tick": 21845
+      },
+      "map": "campus",
+      "objective_hp": [
+        700.0
+      ],
+      "phase": "reward",
+      "player_hp": [
+        771.6435546875
+      ],
+      "remaining": 0.0,
+      "set_hp": 275000.0,
+      "size": 1
+    },
+    {
+      "difficulty": 0,
+      "elapsed_ticks": 8975,
+      "initial": {
+        "choices": 60,
+        "objective_hp": [
+          700.0
+        ],
+        "original_hp": 3864.0,
+        "player_hp": [
+          1476.36865234375
+        ],
+        "projects": [
+          7,
+          6,
+          1,
+          2,
+          11,
+          10,
+          14,
+          0
+        ],
+        "purchases": 29,
+        "tick": 21845
+      },
+      "map": "campus",
+      "objective_hp": [
+        700.0
+      ],
+      "phase": "reward",
+      "player_hp": [
+        663.819580078125
+      ],
+      "remaining": 0.0,
+      "set_hp": 350000.0,
+      "size": 1
+    }
+  ],
+  "seed": 211
+}
