@@ -618,6 +618,7 @@ fn rewind_restores_only_unexpired_historical_tonic() {
         }
         let p = g.players.get_mut(&1).unwrap();
         p.stats.tonic.until = 1 + HZ;
+        p.stats.tonic.expires[2] = 1 + HZ;
         p.stats.tonic.armor = 8.;
         g.specialists();
         g.players.get_mut(&1).unwrap().stats.tonic = Default::default();
@@ -631,4 +632,62 @@ fn rewind_restores_only_unexpired_historical_tonic() {
         assert_eq!(p.stats.tonic.armor, if learned { 8. } else { 0. });
         assert_eq!(p.stats.tonic.until, if learned { g.tick + HZ } else { 0 });
     }
+}
+
+#[test]
+fn renewable_barriers_stack_by_source_and_recharge_only_missing_points() {
+    let mut g = fixture(2);
+    give(&mut g, "context.wave.053", 1);
+    give(&mut g, "common.boss.007", 1);
+    for t in 1..=48 * HZ {
+        g.tick = t;
+        g.support();
+        g.before_combat();
+    }
+    let p = g.players.get_mut(&1).unwrap();
+    assert_eq!(p.protection.shield, 48.);
+    let lost = p.hit(g.tick, 11.4);
+    assert!((lost - 10.).abs() < 0.001);
+    let balances = json!(&p.barriers);
+    assert_eq!(balances["buffer"], 28.);
+    assert!((balances["aura"].as_f64().unwrap() - 10.).abs() < 0.001);
+    p.replenish(Source::Buffer, 28.);
+    assert!((p.protection.shield - 38.).abs() < 0.001);
+    p.replenish(Source::Aura, 20.);
+    assert_eq!(p.protection.shield, 48.);
+    p.replenish(Source::Generator, 50000.);
+    assert_eq!(p.protection.shield, 50048.);
+    p.hit(g.tick, 100000.);
+    assert!(p.barriers.empty() && p.protection.shield == 0.);
+}
+
+#[test]
+fn excess_healing_caps_are_local_and_independent() {
+    let mut g = fixture(2);
+    give(&mut g, "context.boss.011", 1);
+    let p = g.players.get_mut(&1).unwrap();
+    p.replenish(Source::Generator, 100.);
+    for _ in 0..1000 {
+        p.restore(10.);
+        p.convert(Source::HealthReserve, 12.);
+        p.convert(Source::MedicalSurplus, 15.);
+        p.convert(Source::Beam, 2.);
+    }
+    assert_eq!(p.protection.shield, 100. + 4. * 70.);
+    assert_eq!(json!(&p.barriers)["protective_surplus"], 70.);
+}
+
+#[test]
+fn distant_boss_cannot_inherit_mutations_outside_radius() {
+    let mut g = fixture(7);
+    give(&mut g, "patcher.boss.013", 1);
+    for x in [1880., 2130., 2131.] {
+        enemy(&mut g, x);
+    }
+    g.enemies[0].condition.mutations = 2;
+    g.enemies[0].hp = 0.;
+    g.enemies[2].boss = true;
+    g.transfer_mutations();
+    assert_eq!(g.enemies[1].condition.mutations, 2);
+    assert_eq!(g.enemies[2].condition.mutations, 0);
 }

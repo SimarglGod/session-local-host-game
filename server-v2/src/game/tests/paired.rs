@@ -195,7 +195,7 @@ fn late_setup(g: &mut Game, id: u32, key: &str) -> Vec<String> {
     p.x = 2220.;
     p.y = 2050.;
     p.hp = p.max_hp as f32 * 0.9;
-    p.protection.shield = 60.;
+    p.bank(Source::Sandbox, 60., 60.);
     let ally = g.players.get_mut(&if id == 1 { 8 } else { 1 }).unwrap();
     ally.x = 2260.;
     ally.y = 2050.;
@@ -239,6 +239,7 @@ fn late(g: &mut Game, id: u32, t: u32) {
     if t == 280 {
         p.hp = 8.;
         p.protection.shield = 0.;
+        p.barriers = Default::default();
         p.ammo = 0;
         p.stats.slow_until = t + 2 * HZ;
     }

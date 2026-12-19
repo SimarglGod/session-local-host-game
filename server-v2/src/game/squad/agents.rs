@@ -219,7 +219,7 @@ pub(super) fn orders(
     } else {
         return;
     }
-    p.protection.shield += 40. * p.skill(73) as f32 * p.shield();
+    p.replenish(Source::Shift, 40. * p.skill(73) as f32 * p.shield());
     if p.legend(13) > 0 {
         p.boost_until = t + 5 * HZ;
         for a in units.iter_mut().filter(|u| !u.turret) {
@@ -520,11 +520,11 @@ impl Game {
                     };
                 let gain = combat::heal(&mut p.hp, p.max_hp as f32, amount);
                 if w(27) > 0. {
-                    p.protection.shield += (amount - gain) * p.shield();
+                    p.convert(Source::MedicalSurplus, amount - gain);
                 }
             }
             if t % (3 * HZ) == 0 {
-                p.protection.shield += 20. * w(31) * amp * p.shield();
+                p.replenish(Source::Module, 20. * w(31) * amp * p.shield());
             }
         }
         for (id, x, y) in repair {

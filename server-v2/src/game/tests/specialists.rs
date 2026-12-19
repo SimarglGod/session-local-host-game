@@ -1083,6 +1083,7 @@ fn shared_generator_spends_once_across_players() {
     g.specialists();
     for p in g.players.values_mut() {
         p.protection.shield = 0.;
+        p.barriers = Default::default();
     }
     assert_eq!(g.players.get_mut(&1).unwrap().hit(g.tick, 18.), 0.);
     assert!(g.players.get_mut(&2).unwrap().hit(g.tick, 5.) > 0.);
@@ -1092,6 +1093,7 @@ fn shared_generator_spends_once_across_players() {
     g.tick = 3 * HZ + 1;
     g.specialists();
     g.players.get_mut(&2).unwrap().protection.shield = 0.;
+    g.players.get_mut(&2).unwrap().barriers = Default::default();
     assert_eq!(g.players.get_mut(&2).unwrap().hit(g.tick, 20.), 0.);
 }
 #[test]

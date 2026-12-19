@@ -158,7 +158,7 @@ impl Player {
             for _ in 0..self.skill(37).min(self.charges.len() as u32) {
                 self.charges.remove(0);
             }
-            self.protection.shield += 20. * self.shield() * self.skill(38) as f32;
+            self.replenish(Source::Shift, 20. * self.shield() * self.skill(38) as f32);
             if self.skill(39) > 0 {
                 volleys.push(false);
             }

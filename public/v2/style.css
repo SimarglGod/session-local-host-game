@@ -167,6 +167,8 @@ body:has(#sandbox:not([hidden])) #minimap {display:none}
 .sheetMetrics b {font-size:16px}
 .sheetMetrics small,.sheetRow>div+div {color:var(--sub)}
 .sheetProjects {display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.sheetBarriers {align-items:center}
+.sheetBarriers .sheetLabel {margin:0 4px 0 0}
 .sheetProjects span {padding:4px 8px;color:#9be7e9;background:#213845;border-radius:6px}
 .sheetLabel {display:block;margin:20px 0 6px;font-size:12px;letter-spacing:1.2px;text-transform:uppercase}
 .sheetRow {font-size:13px;border-top:1px solid var(--line);padding:10px 0}

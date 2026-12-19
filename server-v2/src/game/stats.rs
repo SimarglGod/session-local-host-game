@@ -180,6 +180,7 @@ impl Player {
             + self.aura_state.armor.len() as f32 * 5.
             + self.aura_state.shell
             + self.stats.tonic.armor
+            + self.clinic.reaction
             + self.bonus("common.armor")
             + 12. * self.project(0)
             + 40. * self.w(12)
@@ -385,7 +386,7 @@ impl Game {
                 p.stats.kills.pop_front();
             }
             if p.hp > 0. && self.tick % (8 * HZ) == 0 && p.l(7) > 0. {
-                p.protection.shield += p.max_hp as f32 * 0.2 * p.shield();
+                p.replenish(Source::Buffer, p.max_hp as f32 * 0.2 * p.shield());
             }
             self.journal
                 .power

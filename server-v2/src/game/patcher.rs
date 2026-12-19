@@ -3,6 +3,10 @@ use rand::Rng;
 #[derive(Default, Serialize, Clone, Copy)]
 pub(super) struct Tonic {
     pub until: u32,
+    #[serde(skip_serializing_if = "no_effects")]
+    pub expires: [u32; 9],
+    #[serde(skip)]
+    stacks: [u8; 9],
     pub regen: f32,
     pub moving: f32,
     pub armor: f32,
@@ -11,6 +15,91 @@ pub(super) struct Tonic {
     pub rate: f32,
     pub haste: f32,
     pub reload: f32,
+    #[serde(skip_serializing_if = "zero")]
+    pub immunity: f32,
+}
+fn zero(v: &f32) -> bool {
+    *v == 0.
+}
+fn no_effects(t: &[u32; 9]) -> bool {
+    *t == [0; 9]
+}
+
+// A repeat refreshes the normal duration or adds half a second to the
+// remaining time, whichever is longer. No carry-over after expiration.
+fn deadline(now: u32, previous: u32, duration: u32, extend: bool) -> u32 {
+    let extra = if extend && previous > now {
+        (previous - now + HZ / 2).min(duration * 2)
+    } else {
+        0
+    };
+    now + duration.max(extra)
+}
+
+impl Tonic {
+    // Keep this order in sync with the timer labels in sheet.js.
+    fn entries(&mut self) -> impl Iterator<Item = (&mut f32, &mut u32, &mut u8)> {
+        [
+            &mut self.regen,
+            &mut self.moving,
+            &mut self.armor,
+            &mut self.damage,
+            &mut self.speed,
+            &mut self.rate,
+            &mut self.haste,
+            &mut self.reload,
+            &mut self.immunity,
+        ]
+        .into_iter()
+        .zip(&mut self.expires)
+        .zip(&mut self.stacks)
+        .map(|((v, end), stack)| (v, end, stack))
+    }
+    fn update(&mut self, now: u32, mut f: Formula, amp: f32) {
+        self.expire(now);
+        for ((value, end, stack), (source, _, _)) in self.entries().zip(f.tonic.entries()) {
+            if *source == 0. {
+                continue;
+            }
+            *stack = if *end > now {
+                (*stack + 1).min(f.stacks as u8)
+            } else {
+                0
+            };
+            *value = *source * amp * (1. + 0.1 * *stack as f32);
+            *end = deadline(now, *end, f.duration, f.extend);
+        }
+        self.immunity = self.immunity.min(0.9);
+        self.until = *self.expires.iter().max().unwrap();
+    }
+    pub(super) fn expire(&mut self, now: u32) {
+        if self.until == 0 {
+            return;
+        }
+        if self.until <= now {
+            *self = Self::default();
+            return;
+        }
+        for (value, end, stack) in self.entries() {
+            if *end != 0 && *end <= now {
+                *value = 0.;
+                *end = 0;
+                *stack = 0;
+            }
+        }
+    }
+    fn restore(&mut self, now: u32, then: u32, mut snapshot: Self) {
+        self.expire(now);
+        for ((value, end, stack), (old, expires, count)) in self.entries().zip(snapshot.entries()) {
+            if *expires <= then || *end >= now + (*expires - then) {
+                continue;
+            }
+            *value = *old;
+            *end = now + (*expires - then);
+            *stack = *count;
+        }
+        self.until = *self.expires.iter().max().unwrap();
+    }
 }
 #[derive(Default)]
 pub(super) struct Condition {
@@ -107,14 +196,14 @@ struct Formula {
     extra: u32,
     dual: bool,
     twin: bool,
-    reduced: f32,
     missing: bool,
     stacks: u32,
     extend: bool,
     purge: f32,
-    fracture: bool,
+    fracture: f32,
     heal: f32,
     barrier: f32,
+    serum: f32,
     duration: u32,
     cleanse: bool,
     excess: bool,
@@ -137,14 +226,14 @@ impl Formula {
             extra: 20 * owner.skill(80),
             dual: w(85) > 0.,
             twin: owner.legend(15) > 0,
-            reduced: 0.3 * w(13),
             missing: w(16) > 0.,
             stacks: (2 * owner.skill(51)).max(10 * owner.legend(9)),
             extend: w(52) > 0.,
-            purge: 8. * w(38) * rx,
-            fracture: w(39) > 0.,
+            purge: 0.05 * w(38) * rx,
+            fracture: 10. * w(39) * rx,
             tonic: Tonic {
-                moving: w(37) * rx,
+                moving: 0.5 * w(37) * rx,
+                immunity: 0.3 * w(13),
                 regen: 2. * (1. + w(35) * rx) * pos * owner.level("patcher.wave.009") as f32,
                 armor: 6. * pos * owner.level("patcher.wave.010") as f32,
                 damage: 0.1 * stim * owner.level("patcher.wave.017") as f32,
@@ -152,7 +241,7 @@ impl Formula {
                 speed: 0.1 * stim * owner.level("patcher.wave.019") as f32,
                 haste: 0.15 * stim * owner.level("patcher.wave.020") as f32,
                 reload: 0.15 * stim * owner.level("patcher.wave.021") as f32,
-                until: 0,
+                ..Default::default()
             },
             heal: 4.
                 * dose
@@ -160,7 +249,8 @@ impl Formula {
                 * (1. + w(97))
                 * (1. - 0.5 * w(101))
                 * (1. + owner.bonus("patcher.healing")),
-            barrier: 10. * pos * w(36) * rx + 15. * pos * owner.level("patcher.wave.011") as f32,
+            serum: 10. * pos * w(36) * rx,
+            barrier: 15. * pos * owner.level("patcher.wave.011") as f32,
             duration: 0,
             cleanse: owner.level("patcher.wave.012") > 0,
             excess: owner.level("patcher.wave.015") > 0,
@@ -168,7 +258,17 @@ impl Formula {
             legendary: owner.level("patcher.boss.004") > 0,
         };
         let t = &result.tonic;
-        if t.regen + t.armor + t.damage + t.rate + t.speed + t.haste + t.reload > 0. {
+        if t.regen
+            + t.armor
+            + t.damage
+            + t.rate
+            + t.speed
+            + t.haste
+            + t.reload
+            + t.moving
+            + t.immunity
+            > 0.
+        {
             result.duration =
                 (6. * HZ as f32
                     * (1. - 0.5 * w(100))
@@ -214,40 +314,7 @@ fn treat(
     rng: &mut StdRng,
     log: &mut Journal,
 ) {
-    let purge = if p.stats.slow_until > now {
-        formula.purge
-    } else {
-        0.
-    };
-    if p.stats.slow_until > now {
-        p.stats.slow_until =
-            now + ((p.stats.slow_until - now) as f32 * (1. - formula.reduced).max(0.)) as u32;
-    }
-    if formula.fracture {
-        p.clinic.break_armor = now + formula.duration;
-    }
-    if formula.cleanse {
-        p.stats.slow_until = 0;
-    }
-    if formula.duration > 0 {
-        let left = p.stats.tonic.until.saturating_sub(now);
-        p.clinic.stacks = if left > 0 {
-            (p.clinic.stacks + 1).min(formula.stacks)
-        } else {
-            0
-        };
-        p.stats.tonic = formula.tonic;
-        let amp = (1. + 0.5 * p.l(4)) * (1. + 0.1 * p.clinic.stacks as f32);
-        let t = &mut p.stats.tonic;
-        t.regen *= amp;
-        t.armor *= amp;
-        t.speed *= amp;
-        t.rate *= amp;
-        t.damage *= amp;
-        t.haste *= amp;
-        t.reload *= amp;
-        t.until = now + formula.duration + if formula.extend { left / 2 } else { 0 };
-    }
+    let purge = p.medicate(now, formula);
     let ratio = p.hp / p.max_hp as f32;
     let bonus = if formula.missing && now >= p.clinic.rescue && ratio < 1. {
         p.clinic.rescue = now + 5 * HZ;
@@ -270,8 +337,9 @@ fn treat(
                 1.
             };
     let gain = combat::heal(&mut p.hp, p.max_hp as f32, amount);
-    let shield = formula.barrier + if formula.excess { amount - gain } else { 0. };
-    p.protection.shield += shield * p.shield();
+    if formula.excess {
+        p.convert(Source::HealthReserve, amount - gain);
+    }
     if gain > 0. {
         log.record(now, "heal", owner, p.id, [p.x, p.y], gain);
     }
@@ -300,12 +368,12 @@ impl Game {
         for (x, y, n, power, broad) in dead {
             let rank = |e: &Enemy| {
                 let d = (e.x - x).hypot(e.y - y);
-                if e.boss && d <= 450. { d - 500. } else { d }
+                if e.boss { d - 251. } else { d }
             };
             if let Some(e) = self
                 .enemies
                 .iter_mut()
-                .filter(|e| e.hp > 0.)
+                .filter(|e| e.hp > 0. && (e.x - x).hypot(e.y - y) <= 250.)
                 .min_by(|a, b| rank(a).total_cmp(&rank(b)))
             {
                 e.condition.mutations += n;
@@ -323,6 +391,7 @@ impl Game {
         if let Some(p) = self.players.values_mut().find(|p| p.class == Some(7)) {
             if p.hp <= 0. {
                 p.control.history.clear();
+                p.clinic.snapshots.clear();
                 p.kit.anchor = None;
             } else {
                 let depth = (4 + p.skill(89)) * HZ;
@@ -619,7 +688,7 @@ impl Game {
             if now < c.next {
                 return true;
             }
-            c.next = now + HZ;
+            c.next = now + HZ / 2;
             let src = &self.players[&id];
             let [x, y] = c.pos;
             for e in self.enemies.iter_mut().filter(|e| {
@@ -656,9 +725,11 @@ impl Game {
 #[derive(Default)]
 pub(super) struct Clinic {
     snapshots: std::collections::VecDeque<(u32, u32, Tonic)>,
-    stacks: u32,
+    purge_ready: u32,
     rescue: u32,
-    pub break_armor: u32,
+    fracture: f32,
+    pub reaction: f32,
+    reaction_until: u32,
     spare: u32,
     alt: u32,
     shift: u32,
@@ -690,14 +761,14 @@ impl Cloud {
             radius: if spray {
                 120. * (1. + 0.25 * w(41)).sqrt()
             } else {
-                85.
+                80.
             },
             until: now + if spray { 1 } else { (3 + src.skill(44)) * HZ },
             next: now,
             dose: if spray {
                 0.5 * (1. + 0.25 * w(42))
             } else {
-                0.35 * (1. + 0.2 * w(45))
+                0.6 * (1. + 0.2 * w(45))
             },
             seen: vec![],
             spray,
@@ -733,6 +804,43 @@ fn mutate(p: &mut Player, f: Formula, rng: &mut StdRng) {
     }
 }
 impl Player {
+    pub(super) fn expire_drugs(&mut self, now: u32) {
+        self.stats.tonic.expire(now);
+        if self.clinic.reaction_until <= now {
+            self.clinic.reaction = 0.;
+        }
+    }
+    pub(super) fn slow_duration(&self, now: u32, base: u32) -> u32 {
+        if now >= self.stats.tonic.expires[8] {
+            return base;
+        }
+        (base as f32 * (1. - self.stats.tonic.immunity).max(0.1)).round() as u32
+    }
+    pub(super) fn shield_broken(&mut self, now: u32) {
+        if self.stats.tonic.armor > 0. && self.clinic.fracture > 0. {
+            self.clinic.reaction_until = now + 3 * HZ;
+            self.clinic.reaction = self.clinic.fracture * (1. + 0.5 * self.l(4));
+        }
+    }
+    fn medicate(&mut self, now: u32, f: Formula) -> f32 {
+        let mut purge = 0.;
+        if f.cleanse && self.stats.slow_until > now {
+            self.stats.slow_until = 0;
+            if f.purge > 0. && self.clinic.purge_ready <= now {
+                purge = f.purge * (self.max_hp as f32 - self.hp).max(0.);
+                self.clinic.purge_ready = now + 2 * HZ;
+            }
+        }
+        self.replenish(Source::Injection, f.barrier * self.shield());
+        self.replenish(Source::Serum, f.serum * self.shield());
+        if f.fracture > 0. {
+            self.clinic.fracture = f.fracture;
+        }
+        if f.duration > 0 {
+            self.stats.tonic.update(now, f, 1. + 0.5 * self.l(4));
+        }
+        purge
+    }
     fn needle_damage(&self) -> f32 {
         9. * (1. + self.skill(96) as f32)
             * (1. - 0.3 * self.skill(97) as f32)
@@ -780,7 +888,7 @@ impl Player {
         if self.skill(90) > 0 {
             self.stats.slow_until = 0;
         }
-        if let Some(&(then, ammo, mut tonic)) = self.clinic.snapshots.front() {
+        if let Some(&(then, ammo, tonic)) = self.clinic.snapshots.front().filter(|s| s.0 == stamp) {
             if full || self.skill(93) > 0 {
                 self.ammo = self.ammo.max(ammo.min(self.magazine()));
                 if self.ammo > 0 {
@@ -788,15 +896,13 @@ impl Player {
                 }
             }
             if (full || self.skill(91) > 0) && tonic.until > then {
-                tonic.until += now - then;
-                self.stats.tonic = tonic;
+                self.stats.tonic.restore(now, then, tonic);
             }
         }
         if self.skill(94) > 0 {
             let f = Formula::mix(self, 1.);
-            self.stats.tonic = f.tonic;
-            self.stats.tonic.until = now + f.duration;
-            self.protection.shield += f.barrier * self.shield();
+            let purge = self.medicate(now, f);
+            combat::heal(&mut self.hp, self.max_hp as f32, purge);
         }
         if full {
             self.activate(now);
@@ -826,9 +932,12 @@ impl Enemy {
             * (1. + w(101))
             * (1. + 0.1 * c.stacks as f32)
             * (1. + 0.01 * w(75) * c.mutations as f32);
-        c.until = now
-            + (4. * HZ as f32 * (1. + p.bonus("patcher.duration"))) as u32
-            + if p.skill(52) > 0 { left / 2 } else { 0 };
+        c.until = deadline(
+            now,
+            c.until,
+            (4. * HZ as f32 * (1. + p.bonus("patcher.duration"))) as u32,
+            p.skill(52) > 0,
+        );
         c.slow = base * 0.1 * w(24);
         c.weak = base * 0.08 * w(25);
         c.vulnerable = base * 0.1 * w(27);
@@ -840,7 +949,7 @@ impl Enemy {
         let reagents = (24..=31).filter(|&k| w(k) > 0.).count();
         1. + rx
             * (0.2 * p.legend(7) as f32 * f32::from(reagents >= 2)
-                + w(34) * 0.1 * ((now - c.start) as f32 / HZ as f32).min(4.))
+                + w(34) * 0.05 * ((now - c.start) as f32 / HZ as f32).min(4.))
     }
     pub(super) fn mutate_enemy(&mut self, p: &Player, now: u32, rng: &mut StdRng) {
         let w = |k| p.skill(k) as f32;
@@ -868,5 +977,133 @@ impl Enemy {
         if p.skill(68) > 0 {
             self.drug(p, now, 1.);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn separate_expiry_stacks_and_historical_merge() {
+        let mut t = Tonic::default();
+        let armor = Formula {
+            duration: 6 * HZ,
+            stacks: 2,
+            tonic: Tonic {
+                armor: 6.,
+                ..Default::default()
+            },
+            ..Default::default()
+        };
+        let stim = Formula {
+            duration: 4 * HZ,
+            stacks: 2,
+            tonic: Tonic {
+                damage: 0.1,
+                ..Default::default()
+            },
+            ..Default::default()
+        };
+        t.update(1, armor, 1.);
+        t.update(1 + HZ, stim, 1.);
+        let snapshot = t;
+        assert_eq!((t.armor, t.damage), (6., 0.1));
+        for n in 2..5 {
+            t.update(1 + n * HZ, armor, 1.);
+        }
+        assert!((t.armor - 7.2).abs() < 0.001);
+        t.expire(1 + 5 * HZ);
+        assert!(t.armor > 7. && t.damage == 0.);
+        t.restore(1 + 5 * HZ, 1 + HZ, snapshot);
+        assert!(t.armor > 7.);
+        assert_eq!(t.damage, 0.1);
+        assert_eq!(t.expires[3], 1 + 9 * HZ);
+        t.expire(1 + 10 * HZ);
+        assert_eq!(t.until, 0);
+        t.update(1 + 10 * HZ, armor, 1.);
+        assert_eq!(t.armor, 6.);
+    }
+    #[test]
+    fn extension_adds_half_a_second_with_a_double_duration_ceiling() {
+        for base in [4 * HZ, 6 * HZ, 12 * HZ] {
+            let mut end = deadline(1, 0, base, true);
+            assert_eq!(end, 1 + base);
+            end = deadline(2, end, base, true);
+            assert_eq!(end, 1 + base + HZ / 2);
+            for now in 3..=128 {
+                end = deadline(now, end, base, true);
+            }
+            assert_eq!(end, 128 + base * 2);
+            assert_eq!(deadline(129, end, base, false), 129 + base);
+            assert_eq!(deadline(end, end, base, true), end + base);
+        }
+    }
+    #[test]
+    fn immunity_applies_to_future_slows_and_antidote_has_per_player_cooldown() {
+        let mut p = Player {
+            class: Some(0),
+            max_hp: 100,
+            hp: 20.,
+            ..Default::default()
+        };
+        p.stats.slow_until = 100;
+        let f = Formula {
+            duration: 6 * HZ,
+            tonic: Tonic {
+                immunity: 0.9,
+                ..Default::default()
+            },
+            ..Default::default()
+        };
+        assert_eq!(p.medicate(1, f), 0.);
+        assert_eq!(p.stats.slow_until, 100);
+        assert_eq!(p.slow_duration(2, 2 * HZ), 13);
+        assert_eq!(p.slow_duration(1 + 6 * HZ, 2 * HZ), 2 * HZ);
+        let antidote = Formula {
+            cleanse: true,
+            purge: 0.05,
+            ..Default::default()
+        };
+        assert_eq!(p.medicate(2, antidote), 4.);
+        assert_eq!(p.stats.slow_until, 0);
+        p.stats.slow_until = 999;
+        assert_eq!(p.medicate(2 + 2 * HZ - 1, antidote), 0.);
+        assert_eq!(p.stats.slow_until, 0);
+        p.stats.slow_until = 999;
+        assert_eq!(p.medicate(2 + 2 * HZ, antidote), 4.);
+    }
+    #[test]
+    fn barrier_break_grants_ten_armor_for_three_seconds_without_stacking() {
+        let mut p = Player {
+            class: Some(0),
+            max_hp: 100,
+            hp: 100.,
+            ..Default::default()
+        };
+        let f = Formula {
+            fracture: 10.,
+            barrier: 15.,
+            serum: 10.,
+            duration: 6 * HZ,
+            tonic: Tonic {
+                armor: 6.,
+                ..Default::default()
+            },
+            ..Default::default()
+        };
+        for _ in 0..50 {
+            p.medicate(1, f);
+        }
+        assert_eq!(p.protection.shield, 25.);
+        assert_eq!(p.armor(), 16.);
+        p.hit(2, 30.);
+        assert_eq!(p.armor(), 26.);
+        p.medicate(3, f);
+        p.hit(4, 32.);
+        assert_eq!(p.armor(), 26.);
+        p.expire_drugs(3 + 3 * HZ);
+        assert_eq!(p.armor(), 26.);
+        p.expire_drugs(4 + 3 * HZ);
+        assert_eq!(p.armor(), 16.);
     }
 }

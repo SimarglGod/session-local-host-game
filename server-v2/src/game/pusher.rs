@@ -462,7 +462,7 @@ impl Player {
                 now + 1
             };
             self.boost_until = now + (3 + self.skill(59)) * HZ;
-            self.protection.shield += 30. * self.skill(60) as f32 * self.shield();
+            self.replenish(Source::Shift, 30. * self.skill(60) as f32 * self.shield());
         }
         if !(self.fire || self.control.press)
             || self.kit.stock == 0
@@ -745,7 +745,7 @@ impl Game {
                         let n = p.physics.blocks.entry(w.id).or_default();
                         if *n < 25 {
                             *n += 1;
-                            p.protection.shield += 2.;
+                            p.convert(Source::Resonance, 2.);
                         }
                     }
                     if reflect || p.skill(68) > 0 {

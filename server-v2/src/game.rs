@@ -6,6 +6,8 @@ use std::collections::BTreeMap;
 
 mod abilities;
 mod arsenal;
+mod barrier;
+use barrier::{Barriers, Source};
 mod campaign;
 mod combat;
 mod context;
@@ -172,6 +174,8 @@ pub struct Player {
     pub hp: f32,
     max_hp: u32,
     pub protection: Protection,
+    #[serde(skip_serializing_if = "Barriers::empty")]
+    barriers: Barriers,
     downed_until: u32,
     dead: bool,
     rescue: u32,
@@ -313,11 +317,13 @@ impl Player {
         let amount = amount - absorbed;
         let barrier = self.protection.shield;
         let lost = self.protection.damage(&mut self.hp, now, amount, armor);
+        let blocked = barrier - self.protection.shield;
+        self.barriers.spend(&mut self.protection.shield, blocked);
         if barrier > 0. && self.protection.shield <= 0. && self.deploy.accel {
             self.stats.adrenaline = now + 2 * HZ;
         }
-        if barrier > 0. && self.protection.shield <= 0. && self.clinic.break_armor > now {
-            self.stats.armor_buffs.push_back(now + 4 * HZ);
+        if barrier > 0. && self.protection.shield <= 0. {
+            self.shield_broken(now);
         }
         if self.hp == 0. && self.class == Some(7) && self.legend(5) > 0 {
             self.rewind(now);
@@ -801,9 +807,7 @@ impl Game {
         }
         self.tick += 1;
         for p in self.players.values_mut() {
-            if p.stats.tonic.until <= self.tick {
-                p.stats.tonic = Default::default();
-            }
+            p.expire_drugs(self.tick);
         }
         while self
             .journal

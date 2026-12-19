@@ -306,7 +306,7 @@ impl Game {
             }
             "barrier" => {
                 for p in self.players.values_mut().filter(|p| p.hp > 0.) {
-                    p.protection.shield += 100.;
+                    p.bank(Source::Sandbox, 100., f32::MAX);
                     self.journal
                         .record(self.tick, "barrier", id, p.id, [p.x, p.y], 100.);
                 }

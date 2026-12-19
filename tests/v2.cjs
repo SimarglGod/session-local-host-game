@@ -364,7 +364,14 @@ async function specialists(url){
         await page.keyboard.press('KeyV');
         await page.waitForFunction(()=>me.kit.profile===1);
       }
-      if(i===7)await page.screenshot({path:join(out,'grant.png')});
+      if(i===7){
+        await page.screenshot({path:join(out,'grant.png')});
+        for(const id of ['patcher.wave.009','patcher.wave.010','patcher.wave.011','patcher.wave.094']){
+          await page.selectOption('#talent',id);
+          await page.click('#give');
+          await page.waitForFunction(key=>me.levels[key]===1,id);
+        }
+      }
       await page.keyboard.press('F2');
       await page.mouse.move(820,345);
       if(i===0)await page.mouse.down();
@@ -436,7 +443,16 @@ async function specialists(url){
       await page.keyboard.up('Tab');
       if(i===7){
         await page.waitForSelector('#controls',{state:'hidden'});
+        await page.waitForFunction(()=>me.kit.anchor);
+        await page.keyboard.press('Shift');
+        await page.waitForFunction(()=>me.stats.tonic.armor===6 && me.barriers?.injection===15);
         await page.keyboard.down('KeyQ');
+        await page.waitForSelector('#controls .sheetTonics');
+        assert.match(await page.textContent('#controls .sheetTonics'),/Регенерация \+2 HP\/с/);
+        assert.match(await page.textContent('#controls .sheetTonics'),/Броня \+6/);
+        assert.match(await page.textContent('#controls .sheetBarriers'),/Защитный препарат · 15 HP/);
+        assert.match(await page.textContent('#controls .sheetNotice'),/Доза ×3 · Лечение 12 HP/);
+        await page.screenshot({path:join(out,'therapy.png')});
         await page.waitForSelector('#controls .sheetNotice');
         assert.match(await page.textContent('#controls'),/Урон шприца/);
         await page.keyboard.up('KeyQ');
@@ -497,11 +513,15 @@ async function mapsAndModes(url){
     await page.click('#sandbox [data-action=strike]');
     await page.waitForFunction(()=>state.threats.length>0);
     await page.click('#sandbox [data-action=barrier]');
-    await page.waitForFunction(()=>me.protection.shield===100);
+    await page.waitForFunction(()=>me.protection.shield===100 && me.barriers?.sandbox===100);
+    await page.keyboard.down('Tab');
+    await page.waitForSelector('#controls .sheetBarriers');
+    assert.match(await page.locator('#controls .sheetBarriers').textContent(),/Песочница · 100 HP/);
+    await page.keyboard.up('Tab');
     await page.screenshot({path:join(out,'complex.png')});
     const session=await page.evaluate(()=>state.session);
     await page.click('#sandbox [data-action=reset]');
-    await page.waitForFunction(id=>state.session===id+1 && me.protection.shield===0,session);
+    await page.waitForFunction(id=>state.session===id+1 && me.protection.shield===0 && !me.barriers,session);
     assert.deepEqual(errors,[]);
     await page.click('#back');
     await page.waitForSelector('#lobby');

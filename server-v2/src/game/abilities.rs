@@ -137,7 +137,7 @@ impl Player {
                     } else {
                         tick + 1
                     };
-                    self.protection.shield += 30. * self.skill(74) as f32 * self.shield();
+                    self.replenish(Source::Shift, 30. * self.skill(74) as f32 * self.shield());
                     if self.skill(76) > 0 {
                         self.stats.slow_until = 0;
                     }
@@ -423,7 +423,8 @@ impl Game {
                             * (1. - p.stats.aura.resistance)
                             / (1. + p.bonus("common.resistance") + 0.20 * p.project(3)))
                             as u32;
-                        p.stats.slow_until = p.stats.slow_until.max(now + duration);
+                        p.stats.slow_until =
+                            p.stats.slow_until.max(now + p.slow_duration(now, duration));
                     }
                     if amount > 0. {
                         self.journal

@@ -32,6 +32,37 @@ const sheets=(()=>{
     }
     out.replaceChildren(table);
   }
+  const sources={
+    aura:'Барьерная аура',generator:'Генератор',station:'Медстанция',module:'Барьерный модуль',
+    injection:'Защитный препарат',serum:'Боевая сыворотка',buffer:'Аварийный буфер',
+    shift:'Shift',shared_shift:'Shift Деплойера',overload:'Перегрузка',reserve:'Резерв',
+    health_reserve:'Резерв здоровья',medical_surplus:'Избыточная помощь',
+    protective_surplus:'Защитный избыток',beam:'Энергетический барьер',
+    resonance:'Защитный резонанс',sandbox:'Песочница'
+  };
+  const tonics=[['regen','Регенерация'],['moving','Лечение в движении'],['armor','Броня'],
+    ['damage','Урон'],['speed','Скорость'],['rate','Темп атак'],['haste','ПКМ и Shift'],
+    ['reload','Перезарядка'],['immunity','Сопротивление замедлению']];
+  function effects(nodes){
+    const shields=Object.entries(me.barriers||{});
+    if(shields.length){
+      const group=el('div','sheetProjects sheetBarriers');
+      group.append(el('strong','sheetLabel','Щит'));
+      for(const [key,hp] of shields){
+        group.append(el('span','',(sources[key]||key)+' · '+format(hp)+' HP'));
+      }
+      nodes.push(group);
+    }
+    const tonic=me.stats.tonic,group=el('div','sheetProjects sheetTonics');
+    for(const [i,end] of (tonic?.expires||[]).entries()){
+      if(end<=state.tick || !tonics[i])continue;
+      const [key,name]=tonics[i],v=tonic[key];
+      const bonus=key==='regen'?format(v)+' HP/с':key==='armor'?format(v):format(100*v)+'%';
+      const time=Math.ceil((end-state.tick)*10/config.hz)/10;
+      group.append(el('span','',name+' +'+bonus+' · '+format(time)+' с'));
+    }
+    if(group.children.length)nodes.push(group);
+  }
   function sheet(){
     const panel=$('controls'),formula=me.class===7&&keys.has('KeyQ');
     panel.hidden=!keys.has('Tab')&&!formula;
@@ -45,10 +76,13 @@ const sheets=(()=>{
     top.append(name,el('small','',Math.ceil(me.hp)+' / '+me.max_hp+' HP   ·   Щит '+Math.ceil(me.protection.shield)));
     const copy=el('div','sheetGuide',describe(me.class));
     const nodes=[top,copy];
+    effects(nodes);
     if(me.class===7){
       const [factor,doubled,extra]=k.formula||[];
-      const line='Доза ×'+factor+(extra?'   ·   ×'+doubled+' с шансом '+extra+'%':'')+
-        (s?.needle?'   ·   Лечение за дозу '+format(s.needle[0])+'   ·   Урон шприца '+format(s.needle[1]):'')+
+      const dose=n=>'×'+n+(s?.needle?' · Лечение '+format(s.needle[0]*n)+' HP':'');
+      const line='Доза '+(extra===100?dose(doubled):dose(factor))+
+        (extra>0&&extra<100?'   /   '+extra+'% на '+dose(doubled):'')+
+        (s?.needle?'   ·   Урон шприца '+format(s.needle[1]):'')+
         '   ·   Мутации '+k.mutations;
       nodes.push(el('div','sheetNotice',line));
       if(me.levels['patcher.wave.103'])nodes.push(el('div','sheetRisk','Обычные шприцы ранят союзников. Включите ПКМ для безопасного лечения.'));

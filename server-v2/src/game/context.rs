@@ -124,7 +124,7 @@ impl Game {
                 0.
             };
             if now % (3 * HZ) == 0 && p.hp > 0. {
-                p.protection.shield += p.stats.aura.shield * p.shield();
+                p.replenish(Source::Aura, p.stats.aura.shield * p.shield());
             }
         }
         for u in &mut self.field.units {
@@ -133,7 +133,8 @@ impl Game {
                 combat::heal(&mut u.hp, u.max_hp, u.aura.regen);
             }
             if now % (3 * HZ) == 0 {
-                u.shield += u.aura.shield;
+                u.barriers
+                    .refresh(&mut u.shield, Source::Aura, u.aura.shield);
             }
         }
     }
@@ -326,7 +327,7 @@ impl Player {
         let gain = combat::heal(&mut self.hp, self.max_hp as f32, heal);
         if self.hp > 0. && self.class == Some(2) && self.legend(11) > 0 {
             let cap = self.max_hp as f32 * 0.5;
-            self.protection.shield += (heal - gain).min((cap - self.protection.shield).max(0.));
+            self.bank(Source::ProtectiveSurplus, heal - gain, cap);
         }
     }
     fn rings(&self, now: u32, pos: [f32; 2], out: &mut Vec<Ring>) {
@@ -382,7 +383,10 @@ impl Player {
                 now + 1
             };
             self.overload_until = now + self.duration(2.6, "context.secondary_duration");
-            self.protection.shield += 30. * self.skill(67) as f32 * self.shield();
+            self.replenish(
+                Source::Overload,
+                30. * self.skill(67) as f32 * self.shield(),
+            );
             if self.legend(12) > 0 {
                 self.shift_until = self.shift_until.saturating_sub(3 * HZ);
             }

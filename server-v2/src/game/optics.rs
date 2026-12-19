@@ -82,7 +82,7 @@ impl Player {
         }
         if std::mem::take(&mut self.shift) && now >= self.shift_until {
             self.boost_until = now + (4 + self.skill(52)) * HZ;
-            self.protection.shield += 30. * self.skill(54) as f32 * self.shield();
+            self.replenish(Source::Shift, 30. * self.skill(54) as f32 * self.shield());
             self.optics.shifts.retain(|&t| t > now);
             self.optics.shifts.push(now + self.cd(10, true));
             self.shift_until = if self.optics.shifts.len() > self.skill(56) as usize {
@@ -430,7 +430,7 @@ impl Game {
                     if p.skill(43) > 0 {
                         p.restore(2.);
                     }
-                    p.protection.shield += 2. * p.skill(44) as f32 * p.shield();
+                    p.convert(Source::Beam, 2. * p.skill(44) as f32);
                     false
                 });
             }

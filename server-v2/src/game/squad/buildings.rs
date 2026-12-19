@@ -295,11 +295,11 @@ fn controls(
         }
         let amount = (25. + 5. * units.iter().filter(|u| u.turret).count() as f32)
             * (1. + 0.25 * p.skill(94) as f32);
-        p.protection.shield += amount * p.shield();
+        p.replenish(Source::Shift, amount * p.shield());
         p.boost_until = t + 4 * HZ;
         if p.skill(97) > 0 {
             for u in units.iter_mut().filter(|u| u.turret) {
-                u.shield += amount;
+                u.barriers.refresh(&mut u.shield, Source::Shift, amount);
             }
         }
         if p.skill(98) > 0 {
@@ -550,7 +550,7 @@ impl Game {
             };
             d.triple = target.id == id && target.boost_until > t && w(96) > 0.;
             if target.id != id && (target.x - px).hypot(target.y - py) <= 240. && target.hp > 0. {
-                target.protection.shield += share;
+                target.replenish(Source::SharedShift, share * target.shield());
             }
             let mut best = [None; 9];
             let nets: Vec<_> = units
@@ -558,7 +558,7 @@ impl Game {
                 .filter(|u| u.turret && !u.disabled && u.dist(target.x, target.y) <= 180.)
                 .map(|u| u.component)
                 .collect();
-            d.cover = cover && !nets.is_empty();
+            target.deploy.cover = cover && !nets.is_empty();
             for (i, u) in units
                 .iter()
                 .enumerate()
@@ -603,7 +603,8 @@ impl Game {
                     u.building.work +=
                         combat::heal(&mut target.hp, target.max_hp as f32, amount) / 100.;
                     if t % (3 * HZ) == 0 && w(55) > 0. {
-                        target.protection.shield += 10. * u.building.effect;
+                        target
+                            .replenish(Source::Station, 10. * u.building.effect * target.shield());
                     }
                 }
             }
@@ -620,14 +621,15 @@ impl Game {
                 if t + (3. * HZ as f32 / (1. + 0.2 * w(59))) as u32 == u.building.pulse
                     && target.hp > 0.
                 {
-                    target.protection.shield = target
-                        .protection
-                        .shield
-                        .max(20. * (1. + 0.2 * w(58)) * u.building.effect);
+                    target.replenish(
+                        Source::Generator,
+                        20. * (1. + 0.2 * w(58)) * u.building.effect * target.shield(),
+                    );
                 }
             } else {
                 d.pool = None;
             }
+            let d = &mut target.deploy;
             if let Some(i) = best[6] {
                 let strength = units[i].building.effect * (1. + 0.2 * w(71)) * (1. + w(76));
                 d.damage = 0.1 * strength;
@@ -703,7 +705,7 @@ impl Game {
             }
             let b = &mut units[j];
             b.building.pool = supply;
-            b.shield = b.shield.max(shield);
+            b.barriers.refresh(&mut b.shield, Source::Generator, shield);
             if let Some(i) = station {
                 let amount = combat::heal(&mut b.hp, b.max_hp, heal);
                 if amount > 0. && b.hp == b.max_hp && w(57) > 0. {

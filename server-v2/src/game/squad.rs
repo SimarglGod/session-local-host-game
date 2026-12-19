@@ -15,6 +15,8 @@ pub(super) struct Unit {
     #[serde(skip)]
     pub aura: context::Support,
     pub shield: f32,
+    #[serde(skip_serializing_if = "Barriers::empty")]
+    pub barriers: Barriers,
     pub hp: f32,
     pub max_hp: f32,
     pub turret: bool,
@@ -48,6 +50,7 @@ impl Unit {
             y,
             hp,
             shield: 0.,
+            barriers: Default::default(),
             aura: Default::default(),
             max_hp: hp,
             turret,
@@ -87,6 +90,7 @@ impl Unit {
                 .map_or(0., |pool| pool.absorb(amount));
         let blocked = self.shield.min(amount);
         self.shield -= blocked;
+        self.barriers.spend(&mut self.shield, blocked);
         let lost = (amount - blocked).min(self.hp);
         self.hp -= lost;
         if lost > 0. {
@@ -94,7 +98,8 @@ impl Unit {
         }
         if self.hp == 0. && self.building.reserve {
             self.hp = 1.;
-            self.shield += self.max_hp * 0.2;
+            self.barriers
+                .refresh(&mut self.shield, Source::Reserve, self.max_hp * 0.2);
             self.building.reserve = false;
             self.building.spent = true;
         }
