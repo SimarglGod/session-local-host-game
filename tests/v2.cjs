@@ -447,7 +447,10 @@ async function specialists(url){
       await page.keyboard.up('Tab');
       if(i===7){
         await page.waitForSelector('#controls',{state:'hidden'});
-        await page.waitForFunction(()=>me.kit.anchor);
+        // The second warning overlaps the first available four-second anchor.
+        // Its 24 damage can consume the whole 15 HP reserve between snapshots.
+        // Inspect the fresh dose in the gap between strikes.
+        await page.waitForFunction(()=>me.kit.anchor && me.hp>0 && state.threats.length===0);
         await page.keyboard.press('Shift');
         await page.waitForFunction(()=>me.stats.tonic.armor===6 && me.barriers?.injection===15);
         await page.keyboard.down('KeyQ');
