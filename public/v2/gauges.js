@@ -12,7 +12,7 @@ const Gauges=(()=>{
   }
   function text(s,x,y,size=13,color=paper,align='left',max=440){
     ctx.fillStyle=color;ctx.font='600 '+size+'px "Segoe UI",sans-serif';
-    ctx.textAlign=align;ctx.fillText(s,x,y,max);
+    ctx.textAlign=align;ctx.fillText(Comms.hints(String(s)),x,y,max);
   }
   function rail(x,y,w,h,f,color,n=1,r=3){
     box(x,y,w,h,track,r);box(x,y,w*unit(f),h,color,r);

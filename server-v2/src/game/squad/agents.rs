@@ -271,6 +271,12 @@ pub(in crate::game) struct AgentShot {
     melee: Option<(u32, [f32; 2])>,
 }
 
+#[cfg(test)]
+impl AgentShot {
+    pub(in crate::game) fn damage(&self) -> f32 {
+        self.damage
+    }
+}
 pub(super) fn attack(
     u: &mut Unit,
     p: &Player,
@@ -542,6 +548,7 @@ impl Game {
         let escort = 0.3 * owner.legend(12) as f32;
         let order = owner.kit.order;
         let mut repair = vec![];
+        let mut interceptions = Interceptions::default();
         for u in self
             .field
             .units
@@ -550,7 +557,7 @@ impl Game {
         {
             if w(28) > 0. && u.agent.intercept <= t {
                 let mut count = 0;
-                self.bullets.retain(|b| {
+                interceptions.retain(&mut self.bullets, |b| {
                     if count <= skills[30] && b.kind == "hostile" && u.dist(b.x, b.y) < 100. {
                         count += 1;
                         false
@@ -579,6 +586,7 @@ impl Game {
                 repair.push((u.id, u.x, u.y));
             }
         }
+        interceptions.finish(&mut self.bullets);
         for p in self.players.values_mut() {
             let nearby = self
                 .field

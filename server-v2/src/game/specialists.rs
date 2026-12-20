@@ -276,10 +276,34 @@ impl Game {
     pub(super) fn specialists(&mut self) {
         let now = self.tick;
         self.field.lines.retain(|l| l.until > now);
+        #[cfg(test)]
+        let at = std::time::Instant::now();
         self.squad();
+        #[cfg(test)]
+        {
+            self.stage_times[2] = at.elapsed().as_nanos() as u64;
+        }
+        #[cfg(test)]
+        let at = std::time::Instant::now();
         self.compiler();
+        #[cfg(test)]
+        {
+            self.stage_times[3] = at.elapsed().as_nanos() as u64;
+        }
+        #[cfg(test)]
+        let at = std::time::Instant::now();
         self.patcher();
+        #[cfg(test)]
+        {
+            self.stage_times[4] = at.elapsed().as_nanos() as u64;
+        }
+        #[cfg(test)]
+        let at = std::time::Instant::now();
         self.pusher();
+        #[cfg(test)]
+        {
+            self.stage_times[5] = at.elapsed().as_nanos() as u64;
+        }
         for p in self.players.values_mut() {
             p.control.press = false;
             p.control.action = None;

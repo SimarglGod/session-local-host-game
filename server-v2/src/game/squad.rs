@@ -6,6 +6,88 @@ pub(super) use agents::{AgentShot, Army};
 pub(super) use buildings::{Deployment, Strike};
 use specialists::{Action, Line};
 
+// Interceptors operate in unit order and each sees the remaining hostile
+// shots in insertion order. Index only on first use, then compact the full
+// projectile buffer once. Reflected shots survive but leave the hostile set.
+#[derive(Default)]
+struct Interceptions {
+    active: Option<Vec<usize>>,
+    removed: Vec<usize>,
+}
+impl Interceptions {
+    fn retain(&mut self, shots: &mut [Bullet], mut keep: impl FnMut(&mut Bullet) -> bool) {
+        let active = self.active.get_or_insert_with(|| {
+            shots
+                .iter()
+                .enumerate()
+                .filter_map(|(i, b)| (b.kind == "hostile").then_some(i))
+                .collect()
+        });
+        active.retain(|&i| {
+            let b = &mut shots[i];
+            if !keep(b) {
+                self.removed.push(i);
+                return false;
+            }
+            b.kind == "hostile"
+        });
+    }
+    fn finish(mut self, shots: &mut Vec<Bullet>) {
+        if self.removed.is_empty() {
+            return;
+        }
+        self.removed.sort_unstable();
+        let mut next = self.removed.into_iter().peekable();
+        let mut index = 0;
+        shots.retain(|_| {
+            let keep = next.peek() != Some(&index);
+            if !keep {
+                next.next();
+            }
+            index += 1;
+            keep
+        });
+    }
+}
+
+#[test]
+fn ordered_interceptors_preserve_reflections_and_friendly_shots() {
+    let mut shots: Vec<_> = (1..=10)
+        .map(|id| Bullet {
+            id,
+            owner: 1,
+            kind: if id % 3 == 0 { "bullet" } else { "hostile" },
+            expires: 40,
+            r: 3.,
+            x: 0.,
+            y: 0.,
+            vx: 2.,
+            vy: 3.,
+            flight: Default::default(),
+            ignore: None,
+        })
+        .collect();
+    let mut sweep = Interceptions::default();
+    sweep.retain(&mut shots, |b| {
+        if b.id == 4 {
+            b.kind = "missile";
+        }
+        !matches!(b.id, 2 | 8)
+    });
+    let mut seen = vec![];
+    sweep.retain(&mut shots, |b| {
+        seen.push(b.id);
+        b.id != 1
+    });
+    sweep.finish(&mut shots);
+    assert_eq!(seen, [1, 5, 7, 10]);
+    assert_eq!(
+        shots.iter().map(|b| b.id).collect::<Vec<_>>(),
+        [3, 4, 5, 6, 7, 9, 10]
+    );
+    assert_eq!(shots[1].kind, "missile");
+}
+
 #[derive(Serialize)]
 pub(super) struct Unit {
     pub id: u32,

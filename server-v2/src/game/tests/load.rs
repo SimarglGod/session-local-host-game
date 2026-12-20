@@ -19,10 +19,31 @@ fn run_observed(
     enemies: usize,
     bullets: usize,
     seconds: u32,
+    observe: impl FnMut(&mut Game, f64),
+) -> Value {
+    trial(players, enemies, bullets, seconds, true, observe)
+}
+
+fn trial(
+    players: usize,
+    enemies: usize,
+    bullets: usize,
+    seconds: u32,
+    stacked: bool,
     mut observe: impl FnMut(&mut Game, f64),
 ) -> Value {
     let mut g = room("campus", Mode::Sandbox, players);
-    for &id in talents::ACTIVE {
+    if !stacked {
+        let case=serde_json::from_value(json!({"map":"campus","count":0,"wave":20,"difficulty":1,"seed":211,"enemy":"reptiloid"})).unwrap();
+        g.experiment(1, case).unwrap();
+        // Artificial durable targets keep all eight roles active for 60 s,
+        // with real contact, wall, projectile, support and damage processing.
+        for p in g.players.values_mut() {
+            p.max_hp = 100_000;
+        }
+        g.objectives[0].max_hp = 100_000.;
+    }
+    for &id in talents::ACTIVE.iter().filter(|_| stacked) {
         let c = &g.catalog.cards[id];
         let player = CLASSES.iter().position(|k| *k == c.scope).unwrap() + 1;
         if player <= players {
@@ -36,6 +57,8 @@ fn run_observed(
     let (mut fronts, mut shocks, mut echoes, mut shots) = (0, 0, 0, 0);
     let mut full = Vec::new();
     let mut encoding = Vec::new();
+    let mut packing = Vec::new();
+    let mut compression = Vec::new();
     let mut stream = stream::Stream::default();
     stream.front_tables = true;
     let mut last = None;
@@ -58,7 +81,7 @@ fn run_observed(
             p.control.press = tick % HZ == 1;
             p.shift = tick % (5 * HZ) == 0;
         }
-        g.objectives[0].hp = DEV_MAX;
+        g.objectives[0].hp = g.objectives[0].max_hp;
         while g.enemies.len() < enemies {
             let [x, y] = g.map.esp[rng.random_range(0..g.map.esp.len())];
             let art = if rng.random_ratio(1, 8) {
@@ -71,7 +94,15 @@ fn run_observed(
             } else {
                 [cx + rng.random_range(-310.0..310.0), cy - 170.]
             };
-            g.spawn(art, pos).unwrap();
+            if stacked {
+                g.spawn(art, pos).unwrap();
+            } else {
+                let idx = campaign::roster()
+                    .iter()
+                    .position(|v| v.key == art)
+                    .unwrap();
+                g.spawn_profile(idx, pos);
+            }
         }
         while g.bullets.len() < bullets {
             let angle = rng.random_range(0.0..std::f32::consts::TAU);
@@ -97,8 +128,12 @@ fn run_observed(
         let logic = start.elapsed().as_secs_f64() * 1e6;
         observe(&mut g, logic);
         if g.snapshot_due() {
+            let begin = Instant::now();
             let frame = stream.publish(&g, last.is_some());
+            let assembled = Instant::now();
             let packet = frame.wire(last, true);
+            packing.push(assembled.duration_since(begin).as_secs_f64() * 1e6);
+            compression.push(assembled.elapsed().as_secs_f64() * 1e6);
             assert!(!packet.is_empty());
             uncompressed_bytes += frame.select(last).len();
             last = Some(frame.id);
@@ -119,7 +154,31 @@ fn run_observed(
         "peaks":{"fronts":fronts,"aftershocks":shocks,"echoes":echoes,"bullets":shots},
         "elapsed_s":elapsed,"frames":encoding.len(),"ticks_s":g.tick as f64/elapsed,"events":g.journal.seq,
         "uncompressed_bytes_s":uncompressed_bytes/seconds as usize,"bytes_per_second_per_client":bytes/seconds as usize,
-        "step_us":stats(sim),"tick_us":stats(full),"packet_us":stats(encoding)})
+        "serialize_us":stats(packing),"compression_us":stats(compression),"step_us":stats(sim),"tick_us":stats(full),"packet_us":stats(encoding)})
+}
+
+#[test]
+#[ignore = "three 60s repeats of the A-D density matrix"]
+fn pressure_matrix() {
+    assert!(!cfg!(debug_assertions));
+    let mut rows = vec![];
+    for (n, e, b) in [
+        (1, 100, 500),
+        (4, 300, 2000),
+        (8, 500, 5000),
+        (8, 1000, 10000),
+    ] {
+        trial(n, e, b, 2, false, |_, _| {});
+        for _ in 0..3 {
+            let row = trial(n, e, b, 60, false, |_, _| {});
+            println!("{n}/{e}/{b}: p95 {} us", row["tick_us"]["p95"]);
+            rows.push(row);
+        }
+        if let Some(dir) = std::env::var_os("FINISH_EVIDENCE") {
+            let path = std::path::PathBuf::from(dir).join("pressure.json");
+            std::fs::write(path,serde_json::to_string_pretty(&json!({"seed":211,"hz":HZ,"warmup_seconds":2,"wave":20,"talents":[],"durable_targets":true,"runs":rows})).unwrap()+"\n").unwrap();
+        }
+    }
 }
 
 #[test]
@@ -204,6 +263,70 @@ fn prism_replay() {
     assert_eq!(frames, 64);
     if let Some(writer) = output.as_mut() {
         writer.flush().unwrap();
+    }
+}
+
+#[test]
+#[ignore = "release stage timings and event order"]
+fn profile_stages() {
+    assert!(!cfg!(debug_assertions));
+    let mut stages: [Vec<f64>; 8] = Default::default();
+    let mut points = vec![];
+    let seconds = std::env::var("PROFILE_SECONDS").map_or(16, |v| v.parse().unwrap());
+    let mut digest = 0u64;
+    let report = run_observed(8, 500, 5000, seconds, |g, us| {
+        let mut sum = 0.;
+        for (i, t) in stages.iter_mut().enumerate().take(7) {
+            let v = g.stage_times[i] as f64 / 1000.;
+            t.push(v);
+            sum += v;
+        }
+        stages[7].push((us - sum).max(0.));
+        // Compare every newly recorded event, in order, independently of timing.
+        for e in g
+            .journal
+            .events
+            .iter()
+            .rev()
+            .take_while(|e| e.tick == g.tick)
+        {
+            for word in [
+                e.actor,
+                e.target,
+                e.amount.to_bits(),
+                e.x.to_bits(),
+                e.y.to_bits(),
+                e.tick,
+            ] {
+                digest = digest.rotate_left(9).wrapping_mul(65599) ^ word as u64;
+            }
+        }
+        if g.tick % HZ == 0 {
+            points.push(json!({"tick":g.tick,"events":g.journal.seq,"digest":digest,"bullets":g.bullets.len(),"fronts":g.field.front_count(),"hp":g.enemies.iter().map(|e|e.hp).sum::<f32>(),"ammo":g.players[&1].ammo}));
+        }
+    });
+    let names = [
+        "spatial",
+        "abilities_and_automation",
+        "squad",
+        "compiler",
+        "patcher",
+        "pusher",
+        "projectiles",
+        "other",
+    ];
+    let times: BTreeMap<_, _> = names.into_iter().zip(stages.map(stats)).collect();
+    if let Some(dir) = std::env::var_os("FINISH_EVIDENCE") {
+        let path = std::path::PathBuf::from(dir).join("stages.json");
+        std::fs::write(
+            path,
+            serde_json::to_string_pretty(
+                &json!({"seed":211,"report":report,"stages_us":times,"points":points}),
+            )
+            .unwrap()
+                + "\n",
+        )
+        .unwrap();
     }
 }
 

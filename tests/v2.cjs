@@ -20,6 +20,17 @@ assert.throws(()=>snapshotBytes(Uint8Array.from([4,1,0,0,0,0,0,0])));
 assert.throws(()=>snapshotBytes(Uint8Array.from([4,255,255,255,255,0])));
 assert.throws(()=>snapshotBytes(Uint8Array.from([4,1,0,0,0,240])));
 assert.equal(Buffer.from(snapshotBytes(Uint8Array.from([4,6,0,0,0,17,65,1,0]))).toString(),'AAAAAA');
+{
+  const restore=require('../public/v2/snapshot.js');
+  const field={echoes:[],aftershocks:[]};
+  const base={snapshot_id:3,session:2,tick:20,bullets:[],enemies:[],events:[],field};
+  const shots=Array.from({length:4096},(_,n)=>[101+n,n,350,120,-80]);
+  const burst={owner:1,kind:'bullet',expires:120,r:3,shots};
+  const delta={op:'delta',session:2,base_id:3,tick:22,moving:[],gone:[],bullets:[],enemies:[],events:[],field,bursts:[burst]};
+  const actual=restore(base,delta,64);
+  assert.deepEqual(actual.bullets,shots.map(([id,x,y,vx,vy])=>({id,x,y,vx,vy,owner:1,kind:'bullet',expires:120,r:3})));
+  assert.equal(restore(base,{...delta,bursts:[burst,burst]},64),null);
+}
 async function connect(url,hello={v:8}){
   const ws=new WebSocket(new URL('/ws',url).href.replace('http:','ws:'));
   ws.binaryType='arraybuffer';

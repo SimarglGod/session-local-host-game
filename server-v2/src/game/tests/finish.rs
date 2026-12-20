@@ -491,6 +491,63 @@ fn roster_observations_and_deaths() {
     assert_eq!(rows.len(), 74);
     evidence("encounters.json", json!(rows));
 }
+fn allies_with_project(class: usize, key: u8) -> Game {
+    let mut g = room("campus", Mode::Campaign, 1);
+    g.enemies.clear();
+    let p = g.players.get_mut(&1).unwrap();
+    p.class = Some(class);
+    p.spawn([1800., 2050.]);
+    p.control.cursor = 100.;
+    p.control.press = true;
+    g.install(key);
+    g.tick = 1;
+    g.specialists();
+    assert_eq!(g.field.units.len(), 1);
+    g
+}
+#[test]
+fn engineering_and_service_for_both_roles() {
+    for class in [3, 5] {
+        let mut g = allies_with_project(class, 5);
+        let max = if class == 3 { 150. } else { 225. };
+        let u = &mut g.field.units[0];
+        assert_eq!(u.max_hp, max);
+        u.hp = 50.;
+        let (x, y) = (u.x, u.y);
+        g.spawn("reptiloid", [x + 180., y]).unwrap();
+        g.tick = HZ;
+        g.specialists();
+        assert!((g.field.units[0].hp - (50. + 0.01 * max)).abs() < 0.001);
+        if class == 5 {
+            assert!((g.field.units[0].building_effect() - 1.2).abs() < 0.001);
+        } else {
+            assert!((g.field.agent_shots[0].damage() - 14.4).abs() < 0.001);
+        }
+        let mut g = allies_with_project(class, 7);
+        let u = &mut g.field.units[0];
+        u.hp = 50.;
+        let expected = 50. + 0.25 * u.max_hp;
+        g.rewards();
+        assert_eq!(g.field.units[0].hp, expected);
+    }
+}
+#[test]
+fn mobile_agents_and_duration() {
+    let mut g = allies_with_project(3, 3);
+    let u = &mut g.field.units[0];
+    u.x = 1500.;
+    u.y = 2050.;
+    g.tick = 2;
+    g.specialists();
+    assert!((g.field.units[0].x - 1500. - 260. * 1.15 / HZ as f32).abs() < 0.001);
+    let p = &g.players[&1];
+    let (x, y) = (p.x, p.y);
+    g.spawn("reptiloid", [x + 140., y]).unwrap();
+    bullet(&mut g, x - 39., y, 14.);
+    g.bullets.last_mut().unwrap().r = 7.;
+    g.projectiles();
+    assert_eq!(g.players[&1].stats.slow_until, g.tick + 106);
+}
 #[test]
 fn projects_in_isolation() {
     let mut rows = vec![];
@@ -596,7 +653,17 @@ fn projects_in_isolation() {
                 g.buy(1, 1, 1, 150, "any").unwrap();
                 assert_eq!(g.players[&1].wallet, 165);
             }
-            11 => near(p.offense(false).ordinary, 1.15),
+            11 => {
+                near(p.offense(false).ordinary, 1.15);
+                for (price, expected) in [
+                    (150, [60, 25, 15, 0, 0]),
+                    (300, [0, 40, 40, 20, 0]),
+                    (500, [0, 0, 30, 70, 0]),
+                ] {
+                    assert_eq!(g.offer_weights(p, "shop", price).unwrap(), expected);
+                }
+                assert_eq!(g.offer_weights(p, "boss", 0).unwrap(), [0, 0, 0, 0, 100]);
+            }
             12 => {
                 near(g.objectives[0].armor, 20.);
                 g.install(6);
@@ -604,12 +671,31 @@ fn projects_in_isolation() {
                 g.tick = HZ;
                 g.campaign_attacks();
                 near(g.objectives[0].protection.shield, 10.5);
+                g.enemies.clear();
+                let [x, y] = g.center();
+                for dx in [140., 181.] {
+                    g.spawn("reptiloid", [x + dx, y]).unwrap();
+                }
+                g.tick = 6 * HZ - 1;
+                g.campaign_attacks();
+                near(g.enemies[0].x, x + 140.);
+                g.tick += 1;
+                g.campaign_attacks();
+                near(g.enemies[0].x, x + 230.);
+                near(g.enemies[1].x, x + 181.);
             }
             13 => {
                 assert_eq!(p.magazine(), 50);
                 assert_eq!(p.charge_ticks(6), 320);
                 g.step();
                 assert_eq!(g.players[&2].missiles, 4);
+                let mut team = room("campus", Mode::Campaign, 8);
+                team.install(13);
+                team.step();
+                assert_eq!(team.players[&8].magazine(), 38);
+                for id in [4, 6, 7] {
+                    assert_eq!(team.players[&id].kit.stock, if id == 7 { 5 } else { 4 });
+                }
             }
             14 => {
                 assert_eq!(p.max_hp, 250);

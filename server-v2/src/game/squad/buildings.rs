@@ -1,4 +1,10 @@
 use super::*;
+#[cfg(test)]
+impl Unit {
+    pub(in crate::game) fn building_effect(&self) -> f32 {
+        self.building.effect
+    }
+}
 use std::sync::{Arc, Mutex};
 /// Each recipient references the same finite pool owned by the generator.
 /// Only the room simulation changes its balance. No reserve is allocated per player.
@@ -442,6 +448,7 @@ fn graph(units: &mut [Unit], p: &Player, t: u32, lines: &mut Vec<Line>, cache: &
             0.
         };
         b.effect = mega
+            * (1. + 0.2 * p.project(5))
             * (1. + 0.15 * lv + 0.1 * w(17) * u.level as f32)
             * (1. + node)
             * if net {
@@ -453,7 +460,6 @@ fn graph(units: &mut [Unit], p: &Player, t: u32, lines: &mut Vec<Line>, cache: &
         b.rate = (1. + 0.1 * lv) * (1. + 0.5 * boost) * (1. + node * w(73)) * (1. - 0.25 * w(102));
         if u.profile <= 2 {
             b.effect *= (1. + boost)
-                * (1. + 0.2 * p.project(5))
                 * (1. + 0.25 * p.legend(9) as f32 * u.level as f32)
                 * (1. + 0.5 * p.legend(10) as f32 * support.iter().filter(|&&a| a).count() as f32)
                 * (1. - 0.2 * w(100))
@@ -714,6 +720,7 @@ impl Game {
                 units[i].building.work += amount / 100.;
             }
         }
+        let mut interceptions = Interceptions::default();
         for j in 0..units.len() {
             let u = &units[j];
             if !u.turret || u.disabled {
@@ -722,7 +729,7 @@ impl Game {
             if u.profile == 5 && u.building.pulse <= t {
                 let mut count = 0;
                 let range = 210. * (1. + 0.25 * w(66)).sqrt();
-                self.bullets.retain(|b| {
+                interceptions.retain(&mut self.bullets, |b| {
                     if count <= skills[67]
                         && b.kind == "hostile"
                         && (u.dist(b.x, b.y) <= range
@@ -820,7 +827,7 @@ impl Game {
                 }
             }
             if wall && w(81) + w(83) > 0. || l.kind == "link" && w(28) > 0. {
-                self.bullets.retain_mut(|b| {
+                interceptions.retain(&mut self.bullets, |b| {
                     if b.kind != "hostile"
                         || contact(l.start, l.end, [b.x, b.y], b.r + l.width / 2. + 2.).is_none()
                     {
@@ -847,6 +854,7 @@ impl Game {
                 });
             }
         }
+        interceptions.finish(&mut self.bullets);
         self.field.strikes.retain(|s| {
             if t < s.until {
                 return true;

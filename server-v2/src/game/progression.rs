@@ -74,13 +74,7 @@ impl Game {
             .iter()
             .any(|o| o.kind == kind && !o.critical && o.hp > 0.)
     }
-    pub(super) fn draw(&mut self, id: u32, source: &str, price: u32, focus: &str) -> Result<()> {
-        let p = &self.players[&id];
-        let build = self.catalog.build(
-            CLASSES[p.class.unwrap()],
-            self.players.len(),
-            p.levels.iter().map(|(k, &v)| (k.as_str(), v)).collect(),
-        );
+    pub(super) fn offer_weights(&self, p: &Player, source: &str, price: u32) -> Result<[u32; 5]> {
         let mut weights: [u32; 5] = match price {
             150 => [70, 25, 5, 0, 0],
             300 => [0, 50, 40, 10, 0],
@@ -97,6 +91,16 @@ impl Game {
             weights[lo] -= shift;
             weights[hi] += shift;
         }
+        Ok(weights)
+    }
+    pub(super) fn draw(&mut self, id: u32, source: &str, price: u32, focus: &str) -> Result<()> {
+        let p = &self.players[&id];
+        let build = self.catalog.build(
+            CLASSES[p.class.unwrap()],
+            self.players.len(),
+            p.levels.iter().map(|(k, &v)| (k.as_str(), v)).collect(),
+        );
+        let weights = self.offer_weights(p, source, price)?;
         let count = match source {
             "boss" => 5,
             "wave" if p.w(9) > 0. => 4,

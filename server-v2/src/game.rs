@@ -515,6 +515,8 @@ pub struct Diagnostics {
     pub snapshots: u32,
 }
 pub struct Game {
+    #[cfg(test)]
+    stage_times: [u64; 8],
     messages: Vec<Value>,
     message_id: u64,
     scenario: Option<lab::Scenario>,
@@ -551,6 +553,8 @@ impl Default for Game {
         let flow = Flow::new(&map, 21., &[[1840., 2200.]]);
         Self {
             map,
+            #[cfg(test)]
+            stage_times: [0; 8],
             scenario: None,
             messages: vec![],
             message_id: 0,
@@ -933,12 +937,28 @@ impl Game {
             }
         }
         self.before_combat();
+        #[cfg(test)]
+        let clock = std::time::Instant::now();
         self.spatial.rebuild(&self.enemies);
+        #[cfg(test)]
+        {
+            self.stage_times[0] = clock.elapsed().as_nanos() as u64;
+        }
         self.abilities();
         self.geometry();
         self.automation();
+        #[cfg(test)]
+        {
+            self.stage_times[1] = clock.elapsed().as_nanos() as u64 - self.stage_times[0];
+        }
         self.specialists();
+        #[cfg(test)]
+        let projectiles = std::time::Instant::now();
         self.projectiles();
+        #[cfg(test)]
+        {
+            self.stage_times[6] = projectiles.elapsed().as_nanos() as u64;
+        }
         self.fire_effects();
         self.after_combat();
         self.commands();

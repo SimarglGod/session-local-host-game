@@ -27,6 +27,10 @@ async function save(page,name){
   fs.writeFileSync(join(out,name+'.webm'),Buffer.from(encoded,'base64'));
 }
 async function teacher(page,i){
+  if(await page.evaluate(()=>state.phase==='lost')){
+    await page.evaluate(()=>command('restart',{confirm:true}));
+    await page.waitForFunction(()=>state.phase==='practice'&&state.tick>0);
+  }
   const scenario=await page.evaluate(i=>({map:'campus',enemy:config.roster[i].key,count:1,wave:4*(i+1),difficulty:0,seed:211,trace:true}),i);
   await page.evaluate(data=>command('scenario',{case:data}),scenario);
   await page.waitForFunction(key=>state.enemies.some(e=>e.art===key),scenario.enemy);
@@ -37,6 +41,7 @@ async function teacher(page,i){
     await page.waitForTimeout(500);
     samples.push(await page.evaluate(()=>({tick:state.tick,player:[me.hp,me.x,me.y],enemy:state.enemies[0],zones:state.threats,shots:state.bullets.length})));
     if(n===4)await page.screenshot({path:join(out,name+'.png')});
+    if(await page.evaluate(()=>state.phase==='lost'))break;
   }
   await save(page,name);
   assert.ok(samples.at(-1).tick>samples[0].tick+192);
