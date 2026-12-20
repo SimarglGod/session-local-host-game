@@ -7,9 +7,46 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const out=process.env.SESSION_QA_OUTPUT||'tests/_browser/finish';
 fs.mkdirSync(out,{recursive:true});
+async function record(page,id,rate){
+  await page.evaluate(([id,rate])=>{
+    window.chunks=[];
+    const stream=$(id).captureStream(25);
+    window.video=new MediaRecorder(stream,{mimeType:'video/webm;codecs=vp8',videoBitsPerSecond:rate});
+    video.ondataavailable=e=>chunks.push(e.data);
+    video.start();
+  },[id,rate]);
+}
+async function save(page,name){
+  const encoded=await page.evaluate(async()=>{
+    const done=new Promise(r=>video.onstop=r);
+    video.stop();await done;
+    const reader=new FileReader();
+    const loaded=new Promise(r=>reader.onload=()=>r(reader.result.split(',')[1]));
+    reader.readAsDataURL(new Blob(chunks));return loaded;
+  });
+  fs.writeFileSync(join(out,name+'.webm'),Buffer.from(encoded,'base64'));
+}
+async function teacher(page,i){
+  const scenario=await page.evaluate(i=>({map:'campus',enemy:config.roster[i].key,count:1,wave:4*(i+1),difficulty:0,seed:211,trace:true}),i);
+  await page.evaluate(data=>command('scenario',{case:data}),scenario);
+  await page.waitForFunction(key=>state.enemies.some(e=>e.art===key),scenario.enemy);
+  const name='teacher-'+(i+1)+'-'+scenario.enemy;
+  await record(page,'arena',2550000);
+  const samples=[];
+  for(let n=0;n<16;n++){
+    await page.waitForTimeout(500);
+    samples.push(await page.evaluate(()=>({tick:state.tick,player:[me.hp,me.x,me.y],enemy:state.enemies[0],zones:state.threats,shots:state.bullets.length})));
+    if(n===4)await page.screenshot({path:join(out,name+'.png')});
+  }
+  await save(page,name);
+  assert.ok(samples.at(-1).tick>samples[0].tick+192);
+  fs.writeFileSync(join(out,name+'.json'),JSON.stringify({scenario,samples},null,2)+'\n');
+  console.log('PASS',name,samples.at(-1).tick);
+}
 async function capture(browser,i){
  const proc=spawn(resolve(process.argv[2]),['127.0.0.1:0'],{windowsHide:true,cwd:process.argv[3]||process.cwd()});
  const errors=[];
+ proc.stderr.on('data',data=>console.error(data.toString().slice(-600)));
  let page;
  try{
   const [output]=await once(proc.stdout,'data');
@@ -24,6 +61,11 @@ async function capture(browser,i){
   await page.click('#start');
   await page.waitForFunction(()=>state.phase==='practice'&&state.tick>1);
   assert.match(await page.title(),/клиент 2.1.1 · сервер 2.1.1/);
+  if(process.env.SESSION_TEACHERS){
+    for(let n=Number(process.env.SESSION_TEACHERS)-1;n<9;n++)await teacher(page,n);
+    assert.deepEqual(errors,[]);
+    return;
+  }
   await page.keyboard.press('F2');
   await page.click('#lab summary');
   await page.selectOption('[name=enemy]','resistor');
@@ -34,13 +76,7 @@ async function capture(browser,i){
   await page.click('#runCase');
   await page.waitForFunction(()=>state.enemies.length===1&&state.enemies[0].art==='resistor');
   await page.waitForSelector('#gauges',{state:'visible'});
-  await page.evaluate(()=>{
-    window.chunks=[];
-    const stream=$('gauges').captureStream(25);
-    window.video=new MediaRecorder(stream,{mimeType:'video/webm;codecs=vp8',videoBitsPerSecond:1100000});
-    video.ondataavailable=e=>chunks.push(e.data);
-    video.start();
-  });
+  await record(page,'gauges',1100000);
   const result={id:i,frames:[]};
   const frame=async label=>result.frames.push(await page.evaluate(label=>({label,tick:state.tick,hud:$('gauges').getAttribute('aria-label'),gauges:me.gauges,ammo:me.ammo,levels:me.levels}),label));
   await page.waitForTimeout(500);
@@ -68,14 +104,7 @@ async function capture(browser,i){
   await page.waitForFunction(t=>state.tick>=t,last,{timeout:35000});
   await frame('recovered');
   await page.waitForTimeout(500);
-  const encoded=await page.evaluate(async()=>{
-    const done=new Promise(r=>video.onstop=r);
-    video.stop();await done;
-    const reader=new FileReader();
-    const loaded=new Promise(r=>reader.onload=()=>r(reader.result.split(',')[1]));
-    reader.readAsDataURL(new Blob(chunks));return loaded;
-  });
-  fs.writeFileSync(join(out,'panel-'+i+'.webm'),Buffer.from(encoded,'base64'));
+  await save(page,'panel-'+i);
   if(i===0){
     await page.keyboard.press('F2');
     const [download]=await Promise.all([page.waitForEvent('download'),page.click('#saveCase')]);
@@ -91,7 +120,7 @@ async function capture(browser,i){
   assert.deepEqual(errors,[]);
   fs.writeFileSync(join(out,'panel-'+i+'.json'),JSON.stringify(result,null,2)+'\n');
   console.log('PASS',i,result.frames.map(f=>[f.tick,f.gauges.bars.length].join('/')).join(' '));
- }catch(e){console.error(errors,await page?.evaluate(()=>document.querySelector('#status')?.textContent));throw e;}
+ }catch(e){console.error(errors,await page?.evaluate(()=>[document.querySelector('#status')?.textContent,state?.wave,state?.phase,state?.enemies?.[0]?.art,config?.roster[8]?.key]));throw e;}
  finally{await page?.close();proc.kill();}
 }
 (async()=>{

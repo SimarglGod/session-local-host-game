@@ -45,6 +45,8 @@ struct Hello {
     lz4: bool,
     #[serde(default)]
     front_tables: bool,
+    #[serde(default)]
+    shot_tables: bool,
     token: Option<String>,
 }
 #[derive(Deserialize)]
@@ -275,7 +277,7 @@ async fn handle(mut ws: WebSocket, hub: Hub) {
     if hub
         .send(Request::Join(
             hello.token,
-            hello.front_tables,
+            hello.front_tables && hello.shot_tables,
             progress.clone(),
             tx,
         ))

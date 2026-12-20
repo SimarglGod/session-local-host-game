@@ -752,7 +752,7 @@ impl Game {
                         b.owner = p.id;
                         b.vx *= -1.;
                         b.vy *= -1.;
-                        b.flight.changed = true;
+                        b.flight.changed = now;
                         b.flight.power = 4. * (1. + 2. * p.legend(13) as f32);
                         b.flight.origin = w.id;
                         false

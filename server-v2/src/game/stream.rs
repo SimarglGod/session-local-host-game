@@ -72,6 +72,41 @@ impl Frame {
     }
 }
 
+// Preserve append order. One header per consecutive burst, including
+// redirected shots. No rounding, ID ranges or inferred hit decisions.
+#[derive(Serialize)]
+struct Burst {
+    owner: u32,
+    kind: &'static str,
+    expires: u32,
+    r: f32,
+    shots: Vec<(u32, f32, f32, f32, f32)>,
+}
+fn bursts(bullets: &mut Vec<&Bullet>) -> Vec<Burst> {
+    let mut groups = Vec::<Burst>::new();
+    if bullets.len() < 32 {
+        return groups;
+    }
+    for b in bullets.drain(..) {
+        if groups.last().is_none_or(|g| {
+            g.owner != b.owner || g.kind != b.kind || g.expires != b.expires || g.r != b.r
+        }) {
+            groups.push(Burst {
+                owner: b.owner,
+                kind: b.kind,
+                expires: b.expires,
+                r: b.r,
+                shots: Vec::new(),
+            });
+        }
+        groups
+            .last_mut()
+            .unwrap()
+            .shots
+            .push((b.id, b.x, b.y, b.vx, b.vy));
+    }
+    groups
+}
 #[derive(Serialize)]
 struct Changes<'a> {
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -96,6 +131,8 @@ struct Changes<'a> {
     #[serde(skip_serializing_if = "Vec::is_empty")]
     growth: Vec<(u32, f32, f32)>,
     bullets: Vec<&'a Bullet>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    bursts: Vec<Burst>,
     gone: Vec<u32>,
     events: Vec<&'a Event>,
 }
@@ -129,7 +166,7 @@ impl Stream {
             if previous.peek() == Some(&b.id) {
                 previous.next();
             }
-            if b.id > self.last_entity || b.homing() || b.flight.changed {
+            if b.id > self.last_entity || b.homing() || b.flight.changed > self.tick {
                 bullets.push(b);
             }
         }
@@ -162,6 +199,11 @@ impl Stream {
                 .filter(|e| e.art == "memleak")
                 .map(|e| (e.id, e.max_hp, e.r))
                 .collect(),
+            bursts: if self.front_tables {
+                bursts(&mut bullets)
+            } else {
+                Vec::new()
+            },
             bullets,
             gone,
             events: g

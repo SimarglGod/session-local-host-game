@@ -235,7 +235,7 @@ impl Game {
                                 b.kind = "bullet";
                                 b.vx *= -1.;
                                 b.vy *= -1.;
-                                b.flight.changed = true;
+                                b.flight.changed = now;
                                 b.flight.start = now;
                                 true
                             });
@@ -311,7 +311,11 @@ impl Game {
         let mut reserved: BTreeMap<u32, f32> = BTreeMap::new();
         // Impacts cannot add enemies during this pass. Once a field has cleared
         // the room, trajectories, wall collisions and expiration still run.
-        let has_targets = self.enemies.iter().any(|e| e.hp > 0.);
+        let mut first_live = 0;
+        // A hit can only shrink this set. Skip dead prefixes once per step.
+        // Cache empty swept segments only for unfiltered, straight shots.
+        let mut empty = [(0u32, [0u32; 5]); 256];
+        let mut epoch = 1u32;
         self.bullets.retain_mut(|b| {
             let spam = self
                 .players
@@ -325,7 +329,7 @@ impl Game {
                         b.vx = speed * dir.cos();
                         b.vy = speed * dir.sin();
                         b.flight.returned = true;
-                        b.flight.changed = true;
+                        b.flight.changed = now;
                         b.expires = now + now.saturating_sub(b.flight.start).max(1);
                         b.flight.passed.clear();
                     } else {
@@ -336,6 +340,10 @@ impl Game {
                     return false;
                 }
             }
+            while first_live < self.enemies.len() && self.enemies[first_live].hp <= 0. {
+                first_live += 1;
+            }
+            let has_targets = first_live < self.enemies.len();
             let rocket = b.homing();
             if rocket && has_targets {
                 let owner = &self.players[&b.owner];
@@ -378,7 +386,7 @@ impl Game {
             let y = b.y + b.vy / HZ as f32;
             if !rocket && b.kind != "hostile" && !self.map.free(x, y, b.r) {
                 if let Some(p) = spam {
-                    if b.wall(p, &self.map, x, y) {
+                    if b.wall(p, &self.map, x, now) {
                         return true;
                     }
                     b.end_path(p, &mut self.next, &mut spawned, now);
@@ -477,6 +485,21 @@ impl Game {
                     return false;
                 }
             } else if has_targets {
+                let key = [
+                    b.x.to_bits(),
+                    b.y.to_bits(),
+                    x.to_bits(),
+                    y.to_bits(),
+                    b.r.to_bits(),
+                ];
+                let slot = ((key[0] ^ key[1].rotate_left(11) ^ key[2].rotate_left(19) ^ key[3])
+                    .wrapping_mul(2654435761)
+                    >> 24) as usize;
+                if empty[slot] == (epoch, key) {
+                    b.x = x;
+                    b.y = y;
+                    return true;
+                }
                 let hit = self
                     .spatial
                     .nearby(b.x, b.y, b.r + b.vx.hypot(b.vy) / HZ as f32)
@@ -491,6 +514,7 @@ impl Game {
                     })
                     .min_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
                 if let Some((_, i)) = hit {
+                    epoch += 1;
                     arsenal::Impacts {
                         now,
                         enemies: &mut self.enemies,
@@ -521,7 +545,7 @@ impl Game {
                         }
                     }
                     if p.class == Some(0) {
-                        if b.continue_after(p, &self.enemies, i) {
+                        if b.continue_after(p, &self.enemies, i, now) {
                             b.x = x;
                             b.y = y;
                             return true;
@@ -529,6 +553,8 @@ impl Game {
                         b.end_path(p, &mut self.next, &mut spawned, now);
                     }
                     return false;
+                } else if b.ignore.is_none() && b.flight.passed.is_empty() {
+                    empty[slot] = (epoch, key);
                 }
             }
             b.x = x;

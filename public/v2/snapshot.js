@@ -38,7 +38,7 @@ function restoreSnapshot(base,patch,hz){
   if(patch.op==='full')return patch;
   if(!base || patch.session!==base.session || patch.base_id!==base.snapshot_id ||
      patch.tick<=base.tick || patch.tick-base.tick>4)return null;
-  const {moving,gone,base_id,growth,...next}=patch;
+  const {moving,gone,base_id,growth,bursts,...next}=patch;
   const {front_table:table,...field}=patch.field;
   if(table){
     if(!Array.isArray(table.rows)||!Array.isArray(table.paths)||!Array.isArray(table.sizes)||
@@ -72,6 +72,20 @@ function restoreSnapshot(base,patch,hz){
   }
   const removed=new Set(gone);
   const changed=new Map(patch.bullets.map(b=>[b.id,b]));
+  if(bursts){
+    if(!Array.isArray(bursts)||changed.size)return null;
+    for(const g of bursts){
+      if(!g||!Array.isArray(g.shots)||!Number.isSafeInteger(g.owner)||typeof g.kind!=='string'||
+         !Number.isSafeInteger(g.expires)||!Number.isFinite(g.r))return null;
+      const {owner,kind,expires,r}=g;
+      for(const row of g.shots){
+        if(!Array.isArray(row)||row.length!==5||!Number.isSafeInteger(row[0])||
+           !row.every(Number.isFinite)||changed.has(row[0]))return null;
+        const [id,x,y,vx,vy]=row;
+        changed.set(id,{id,owner,kind,expires,r,x,y,vx,vy});
+      }
+    }
+  }
   const bullets=[];
   // Match Rust f32 addition for every elapsed tick. No hit or expiry decisions here.
   const f=Math.fround;
@@ -88,7 +102,7 @@ function restoreSnapshot(base,patch,hz){
     }
     bullets.push({...b,x,y});
   }
-  bullets.push(...changed.values());
+  for(const shot of changed.values())bullets.push(shot);
   // The server appends stationary echoes. Their end tick is authoritative.
   const echoes=base.field.echoes.filter(e=>e.end>patch.tick).concat(patch.field.echoes);
   const aftershocks=base.field.aftershocks.filter(a=>a.end>patch.tick).concat(patch.field.aftershocks);

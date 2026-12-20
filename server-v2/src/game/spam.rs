@@ -18,7 +18,7 @@ pub(super) struct State {
 }
 #[derive(Default)]
 pub(super) struct Flight {
-    pub changed: bool,
+    pub changed: u32,
     pub power: f32,
     pub origin: u32,
     pub start: u32,
@@ -95,6 +95,12 @@ pub(super) fn radial(
     }
 }
 impl Player {
+    pub(super) fn spam_rate(&self) -> f32 {
+        (self.rate()
+            + 0.6 * self.skill(36) as f32
+            + self.legend(4) as f32 * 0.25 * (self.spam.streak / HZ) as f32)
+            * (1. - 0.3 * self.skill(37) as f32)
+    }
     fn reload_spam(
         &mut self,
         now: u32,
@@ -156,10 +162,7 @@ impl Player {
         } else {
             self.spam.streak.saturating_sub(2)
         };
-        let rate = self.rate()
-            * (1. + 0.6 * self.skill(36) as f32)
-            * (1. - 0.3 * self.skill(37) as f32)
-            * (1. + self.legend(4) as f32 * 0.25 * (self.spam.streak / HZ) as f32);
+        let rate = self.spam_rate();
         let mut due = vec![];
         self.spam.repeats.retain(|&(t, free)| {
             if t <= now {
@@ -351,7 +354,7 @@ impl Bullet {
             );
         }
     }
-    pub fn wall(&mut self, p: &Player, map: &Map, x: f32, _y: f32) -> bool {
+    pub fn wall(&mut self, p: &Player, map: &Map, x: f32, now: u32) -> bool {
         if !self.spam_active(p) || self.flight.bounce >= p.skill(16).max(p.legend(7)) {
             return false;
         }
@@ -362,14 +365,14 @@ impl Bullet {
             self.vy *= -1.;
         }
         self.flight.bounce += 1;
-        self.flight.changed = true;
+        self.flight.changed = now;
         if p.legend(7) > 0 {
             self.vx *= 1.15;
             self.vy *= 1.15;
         }
         true
     }
-    pub fn continue_after(&mut self, p: &Player, enemies: &[Enemy], i: usize) -> bool {
+    pub fn continue_after(&mut self, p: &Player, enemies: &[Enemy], i: usize, now: u32) -> bool {
         if !self.spam_active(p) {
             return false;
         }
@@ -390,7 +393,7 @@ impl Bullet {
                 let speed = self.vx.hypot(self.vy);
                 self.vx = speed * a.cos();
                 self.vy = speed * a.sin();
-                f.changed = true;
+                f.changed = now;
                 f.redirects += 1;
                 return true;
             }

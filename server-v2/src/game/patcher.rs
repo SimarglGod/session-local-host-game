@@ -213,10 +213,11 @@ struct Formula {
 impl Formula {
     fn mix(owner: &Player, dose: f32) -> Self {
         let w = |k| owner.skill(k) as f32;
-        let pos =
-            dose * potency(owner) * (1. + owner.bonus("patcher.positive")) * (1. + 2. * w(100));
+        let positive = owner.bonus("patcher.positive");
+        let base = dose * (1. + 2. * w(100));
+        let pos = base * potency(owner, positive);
         let rx = 1. + 2. * owner.legend(7) as f32;
-        let stim = pos * (1. + 0.5 * owner.level("patcher.wave.022") as f32);
+        let stim = base * potency(owner, positive + 0.5 * w(22));
         let mut result = Self {
             strength: (1. + 0.25 * w(77))
                 * (1. + w(83))
@@ -449,8 +450,7 @@ impl Game {
                     && p.reload == 0
                     && p.due(
                         now,
-                        5. * p.rate()
-                            * (1. + 0.6 * p.skill(98) as f32 + 0.5 * p.skill(103) as f32)
+                        5. * (p.rate() + 0.6 * p.skill(98) as f32 + 0.5 * p.skill(103) as f32)
                             * (1. - 0.3 * p.skill(99) as f32),
                     )
                 {
@@ -776,7 +776,7 @@ impl Cloud {
         }
     }
 }
-fn potency(p: &Player) -> f32 {
+fn potency(p: &Player, extra: f32) -> f32 {
     let types = [
         9, 10, 11, 12, 17, 18, 19, 20, 21, 24, 25, 26, 27, 28, 29, 30, 31,
     ]
@@ -786,9 +786,8 @@ fn potency(p: &Player) -> f32 {
         + usize::from(
             p.skill(53) + p.skill(54) + p.skill(55) + p.skill(56) + p.legend(11) + p.legend(12) > 0,
         );
-    (1. + 0.1 * p.legend(1) as f32 * types.saturating_sub(1) as f32)
+    (1. + 0.1 * p.legend(1) as f32 * types.saturating_sub(1) as f32 + p.skill(99) as f32 + extra)
         * (1. - 0.25 * p.skill(98) as f32)
-        * (1. + p.skill(99) as f32)
 }
 fn mutate(p: &mut Player, f: Formula, rng: &mut StdRng) {
     let start = rng.random_range(0..3);
@@ -927,8 +926,7 @@ impl Enemy {
             c.stacks = (c.stacks + 1).min(2 * p.skill(51));
         }
         let base = dose
-            * potency(p)
-            * (1. + p.bonus("patcher.negative") + 0.5 * w(32))
+            * potency(p, p.bonus("patcher.negative") + 0.5 * w(32))
             * (1. + w(101))
             * (1. + 0.1 * c.stacks as f32)
             * (1. + 0.01 * w(75) * c.mutations as f32);

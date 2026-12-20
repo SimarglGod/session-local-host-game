@@ -53,7 +53,7 @@ async function connect(url,hello={v:8}){
 async function deltas(url){
   const restore=require('../public/v2/snapshot.js');
   const full=await connect(url);
-  const peer=await connect(url,{v:8,delta:true,lz4:true,front_tables:true});
+  const peer=await connect(url,{v:8,delta:true,lz4:true,front_tables:true,shot_tables:true});
   const pusher=await connect(url);
   try {
     full.send(1,'configure',{map:'campus',mode:'sandbox'});
@@ -120,7 +120,7 @@ async function deltas(url){
   }finally{peer.ws.close();full.ws.close();pusher.ws.close();}
 }
 async function mixedFrontFormats(url){
-  const host=await connect(url,{v:8,delta:true,front_tables:true});
+  const host=await connect(url,{v:8,delta:true,front_tables:true,shot_tables:true});
   const old=await connect(url,{v:8,delta:true});
   try {
     host.send(1,'configure',{map:'campus',mode:'sandbox'});

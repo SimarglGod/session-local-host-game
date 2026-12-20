@@ -330,7 +330,10 @@ impl Impacts<'_> {
                 let a = TAU * n as f32 / count as f32;
                 *self.next += 1;
                 self.spawned.push(Bullet {
-                    flight: Default::default(),
+                    flight: spam::Flight {
+                        start: self.now,
+                        ..Default::default()
+                    },
                     ignore: Some(parent),
                     id: *self.next,
                     owner: p.id,

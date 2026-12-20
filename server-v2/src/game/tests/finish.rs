@@ -295,6 +295,17 @@ fn twin_door_repro() {
 }
 
 #[test]
+fn additive_fire_rate_with_tonic_and_streak() {
+    let mut g = lab("resistor");
+    for key in ["spammer.wave.036", "spammer.wave.037", "spammer.boss.004"] {
+        g.grant(1, 1, key.into()).unwrap();
+    }
+    let p = g.players.get_mut(&1).unwrap();
+    p.stats.tonic.rate = 2.;
+    p.spam.streak = 4 * HZ;
+    assert!((p.spam_rate() - (1. + 2. + 0.6 + 1.) * 0.7).abs() < 0.0001);
+}
+#[test]
 fn cadence_above_tick_rate() {
     for hz in [30, 40, 64] {
         for rate in [8, 65, 123, 320] {
