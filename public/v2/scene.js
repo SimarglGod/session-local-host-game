@@ -4,6 +4,7 @@ const Scene = (() => {
   const colors = ['#fa6469','#5c9aff','#c490fe','#f8db62','#ff934b','#ff88be','#52dbc7','#66df8d'];
   const names = ['Спамер','Автокомплит','Контекст','Оркестратор','Компилятор','Деплойер','Пушер','Патчер'];
   const monsters = [];
+  const regalia=['#7bdfdc','#ffba7d','#93b3ff','#ce9dfa','#f7e15e','#ff8aaf','#51deff','#ff934b','#f4e3ca'];
   const quality = document.querySelector('#quality');
   const sceneScale = document.querySelector('#sceneScale');
   const fpsLimit = document.querySelector('#fpsLimit');
@@ -59,13 +60,14 @@ const Scene = (() => {
     const display=document.getElementById('display');
     document.addEventListener('pointerdown',e=>{if(!display.contains(e.target))display.open=false;});
     window.addEventListener('resize',()=>R.resize());
-    A.dev();
+    A.dev(); A.st(8,'#ff88be');
     ['#ff88be','#fdab76','#d7adff','#71eabc','#81cbff','#ffdb71','#70efff','#bfccdb'].forEach((color,i)=>A.st(i,color));
     A.ag(8,'Т','#ffd462');A.ag(16,'С','#ffe392');
     config.classes.forEach((key,i)=>A.pl(i,names[i],colors[i]));
     config.roster.forEach(({key,fam,role,boss},i)=>{monsters.push(key);A.et(i,key,fam,role,boss)});
     A.pk(0,'missile','#8bd2ff','');
     A.pk(1,'syringe','#74f5a8','');
+    for(const key of config.children||[]){A.et(monsters.length,key,0,'child',false);monsters.push(key);}
     art=A.loadArt({cls:config.classes.map(key=>[key]),et:monsters.map((key,i)=>[i,key]),pk:[['missile',0,0,'#8bd2ff'],['syringe',0,0,'#74f5a8']]})
       .then(()=>{loaded=true});
     return art;
@@ -126,8 +128,8 @@ const Scene = (() => {
         if(unit.profile===8)sprite('ring',x,y,65,'#82f8ff',0.95);
         if(unit.disabled)segment(x-16,y-16,x+16,y+16,4,'#ff746f');
         for(let i=0;unit.profile===0&&i<unit.barrels;i++){
-          const offset=(i-(unit.barrels-1)/2)*4;
-          R.spr(A.sprites.barrel0,x-Math.sin(angle)*offset,y+Math.cos(angle)*offset,52,unit.barrels===1?52:18,angle,R.WHITE,1,0);
+          const offset=(i-(unit.barrels-1)/2)*4,axis=unit.barrel_angles?.[i]??angle;
+          R.spr(A.sprites.barrel0,x-Math.sin(axis)*offset,y+Math.cos(axis)*offset,52,unit.barrels===1?52:18,axis,R.WHITE,1,0);
         }
         for(let i=0;i<level;i++)rect(x-13+i*7,y+28,5,4,'#ffb4db');
       }else{
@@ -186,7 +188,7 @@ const Scene = (() => {
         sprite('ring',selected.x,selected.y,63,'#ffe5a0',0.85);
       }else{
         sprite('ring',x,y,48,ink,0.9);
-        sprite(me.class===5?'st0':'agent',x,y,38,null,0.4);
+        sprite(me.class===5?'st'+me.kit.profile:'agent',x,y,38,null,0.4);
         if(!ok){segment(x-16,y-16,x+16,y+16,3,ink);segment(x-16,y+16,x+16,y-16,3,ink);}
       }
     }
@@ -261,20 +263,34 @@ const Scene = (() => {
       if(heat) sprite('glow',e.x,e.y,e.r*3.4,'#ff7625',0.15+heat*0.006);
       const boss=e.boss;
       if(boss){
-        const preparing=s.threats.some(t=>s.tick<t.active);
-        const casting=s.threats.some(t=>s.tick>=t.active && s.tick<t.fade);
+        const preparing=s.threats.some(t=>t.source===e.id && s.tick<t.active);
+        const casting=s.threats.some(t=>t.source===e.id && s.tick>=t.active && s.tick<t.fade);
         if(preparing||casting)sprite('glow',e.x,e.y,e.r*3.1,casting?'#ff4054':'#ffb34e',0.55);
+        const school=monsters.indexOf(e.art),accent=regalia[school];
         const orbit=preparing?1.31+Math.sin(s.tick*0.15)*0.08:1.23;
-        sprite('ring',e.x,e.y,e.r*2.35,'#b495fb');
-        sprite('ring',e.x,e.y,e.r*2.64,'#b495fb',0.4);
-        for(let i=0;i<3;i++){
-          const a=s.tick/config.hz+i*Math.PI*2/3;
-          sprite('disc',e.x+Math.cos(a)*e.r*orbit,e.y+Math.sin(a)*e.r*orbit,9,'#dac8ff');
+        const count=[3,8,4,6,12,5,10,24,9][school];
+        const spin=s.tick/config.hz*(preparing?1.9:0.65)*(school%2?-1:1);
+        sprite('ring',e.x,e.y,e.r*2.36,accent);
+        const point=i=>{
+          const a=spin+i*Math.PI*2/count;
+          const radius=e.r*orbit*(school===4&&i%2?1.25:1);
+          return [e.x+Math.cos(a)*radius,e.y+Math.sin(a)*radius*(school===0?0.68:1),a];
+        };
+        for(let j=0;j<count;j++){
+          const [x,y,a]=point(j),[vx,vy]=point(j+1);
+          if([0,2,4,6,8].includes(school))segment(x,y,vx,vy,2,accent,0.65);
+          if([0,1,5,6].includes(school))sprite(school===5?'ring':'disc',x,y,school===5?18:10,accent);
+          if([2,3,7].includes(school))R.spr(A.sprites.white,x,y,school===7?16:21,6,a+(school===2?Math.PI/4:0),R.col(accent),1,0);
+          if(school===8)segment(x,y,...point(j+4).slice(0,2),1.6,accent,0.4);
         }
       }
       sprite('et'+monsters.indexOf(e.art),e.x,e.y,e.r*2.25);
       rect(e.x-e.r,e.y+e.r+12,e.r*2,4,'#191a1f');
       rect(e.x-e.r,e.y+e.r+12,e.r*2*e.hp/e.max_hp,4,boss?'#cfabff':'#fa787c');
+      if(e.protection.shield>0){
+        sprite('ring',e.x,e.y,e.r*2.7,'#76e3ff',0.85);
+        rect(e.x-e.r,e.y+e.r+6,e.r*2*Math.min(1,e.protection.shield/(e.art==='resistor'?26:60)),4,'#76e3ff');
+      }
       const stack=s.field.resonance[e.id]?.[0];
       if(stack)R.number(String(stack),e.x,e.y-e.r-18,22,R.col('#54e4df'),1);
       if(heat)rect(e.x-e.r,e.y+e.r+18,e.r*2*Math.min(heat,100)/100,4,'#ff9134');

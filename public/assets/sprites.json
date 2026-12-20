@@ -125,6 +125,7 @@
   "st4": "assets/structures/deployer_shield_generator.svg",
   "st5": "assets/structures/deployer_interceptor_base.svg",
   "st6": "assets/structures/deployer_compute_node.svg",
+  "st8": "assets/structures/deployer_server.svg",
   "st7": "assets/structures/deployer_energy_wall_module.svg",
   "barrel0": "assets/structures/deployer_auto_turret_barrel.svg",
   "barrel1": "assets/structures/deployer_artillery_barrel.svg",

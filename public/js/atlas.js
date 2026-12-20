@@ -69,7 +69,7 @@
       for (const name of ['shield', 'toxin', 'blast', 'wave_front', 'projectile_trail', 'hit_flash', 'agent', 'superAgent', 'autoDrone', 'repairDrone']) {
         slots.push([name, name, 96]);
       }
-      for (let i = 0; i < 8; i++) slots.push(['st' + i, 'st' + i]);
+      for (let i = 0; i < 9; i++) slots.push(['st' + i, 'st' + i]);
       for (const i of [0, 1, 2, 5]) slots.push(['barrel' + i, 'barrel' + i, 80]);
       for (const spec of AGENTS) slots.push(['ag' + spec, 'ag' + spec]);
       defs.cls.forEach((c, i) => {
@@ -314,6 +314,13 @@
 
   A.st = function (kind, color) {
     return A.add('st' + kind, 80, 80, (c, w, h) => {
+      if(kind===8){
+        const edge=new Path2D('M40 3 72 21V59L40 77 8 59V21Z');
+        c.fillStyle='#142248';c.fill(edge);c.strokeStyle='#fe8ec5';c.lineWidth=4;c.stroke(edge);
+        c.fillStyle='#5b91ff';c.fill(new Path2D('M15 42C12 24 40 14 49 34Q54 41 59 36Q53 28 62 22Q64 27 68 27Q68 39 61 43C48 63 21 62 15 42Z'));
+        c.fillStyle='#fff';c.beginPath();c.arc(27,37,3,0,TAU);c.fill();
+        c.stroke(new Path2D('M28 63H53'));return;
+      }
       const cx = w / 2, cy = h / 2;
       c.fillStyle = '#26314d'; c.beginPath(); c.roundRect(8, 8, 64, 64, 12); c.fill();
       c.lineWidth = 5; c.strokeStyle = color; c.stroke();

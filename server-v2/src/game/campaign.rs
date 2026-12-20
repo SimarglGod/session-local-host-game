@@ -1,6 +1,8 @@
 use super::*;
 #[derive(Default)]
 pub(super) struct Motion {
+    pub(super) brain: profiles::Brain,
+    pub(super) armor: Option<f32>,
     velocity: [f32; 2],
     target: [f32; 2],
     contacts: Vec<u32>,
@@ -19,6 +21,15 @@ pub(super) struct Template<'a> {
     spd: f32,
     cost: f32,
     boss: bool,
+}
+impl Template<'_> {
+    pub(super) fn radius(&self) -> f32 {
+        if self.key == "samorodok" {
+            128.
+        } else {
+            self.r
+        }
+    }
 }
 pub(super) fn roster() -> &'static [Template<'static>] {
     static ALL: OnceLock<Vec<Template<'static>>> = OnceLock::new();
@@ -45,7 +56,7 @@ fn weight(index: usize) -> u32 {
 }
 impl Game {
     pub(super) fn intensity(&self) -> f32 {
-        if !self.mode.campaign() {
+        if !self.mode.campaign() && self.scenario.is_none() {
             return 1.;
         }
         balance().scale[self.run.difficulty as usize][2]
@@ -91,14 +102,17 @@ impl Game {
         } else if easy {
             3 + stage as usize
         } else {
-            7 + stage as usize * 3
+            // Deploy old counts gradually. Start with one advance party per
+            // second and increase pressure as more upgrades become available.
+            let party = usize::from(self.players.len() >= 5 && self.map_id != "twin");
+            1 + party + (stage as usize * stage as usize) / 5
         };
         for _ in 0..batch {
             let Some(idx) = self.run.pending.pop() else {
                 break;
             };
             let t = &roster()[idx];
-            let r = if idx == 7 { 112. } else { t.r };
+            let r = t.radius();
             let [cx, cy] = self.center();
             let (x, y) = if t.boss {
                 let offset = if self.enemies.is_empty() { 0. } else { 220. };
@@ -127,43 +141,63 @@ impl Game {
                             .all(|p| (p.x - a).hypot(p.y - b) > 75.)
                 })
                 .unwrap_or([cx, cy - 224.]);
-            let party = self.players.len() - 1;
-            let scale = balance().scale[self.run.difficulty as usize][1];
-            let hp = if t.boss {
-                balance().boss_hp[idx]
-                    * balance().boss_party_scale[party]
-                    * (1. + (stage / 9) as f32)
-                    * scale
-            } else {
-                let scale = scale * (1. + party as f32 * balance().extra_player);
-                t.hp * scale * (1. + stage as f32 * 0.09)
-            };
-            self.next += 1;
-            self.enemies.push(Enemy {
-                signal: Default::default(),
-                status: Default::default(),
-                motion: Default::default(),
-                condition: Default::default(),
-                id: self.next,
-                art: t.key,
-                boss: t.boss,
-                elite: t.role == "elite",
-                role: t.role,
-                speed: t.spd * 0.72,
-                weight: weight(idx),
-                x: point[0],
-                y: point[1],
-                r,
-                hp,
-                max_hp: hp,
-                protection: Default::default(),
-            });
+            self.spawn_profile(idx, point);
         }
+    }
+    pub(super) fn spawn_profile(&mut self, idx: usize, point: [f32; 2]) {
+        let t = &roster()[idx];
+        let r = t.radius();
+        let stage = (self.wave - 1) / 4;
+        let party = self.players.len() - 1;
+        let scale = balance().scale[self.run.difficulty as usize][1];
+        let hp = if t.boss {
+            balance().boss_hp[idx]
+                * balance().boss_party_scale[party]
+                * (1. + (stage / 9) as f32)
+                * scale
+        } else {
+            let scale = scale * (1. + party as f32 * balance().extra_player);
+            t.hp * scale * (1. + stage as f32 * 0.09)
+        };
+        self.next += 1;
+        self.enemies.push(Enemy {
+            signal: Default::default(),
+            status: Default::default(),
+            motion: Motion {
+                armor: profiles::armor(t.key),
+                ..Default::default()
+            },
+            condition: Default::default(),
+            id: self.next,
+            art: t.key,
+            boss: t.boss,
+            elite: t.role == "elite",
+            role: t.role,
+            speed: t.spd * 0.72,
+            weight: weight(idx),
+            x: point[0],
+            y: point[1],
+            r,
+            hp,
+            max_hp: hp,
+            protection: Protection {
+                shield: if t.key == "resistor" { 26. } else { 0. },
+                ..Default::default()
+            },
+        });
     }
     pub(super) fn campaign_attacks(&mut self) {
         let age = self.tick - self.wave_start;
         if age % HZ == 0 {
-            if !self.run.pending.is_empty() && self.enemies.len() < 90 + self.players.len() * 30 {
+            let approach = if self.map_id == "twin" && self.wave == 1 && self.run.difficulty > 0 {
+                6 * HZ
+            } else {
+                0
+            };
+            if age >= approach
+                && !self.run.pending.is_empty()
+                && self.enemies.len() < 90 + self.players.len() * 30
+            {
                 self.deploy();
             }
             let healers: Vec<_> = self
@@ -216,10 +250,13 @@ impl Game {
                 }
             }
         }
-        if self.wave % 4 != 0 {
+        if self.wave % 4 != 0 && self.scenario.is_none() {
             return;
         }
         let mut warnings = vec![];
+        let mut sources = vec![];
+        let forced = self.scenario.as_ref().and_then(|s| s.attack);
+        let age = age + self.scenario.as_ref().map_or(0, |s| s.phase * HZ * 3);
         let intensity = self.intensity();
         for e in self.enemies.iter_mut().filter(|e| e.boss) {
             let i = roster()[..9].iter().position(|t| t.key == e.art).unwrap();
@@ -247,7 +284,11 @@ impl Game {
             let phase = (age - 1) % (3 * HZ);
             let cycle = (age - 1) / (3 * HZ);
             if i == 8 {
-                if let Some((kind, group)) = exam::schedule(age) {
+                let cast = match forced {
+                    Some(k) => (self.tick == 1).then_some((k, (age - 1) / (3 * HZ))),
+                    None => exam::schedule(age),
+                };
+                if let Some((kind, group)) = cast {
                     let start = warnings.len();
                     exam::cast(
                         kind,
@@ -272,7 +313,7 @@ impl Game {
                     self.journal
                         .record(self.tick, "exam_cast", e.id, kind, [tx, ty], group as f32);
                 }
-            } else if phase == 0 {
+            } else if phase == 0 && (forced.is_none() || forced == Some(0) && self.tick == 1) {
                 e.motion.target = [tx, ty];
                 e.motion.contacts.clear();
                 let mut pattern = vec![(tx, ty)];
@@ -326,6 +367,7 @@ impl Game {
                         .filter(|&(x, y)| self.map.free(x, y, 1.)),
                 );
             }
+            sources.resize(warnings.len(), e.id);
             let speed = e.speed * e.condition.mobility(self.tick);
             if i == 7 {
                 if phase < 80 {
@@ -355,7 +397,18 @@ impl Game {
                 }
                 if (80..145).contains(&phase) {
                     for p in self.players.values_mut().filter(|p| p.hp > 0.) {
-                        if distance(p.x, p.y) <= e.r + R && !e.motion.contacts.contains(&p.id) {
+                        if contact(
+                            [e.x, e.y],
+                            [
+                                e.x + e.motion.velocity[0] / HZ as f32,
+                                e.y + e.motion.velocity[1] / HZ as f32,
+                            ],
+                            [p.x, p.y],
+                            e.r + R,
+                        )
+                        .is_some()
+                            && !e.motion.contacts.contains(&p.id)
+                        {
                             e.motion.contacts.push(p.id);
                             let amount = p.hit(self.tick, 32. * intensity);
                             let a = e.motion.velocity[1].atan2(e.motion.velocity[0]);
@@ -442,7 +495,13 @@ impl Game {
             }
             let period = balance().period[i];
             let period = e.condition.interval(self.tick, period);
-            if age % period != 0 {
+            if forced == Some(0)
+                || (if forced == Some(1) {
+                    self.tick != 1
+                } else {
+                    age % period != 0
+                })
+            {
                 continue;
             }
             let count = balance().volleys[i];
@@ -481,8 +540,8 @@ impl Game {
                 });
             }
         }
-        for (x, y) in warnings {
-            self.warn_circle(x, y);
+        for ((x, y), source) in warnings.into_iter().zip(sources) {
+            self.warn_from(source, x, y, 85., 80);
         }
     }
 }

@@ -283,6 +283,8 @@ impl Game {
     pub(super) fn sandbox(&mut self, id: u32, action: &str) -> Result<()> {
         match action {
             "wave" => {
+                self.scenario = None;
+                self.journal.trace = None;
                 self.enemies.clear();
                 self.threats.clear();
                 self.bullets.clear();

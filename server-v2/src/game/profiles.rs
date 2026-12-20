@@ -1,0 +1,575 @@
+//! Campaign and F2 share profiles, hit periods, child lifetimes and targeting.
+use super::*;
+use std::f32::consts::TAU;
+use std::sync::OnceLock;
+
+#[derive(Deserialize)]
+pub(super) struct Profile {
+    tmode: String,
+    flags: u32,
+    dmg: f32,
+    dev_dmg: f32,
+    armor: f32,
+    hp: f32,
+    r: f32,
+    spd: f32,
+    child: bool,
+    params: BTreeMap<String, Value>,
+}
+impl Profile {
+    fn n(&self, key: &str, d: f32) -> f32 {
+        self.params
+            .get(key)
+            .and_then(Value::as_f64)
+            .map_or(d, |v| v as f32)
+    }
+}
+fn profiles() -> &'static BTreeMap<String, Profile> {
+    static TABLE: OnceLock<BTreeMap<String, Profile>> = OnceLock::new();
+    TABLE.get_or_init(|| serde_json::from_str(include_str!("../../data/behaviors.json")).unwrap())
+}
+pub(super) fn children() -> Vec<&'static str> {
+    profiles()
+        .iter()
+        .filter(|(_, t)| t.child)
+        .map(|(k, _)| k.as_str())
+        .collect()
+}
+#[derive(Default)]
+pub(super) struct Brain {
+    detour: bool,
+    parent: u32,
+    expire: u32,
+    next_hit: u32,
+    cast: u32,
+    fired: bool,
+    dash: u32,
+    rush: [f32; 2],
+    fuse: u32,
+    buff: u32,
+    power: f32,
+    haste: f32,
+    intercept: u32,
+    grown: f32,
+    born: u32,
+}
+fn ticks(t: f32) -> u32 {
+    (t * HZ as f32).ceil().max(1.) as u32
+}
+type Spawn = (&'static str, u32, [f32; 2], usize);
+impl Game {
+    fn children(&mut self, requests: Vec<Spawn>) {
+        for (art, parent, [x, y], count) in requests {
+            let t = &profiles()[art];
+            for j in 0..count {
+                let a = TAU * j as f32 / count as f32 + parent as f32;
+                let (nx, ny) = (x + a.cos() * (t.r + 18.), y + a.sin() * (t.r + 18.));
+                let (x, y) = if self.map.free(nx, ny, t.r) {
+                    (nx, ny)
+                } else if self.map.free(x, y, t.r) {
+                    (x, y)
+                } else {
+                    continue;
+                };
+                self.next += 1;
+                let hp = t.hp * (1. + (self.players.len() - 1) as f32 * 0.52);
+                let mut motion = campaign::Motion::default();
+                motion.brain.parent = parent;
+                motion.brain.born = self.tick;
+                motion.brain.expire = self.tick + ticks(t.n("life", 30.));
+                self.enemies.push(Enemy {
+                    id: self.next,
+                    art,
+                    x,
+                    y,
+                    hp,
+                    max_hp: hp,
+                    r: t.r,
+                    speed: t.spd * 0.72,
+                    weight: 0,
+                    boss: false,
+                    elite: false,
+                    role: "child",
+                    signal: Default::default(),
+                    status: Default::default(),
+                    condition: Default::default(),
+                    protection: Default::default(),
+                    motion,
+                });
+                if self.mode.campaign() {
+                    self.run.remaining += 1;
+                }
+                self.journal
+                    .record(self.tick, "summon", parent, self.next, [x, y], 0.);
+            }
+        }
+    }
+    pub(super) fn split_mobs(&mut self) {
+        let mut births = vec![];
+        for e in self.enemies.iter().filter(|e| e.hp <= 0.) {
+            let (key, n) = match e.art {
+                "spacejunk" => ("debris", 3),
+                "many" => ("many_little", 4),
+                "series" => ("series2", 2),
+                _ => continue,
+            };
+            births.push((key, e.id, [e.x, e.y], n));
+        }
+        self.children(births);
+    }
+    pub(super) fn act_mobs(&mut self) {
+        let now = self.tick;
+        let scale = self.intensity();
+        let mut zones = vec![];
+        let mut calls = vec![];
+        let mut buffs = vec![];
+        let mut counts = BTreeMap::new();
+        for e in &self.enemies {
+            if e.motion.brain.parent != 0 {
+                *counts.entry(e.motion.brain.parent).or_insert(0usize) += 1;
+            }
+        }
+        let forced = self.scenario.as_ref().is_some_and(|s| s.attack.is_some());
+        for e in self.enemies.iter_mut().filter(|e| !e.boss && e.hp > 0.) {
+            let Some(t) = profiles().get(e.art) else {
+                continue;
+            };
+            let pos = [e.x, e.y];
+            let b = &mut e.motion.brain;
+            if b.expire != 0 && now >= b.expire {
+                e.hp = 0.;
+                continue;
+            }
+            let age = now - b.born;
+            if e.art == "resistor" && now % HZ == 0 && e.protection.shield < t.n("shield", 26.) {
+                e.protection.shield =
+                    (e.protection.shield + t.n("regen", 8.)).min(t.n("shield", 26.));
+            }
+            if now < e.signal.until || now < e.status.stun {
+                continue;
+            }
+            let distance = |x: f32, y: f32| (x - e.x).hypot(y - e.y);
+            let nearest = self
+                .objectives
+                .iter()
+                .enumerate()
+                .filter(|(_, o)| o.hp > 0. && (o.critical || t.tmode == "dev"))
+                .min_by(|(_, a), (_, b)| distance(a.x, a.y).total_cmp(&distance(b.x, b.y)));
+            let Some((oi, o)) = nearest else { continue };
+            let player = self
+                .players
+                .values()
+                .filter(|p| p.hp > 0. && p.online)
+                .min_by(|a, b| distance(a.x, a.y).total_cmp(&distance(b.x, b.y)));
+            let focus = player.filter(|p| {
+                distance(p.x, p.y)
+                    <= if t.tmode == "dev" {
+                        if p.id == b.intercept {
+                            t.n("intercept_release", 0.)
+                        } else {
+                            t.n("intercept_radius", 0.)
+                        }
+                    } else {
+                        720.
+                    }
+            });
+            b.intercept = focus.map_or(0, |p| p.id);
+            let (x, y, r) = focus.map_or((o.x, o.y, o.r), |p| (p.x, p.y, R));
+            let d = distance(x, y);
+            let gap = d - r - e.r;
+            let aim = (y - e.y).atan2(x - e.x);
+            let ghost = t.flags & 8 != 0;
+            let power = scale
+                * e.condition.output(now)
+                * (1. - e.status.suppressed)
+                * self.field.weakened.get(&e.id).copied().unwrap_or(1.)
+                * if now < b.buff { 1. + b.power } else { 1. };
+            let damage = (t.dmg + b.grown) * power;
+            let near = t.n("rmin", t.n("keep", 0.) * 0.78);
+            let far = t.n("rmax", t.n("keep", 0.) * 1.12);
+            let mut angle = aim;
+            if !ghost
+                && d < far
+                && now % 16 == e.id % 16
+                && self.map.beam_length(pos, aim, d, e.r) < d
+            {
+                b.detour = true;
+            }
+            let mut stride = e.speed
+                * e.status.speed(now)
+                * e.condition.mobility(now)
+                * if now < b.buff { 1. + b.haste } else { 1. };
+            let side = if e.id % 2 == 0 { 1. } else { -1. };
+            if d < far && near > 0. {
+                angle += side * if d < near { TAU / 2. } else { TAU / 4. };
+                stride *= t.n("strafe", 0.6);
+            }
+            if ghost {
+                angle += side * 0.95;
+            }
+            if matches!(e.art, "bug" | "discharge" | "dbrow" | "function") {
+                angle += match e.art {
+                    "discharge" => {
+                        if age / ticks(0.16) % 2 == 0 {
+                            1.05
+                        } else {
+                            -1.05
+                        }
+                    }
+                    "function" => (age as f32 / 64.).sin() * 1.25,
+                    _ => (age as f32 / 17.).sin() * 0.65,
+                };
+            }
+            if e.art == "infinity" && age % HZ == 0 {
+                combat::heal(
+                    &mut e.hp,
+                    e.max_hp,
+                    e.max_hp * t.n("regen", 0.035) * e.condition.healing(now),
+                );
+                b.grown = (b.grown + t.dmg * 0.25).min(t.dmg * 0.7);
+            }
+            if e.art == "memleak" && age % ticks(3.) == 0 && e.r < 34. {
+                if self.map.free(e.x, e.y, e.r + 1.5) {
+                    e.r += 1.5;
+                }
+                e.max_hp += 4.;
+                e.hp += 4.;
+                b.grown += 1.4;
+                e.speed = (e.speed + 3.5).min(118.);
+            }
+            if b.fuse > 0 {
+                if now > b.fuse {
+                    e.hp = 0.;
+                }
+                continue;
+            }
+            if e.art == "antilev" && gap <= 28. {
+                b.fuse = now + ticks(0.95);
+                zones.push((e.id, e.x, e.y, 120., ticks(0.95), 26.));
+                continue;
+            }
+            if e.art == "badlaunch" && gap <= 2. {
+                b.fuse = now + 1;
+                zones.push((e.id, e.x, e.y, 120., 1, 30.));
+                continue;
+            }
+            if now >= b.next_hit && t.flags & 40 == 0 {
+                let p = self
+                    .players
+                    .values_mut()
+                    .filter(|p| p.online && p.hp > 0. && distance(p.x, p.y) <= e.r + R + 1.)
+                    .min_by(|a, b| distance(a.x, a.y).total_cmp(&distance(b.x, b.y)));
+                let u = self
+                    .field
+                    .units
+                    .iter_mut()
+                    .filter(|u| u.hp > 0. && !u.disabled && distance(u.x, u.y) <= e.r + 17.)
+                    .min_by(|a, b| distance(a.x, a.y).total_cmp(&distance(b.x, b.y)));
+                let mut period = 0;
+                if let Some(u) = u
+                    && p.as_ref()
+                        .is_none_or(|p| distance(p.x, p.y) > distance(u.x, u.y))
+                {
+                    u.hit(damage, now, e.id, &mut self.journal);
+                    period = ticks(0.8);
+                } else if let Some(p) = p {
+                    let amount = p.hit(now, damage);
+                    self.journal
+                        .record(now, "player_hit", e.id, p.id, [p.x, p.y], amount);
+                    if p.hp <= 0. {
+                        self.journal.record(now, "down", e.id, p.id, [p.x, p.y], 0.);
+                    }
+                    period = ticks(0.8);
+                } else if distance(o.x, o.y) <= o.r + e.r + 1. {
+                    let o = &mut self.objectives[oi];
+                    let amount = o.damage(
+                        now,
+                        power * if t.dev_dmg > 0. { 0.6 * t.dev_dmg } else { 4. },
+                    );
+                    self.journal
+                        .record(now, "objective_hit", e.id, o.id, [o.x, o.y], amount);
+                    period = ticks(t.n("dev_cd", 1.));
+                }
+                if period > 0 {
+                    b.next_hit = now + e.condition.interval(now, period);
+                }
+            }
+            if b.cast == 0 {
+                b.cast = if forced {
+                    now
+                } else {
+                    now + ticks(t.n("cd", 1.5) * 0.45)
+                };
+            }
+            if now >= b.cast && (!forced || !b.fired) && (d < 760. || forced || ghost) {
+                b.fired = true;
+                let cd = t.n(
+                    "cd",
+                    t.n(
+                        "period",
+                        t.n("hop_cd", t.n("dash_cd", t.n("shot_cd", t.n("cycle", 3.)))),
+                    ),
+                );
+                b.cast = now + e.condition.interval(now, ticks(cd));
+                let kids = counts.get(&e.id).copied().unwrap_or(0);
+                let mut summon = |key, cap: usize, n: usize| {
+                    if kids < cap {
+                        calls.push((key, e.id, pos, n.min(cap - kids)));
+                    }
+                };
+                let mut volley = |n: usize, arc: f32, speed: f32, offset: f32| {
+                    for j in 0..n {
+                        let a = aim
+                            + offset
+                            + if arc >= TAU {
+                                TAU * j as f32 / n as f32
+                            } else {
+                                arc * (j as f32 - (n - 1) as f32 / 2.)
+                            };
+                        self.next += 1;
+                        self.bullets.push(Bullet {
+                            id: self.next,
+                            owner: e.id,
+                            kind: "hostile",
+                            r: if e.art == "dblock" { 7. } else { 5. },
+                            x: e.x,
+                            y: e.y,
+                            vx: speed * a.cos(),
+                            vy: speed * a.sin(),
+                            expires: now + 6 * HZ,
+                            ignore: None,
+                            flight: spam::Flight {
+                                power: t.dmg + b.grown,
+                                start: now,
+                                ..Default::default()
+                            },
+                        });
+                    }
+                };
+                let mut zone = |x, y| {
+                    zones.push((
+                        e.id,
+                        x,
+                        y,
+                        t.n("rad", t.n("boom_r", 105.)),
+                        ticks(t.n("tele", t.n("charge_t", 1.))),
+                        t.dmg * 1.5,
+                    ))
+                };
+                match e.art {
+                    "ginger" | "cursor" | "pointer" | "dbrat" => {
+                        if d <= t.n("range", t.n("hop_range", 600.)) || forced {
+                            let delay = ticks(t.n("tele", 0.));
+                            let duration = ticks(t.n("dash_t", t.n("hop_t", 0.4)));
+                            b.dash = now + delay + duration;
+                            b.rush = [aim, (now + delay) as f32];
+                            if delay > 1 {
+                                self.field.lines.push(specialists::Line {
+                                    start: pos,
+                                    end: [x, y],
+                                    width: e.r * 2.,
+                                    kind: "roll",
+                                    until: now + delay,
+                                });
+                            }
+                        } else {
+                            b.cast = now + 8;
+                        }
+                    }
+                    "spacejunk" => summon("debris", 4, 1),
+                    "many" => summon("many_little", 6, 1),
+                    "ramus" => summon("ramus_pair", 3, 1),
+                    "tracemode" => summon("trace_inst", 3, 1),
+                    "dbduplicate" => summon("dbdup_copy", 3, 1),
+                    "dbtwins" => {
+                        summon("dbtwin_pair", 1, 1);
+                        volley(5, 0.17, 270., 0.);
+                    }
+                    "recursion" | "recursion2" | "recursion3" => {
+                        if e.art != "recursion3" {
+                            summon(
+                                if e.art == "recursion" {
+                                    "recursion2"
+                                } else {
+                                    "recursion3"
+                                },
+                                2,
+                                1,
+                            );
+                        }
+                        volley(1, 0., 250., 0.);
+                    }
+                    "series" | "series2" => summon(
+                        if e.art == "series" {
+                            "series2"
+                        } else {
+                            "series3"
+                        },
+                        2,
+                        1,
+                    ),
+                    "admin" => summon(
+                        if now / HZ % 2 == 0 {
+                            "dspmodule"
+                        } else {
+                            "dspsignal"
+                        },
+                        3,
+                        1,
+                    ),
+                    "graph" => summon("graphnode", 3, 1),
+                    "matrix" => {
+                        summon("matrixelem", 4, 4);
+                        volley(5, TAU, 250., 0.);
+                    }
+                    "homework" | "scheduler" | "ndhcp" | "amplifier" | "dspmodule" => {
+                        buffs.push((
+                            e.id,
+                            pos,
+                            t.n("rad", 300.),
+                            ticks(t.n("dur", 4.5)),
+                            t.n("power", t.n("dmg_bonus", 0.35)),
+                            t.n("spd_bonus", t.n("spd_mul", 0.14) % 1.),
+                            e.art == "dspmodule",
+                        ));
+                    }
+                    "capacitor" | "integral" => {
+                        zone(e.x, e.y);
+                        volley(t.n("n", 14.) as usize, TAU, t.n("pspd", 270.), 0.);
+                    }
+                    "dbadmin" => {
+                        for k in 0..4 {
+                            zone(
+                                x + (k as f32 - 1.5) * 66. * aim.sin(),
+                                y - (k as f32 - 1.5) * 66. * aim.cos(),
+                            );
+                        }
+                    }
+                    "distribution" => {
+                        for k in 0..4 {
+                            let a = aim + k as f32 * TAU / 4.;
+                            zone(x + a.cos() * 150., y + a.sin() * 150.);
+                        }
+                    }
+                    "dbelephant" | "much" | "ancient" | "syserror" | "dblock" | "singularity" => {
+                        zone(x, y)
+                    }
+                    "observer" => {
+                        zone(x, y);
+                        volley(1, 0., 300., 0.);
+                    }
+                    "impulse" | "techz" => volley(
+                        t.n("n", t.n("burst", 3.)) as usize,
+                        0.065,
+                        t.n("pspd", 230.),
+                        0.,
+                    ),
+                    "randomvar" => volley(
+                        if now / HZ % 2 == 0 { 7 } else { 4 },
+                        if now / HZ % 2 == 0 { TAU } else { 0.12 },
+                        250.,
+                        0.,
+                    ),
+                    "process" if age % ticks(3.9) > ticks(2.4) => {}
+                    "reptiloid" | "badlaunch" | "antilev" | "resistor" | "debris"
+                    | "many_little" | "memleak" | "dbrow" | "bug" | "dbdup_copy" | "nworm"
+                    | "matrixelem" | "series3" => {}
+                    _ => volley(
+                        t.n("n", 1.) as usize,
+                        if e.art == "dspsignal" {
+                            TAU
+                        } else {
+                            t.n("spread", 0.18)
+                        },
+                        t.n("pspd", 260.),
+                        if matches!(e.art, "harmonic" | "acsource") {
+                            (age as f32 / 30.).sin() * 0.32
+                        } else {
+                            0.
+                        },
+                    ),
+                }
+            }
+            if now < b.dash {
+                if now < (b.rush[1] as u32) {
+                    continue;
+                }
+                angle = b.rush[0];
+                stride = t.n("hop_spd", t.n("dash_spd", stride * t.n("dash_mul", 2.3)));
+            } else if gap <= 1. && near == 0. && !ghost {
+                continue;
+            }
+            // A failed straight step must not alternate with a successful step back
+            // towards the same wall. Follow the flow until the route is clear again.
+            if b.detour && now % 8 == e.id % 8 && self.map.beam_length(pos, aim, d, e.r) >= d {
+                b.detour = false;
+            }
+            let step = stride / HZ as f32;
+            let (mut nx, mut ny) = (e.x + step * angle.cos(), e.y + step * angle.sin());
+            if !ghost && (b.detour || !self.map.free(nx, ny, e.r)) {
+                b.detour = true;
+                if let Some((_, [a, b])) = self.flow.route(pos).or_else(|| self.flow.rejoin(pos)) {
+                    let a = (b - e.y).atan2(a - e.x);
+                    nx = e.x + step * a.cos();
+                    ny = e.y + step * a.sin();
+                }
+            }
+            if !ghost
+                && let Some(l) = self.field.lines.iter().find(|l| {
+                    l.kind == "wall" && contact(l.start, l.end, [nx, ny], e.r + 12.).is_some()
+                })
+            {
+                if now >= b.next_hit
+                    && let Some(u) = self
+                        .field
+                        .units
+                        .iter_mut()
+                        .filter(|u| u.turret && u.profile == 7 && !u.disabled && u.hp > 0.)
+                        .min_by(|a, b| {
+                            (a.x - l.start[0])
+                                .hypot(a.y - l.start[1])
+                                .total_cmp(&(b.x - l.start[0]).hypot(b.y - l.start[1]))
+                        })
+                {
+                    u.hit(damage, now, e.id, &mut self.journal);
+                    b.next_hit = now + HZ;
+                }
+                continue;
+            }
+            if ghost || self.map.free(nx, ny, e.r) {
+                e.x = nx.clamp(e.r, self.map.w - e.r);
+                e.y = ny.clamp(e.r, self.map.h - e.r);
+            }
+        }
+        for (id, [x, y], r, d, p, h, shield) in buffs {
+            for e in self
+                .enemies
+                .iter_mut()
+                .filter(|e| e.id != id && e.hp > 0. && (e.x - x).hypot(e.y - y) <= r)
+            {
+                if shield {
+                    e.protection.shield = e
+                        .protection
+                        .shield
+                        .max((e.protection.shield + 16.).min(60.));
+                } else {
+                    let b = &mut e.motion.brain;
+                    b.buff = now + d;
+                    b.power = p;
+                    b.haste = h;
+                }
+            }
+        }
+        for (id, x, y, r, delay, damage) in zones {
+            self.warn_from(id, x, y, r, delay);
+            self.threats.last_mut().unwrap().damage = damage;
+        }
+        self.children(calls);
+    }
+}
+pub(super) fn armor(key: &str) -> Option<f32> {
+    profiles()
+        .get(key)
+        .filter(|p| p.armor > 0.)
+        .map(|p| p.armor)
+}

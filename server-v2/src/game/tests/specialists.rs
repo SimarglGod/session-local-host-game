@@ -197,6 +197,7 @@ fn turret_ten_hits_repair_and_local_level() {
     g.players.get_mut(&1).unwrap().control.press = true;
     g.specialists();
     assert_eq!(g.field.units[0].barrels, 10);
+    assert_eq!(g.field.units[0].barrel_angles.len(), 10);
     assert_eq!(g.field.lines.len(), 10);
     assert_eq!(g.enemies[0].hp, 9880.);
     assert_eq!(g.players[&1].kit.stock, 4);

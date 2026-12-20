@@ -124,7 +124,7 @@ impl Map {
     // Match Map::distance's 4-unit samples, including the final partial step.
     // The widened slabs only discard empty stretches. A corner is tested with
     // the same circle/rectangle predicate as Map::free, never a square hitbox.
-    fn beam_length(&self, origin: [f32; 2], angle: f32, range: f32, r: f32) -> f32 {
+    pub(super) fn beam_length(&self, origin: [f32; 2], angle: f32, range: f32, r: f32) -> f32 {
         if range <= 4. {
             return self.distance(origin, angle, range, r);
         }

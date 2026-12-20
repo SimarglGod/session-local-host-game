@@ -1,4 +1,5 @@
 use super::*;
+mod finish;
 use Command::*;
 
 fn room(map: &str, mode: Mode, n: usize) -> Game {

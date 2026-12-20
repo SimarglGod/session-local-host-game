@@ -39,6 +39,8 @@ impl Enemy {
         } else {
             0.
         };
+        let armor = self.motion.armor.unwrap_or(armor);
+        let raw = damage;
         let damage = if let Some(power) = log.power.get(&owner) {
             let mult = if self.boss {
                 power.boss
@@ -57,21 +59,24 @@ impl Enemy {
         } else {
             damage
         };
-        let amount = self.protection.damage(
-            &mut self.hp,
-            now,
-            damage
-                * self.condition.incoming(now)
-                * if self.protection.shield > 0. {
-                    self.condition.shield(now)
-                } else {
-                    1.
-                }
-                * (1. + self.status.exposed + self.status.resonance),
-            (armor - self.condition.plasma_armor - self.condition.laser).max(0.)
-                * (1. - penetration)
-                * self.condition.armor(now),
-        );
+        let armor = (armor - self.condition.plasma_armor - self.condition.laser).max(0.)
+            * (1. - penetration)
+            * self.condition.armor(now);
+        let before = self.protection.shield;
+        let hp = self.hp;
+        let base = damage
+            * self.condition.incoming(now)
+            * (1. + self.status.exposed + self.status.resonance);
+        // Only the part spent on the shield receives the multiplier.
+        let bonus = self.condition.shield(now);
+        let effective = base
+            + (base * (bonus - 1.))
+                .max(0.)
+                .min((before * (1. + armor / 100.) - base).max(0.));
+        let amount = self.protection.damage(&mut self.hp, now, effective, armor);
+        if log.trace.is_some() {
+            log.detail(json!({"tick":now,"owner":owner,"target":self.id,"kind":"impact","raw":raw,"modified":base,"armor":armor,"penetration":penetration,"shield_bonus":bonus,"shield":before-self.protection.shield,"hp":hp-self.hp}));
+        }
         if amount <= 0. {
             return;
         }
@@ -262,7 +267,7 @@ impl Game {
                 _ => {}
             }
         }
-        if now % (HZ * 2) == 0 {
+        if self.scenario.is_none() && !self.mode.campaign() && now % (HZ * 2) == 0 {
             for e in self.enemies.iter().filter(|e| {
                 (e.art == "ufo" || matches!(e.role, "ranged" | "special" | "elite"))
                     && e.hp > 0.
@@ -370,7 +375,7 @@ impl Game {
             }
             let x = b.x + b.vx / HZ as f32;
             let y = b.y + b.vy / HZ as f32;
-            if !rocket && !self.map.free(x, y, b.r) {
+            if !rocket && b.kind != "hostile" && !self.map.free(x, y, b.r) {
                 if let Some(p) = spam {
                     if b.wall(p, &self.map, x, y) {
                         return true;
@@ -400,16 +405,51 @@ impl Game {
                         contact([b.x, b.y], [x, y], [u.x, u.y], 16. + b.r).map(|t| (t, u))
                     })
                     .min_by(|a, b| a.0.total_cmp(&b.0));
-                let dmg = 12.
-                    * scale
-                    * self
-                        .enemies
-                        .iter()
-                        .find(|e| e.id == b.owner)
-                        .map_or(1., |e| e.condition.output(now) * (1. - e.status.suppressed))
-                    * self.field.weakened.get(&b.owner).copied().unwrap_or(1.);
+                let goal = self
+                    .objectives
+                    .iter_mut()
+                    .filter(|o| o.hp > 0.)
+                    .filter_map(|o| {
+                        contact([b.x, b.y], [x, y], [o.x, o.y], o.r + b.r).map(|t| (t, o))
+                    })
+                    .min_by(|a, b| a.0.total_cmp(&b.0));
+                let at = hit.as_ref().map_or(2., |v| v.0);
+                let ut = unit.as_ref().map_or(2., |v| v.0);
+                let ot = goal.as_ref().map_or(2., |v| v.0);
+                let t = at.min(ut).min(ot).min(1.);
+                let dist = (x - b.x).hypot(y - b.y) * t;
+                if self.map.distance([b.x, b.y], b.vy.atan2(b.vx), dist, b.r) < dist {
+                    return false;
+                }
+                let dmg = if t == 1. && at.min(ut).min(ot) > 1. {
+                    0.
+                } else {
+                    (if b.flight.power > 0. {
+                        b.flight.power
+                    } else {
+                        12.
+                    }) * scale
+                        * self
+                            .enemies
+                            .binary_search_by_key(&b.owner, |e| e.id)
+                            .ok()
+                            .map_or(1., |i| {
+                                let e = &self.enemies[i];
+                                e.condition.output(now) * (1. - e.status.suppressed)
+                            })
+                        * self.field.weakened.get(&b.owner).copied().unwrap_or(1.)
+                };
+                if let Some((_, o)) = goal
+                    && ot < ut
+                    && ot < at
+                {
+                    let amount = o.damage(now, dmg * 0.6);
+                    self.journal
+                        .record(now, "objective_hit", b.id, o.id, [o.x, o.y], amount);
+                    return false;
+                }
                 if let Some((t, u)) = unit
-                    && hit.as_ref().is_none_or(|h| h.0 > t)
+                    && t <= at
                 {
                     u.hit(dmg * (1. - u.aura.projectile), now, b.id, &mut self.journal);
                     return false;

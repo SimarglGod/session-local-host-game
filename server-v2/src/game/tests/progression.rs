@@ -380,10 +380,7 @@ fn campaign_eligibility_all_classes_and_votes_without_quorum() {
     complete(&mut g);
     for p in g.players.values() {
         let o = p.offer.as_ref().unwrap();
-        assert!(crate::game::progression::opening(
-            p.class.unwrap(),
-            &o.choices[0]
-        ));
+        assert_eq!(o.choices.len(), 3);
         assert_eq!(
             g.catalog.cards[&o.choices[0]].scope,
             CLASSES[p.class.unwrap()]

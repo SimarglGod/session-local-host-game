@@ -62,6 +62,7 @@ enum Request {
         oneshot::Sender<Result<(u32, Value, Snapshots)>>,
     ),
     Act(u32, Envelope, oneshot::Sender<Result<()>>),
+    Report(u32, u32, oneshot::Sender<Result<Value>>),
     Leave(u32),
 }
 
@@ -235,6 +236,7 @@ async fn simulate(mut rx: mpsc::Receiver<Request>) {
                     }
                     if let Err(Ok((id,_,_)))=tx.send(result){room.leave(id)}
                 }
+                Some(Request::Report(id,session,tx))=>{let _=tx.send(room.game.lab_report(id,session));}
                 Some(Request::Leave(id))=>room.leave(id),
                 Some(Request::Act(id,envelope,tx))=>{
                     let input=matches!(envelope.command,Command::Input{..});
@@ -324,6 +326,16 @@ async fn handle(mut ws: WebSocket, hub: Hub) {
                         continue
                     };
                     let (tx,rx)=oneshot::channel();
+                    if matches!(env.command,Command::Report){
+                        let (reply,response)=oneshot::channel();
+                        if hub.send(Request::Report(id,env.session,reply)).await.is_err(){break}
+                        match response.await{
+                            Ok(Ok(value))=>if !send(&mut ws,serde_json::to_vec(&value).unwrap().into()).await{break},
+                            Ok(Err(code))=>if !error(&mut ws,code).await{break},
+                            Err(_)=>break,
+                        }
+                        continue;
+                    }
                     if hub.send(Request::Act(id,env,tx)).await.is_err(){break}
                     match rx.await{
                         Ok(Ok(()))=>{},Ok(Err(code))=>if !error(&mut ws,code).await{break},Err(_)=>break,

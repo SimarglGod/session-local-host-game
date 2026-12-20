@@ -464,66 +464,65 @@ impl Player {
             self.boost_until = now + (3 + self.skill(59)) * HZ;
             self.replenish(Source::Shift, 30. * self.skill(60) as f32 * self.shield());
         }
-        if !(self.fire || self.control.press)
-            || self.kit.stock == 0
-            || !self.due(now, 1.8 * self.rate() * (1. - 0.25 * self.skill(72) as f32))
+        while (self.fire || self.control.press)
+            && self.kit.stock > 0
+            && self.due(now, 1.8 * self.rate() * (1. - 0.25 * self.skill(72) as f32))
         {
-            return;
-        }
-        if self.skill(44) == 0 || rng.random_range(0..100) >= 10 * self.skill(44) {
-            if self.physics.reserve {
-                self.physics.reserve = false;
-                self.kit.stock -= 1;
-            } else {
-                self.spend(now, 3, base);
+            if self.skill(44) == 0 || rng.random_range(0..100) >= 10 * self.skill(44) {
+                if self.physics.reserve {
+                    self.physics.reserve = false;
+                    self.kit.stock -= 1;
+                } else {
+                    self.spend(now, 3, base);
+                }
             }
-        }
-        *next += 1;
-        let n = 1
-            + self.skill(1)
-            + 2 * self.skill(2)
-            + 3 * self.skill(3)
-            + 5 * self.skill(76)
-            + if self.kit.stock == 0 {
-                3 * self.skill(47)
-            } else {
-                0
-            };
-        let power = self.wave_power(now);
-        let front = Front::new(*next, self.id, [self.x, self.y], self.angle, now, power);
-        for j in 0..n {
-            f.fronts.push(Front {
-                start: now + 8 * j,
-                ..front.clone()
-            });
-        }
-        if self.skill(4) > 0 {
-            for sign in [-1., 1.] {
+            *next += 1;
+            let n = 1
+                + self.skill(1)
+                + 2 * self.skill(2)
+                + 3 * self.skill(3)
+                + 5 * self.skill(76)
+                + if self.kit.stock == 0 {
+                    3 * self.skill(47)
+                } else {
+                    0
+                };
+            let power = self.wave_power(now);
+            let front = Front::new(*next, self.id, [self.x, self.y], self.angle, now, power);
+            for j in 0..n {
                 f.fronts.push(Front {
-                    angle: self.angle + sign * PI / 6.,
+                    start: now + 8 * j,
                     ..front.clone()
                 });
             }
-        }
-        if self.skill(5) > 0 {
-            f.fronts.push(Front {
-                angle: self.angle + PI,
-                ..front.clone()
-            });
-        }
-        if self.skill(6) > 0 {
-            f.fronts.push(Front {
-                circle: true,
-                power: power * 0.4,
-                ..front
-            });
-        }
-        if self.boost_until > now {
-            let k = 7.
-                * (1. + 0.25 * self.skill(58) as f32)
-                * (1. + self.skill(63) as f32 * (n - 1) as f32);
-            self.control.kick[0] -= self.angle.cos() * k;
-            self.control.kick[1] -= self.angle.sin() * k;
+            if self.skill(4) > 0 {
+                for sign in [-1., 1.] {
+                    f.fronts.push(Front {
+                        angle: self.angle + sign * PI / 6.,
+                        ..front.clone()
+                    });
+                }
+            }
+            if self.skill(5) > 0 {
+                f.fronts.push(Front {
+                    angle: self.angle + PI,
+                    ..front.clone()
+                });
+            }
+            if self.skill(6) > 0 {
+                f.fronts.push(Front {
+                    circle: true,
+                    power: power * 0.4,
+                    ..front
+                });
+            }
+            if self.boost_until > now {
+                let k = 7.
+                    * (1. + 0.25 * self.skill(58) as f32)
+                    * (1. + self.skill(63) as f32 * (n - 1) as f32);
+                self.control.kick[0] -= self.angle.cos() * k;
+                self.control.kick[1] -= self.angle.sin() * k;
+            }
         }
     }
 }

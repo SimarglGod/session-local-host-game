@@ -1,0 +1,135 @@
+'use strict';
+// A single local animation clock. Arrival at the end of a bar is never a grant.
+const Gauges=(()=>{
+  const canvas=document.getElementById('gauges'),ctx=canvas.getContext('2d');
+  const width=710,height=100;
+  let receivedAt=0,stamp='',notice='',previous=0,direction='',lit=0,lastStock=0;
+  const paper='#f4f6ff',muted='#a9b5ca',dark='#10141d',track='#303849',amber='#ffca76';
+  const unit=x=>Math.min(1,Math.max(0,x));
+  function box(x,y,w,h,ink,r=0){
+    if(w<=0)return;
+    ctx.fillStyle=ink;ctx.beginPath();ctx.roundRect(x,y,w,h,Math.min(w/2,r));ctx.fill();
+  }
+  function text(s,x,y,size=13,color=paper,align='left',max=440){
+    ctx.fillStyle=color;ctx.font='600 '+size+'px "Segoe UI",sans-serif';
+    ctx.textAlign=align;ctx.fillText(s,x,y,max);
+  }
+  function rail(x,y,w,h,f,color,n=1,r=3){
+    box(x,y,w,h,track,r);box(x,y,w*unit(f),h,color,r);
+    for(let i=1;i<Math.min(n,48);i++)box(x+w*i/Math.min(n,48),y,1.5,h,dark);
+  }
+  function arc(x,y,r,f,ink){
+    ctx.lineWidth=4;
+    for(const [a,c] of [[1,track],[unit(f),ink]]){
+      ctx.beginPath();ctx.arc(x,y,r,-Math.PI/2,Math.PI*(2*a-0.5));ctx.strokeStyle=c;ctx.stroke();
+    }
+  }
+  function sync(s,p,msg){
+    const id=[s.session,p.id,p.class].join('/');
+    const stock=p.class===1?p.missiles:p.class===0||p.class===7?p.ammo:p.kit.stock;
+    if(id!==stamp){previous=p.aura;lastStock=stock;lit=0;direction='Поле';stamp=id;}
+    if(p.aura!==previous)direction=p.aura>previous?'Расширение':'Сжатие';
+    previous=p.aura;receivedAt=performance.now();notice=msg;
+    if(stock>lastStock)lit=receivedAt+250;
+    lastStock=stock;
+  }
+  function paint(time,s,p,hz,online){
+    const g=p?.gauges;
+    canvas.hidden=!g||s.phase!=='practice'||p.hp<=0;
+    if(canvas.hidden)return;
+    const c=p.class,k=p.kit,ink=Scene.colors[c],bars=g.bars;
+    const now=s.tick+(s.paused||!online?0:Math.min(0.12,Math.max(0,time-receivedAt)/1000)*hz);
+    const progress=([a,b])=>b>a?Math.min(.997,unit((now-a)/(b-a))):1;
+    const secs=t=>(Math.max(.1,(t-now)/hz)).toFixed(1)+' с';
+    const ratio=Math.min(2,Math.max(1,devicePixelRatio));
+    if(canvas.width!==Math.round(width*ratio)||canvas.height!==Math.round(height*ratio)){
+      canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);
+    }
+    ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,width,height);
+    box(0,0,width,height,'#0e121bef',16);
+    box(112,6,486,88,'#1b2230',10);
+    box(135,5,440,2,time<lit?paper:ink,1);
+    function ability(x,title,pair,active){
+      const on=active>s.tick,waiting=pair[1]>s.tick;
+      const color=on?amber:waiting?muted:ink;
+      arc(x,39,23,progress(pair),color);
+      text(title,x,44,13,paper,'center');
+      text(on?'● '+secs(active):waiting?secs(pair[1]):'✓ Готово',x,83,13,color,'center');
+    }
+    ability(56,'ПКМ',g.alt,c===2?g.aux:c===6?s.field.pull?.end:k.active);
+    ability(654,'Shift',g.shift,p.boost_until);
+    const badge=(title,number)=>{text(title,132,28,14,ink,'left',302);text(number,578,28,15,paper,'right',145);};
+    let foot='',cells=0;
+    const loading=bars.length?secs(bars[0][1]):'';
+    const stock=()=>k.stock+' / '+(k.stock+bars.length);
+    if(c===0||c===7){
+      badge(c===0?'R   •   Лента патронов':'R   •   Ампула',p.ammo+' / '+g.cap);
+      if(c===0){
+        const n=Math.max(1,g.slots),ready=Math.max(0,n-bars.length),count=Math.min(4,n);
+        const h=32/count;
+        for(let i=0;i<count;i++){
+          const y=36+i*h,active=ready>0&&i===0;
+          const bar=bars[i-(ready>0?1:0)];
+          const f=active?p.ammo/g.cap:bar?progress(bar):1;
+          rail(132,y,376,h-2,f,active?ink:bar?amber:'#77c6ac',active?g.cap:1);
+          text(active?'▶':bar?secs(bar[1]):'✓',578,y+h*.77,Math.min(13,h),active?ink:paper,'right');
+        }
+        foot='Магазинов '+n+'   •   готово '+ready+'   •   в работе '+bars.length+(loading?'   •   ближайший '+loading:'');
+      }else{
+        rail(132,38,327,22,bars.length?progress(bars[0]):p.ammo/g.cap,bars.length?amber:ink,bars.length?1:g.cap,11);
+        for(let i=0;i<5;i++)box(479+21*i,40,15,17,i<k.hits?ink:track,7);
+        const [factor,doubled,extra]=k.formula||[1,1,0];
+        foot=(loading||'Q · Доза ×'+(extra===100?doubled:factor))+'   •   Лечение '+k.hits+'/5   •   '+(k.active>s.tick?'Безопасный шприц':p.levels?.['patcher.wave.103']?'⚠ Огонь по своим':'Стандарт');
+      }
+    }else if(c===2){
+      const over=g.aux>s.tick;
+      arc(165,50,31,p.aura/540,ink);arc(165,50,24,progress(g.primary),paper);
+      text(Math.round(p.aura),165,55,14,ink,'center');
+      text(over?'Перегрузка':g.primary[1]===0?'Поле готово':direction,217,33,16,ink);
+      rail(217,44,358,13,progress(g.primary),ink,6);
+      text('Радиус '+Math.round(p.aura)+'   •   '+(g.primary[1]?secs(g.primary[1]):'ЛКМ')+'   •   Сферы и полосы '+(s.field.shapes?.length||0),217,78,12,muted);
+    }else if(c===4){
+      const f=k.power/Math.max(1,g.limit);
+      badge(!g.channel?'Ожидание':f>=1?'Полная мощность':k.power?'Разгон луча':'Подготовка',Math.round(k.power*100)+'%');
+      for(let i=0;i<36;i++)rail(132+i*12.45,57-i*.55,10,8+i*.55,f*36-i,ink);
+      foot=(p.boost_until>s.tick?'Ускорение':'Канал '+(g.channel/hz).toFixed(1)+' с')+'   •   Предел '+Math.round(g.limit*100)+'%';
+    }else{
+      const ready=c===1?p.missiles:k.stock;
+      cells=Math.min(12,ready+bars.length);
+      const n=ready+bars.length,w=446/Math.max(1,cells);
+      for(let i=0;i<cells;i++){
+        const pair=bars[i],x=132+i*w;
+        const f=pair?progress(pair):1;
+        if(c===1){
+          const h=26;
+          box(x,36,w-4,h,track,6);box(x,36+h*(1-f),w-4,h*f,pair?'#365f9a':ink,6);
+          text(pair?secs(pair[1]):'◆',x+(w-4)/2,54,13,paper,'center',w-9);
+        }else if(c===6){
+          for(let j=0;j<7;j++)box(x+j*(w-5)/7,45+5*Math.cos(j),Math.max(2,(w-5)/7-2),14,j<7*f?ink:track,2);
+        }else{
+          rail(x,38,w-6,23,f,pair?amber:ink,c===5?4:1,c===5?1:10);
+          text(pair?secs(pair[1]):'✓',x+(w-6)/2,54,12,dark,'center',w-8);
+        }
+      }
+      if(c===1){
+        badge('Ракетные ячейки',ready+' / '+n);
+        foot='Дроны '+s.field.drones.length+(p.levels?.['autocomplete.wave.009']?'   •   Буфер '+(g.aux>s.tick?secs(g.aux):'✓'):'')+'   •   '+(loading||'Заряжено');
+      }else if(c===6){
+        const size=s.field.rifts.reduce((a,r)=>Math.max(a,r.size),0),cap=s.field.critical||64;
+        badge('Волны   •   Резонанс '+(k.threshold||8),stock());
+        foot=(p.boost_until>s.tick?'Инерция':'Разрыв')+'   •   '+(size>=cap?'⚠ Критический':size>=36?'⚠ Опасность':'Площадь')+' '+Math.round(100*size/cap)+'%   •   '+(loading||'Готово');
+      }else{
+        const units=s.field.units.filter(u=>u.owner===p.id),fixed=units.filter(u=>!u.until);
+        const count=fixed.length,limit=k.slots||(c===3?5:8);
+        badge(c===3?profiles[k.profile]+'   •   '+orders[k.order]:k.moving?'Перенос':structures[k.profile],'Заряды '+stock());
+        foot='Места '+count+'/'+limit+(count>=limit?' · Замена':'')+(c===3?'   •   Временные '+(units.length-count):'   •   Сервер '+(fixed.some(u=>u.profile===8)?'✓':'—'));
+        if(c===5&&k.offline>s.tick){foot='⚠ Сеть отключена   '+secs(k.offline);rail(367,75,211,8,(k.offline-now)/(30*hz),'#ff665c');}
+        else if(k.progress)foot+='   •   Работа '+Math.floor(100*k.progress/(3*hz))+'%';
+        else if(loading)foot+='   •   '+loading;
+      }
+    }
+    if(foot)text(foot,132,84,12,foot.includes('⚠')?amber:muted);
+    canvas.setAttribute('aria-label',notice);
+  }
+  return {sync,paint};
+})();

@@ -17,7 +17,7 @@ pub(super) struct Control {
     pub action: Option<Action>,
     pub kick: [f32; 2],
     pub channel: u32,
-    pub cadence: f32,
+    pub cadence: f64,
     pub syringes: u32,
     pub peak: f32,
     pub contacts: BTreeMap<(u32, u32), u32>,
@@ -246,12 +246,17 @@ impl Player {
     }
     // Preserve fractional cadence rather than rounding every cooldown to whole ticks.
     pub(super) fn due(&mut self, now: u32, rate: f32) -> bool {
-        if self.control.cadence > now as f32 {
-            return false;
-        }
-        self.control.cadence = self.control.cadence.max(now as f32 - 0.999) + HZ as f32 / rate;
-        true
+        cadence_due(&mut self.control.cadence, now, rate, HZ)
     }
+}
+// Do not bank missed attacks across idle, disabled or out-of-ammo ticks.
+pub(super) fn cadence_due(next: &mut f64, now: u32, rate: f32, hz: u32) -> bool {
+    if !rate.is_finite() || rate <= 0. || *next > now as f64 {
+        return false;
+    }
+    let from = next.max(now as f64 - 1. + 1e-6);
+    *next = from + hz as f64 / rate as f64;
+    *next > from
 }
 impl Map {
     pub(super) fn distance(&self, origin: [f32; 2], angle: f32, max: f32, r: f32) -> f32 {

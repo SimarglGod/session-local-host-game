@@ -445,7 +445,7 @@ impl Game {
                         p.ammo = p.magazine();
                     }
                 }
-                if (p.fire || p.control.press)
+                while (p.fire || p.control.press)
                     && p.reload == 0
                     && p.due(
                         now,

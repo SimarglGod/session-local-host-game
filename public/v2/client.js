@@ -72,6 +72,7 @@ function connect(){
       packet=JSON.parse(decoder.decode(data));
     }
     catch(error){console.warn('Snapshot decoding failed',error);ws.close();return;}
+    if(packet.op==='lab_report'){Lab.save(packet);return;}
     if(packet.op==='error'){
       if(packet.code==='expired'){sessionStorage.removeItem('v2.token');return;}
       if(['version','full','in_progress'].includes(packet.code)){
@@ -96,6 +97,8 @@ function connect(){
 async function setup(packet){
   if(config?.token!==packet.token || config?.id!==packet.id) measuredSession=null;
   config=packet;
+  Lab.setup(packet);
+  document.title='Сессия · клиент 2.1.1 · сервер '+(packet.build||'архив');
   $('mapChoice').replaceChildren(...Object.entries(config.maps).map(([id,m])=>new Option(m.title,id)));
   status('');
   document.querySelectorAll('.duration').forEach(el=>el.textContent=packet.limit/packet.hz);
@@ -233,6 +236,14 @@ function update(next){
   if(me.levels?.['patcher.wave.103']&&k.active<=state.tick)$('hint').textContent+=' · Огонь по союзникам!';
   if(me.stats.tonic.until>state.tick)$('hint').textContent+=' · Препараты '+secs(me.stats.tonic.until)+' с';
   if(me.stats.slow_until>state.tick)$('hint').textContent+=' · Замедление '+secs(me.stats.slow_until)+' с';
+  Gauges.sync(state,me,$('hint').textContent);
+  if(me.gauges && me.hp>0 && state.phase==='practice'){
+    const alerts=[];
+    if(me.kit.confirm>state.tick)alerts.push('Сервер отключит здания на 30 с. Ещё раз X для демонтажа');
+    if(me.stats.tonic.until>state.tick)alerts.push('Препараты '+secs(me.stats.tonic.until)+' с');
+    if(me.stats.slow_until>state.tick)alerts.push('Замедление '+secs(me.stats.slow_until)+' с');
+    $('hint').textContent=alerts.join(' · ');
+  }
   drawSheet();
   const team=state.players.filter(p=>p.id!==me.id);
   $('team').textContent=team.map(p=>Scene.names[p.class]+'   '+(!p.online?'Нет связи':p.dead?'Погиб':p.downed_until?'✚ '+secs(p.downed_until)+' с':Math.ceil(p.hp)+' HP'+(p.protection.shield>0?' · ◇ '+Math.ceil(p.protection.shield):''))).join('\n');
@@ -314,6 +325,7 @@ window.addEventListener('keydown',e=>{
   if(e.code==='F2' && !replay && state?.mode==='sandbox' && me?.id===state.host && state.phase==='practice'){
     e.preventDefault();if(!e.repeat){$('sandbox').hidden=!$('sandbox').hidden;syncGrants();}return;
   }
+  if(e.target.closest?.('input,select,textarea'))return;
   if(e.code==='Tab' && state?.phase==='practice')e.preventDefault();
   if(!e.repeat && state?.phase==='practice' && !state.paused){
     keys.add(e.code);
@@ -344,6 +356,7 @@ function exportStats(){
   setTimeout(()=>URL.revokeObjectURL(link.href),2000);
 }
 function draw(t){
+  Gauges.paint(t,state,me,config?.hz,ws?.readyState===WebSocket.OPEN&&!replay);
   if(state && state.phase!=='lobby' && t-lastFrame>=Scene.frameInterval){
     Scene.paint(config,state,me);
     if(lastFrame){

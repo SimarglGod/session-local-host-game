@@ -27,6 +27,8 @@ pub(super) struct Unit {
     pub barrels: u32,
     armor: f32,
     angle: f32,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub(super) barrel_angles: Vec<f32>,
     #[serde(skip)]
     cooldown: f32,
     #[serde(skip)]
@@ -61,6 +63,7 @@ impl Unit {
             barrels: 1,
             armor: 0.,
             angle: 0.,
+            barrel_angles: vec![],
             cooldown: 0.,
             agent: Default::default(),
             building: Default::default(),

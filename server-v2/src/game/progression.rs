@@ -31,6 +31,8 @@ pub struct Run {
     #[serde(skip)]
     pub(super) pending: Vec<usize>,
     #[serde(skip)]
+    pub(super) introduced: std::collections::BTreeSet<u32>,
+    #[serde(skip)]
     pub(super) total: u32,
     #[serde(skip)]
     pub(super) killed: u32,
@@ -67,7 +69,12 @@ impl Game {
             self.pay(paid.saturating_sub(self.run.credited));
         }
     }
-    fn draw(&mut self, id: u32, source: &str, price: u32, focus: &str) -> Result<()> {
+    fn module_alive(&self, kind: &str) -> bool {
+        self.objectives
+            .iter()
+            .any(|o| o.kind == kind && !o.critical && o.hp > 0.)
+    }
+    pub(super) fn draw(&mut self, id: u32, source: &str, price: u32, focus: &str) -> Result<()> {
         let p = &self.players[&id];
         let build = self.catalog.build(
             CLASSES[p.class.unwrap()],
@@ -79,6 +86,7 @@ impl Game {
             300 => [0, 50, 40, 10, 0],
             500 => [0, 0, 40, 60, 0],
             0 if source == "boss" => [0, 0, 0, 0, 100],
+            0 if self.module_alive("compute") => [20, 35, 33, 12, 0],
             0 => [25, 35, 28, 12, 0],
             _ => return Err("price"),
         };
@@ -136,7 +144,12 @@ impl Game {
             let intro = |c: &(&str, &str, usize, bool)| {
                 c.3 && p.level(c.0) == 0 && opening(p.class.unwrap(), c.0)
             };
-            let fresh = source == "wave" && self.wave == 1 && slot == 0 && pool.iter().any(intro);
+            let fresh = source == "wave"
+                && self.wave <= 3
+                && slot == 0
+                && !self.run.introduced.contains(&id)
+                && pool.iter().any(intro)
+                && (self.wave == 3 || self.rng.clone().random_ratio(1, 4 - self.wave));
             let mut buckets: [Vec<usize>; 5] = Default::default();
             for (i, c) in pool.iter().enumerate() {
                 let common = source == "boss" && slot >= quota && pool.iter().any(|entry| !entry.3);
@@ -158,6 +171,12 @@ impl Game {
                 }
                 if roll < weights[i] {
                     let (key, family, ..) = pool[bucket[self.rng.random_range(0..bucket.len())]];
+                    if source == "wave"
+                        && self.wave <= 3
+                        && pool.iter().any(|c| c.0 == key && intro(c))
+                    {
+                        self.run.introduced.insert(id);
+                    }
                     choices.push(key.to_owned());
                     pool.retain(|c| c.1 != family);
                     break;
@@ -328,7 +347,10 @@ impl Game {
         votes.shuffle(&mut self.rng);
         let winner = votes.iter().max_by_key(|v| v.0).unwrap().1;
         self.install(winner);
-        self.change("countdown", 3);
+        self.change(
+            "countdown",
+            if self.module_alive("storage") { 2 } else { 3 },
+        );
     }
     pub(super) fn install(&mut self, key: u8) {
         self.run.projects.push(key);

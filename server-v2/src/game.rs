@@ -12,11 +12,15 @@ mod campaign;
 mod combat;
 mod context;
 mod exam;
+mod gauges;
 mod infection;
+pub mod lab;
+pub const BUILD: &str = "2.1.1 • Практикум";
 mod nav;
 mod network;
 mod optics;
 mod patcher;
+mod profiles;
 mod progression;
 mod pusher;
 mod spam;
@@ -122,6 +126,17 @@ pub enum Command {
         player: u32,
         talent: String,
     },
+    Scenario {
+        case: lab::Scenario,
+    },
+    Level {
+        player: u32,
+        talent: String,
+        level: u32,
+        #[serde(default)]
+        prepare: bool,
+    },
+    Report,
     Sandbox {
         action: String,
     },
@@ -218,6 +233,7 @@ pub struct Player {
     stats: stats::Stats,
     levels: BTreeMap<String, u32>,
     kit: specialists::Kit,
+    gauges: gauges::Gauges,
     #[serde(skip)]
     control: specialists::Control,
     #[serde(skip)]
@@ -259,6 +275,8 @@ impl Player {
         self.refresh_build();
     }
     fn stop_input(&mut self) {
+        self.spam.held = false;
+        self.spam.manual = false;
         self.control.clear();
         self.dir = [0.; 2];
         self.fire = false;
@@ -419,6 +437,9 @@ struct Bullet {
 }
 #[derive(Serialize)]
 struct Threat {
+    #[serde(skip)]
+    damage: f32,
+    source: u32,
     id: u32,
     x: f32,
     y: f32,
@@ -444,6 +465,8 @@ struct Event {
 
 #[derive(Default)]
 struct Journal {
+    trace: Option<std::collections::VecDeque<Value>>,
+    dropped: u64,
     crit_rng: Option<StdRng>,
     power: BTreeMap<u32, stats::Offense>,
     seq: u64,
@@ -459,6 +482,9 @@ impl Journal {
         point: [f32; 2],
         amount: f32,
     ) {
+        if self.trace.is_some() {
+            self.detail(json!({"tick":tick,"kind":kind,"actor":actor,"target":target,"point":point,"amount":amount}));
+        }
         self.seq += 1;
         self.events.push_back(Event {
             id: self.seq,
@@ -482,6 +508,7 @@ pub struct Diagnostics {
     pub snapshots: u32,
 }
 pub struct Game {
+    scenario: Option<lab::Scenario>,
     pub diagnostics: Option<Diagnostics>,
     pub map: Map,
     pub catalog: Catalog,
@@ -515,6 +542,7 @@ impl Default for Game {
         let flow = Flow::new(&map, 21., &[[1840., 2200.]]);
         Self {
             map,
+            scenario: None,
             map_id: "campus".into(),
             flow,
             mode: Mode::Practice,
@@ -652,6 +680,14 @@ impl Game {
             Command::Vote { wave, project } => return self.vote(id, wave, project),
             Command::Continue { wave } => return self.proceed(id, wave),
             Command::Grant { player, talent } => return self.grant(id, player, talent),
+            Command::Scenario { case } => return self.experiment(id, case),
+            Command::Level {
+                player,
+                talent,
+                level,
+                prepare,
+            } => return self.lab_level(id, player, &talent, level, prepare),
+            Command::Report => return self.check_lab(id),
             Command::Sandbox { action } => {
                 if id != self.host {
                     return Err("host_only");
@@ -713,13 +749,19 @@ impl Game {
                 p.secondary |= secondary && p.hp > 0.;
                 p.last_input = self.tick;
                 if reload
+                    && !p.spam.held
                     && p.hp > 0.
                     && matches!(p.class, Some(0 | 7))
                     && p.ammo < p.magazine()
                     && p.reload == 0
                 {
-                    p.reload = p.reload_ticks();
+                    if p.class == Some(0) {
+                        p.spam.manual = true;
+                    } else {
+                        p.reload = p.reload_ticks();
+                    }
                 }
+                p.spam.held = reload;
             }
             _ if self.phase != "lobby" => return Err("in_progress"),
             Command::Select { class } => {
@@ -761,6 +803,7 @@ impl Game {
             difficulty: self.run.difficulty,
             ..Default::default()
         };
+        self.scenario = None;
         self.journal = Journal::default();
         self.diagnostics = None;
         self.sweeps.clear();
@@ -783,17 +826,23 @@ impl Game {
         }
     }
     fn warn_circle(&mut self, x: f32, y: f32) {
+        let source = self.enemies.iter().find(|e| e.boss).map_or(0, |e| e.id);
+        self.warn_from(source, x, y, 85., 80);
+    }
+    fn warn_from(&mut self, source: u32, x: f32, y: f32, r: f32, delay: u32) {
         self.next += 1;
         self.journal
             .record(self.tick, "telegraph", self.next, 0, [x, y], 0.);
         self.threats.push(Threat {
+            damage: 24.,
             id: self.next,
             x,
             y,
-            r: 85.,
-            active: self.tick + 80,
-            fade: self.tick + 96,
-            end: self.tick + 120,
+            source,
+            r,
+            active: self.tick + delay,
+            fade: self.tick + delay + 16,
+            end: self.tick + delay + 40,
             hit: vec![],
         });
     }
@@ -839,6 +888,9 @@ impl Game {
         self.plasma();
         self.spread();
         self.transfer_mutations();
+        if self.mode.campaign() || self.scenario.is_some() {
+            self.split_mobs();
+        }
         if self.mode.campaign() {
             self.credit();
         }
@@ -846,35 +898,32 @@ impl Game {
         self.field.cleanup(&self.enemies);
         let [dx, dy] = self.center();
         let boss = self.enemies.iter().any(|e| e.boss);
-        let intensity = self.intensity()
-            * if self
-                .enemies
-                .iter()
-                .any(|e| e.boss && e.signal.until > self.tick)
-            {
-                0.7
-            } else {
-                1.
-            }
-            * self
-                .enemies
-                .iter()
-                .find(|e| e.boss)
-                .and_then(|e| self.field.weakened.get(&e.id))
-                .copied()
-                .unwrap_or(1.);
-        if !boss {
-            for t in &self.threats {
+        let power = self.intensity();
+        if !self.threats.is_empty() {
+            self.threats.retain(|t| {
+                if self.enemies.iter().any(|e| e.id == t.source && e.hp > 0.) {
+                    return true;
+                }
                 self.journal
                     .record(self.tick, "cancel", t.id, 0, [t.x, t.y], 0.);
-            }
-            self.threats.clear();
+                false
+            });
         }
-        self.advance_mobs();
-        if self.mode.campaign() {
+        if !self.scenario.as_ref().is_some_and(|s| s.stationary) {
+            if self.mode.campaign() || self.scenario.is_some() {
+                self.act_mobs();
+            } else {
+                self.advance_mobs();
+            }
+        }
+        if self.mode.campaign() || self.scenario.as_ref().is_some_and(|s| !s.stationary) {
             self.campaign_attacks();
         }
-        if !self.mode.campaign() && boss && (self.tick - self.wave_start - 1) % (HZ * 3) == 0 {
+        if self.scenario.is_none()
+            && !self.mode.campaign()
+            && boss
+            && (self.tick - self.wave_start - 1) % (HZ * 3) == 0
+        {
             let mut targets: Vec<_> = self
                 .players
                 .values()
@@ -896,17 +945,30 @@ impl Game {
             .iter_mut()
             .filter(|t| self.tick >= t.active && self.tick < t.fade)
         {
+            let intensity = power
+                * self.field.weakened.get(&t.source).copied().unwrap_or(1.)
+                * self
+                    .enemies
+                    .binary_search_by_key(&t.source, |e| e.id)
+                    .ok()
+                    .map_or(1., |i| {
+                        if self.enemies[i].signal.until > self.tick {
+                            0.7
+                        } else {
+                            1.
+                        }
+                    });
             if self.tick == t.active {
                 for u in &mut self.field.units {
                     if (u.x - t.x).hypot(u.y - t.y) <= t.r + 16. {
-                        u.hit(24. * intensity, self.tick, t.id, &mut self.journal);
+                        u.hit(t.damage * intensity, self.tick, t.id, &mut self.journal);
                     }
                 }
                 for o in &mut self.objectives {
                     if (o.x - t.x).hypot(o.y - t.y) <= t.r + o.r
-                        && (!self.mode.campaign() || struck.insert(o.id))
+                        && (!self.mode.campaign() || struck.insert((o.id, t.source)))
                     {
-                        let amount = o.damage(self.tick, 24. * intensity);
+                        let amount = o.damage(self.tick, t.damage * intensity);
                         self.journal.record(
                             self.tick,
                             "objective_hit",
@@ -921,7 +983,7 @@ impl Game {
             for p in self.players.values_mut().filter(|p| p.hp > 0.) {
                 if !t.hit.contains(&p.id) && (p.x - t.x).hypot(p.y - t.y) <= t.r + R {
                     t.hit.push(p.id);
-                    let amount = p.hit(self.tick, 24. * intensity);
+                    let amount = p.hit(self.tick, t.damage * intensity);
                     if amount > 0. {
                         self.journal.record(
                             self.tick,
@@ -946,6 +1008,9 @@ impl Game {
         self.rescue_step();
         self.emergency();
         self.scoreboard();
+        for p in self.players.values_mut() {
+            p.read_gauges(self.tick);
+        }
         if self.objectives.iter().any(|o| o.critical && o.hp <= 0.)
             || self.players.values().all(|p| p.hp <= 0.)
         {
@@ -960,7 +1025,7 @@ impl Game {
     pub fn welcome(&self, id: u32) -> Value {
         let card = &self.catalog.cards[CARD];
         let (amount, unit) = &self.catalog.shop[CARD].values[0];
-        json!({"op":"welcome","roster":campaign::roster(),"projects":serde_json::from_str::<BTreeMap<String,Value>>(include_str!("../data/projects.json")).unwrap().into_values().collect::<Vec<_>>(),"playable":self.playable(),"v":PROTOCOL,"id":id,"hz":HZ,"limit":LIMIT,"dev_max":DEV_MAX,"maps":maps(),"reach":combat::REACH,"revive":combat::REVIVE,
+        json!({"op":"welcome","build":BUILD,"children":profiles::children(),"roster":campaign::roster(),"projects":serde_json::from_str::<BTreeMap<String,Value>>(include_str!("../data/projects.json")).unwrap().into_values().collect::<Vec<_>>(),"playable":self.playable(),"v":PROTOCOL,"id":id,"hz":HZ,"limit":LIMIT,"dev_max":DEV_MAX,"maps":maps(),"reach":combat::REACH,"revive":combat::REVIVE,
             "classes":CLASSES,"hp":HP,"card":{"id":CARD,"name":card.name,"effect":card.effect,
                 "rarity":card.rarity,"before":HP[0],"after":HP[0] as f64 + amount,"unit":unit}})
     }

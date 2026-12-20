@@ -1,0 +1,153 @@
+//! Host-only sandbox. Reuse campaign profiles and combat.
+use super::*;
+#[derive(Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Scenario {
+    pub map: String,
+    pub enemy: String,
+    pub count: u32,
+    pub wave: u32,
+    pub difficulty: u8,
+    pub seed: u32,
+    pub point: Option<[f32; 2]>,
+    pub hp: Option<f32>,
+    pub armor: Option<f32>,
+    pub shield: Option<f32>,
+    #[serde(default)]
+    pub phase: u32,
+    pub attack: Option<u32>,
+    #[serde(default)]
+    pub trace: bool,
+    #[serde(default)]
+    pub stationary: bool,
+}
+impl Game {
+    pub(super) fn check_lab(&self, id: u32) -> Result<()> {
+        if id != self.host {
+            return Err("host_only");
+        }
+        if self.mode != Mode::Sandbox || self.phase != "practice" {
+            return Err("not_sandbox");
+        }
+        Ok(())
+    }
+    pub(super) fn experiment(&mut self, host: u32, case: Scenario) -> Result<()> {
+        self.check_lab(host)?;
+        let map = maps().remove(&case.map).ok_or("unknown_map")?;
+        let idx = campaign::roster()
+            .iter()
+            .position(|t| t.key == case.enemy)
+            .ok_or("unknown_enemy")?;
+        if case.count > 1000
+            || (idx < 9 && case.count > 9)
+            || case.difficulty > 3
+            || !(1..=3600).contains(&case.wave)
+            || case.phase > 2
+            || case.attack.is_some_and(|k| {
+                k >= if idx == 8 {
+                    20
+                } else if idx < 8 {
+                    2
+                } else {
+                    1
+                }
+            })
+            || case.hp.is_some_and(|h| !(1. ..=1e9).contains(&h))
+            || [case.armor, case.shield]
+                .into_iter()
+                .flatten()
+                .any(|x| !(0. ..=1e9).contains(&x))
+        {
+            return Err("invalid_scenario");
+        }
+        let [x, y] = case.point.unwrap_or_else(|| {
+            let (_, cx, cy) = map.devs[0];
+            [if case.map == "twin" { map.w / 2. } else { cx }, cy - 224.]
+        });
+        let r = campaign::roster()[idx].radius();
+        if case.count > 0 && !map.free(x, y, r) {
+            return Err("blocked");
+        }
+        self.map = map;
+        self.map_id = case.map.clone();
+        self.run.difficulty = case.difficulty;
+        self.reset(true);
+        self.enemies.clear();
+        self.rng = StdRng::seed_from_u64(case.seed as u64);
+        self.wave = case.wave;
+        self.journal.trace = case.trace.then(Default::default);
+        for j in 0..case.count {
+            let a = j as f32 * 2.399963;
+            let d = (j as f32).sqrt() * r * 2.;
+            let pos = if self.map.free(x + d * a.cos(), y + d * a.sin(), r) {
+                [x + d * a.cos(), y + d * a.sin()]
+            } else {
+                [x, y]
+            };
+            self.spawn_profile(idx, pos);
+            let e = self.enemies.last_mut().unwrap();
+            if let Some(v) = case.hp {
+                e.hp = v;
+                e.max_hp = v;
+            }
+            if let Some(v) = case.shield {
+                e.protection.shield = v;
+            }
+            e.motion.armor = case.armor.or(e.motion.armor);
+        }
+        self.scenario = Some(case);
+        Ok(())
+    }
+    pub fn lab_report(&self, id: u32, session: u32) -> Result<Value> {
+        if self.session != session {
+            return Err("stale_session");
+        }
+        if self.mode != Mode::Sandbox || self.host != id {
+            return Err("host_only");
+        }
+        Ok(
+            json!({"op":"lab_report","build":BUILD,"session":session,"tick":self.tick,"hz":HZ,"scenario":self.scenario,
+     "levels":self.players.values().map(|p|json!({"id":p.id,"class":p.class,"levels":p.levels})).collect::<Vec<_>>(),
+     "events":self.journal.trace,"dropped":self.journal.dropped}),
+        )
+    }
+    pub(super) fn lab_level(
+        &mut self,
+        id: u32,
+        player: u32,
+        key: &str,
+        level: u32,
+        prepare: bool,
+    ) -> Result<()> {
+        self.check_lab(id)?;
+        let p = self.players.get(&player).ok_or("unknown_player")?;
+        if level == 0 || level > 10000 || p.level(key) >= level {
+            return Err("invalid_level");
+        }
+        let mut levels = p.levels.clone();
+        self.catalog.plan(
+            CLASSES[p.class.unwrap()],
+            self.players.len(),
+            &mut levels,
+            key,
+            level,
+            prepare,
+            0,
+        )?;
+        let p = self.players.get_mut(&player).unwrap();
+        p.levels = levels;
+        p.recalculate(&self.catalog);
+        Ok(())
+    }
+}
+impl Journal {
+    pub(super) fn detail(&mut self, entry: Value) {
+        if let Some(rows) = &mut self.trace {
+            if rows.len() == 8192 {
+                rows.pop_front();
+                self.dropped += 1;
+            }
+            rows.push_back(entry);
+        }
+    }
+}

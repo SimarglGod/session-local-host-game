@@ -194,3 +194,16 @@ body>header:has(#display[open]) {z-index:9}
 @media(max-width:1150px){body>header .mode {display:none}}
 @media(max-width:880px){body>header {gap:6px;flex-wrap:wrap;height:auto}body>header .brand{display:none}}
 @media(max-width:680px){#display>div {position:fixed;right:4vw;top:66px}}
+
+#lab,#scenario select[name=enemy],#scenario select[name=attack]{grid-column:1/-1}
+#sandbox summary{cursor:pointer;color:#a6e8fe;font-size:14px;padding:5px}
+#scenario{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:6px 0}
+#sandbox label{font-size:13px;color:#c5d3e2}
+#sandbox input[type=number],#scenario select{width:100%;padding:5px;min-width:0;background:#131821;color:#e3eefa;border:1px solid var(--line);border-radius:5px}
+
+#hud #gauges{position:fixed;z-index:auto;inset:auto auto 12px 50%;width:min(710px,80vw);height:auto;transform:translateX(-50%);pointer-events:none}
+#hint:empty{display:none}
+#hint{bottom:116px;padding:4px 10px}
+#rescue,#paused{bottom:151px}
+#controls{z-index:2}
+@media(max-width:980px){#hud #gauges{bottom:55px;width:95vw}#hint{bottom:155px}#rescue{bottom:190px}}

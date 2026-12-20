@@ -1010,6 +1010,7 @@ fn shoot(
     {
         u.building.chain += t - u.building.last_shot;
     }
+    u.barrel_angles.clear();
     u.building.last_shot = t;
     let damage = base * u.building.effect * (1. + u.aura.damage) / (1. + p.stats.aura.damage)
         * (1. + 0.02 * p.legend(8) as f32 * u.building.chain as f32 / HZ as f32);
@@ -1023,6 +1024,9 @@ fn shoot(
         let e = &enemies[i];
         let end = [e.x, e.y];
         u.angle = (e.y - u.y).atan2(e.x - u.x);
+        if u.profile == 0 {
+            u.barrel_angles.push(u.angle);
+        }
         let (sin, cos) = u.angle.sin_cos();
         if u.profile == 1 {
             let radius = 90. * (1. + 0.25 * w(40)).sqrt();

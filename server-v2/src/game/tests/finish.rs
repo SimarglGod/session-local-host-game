@@ -1,0 +1,311 @@
+use super::*;
+fn case(key: &str) -> Command {
+    serde_json::from_value(json!({"op":"scenario","case":{"map":"campus","count":1,"wave":1,"difficulty":1,"enemy":key,"trace":true,"seed":211}})).unwrap()
+}
+fn lab(key: &str) -> Game {
+    let mut g = room("campus", Mode::Sandbox, 1);
+    g.command(1, g.session, case(key)).unwrap();
+    g
+}
+#[test]
+fn roster_in_sandbox() {
+    let mut g = room("campus", Mode::Sandbox, 2);
+    assert_eq!(g.command(2, g.session, case("many")), Err("host_only"));
+    assert_eq!(
+        g.command(1, g.session, case("missing")),
+        Err("unknown_enemy")
+    );
+    for e in campaign::roster() {
+        g.command(1, g.session, case(e.key)).unwrap();
+        assert_eq!(g.enemies.len(), 1);
+        assert_eq!(g.enemies[0].art, e.key);
+        assert!(g.field.units.is_empty() && g.bullets.is_empty() && g.threats.is_empty());
+        for _ in 0..96 {
+            g.step();
+        }
+        assert!(g.lab_report(2, g.session).is_err());
+        let first = g.lab_report(1, g.session).unwrap();
+        g.command(1, g.session, case(e.key)).unwrap();
+        for _ in 0..96 {
+            g.step();
+        }
+        let second = g.lab_report(1, g.session).unwrap();
+        assert_eq!(first["events"], second["events"], "{}", e.key);
+    }
+    let mut g = room("campus", Mode::Campaign, 1);
+    assert_eq!(g.command(1, g.session, case("many")), Err("not_sandbox"));
+}
+#[test]
+fn contact_and_hypnosis() {
+    let mut g = lab("reptiloid");
+    let p = &g.players[&1];
+    g.enemies[0].x = p.x;
+    g.enemies[0].y = p.y;
+    for _ in 0..HZ {
+        g.step();
+    }
+    let hits = || {
+        g.journal
+            .events
+            .iter()
+            .filter(|e| e.kind == "player_hit")
+            .map(|e| e.tick)
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(hits(), [1, 53]);
+    let hp = g.players[&1].hp;
+    assert!(hp < 100.);
+    g.enemies[0].signal.until = 3 * HZ;
+    for _ in 0..HZ {
+        g.step();
+    }
+    assert!(g.players[&1].hp >= hp);
+}
+fn bullet(g: &mut Game, x: f32, y: f32, dx: f32) {
+    g.next += 1;
+    g.bullets.push(Bullet {
+        owner: g.enemies[0].id,
+        id: g.next,
+        kind: "hostile",
+        x,
+        y,
+        r: 5.,
+        vx: dx * HZ as f32,
+        vy: 0.,
+        ignore: None,
+        expires: 1000,
+        flight: Default::default(),
+    });
+    g.projectiles();
+}
+#[test]
+fn first_hostile_contact() {
+    for first in [true, false] {
+        let mut g = lab("ufo");
+        let (x, y) = (g.objectives[0].x, g.objectives[0].y);
+        let p = g.players.get_mut(&1).unwrap();
+        p.x = if first { x - 85. } else { x + 85. };
+        p.y = y;
+        bullet(&mut g, x - 130., y, 270.);
+        assert!(g.bullets.is_empty());
+        assert_eq!(g.players[&1].hp < 100., first);
+        assert_eq!(g.objectives[0].hp < DEV_MAX, !first);
+    }
+    let mut g = lab("ufo");
+    let (x, y) = (g.objectives[0].x, g.objectives[0].y);
+    let c = g.map.cell;
+    g.map
+        .rects
+        .push([(x - 80.) / c, (y - 25.) / c, 10. / c, 50. / c]);
+    bullet(&mut g, x - 120., y, 250.);
+    assert_eq!(g.objectives[0].hp, DEV_MAX);
+}
+#[test]
+fn resistor_absorbs_then_recovers() {
+    let mut g = lab("resistor");
+    let e = &mut g.enemies[0];
+    let hp = e.hp;
+    e.impact(0, 1, 24., &mut g.journal);
+    assert_eq!(e.hp, hp);
+    assert_eq!(e.protection.shield, 6.);
+    for _ in 0..HZ {
+        g.step();
+    }
+    assert_eq!(g.enemies[0].protection.shield, 14.);
+    let e = &mut g.enemies[0];
+    e.impact(HZ, 1, 24., &mut g.journal);
+    assert_eq!(e.hp, hp - 6.);
+}
+#[test]
+fn siege_at_each_module() {
+    let mut g = room("complex", Mode::Sandbox, 1);
+    let mut c = case("techz");
+    if let Command::Scenario { case: s } = &mut c {
+        s.map = "complex".into();
+    }
+    g.command(1, g.session, c).unwrap();
+    assert_eq!(g.objectives.len(), 5);
+    for i in 1..5 {
+        let o = &mut g.objectives[i];
+        o.hp = 1.;
+        g.enemies[0].x = o.x;
+        g.enemies[0].y = o.y;
+        for _ in 0..80 {
+            g.step();
+        }
+        assert_eq!(g.objectives[i].hp, 0.);
+        assert_eq!(g.phase, "practice");
+    }
+    assert_eq!(g.objectives[0].hp, DEV_MAX);
+}
+#[test]
+fn split_does_not_pay_again() {
+    let mut g = room("campus", Mode::Campaign, 1);
+    g.run.pending.clear();
+    g.enemies.clear();
+    g.run.remaining = 1;
+    let i = campaign::roster()
+        .iter()
+        .position(|t| t.key == "many")
+        .unwrap();
+    g.spawn_profile(i, g.center());
+    g.enemies[0].hp = 0.;
+    g.step();
+    let paid = g.run.credited;
+    assert_eq!(g.enemies.len(), 4);
+    assert_eq!(g.run.remaining, 4);
+    for e in &mut g.enemies {
+        assert_eq!(e.weight, 0);
+        e.hp = 0.;
+    }
+    g.split_mobs();
+    g.credit();
+    assert_eq!(g.run.credited, paid);
+    assert_eq!(g.run.remaining, 0);
+}
+
+#[test]
+fn two_partial_magazines() {
+    let mut g = lab("reptiloid");
+    let s = g.session;
+    g.command(
+        1,
+        s,
+        Level {
+            player: 1,
+            talent: "spammer.wave.014".into(),
+            level: 1,
+            prepare: true,
+        },
+    )
+    .unwrap();
+    let input = |g: &mut Game, seq: u32, reload: bool| {
+        g.command(1,s,serde_json::from_value(json!({"op":"input","seq":seq,"dx":0,"dy":0,"angle":0,"fire":false,"reload":reload})).unwrap()).unwrap();
+        g.step();
+    };
+    g.players.get_mut(&1).unwrap().ammo = 29;
+    input(&mut g, 1, true);
+    assert_eq!(g.players[&1].ammo, 40);
+    g.players.get_mut(&1).unwrap().ammo = 32;
+    input(&mut g, 2, true);
+    assert_eq!(g.players[&1].ammo, 32);
+    input(&mut g, 3, false);
+    input(&mut g, 4, true);
+    assert_eq!(g.players[&1].gauges.bars, [[1, 97], [4, 100]]);
+    while g.tick < 97 {
+        g.step();
+    }
+    assert_eq!(g.players[&1].ammo, 40);
+    assert_eq!(g.players[&1].gauges.bars, [[4, 100]]);
+    for _ in 0..3 {
+        g.step();
+    }
+    assert!(g.players[&1].gauges.bars.is_empty());
+}
+
+#[test]
+fn first_three_offers_and_module_bonuses() {
+    let mut g = room("complex", Mode::Campaign, 8);
+    let mut first = std::collections::BTreeSet::new();
+    for seed in 1..=24 {
+        g.rng = StdRng::seed_from_u64(seed);
+        g.run.introduced.clear();
+        for wave in 1..=3 {
+            g.wave = wave;
+            for i in 1..=8 {
+                let seen = g.run.introduced.contains(&i);
+                g.draw(i, "wave", 0, "any").unwrap();
+                let p = &g.players[&i];
+                let c = p.class.unwrap();
+                let intro = p.offer.as_ref().unwrap().choices.iter().any(|key| {
+                    g.catalog.cards[key].scope == CLASSES[c]
+                        && crate::game::progression::opening(c, key)
+                });
+                if intro && !seen {
+                    first.insert(wave);
+                }
+                assert_eq!(seen || intro, g.run.introduced.contains(&i));
+            }
+        }
+        assert_eq!(g.run.introduced.len(), 8);
+    }
+    assert_eq!(first.len(), 3);
+    g.wave = 5;
+    let mut rows = vec![];
+    for hp in [100., 0.] {
+        g.objectives
+            .iter_mut()
+            .find(|o| o.kind == "compute")
+            .unwrap()
+            .hp = hp;
+        g.rng = StdRng::seed_from_u64(211);
+        let mut total = 0;
+        for _ in 0..300 {
+            g.draw(1, "wave", 0, "any").unwrap();
+            total += g.players[&1]
+                .offer
+                .as_ref()
+                .unwrap()
+                .choices
+                .iter()
+                .filter(|k| g.catalog.cards[*k].rarity == "R")
+                .count();
+        }
+        rows.push(total);
+        g.objectives
+            .iter_mut()
+            .find(|o| o.kind == "storage")
+            .unwrap()
+            .hp = hp;
+        g.phase = "vote";
+        g.run.ballot = vec![0, 1, 2];
+        g.run.left = 1;
+        g.step();
+        assert_eq!(g.run.left, if hp > 0. { 2 * HZ } else { 3 * HZ });
+    }
+    assert!(rows[0] > rows[1], "{rows:?}");
+}
+
+#[test]
+fn twin_door_repro() {
+    let mut g = room("twin", Mode::Campaign, 2);
+    g.enemies.clear();
+    g.run.pending.clear();
+    let i = campaign::roster()
+        .iter()
+        .position(|t| t.key == "reptiloid")
+        .unwrap();
+    g.spawn_profile(i, [3783., 1266.]);
+    g.players.get_mut(&1).unwrap().x = 714.;
+    let p = g.players.get_mut(&2).unwrap();
+    p.x = 3758.;
+    p.y = 1663.;
+    for _ in 0..HZ * 30 {
+        g.tick += 1;
+        g.act_mobs();
+        if g.players[&2].hp < g.players[&2].max_hp as f32 {
+            break;
+        }
+    }
+    assert!(
+        g.players[&2].hp < g.players[&2].max_hp as f32,
+        "stuck at {:?}",
+        [g.enemies[0].x, g.enemies[0].y]
+    );
+}
+
+#[test]
+fn cadence_above_tick_rate() {
+    for hz in [30, 40, 64] {
+        for rate in [8, 65, 123, 320] {
+            let mut next = 0.;
+            let mut hits = 0;
+            for tick in 1..=10 * hz {
+                while crate::game::specialists::cadence_due(&mut next, tick, rate as f32, hz) {
+                    hits += 1;
+                }
+            }
+            assert_eq!(hits, 10 * rate);
+        }
+    }
+}

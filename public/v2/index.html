@@ -70,6 +70,7 @@
 <div id="hud" hidden>
   <div id="timing"><span id="time"></span><span id="boss"></span><span id="money" hidden></span></div>
   <div class="meter" id="player"></div><div class="meter" id="developer"></div>
+  <canvas id="gauges" role="img" hidden></canvas>
   <div id="hint">WASD · Движение</div>
   <section id="controls" aria-label="Способности и вклад" hidden></section>
   <div id="team"></div><div id="rescue"></div>
@@ -77,12 +78,39 @@
   <canvas id="minimap" width="360" height="250"></canvas>
 </div>
 <div id="sandbox" hidden>
-  <div id="grantMenu">
+  <details id="lab"><summary>Боевой сценарий</summary>
+  <form id="scenario">
+    <select name="enemy" aria-label="Противник"></select>
+    <select name="map" aria-label="Карта"></select>
+    <select name="difficulty" aria-label="Сложность"><option value="0">Легко</option><option value="1">Обычно</option><option value="2">Сложно</option><option value="3">Экстрим</option></select>
+    <label>Число<input type="number" name="count" value="1" min="0" max="1000" required></label>
+    <label>Волна<input type="number" name="wave" value="1" min="1" max="3600" required></label>
+    <label>Seed<input type="number" name="seed" value="211" min="0" max="4294967295" required></label>
+    <label>Фаза<select name="phase"><option value="0">I</option><option value="1">II</option><option value="2">III</option></select></label>
+    <select name="attack" aria-label="Атака"></select>
+    <label>X<input type="number" name="x" placeholder="авто"></label><label>Y<input type="number" name="y" placeholder="авто"></label>
+    <label>Здоровье<input type="number" name="hp" min="1" placeholder="авто"></label>
+    <label>Броня<input type="number" name="armor" min="0" placeholder="авто"></label>
+    <label>Щит<input type="number" name="shield" min="0" placeholder="авто"></label>
+    <label><input type="checkbox" name="stationary"> Мишень</label>
+    <label><input type="checkbox" name="trace"> Журнал</label>
+    <button id="runCase">Запуск со сбросом</button>
+    <button type="button" id="repeatCase" disabled>Повторить</button>
+    <button type="button" id="emptyCase">Очистить</button>
+    <button type="button" id="saveCase">Скачать JSON</button>
+  </form>
+</details>
+<div id="grantMenu">
     <strong>Таланты песочницы</strong>
     <select id="recipient" aria-label="Получатель"></select>
     <select id="talent" aria-label="Талант"></select>
     <div id="talentInfo"></div>
     <button id="give">Добавить уровень</button>
+    <details><summary>Задать уровень</summary>
+      <input id="level" type="number" min="1" max="10000" value="1" aria-label="Уровень">
+      <label><input type="checkbox" id="prepare"> С зависимостями</label>
+      <button id="applyLevel">Повысить до уровня</button>
+    </details>
   </div>
   <button data-action="wave">Новая волна</button><button data-action="strike">Удар Шизика</button>
   <button data-action="spawn">Добавить врага</button><button data-action="heal">Лечение</button>
@@ -117,5 +145,7 @@
 <script src="snapshot.js"></script>
 <script src="progression.js"></script>
 <script src="sheet.js"></script>
+<script src="gauges.js"></script>
+<script src="lab.js"></script>
 <script src="client.js"></script>
 </body></html>

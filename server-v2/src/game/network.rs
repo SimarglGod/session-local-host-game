@@ -123,22 +123,26 @@ impl Player {
             self.computer.extra = 0;
         }
         if self.fire || self.control.press {
-            if self.charges.len() < max && self.due(now, 2. * self.rate()) {
-                if self.skill(6) == 0 || rng.random_range(0..100) >= 10 * self.skill(6) {
-                    self.charges.push(now + self.rocket_delay());
+            if self.charges.len() < max {
+                while self.charges.len() < max && self.due(now, 2. * self.rate()) {
+                    if self.skill(6) == 0 || rng.random_range(0..100) >= 10 * self.skill(6) {
+                        self.charges.push(now + self.rocket_delay());
+                    }
+                    self.computer.manual += 1;
+                    if self.computer.manual % 5 == 0
+                        && self.skill(10) > 0
+                        && !self.charges.is_empty()
+                    {
+                        self.charges.remove(0);
+                    }
+                    volleys.push(false);
+                    for j in 1..=self.skill(2) {
+                        self.computer
+                            .repeat
+                            .push((now + (j as f32 * 0.18 * HZ as f32).ceil() as u32, false));
+                    }
                 }
-                self.computer.manual += 1;
-                if self.computer.manual % 5 == 0 && self.skill(10) > 0 && !self.charges.is_empty() {
-                    self.charges.remove(0);
-                }
-                volleys.push(false);
-                for j in 1..=self.skill(2) {
-                    self.computer
-                        .repeat
-                        .push((now + (j as f32 * 0.18 * HZ as f32).ceil() as u32, false));
-                }
-            } else if self.charges.len() >= max && now >= self.computer.backup && self.skill(9) > 0
-            {
+            } else if now >= self.computer.backup && self.skill(9) > 0 {
                 self.computer.backup = now + 5 * HZ;
                 for _ in 0..self.skill(9) {
                     missile(

@@ -145,6 +145,94 @@ impl Catalog {
     }
 }
 
+// Resolve prerequisites into a temporary copy. Never leave a partial build on error.
+impl Catalog {
+    pub(crate) fn plan(
+        &self,
+        class: &str,
+        n: usize,
+        levels: &mut std::collections::BTreeMap<String, u32>,
+        id: &str,
+        level: u32,
+        auto: bool,
+        depth: u32,
+    ) -> Result<(), &'static str> {
+        let c = self.cards.get(id).ok_or("unavailable")?;
+        if depth > 16
+            || c.max_level.is_some_and(|cap| level > cap)
+            || (c.scope != "common" && c.scope != class)
+        {
+            return Err("ineligible");
+        }
+        if auto && let Some(rule) = self.rules.get(id) {
+            self.prepare(class, n, levels, rule, depth + 1)?;
+        }
+        let build = self.build(
+            class,
+            n,
+            levels.iter().map(|(k, &v)| (k.as_str(), v)).collect(),
+        );
+        if !self.eligible(id, &c.source, &build) {
+            return Err("ineligible");
+        }
+        levels.insert(id.to_owned(), level);
+        Ok(())
+    }
+    fn prepare(
+        &self,
+        class: &str,
+        n: usize,
+        levels: &mut std::collections::BTreeMap<String, u32>,
+        rule: &Rule,
+        depth: u32,
+    ) -> Result<(), &'static str> {
+        let b = self.build(
+            class,
+            n,
+            levels.iter().map(|(k, &v)| (k.as_str(), v)).collect(),
+        );
+        if rule.passes(&b) {
+            return Ok(());
+        }
+        match rule {
+            Rule::Learned(id) => self.plan(class, n, levels, id, 1, true, depth),
+            Rule::Cap(key) => {
+                let mut options: Vec<_> = self
+                    .effects
+                    .iter()
+                    .filter(|(_, e)| e.grants.contains(key))
+                    .map(|(k, _)| k)
+                    .collect();
+                options.sort_by_key(|k| (self.cards[*k].source == "boss", *k));
+                for k in options {
+                    if self.rules.contains_key(k) && depth > 4 {
+                        continue;
+                    }
+                    let mut trial = levels.clone();
+                    if self.plan(class, n, &mut trial, k, 1, true, depth).is_ok() {
+                        *levels = trial;
+                        return Ok(());
+                    }
+                }
+                Err("ineligible")
+            }
+            Rule::All(rs) => rs
+                .iter()
+                .try_for_each(|r| self.prepare(class, n, levels, r, depth)),
+            Rule::Any(rs) => {
+                for r in rs {
+                    let mut trial = levels.clone();
+                    if self.prepare(class, n, &mut trial, r, depth).is_ok() {
+                        *levels = trial;
+                        return Ok(());
+                    }
+                }
+                Err("ineligible")
+            }
+            _ => Err("ineligible"),
+        }
+    }
+}
 #[cfg(test)]
 mod tests {
     use super::*;

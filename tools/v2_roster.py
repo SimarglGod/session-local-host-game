@@ -11,8 +11,14 @@ from sgame.defs import EF_BOSS
 
 sprites = json.loads((ROOT / "public/assets/sprites.json").read_text(encoding="utf-8"))
 rows = []
+profiles = {}
 for enemy in ETYPES:
     boss = bool(enemy.flags & EF_BOSS)
+    if not boss:
+        profile = {k: getattr(enemy, k) for k in ("tmode", "dmg", "dev_dmg", "armor", "flags", "hp", "r", "spd", "params")}
+        profiles[enemy.key] = dict(profile, behavior=enemy.beh.__name__,
+                                   death=getattr(getattr(enemy, "on_death", None), "__name__", None),
+                                   child=enemy.cost <= 0, sprite="et_" + enemy.key in sprites)
     if not boss and enemy.cost <= 0:
         continue
     assert "et_" + enemy.key in sprites
@@ -25,4 +31,10 @@ path = ROOT / "server-v2/data/enemies.json"
 if "--write" in sys.argv:
     path.write_text(text, encoding="utf-8", newline="\n")
 assert path.read_text(encoding="utf-8") == text
-print("PASS 65 enemy types and 9 teachers")
+assert len(profiles) == 80
+path = path.with_name("behaviors.json")
+text = json.dumps(profiles, ensure_ascii=False, indent=2) + "\n"
+if "--write" in sys.argv:
+    path.write_text(text, encoding="utf-8", newline="\n")
+assert path.read_text(encoding="utf-8") == text
+print("PASS 65 enemy types, 15 auxiliaries and 9 teachers")

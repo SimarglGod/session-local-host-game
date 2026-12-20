@@ -1,5 +1,6 @@
 [
   {
+    "build": "2.1.1 • Практикум",
     "card": {
       "after": 200.0,
       "before": 100,
@@ -9,6 +10,23 @@
       "rarity": "C",
       "unit": "hp"
     },
+    "children": [
+      "dbdup_copy",
+      "dbtwin_pair",
+      "debris",
+      "dspmodule",
+      "dspsignal",
+      "graphnode",
+      "many_little",
+      "matrixelem",
+      "nnet",
+      "ramus_pair",
+      "recursion2",
+      "recursion3",
+      "series2",
+      "series3",
+      "trace_inst"
+    ],
     "classes": [
       "spammer",
       "autocomplete",
@@ -12303,6 +12321,26 @@
         "dash_ticks": 0,
         "dead": false,
         "downed_until": 0,
+        "gauges": {
+          "alt": [
+            0,
+            0
+          ],
+          "aux": 0,
+          "bars": [],
+          "cap": 40,
+          "channel": 0,
+          "limit": 0.0,
+          "primary": [
+            0,
+            0
+          ],
+          "shift": [
+            0,
+            0
+          ],
+          "slots": 1
+        },
         "helper": null,
         "hp": 100.0,
         "id": 1,
@@ -12423,6 +12461,7 @@
         "fade": 97,
         "id": 106,
         "r": 85.0,
+        "source": 101,
         "x": 2020.0,
         "y": 2160.0
       }
@@ -12599,6 +12638,26 @@
         "dash_ticks": 0,
         "dead": false,
         "downed_until": 0,
+        "gauges": {
+          "alt": [
+            0,
+            0
+          ],
+          "aux": 0,
+          "bars": [],
+          "cap": 40,
+          "channel": 0,
+          "limit": 0.0,
+          "primary": [
+            0,
+            0
+          ],
+          "shift": [
+            0,
+            0
+          ],
+          "slots": 1
+        },
         "helper": null,
         "hp": 78.181816,
         "id": 1,
@@ -12719,6 +12778,7 @@
         "fade": 97,
         "id": 106,
         "r": 85.0,
+        "source": 101,
         "x": 2020.0,
         "y": 2160.0
       }
@@ -12895,6 +12955,26 @@
         "dash_ticks": 0,
         "dead": false,
         "downed_until": 0,
+        "gauges": {
+          "alt": [
+            0,
+            0
+          ],
+          "aux": 0,
+          "bars": [],
+          "cap": 40,
+          "channel": 0,
+          "limit": 0.0,
+          "primary": [
+            0,
+            0
+          ],
+          "shift": [
+            0,
+            0
+          ],
+          "slots": 1
+        },
         "helper": null,
         "hp": 78.181816,
         "id": 1,
@@ -13015,6 +13095,7 @@
         "fade": 97,
         "id": 106,
         "r": 85.0,
+        "source": 101,
         "x": 2020.0,
         "y": 2160.0
       }
@@ -13191,6 +13272,26 @@
         "dash_ticks": 0,
         "dead": false,
         "downed_until": 0,
+        "gauges": {
+          "alt": [
+            0,
+            0
+          ],
+          "aux": 0,
+          "bars": [],
+          "cap": 40,
+          "channel": 0,
+          "limit": 0.0,
+          "primary": [
+            0,
+            0
+          ],
+          "shift": [
+            0,
+            0
+          ],
+          "slots": 1
+        },
         "helper": null,
         "hp": 78.181816,
         "id": 1,

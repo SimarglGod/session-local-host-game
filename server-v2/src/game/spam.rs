@@ -12,7 +12,9 @@ pub(super) struct State {
     #[serde(skip)]
     sweep: u32,
     #[serde(skip)]
-    loading: bool,
+    pub manual: bool,
+    #[serde(skip)]
+    pub held: bool,
 }
 #[derive(Default)]
 pub(super) struct Flight {
@@ -93,6 +95,43 @@ pub(super) fn radial(
     }
 }
 impl Player {
+    fn reload_spam(
+        &mut self,
+        now: u32,
+        next: &mut u32,
+        bullets: &mut Vec<Bullet>,
+        rng: &mut StdRng,
+    ) {
+        let size = self.magazine();
+        radial(
+            bullets,
+            next,
+            now,
+            self.id,
+            [self.x, self.y],
+            4 * self.skill(13),
+            "shard",
+            1.,
+            None,
+            0,
+        );
+        let delay = if self.skill(11) > 0 && rng.random_range(0..100) < 10 * self.skill(11) {
+            0
+        } else {
+            self.reload_ticks()
+        };
+        if delay == 0 {
+            self.ammo = size;
+        } else if self.spam.reserve.len() < self.skill(14) as usize {
+            self.spam.reserve.push(now + delay);
+            self.ammo = size;
+        } else {
+            self.spam.reserve.push(now + delay);
+            self.spam.reserve.sort_unstable();
+            self.reload = self.spam.reserve.remove(0) - now;
+            self.ammo = 0;
+        }
+    }
     pub(super) fn fire_spam(
         &mut self,
         now: u32,
@@ -103,29 +142,13 @@ impl Player {
         let size = self.magazine();
         self.spam.reserve.retain(|&t| t > now);
         if self.reload > 0 {
-            if !self.spam.loading {
-                self.spam.loading = true;
-                radial(
-                    bullets,
-                    next,
-                    now,
-                    self.id,
-                    [self.x, self.y],
-                    4 * self.skill(13),
-                    "shard",
-                    1.,
-                    None,
-                    0,
-                );
-                if rng.random_range(0..100) < 10 * self.skill(11) {
-                    self.reload = 1;
-                }
-            }
             self.reload -= 1;
             if self.reload == 0 {
                 self.ammo = size;
-                self.spam.loading = false;
             }
+        }
+        if std::mem::take(&mut self.spam.manual) && self.reload == 0 && self.ammo < size {
+            self.reload_spam(now, next, bullets, rng);
         }
         let held = self.fire || self.control.press;
         self.spam.streak = if held {
@@ -146,19 +169,24 @@ impl Player {
                 true
             }
         });
-        if held && self.reload == 0 && self.due(now, 8. * rate) {
-            due.push(false);
-            let n = self.skill(2) + 2 * self.skill(4);
-            let extra = self.legend(11) > 0 && rng.random_ratio(1, 4);
-            for i in 1..=n + u32::from(extra) {
-                let delay =
-                    (0.1 * HZ as f32 * i as f32 / (1. + 0.15 * self.skill(3) as f32)).ceil() as u32;
-                self.spam
-                    .repeats
-                    .push((now + delay, i > n || self.skill(6) > 0));
-            }
-        }
-        for free in due {
+        let mut queued = due.into_iter();
+        loop {
+            let free = if let Some(free) = queued.next() {
+                free
+            } else if held && self.reload == 0 && self.due(now, 8. * rate) {
+                let n = self.skill(2) + 2 * self.skill(4);
+                let extra = self.legend(11) > 0 && rng.random_ratio(1, 4);
+                for i in 1..=n + u32::from(extra) {
+                    let delay = (0.1 * HZ as f32 * i as f32 / (1. + 0.15 * self.skill(3) as f32))
+                        .ceil() as u32;
+                    self.spam
+                        .repeats
+                        .push((now + delay, i > n || self.skill(6) > 0));
+                }
+                false
+            } else {
+                break;
+            };
             if !free && self.reload > 0 {
                 continue;
             }
@@ -232,35 +260,7 @@ impl Player {
                             0,
                         );
                     }
-                    radial(
-                        bullets,
-                        next,
-                        now,
-                        self.id,
-                        [self.x, self.y],
-                        4 * self.skill(13),
-                        "shard",
-                        1.,
-                        None,
-                        0,
-                    );
-                    let delay =
-                        if self.skill(11) > 0 && rng.random_range(0..100) < 10 * self.skill(11) {
-                            0
-                        } else {
-                            self.reload_ticks()
-                        };
-                    if delay == 0 {
-                        self.ammo = size;
-                    } else if self.spam.reserve.len() < self.skill(14) as usize {
-                        self.spam.reserve.push(now + delay);
-                        self.ammo = size;
-                    } else {
-                        self.spam.reserve.push(now + delay);
-                        self.spam.reserve.sort_unstable();
-                        self.reload = self.spam.reserve.remove(0) - now;
-                        self.spam.loading = true;
-                    }
+                    self.reload_spam(now, next, bullets, rng);
                 }
             }
         }

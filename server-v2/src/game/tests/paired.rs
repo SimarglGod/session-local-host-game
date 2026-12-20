@@ -636,6 +636,7 @@ fn projection(g: &Game) -> Value {
     // characteristics, cooldowns, objects, hit events and scores remain.
     for p in v["players"].as_array_mut().unwrap() {
         p.as_object_mut().unwrap().remove("levels");
+        p.as_object_mut().unwrap().remove("gauges");
         if let Some(choices) = p["offer"]["choices"].as_array() {
             p["offer"] = json!({"count":choices.len()});
         }
