@@ -406,6 +406,114 @@ fn additive_fire_rate_with_tonic_and_streak() {
     assert!((p.spam_rate() - (1. + 2. + 0.6 + 1.) * 0.7).abs() < 0.0001);
 }
 #[test]
+fn common_shop_series() {
+    // Values transcribed from the design, independent of the loaded effects map.
+    let values = [
+        [6., 12., 20., 35.],
+        [100., 200., 350., 600.],
+        [4., 8., 14., 24.],
+        [2., 4., 7., 12.],
+        [5., 10., 17., 28.],
+        [8., 15., 25., 40.],
+        [10., 20., 35., 60.],
+        [10., 20., 35., 60.],
+        [10., 20., 35., 60.],
+        [15., 30., 50., 85.],
+        [10., 20., 35., 60.],
+    ];
+    let mut rows = BTreeMap::new();
+    for (group, grades) in values.iter().enumerate() {
+        for (rank, &raw) in grades.iter().enumerate() {
+            let key = format!("common.shop.{:03}", group * 4 + rank + 1);
+            let mut cases = vec![];
+            for level in [0, 1, 7, 1000] {
+                let mut g = room("campus", Mode::Sandbox, 1);
+                if group == 9 {
+                    assert_eq!(g.lab_level(1, 1, &key, 1, false), Err("ineligible"));
+                    // Deployer is eligible for barrier offers before buying talents.
+                    let p = g.players.get_mut(&1).unwrap();
+                    p.class = Some(5);
+                    p.spawn([1800., 2050.]);
+                }
+                if level > 0 {
+                    g.lab_level(1, 1, &key, level, false)
+                        .unwrap_or_else(|e| panic!("{key} {e}"));
+                }
+                let p = g.players.get_mut(&1).unwrap();
+                let total = raw * level as f32;
+                let scale = 1. + total / 100.;
+                let (actual, expected) = match group {
+                    0 => {
+                        g.before_combat();
+                        let e = &mut g.enemies[0];
+                        e.hp = 1e6;
+                        e.elite = false;
+                        e.boss = false;
+                        e.motion.armor = Some(0.);
+                        e.impact(1, 1, 100., &mut g.journal);
+                        (1e6 - e.hp, 100. + total)
+                    }
+                    1 => (p.max_hp as f32, 100. + total),
+                    2 => (p.hit(1, 55.), 5500. / (110. + total)),
+                    3 => (p.recovery(), 0.5 + total),
+                    4 => (p.speed(1), 1. + 2. * total / (200. + total)),
+                    5 => (p.spam_rate(), scale),
+                    6 | 7 => (p.cd(10, group == 7) as f32, (640. / scale).ceil()),
+                    8 => {
+                        p.hp = 1.;
+                        g.apply_card(1, "common.wave.001".into()).unwrap();
+                        g.journal.record(1, "enemy_hit", 1, 100, [0., 0.], 1.);
+                        g.tick = 1;
+                        g.after_combat();
+                        (g.players[&1].hp - 1., 0.01 * scale)
+                    }
+                    9 => {
+                        p.convert(Source::Resonance, 10.);
+                        (p.protection.shield, 10. * scale)
+                    }
+                    _ => {
+                        g.mode = Mode::Campaign;
+                        let (x, y) = (p.x, p.y);
+                        bullet(&mut g, x - 39., y, 14.);
+                        g.bullets.last_mut().unwrap().r = 7.;
+                        g.projectiles();
+                        (
+                            g.players[&1].stats.slow_until as f32,
+                            (128. / scale).floor(),
+                        )
+                    }
+                };
+                assert!(
+                    (actual - expected).abs() <= 0.00001 * expected.max(1.),
+                    "{key} level {level} actual {actual} expected {expected}"
+                );
+                cases.push(json!({"level":level,"observed":actual,"expected":expected}));
+            }
+            rows.insert(key, cases);
+        }
+    }
+    evidence("common-shop.json", json!(rows));
+}
+#[test]
+fn compiler_preparation_and_ramp() {
+    let mut g = room("campus", Mode::Sandbox, 5);
+    g.enemies.clear();
+    let p = g.players.get_mut(&5).unwrap();
+    p.fire = true;
+    for tick in 1..=158 {
+        g.tick = tick;
+        g.compiler();
+        let p = g.players.get_mut(&5).unwrap();
+        p.read_gauges(tick);
+        assert_eq!(p.gauges.aux, 30);
+        assert_eq!(p.gauges.channel, tick);
+        assert_eq!(p.kit.power, tick.saturating_sub(30) as f32 / 128.);
+    }
+    g.players.get_mut(&5).unwrap().fire = false;
+    g.compiler();
+    assert_eq!(g.players[&5].kit.power, 0.);
+}
+#[test]
 fn cadence_above_tick_rate() {
     for hz in [30, 40, 64] {
         for rate in [8, 65, 123, 320] {

@@ -117,7 +117,9 @@ impl Player {
                         &m.stat
                     };
                     *self.stats.bonuses.entry(key.into()).or_default() +=
-                        (*raw as f32) * (*level as f32) * if pct { 0.01 } else { 1. };
+                        // Round the combined percent once. Multiplication by
+                        // 0.01f32 can add a spurious tick at an exact boundary.
+                        (*raw as f64 * f64::from(*level) / if pct { 100. } else { 1. }) as f32;
                 }
             }
         }

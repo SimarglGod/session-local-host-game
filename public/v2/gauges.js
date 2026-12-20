@@ -87,12 +87,17 @@ const Gauges=(()=>{
       text(Math.round(p.aura),165,55,14,ink,'center');
       text(over?'Перегрузка':g.primary[1]===0?'Поле готово':direction,217,33,16,ink);
       rail(217,44,358,13,progress(g.primary),ink,6);
-      text('Радиус '+Math.round(p.aura)+'   •   '+(g.primary[1]?secs(g.primary[1]):'ЛКМ')+'   •   Сферы и полосы '+(s.field.shapes?.length||0),217,78,12,muted);
+      const shapes=s.field.shapes||[],orbs=shapes.filter(shape=>shape.orb).length;
+      text('Радиус '+Math.round(p.aura)+'   •   '+(g.primary[1]?secs(g.primary[1]):'ЛКМ')+'   •   ● '+orbs+'    ▬ '+(shapes.length-orbs),217,78,12,muted,'left',350);
     }else if(c===4){
-      const f=k.power/Math.max(1,g.limit);
-      badge(!g.channel?'Ожидание':f>=1?'Полная мощность':k.power?'Разгон луча':'Подготовка',Math.round(k.power*100)+'%');
-      for(let i=0;i<36;i++)rail(132+i*12.45,57-i*.55,10,8+i*.55,f*36-i,ink);
-      foot=(p.boost_until>s.tick?'Ускорение':'Канал '+(g.channel/hz).toFixed(1)+' с')+'   •   Предел '+Math.round(g.limit*100)+'%';
+      const infinite=g.limit==null,alt=k.active>s.tick;
+      const preparing=!alt&&g.channel>0&&g.channel<g.aux;
+      const f=preparing?Math.min(.997,(g.channel-1+now-s.tick)/Math.max(1,g.aux-1)):
+        infinite?k.power/(1+k.power):k.power/Math.max(1,g.limit);
+      badge(alt?'Мощный луч':preparing?'Подготовка':!g.channel?(k.power?'Запас энергии':'Ожидание'):f>=1?'Полная мощность':'Разгон луча',
+        preparing?Math.floor(f*100)+'%':Math.round(k.power*100)+'%');
+      for(let i=0;i<36;i++)rail(132+i*12.45,57-i*.55,10,8+i*.55,f*36-i,preparing?amber:ink);
+      foot=(p.boost_until>s.tick?'Свободный ход':alt?'ПКМ '+secs(k.active):'Канал '+(g.channel/hz).toFixed(1)+' с')+'   •   Предел '+(infinite?'∞':Math.round(g.limit*100)+'%');
     }else{
       const ready=c===1?p.missiles:k.stock;
       cells=Math.min(12,ready+bars.length);
@@ -113,7 +118,8 @@ const Gauges=(()=>{
       }
       if(c===1){
         badge('Ракетные ячейки',ready+' / '+n);
-        foot='Дроны '+s.field.drones.length+(p.levels?.['autocomplete.wave.009']?'   •   Буфер '+(g.aux>s.tick?secs(g.aux):'✓'):'')+'   •   '+(loading||'Заряжено');
+        const directions=1+(p.levels?.['autocomplete.wave.001']||0)+3*(p.levels?.['autocomplete.wave.003']||0)+(p.levels?.['autocomplete.wave.011']||0);
+        foot='↗ '+directions+'   •   Дроны '+s.field.drones.length+(p.levels?.['autocomplete.wave.009']?'   •   Буфер '+(g.aux>s.tick?secs(g.aux):'✓'):'')+'   •   '+(loading||'Заряжено');
       }else if(c===6){
         const size=s.field.rifts.reduce((a,r)=>Math.max(a,r.size),0),cap=s.field.critical||64;
         badge('Волны   •   Резонанс '+(k.threshold||8),stock());
@@ -123,6 +129,10 @@ const Gauges=(()=>{
         const count=fixed.length,limit=k.slots||(c===3?5:8);
         badge(c===3?profiles[k.profile]+'   •   '+orders[k.order]:k.moving?'Перенос':structures[k.profile],'Заряды '+stock());
         foot='Места '+count+'/'+limit+(count>=limit?' · Замена':'')+(c===3?'   •   Временные '+(units.length-count):'   •   Сервер '+(fixed.some(u=>u.profile===8)?'✓':'—'));
+        if(c===3&&k.order===2){
+          const targets=[...new Set(fixed.map(u=>u.escort).filter(Boolean))];
+          foot+='   •   Цель '+(targets.length?'№'+targets.join(', '):'—');
+        }
         if(c===5&&k.offline>s.tick){foot='⚠ Сеть отключена   '+secs(k.offline);rail(367,75,211,8,(k.offline-now)/(30*hz),'#ff665c');}
         else if(k.progress)foot+='   •   Работа '+Math.floor(100*k.progress/(3*hz))+'%';
         else if(loading)foot+='   •   '+loading;

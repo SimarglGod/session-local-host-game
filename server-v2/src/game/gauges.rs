@@ -25,6 +25,11 @@ impl Player {
         let cap = self.magazine();
         let slots = if c == 0 { 1 + self.skill(14) } else { 0 };
         let limit = if c == 4 { self.capacity() } else { 0. };
+        let preparation = if c == 4 && self.control.channel > 0 {
+            self.preparation()
+        } else {
+            0
+        };
         let g = &mut self.gauges;
         g.limit = limit;
         g.cap = cap;
@@ -33,6 +38,7 @@ impl Player {
         g.aux = match c {
             1 => self.computer.backup,
             2 => self.overload_until,
+            4 => preparation,
             _ => 0,
         };
         clock(&mut g.alt, self.secondary_until, now);

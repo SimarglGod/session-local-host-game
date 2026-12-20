@@ -254,12 +254,15 @@ impl Player {
             };
         }
     }
-    fn energy(&mut self, firing: bool, alt: bool) -> bool {
-        let prep = if self.skill(38) > 0 {
+    pub(super) fn preparation(&self) -> u32 {
+        if self.skill(38) > 0 {
             0
         } else {
-            (30. / (1. + 0.30 * self.skill(37) as f32)).ceil() as u32
-        };
+            (0.45 * HZ as f32 / (1. + 0.30 * self.skill(37) as f32)).ceil() as u32 + 1
+        }
+    }
+    fn energy(&mut self, firing: bool, alt: bool) -> bool {
+        let prep = self.preparation();
         let charge = (1.
             + self.bonus("compiler.energy_haste")
             + 0.25 * (self.legend(1) * self.skill(35)) as f32
