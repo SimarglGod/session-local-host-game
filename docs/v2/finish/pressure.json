@@ -1,0 +1,706 @@
+{
+  "durable_targets": true,
+  "hz": 64,
+  "runs": [
+    {
+      "bullet_floor": 500,
+      "bytes_per_second_per_client": 150177,
+      "compression_us": {
+        "max": 136.9,
+        "mean": 14.95557291666668,
+        "over_budget": 0,
+        "p50": 13.4,
+        "p95": 16.4,
+        "p99": 115.0
+      },
+      "elapsed_s": 0.4280114,
+      "enemy_floor": 100,
+      "events": 4234,
+      "frames": 1920,
+      "packet_us": {
+        "max": 253.8,
+        "mean": 31.543593750000014,
+        "over_budget": 0,
+        "p50": 28.10000000000001,
+        "p95": 34.0,
+        "p99": 221.59999999999997
+      },
+      "peaks": {
+        "aftershocks": 0,
+        "bullets": 508,
+        "echoes": 0,
+        "fronts": 0
+      },
+      "players": 1,
+      "seconds_simulated": 60,
+      "serialize_us": {
+        "max": 124.30000000000001,
+        "mean": 16.496979166666666,
+        "over_budget": 0,
+        "p50": 14.8,
+        "p95": 17.8,
+        "p99": 105.4
+      },
+      "step_us": {
+        "max": 196.0,
+        "mean": 95.20489583333321,
+        "over_budget": 0,
+        "p50": 94.3,
+        "p95": 101.3,
+        "p99": 110.3
+      },
+      "tick_us": {
+        "max": 356.0,
+        "mean": 111.09651041666673,
+        "over_budget": 0,
+        "p50": 111.8,
+        "p95": 130.70000000000002,
+        "p99": 156.2
+      },
+      "ticks_s": 8971.723650351369,
+      "uncompressed_bytes_s": 289197
+    },
+    {
+      "bullet_floor": 500,
+      "bytes_per_second_per_client": 150177,
+      "compression_us": {
+        "max": 127.0,
+        "mean": 14.992395833333328,
+        "over_budget": 0,
+        "p50": 13.5,
+        "p95": 16.5,
+        "p99": 115.4
+      },
+      "elapsed_s": 0.4257623,
+      "enemy_floor": 100,
+      "events": 4234,
+      "frames": 1920,
+      "packet_us": {
+        "max": 241.09999999999997,
+        "mean": 31.533854166666696,
+        "over_budget": 0,
+        "p50": 28.200000000000003,
+        "p95": 33.80000000000001,
+        "p99": 224.5
+      },
+      "peaks": {
+        "aftershocks": 0,
+        "bullets": 508,
+        "echoes": 0,
+        "fronts": 0
+      },
+      "players": 1,
+      "seconds_simulated": 60,
+      "serialize_us": {
+        "max": 119.6,
+        "mean": 16.44874999999996,
+        "over_budget": 0,
+        "p50": 14.7,
+        "p95": 17.8,
+        "p99": 106.89999999999999
+      },
+      "step_us": {
+        "max": 157.1,
+        "mean": 94.63179687499981,
+        "over_budget": 0,
+        "p50": 94.0,
+        "p95": 99.9,
+        "p99": 108.4
+      },
+      "tick_us": {
+        "max": 362.59999999999997,
+        "mean": 110.50908854166664,
+        "over_budget": 0,
+        "p50": 112.30000000000001,
+        "p95": 129.4,
+        "p99": 149.8
+      },
+      "ticks_s": 9019.11700495793,
+      "uncompressed_bytes_s": 289197
+    },
+    {
+      "bullet_floor": 500,
+      "bytes_per_second_per_client": 150177,
+      "compression_us": {
+        "max": 140.1,
+        "mean": 14.877447916666684,
+        "over_budget": 0,
+        "p50": 13.4,
+        "p95": 16.3,
+        "p99": 115.19999999999999
+      },
+      "elapsed_s": 0.4236858,
+      "enemy_floor": 100,
+      "events": 4234,
+      "frames": 1920,
+      "packet_us": {
+        "max": 260.9,
+        "mean": 31.37427083333334,
+        "over_budget": 0,
+        "p50": 28.0,
+        "p95": 33.7,
+        "p99": 225.0
+      },
+      "peaks": {
+        "aftershocks": 0,
+        "bullets": 508,
+        "echoes": 0,
+        "fronts": 0
+      },
+      "players": 1,
+      "seconds_simulated": 60,
+      "serialize_us": {
+        "max": 128.4,
+        "mean": 16.408177083333317,
+        "over_budget": 0,
+        "p50": 14.7,
+        "p95": 17.7,
+        "p99": 108.0
+      },
+      "step_us": {
+        "max": 135.79999999999998,
+        "mean": 94.16893229166662,
+        "over_budget": 0,
+        "p50": 93.7,
+        "p95": 99.3,
+        "p99": 104.0
+      },
+      "tick_us": {
+        "max": 353.59999999999997,
+        "mean": 109.96953124999987,
+        "over_budget": 0,
+        "p50": 110.4,
+        "p95": 128.2,
+        "p99": 138.3
+      },
+      "ticks_s": 9063.320035743469,
+      "uncompressed_bytes_s": 289197
+    },
+    {
+      "bullet_floor": 2000,
+      "bytes_per_second_per_client": 284641,
+      "compression_us": {
+        "max": 503.50000000000006,
+        "mean": 58.444499999999984,
+        "over_budget": 0,
+        "p50": 48.8,
+        "p95": 61.8,
+        "p99": 459.09999999999997
+      },
+      "elapsed_s": 1.6883564,
+      "enemy_floor": 300,
+      "events": 26589,
+      "frames": 1200,
+      "packet_us": {
+        "max": 1015.9000000000001,
+        "mean": 125.54966666666674,
+        "over_budget": 0,
+        "p50": 105.20000000000005,
+        "p95": 135.60000000000002,
+        "p99": 869.6
+      },
+      "peaks": {
+        "aftershocks": 0,
+        "bullets": 2006,
+        "echoes": 0,
+        "fronts": 0
+      },
+      "players": 4,
+      "seconds_simulated": 60,
+      "serialize_us": {
+        "max": 517.8,
+        "mean": 66.99525,
+        "over_budget": 0,
+        "p50": 56.8,
+        "p95": 75.7,
+        "p99": 408.7
+      },
+      "step_us": {
+        "max": 728.2,
+        "mean": 398.9509375000006,
+        "over_budget": 0,
+        "p50": 393.40000000000003,
+        "p95": 455.1,
+        "p99": 489.2
+      },
+      "tick_us": {
+        "max": 1560.8,
+        "mean": 438.3158333333332,
+        "over_budget": 0,
+        "p50": 405.8,
+        "p95": 536.4,
+        "p99": 614.4
+      },
+      "ticks_s": 2274.401305316816,
+      "uncompressed_bytes_s": 719820
+    },
+    {
+      "bullet_floor": 2000,
+      "bytes_per_second_per_client": 284641,
+      "compression_us": {
+        "max": 499.69999999999993,
+        "mean": 58.193666666666665,
+        "over_budget": 0,
+        "p50": 48.900000000000006,
+        "p95": 62.10000000000001,
+        "p99": 453.5
+      },
+      "elapsed_s": 1.6847493999999998,
+      "enemy_floor": 300,
+      "events": 26589,
+      "frames": 1200,
+      "packet_us": {
+        "max": 982.9,
+        "mean": 124.71358333333325,
+        "over_budget": 0,
+        "p50": 105.10000000000002,
+        "p95": 132.90000000000003,
+        "p99": 858.8999999999999
+      },
+      "peaks": {
+        "aftershocks": 0,
+        "bullets": 2006,
+        "echoes": 0,
+        "fronts": 0
+      },
+      "players": 4,
+      "seconds_simulated": 60,
+      "serialize_us": {
+        "max": 505.80000000000007,
+        "mean": 66.41983333333333,
+        "over_budget": 0,
+        "p50": 56.5,
+        "p95": 73.89999999999999,
+        "p99": 402.7
+      },
+      "step_us": {
+        "max": 727.8000000000001,
+        "mean": 398.29380208333293,
+        "over_budget": 0,
+        "p50": 393.5,
+        "p95": 451.1,
+        "p99": 472.9
+      },
+      "tick_us": {
+        "max": 1503.3,
+        "mean": 437.392526041667,
+        "over_budget": 0,
+        "p50": 406.8,
+        "p95": 532.4000000000001,
+        "p99": 607.2
+      },
+      "ticks_s": 2279.2707330835083,
+      "uncompressed_bytes_s": 719820
+    },
+    {
+      "bullet_floor": 2000,
+      "bytes_per_second_per_client": 284641,
+      "compression_us": {
+        "max": 517.6,
+        "mean": 58.24033333333335,
+        "over_budget": 0,
+        "p50": 48.900000000000006,
+        "p95": 62.6,
+        "p99": 456.0
+      },
+      "elapsed_s": 1.6832525999999999,
+      "enemy_floor": 300,
+      "events": 26589,
+      "frames": 1200,
+      "packet_us": {
+        "max": 976.5,
+        "mean": 124.5585833333333,
+        "over_budget": 0,
+        "p50": 104.70000000000005,
+        "p95": 135.69999999999993,
+        "p99": 863.9
+      },
+      "peaks": {
+        "aftershocks": 0,
+        "bullets": 2006,
+        "echoes": 0,
+        "fronts": 0
+      },
+      "players": 4,
+      "seconds_simulated": 60,
+      "serialize_us": {
+        "max": 470.6,
+        "mean": 66.2151666666666,
+        "over_budget": 0,
+        "p50": 56.3,
+        "p95": 74.4,
+        "p99": 404.40000000000003
+      },
+      "step_us": {
+        "max": 693.4000000000001,
+        "mean": 397.92187500000057,
+        "over_budget": 0,
+        "p50": 392.7,
+        "p95": 453.5,
+        "p99": 479.09999999999997
+      },
+      "tick_us": {
+        "max": 1467.1000000000001,
+        "mean": 436.995703125,
+        "over_budget": 0,
+        "p50": 405.8,
+        "p95": 534.1999999999999,
+        "p99": 604.1
+      },
+      "ticks_s": 2281.29753074494,
+      "uncompressed_bytes_s": 719820
+    },
+    {
+      "bullet_floor": 5000,
+      "bytes_per_second_per_client": 541453,
+      "compression_us": {
+        "max": 1189.3,
+        "mean": 135.8335416666666,
+        "over_budget": 0,
+        "p50": 102.5,
+        "p95": 120.4,
+        "p99": 1125.5
+      },
+      "elapsed_s": 4.3032221,
+      "enemy_floor": 500,
+      "events": 80868,
+      "frames": 960,
+      "packet_us": {
+        "max": 2388.3,
+        "mean": 306.22229166666676,
+        "over_budget": 0,
+        "p50": 240.89999999999986,
+        "p95": 285.4000000000001,
+        "p99": 2229.0
+      },
+      "peaks": {
+        "aftershocks": 0,
+        "bullets": 4972,
+        "echoes": 0,
+        "fronts": 2
+      },
+      "players": 8,
+      "seconds_simulated": 60,
+      "serialize_us": {
+        "max": 1198.8999999999999,
+        "mean": 170.26093749999987,
+        "over_budget": 0,
+        "p50": 137.89999999999998,
+        "p95": 178.2,
+        "p99": 1109.3
+      },
+      "step_us": {
+        "max": 1899.2,
+        "mean": 1039.9978645833319,
+        "over_budget": 0,
+        "p50": 1030.5,
+        "p95": 1131.7,
+        "p99": 1224.5
+      },
+      "tick_us": {
+        "max": 3725.7000000000003,
+        "mean": 1116.9992968750012,
+        "over_budget": 0,
+        "p50": 1049.6,
+        "p95": 1320.0,
+        "p99": 1518.6
+      },
+      "ticks_s": 892.354591690724,
+      "uncompressed_bytes_s": 1441612
+    },
+    {
+      "bullet_floor": 5000,
+      "bytes_per_second_per_client": 541453,
+      "compression_us": {
+        "max": 1270.7,
+        "mean": 135.93635416666663,
+        "over_budget": 0,
+        "p50": 103.2,
+        "p95": 122.3,
+        "p99": 1108.8999999999999
+      },
+      "elapsed_s": 4.3140166,
+      "enemy_floor": 500,
+      "events": 80868,
+      "frames": 960,
+      "packet_us": {
+        "max": 2505.2000000000003,
+        "mean": 307.0116666666669,
+        "over_budget": 0,
+        "p50": 240.80000000000007,
+        "p95": 292.39999999999986,
+        "p99": 2236.2000000000003
+      },
+      "peaks": {
+        "aftershocks": 0,
+        "bullets": 4972,
+        "echoes": 0,
+        "fronts": 2
+      },
+      "players": 8,
+      "seconds_simulated": 60,
+      "serialize_us": {
+        "max": 1234.4,
+        "mean": 170.9538541666667,
+        "over_budget": 0,
+        "p50": 138.1,
+        "p95": 181.29999999999998,
+        "p99": 1130.1
+      },
+      "step_us": {
+        "max": 4222.7,
+        "mean": 1042.5766145833356,
+        "over_budget": 0,
+        "p50": 1031.8,
+        "p95": 1119.1000000000001,
+        "p99": 1230.5
+      },
+      "tick_us": {
+        "max": 4223.099999999999,
+        "mean": 1119.7703906249988,
+        "over_budget": 0,
+        "p50": 1052.4,
+        "p95": 1323.5,
+        "p99": 1576.8
+      },
+      "ticks_s": 890.1217487202065,
+      "uncompressed_bytes_s": 1441612
+    },
+    {
+      "bullet_floor": 5000,
+      "bytes_per_second_per_client": 541453,
+      "compression_us": {
+        "max": 1167.3,
+        "mean": 135.7323958333334,
+        "over_budget": 0,
+        "p50": 102.80000000000001,
+        "p95": 121.89999999999999,
+        "p99": 1113.1
+      },
+      "elapsed_s": 4.3042459,
+      "enemy_floor": 500,
+      "events": 80868,
+      "frames": 960,
+      "packet_us": {
+        "max": 2316.1,
+        "mean": 305.09229166666654,
+        "over_budget": 0,
+        "p50": 240.10000000000014,
+        "p95": 292.5,
+        "p99": 2235.3999999999996
+      },
+      "peaks": {
+        "aftershocks": 0,
+        "bullets": 4972,
+        "echoes": 0,
+        "fronts": 2
+      },
+      "players": 8,
+      "seconds_simulated": 60,
+      "serialize_us": {
+        "max": 1173.3,
+        "mean": 169.24312500000002,
+        "over_budget": 0,
+        "p50": 136.9,
+        "p95": 173.5,
+        "p99": 1117.5
+      },
+      "step_us": {
+        "max": 1949.6,
+        "mean": 1040.5408333333328,
+        "over_budget": 0,
+        "p50": 1030.8,
+        "p95": 1123.3,
+        "p99": 1228.2
+      },
+      "tick_us": {
+        "max": 3595.5,
+        "mean": 1117.2631249999997,
+        "over_budget": 0,
+        "p50": 1051.5,
+        "p95": 1318.8,
+        "p99": 1527.0
+      },
+      "ticks_s": 892.1423378715422,
+      "uncompressed_bytes_s": 1441612
+    },
+    {
+      "bullet_floor": 10000,
+      "bytes_per_second_per_client": 991201,
+      "compression_us": {
+        "max": 2254.6,
+        "mean": 234.34406249999995,
+        "over_budget": 0,
+        "p50": 173.0,
+        "p95": 216.0,
+        "p99": 2148.9
+      },
+      "elapsed_s": 8.5906383,
+      "enemy_floor": 1000,
+      "events": 158488,
+      "frames": 960,
+      "packet_us": {
+        "max": 4743.799999999999,
+        "mean": 550.7827083333335,
+        "over_budget": 0,
+        "p50": 416.3000000000002,
+        "p95": 537.6999999999998,
+        "p99": 4522.299999999999
+      },
+      "peaks": {
+        "aftershocks": 0,
+        "bullets": 9941,
+        "echoes": 0,
+        "fronts": 2
+      },
+      "players": 8,
+      "seconds_simulated": 60,
+      "serialize_us": {
+        "max": 2580.4,
+        "mean": 316.3016666666667,
+        "over_budget": 0,
+        "p50": 243.0,
+        "p95": 328.8,
+        "p99": 2354.1
+      },
+      "step_us": {
+        "max": 4770.7,
+        "mean": 2091.137760416663,
+        "over_budget": 0,
+        "p50": 2062.0,
+        "p95": 2244.9,
+        "p99": 2602.1
+      },
+      "tick_us": {
+        "max": 7810.6,
+        "mean": 2230.003880208333,
+        "over_budget": 0,
+        "p50": 2100.7000000000003,
+        "p95": 2613.0,
+        "p99": 3756.9
+      },
+      "ticks_s": 446.99821665172425,
+      "uncompressed_bytes_s": 2667183
+    },
+    {
+      "bullet_floor": 10000,
+      "bytes_per_second_per_client": 991201,
+      "compression_us": {
+        "max": 2221.0,
+        "mean": 233.12718750000028,
+        "over_budget": 0,
+        "p50": 172.7,
+        "p95": 212.1,
+        "p99": 2126.2
+      },
+      "elapsed_s": 8.5571283,
+      "enemy_floor": 1000,
+      "events": 158488,
+      "frames": 960,
+      "packet_us": {
+        "max": 4702.199999999999,
+        "mean": 546.2579166666667,
+        "over_budget": 0,
+        "p50": 415.5999999999999,
+        "p95": 529.8999999999996,
+        "p99": 4492.5
+      },
+      "peaks": {
+        "aftershocks": 0,
+        "bullets": 9941,
+        "echoes": 0,
+        "fronts": 2
+      },
+      "players": 8,
+      "seconds_simulated": 60,
+      "serialize_us": {
+        "max": 2556.3,
+        "mean": 312.9984375000001,
+        "over_budget": 0,
+        "p50": 244.0,
+        "p95": 326.1,
+        "p99": 2346.3999999999996
+      },
+      "step_us": {
+        "max": 4818.0,
+        "mean": 2083.6203125000047,
+        "over_budget": 0,
+        "p50": 2053.9,
+        "p95": 2261.6,
+        "p99": 2387.7999999999997
+      },
+      "tick_us": {
+        "max": 7585.0,
+        "mean": 2221.332786458333,
+        "over_budget": 0,
+        "p50": 2091.4,
+        "p95": 2595.4,
+        "p99": 3126.5
+      },
+      "ticks_s": 448.74867658581206,
+      "uncompressed_bytes_s": 2667183
+    },
+    {
+      "bullet_floor": 10000,
+      "bytes_per_second_per_client": 991201,
+      "compression_us": {
+        "max": 2268.6,
+        "mean": 233.83656249999999,
+        "over_budget": 0,
+        "p50": 173.7,
+        "p95": 210.5,
+        "p99": 2134.3999999999996
+      },
+      "elapsed_s": 8.5620055,
+      "enemy_floor": 1000,
+      "events": 158488,
+      "frames": 960,
+      "packet_us": {
+        "max": 4782.200000000001,
+        "mean": 548.3567708333333,
+        "over_budget": 0,
+        "p50": 417.8000000000002,
+        "p95": 533.6000000000004,
+        "p99": 4458.700000000001
+      },
+      "peaks": {
+        "aftershocks": 0,
+        "bullets": 9941,
+        "echoes": 0,
+        "fronts": 2
+      },
+      "players": 8,
+      "seconds_simulated": 60,
+      "serialize_us": {
+        "max": 2642.6000000000004,
+        "mean": 314.3801041666665,
+        "over_budget": 0,
+        "p50": 244.89999999999998,
+        "p95": 322.7,
+        "p99": 2347.7
+      },
+      "step_us": {
+        "max": 4558.2,
+        "mean": 2084.335104166665,
+        "over_budget": 0,
+        "p50": 2060.1,
+        "p95": 2222.6,
+        "p99": 2399.3
+      },
+      "tick_us": {
+        "max": 7702.4,
+        "mean": 2222.5881770833344,
+        "over_budget": 0,
+        "p50": 2096.1,
+        "p95": 2592.7,
+        "p99": 3229.6
+      },
+      "ticks_s": 448.49305457699137,
+      "uncompressed_bytes_s": 2667183
+    }
+  ],
+  "seed": 211,
+  "talents": [],
+  "warmup_seconds": 2,
+  "wave": 20
+}

@@ -1,0 +1,970 @@
+{
+  "common.shop.001": [
+    {
+      "expected": 100.0,
+      "level": 0,
+      "observed": 100.0
+    },
+    {
+      "expected": 106.0,
+      "level": 1,
+      "observed": 106.0
+    },
+    {
+      "expected": 142.0,
+      "level": 7,
+      "observed": 142.0
+    },
+    {
+      "expected": 6100.0,
+      "level": 1000,
+      "observed": 6100.0
+    }
+  ],
+  "common.shop.002": [
+    {
+      "expected": 100.0,
+      "level": 0,
+      "observed": 100.0
+    },
+    {
+      "expected": 112.0,
+      "level": 1,
+      "observed": 112.0
+    },
+    {
+      "expected": 184.0,
+      "level": 7,
+      "observed": 184.0
+    },
+    {
+      "expected": 12100.0,
+      "level": 1000,
+      "observed": 12100.0
+    }
+  ],
+  "common.shop.003": [
+    {
+      "expected": 100.0,
+      "level": 0,
+      "observed": 100.0
+    },
+    {
+      "expected": 120.0,
+      "level": 1,
+      "observed": 120.0
+    },
+    {
+      "expected": 240.0,
+      "level": 7,
+      "observed": 240.0
+    },
+    {
+      "expected": 20100.0,
+      "level": 1000,
+      "observed": 20100.0
+    }
+  ],
+  "common.shop.004": [
+    {
+      "expected": 100.0,
+      "level": 0,
+      "observed": 100.0
+    },
+    {
+      "expected": 135.0,
+      "level": 1,
+      "observed": 135.0
+    },
+    {
+      "expected": 345.0,
+      "level": 7,
+      "observed": 345.0
+    },
+    {
+      "expected": 35100.0,
+      "level": 1000,
+      "observed": 35100.0
+    }
+  ],
+  "common.shop.005": [
+    {
+      "expected": 100.0,
+      "level": 0,
+      "observed": 100.0
+    },
+    {
+      "expected": 200.0,
+      "level": 1,
+      "observed": 200.0
+    },
+    {
+      "expected": 800.0,
+      "level": 7,
+      "observed": 800.0
+    },
+    {
+      "expected": 100100.0,
+      "level": 1000,
+      "observed": 100100.0
+    }
+  ],
+  "common.shop.006": [
+    {
+      "expected": 100.0,
+      "level": 0,
+      "observed": 100.0
+    },
+    {
+      "expected": 300.0,
+      "level": 1,
+      "observed": 300.0
+    },
+    {
+      "expected": 1500.0,
+      "level": 7,
+      "observed": 1500.0
+    },
+    {
+      "expected": 200100.0,
+      "level": 1000,
+      "observed": 200100.0
+    }
+  ],
+  "common.shop.007": [
+    {
+      "expected": 100.0,
+      "level": 0,
+      "observed": 100.0
+    },
+    {
+      "expected": 450.0,
+      "level": 1,
+      "observed": 450.0
+    },
+    {
+      "expected": 2550.0,
+      "level": 7,
+      "observed": 2550.0
+    },
+    {
+      "expected": 350100.0,
+      "level": 1000,
+      "observed": 350100.0
+    }
+  ],
+  "common.shop.008": [
+    {
+      "expected": 100.0,
+      "level": 0,
+      "observed": 100.0
+    },
+    {
+      "expected": 700.0,
+      "level": 1,
+      "observed": 700.0
+    },
+    {
+      "expected": 4300.0,
+      "level": 7,
+      "observed": 4300.0
+    },
+    {
+      "expected": 600100.0,
+      "level": 1000,
+      "observed": 600100.0
+    }
+  ],
+  "common.shop.009": [
+    {
+      "expected": 50.0,
+      "level": 0,
+      "observed": 50.0
+    },
+    {
+      "expected": 48.24561309814453,
+      "level": 1,
+      "observed": 48.24561309814453
+    },
+    {
+      "expected": 39.855072021484375,
+      "level": 7,
+      "observed": 39.855072021484375
+    },
+    {
+      "expected": 1.338199496269226,
+      "level": 1000,
+      "observed": 1.338199496269226
+    }
+  ],
+  "common.shop.010": [
+    {
+      "expected": 50.0,
+      "level": 0,
+      "observed": 50.0
+    },
+    {
+      "expected": 46.61016845703125,
+      "level": 1,
+      "observed": 46.61016845703125
+    },
+    {
+      "expected": 33.132530212402344,
+      "level": 7,
+      "observed": 33.132530212402344
+    },
+    {
+      "expected": 0.6781750917434692,
+      "level": 1000,
+      "observed": 0.6781750917434692
+    }
+  ],
+  "common.shop.011": [
+    {
+      "expected": 50.0,
+      "level": 0,
+      "observed": 50.0
+    },
+    {
+      "expected": 44.35483932495117,
+      "level": 1,
+      "observed": 44.35483932495117
+    },
+    {
+      "expected": 26.44230842590332,
+      "level": 7,
+      "observed": 26.44230842590332
+    },
+    {
+      "expected": 0.3897944688796997,
+      "level": 1000,
+      "observed": 0.3897944688796997
+    }
+  ],
+  "common.shop.012": [
+    {
+      "expected": 50.0,
+      "level": 0,
+      "observed": 50.0
+    },
+    {
+      "expected": 41.044776916503906,
+      "level": 1,
+      "observed": 41.044776916503906
+    },
+    {
+      "expected": 19.78417205810547,
+      "level": 7,
+      "observed": 19.78417205810547
+    },
+    {
+      "expected": 0.22812111675739288,
+      "level": 1000,
+      "observed": 0.22812111675739288
+    }
+  ],
+  "common.shop.013": [
+    {
+      "expected": 0.5,
+      "level": 0,
+      "observed": 0.5
+    },
+    {
+      "expected": 2.5,
+      "level": 1,
+      "observed": 2.5
+    },
+    {
+      "expected": 14.5,
+      "level": 7,
+      "observed": 14.5
+    },
+    {
+      "expected": 2000.5,
+      "level": 1000,
+      "observed": 2000.5
+    }
+  ],
+  "common.shop.014": [
+    {
+      "expected": 0.5,
+      "level": 0,
+      "observed": 0.5
+    },
+    {
+      "expected": 4.5,
+      "level": 1,
+      "observed": 4.5
+    },
+    {
+      "expected": 28.5,
+      "level": 7,
+      "observed": 28.5
+    },
+    {
+      "expected": 4000.5,
+      "level": 1000,
+      "observed": 4000.5
+    }
+  ],
+  "common.shop.015": [
+    {
+      "expected": 0.5,
+      "level": 0,
+      "observed": 0.5
+    },
+    {
+      "expected": 7.5,
+      "level": 1,
+      "observed": 7.5
+    },
+    {
+      "expected": 49.5,
+      "level": 7,
+      "observed": 49.5
+    },
+    {
+      "expected": 7000.5,
+      "level": 1000,
+      "observed": 7000.5
+    }
+  ],
+  "common.shop.016": [
+    {
+      "expected": 0.5,
+      "level": 0,
+      "observed": 0.5
+    },
+    {
+      "expected": 12.5,
+      "level": 1,
+      "observed": 12.5
+    },
+    {
+      "expected": 84.5,
+      "level": 7,
+      "observed": 84.5
+    },
+    {
+      "expected": 12000.5,
+      "level": 1000,
+      "observed": 12000.5
+    }
+  ],
+  "common.shop.017": [
+    {
+      "expected": 1.0,
+      "level": 0,
+      "observed": 1.0
+    },
+    {
+      "expected": 1.0487804412841797,
+      "level": 1,
+      "observed": 1.0487804412841797
+    },
+    {
+      "expected": 1.2978723049163818,
+      "level": 7,
+      "observed": 1.2978723049163818
+    },
+    {
+      "expected": 2.923076868057251,
+      "level": 1000,
+      "observed": 2.923076868057251
+    }
+  ],
+  "common.shop.018": [
+    {
+      "expected": 1.0,
+      "level": 0,
+      "observed": 1.0
+    },
+    {
+      "expected": 1.0952380895614624,
+      "level": 1,
+      "observed": 1.0952380895614624
+    },
+    {
+      "expected": 1.5185184478759766,
+      "level": 7,
+      "observed": 1.5185184478759766
+    },
+    {
+      "expected": 2.960784435272217,
+      "level": 1000,
+      "observed": 2.960784435272217
+    }
+  ],
+  "common.shop.019": [
+    {
+      "expected": 1.0,
+      "level": 0,
+      "observed": 1.0
+    },
+    {
+      "expected": 1.156682014465332,
+      "level": 1,
+      "observed": 1.156682014465332
+    },
+    {
+      "expected": 1.7460815906524658,
+      "level": 7,
+      "observed": 1.7460815906524658
+    },
+    {
+      "expected": 2.9767441749572754,
+      "level": 1000,
+      "observed": 2.9767441749572754
+    }
+  ],
+  "common.shop.020": [
+    {
+      "expected": 1.0,
+      "level": 0,
+      "observed": 1.0
+    },
+    {
+      "expected": 1.2456140518188477,
+      "level": 1,
+      "observed": 1.2456140518188477
+    },
+    {
+      "expected": 1.989898920059204,
+      "level": 7,
+      "observed": 1.989898920059204
+    },
+    {
+      "expected": 2.9858155250549316,
+      "level": 1000,
+      "observed": 2.9858155250549316
+    }
+  ],
+  "common.shop.021": [
+    {
+      "expected": 1.0,
+      "level": 0,
+      "observed": 1.0
+    },
+    {
+      "expected": 1.0800000429153442,
+      "level": 1,
+      "observed": 1.0800000429153442
+    },
+    {
+      "expected": 1.559999942779541,
+      "level": 7,
+      "observed": 1.559999942779541
+    },
+    {
+      "expected": 81.0,
+      "level": 1000,
+      "observed": 81.0
+    }
+  ],
+  "common.shop.022": [
+    {
+      "expected": 1.0,
+      "level": 0,
+      "observed": 1.0
+    },
+    {
+      "expected": 1.149999976158142,
+      "level": 1,
+      "observed": 1.149999976158142
+    },
+    {
+      "expected": 2.049999952316284,
+      "level": 7,
+      "observed": 2.049999952316284
+    },
+    {
+      "expected": 151.0,
+      "level": 1000,
+      "observed": 151.0
+    }
+  ],
+  "common.shop.023": [
+    {
+      "expected": 1.0,
+      "level": 0,
+      "observed": 1.0
+    },
+    {
+      "expected": 1.25,
+      "level": 1,
+      "observed": 1.25
+    },
+    {
+      "expected": 2.75,
+      "level": 7,
+      "observed": 2.75
+    },
+    {
+      "expected": 251.0,
+      "level": 1000,
+      "observed": 251.0
+    }
+  ],
+  "common.shop.024": [
+    {
+      "expected": 1.0,
+      "level": 0,
+      "observed": 1.0
+    },
+    {
+      "expected": 1.399999976158142,
+      "level": 1,
+      "observed": 1.399999976158142
+    },
+    {
+      "expected": 3.799999952316284,
+      "level": 7,
+      "observed": 3.799999952316284
+    },
+    {
+      "expected": 401.0,
+      "level": 1000,
+      "observed": 401.0
+    }
+  ],
+  "common.shop.025": [
+    {
+      "expected": 640.0,
+      "level": 0,
+      "observed": 640.0
+    },
+    {
+      "expected": 582.0,
+      "level": 1,
+      "observed": 582.0
+    },
+    {
+      "expected": 377.0,
+      "level": 7,
+      "observed": 377.0
+    },
+    {
+      "expected": 7.0,
+      "level": 1000,
+      "observed": 7.0
+    }
+  ],
+  "common.shop.026": [
+    {
+      "expected": 640.0,
+      "level": 0,
+      "observed": 640.0
+    },
+    {
+      "expected": 534.0,
+      "level": 1,
+      "observed": 534.0
+    },
+    {
+      "expected": 267.0,
+      "level": 7,
+      "observed": 267.0
+    },
+    {
+      "expected": 4.0,
+      "level": 1000,
+      "observed": 4.0
+    }
+  ],
+  "common.shop.027": [
+    {
+      "expected": 640.0,
+      "level": 0,
+      "observed": 640.0
+    },
+    {
+      "expected": 475.0,
+      "level": 1,
+      "observed": 475.0
+    },
+    {
+      "expected": 186.0,
+      "level": 7,
+      "observed": 186.0
+    },
+    {
+      "expected": 2.0,
+      "level": 1000,
+      "observed": 2.0
+    }
+  ],
+  "common.shop.028": [
+    {
+      "expected": 640.0,
+      "level": 0,
+      "observed": 640.0
+    },
+    {
+      "expected": 400.0,
+      "level": 1,
+      "observed": 400.0
+    },
+    {
+      "expected": 124.0,
+      "level": 7,
+      "observed": 124.0
+    },
+    {
+      "expected": 2.0,
+      "level": 1000,
+      "observed": 2.0
+    }
+  ],
+  "common.shop.029": [
+    {
+      "expected": 640.0,
+      "level": 0,
+      "observed": 640.0
+    },
+    {
+      "expected": 582.0,
+      "level": 1,
+      "observed": 582.0
+    },
+    {
+      "expected": 377.0,
+      "level": 7,
+      "observed": 377.0
+    },
+    {
+      "expected": 7.0,
+      "level": 1000,
+      "observed": 7.0
+    }
+  ],
+  "common.shop.030": [
+    {
+      "expected": 640.0,
+      "level": 0,
+      "observed": 640.0
+    },
+    {
+      "expected": 534.0,
+      "level": 1,
+      "observed": 534.0
+    },
+    {
+      "expected": 267.0,
+      "level": 7,
+      "observed": 267.0
+    },
+    {
+      "expected": 4.0,
+      "level": 1000,
+      "observed": 4.0
+    }
+  ],
+  "common.shop.031": [
+    {
+      "expected": 640.0,
+      "level": 0,
+      "observed": 640.0
+    },
+    {
+      "expected": 475.0,
+      "level": 1,
+      "observed": 475.0
+    },
+    {
+      "expected": 186.0,
+      "level": 7,
+      "observed": 186.0
+    },
+    {
+      "expected": 2.0,
+      "level": 1000,
+      "observed": 2.0
+    }
+  ],
+  "common.shop.032": [
+    {
+      "expected": 640.0,
+      "level": 0,
+      "observed": 640.0
+    },
+    {
+      "expected": 400.0,
+      "level": 1,
+      "observed": 400.0
+    },
+    {
+      "expected": 124.0,
+      "level": 7,
+      "observed": 124.0
+    },
+    {
+      "expected": 2.0,
+      "level": 1000,
+      "observed": 2.0
+    }
+  ],
+  "common.shop.033": [
+    {
+      "expected": 0.009999999776482582,
+      "level": 0,
+      "observed": 0.009999990463256836
+    },
+    {
+      "expected": 0.010999999940395355,
+      "level": 1,
+      "observed": 0.01100003719329834
+    },
+    {
+      "expected": 0.017000000923871994,
+      "level": 7,
+      "observed": 0.01699995994567871
+    },
+    {
+      "expected": 1.0099999904632568,
+      "level": 1000,
+      "observed": 1.0099999904632568
+    }
+  ],
+  "common.shop.034": [
+    {
+      "expected": 0.009999999776482582,
+      "level": 0,
+      "observed": 0.009999990463256836
+    },
+    {
+      "expected": 0.012000000104308128,
+      "level": 1,
+      "observed": 0.011999964714050293
+    },
+    {
+      "expected": 0.024000000208616257,
+      "level": 7,
+      "observed": 0.024000048637390137
+    },
+    {
+      "expected": 2.009999990463257,
+      "level": 1000,
+      "observed": 2.009999990463257
+    }
+  ],
+  "common.shop.035": [
+    {
+      "expected": 0.009999999776482582,
+      "level": 0,
+      "observed": 0.009999990463256836
+    },
+    {
+      "expected": 0.013500000350177288,
+      "level": 1,
+      "observed": 0.013499975204467773
+    },
+    {
+      "expected": 0.03449999913573265,
+      "level": 7,
+      "observed": 0.03450000286102295
+    },
+    {
+      "expected": 3.509999990463257,
+      "level": 1000,
+      "observed": 3.510000228881836
+    }
+  ],
+  "common.shop.036": [
+    {
+      "expected": 0.009999999776482582,
+      "level": 0,
+      "observed": 0.009999990463256836
+    },
+    {
+      "expected": 0.01600000075995922,
+      "level": 1,
+      "observed": 0.016000032424926758
+    },
+    {
+      "expected": 0.05199999734759331,
+      "level": 7,
+      "observed": 0.05200004577636719
+    },
+    {
+      "expected": 6.009999752044678,
+      "level": 1000,
+      "observed": 6.009999752044678
+    }
+  ],
+  "common.shop.037": [
+    {
+      "expected": 10.0,
+      "level": 0,
+      "observed": 10.0
+    },
+    {
+      "expected": 11.5,
+      "level": 1,
+      "observed": 11.5
+    },
+    {
+      "expected": 20.5,
+      "level": 7,
+      "observed": 20.5
+    },
+    {
+      "expected": 1510.0,
+      "level": 1000,
+      "observed": 1510.0
+    }
+  ],
+  "common.shop.038": [
+    {
+      "expected": 10.0,
+      "level": 0,
+      "observed": 10.0
+    },
+    {
+      "expected": 13.0,
+      "level": 1,
+      "observed": 13.0
+    },
+    {
+      "expected": 31.0,
+      "level": 7,
+      "observed": 31.0
+    },
+    {
+      "expected": 3010.0,
+      "level": 1000,
+      "observed": 3010.0
+    }
+  ],
+  "common.shop.039": [
+    {
+      "expected": 10.0,
+      "level": 0,
+      "observed": 10.0
+    },
+    {
+      "expected": 15.0,
+      "level": 1,
+      "observed": 15.0
+    },
+    {
+      "expected": 45.0,
+      "level": 7,
+      "observed": 45.0
+    },
+    {
+      "expected": 5010.0,
+      "level": 1000,
+      "observed": 5010.0
+    }
+  ],
+  "common.shop.040": [
+    {
+      "expected": 10.0,
+      "level": 0,
+      "observed": 10.0
+    },
+    {
+      "expected": 18.5,
+      "level": 1,
+      "observed": 18.5
+    },
+    {
+      "expected": 69.5,
+      "level": 7,
+      "observed": 69.5
+    },
+    {
+      "expected": 8510.0,
+      "level": 1000,
+      "observed": 8510.0
+    }
+  ],
+  "common.shop.041": [
+    {
+      "expected": 128.0,
+      "level": 0,
+      "observed": 128.0
+    },
+    {
+      "expected": 116.0,
+      "level": 1,
+      "observed": 116.0
+    },
+    {
+      "expected": 75.0,
+      "level": 7,
+      "observed": 75.0
+    },
+    {
+      "expected": 1.0,
+      "level": 1000,
+      "observed": 1.0
+    }
+  ],
+  "common.shop.042": [
+    {
+      "expected": 128.0,
+      "level": 0,
+      "observed": 128.0
+    },
+    {
+      "expected": 106.0,
+      "level": 1,
+      "observed": 106.0
+    },
+    {
+      "expected": 53.0,
+      "level": 7,
+      "observed": 53.0
+    },
+    {
+      "expected": 0.0,
+      "level": 1000,
+      "observed": 0.0
+    }
+  ],
+  "common.shop.043": [
+    {
+      "expected": 128.0,
+      "level": 0,
+      "observed": 128.0
+    },
+    {
+      "expected": 94.0,
+      "level": 1,
+      "observed": 94.0
+    },
+    {
+      "expected": 37.0,
+      "level": 7,
+      "observed": 37.0
+    },
+    {
+      "expected": 0.0,
+      "level": 1000,
+      "observed": 0.0
+    }
+  ],
+  "common.shop.044": [
+    {
+      "expected": 128.0,
+      "level": 0,
+      "observed": 128.0
+    },
+    {
+      "expected": 80.0,
+      "level": 1,
+      "observed": 80.0
+    },
+    {
+      "expected": 24.0,
+      "level": 7,
+      "observed": 24.0
+    },
+    {
+      "expected": 0.0,
+      "level": 1000,
+      "observed": 0.0
+    }
+  ]
+}

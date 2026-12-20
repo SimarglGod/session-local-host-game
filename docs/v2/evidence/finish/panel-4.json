@@ -1,0 +1,146 @@
+{
+  "id": 4,
+  "frames": [
+    {
+      "label": "base",
+      "tick": 36,
+      "hud": "Энергия 0%   /   ПКМ ✓   /   Shift ✓   /   Tab",
+      "gauges": {
+        "bars": [],
+        "cap": 0,
+        "slots": 0,
+        "aux": 0,
+        "channel": 0,
+        "limit": 1,
+        "alt": [
+          0,
+          0
+        ],
+        "shift": [
+          0,
+          0
+        ],
+        "primary": [
+          0,
+          0
+        ]
+      },
+      "ammo": 0,
+      "levels": {}
+    },
+    {
+      "label": "used",
+      "tick": 62,
+      "hud": "Энергия 0%   /   ПКМ ✓   /   Shift ✓   /   Tab",
+      "gauges": {
+        "bars": [],
+        "cap": 0,
+        "slots": 0,
+        "aux": 30,
+        "channel": 25,
+        "limit": 1,
+        "alt": [
+          0,
+          0
+        ],
+        "shift": [
+          0,
+          0
+        ],
+        "primary": [
+          0,
+          0
+        ]
+      },
+      "ammo": 0,
+      "levels": {}
+    },
+    {
+      "label": "advanced",
+      "tick": 244,
+      "hud": "Энергия 100%   /   ПКМ ✓   /   Shift ✓   /   Tab",
+      "gauges": {
+        "bars": [],
+        "cap": 0,
+        "slots": 0,
+        "aux": 30,
+        "channel": 179,
+        "limit": 1,
+        "alt": [
+          0,
+          0
+        ],
+        "shift": [
+          0,
+          0
+        ],
+        "primary": [
+          0,
+          0
+        ]
+      },
+      "ammo": 0,
+      "levels": {
+        "compiler.wave.002": 1
+      }
+    },
+    {
+      "label": "abilities",
+      "tick": 268,
+      "hud": "Энергия 0%   /   ПКМ ● 2   /   Shift ● 4   /   Tab",
+      "gauges": {
+        "bars": [],
+        "cap": 0,
+        "slots": 0,
+        "aux": 0,
+        "channel": 0,
+        "limit": 1,
+        "alt": [
+          251,
+          1019
+        ],
+        "shift": [
+          251,
+          891
+        ],
+        "primary": [
+          0,
+          0
+        ]
+      },
+      "ammo": 0,
+      "levels": {
+        "compiler.wave.002": 1
+      }
+    },
+    {
+      "label": "recovered",
+      "tick": 410,
+      "hud": "Энергия 0%   /   ПКМ 10   /   Shift ● 2   /   Tab",
+      "gauges": {
+        "bars": [],
+        "cap": 0,
+        "slots": 0,
+        "aux": 0,
+        "channel": 0,
+        "limit": 1,
+        "alt": [
+          251,
+          1019
+        ],
+        "shift": [
+          251,
+          891
+        ],
+        "primary": [
+          0,
+          0
+        ]
+      },
+      "ammo": 0,
+      "levels": {
+        "compiler.wave.002": 1
+      }
+    }
+  ]
+}

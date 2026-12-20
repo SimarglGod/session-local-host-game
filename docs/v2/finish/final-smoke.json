@@ -1,0 +1,185 @@
+{
+  "hz": 64,
+  "runs": [
+    {
+      "bullet_floor": 500,
+      "bytes_per_second_per_client": 230233,
+      "compression_us": {
+        "max": 481.2,
+        "mean": 62.37076923076922,
+        "over_budget": 0,
+        "p50": 52.599999999999994,
+        "p95": 116.89999999999999,
+        "p99": 481.2
+      },
+      "elapsed_s": 0.0770034,
+      "enemy_floor": 100,
+      "events": 958,
+      "frames": 65,
+      "packet_us": {
+        "max": 1029.8,
+        "mean": 162.09538461538452,
+        "over_budget": 0,
+        "p50": 153.0,
+        "p95": 280.49999999999994,
+        "p99": 1029.8
+      },
+      "peaks": {
+        "aftershocks": 0,
+        "bullets": 2628,
+        "echoes": 0,
+        "fronts": 0
+      },
+      "players": 1,
+      "seconds_simulated": 3,
+      "serialize_us": {
+        "max": 548.0,
+        "mean": 99.45384615384613,
+        "over_budget": 0,
+        "p50": 94.5,
+        "p95": 191.7,
+        "p99": 548.0
+      },
+      "step_us": {
+        "max": 639.3,
+        "mean": 344.8552083333334,
+        "over_budget": 0,
+        "p50": 338.4,
+        "p95": 551.3,
+        "p99": 635.1
+      },
+      "tick_us": {
+        "max": 1578.1000000000001,
+        "mean": 400.2140625000001,
+        "over_budget": 0,
+        "p50": 378.0,
+        "p95": 712.7,
+        "p99": 1071.9
+      },
+      "ticks_s": 2493.396395483836,
+      "uncompressed_bytes_s": 606552
+    },
+    {
+      "bullet_floor": 2000,
+      "bytes_per_second_per_client": 2048421,
+      "compression_us": {
+        "max": 3409.2,
+        "mean": 767.9673469387753,
+        "over_budget": 0,
+        "p50": 699.3000000000001,
+        "p95": 1104.6000000000001,
+        "p99": 3409.2
+      },
+      "elapsed_s": 0.8249139,
+      "enemy_floor": 300,
+      "events": 93856,
+      "frames": 49,
+      "packet_us": {
+        "max": 14844.2,
+        "mean": 2548.624489795919,
+        "over_budget": 0,
+        "p50": 2200.1000000000004,
+        "p95": 3828.8999999999996,
+        "p99": 14844.2
+      },
+      "peaks": {
+        "aftershocks": 0,
+        "bullets": 9691,
+        "echoes": 23004,
+        "fronts": 0
+      },
+      "players": 4,
+      "seconds_simulated": 3,
+      "serialize_us": {
+        "max": 11434.3,
+        "mean": 1780.0857142857142,
+        "over_budget": 0,
+        "p50": 1466.6,
+        "p95": 2636.2999999999997,
+        "p99": 11434.3
+      },
+      "step_us": {
+        "max": 12154.2,
+        "mean": 3603.8125,
+        "over_budget": 0,
+        "p50": 2718.1000000000004,
+        "p95": 8021.800000000001,
+        "p99": 9798.5
+      },
+      "tick_us": {
+        "max": 17008.100000000002,
+        "mean": 4276.501041666666,
+        "over_budget": 1,
+        "p50": 4039.9,
+        "p95": 9753.5,
+        "p99": 14726.7
+      },
+      "ticks_s": 232.7515635268117,
+      "uncompressed_bytes_s": 13217625
+    },
+    {
+      "bullet_floor": 5000,
+      "bytes_per_second_per_client": 3996262,
+      "compression_us": {
+        "max": 10114.2,
+        "mean": 1761.3458333333335,
+        "over_budget": 0,
+        "p50": 1614.0,
+        "p95": 2939.6,
+        "p99": 10114.2
+      },
+      "elapsed_s": 1.7274357999999999,
+      "enemy_floor": 500,
+      "events": 175007,
+      "frames": 48,
+      "packet_us": {
+        "max": 43324.100000000006,
+        "mean": 6791.4437499999985,
+        "over_budget": 2,
+        "p50": 6148.8,
+        "p95": 9885.4,
+        "p99": 43324.100000000006
+      },
+      "peaks": {
+        "aftershocks": 384,
+        "bullets": 84546,
+        "echoes": 72451,
+        "fronts": 8149
+      },
+      "players": 8,
+      "seconds_simulated": 3,
+      "serialize_us": {
+        "max": 33209.1,
+        "mean": 5029.322916666668,
+        "over_budget": 1,
+        "p50": 4553.8,
+        "p95": 6945.1,
+        "p99": 33209.1
+      },
+      "step_us": {
+        "max": 28257.0,
+        "mean": 7204.777604166669,
+        "over_budget": 9,
+        "p50": 6980.5,
+        "p95": 15410.9,
+        "p99": 26687.9
+      },
+      "tick_us": {
+        "max": 53026.799999999996,
+        "mean": 8952.215625000003,
+        "over_budget": 26,
+        "p50": 7537.900000000001,
+        "p95": 20064.0,
+        "p99": 32119.399999999998
+      },
+      "ticks_s": 111.14740125219126,
+      "uncompressed_bytes_s": 24545131
+    }
+  ],
+  "seed": 211,
+  "snapshot_profiles": [
+    32,
+    20,
+    16
+  ]
+}

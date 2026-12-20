@@ -1,0 +1,146 @@
+{
+  "id": 2,
+  "frames": [
+    {
+      "label": "base",
+      "tick": 34,
+      "hud": "Расширение ✓   /   ПКМ ✓   /   Shift ✓   /   Tab",
+      "gauges": {
+        "bars": [],
+        "cap": 0,
+        "slots": 0,
+        "aux": 0,
+        "channel": 0,
+        "limit": 0,
+        "alt": [
+          0,
+          0
+        ],
+        "shift": [
+          0,
+          0
+        ],
+        "primary": [
+          0,
+          0
+        ]
+      },
+      "ammo": 0,
+      "levels": {}
+    },
+    {
+      "label": "used",
+      "tick": 60,
+      "hud": "Расширение 3   /   ПКМ ✓   /   Shift ✓   /   Tab",
+      "gauges": {
+        "bars": [],
+        "cap": 0,
+        "slots": 0,
+        "aux": 0,
+        "channel": 0,
+        "limit": 0,
+        "alt": [
+          0,
+          0
+        ],
+        "shift": [
+          0,
+          0
+        ],
+        "primary": [
+          36,
+          241
+        ]
+      },
+      "ammo": 0,
+      "levels": {}
+    },
+    {
+      "label": "advanced",
+      "tick": 84,
+      "hud": "Расширение 3   /   ПКМ ✓   /   Shift ✓   /   Tab",
+      "gauges": {
+        "bars": [],
+        "cap": 0,
+        "slots": 0,
+        "aux": 0,
+        "channel": 0,
+        "limit": 0,
+        "alt": [
+          0,
+          0
+        ],
+        "shift": [
+          0,
+          0
+        ],
+        "primary": [
+          36,
+          241
+        ]
+      },
+      "ammo": 0,
+      "levels": {
+        "context.wave.001": 1
+      }
+    },
+    {
+      "label": "abilities",
+      "tick": 108,
+      "hud": "Расширение 3   /   ПКМ 12   /   Shift ● 2   /   Tab",
+      "gauges": {
+        "bars": [],
+        "cap": 0,
+        "slots": 0,
+        "aux": 256,
+        "channel": 0,
+        "limit": 0,
+        "alt": [
+          90,
+          858
+        ],
+        "shift": [
+          90,
+          474
+        ],
+        "primary": [
+          36,
+          241
+        ]
+      },
+      "ammo": 0,
+      "levels": {
+        "context.wave.001": 1
+      }
+    },
+    {
+      "label": "recovered",
+      "tick": 248,
+      "hud": "Расширение ✓   /   ПКМ 10   /   Shift 4   /   Tab",
+      "gauges": {
+        "bars": [],
+        "cap": 0,
+        "slots": 0,
+        "aux": 256,
+        "channel": 0,
+        "limit": 0,
+        "alt": [
+          90,
+          858
+        ],
+        "shift": [
+          90,
+          474
+        ],
+        "primary": [
+          0,
+          0
+        ]
+      },
+      "ammo": 0,
+      "levels": {
+        "context.wave.001": 1
+      }
+    }
+  ]
+}

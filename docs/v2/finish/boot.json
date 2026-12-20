@@ -1,0 +1,20 @@
+{
+  "commit": "58c402e2f2170cfb9f00d7cfb9e27031b3a1fa9c",
+  "sha256": "4dd90078784fefb02ad1a4302769a86bae54542745cdcd328e618ed8d6310462",
+  "archive": "Session-2.1.1-58c402e-win64.zip",
+  "files": 212,
+  "checks": [
+    {
+      "scope": "localhost",
+      "http": 200,
+      "occupied": 1,
+      "status": "10048 AddrInUse"
+    },
+    {
+      "scope": "local adapter, same computer",
+      "http": 200,
+      "occupied": 1,
+      "status": "10048 AddrInUse"
+    }
+  ]
+}

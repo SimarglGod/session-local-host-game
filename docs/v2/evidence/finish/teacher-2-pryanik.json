@@ -1,0 +1,797 @@
+{
+  "scenario": {
+    "map": "campus",
+    "enemy": "pryanik",
+    "count": 1,
+    "wave": 8,
+    "difficulty": 0,
+    "seed": 211,
+    "trace": true
+  },
+  "samples": [
+    {
+      "tick": 32,
+      "player": [
+        100,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "pryanik",
+        "x": 1855.7059,
+        "y": 1962.6725,
+        "r": 56,
+        "hp": 2226,
+        "max_hp": 2226
+      },
+      "zones": [
+        {
+          "source": 106,
+          "id": 107,
+          "x": 2020,
+          "y": 2160,
+          "r": 85,
+          "active": 81,
+          "fade": 97,
+          "end": 121
+        },
+        {
+          "source": 106,
+          "id": 108,
+          "x": 1884.1815,
+          "y": 2292.866,
+          "r": 85,
+          "active": 81,
+          "fade": 97,
+          "end": 121
+        },
+        {
+          "source": 106,
+          "id": 109,
+          "x": 2155.8184,
+          "y": 2027.1342,
+          "r": 85,
+          "active": 81,
+          "fade": 97,
+          "end": 121
+        }
+      ],
+      "shots": 0
+    },
+    {
+      "tick": 64,
+      "player": [
+        100,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "pryanik",
+        "x": 1872.3236,
+        "y": 1950.5095,
+        "r": 56,
+        "hp": 2226,
+        "max_hp": 2226
+      },
+      "zones": [
+        {
+          "source": 106,
+          "id": 107,
+          "x": 2020,
+          "y": 2160,
+          "r": 85,
+          "active": 81,
+          "fade": 97,
+          "end": 121
+        },
+        {
+          "source": 106,
+          "id": 108,
+          "x": 1884.1815,
+          "y": 2292.866,
+          "r": 85,
+          "active": 81,
+          "fade": 97,
+          "end": 121
+        },
+        {
+          "source": 106,
+          "id": 109,
+          "x": 2155.8184,
+          "y": 2027.1342,
+          "r": 85,
+          "active": 81,
+          "fade": 97,
+          "end": 121
+        }
+      ],
+      "shots": 0
+    },
+    {
+      "tick": 98,
+      "player": [
+        88.70909,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "pryanik",
+        "x": 1890.9141,
+        "y": 1938.9779,
+        "r": 56,
+        "hp": 2226,
+        "max_hp": 2226
+      },
+      "zones": [
+        {
+          "source": 106,
+          "id": 107,
+          "x": 2020,
+          "y": 2160,
+          "r": 85,
+          "active": 81,
+          "fade": 97,
+          "end": 121
+        },
+        {
+          "source": 106,
+          "id": 108,
+          "x": 1884.1815,
+          "y": 2292.866,
+          "r": 85,
+          "active": 81,
+          "fade": 97,
+          "end": 121
+        },
+        {
+          "source": 106,
+          "id": 109,
+          "x": 2155.8184,
+          "y": 2027.1342,
+          "r": 85,
+          "active": 81,
+          "fade": 97,
+          "end": 121
+        }
+      ],
+      "shots": 0
+    },
+    {
+      "tick": 130,
+      "player": [
+        89.20909,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "pryanik",
+        "x": 1909.2068,
+        "y": 1929.5293,
+        "r": 56,
+        "hp": 2226,
+        "max_hp": 2226
+      },
+      "zones": [],
+      "shots": 10
+    },
+    {
+      "tick": 164,
+      "player": [
+        89.20909,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "pryanik",
+        "x": 1929.3794,
+        "y": 1921.0726,
+        "r": 56,
+        "hp": 2226,
+        "max_hp": 2226
+      },
+      "zones": [],
+      "shots": 10
+    },
+    {
+      "tick": 200,
+      "player": [
+        84.06364,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "pryanik",
+        "x": 1932.8107,
+        "y": 1916.5028,
+        "r": 56,
+        "hp": 2226,
+        "max_hp": 2226
+      },
+      "zones": [
+        {
+          "source": 106,
+          "id": 122,
+          "x": 2020,
+          "y": 2160,
+          "r": 85,
+          "active": 273,
+          "fade": 289,
+          "end": 313
+        },
+        {
+          "source": 106,
+          "id": 123,
+          "x": 1838.0422,
+          "y": 2214.6936,
+          "r": 85,
+          "active": 273,
+          "fade": 289,
+          "end": 313
+        },
+        {
+          "source": 106,
+          "id": 124,
+          "x": 2201.9578,
+          "y": 2105.3064,
+          "r": 85,
+          "active": 273,
+          "fade": 289,
+          "end": 313
+        }
+      ],
+      "shots": 9
+    },
+    {
+      "tick": 232,
+      "player": [
+        84.06364,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "pryanik",
+        "x": 1893.763,
+        "y": 1919.7489,
+        "r": 56,
+        "hp": 2226,
+        "max_hp": 2226
+      },
+      "zones": [
+        {
+          "source": 106,
+          "id": 122,
+          "x": 2020,
+          "y": 2160,
+          "r": 85,
+          "active": 273,
+          "fade": 289,
+          "end": 313
+        },
+        {
+          "source": 106,
+          "id": 123,
+          "x": 1838.0422,
+          "y": 2214.6936,
+          "r": 85,
+          "active": 273,
+          "fade": 289,
+          "end": 313
+        },
+        {
+          "source": 106,
+          "id": 124,
+          "x": 2201.9578,
+          "y": 2105.3064,
+          "r": 85,
+          "active": 273,
+          "fade": 289,
+          "end": 313
+        }
+      ],
+      "shots": 8
+    },
+    {
+      "tick": 266,
+      "player": [
+        84.56364,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "pryanik",
+        "x": 1900.9655,
+        "y": 1901.1718,
+        "r": 56,
+        "hp": 2226,
+        "max_hp": 2226
+      },
+      "zones": [
+        {
+          "source": 106,
+          "id": 122,
+          "x": 2020,
+          "y": 2160,
+          "r": 85,
+          "active": 273,
+          "fade": 289,
+          "end": 313
+        },
+        {
+          "source": 106,
+          "id": 123,
+          "x": 1838.0422,
+          "y": 2214.6936,
+          "r": 85,
+          "active": 273,
+          "fade": 289,
+          "end": 313
+        },
+        {
+          "source": 106,
+          "id": 124,
+          "x": 2201.9578,
+          "y": 2105.3064,
+          "r": 85,
+          "active": 273,
+          "fade": 289,
+          "end": 313
+        }
+      ],
+      "shots": 18
+    },
+    {
+      "tick": 298,
+      "player": [
+        73.27273,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "pryanik",
+        "x": 1943.8405,
+        "y": 1872.2103,
+        "r": 56,
+        "hp": 2226,
+        "max_hp": 2226
+      },
+      "zones": [
+        {
+          "source": 106,
+          "id": 122,
+          "x": 2020,
+          "y": 2160,
+          "r": 85,
+          "active": 273,
+          "fade": 289,
+          "end": 313
+        },
+        {
+          "source": 106,
+          "id": 123,
+          "x": 1838.0422,
+          "y": 2214.6936,
+          "r": 85,
+          "active": 273,
+          "fade": 289,
+          "end": 313
+        },
+        {
+          "source": 106,
+          "id": 124,
+          "x": 2201.9578,
+          "y": 2105.3064,
+          "r": 85,
+          "active": 273,
+          "fade": 289,
+          "end": 313
+        },
+        {
+          "source": 121,
+          "id": 135,
+          "x": 2020,
+          "y": 2160,
+          "r": 130,
+          "active": 356,
+          "fade": 372,
+          "end": 396
+        }
+      ],
+      "shots": 17
+    },
+    {
+      "tick": 332,
+      "player": [
+        68.12727,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "pryanik",
+        "x": 1975.7148,
+        "y": 1851.9373,
+        "r": 56,
+        "hp": 2226,
+        "max_hp": 2226
+      },
+      "zones": [
+        {
+          "source": 121,
+          "id": 135,
+          "x": 2020,
+          "y": 2160,
+          "r": 130,
+          "active": 356,
+          "fade": 372,
+          "end": 396
+        }
+      ],
+      "shots": 14
+    },
+    {
+      "tick": 364,
+      "player": [
+        51.19091,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "pryanik",
+        "x": 1955.0958,
+        "y": 1842.6393,
+        "r": 56,
+        "hp": 2226,
+        "max_hp": 2226
+      },
+      "zones": [
+        {
+          "source": 121,
+          "id": 135,
+          "x": 2020,
+          "y": 2160,
+          "r": 130,
+          "active": 356,
+          "fade": 372,
+          "end": 396
+        }
+      ],
+      "shots": 20
+    },
+    {
+      "tick": 398,
+      "player": [
+        49.33864,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "pryanik",
+        "x": 1934.4515,
+        "y": 1849.6443,
+        "r": 56,
+        "hp": 2226,
+        "max_hp": 2226
+      },
+      "zones": [
+        {
+          "source": 106,
+          "id": 147,
+          "x": 2020,
+          "y": 2160,
+          "r": 85,
+          "active": 465,
+          "fade": 481,
+          "end": 505
+        },
+        {
+          "source": 106,
+          "id": 148,
+          "x": 1838.2943,
+          "y": 2215.5251,
+          "r": 85,
+          "active": 465,
+          "fade": 481,
+          "end": 505
+        },
+        {
+          "source": 106,
+          "id": 149,
+          "x": 2201.7056,
+          "y": 2104.4749,
+          "r": 85,
+          "active": 465,
+          "fade": 481,
+          "end": 505
+        }
+      ],
+      "shots": 19
+    },
+    {
+      "tick": 430,
+      "player": [
+        46.986366,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "pryanik",
+        "x": 1958.7839,
+        "y": 1862.5347,
+        "r": 56,
+        "hp": 2226,
+        "max_hp": 2226
+      },
+      "zones": [
+        {
+          "source": 106,
+          "id": 147,
+          "x": 2020,
+          "y": 2160,
+          "r": 85,
+          "active": 465,
+          "fade": 481,
+          "end": 505
+        },
+        {
+          "source": 106,
+          "id": 148,
+          "x": 1838.2943,
+          "y": 2215.5251,
+          "r": 85,
+          "active": 465,
+          "fade": 481,
+          "end": 505
+        },
+        {
+          "source": 106,
+          "id": 149,
+          "x": 2201.7056,
+          "y": 2104.4749,
+          "r": 85,
+          "active": 465,
+          "fade": 481,
+          "end": 505
+        }
+      ],
+      "shots": 18
+    },
+    {
+      "tick": 462,
+      "player": [
+        34.784096,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "pryanik",
+        "x": 1981.3417,
+        "y": 1872.1451,
+        "r": 56,
+        "hp": 2226,
+        "max_hp": 2226
+      },
+      "zones": [
+        {
+          "source": 106,
+          "id": 147,
+          "x": 2020,
+          "y": 2160,
+          "r": 85,
+          "active": 465,
+          "fade": 481,
+          "end": 505
+        },
+        {
+          "source": 106,
+          "id": 148,
+          "x": 1838.2943,
+          "y": 2215.5251,
+          "r": 85,
+          "active": 465,
+          "fade": 481,
+          "end": 505
+        },
+        {
+          "source": 106,
+          "id": 149,
+          "x": 2201.7056,
+          "y": 2104.4749,
+          "r": 85,
+          "active": 465,
+          "fade": 481,
+          "end": 505
+        }
+      ],
+      "shots": 12
+    },
+    {
+      "tick": 494,
+      "player": [
+        14.084097,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "pryanik",
+        "x": 2002.7996,
+        "y": 1879.7314,
+        "r": 56,
+        "hp": 2226,
+        "max_hp": 2226
+      },
+      "zones": [
+        {
+          "source": 106,
+          "id": 147,
+          "x": 2020,
+          "y": 2160,
+          "r": 85,
+          "active": 465,
+          "fade": 481,
+          "end": 505
+        },
+        {
+          "source": 106,
+          "id": 148,
+          "x": 1838.2943,
+          "y": 2215.5251,
+          "r": 85,
+          "active": 465,
+          "fade": 481,
+          "end": 505
+        },
+        {
+          "source": 106,
+          "id": 149,
+          "x": 2201.7056,
+          "y": 2104.4749,
+          "r": 85,
+          "active": 465,
+          "fade": 481,
+          "end": 505
+        }
+      ],
+      "shots": 19
+    },
+    {
+      "tick": 528,
+      "player": [
+        12.231824,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "pryanik",
+        "x": 2024.8546,
+        "y": 1886.6292,
+        "r": 56,
+        "hp": 2226,
+        "max_hp": 2226
+      },
+      "zones": [
+        {
+          "source": 121,
+          "id": 160,
+          "x": 2020,
+          "y": 2160,
+          "r": 130,
+          "active": 574,
+          "fade": 590,
+          "end": 614
+        }
+      ],
+      "shots": 19
+    }
+  ]
+}

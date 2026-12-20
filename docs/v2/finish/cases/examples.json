@@ -1,0 +1,161 @@
+[
+  {
+    "name": "contact",
+    "data": {
+      "map": "campus",
+      "seed": 211,
+      "count": 1,
+      "wave": 1,
+      "difficulty": 1,
+      "trace": true,
+      "enemy": "reptiloid",
+      "point": [
+        2040,
+        2160
+      ]
+    },
+    "result": {
+      "tick": 2,
+      "hp": 92.72727,
+      "base": 500,
+      "side": [],
+      "phase": "practice"
+    },
+    "first": {
+      "actor": 106,
+      "amount": 7.2727274894714355,
+      "kind": "player_hit",
+      "point": [
+        2020,
+        2160
+      ],
+      "target": 1,
+      "tick": 1
+    }
+  },
+  {
+    "name": "base",
+    "data": {
+      "map": "campus",
+      "seed": 211,
+      "count": 1,
+      "wave": 1,
+      "difficulty": 1,
+      "trace": true,
+      "enemy": "ufo",
+      "point": [
+        1660,
+        2240
+      ],
+      "attack": 0
+    },
+    "result": {
+      "tick": 38,
+      "hp": 100,
+      "base": 494.6,
+      "side": [],
+      "phase": "practice"
+    },
+    "first": {
+      "actor": 108,
+      "amount": 5.400000095367432,
+      "kind": "objective_hit",
+      "point": [
+        1840,
+        2200
+      ],
+      "target": 1,
+      "tick": 37
+    }
+  },
+  {
+    "name": "shield",
+    "data": {
+      "map": "campus",
+      "seed": 211,
+      "count": 1,
+      "wave": 1,
+      "difficulty": 1,
+      "trace": true,
+      "enemy": "resistor",
+      "point": [
+        2120,
+        2160
+      ],
+      "stationary": true
+    },
+    "result": {
+      "tick": 32,
+      "hp": 100,
+      "base": 500,
+      "side": [],
+      "phase": "practice"
+    },
+    "first": {
+      "armor": 20,
+      "attack": "bullet",
+      "executor": 107,
+      "hp": 0,
+      "kind": "impact",
+      "modified": 10,
+      "owner": 1,
+      "penetration": 0,
+      "raw": 10,
+      "shield": 8.333332061767578,
+      "shield_bonus": 1,
+      "target": 106,
+      "tick": 8
+    }
+  },
+  {
+    "name": "module",
+    "data": {
+      "map": "complex",
+      "seed": 211,
+      "count": 12,
+      "wave": 36,
+      "difficulty": 1,
+      "trace": true,
+      "enemy": "techz",
+      "point": [
+        380,
+        1720
+      ]
+    },
+    "result": {
+      "tick": 48,
+      "hp": 100,
+      "base": 500,
+      "side": [
+        [
+          "power",
+          0
+        ],
+        [
+          "compute",
+          250
+        ],
+        [
+          "service",
+          250
+        ],
+        [
+          "storage",
+          250
+        ]
+      ],
+      "phase": "practice"
+    },
+    "first": {
+      "actor": 106,
+      "amount": 10.75200080871582,
+      "kind": "objective_hit",
+      "point": [
+        380,
+        1720
+      ],
+      "target": 2,
+      "tick": 1
+    }
+  }
+]

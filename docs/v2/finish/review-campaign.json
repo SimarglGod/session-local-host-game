@@ -1,0 +1,297 @@
+{
+  "class": "context",
+  "hz": 64,
+  "players": 1,
+  "runs": [
+    {
+      "completed": 36,
+      "difficulty": 0,
+      "goals": [
+        700.0
+      ],
+      "hp": 7860.0,
+      "levels": {
+        "common.boss.013": 1,
+        "common.boss.014": 1,
+        "common.shop.005": 1,
+        "common.shop.021": 21,
+        "common.shop.022": 8,
+        "common.shop.023": 2,
+        "common.shop.029": 1,
+        "common.wave.001": 1,
+        "common.wave.020": 1,
+        "context.boss.001": 1,
+        "context.boss.003": 1,
+        "context.boss.006": 1,
+        "context.boss.007": 1,
+        "context.boss.010": 1,
+        "context.boss.011": 1,
+        "context.boss.015": 1,
+        "context.wave.001": 3,
+        "context.wave.007": 2,
+        "context.wave.008": 1,
+        "context.wave.015": 1,
+        "context.wave.016": 1,
+        "context.wave.017": 1,
+        "context.wave.018": 1,
+        "context.wave.031": 1,
+        "context.wave.032": 1,
+        "context.wave.033": 1,
+        "context.wave.034": 1,
+        "context.wave.040": 1,
+        "context.wave.047": 2,
+        "context.wave.054": 1,
+        "context.wave.058": 1,
+        "context.wave.059": 1,
+        "context.wave.060": 1,
+        "context.wave.065": 1,
+        "context.wave.066": 1,
+        "context.wave.085": 1,
+        "context.wave.091": 1
+      },
+      "map": "campus",
+      "phase": "won",
+      "projects": [
+        7,
+        6,
+        1,
+        2,
+        11,
+        10,
+        14,
+        0,
+        12
+      ],
+      "ticks": 32272,
+      "wallet": 45,
+      "wave": 36
+    },
+    {
+      "completed": 0,
+      "difficulty": 1,
+      "goals": [
+        298.6001892089844
+      ],
+      "hp": 0.0,
+      "levels": {},
+      "map": "campus",
+      "phase": "lost",
+      "projects": [],
+      "ticks": 3041,
+      "wallet": 55,
+      "wave": 1
+    },
+    {
+      "completed": 0,
+      "difficulty": 2,
+      "goals": [
+        347.97003173828125
+      ],
+      "hp": 0.0,
+      "levels": {},
+      "map": "campus",
+      "phase": "lost",
+      "projects": [],
+      "ticks": 1054,
+      "wallet": 16,
+      "wave": 1
+    },
+    {
+      "completed": 0,
+      "difficulty": 3,
+      "goals": [
+        245.38983154296875
+      ],
+      "hp": 0.0,
+      "levels": {},
+      "map": "campus",
+      "phase": "lost",
+      "projects": [],
+      "ticks": 1821,
+      "wallet": 20,
+      "wave": 1
+    },
+    {
+      "completed": 36,
+      "difficulty": 0,
+      "goals": [
+        700.0
+      ],
+      "hp": 7860.0,
+      "levels": {
+        "common.boss.013": 1,
+        "common.boss.014": 1,
+        "common.shop.005": 1,
+        "common.shop.021": 21,
+        "common.shop.022": 8,
+        "common.shop.023": 2,
+        "common.shop.029": 1,
+        "common.wave.001": 1,
+        "common.wave.020": 1,
+        "context.boss.001": 1,
+        "context.boss.003": 1,
+        "context.boss.006": 1,
+        "context.boss.007": 1,
+        "context.boss.010": 1,
+        "context.boss.011": 1,
+        "context.boss.015": 1,
+        "context.wave.001": 2,
+        "context.wave.007": 2,
+        "context.wave.008": 1,
+        "context.wave.015": 1,
+        "context.wave.016": 1,
+        "context.wave.017": 1,
+        "context.wave.018": 1,
+        "context.wave.027": 1,
+        "context.wave.031": 1,
+        "context.wave.032": 1,
+        "context.wave.033": 1,
+        "context.wave.034": 1,
+        "context.wave.040": 1,
+        "context.wave.047": 2,
+        "context.wave.054": 1,
+        "context.wave.058": 1,
+        "context.wave.059": 1,
+        "context.wave.060": 1,
+        "context.wave.065": 1,
+        "context.wave.066": 1,
+        "context.wave.085": 1,
+        "context.wave.091": 1
+      },
+      "map": "complex",
+      "phase": "won",
+      "projects": [
+        7,
+        6,
+        1,
+        2,
+        11,
+        10,
+        14,
+        0,
+        12
+      ],
+      "ticks": 32423,
+      "wallet": 45,
+      "wave": 36
+    },
+    {
+      "completed": 1,
+      "difficulty": 1,
+      "goals": [
+        212.80027770996094
+      ],
+      "hp": 0.0,
+      "levels": {
+        "common.shop.034": 1,
+        "context.wave.041": 1
+      },
+      "map": "complex",
+      "phase": "lost",
+      "projects": [],
+      "ticks": 8521,
+      "wallet": 47,
+      "wave": 2
+    },
+    {
+      "completed": 0,
+      "difficulty": 2,
+      "goals": [
+        352.5301208496094
+      ],
+      "hp": 0.0,
+      "levels": {},
+      "map": "complex",
+      "phase": "lost",
+      "projects": [],
+      "ticks": 2475,
+      "wallet": 42,
+      "wave": 1
+    },
+    {
+      "completed": 0,
+      "difficulty": 3,
+      "goals": [
+        294.2598571777344
+      ],
+      "hp": 0.0,
+      "levels": {},
+      "map": "complex",
+      "phase": "lost",
+      "projects": [],
+      "ticks": 1294,
+      "wallet": 12,
+      "wave": 1
+    },
+    {
+      "completed": 2,
+      "difficulty": 0,
+      "goals": [
+        0.0,
+        48.599769592285156
+      ],
+      "hp": 240.0,
+      "levels": {
+        "common.shop.005": 1,
+        "common.shop.029": 1,
+        "context.wave.001": 1,
+        "context.wave.047": 1
+      },
+      "map": "twin",
+      "phase": "lost",
+      "projects": [],
+      "ticks": 5492,
+      "wallet": 113,
+      "wave": 3
+    },
+    {
+      "completed": 0,
+      "difficulty": 1,
+      "goals": [
+        49.00006866455078,
+        0.0
+      ],
+      "hp": 126.2877197265625,
+      "levels": {},
+      "map": "twin",
+      "phase": "lost",
+      "projects": [],
+      "ticks": 2761,
+      "wallet": 36,
+      "wave": 1
+    },
+    {
+      "completed": 0,
+      "difficulty": 2,
+      "goals": [
+        0.0,
+        115.89974212646484
+      ],
+      "hp": 124.13680267333984,
+      "levels": {},
+      "map": "twin",
+      "phase": "lost",
+      "projects": [],
+      "ticks": 2176,
+      "wallet": 15,
+      "wave": 1
+    },
+    {
+      "completed": 0,
+      "difficulty": 3,
+      "goals": [
+        0.0,
+        313.6998291015625
+      ],
+      "hp": 140.0,
+      "levels": {},
+      "map": "twin",
+      "phase": "lost",
+      "projects": [],
+      "ticks": 1826,
+      "wallet": 8,
+      "wave": 1
+    }
+  ],
+  "seed": 211
+}

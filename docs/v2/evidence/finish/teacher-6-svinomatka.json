@@ -1,0 +1,619 @@
+{
+  "scenario": {
+    "map": "campus",
+    "enemy": "svinomatka",
+    "count": 1,
+    "wave": 24,
+    "difficulty": 0,
+    "seed": 211,
+    "trace": true
+  },
+  "samples": [
+    {
+      "tick": 32,
+      "player": [
+        100,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "svinomatka",
+        "x": 1852.757,
+        "y": 2000.3077,
+        "r": 64,
+        "hp": 27300,
+        "max_hp": 27300
+      },
+      "zones": [
+        {
+          "source": 106,
+          "id": 107,
+          "x": 2020,
+          "y": 2160,
+          "r": 85,
+          "active": 81,
+          "fade": 97,
+          "end": 121
+        },
+        {
+          "source": 106,
+          "id": 108,
+          "x": 2131.887,
+          "y": 2274.3735,
+          "r": 85,
+          "active": 81,
+          "fade": 97,
+          "end": 121
+        }
+      ],
+      "shots": 0
+    },
+    {
+      "tick": 66,
+      "player": [
+        100,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "svinomatka",
+        "x": 1861.3192,
+        "y": 2020.156,
+        "r": 64,
+        "hp": 27300,
+        "max_hp": 27300
+      },
+      "zones": [
+        {
+          "source": 106,
+          "id": 107,
+          "x": 2020,
+          "y": 2160,
+          "r": 85,
+          "active": 81,
+          "fade": 97,
+          "end": 121
+        },
+        {
+          "source": 106,
+          "id": 108,
+          "x": 2131.887,
+          "y": 2274.3735,
+          "r": 85,
+          "active": 81,
+          "fade": 97,
+          "end": 121
+        }
+      ],
+      "shots": 0
+    },
+    {
+      "tick": 98,
+      "player": [
+        87.181816,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "svinomatka",
+        "x": 1866.0049,
+        "y": 2034.9982,
+        "r": 64,
+        "hp": 27300,
+        "max_hp": 27300
+      },
+      "zones": [
+        {
+          "source": 106,
+          "id": 107,
+          "x": 2020,
+          "y": 2160,
+          "r": 85,
+          "active": 81,
+          "fade": 97,
+          "end": 121
+        },
+        {
+          "source": 106,
+          "id": 108,
+          "x": 2131.887,
+          "y": 2274.3735,
+          "r": 85,
+          "active": 81,
+          "fade": 97,
+          "end": 121
+        }
+      ],
+      "shots": 15
+    },
+    {
+      "tick": 132,
+      "player": [
+        87.681816,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "svinomatka",
+        "x": 1868.4524,
+        "y": 2048.0488,
+        "r": 64,
+        "hp": 27300,
+        "max_hp": 27300
+      },
+      "zones": [],
+      "shots": 15
+    },
+    {
+      "tick": 164,
+      "player": [
+        74.86364,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "svinomatka",
+        "x": 1869.0901,
+        "y": 2058.6433,
+        "r": 64,
+        "hp": 27300,
+        "max_hp": 27300
+      },
+      "zones": [],
+      "shots": 13
+    },
+    {
+      "tick": 200,
+      "player": [
+        75.36364,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "svinomatka",
+        "x": 1866.9847,
+        "y": 2075.1294,
+        "r": 64,
+        "hp": 27300,
+        "max_hp": 27300
+      },
+      "zones": [
+        {
+          "source": 106,
+          "id": 142,
+          "x": 2020,
+          "y": 2160,
+          "r": 85,
+          "active": 273,
+          "fade": 289,
+          "end": 313
+        },
+        {
+          "source": 106,
+          "id": 143,
+          "x": 2156.3147,
+          "y": 2243.7754,
+          "r": 85,
+          "active": 273,
+          "fade": 289,
+          "end": 313
+        }
+      ],
+      "shots": 26
+    },
+    {
+      "tick": 234,
+      "player": [
+        62.54546,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "svinomatka",
+        "x": 1859.5514,
+        "y": 2109.5278,
+        "r": 64,
+        "hp": 27300,
+        "max_hp": 27300
+      },
+      "zones": [
+        {
+          "source": 106,
+          "id": 142,
+          "x": 2020,
+          "y": 2160,
+          "r": 85,
+          "active": 273,
+          "fade": 289,
+          "end": 313
+        },
+        {
+          "source": 106,
+          "id": 143,
+          "x": 2156.3147,
+          "y": 2243.7754,
+          "r": 85,
+          "active": 273,
+          "fade": 289,
+          "end": 313
+        }
+      ],
+      "shots": 24
+    },
+    {
+      "tick": 268,
+      "player": [
+        63.04546,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "svinomatka",
+        "x": 1852.118,
+        "y": 2143.9263,
+        "r": 64,
+        "hp": 27300,
+        "max_hp": 27300
+      },
+      "zones": [
+        {
+          "source": 106,
+          "id": 142,
+          "x": 2020,
+          "y": 2160,
+          "r": 85,
+          "active": 273,
+          "fade": 289,
+          "end": 313
+        },
+        {
+          "source": 106,
+          "id": 143,
+          "x": 2156.3147,
+          "y": 2243.7754,
+          "r": 85,
+          "active": 273,
+          "fade": 289,
+          "end": 313
+        }
+      ],
+      "shots": 34
+    },
+    {
+      "tick": 300,
+      "player": [
+        50.22728,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "svinomatka",
+        "x": 1845.122,
+        "y": 2176.3013,
+        "r": 64,
+        "hp": 27300,
+        "max_hp": 27300
+      },
+      "zones": [
+        {
+          "source": 106,
+          "id": 142,
+          "x": 2020,
+          "y": 2160,
+          "r": 85,
+          "active": 273,
+          "fade": 289,
+          "end": 313
+        },
+        {
+          "source": 106,
+          "id": 143,
+          "x": 2156.3147,
+          "y": 2243.7754,
+          "r": 85,
+          "active": 273,
+          "fade": 289,
+          "end": 313
+        }
+      ],
+      "shots": 27
+    },
+    {
+      "tick": 334,
+      "player": [
+        32.568188,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "svinomatka",
+        "x": 1839.8741,
+        "y": 2200.5825,
+        "r": 64,
+        "hp": 27300,
+        "max_hp": 27300
+      },
+      "zones": [],
+      "shots": 25
+    },
+    {
+      "tick": 366,
+      "player": [
+        29.363642,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "svinomatka",
+        "x": 1839.8741,
+        "y": 2200.5825,
+        "r": 64,
+        "hp": 27300,
+        "max_hp": 27300
+      },
+      "zones": [],
+      "shots": 20
+    },
+    {
+      "tick": 400,
+      "player": [
+        21.318186,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "svinomatka",
+        "x": 1843.758,
+        "y": 2203.9192,
+        "r": 64,
+        "hp": 27300,
+        "max_hp": 27300
+      },
+      "zones": [
+        {
+          "source": 106,
+          "id": 175,
+          "x": 2020,
+          "y": 2160,
+          "r": 85,
+          "active": 465,
+          "fade": 481,
+          "end": 505
+        },
+        {
+          "source": 106,
+          "id": 176,
+          "x": 2176.0874,
+          "y": 2124.8333,
+          "r": 85,
+          "active": 465,
+          "fade": 481,
+          "end": 505
+        }
+      ],
+      "shots": 14
+    },
+    {
+      "tick": 432,
+      "player": [
+        15.977277,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "svinomatka",
+        "x": 1850.4841,
+        "y": 2210.6714,
+        "r": 64,
+        "hp": 27300,
+        "max_hp": 27300
+      },
+      "zones": [
+        {
+          "source": 106,
+          "id": 175,
+          "x": 2020,
+          "y": 2160,
+          "r": 85,
+          "active": 465,
+          "fade": 481,
+          "end": 505
+        },
+        {
+          "source": 106,
+          "id": 176,
+          "x": 2176.0874,
+          "y": 2124.8333,
+          "r": 85,
+          "active": 465,
+          "fade": 481,
+          "end": 505
+        }
+      ],
+      "shots": 14
+    },
+    {
+      "tick": 464,
+      "player": [
+        13.27273,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "svinomatka",
+        "x": 1856.2506,
+        "y": 2217.5107,
+        "r": 64,
+        "hp": 27300,
+        "max_hp": 27300
+      },
+      "zones": [
+        {
+          "source": 106,
+          "id": 175,
+          "x": 2020,
+          "y": 2160,
+          "r": 85,
+          "active": 465,
+          "fade": 481,
+          "end": 505
+        },
+        {
+          "source": 106,
+          "id": 176,
+          "x": 2176.0874,
+          "y": 2124.8333,
+          "r": 85,
+          "active": 465,
+          "fade": 481,
+          "end": 505
+        }
+      ],
+      "shots": 11
+    },
+    {
+      "tick": 472,
+      "player": [
+        0,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "svinomatka",
+        "x": 1857.8789,
+        "y": 2219.5115,
+        "r": 64,
+        "hp": 27300,
+        "max_hp": 27300
+      },
+      "zones": [
+        {
+          "source": 106,
+          "id": 175,
+          "x": 2020,
+          "y": 2160,
+          "r": 85,
+          "active": 465,
+          "fade": 481,
+          "end": 505
+        },
+        {
+          "source": 106,
+          "id": 176,
+          "x": 2176.0874,
+          "y": 2124.8333,
+          "r": 85,
+          "active": 465,
+          "fade": 481,
+          "end": 505
+        }
+      ],
+      "shots": 9
+    }
+  ]
+}
