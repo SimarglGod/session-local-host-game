@@ -62,6 +62,7 @@ function connect(){
     setTimeout(connect,1100);
   };
   ws.onmessage=e=>{
+    const arrived=performance.now();
     bytes+=e.data.byteLength;
     let packet;
     try{
@@ -88,9 +89,17 @@ function connect(){
       sessionStorage.setItem('v2.token',packet.token);
       setup(packet);
     }else if(packet.op==='full'||packet.op==='delta'){
+      const restoreAt=performance.now();
       const next=restoreSnapshot(state,packet,config.hz);
       if(!next){console.warn('Snapshot base mismatch',state?.snapshot_id,packet.base_id);ws.close();return;}
+      const restored=performance.now();
       update(next);
+      cost.decode.push(restoreAt-arrived);
+      cost.restore.push(restored-restoreAt);
+      cost.hud.push(performance.now()-restored);
+      const live=next.phase==='practice'&&!next.paused;
+      if(live&&lastActive)cost.gap.push(arrived-lastActive);
+      lastActive=live?arrived:0;
     }
   };
 }
@@ -169,6 +178,8 @@ function update(next){
     lastFrame=0;
     // Discard the incomplete interval and frame timings across sockets.
     // Keep completed samples on a resume, even after the last combat tick.
+    lastActive=0;
+    for(const values of Object.values(cost))values.length=0;
     samples.length=0;
     if(measuredSession===next.session){
       resumes++;
@@ -346,11 +357,23 @@ window.addEventListener('mouseup',e=>{if(!e.button){fire=false;input();}});
 window.addEventListener('blur',()=>{clearInput();input();});
 setInterval(()=>{if(performance.now()-lastSent>25)input();},16);
 let lastFrame=0;
-const samples=[],historySeconds=[];
+const samples=[],historySeconds=[],benchLog=[];
+const benchmark=query.has('bench');
+const cost={gap:[],decode:[],restore:[],hud:[],render:[],gauges:[],frame:[]};
+let lastActive=0;
+function distribution(values){
+  if(!values.length)return null;
+  const sorted=values.splice(0).sort((a,b)=>a-b);
+  const at=q=>+sorted[Math.ceil(q*sorted.length)-1].toFixed(3);
+  return {count:sorted.length,p50:at(.5),p95:at(.95),p99:at(.99),max:at(1),over50:sorted.filter(n=>n>50).length};
+}
 let measuredAt=performance.now(),measuredSession=null,resumes=0;
 function exportStats(){
-  const report={session:state.session,mode:state.mode,map:state.map_id,hz:config.hz,
-    viewport:[innerWidth,innerHeight],renderer:G.render.mode,scale:G.render.renderScale,fpsLimit:Number($('fpsLimit').value),resumes,historySeconds};
+  const report={build:config.build,me:me?.id,host:state.host,
+    browser:navigator.userAgent,threads:navigator.hardwareConcurrency,devicePixelRatio,
+    seed:state.mode==='sandbox'?null:211,exportedAt:new Date().toISOString(),
+    session:state.session,mode:state.mode,map:state.map_id,hz:config.hz,
+    viewport:[innerWidth,innerHeight],renderer:G.render.mode,scale:G.render.renderScale,fpsLimit:Number($('fpsLimit').value),resumes,historySeconds,...(benchmark?{benchLog}:{})};
   const link=document.createElement('a');
   link.download='session-'+state.session+'-'+state.tick+'.json';
   link.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));
@@ -358,11 +381,15 @@ function exportStats(){
   setTimeout(()=>URL.revokeObjectURL(link.href),2000);
 }
 function draw(t){
+  const before=performance.now();
   Gauges.paint(t,state,me,config?.hz,ws?.readyState===WebSocket.OPEN&&!replay);
+  if(state?.phase==='practice')cost.gauges.push(performance.now()-before);
   if(state && state.phase!=='lobby' && t-lastFrame>=Scene.frameInterval){
+    const paintAt=performance.now();
     Scene.paint(config,state,me);
+    cost.render.push(performance.now()-paintAt);
     if(lastFrame){
-      samples.push(t-lastFrame);
+      samples.push(t-lastFrame);cost.frame.push(t-lastFrame);
       if(samples.length>300)samples.shift();
     }
     lastFrame=t;
@@ -381,8 +408,15 @@ setInterval(()=>{
     const queue=ws?.bufferedAmount||0;
     const heap=performance.memory?.usedJSHeapSize??null;
     const objects=state.field.units.length+state.field.drones.length+state.field.fronts.length+state.field.echoes.length;
-    historySeconds.push({seconds,resumes,server:timing??null,decodedBytesPerSecond:Math.round(decoded/seconds),packed,received,queue,heap,objects,quality:$('quality').value,tick:state.tick,paused:state.paused,fps:rate,low1:low,
+    const ms=Object.fromEntries(Object.entries(cost).map(([k,v])=>[k,distribution(v)]));
+    historySeconds.push({seconds,resumes,ms,at:Date.now(),session:state.session,mode:state.mode,map:state.map_id,
+      wave:state.wave,phase:state.phase,host:me?.id===state.host,visible:!document.hidden,
+      activeGapMs:lastActive&&state.phase==='practice'&&!state.paused?Math.round(now-lastActive):null,server:timing??null,decodedBytesPerSecond:Math.round(decoded/seconds),packed,received,queue,heap,objects,quality:$('quality').value,tick:state.tick,paused:state.paused,fps:rate,low1:low,
       bytesPerSecond:traffic,enemies:state.enemies.length,bullets:state.bullets.length,players:state.players.length});
+    if(benchmark){
+      benchLog.push(historySeconds.at(-1));
+      if(benchLog.length>9000)benchLog.shift();
+    }
     if(historySeconds.length>120)historySeconds.shift();
     $('stats').textContent=G.render.mode+' · '+rate+' FPS · 1% low '+low+'\n'+config.hz+' Гц · тик '+state.tick+
       '\n'+traffic+' Б/с · сеанс '+state.session+'\nВраги '+state.enemies.length+' · снаряды '+state.bullets.length+
@@ -394,6 +428,7 @@ setInterval(()=>{
       '\nShift + F3 · сохранить JSON';
   }
   measuredAt=now;
+  for(const values of Object.values(cost))values.length=0;
   decoded=received=packed=0;bytes=0;frames=0;
 },1000);
 async function showReplay(){

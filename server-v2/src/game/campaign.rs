@@ -3,6 +3,7 @@ use super::*;
 pub(super) struct Motion {
     pub(super) brain: profiles::Brain,
     pub(super) armor: Option<f32>,
+    network_final: bool,
     velocity: [f32; 2],
     target: [f32; 2],
     contacts: Vec<u32>,
@@ -144,6 +145,12 @@ impl Game {
             self.spawn_profile(idx, point);
         }
     }
+    pub(super) fn mob_hp(&self, base: f32) -> f32 {
+        let cfg = balance();
+        base * (cfg.scale[self.run.difficulty as usize][1]
+            * (1. + self.players.len().saturating_sub(1) as f32 * cfg.extra_player))
+            * (1. + (self.wave.saturating_sub(1) / 4) as f32 * 0.09)
+    }
     pub(super) fn spawn_profile(&mut self, idx: usize, point: [f32; 2]) {
         let t = &roster()[idx];
         let r = t.radius();
@@ -156,8 +163,7 @@ impl Game {
                 * (1. + (stage / 9) as f32)
                 * scale
         } else {
-            let scale = scale * (1. + party as f32 * balance().extra_player);
-            t.hp * scale * (1. + stage as f32 * 0.09)
+            self.mob_hp(t.hp)
         };
         self.next += 1;
         self.enemies.push(Enemy {
@@ -255,6 +261,7 @@ impl Game {
         }
         let mut warnings = vec![];
         let mut sources = vec![];
+        let mut formations = vec![];
         let forced = self.scenario.as_ref().and_then(|s| s.attack);
         let age = age + self.scenario.as_ref().map_or(0, |s| s.phase * HZ * 3);
         let intensity = self.intensity();
@@ -283,6 +290,88 @@ impl Game {
             let (sy, sx) = aim.sin_cos();
             let phase = (age - 1) % (3 * HZ);
             let cycle = (age - 1) / (3 * HZ);
+            // The profile can be selected in isolation, using the same cast
+            // and world collision tests as the normal teacher rotation.
+            let final_network = i == 6 && !e.motion.network_final && e.hp <= 0.2 * e.max_hp;
+            let cast_family = match forced {
+                Some(2) => self.tick == 1,
+                Some(_) => false,
+                None => final_network || phase == 0 && cycle % 4 == 1,
+            };
+            if i < 8 && cast_family {
+                self.journal.record(
+                    self.tick,
+                    "formation",
+                    e.id,
+                    i as u32,
+                    [tx, ty],
+                    cycle as f32,
+                );
+                let mut spawn = |kind, pos, n| formations.push((kind, e.id, pos, n));
+                let at = [e.x, e.y];
+                match i {
+                    0 => spawn("antilev", at, 1),
+                    1 => {
+                        spawn("many", at, 1);
+                        spawn("much", [tx - aim.cos() * 240., ty - aim.sin() * 240.], 1);
+                    }
+                    2 => {
+                        spawn("tracemode", at, 1);
+                        // Recompute the final block from the current target.
+                        // A new warning is independent of every older block.
+                        warnings.push((tx + sy * 145., ty - sx * 145.));
+                    }
+                    3 => spawn("recursion", at, 1),
+                    4 => {
+                        let (ex, ey) = self
+                            .players
+                            .values()
+                            .filter(|p| p.online && p.hp > 0.)
+                            .max_by(|a, b| {
+                                (a.x - tx)
+                                    .hypot(a.y - ty)
+                                    .total_cmp(&(b.x - tx).hypot(b.y - ty))
+                            })
+                            .filter(|p| (p.x - tx).hypot(p.y - ty) > 120.)
+                            .map_or((e.x, e.y), |p| (p.x, p.y));
+                        let steps = ((ex - tx).hypot(ey - ty) / 122.).ceil().max(1.) as u32;
+                        for n in 0..=steps {
+                            let f = n as f32 / steps as f32;
+                            let (x, y) = (tx + (ex - tx) * f, ty + (ey - ty) * f);
+                            if self.map.free(x, y, 1.) {
+                                warnings.push((x, y));
+                            }
+                        }
+                        spawn("elecnode", at, 1);
+                    }
+                    5 => {
+                        spawn("dbrat", at, 2);
+                        spawn("dbduplicate", at, 1);
+                    }
+                    6 => {
+                        e.motion.network_final |= final_network;
+                        let n = if final_network {
+                            10
+                        } else {
+                            2 + self.players.len()
+                        };
+                        for j in 0..n {
+                            let a = std::f32::consts::TAU * j as f32 / n as f32 + cycle as f32;
+                            for r in [280., 225., 325., 170.] {
+                                let (x, y) = (o.x + r * a.cos(), o.y + r * a.sin());
+                                if self.map.free(x, y, 21.) {
+                                    spawn("nnet", [x, y], 1);
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                    _ => {
+                        spawn("admin", at, 1);
+                        spawn("dspmodule", at, 1);
+                    }
+                }
+            }
             if i == 8 {
                 let cast = match forced {
                     Some(k) => (self.tick == 1).then_some((k, (age - 1) / (3 * HZ))),
@@ -369,7 +458,11 @@ impl Game {
             }
             sources.resize(warnings.len(), e.id);
             let speed = e.speed * e.condition.mobility(self.tick);
-            if i == 7 {
+            if i == 7 && !matches!(forced, Some(1 | 2)) {
+                if phase == 0 && forced.is_some() {
+                    e.motion.target = [tx, ty];
+                    e.motion.contacts.clear();
+                }
                 if phase < 80 {
                     let [x, y] = e.motion.target;
                     let a = (y - e.y).atan2(x - e.x);
@@ -426,6 +519,8 @@ impl Game {
                         }
                     }
                 }
+            } else if i == 7 {
+                e.motion.velocity = [0., 0.];
             } else if i == 8 {
                 e.motion.velocity = if player.is_some() {
                     exam::motion(age, distance(tx, ty), speed, aim)
@@ -495,7 +590,7 @@ impl Game {
             }
             let period = balance().period[i];
             let period = e.condition.interval(self.tick, period);
-            if forced == Some(0)
+            if matches!(forced, Some(0 | 2))
                 || (if forced == Some(1) {
                     self.tick != 1
                 } else {
@@ -540,6 +635,7 @@ impl Game {
                 });
             }
         }
+        self.children(formations);
         for ((x, y), source) in warnings.into_iter().zip(sources) {
             self.warn_from(source, x, y, 85., 80);
         }

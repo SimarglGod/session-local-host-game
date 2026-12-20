@@ -982,6 +982,25 @@ impl Enemy {
 mod tests {
     use super::*;
     #[test]
+    fn additive_drug_potency_and_multiplicative_dose() {
+        let mut g = super::super::tests::room("campus", Mode::Sandbox, 8);
+        for id in [
+            "patcher.wave.009",
+            "patcher.wave.018",
+            "patcher.wave.022",
+            "patcher.wave.098",
+            "patcher.wave.099",
+            "patcher.wave.100",
+            "patcher.boss.001",
+        ] {
+            g.grant(1, 8, id.into()).unwrap();
+        }
+        let f = Formula::mix(&g.players[&8], 12.);
+        // Two drug types, the special bonus applies only to the stimulant.
+        assert!((f.tonic.rate - 0.1 * 12. * 3. * (1. + 0.1 + 1. + 0.5) * 0.75).abs() < 0.001);
+        assert!((f.tonic.regen - 2. * 12. * 3. * (1. + 0.1 + 1.) * 0.75).abs() < 0.001);
+    }
+    #[test]
     fn separate_expiry_stacks_and_historical_merge() {
         let mut t = Tonic::default();
         let armor = Formula {

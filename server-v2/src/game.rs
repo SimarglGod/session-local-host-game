@@ -78,7 +78,7 @@ impl Map {
     }
 }
 
-#[derive(Deserialize)]
+#[derive(Serialize, Deserialize)]
 #[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Command {
     Talk {
@@ -472,6 +472,8 @@ struct Event {
 struct Journal {
     trace: Option<std::collections::VecDeque<Value>>,
     dropped: u64,
+    inputs: Vec<Value>,
+    incomplete: bool,
     crit_rng: Option<StdRng>,
     power: BTreeMap<u32, stats::Offense>,
     seq: u64,
@@ -606,6 +608,9 @@ impl Game {
         Ok(())
     }
     pub fn disconnect(&mut self, id: u32) {
+        if self.journal.trace.is_some() {
+            self.journal.incomplete = true;
+        }
         if let Some(p) = self.players.get_mut(&id) {
             p.online = false;
             p.stop_input();
@@ -613,6 +618,29 @@ impl Game {
         }
     }
     pub fn command(&mut self, id: u32, session: u32, cmd: Command) -> Result<()> {
+        let recording = self.journal.trace.is_some()
+            && matches!(
+                cmd,
+                Command::Input { .. }
+                    | Command::Sandbox { .. }
+                    | Command::Pause { .. }
+                    | Command::Grant { .. }
+                    | Command::Level { .. }
+            );
+        let row = recording.then(|| json!({"tick":self.tick,"player":id,"command":cmd}));
+        self.apply_command(id, session, cmd)?;
+        if let Some(data) = row
+            && self.journal.trace.is_some()
+        {
+            if self.journal.inputs.len() < 32768 {
+                self.journal.inputs.push(data);
+            } else {
+                self.journal.incomplete = true;
+            }
+        }
+        Ok(())
+    }
+    fn apply_command(&mut self, id: u32, session: u32, cmd: Command) -> Result<()> {
         if session != self.session {
             return Err("stale_session");
         }

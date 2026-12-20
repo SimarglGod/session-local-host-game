@@ -1,7 +1,7 @@
 //! Exercise only public commands, including movement, shop debits and voting.
 use super::*;
 
-fn run(map: &str, difficulty: u8) -> Game {
+fn run(map: &str, difficulty: u8, defensive: bool) -> Game {
     let mut g = Game::default();
     g.join(1).unwrap();
     g.command(
@@ -36,6 +36,11 @@ fn run(map: &str, difficulty: u8) -> Game {
             );
             previous = wave;
         }
+        let hp_target = if defensive {
+            (450 + wave * 75).min(3200)
+        } else {
+            400
+        };
         if let Some(o) = &p.offer {
             let score = |key: &str| match key {
                 "common.wave.021" => 100,
@@ -46,9 +51,9 @@ fn run(map: &str, difficulty: u8) -> Game {
                 "common.wave.001" if p.w(1) < 2. => 93,
                 "context.wave.015" | "context.wave.004" | "context.wave.019"
                 | "context.wave.023" => 91,
-                "common.wave.020" if p.max_hp < 400 => 90,
+                "common.wave.020" if p.max_hp < hp_target => 90,
                 k if k.starts_with("common.shop.") => match g.catalog.shop[k].stat.as_str() {
-                    "common.hp" if p.max_hp < 500 => 99,
+                    "common.hp" if p.max_hp < hp_target.max(500) => 99,
                     "common.primary_rate" => 93,
                     "common.damage" => 92,
                     "common.secondary_haste" => 87,
@@ -113,7 +118,12 @@ fn run(map: &str, difficulty: u8) -> Game {
                     wave,
                     tx: p.last_tx + 1,
                     price: 150,
-                    focus: if p.max_hp < 400 { "defense" } else { "attack" }.into(),
+                    focus: if p.max_hp < hp_target {
+                        "defense"
+                    } else {
+                        "attack"
+                    }
+                    .into(),
                 }),
                 "shop" if !p.confirmed => Some(Continue { wave }),
                 "vote" if p.vote.is_none() => Some(Vote {
@@ -143,8 +153,15 @@ fn run(map: &str, difficulty: u8) -> Game {
     g
 }
 #[test]
+fn original_solo_tactics_are_recorded() {
+    let g = run("campus", 0, false);
+    assert_eq!(g.phase, "won");
+    assert_eq!(g.wave, 36);
+    assert_eq!(g.run.projects.len(), 9);
+}
+#[test]
 fn solo_campaign_commands() {
-    let g = run("campus", 0);
+    let g = run("campus", 0, true);
     assert_eq!(g.phase, "won");
     assert_eq!(g.wave, 36);
     assert_eq!(g.run.projects.len(), 9);
@@ -156,7 +173,7 @@ fn campaign_matrix() {
     let mut rows = vec![];
     for map in ["campus", "complex", "twin"] {
         for difficulty in 0..=3 {
-            let g = run(map, difficulty);
+            let g = run(map, difficulty, false);
             let p = &g.players[&1];
             rows.push(json!({"map":map,"difficulty":difficulty,"wave":g.wave,"phase":g.phase,"ticks":g.tick,"hp":p.hp,
  "goals":g.objectives.iter().filter(|o|o.critical).map(|o|o.hp).collect::<Vec<_>>(),

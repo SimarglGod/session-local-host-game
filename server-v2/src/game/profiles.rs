@@ -39,6 +39,7 @@ pub(super) fn children() -> Vec<&'static str> {
 pub(super) struct Brain {
     detour: bool,
     parent: u32,
+    pub(super) teacher: u32,
     expire: u32,
     next_hit: u32,
     cast: u32,
@@ -58,9 +59,14 @@ fn ticks(t: f32) -> u32 {
 }
 type Spawn = (&'static str, u32, [f32; 2], usize);
 impl Game {
-    fn children(&mut self, requests: Vec<Spawn>) {
+    pub(super) fn children(&mut self, requests: Vec<Spawn>) {
         for (art, parent, [x, y], count) in requests {
             let t = &profiles()[art];
+            let teacher = self
+                .enemies
+                .iter()
+                .find(|e| e.id == parent)
+                .map_or(0, |e| if e.boss { e.id } else { e.motion.brain.teacher });
             for j in 0..count {
                 let a = TAU * j as f32 / count as f32 + parent as f32;
                 let (nx, ny) = (x + a.cos() * (t.r + 18.), y + a.sin() * (t.r + 18.));
@@ -72,9 +78,10 @@ impl Game {
                     continue;
                 };
                 self.next += 1;
-                let hp = t.hp * (1. + (self.players.len() - 1) as f32 * 0.52);
+                let hp = self.mob_hp(t.hp);
                 let mut motion = campaign::Motion::default();
                 motion.brain.parent = parent;
+                motion.brain.teacher = teacher;
                 motion.brain.born = self.tick;
                 motion.brain.expire = self.tick + ticks(t.n("life", 30.));
                 self.enemies.push(Enemy {
@@ -106,7 +113,28 @@ impl Game {
     }
     pub(super) fn split_mobs(&mut self) {
         let mut births = vec![];
+        // On a double exam, dismiss only the defeated teacher's formation.
+        // Match descendants by root even if their direct parent died earlier.
+        let mut gone: Vec<_> = self
+            .enemies
+            .iter()
+            .filter(|e| e.boss && e.hp <= 0.)
+            .map(|e| e.id)
+            .collect();
+        if !gone.is_empty() {
+            for e in &mut self.enemies {
+                if e.motion.brain.teacher != 0 && gone.contains(&e.motion.brain.teacher) {
+                    e.hp = 0.;
+                    gone.push(e.id);
+                }
+            }
+            self.bullets
+                .retain(|b| b.kind != "hostile" || !gone.contains(&b.owner));
+        }
         for e in self.enemies.iter().filter(|e| e.hp <= 0.) {
+            if gone.contains(&e.id) {
+                continue;
+            }
             let (key, n) = match e.art {
                 "spacejunk" => ("debris", 3),
                 "many" => ("many_little", 4),
@@ -548,10 +576,13 @@ impl Game {
                 .filter(|e| e.id != id && e.hp > 0. && (e.x - x).hypot(e.y - y) <= r)
             {
                 if shield {
-                    e.protection.shield = e
-                        .protection
-                        .shield
-                        .max((e.protection.shield + 16.).min(60.));
+                    e.protection.shield = e.protection.shield.max(
+                        (e.protection.shield + if e.boss { 26. } else { 16. }).min(if e.boss {
+                            300.
+                        } else {
+                            60.
+                        }),
+                    );
                 } else {
                     let b = &mut e.motion.brain;
                     b.buff = now + d;

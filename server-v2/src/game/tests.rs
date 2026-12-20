@@ -2,7 +2,7 @@ use super::*;
 mod finish;
 use Command::*;
 
-fn room(map: &str, mode: Mode, n: usize) -> Game {
+pub(super) fn room(map: &str, mode: Mode, n: usize) -> Game {
     let mut g = Game::default();
     g.join(1).unwrap();
     g.command(

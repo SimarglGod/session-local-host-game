@@ -66,6 +66,16 @@ async function capture(browser,i){
     assert.deepEqual(errors,[]);
     return;
   }
+  if(i===0){
+    await page.keyboard.press('Enter');
+    await page.keyboard.type('Test QWER');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(()=>state.messages?.at(-1)?.body==='Test QWER');
+    await page.waitForTimeout(540);
+    await page.keyboard.press('h');
+    await page.waitForFunction(()=>state.messages?.at(-1)?.point?.length===2);
+    assert.equal(await page.evaluate(()=>me.ammo),40);
+  }
   await page.keyboard.press('F2');
   await page.click('#lab summary');
   await page.selectOption('[name=enemy]','resistor');
@@ -111,7 +121,7 @@ async function capture(browser,i){
     await download.saveAs(join(out,'scenario.json'));
     const log=JSON.parse(fs.readFileSync(join(out,'scenario.json')));
     assert.equal(log.scenario.enemy,'resistor');
-    assert.ok(Array.isArray(log.events));
+    assert.ok(Array.isArray(log.events)&&log.inputs.length>0&&!log.incomplete);
     await page.click('#emptyCase');
     await page.waitForFunction(()=>!state.enemies.length);
     await page.keyboard.press('F2');await page.click('#repeatCase');

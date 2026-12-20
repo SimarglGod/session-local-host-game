@@ -1,7 +1,7 @@
 use super::*;
 use std::collections::{BTreeSet, VecDeque};
 
-#[derive(Deserialize, Clone, Copy, PartialEq, Eq)]
+#[derive(Deserialize, Serialize, Clone, Copy, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub enum Action {
     Cycle,

@@ -47,7 +47,7 @@ impl Game {
                 k >= if idx == 8 {
                     20
                 } else if idx < 8 {
-                    2
+                    3
                 } else {
                     1
                 }
@@ -108,6 +108,7 @@ impl Game {
         Ok(
             json!({"op":"lab_report","build":BUILD,"session":session,"tick":self.tick,"hz":HZ,"scenario":self.scenario,
      "levels":self.players.values().map(|p|json!({"id":p.id,"class":p.class,"levels":p.levels})).collect::<Vec<_>>(),
+     "host":self.host,"inputs":self.journal.inputs,"incomplete":self.journal.incomplete || self.journal.trace.is_none() || self.players.values().any(|p|!p.online),
      "events":self.journal.trace,"dropped":self.journal.dropped}),
         )
     }

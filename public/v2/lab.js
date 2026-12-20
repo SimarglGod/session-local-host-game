@@ -8,7 +8,7 @@ const Lab = (() => {
     f.map.replaceChildren(...Object.entries(packet.maps).map(([id,m])=>new Option(m.title,id)));
     f.enemy.onchange=()=>{
       const i=f.enemy.selectedIndex;
-      const list=i===8?Array.from({length:20},(_,k)=>'Экзамен '+(k+1)):i<8?['Опасные зоны','Залп']:['Первый приём'];
+      const list=i===8?Array.from({length:20},(_,k)=>'Экзамен '+(k+1)):i<8?['Опасные зоны','Залп',['Антилев','Many и Much','TRACE MODE','Рекурсия','Короткое замыкание','INSERT','Вражеские сети','Администратор'][i]]:['Первый приём'];
       f.attack.replaceChildren(new Option('Обычный бой',''),...list.map((s,k)=>new Option(s,k)));
       f.count.max=i<9?9:1000;
     };

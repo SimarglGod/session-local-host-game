@@ -36,6 +36,106 @@ fn roster_in_sandbox() {
     assert_eq!(g.command(1, g.session, case("many")), Err("not_sandbox"));
 }
 #[test]
+fn teacher_formations_and_cleanup() {
+    for (i, kind) in [
+        "antilev",
+        "many",
+        "tracemode",
+        "recursion",
+        "elecnode",
+        "dbduplicate",
+        "nnet",
+        "admin",
+    ]
+    .iter()
+    .enumerate()
+    {
+        let mut g = lab(campaign::roster()[i].key);
+        g.scenario.as_mut().unwrap().attack = Some(2);
+        g.step();
+        assert!(
+            g.enemies.iter().any(|e| e.art == *kind && e.weight == 0),
+            "{kind}"
+        );
+        assert!(g.bullets.is_empty());
+        g.enemies[0].hp = 0.;
+        g.step();
+        assert!(g.enemies.is_empty() && g.threats.is_empty());
+    }
+    let mut g = lab("demon");
+    g.spawn_profile(5, [1650., 1880.]);
+    let other = g.enemies[1].id;
+    g.enemies[0].hp *= 0.19;
+    g.step();
+    let nets = g.enemies.iter().filter(|e| e.art == "nnet").count();
+    assert_eq!(nets, 10);
+    g.step();
+    assert_eq!(g.enemies.iter().filter(|e| e.art == "nnet").count(), nets);
+    g.enemies[0].hp = 0.;
+    g.step();
+    assert_eq!(g.enemies.len(), 1);
+    assert_eq!(g.enemies[0].id, other);
+    assert!(g.threats.iter().any(|a| a.source == other));
+}
+#[test]
+fn sandbox_replays_accepted_inputs() {
+    let mut g = lab("resistor");
+    g.command(
+        1,
+        g.session,
+        Level {
+            player: 1,
+            talent: "spammer.wave.014".into(),
+            level: 1,
+            prepare: true,
+        },
+    )
+    .unwrap();
+    for seq in 1..=12 {
+        let p = &g.players[&1];
+        let angle = (g.enemies[0].y - p.y).atan2(g.enemies[0].x - p.x);
+        let cmd =
+            json!({"op":"input","seq":seq,"dx":0,"dy":0,"angle":angle,"fire":true,"reload":seq==6});
+        g.command(1, g.session, serde_json::from_value(cmd.clone()).unwrap())
+            .unwrap();
+        assert_eq!(
+            g.command(1, g.session, serde_json::from_value(cmd).unwrap()),
+            Err("invalid_input")
+        );
+        for _ in 0..8 {
+            g.step();
+        }
+    }
+    let log = g.lab_report(1, g.session).unwrap();
+    assert_eq!(log["inputs"].as_array().unwrap().len(), 13);
+    assert!(
+        log["events"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|e| e["kind"] == "impact")
+    );
+    evidence("input-replay.json", log.clone());
+    let mut other = lab("resistor");
+    for event in log["inputs"].as_array().unwrap() {
+        while other.tick < event["tick"].as_u64().unwrap() as u32 {
+            other.step();
+        }
+        other
+            .command(
+                1,
+                other.session,
+                serde_json::from_value(event["command"].clone()).unwrap(),
+            )
+            .unwrap();
+    }
+    while other.tick < g.tick {
+        other.step();
+    }
+    assert_eq!(other.lab_report(1, other.session).unwrap(), log);
+    assert_eq!(g.packet(), other.packet());
+}
+#[test]
 fn contact_and_hypnosis() {
     let mut g = lab("reptiloid");
     let p = &g.players[&1];
