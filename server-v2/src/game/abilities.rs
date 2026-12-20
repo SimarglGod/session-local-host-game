@@ -22,7 +22,7 @@ impl Sweep {
 }
 impl Enemy {
     pub(super) fn impact(&mut self, now: u32, owner: u32, damage: f32, log: &mut Journal) {
-        self.armored_hit(now, owner, damage, 0., log)
+        self.armored_hit(now, owner, damage, 0., (0., "impact", owner), log)
     }
     pub(super) fn armored_hit(
         &mut self,
@@ -30,6 +30,7 @@ impl Enemy {
         owner: u32,
         damage: f32,
         penetration: f32,
+        (shield_factor, attack, executor): (f32, &str, u32),
         log: &mut Journal,
     ) {
         let armor = if self.elite {
@@ -60,7 +61,7 @@ impl Enemy {
             damage
         };
         let armor = (armor - self.condition.plasma_armor - self.condition.laser).max(0.)
-            * (1. - penetration)
+            * (1. - penetration.clamp(0., 1.))
             * self.condition.armor(now);
         let before = self.protection.shield;
         let hp = self.hp;
@@ -68,14 +69,14 @@ impl Enemy {
             * self.condition.incoming(now)
             * (1. + self.status.exposed + self.status.resonance);
         // Only the part spent on the shield receives the multiplier.
-        let bonus = self.condition.shield(now);
+        let bonus = self.condition.shield(now) * (1. + shield_factor);
         let effective = base
             + (base * (bonus - 1.))
                 .max(0.)
                 .min((before * (1. + armor / 100.) - base).max(0.));
         let amount = self.protection.damage(&mut self.hp, now, effective, armor);
         if log.trace.is_some() {
-            log.detail(json!({"tick":now,"owner":owner,"target":self.id,"kind":"impact","raw":raw,"modified":base,"armor":armor,"penetration":penetration,"shield_bonus":bonus,"shield":before-self.protection.shield,"hp":hp-self.hp}));
+            log.detail(json!({"tick":now,"owner":owner,"attack":attack,"executor":executor,"target":self.id,"kind":"impact","raw":raw,"modified":base,"armor":armor,"penetration":penetration,"shield_bonus":bonus,"shield":before-self.protection.shield,"hp":hp-self.hp}));
         }
         if amount <= 0. {
             return;

@@ -1079,16 +1079,13 @@ fn shoot(
                     e.status.slow = 0.2;
                     e.status.slow_until = t + HZ;
                 }
-                let shield = if e.protection.shield > 0. && !laser {
-                    1. + 0.25 * w(36)
-                } else {
-                    1.
-                };
+                let bonus = if laser { 0. } else { 0.25 * w(36) };
                 e.armored_hit(
                     t,
                     p.id,
-                    damage * shield,
-                    if laser { 0. } else { (0.25 * w(36)).min(1.) },
+                    damage,
+                    bonus.min(1.),
+                    (bonus, "building", u.id),
                     log,
                 );
                 credit(u, p, old, e);

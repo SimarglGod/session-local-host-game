@@ -247,6 +247,12 @@ const Scene = (() => {
       sprite('ring',p.x,p.y,p.aura*128/61,colors[p.class],0.22);
     }
     drawField(s,me,low);
+    for(const m of s.messages||[]){
+      if(!m.point||s.tick-m.tick>config.hz*6)continue;
+      const [x,y]=m.point;
+      sprite('ring',x,y,88+Math.sin(s.tick/8)*9,'#94ffca');
+      R.number(String(m.actor),x,y-54,22,R.col('#94ffca'),1);
+    }
     for(const area of s.sweeps){
       const {x,y,length,half_width,angle}=area;
       const mx=x+length/2*Math.cos(angle),my=y+length/2*Math.sin(angle);

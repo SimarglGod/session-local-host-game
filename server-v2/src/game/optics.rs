@@ -589,11 +589,18 @@ impl Game {
                         * if hot { 1. + p.skill(28) as f32 } else { 1. };
                     let bonus =
                         p.legend(4) as f32 + if hot { 0.5 * p.skill(25) as f32 } else { 0. };
-                    damage += (e.protection.shield - damage).clamp(0., bonus * damage);
+
                     if p.legend(2) > 0 && affected.insert(e.id) {
                         damage += 0.005 * e.max_hp / 8.;
                     }
-                    e.armored_hit(now, p.id, damage, pen, &mut self.journal);
+                    e.armored_hit(
+                        now,
+                        p.id,
+                        damage,
+                        pen,
+                        (bonus, "beam", p.id),
+                        &mut self.journal,
+                    );
                     if e.hp == 0. && p.legend(8) > 0 && !ray.secondary {
                         p.optics.bursts.push(([e.x, e.y], now + HZ));
                     }

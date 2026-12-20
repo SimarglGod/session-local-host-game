@@ -987,13 +987,12 @@ impl Game {
                                 .unwrap_or_default()
                                 .saturating_sub(1) as f32
                             * p.legend(3) as f32;
-                    let shield =
-                        (e.protection.shield - damage).clamp(0., 0.5 * damage * p.skill(42) as f32);
                     e.armored_hit(
                         now,
                         p.id,
-                        (damage + shield) * mult,
+                        damage * mult,
                         p.skill(24) as f32,
+                        (0.5 * p.skill(42) as f32, "rift", p.id),
                         &mut self.journal,
                     );
                     if p.skill(43) > 0 {

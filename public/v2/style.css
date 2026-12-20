@@ -207,3 +207,12 @@ body>header:has(#display[open]) {z-index:9}
 #rescue,#paused{bottom:151px}
 #controls{z-index:2}
 @media(max-width:980px){#hud #gauges{bottom:55px;width:95vw}#hint{bottom:155px}#rescue{bottom:190px}}
+
+#display>div{max-height:calc(100vh - 90px);overflow:auto}
+#bindings{display:grid;grid-template-columns:1fr 96px;align-items:center;font-size:13px;gap:4px;padding-top:10px}
+#bindings button{padding:4px}
+#talk{position:fixed;left:2vw;bottom:128px;width:min(315px,30vw);z-index:2;pointer-events:none}
+#messages,#chat{font:14px/1.45 'Segoe UI',sans-serif;color:#f6fafc;background:#131821ec;border:1px solid #546173;border-radius:10px;width:100%;padding:8px 12px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:175px;overflow:auto}
+#chat{pointer-events:auto;border-color:#ffc170}
+#messages{font-size:13px;max-height:90px}
+#messages:has(+input:not([hidden])){max-height:175px}

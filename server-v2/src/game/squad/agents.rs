@@ -455,16 +455,13 @@ impl Game {
                     1. + 0.5 * w(45)
                 } else {
                     1.
-                } * if e.protection.shield > 0. {
-                    1. + 0.25 * w(15)
-                } else {
-                    1.
                 };
                 e.armored_hit(
                     t,
                     p.id,
                     s.damage * mult,
                     (0.2 * w(15)).min(1.),
+                    (0.25 * w(15), "agent", s.agent),
                     &mut self.journal,
                 );
                 if s.profile == 1 && !e.boss {
@@ -711,13 +708,15 @@ impl Game {
                     * (1. + 0.1 * (p.skill(51) * p.skill(53)) as f32)
                     * (1. + 0.2 * p.skill(54) as f32)
                     * (1. + p.skill(86) as f32)
-                    * (1. + 0.3 * p.per_boss("orchestrator.boss.004"))
-                    * if e.protection.shield > 0. {
-                        1. + 0.5 * p.skill(58) as f32
-                    } else {
-                        1.
-                    };
-                e.impact(t, p.id, dmg, &mut self.journal);
+                    * (1. + 0.3 * p.per_boss("orchestrator.boss.004"));
+                e.armored_hit(
+                    t,
+                    p.id,
+                    dmg,
+                    0.,
+                    (0.5 * p.skill(58) as f32, "plasma", p.id),
+                    &mut self.journal,
+                );
             }
             if e.hp <= 0. {
                 dead.push((e.id, e.x, e.y, n));

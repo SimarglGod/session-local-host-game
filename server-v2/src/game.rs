@@ -81,6 +81,11 @@ impl Map {
 #[derive(Deserialize)]
 #[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Command {
+    Talk {
+        body: String,
+        #[serde(default)]
+        help: bool,
+    },
     Select {
         class: String,
     },
@@ -508,6 +513,8 @@ pub struct Diagnostics {
     pub snapshots: u32,
 }
 pub struct Game {
+    messages: Vec<Value>,
+    message_id: u64,
     scenario: Option<lab::Scenario>,
     pub diagnostics: Option<Diagnostics>,
     pub map: Map,
@@ -543,6 +550,8 @@ impl Default for Game {
         Self {
             map,
             scenario: None,
+            messages: vec![],
+            message_id: 0,
             map_id: "campus".into(),
             flow,
             mode: Mode::Practice,
@@ -611,6 +620,24 @@ impl Game {
             return Err("offline");
         }
         match cmd {
+            Command::Talk { body, help } => {
+                let text = body.trim();
+                if text.chars().count() > 140
+                    || text.chars().any(char::is_control)
+                    || (!help && text.is_empty())
+                {
+                    return Err("invalid_text");
+                }
+                if help && self.phase != "practice" {
+                    return Err("in_progress");
+                }
+                let p = &self.players[&id];
+                self.message_id += 1;
+                if self.messages.len() >= 8 {
+                    self.messages.remove(0);
+                }
+                self.messages.push(json!({"seq":self.message_id,"actor":id,"body":text,"tick":self.tick,"point":help.then_some([p.x.round(),p.y.round()])}));
+            }
             Command::Start | Command::Restart { .. } | Command::Lobby { .. } => {
                 if id != self.host {
                     return Err("host_only");
@@ -804,6 +831,8 @@ impl Game {
             ..Default::default()
         };
         self.scenario = None;
+        self.messages.clear();
+        self.message_id = 0;
         self.journal = Journal::default();
         self.diagnostics = None;
         self.sweeps.clear();
@@ -1052,6 +1081,8 @@ impl Game {
     fn full_packet(&self, snapshot_id: u64) -> Vec<u8> {
         #[derive(Serialize)]
         struct Full<'a> {
+            #[serde(skip_serializing_if = "Vec::is_empty")]
+            messages: &'a Vec<Value>,
             snapshot_id: u64,
             op: &'static str,
             v: u8,
@@ -1077,6 +1108,7 @@ impl Game {
             events: Vec<&'a Event>,
         }
         serde_json::to_vec(&Full {
+            messages: &self.messages,
             snapshot_id,
             op: "full",
             v: PROTOCOL,

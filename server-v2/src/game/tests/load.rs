@@ -206,3 +206,32 @@ fn prism_replay() {
         writer.flush().unwrap();
     }
 }
+
+#[test]
+#[ignore = "profile distributions by owner and kind"]
+fn projectile_census() {
+    let mut rows = vec![];
+    let report = run_observed(8, 500, 5000, 3, |g, us| {
+        if g.tick % 32 == 0 {
+            let mut group = BTreeMap::new();
+            for b in &g.bullets {
+                *group
+                    .entry((b.kind, b.owner, b.flight.generation))
+                    .or_insert(0u32) += 1;
+            }
+            let mut groups = group.into_iter().collect::<Vec<_>>();
+            groups.sort_by_key(|v| std::cmp::Reverse(v.1));
+            groups.truncate(6);
+            let rates = g.players.values().map(|p| p.rate()).collect::<Vec<_>>();
+            println!("{} {:.0}us {:?} {:?}", g.tick, us, groups, rates);
+            rows.push(json!({"tick":g.tick,"time_us":us,"kinds":groups,"rate":rates}));
+        }
+    });
+    if let Some(dir) = std::env::var_os("FINISH_EVIDENCE") {
+        std::fs::write(
+            std::path::PathBuf::from(dir).join("projectiles.json"),
+            serde_json::to_string_pretty(&json!({"frames":rows,"run":report})).unwrap() + "\n",
+        )
+        .unwrap();
+    }
+}

@@ -53,7 +53,7 @@ async function capture(browser,i){
   await page.waitForFunction(key=>me.levels[key]===1,key);
   const reload=async()=>{await page.keyboard.press('r',{delay:85});await page.waitForTimeout(180);};
   if(i===0||i===7)await reload();
-  if(i===3||i===5)await page.keyboard.press('v');
+  if(i===3||i===5)await page.keyboard.press(i===5?'q':'v');
   await page.mouse.move(496,218);
   await page.mouse.down();await page.waitForTimeout(i===4?2800:360);await page.mouse.up();
   if(i===0)await reload();

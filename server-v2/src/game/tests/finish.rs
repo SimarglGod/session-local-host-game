@@ -309,3 +309,205 @@ fn cadence_above_tick_rate() {
         }
     }
 }
+
+#[test]
+fn shield_multiplier_stops_at_boundary() {
+    for bonus in [0., 0.2, 0.25, 0.5, 1., 2.5] {
+        for (shield, expected_hp) in [(0., 20.), (5., 15.), (20., 0.), (100., 0.)] {
+            let mut g = lab("resistor");
+            let e = &mut g.enemies[0];
+            e.protection.shield = shield;
+            let hp = e.hp;
+            e.armored_hit(1, 1, 24., 0., (bonus, "probe", 77), &mut g.journal);
+            assert!((hp - e.hp - expected_hp).abs() < 0.001);
+            assert!((e.protection.shield - (shield - 20. * (1. + bonus)).max(0.)).abs() < 0.001);
+        }
+    }
+}
+
+fn evidence(filename: &str, data: Value) {
+    if let Some(dir) = std::env::var_os("FINISH_EVIDENCE") {
+        let path = std::path::PathBuf::from(dir).join(filename);
+        std::fs::write(path, serde_json::to_string_pretty(&data).unwrap() + "\n").unwrap();
+    }
+}
+#[test]
+fn roster_observations_and_deaths() {
+    let mut rows = BTreeMap::new();
+    let mut g = room("campus", Mode::Sandbox, 1);
+    for t in campaign::roster() {
+        g.command(1, g.session, case(t.key)).unwrap();
+        let source = g.enemies[0].id;
+        let start = [g.enemies[0].x, g.enemies[0].y];
+        let (mut shots, mut zones, mut summons, mut distance) = (0, 0, 0, 0f32);
+        let p = g.players.get_mut(&1).unwrap();
+        p.max_hp = 10000;
+        p.hp = 10000.;
+        for _ in 0..6 * HZ {
+            g.step();
+            shots = shots.max(g.bullets.len());
+            zones = zones.max(g.threats.len());
+            summons = summons.max(g.enemies.iter().filter(|e| e.id != source).count());
+            if let Some(e) = g.enemies.iter().find(|e| e.id == source) {
+                distance = distance.max((e.x - start[0]).hypot(e.y - start[1]));
+            }
+        }
+        let natural = g.enemies.iter().all(|e| e.id != source);
+        if !natural {
+            let e = g.enemies.iter_mut().find(|e| e.id == source).unwrap();
+            e.impact(g.tick, 1, 1e9, &mut g.journal);
+            assert_eq!(e.hp, 0.);
+        }
+        g.step();
+        assert!(g.enemies.iter().all(|e| e.id != source));
+        assert!(g.threats.iter().all(|a| a.source != source));
+        assert!(g.enemies.iter().all(|e| e.weight == 0));
+        let children = g.enemies.len();
+        let events = g.lab_report(1, g.session).unwrap();
+        let mut hits = BTreeMap::new();
+        for event in events["events"].as_array().unwrap() {
+            let kind = event["kind"].as_str().unwrap();
+            *hits.entry(kind).or_insert(0u32) += 1;
+        }
+        assert!(
+            distance > 0. || shots > 0 || zones > 0 || summons > 0 || !hits.is_empty(),
+            "{}",
+            t.key
+        );
+        rows.insert(t.key,json!({"peak_bullets":shots,"peak_zones":zones,"peak_children":summons,"max_distance":distance,
+   "before_kill":6*HZ,"events":hits,"self_destruct":natural,"children_after":children,"source_gone":true}));
+    }
+    assert_eq!(rows.len(), 74);
+    evidence("encounters.json", json!(rows));
+}
+#[test]
+fn projects_in_isolation() {
+    let mut rows = vec![];
+    let near = |a: f32, b: f32| assert!((a - b).abs() < 0.001, "{a} != {b}");
+    for key in 0..15 {
+        let mut g = room("campus", Mode::Campaign, 2);
+        let hp = g.players[&1].max_hp;
+        let speed = g.players[&1].speed(0);
+        let regen = g.players[&1].recovery();
+        g.install(key);
+        let p = &g.players[&1];
+        assert_eq!(p.project(key), 1.);
+        assert_eq!(g.players[&2].project(key), 1.);
+        let data = json!({"index":key,"hp":p.max_hp,"armor":p.armor(),"regen":p.recovery(),"ordinary":p.offense(false).ordinary,
+    "boss":p.offense(false).boss,"speed":p.speed(0)/speed,"rate":p.rate(),"secondary":p.cd(10,false),"shift":p.cd(4,true),
+    "charge":p.charge_ticks(6),"reload":p.reload_ticks(),"barrier":p.shield(),"wallet":p.wallet,"magazine":p.magazine(),"objective":g.objectives[0]});
+        rows.push(data);
+        match key {
+            0 => {
+                assert_eq!(p.max_hp, hp + 250);
+                near(p.armor(), 22.);
+                near(p.recovery(), regen + 5.);
+            }
+            1 => {
+                near(p.offense(false).ordinary, 1.2);
+                near(p.offense(false).boss, 1.3);
+                near(p.rate(), 1.15);
+            }
+            2 => {
+                assert_eq!(
+                    (
+                        p.cd(10, false),
+                        p.cd(4, true),
+                        p.charge_ticks(6),
+                        p.reload_ticks()
+                    ),
+                    (475, 190, 320, 80)
+                );
+            }
+            3 => near(p.speed(0) / speed, 1. + 0.30 / 2.15),
+            4 => {
+                assert_eq!(p.max_hp, 130);
+                near(p.shield(), 1.5);
+                near(g.players.get_mut(&1).unwrap().hit(1, 11.), 9.);
+            }
+            5 => {
+                let p = g.players.get_mut(&1).unwrap();
+                p.class = Some(5);
+                p.spawn([1800., 2050.]);
+                p.stats.projects.push(5);
+                p.control.cursor = 100.;
+                p.control.press = true;
+                g.tick = 1;
+                g.specialists();
+                assert_eq!(g.field.units[0].max_hp, 225.);
+            }
+            6 => {
+                let o = &mut g.objectives[0];
+                near(o.max_hp, 700.);
+                near(o.armor, 30.);
+                near(o.protection.shield, 105.);
+                o.protection.shield = 0.;
+                g.tick = HZ;
+                g.campaign_attacks();
+                near(g.objectives[0].protection.shield, 7.);
+            }
+            7 => {
+                g.objectives[0].hp = 100.;
+                g.rewards();
+                near(g.objectives[0].hp, 175.);
+            }
+            8 => {
+                g.objectives[0].hp = 0.;
+                g.emergency();
+                near(g.objectives[0].hp, 100.);
+                near(g.objectives[0].reduction, 0.2);
+                g.objectives[0].hp = 0.;
+                g.emergency();
+                near(g.objectives[0].hp, 0.);
+            }
+            9 => {
+                let (x, y) = (p.x, p.y);
+                g.players.get_mut(&1).unwrap().interact = true;
+                let q = g.players.get_mut(&2).unwrap();
+                q.x = x;
+                q.y = y;
+                q.hp = 0.;
+                q.downed_until = 1000;
+                for t in 1..=92 {
+                    g.tick = t;
+                    g.rescue_step();
+                    if t < 92 {
+                        assert_eq!(g.players[&2].hp, 0.);
+                    }
+                }
+                let q = &g.players[&2];
+                near(q.hp, 75.);
+                assert_eq!(q.protection.immune_until, 92 + 4 * HZ);
+            }
+            10 => {
+                assert!(g.players.values().all(|p| p.wallet == 300));
+                g.phase = "shop";
+                g.buy(1, 1, 1, 150, "any").unwrap();
+                assert_eq!(g.players[&1].wallet, 165);
+            }
+            11 => near(p.offense(false).ordinary, 1.15),
+            12 => {
+                near(g.objectives[0].armor, 20.);
+                g.install(6);
+                g.objectives[0].protection.shield = 0.;
+                g.tick = HZ;
+                g.campaign_attacks();
+                near(g.objectives[0].protection.shield, 10.5);
+            }
+            13 => {
+                assert_eq!(p.magazine(), 50);
+                assert_eq!(p.charge_ticks(6), 320);
+                g.step();
+                assert_eq!(g.players[&2].missiles, 4);
+            }
+            14 => {
+                assert_eq!(p.max_hp, 250);
+                near(p.offense(false).ordinary, 1.15);
+                near(p.speed(0) / speed, 1. + 0.16 / 2.08);
+                assert_eq!(p.cd(10, false), 557);
+            }
+            _ => unreachable!(),
+        }
+    }
+    evidence("project-probes.json", json!(rows));
+}

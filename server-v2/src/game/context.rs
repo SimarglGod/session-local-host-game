@@ -257,10 +257,16 @@ impl Game {
                 let shield = if shape.orb {
                     0.
                 } else {
-                    (e.protection.shield - shape.damage)
-                        .clamp(0., shape.damage * 0.5 * p.level("context.wave.021") as f32)
+                    0.5 * p.skill(21) as f32
                 };
-                e.impact(now, p.id, shape.damage + shield, &mut self.journal);
+                e.armored_hit(
+                    now,
+                    p.id,
+                    shape.damage,
+                    0.,
+                    (shield, if shape.orb { "orb" } else { "strip" }, shape.key),
+                    &mut self.journal,
+                );
                 if !shape.orb && e.hp == 0. && p.level("context.wave.026") > 0 {
                     combat::heal(&mut p.hp, p.max_hp as f32, 5.);
                 }
@@ -537,9 +543,14 @@ impl Player {
                 let damage = (16. + bonus + 2. * impulse as f32)
                     * factor
                     * (1. + 0.1 * (ticks / HZ * self.legend(8)) as f32);
-                let extra =
-                    (e.protection.shield - damage).clamp(0., damage * 0.5 * self.skill(46) as f32);
-                e.impact(now, self.id, damage + extra, log);
+                e.armored_hit(
+                    now,
+                    self.id,
+                    damage,
+                    0.,
+                    (0.5 * self.skill(46) as f32, "aura", self.id),
+                    log,
+                );
             }
             if pulse {
                 e.impact(

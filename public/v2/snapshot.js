@@ -38,7 +38,7 @@ function restoreSnapshot(base,patch,hz){
   if(patch.op==='full')return patch;
   if(!base || patch.session!==base.session || patch.base_id!==base.snapshot_id ||
      patch.tick<=base.tick || patch.tick-base.tick>4)return null;
-  const {moving,gone,base_id,...next}=patch;
+  const {moving,gone,base_id,growth,...next}=patch;
   const {front_table:table,...field}=patch.field;
   if(table){
     if(!Array.isArray(table.rows)||!Array.isArray(table.paths)||!Array.isArray(table.sizes)||
@@ -62,6 +62,14 @@ function restoreSnapshot(base,patch,hz){
     enemies.push({...enemy,x,y,hp,protection:{shield,immune_until}});
   }
   enemies.push(...patch.enemies);
+  if(growth?.length){
+    const indexed=new Map(enemies.map(e=>[e.id,e]));
+    for(const [id,max_hp,r] of growth){
+      const e=indexed.get(id);
+      if(!e)return null;
+      e.max_hp=max_hp;e.r=r;
+    }
+  }
   const removed=new Set(gone);
   const changed=new Map(patch.bullets.map(b=>[b.id,b]));
   const bullets=[];

@@ -227,8 +227,7 @@ impl Impacts<'_> {
             };
         if b.homing() {
             damage *= (1. + 0.6 * p.skill(70) as f32) * (1. + 1.5 * p.skill(74) as f32);
-            damage += (damage * 0.5 * p.skill(13) as f32)
-                .min((target.protection.shield - damage).max(0.));
+
             if p.skill(12) > 0 {
                 target.status.slow_until = self.now + 2 * HZ;
                 target.status.slow = 0.1 * p.skill(12) as f32;
@@ -242,8 +241,7 @@ impl Impacts<'_> {
                 * (1.
                     + 0.25 * (p.legend(6) * f.pierces) as f32
                     + 0.15 * (p.legend(7) * f.bounce) as f32);
-            damage += (0.2 * p.skill(19) as f32 * damage)
-                .min((target.protection.shield - damage).max(0.));
+
             if p.skill(21) > 0 && rand::Rng::random_range(self.rng, 0..100) < p.skill(21) * 10 {
                 target.status.stun = self.now + HZ / 3;
             }
@@ -271,6 +269,17 @@ impl Impacts<'_> {
             p.id,
             damage,
             if spam { 0.08 * p.skill(20) as f32 } else { 0. },
+            (
+                if b.homing() {
+                    0.5 * p.skill(13) as f32
+                } else if spam {
+                    0.2 * p.skill(19) as f32
+                } else {
+                    0.
+                },
+                b.kind,
+                b.id,
+            ),
             self.log,
         );
         // Only a primary bullet can create fragments. They are processed next tick.

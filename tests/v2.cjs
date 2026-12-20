@@ -393,7 +393,7 @@ async function specialists(url){
           await page.click('#give');
           await page.waitForFunction(()=>me.levels['deployer.boss.014']===1);
           await page.keyboard.press('F2');
-          await page.keyboard.press('KeyV');
+          await page.keyboard.press('KeyQ');
           await page.waitForFunction(()=>me.kit.profile===8);
           let placement;
           for(const [x,y] of [[820,512],[680,220],[550,280],[680,560],[920,385]]){

@@ -37,6 +37,7 @@ pub struct Stream {
     wave: u32,
     last_entity: u32,
     last_event: u64,
+    last_message: u64,
     bullet_ids: Vec<u32>,
 }
 #[derive(Clone, Default)]
@@ -73,6 +74,8 @@ impl Frame {
 
 #[derive(Serialize)]
 struct Changes<'a> {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    messages: Option<&'a Vec<Value>>,
     op: &'static str,
     session: u32,
     snapshot_id: u64,
@@ -90,6 +93,8 @@ struct Changes<'a> {
     field: specialists::View<'a>,
     enemies: Vec<&'a Enemy>,
     moving: Vec<(u32, f32, f32, f32, f32, u32)>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    growth: Vec<(u32, f32, f32)>,
     bullets: Vec<&'a Bullet>,
     gone: Vec<u32>,
     events: Vec<&'a Event>,
@@ -134,6 +139,7 @@ impl Stream {
             field.compact_fronts();
         }
         serde_json::to_vec(&Changes {
+            messages: (g.message_id != self.last_message).then_some(&g.messages),
             op: "delta",
             session: g.session,
             snapshot_id: self.serial + 1,
@@ -150,6 +156,12 @@ impl Stream {
             field,
             enemies,
             moving,
+            growth: g
+                .enemies
+                .iter()
+                .filter(|e| e.art == "memleak")
+                .map(|e| (e.id, e.max_hp, e.r))
+                .collect(),
             bullets,
             gone,
             events: g
@@ -198,6 +210,7 @@ impl Stream {
         self.tick = g.tick;
         self.last_entity = g.next;
         self.last_event = g.journal.seq;
+        self.last_message = g.message_id;
         self.bullet_ids.clear();
         self.bullet_ids.extend(g.bullets.iter().map(|b| b.id));
         Frame {

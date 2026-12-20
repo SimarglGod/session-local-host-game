@@ -210,7 +210,6 @@ async fn simulate(mut rx: mpsc::Receiver<Request>) {
     let mut samples = SampleWindow::default();
     loop {
         tokio::select! {
-            biased;
             _=clock.tick()=>{
                 steps=steps.wrapping_add(1);
                 if steps%HZ==0{room.cleanup();}
@@ -298,6 +297,7 @@ async fn handle(mut ws: WebSocket, hub: Hub) {
         let mut last = None;
         let mut ping = interval(Duration::from_secs(5));
         let mut last_seen = Instant::now();
+        let mut last_chat = None::<Instant>;
         loop {
             tokio::select! {
                 _=ping.tick()=>{
@@ -326,6 +326,10 @@ async fn handle(mut ws: WebSocket, hub: Hub) {
                         continue
                     };
                     let (tx,rx)=oneshot::channel();
+                    if matches!(env.command,Command::Talk{..}){
+                        if last_chat.is_some_and(|s|s.elapsed()<Duration::from_millis(450)){continue}
+                        last_chat=Some(Instant::now());
+                    }
                     if matches!(env.command,Command::Report){
                         let (reply,response)=oneshot::channel();
                         if hub.send(Request::Report(id,env.session,reply)).await.is_err(){break}

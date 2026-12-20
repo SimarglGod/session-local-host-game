@@ -13,7 +13,7 @@ const guide=[
   ['Расширение','Перегрузка','Ускорение','Аура наносит урон автоматически'],
   ['Вызов агента','Агенты команде','Обмен позициями','Q меняет приказ, X распускает агента под курсором'],
   ['Лазер','Мощный луч','Свободный ход','Удерживайте луч на цели для нагрева'],
-  ['Строительство','Разгон сети','Барьер','Удерживайте E для ремонта или улучшения. V меняет тип, X разбирает здание'],
+  ['Строительство','Разгон сети','Барьер','Удерживайте E для ремонта или улучшения. Q меняет тип, V переносит, X разбирает здание'],
   ['Волна','Сингулярность','Инерция','Восемь попаданий открывают разрыв'],
   ['Инъекция','Мутаген','Откат','Лечите союзников на линии выстрела. R перезаряжает, Q показывает состав']
 ];
@@ -23,7 +23,7 @@ const orders=['Свободный бой','Следовать','Эскорт','�
 function describe(i){
   if(i==null)return 'Выберите свободный класс, чтобы посмотреть его умения. В бою удерживайте Tab для подсказки.';
   const [main,alt,shift,extra]=guide[i];
-  return 'ЛКМ · '+main+'     ПКМ · '+alt+'     Shift · '+shift+'\n'+extra;
+  return 'ЛКМ · '+main+'     ПКМ · '+alt+'     Shift · '+shift+'\n'+Comms.hints(extra+' · H помощь · Enter чат');
 }
 const modes={campaign:'Кампания',endless:'Вечная сессия',practice:'Тренировка',drill:'Три волны',sandbox:'Песочница'};
 const names={dev:'Разработчик',power:'Энергия',compute:'Вычисления',service:'Обслуживание',storage:'Резерв'};
@@ -180,7 +180,7 @@ function update(next){
     decoded=received=packed=frames=bytes=0;
     measuredAt=performance.now();
   }
-  seq=Math.max(seq,me.ack);
+  Comms.receive(state,reset);seq=Math.max(seq,me.ack);
   const waiting=state.phase==='lobby';
   $('pause').hidden=state.phase!=='practice'||state.players.length!==1||replay;
   $('pause').textContent=state.paused?'Продолжить':'Пауза';
@@ -314,6 +314,7 @@ function input(shift=false,secondary=false,action=null){
   lastSent=performance.now();
 }
 window.addEventListener('keydown',e=>{
+  if(Comms.keyboard(e))return;
   if(e.code==='F3'){
     e.preventDefault();
     if(!e.repeat && e.shiftKey && state)exportStats();
@@ -325,19 +326,20 @@ window.addEventListener('keydown',e=>{
   if(e.code==='F2' && !replay && state?.mode==='sandbox' && me?.id===state.host && state.phase==='practice'){
     e.preventDefault();if(!e.repeat){$('sandbox').hidden=!$('sandbox').hidden;syncGrants();}return;
   }
-  if(e.target.closest?.('input,select,textarea'))return;
+  if(e.target.closest?.('input,textarea'))return;
   if(e.code==='Tab' && state?.phase==='practice')e.preventDefault();
   if(!e.repeat && state?.phase==='practice' && !state.paused){
-    keys.add(e.code);
-    input(e.code.startsWith('Shift'),false,e.code==='KeyQ'?'cycle':e.code==='KeyX'?'remove':e.code==='KeyV'?'profile':null);
+    const code=Comms.action(e.code);keys.add(code);
+    const build=me.class===5;
+    input(code.startsWith('Shift'),false,code==='KeyQ'?(build?'profile':'cycle'):code==='KeyX'?'remove':code==='KeyV'?(build?'cycle':'profile'):null);
   }
 });
-window.addEventListener('keyup',e=>{keys.delete(e.code);input();});
+window.addEventListener('keyup',e=>{keys.delete(Comms.action(e.code));input();});
 function aim(e){cursorPixels=Math.hypot(e.clientX-innerWidth/2,e.clientY-innerHeight/2);angle=Math.atan2(e.clientY-innerHeight/2,e.clientX-innerWidth/2);}
 window.addEventListener('pointermove',aim);
 window.addEventListener('contextmenu',e=>{if(e.target===G.render.canvas)e.preventDefault();});
 window.addEventListener('mousedown',e=>{
-  if(e.target!==G.render.canvas || state?.paused)return;
+  if(e.target!==G.render.canvas || state?.paused || !$('chat').hidden)return;
   aim(e);if(e.button===0)fire=true;input(false,e.button===2);
 });
 window.addEventListener('mouseup',e=>{if(!e.button){fire=false;input();}});

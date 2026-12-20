@@ -30,6 +30,8 @@
         <option value="0.5">50%</option><option value="0.7">70%</option>
         <option value="0.85">85%</option><option value="1">100%</option>
       </select></label>
+      <label>Звук <input id="sound" type="range" min="0" max="100" value="0"></label>
+      <details><summary>Привязки клавиш</summary><div id="bindings"></div></details>
       <small>Интерфейс сохраняет чёткость. Настройки действуют на этом устройстве.</small>
     </div>
   </details>
@@ -76,6 +78,10 @@
   <div id="team"></div><div id="rescue"></div>
   <div id="paused" hidden>Пауза · Esc</div>
   <canvas id="minimap" width="360" height="250"></canvas>
+</div>
+<div id="talk">
+  <div id="messages" role="log" aria-live="polite" hidden></div>
+  <input id="chat" aria-label="Сообщение команде" maxlength="140" placeholder="Enter отправить · Esc закрыть" hidden>
 </div>
 <div id="sandbox" hidden>
   <details id="lab"><summary>Боевой сценарий</summary>
@@ -147,5 +153,6 @@
 <script src="sheet.js"></script>
 <script src="gauges.js"></script>
 <script src="lab.js"></script>
+<script src="comms.js"></script>
 <script src="client.js"></script>
 </body></html>
