@@ -28,6 +28,26 @@ fn profiles() -> &'static BTreeMap<String, Profile> {
     static TABLE: OnceLock<BTreeMap<String, Profile>> = OnceLock::new();
     TABLE.get_or_init(|| serde_json::from_str(include_str!("../../data/behaviors.json")).unwrap())
 }
+pub(super) fn resistor() -> (f32, f32, f32) {
+    static DATA: OnceLock<(f32, f32, f32)> = OnceLock::new();
+    *DATA.get_or_init(|| {
+        let t = &profiles()["resistor"];
+        (t.n("shield", 26.), t.n("regen", 8.), t.n("resist", 0.25))
+    })
+}
+// Lateral displacement per simulated step in units of forward velocity.
+pub(super) fn ac_offset(age: u32) -> f32 {
+    static DELTAS: OnceLock<Vec<f32>> = OnceLock::new();
+    let deltas = DELTAS.get_or_init(|| {
+        let t = &profiles()["acsource"];
+        let scale = t.n("amp_w", 26.) / t.n("pspd", 250.);
+        let w = TAU * t.n("freq", 0.55) / HZ as f32;
+        (0..=3 * HZ)
+            .map(|i| scale * ((i as f32 * w).sin() - (i.saturating_sub(1) as f32 * w).sin()))
+            .collect()
+    });
+    deltas.get(age as usize).copied().unwrap_or(0.)
+}
 pub(super) fn children() -> Vec<&'static str> {
     profiles()
         .iter()
@@ -43,6 +63,8 @@ pub(super) struct Brain {
     expire: u32,
     next_hit: u32,
     cast: u32,
+    phase: f32,
+    pulse: u32,
     fired: bool,
     dash: u32,
     rush: [f32; 2],
@@ -169,9 +191,11 @@ impl Game {
                 continue;
             }
             let age = now - b.born;
-            if e.art == "resistor" && now % HZ == 0 && e.protection.shield < t.n("shield", 26.) {
-                e.protection.shield =
-                    (e.protection.shield + t.n("regen", 8.)).min(t.n("shield", 26.));
+            if e.art == "resistor" {
+                let (cap, regen, _) = resistor();
+                if e.protection.shield < cap {
+                    e.protection.shield = (e.protection.shield + regen / HZ as f32).min(cap);
+                }
             }
             if now < e.signal.until || now < e.status.stun {
                 continue;
@@ -322,14 +346,43 @@ impl Game {
                     b.next_hit = now + e.condition.interval(now, period);
                 }
             }
+            if e.art == "inductor"
+                && (!forced || !b.fired)
+                && (forced || age % ticks(t.n("iv", 0.2)) == 0)
+            {
+                let (s, c) = t.n("bend", 0.2).sin_cos();
+                let radius = t.n("rad", 265.).powi(2);
+                for shot in &mut self.bullets {
+                    if shot.kind != "hostile"
+                        && (shot.x - e.x).powi(2) + (shot.y - e.y).powi(2) < radius
+                    {
+                        (shot.vx, shot.vy) = (shot.vx * c - shot.vy * s, shot.vx * s + shot.vy * c);
+                        shot.flight.changed = now;
+                    }
+                }
+                b.fired = true;
+            }
             if b.cast == 0 {
-                b.cast = if forced {
-                    now
-                } else {
-                    now + ticks(t.n("cd", 1.5) * 0.45)
+                b.cast = match e.art {
+                    _ if forced => now,
+                    "capacitor" => now + ticks(t.n("charge_t", 3.)),
+                    "acsource" | "discharge" => now,
+                    _ => now + ticks(t.n("cd", 1.5) * 0.45),
                 };
             }
-            if now >= b.cast && (!forced || !b.fired) && (d < 760. || forced || ghost) {
+            if b.pulse > now {
+                continue;
+            }
+            if e.art != "inductor"
+                && (b.pulse != 0
+                    || now >= b.cast && (!forced || !b.fired) && (d < 760. || forced || ghost))
+            {
+                if e.art == "capacitor" && b.pulse == 0 {
+                    let delay = ticks(t.n("tele", 0.85));
+                    b.pulse = now + delay;
+                    zones.push((e.id, e.x, e.y, t.n("rad", 155.), delay, t.dmg * 0.7));
+                    continue;
+                }
                 b.fired = true;
                 let cd = t.n(
                     "cd",
@@ -339,6 +392,10 @@ impl Game {
                     ),
                 );
                 b.cast = now + e.condition.interval(now, ticks(cd));
+                if b.pulse != 0 {
+                    b.pulse = 0;
+                    b.cast = now + ticks(cd + t.n("charge_t", 3.) - t.n("tele", 0.85));
+                }
                 let kids = counts.get(&e.id).copied().unwrap_or(0);
                 let mut summon = |key, cap: usize, n: usize| {
                     if kids < cap {
@@ -364,10 +421,21 @@ impl Game {
                             y: e.y,
                             vx: speed * a.cos(),
                             vy: speed * a.sin(),
-                            expires: now + 6 * HZ,
+                            expires: now
+                                + if matches!(e.art, "acsource" | "capacitor") {
+                                    3
+                                } else {
+                                    6
+                                } * HZ,
                             ignore: None,
                             flight: spam::Flight {
-                                power: t.dmg + b.grown,
+                                ac: e.art == "acsource",
+                                power: (t.dmg + b.grown)
+                                    * match e.art {
+                                        "acsource" => 0.55,
+                                        "capacitor" => 0.8,
+                                        _ => 1.,
+                                    },
                                 start: now,
                                 ..Default::default()
                             },
@@ -461,7 +529,34 @@ impl Game {
                             e.art == "dspmodule",
                         ));
                     }
-                    "capacitor" | "integral" => {
+                    "acsource" => {
+                        b.phase += 0.85;
+                        volley(
+                            t.n("n", 5.) as usize,
+                            t.n("spread", 0.17),
+                            t.n("pspd", 250.),
+                            b.phase.sin() * t.n("amp", 0.75),
+                        );
+                    }
+                    "discharge" => {
+                        if self.map.beam_length(pos, aim, d, 1.) >= d {
+                            for _ in 0..2 {
+                                volley(
+                                    1,
+                                    0.,
+                                    320.,
+                                    angle - aim + rand::Rng::random_range(&mut self.rng, -0.5..0.5),
+                                );
+                            }
+                        }
+                    }
+                    "capacitor" => volley(
+                        t.n("n", 18.) as usize,
+                        TAU,
+                        t.n("pspd", 300.),
+                        rand::Rng::random_range(&mut self.rng, 0.0..TAU),
+                    ),
+                    "integral" => {
                         zone(e.x, e.y);
                         volley(t.n("n", 14.) as usize, TAU, t.n("pspd", 270.), 0.);
                     }
@@ -510,7 +605,7 @@ impl Game {
                             t.n("spread", 0.18)
                         },
                         t.n("pspd", 260.),
-                        if matches!(e.art, "harmonic" | "acsource") {
+                        if e.art == "harmonic" {
                             (age as f32 / 30.).sin() * 0.32
                         } else {
                             0.

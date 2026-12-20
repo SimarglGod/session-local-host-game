@@ -269,6 +269,21 @@ impl Player {
             .ceil()
             .max(1.) as u32
     }
+    // Final recovery of a consumed charge before temporary resets.
+    pub(super) fn ability_ticks(&self, shift: bool) -> u32 {
+        let class = self.class.unwrap();
+        if shift {
+            return self.cd([4, 5, 6, 6, 10, 12, 6, 8][class], true);
+        }
+        let base = self.cd([10, 12, 12, 18, 12, 20, 12, 12][class], false);
+        match class {
+            2 => (base as f32 * (1. + 0.5 * self.skill(91) as f32)) as u32,
+            4 => base * (1 + self.skill(67)),
+            6 => (base as f32 * (1. + 0.5 * self.skill(77) as f32)) as u32,
+            7 => base / (1 + self.skill(106)),
+            _ => base,
+        }
+    }
     pub(super) fn duration(&self, base: f32, key: &str) -> u32 {
         ((base + self.bonus(key)) * HZ as f32).round() as u32
     }
@@ -301,6 +316,10 @@ impl Player {
                 + 0.2 * self.project(2)))
         .ceil()
         .max(1.) as u32
+    }
+    pub(super) fn projectile_slow_ticks(&self) -> u32 {
+        (2. * HZ as f32 * (1. - 0.75 * self.l(12)) * (1. - self.stats.aura.resistance)
+            / (1. + self.bonus("common.resistance") + 0.20 * self.project(3))) as u32
     }
     pub(super) fn charge_ticks(&self, seconds: u32) -> u32 {
         let key = match self.class {

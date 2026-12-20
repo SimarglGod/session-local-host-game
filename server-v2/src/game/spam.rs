@@ -23,6 +23,7 @@ pub(super) struct Flight {
     pub origin: u32,
     pub start: u32,
     pub generation: u8,
+    pub ac: bool,
     pub returned: bool,
     pub passed: Vec<u32>,
     pub bounce: u32,
@@ -270,7 +271,7 @@ impl Player {
     }
     pub fn sweep_due(&mut self, now: u32, alt: bool) -> bool {
         if alt {
-            self.secondary_until = now + self.cd(10, false);
+            self.secondary_until = now + self.ability_ticks(false);
             if self.skill(35) > 0 {
                 self.spam.sweep = now + HZ / 4;
             }

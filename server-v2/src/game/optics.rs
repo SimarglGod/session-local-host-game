@@ -222,9 +222,7 @@ impl Player {
             self.shot = now;
             if start {
                 self.optics.boosts.retain(|&t| t > now);
-                self.optics
-                    .boosts
-                    .push(now + self.cd(12, false) * (1 + self.skill(67)));
+                self.optics.boosts.push(now + self.ability_ticks(false));
                 self.secondary_until = if self.optics.boosts.len() > self.skill(48) as usize {
                     self.optics.boosts[0]
                 } else {
@@ -246,7 +244,7 @@ impl Player {
             self.boost_until = now + (4 + self.skill(52)) * HZ;
             self.replenish(Source::Shift, 30. * self.skill(54) as f32 * self.shield());
             self.optics.shifts.retain(|&t| t > now);
-            self.optics.shifts.push(now + self.cd(10, true));
+            self.optics.shifts.push(now + self.ability_ticks(true));
             self.shift_until = if self.optics.shifts.len() > self.skill(56) as usize {
                 self.optics.shifts[0]
             } else {

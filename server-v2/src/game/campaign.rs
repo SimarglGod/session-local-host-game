@@ -187,7 +187,11 @@ impl Game {
             hp,
             max_hp: hp,
             protection: Protection {
-                shield: if t.key == "resistor" { 26. } else { 0. },
+                shield: if t.key == "resistor" {
+                    profiles::resistor().0 * 0.5
+                } else {
+                    0.
+                },
                 ..Default::default()
             },
         });

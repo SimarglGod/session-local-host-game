@@ -281,9 +281,9 @@ fn controls(
         && (t >= p.secondary_until || p.skill(92) > 0 && t >= p.deploy.extra_alt)
     {
         if t >= p.secondary_until {
-            p.secondary_until = t + p.cd(20, false)
+            p.secondary_until = t + p.ability_ticks(false)
         } else {
-            p.deploy.extra_alt = t + p.cd(20, false)
+            p.deploy.extra_alt = t + p.ability_ticks(false)
         }
         p.kit.active = t + p.duration(8., "deployer.secondary_duration");
         if p.skill(91) > 0 {
@@ -295,9 +295,9 @@ fn controls(
         && (t >= p.shift_until || p.skill(99) > 0 && t >= p.deploy.extra_shift)
     {
         if t >= p.shift_until {
-            p.shift_until = t + p.cd(12, true)
+            p.shift_until = t + p.ability_ticks(true)
         } else {
-            p.deploy.extra_shift = t + p.cd(12, true)
+            p.deploy.extra_shift = t + p.ability_ticks(true)
         }
         let amount = (25. + 5. * units.iter().filter(|u| u.turret).count() as f32)
             * (1. + 0.25 * p.skill(94) as f32);

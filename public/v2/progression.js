@@ -42,7 +42,23 @@ function drawProgression(){
     for(const key of choices){
       const data=config.playable.find(t=>t.id===key),level=me.levels[key]||0;
       const scope=data.scope==='common'?'Общий':Scene.names[me.class];
-      card(data,labels[data.rarity]+' · '+scope,'Уровень '+level+' → '+(level+1),()=>command('choose',{offer:id,talent:key}));
+      const b=card(data,labels[data.rarity]+' · '+scope,'Уровень '+level+' → '+(level+1),()=>command('choose',{offer:id,talent:key}));
+      b.dataset.talent=key;
+      b.title=[phase==='shop'?'Магазин':wave%4===0?'Преподаватель':'Волна',key].join(' · ')+'\n'+b.title;
+      const rows=me.offer.preview?.[key];
+      if(rows?.length){
+        const full=rows.map(([name,from,to])=>name+' '+from+' → '+to);
+        b.title+='\nПостоянные параметры без временных эффектов\n'+full.join('\n');
+        const diff=node('div','');
+        diff.className='preview';
+        const fmt=new Intl.NumberFormat('ru-RU',{maximumFractionDigits:3});
+        for(const [name,from,to] of rows){
+          const same=fmt.format(from)===fmt.format(to);
+          const line=node('div',name+' '+(same?from:fmt.format(from))+' → '+(same?to:fmt.format(to)));
+          diff.append(line);
+        }
+        b.insertBefore(diff,b.lastChild);
+      }
     }
   }else if(phase==='vote'){
     const online=players.filter(p=>p.online);

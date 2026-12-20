@@ -87,8 +87,8 @@ const sheets=(()=>{
       nodes.push(el('div','sheetNotice',line));
       if(me.levels['patcher.wave.103'])nodes.push(el('div','sheetRisk','Обычные шприцы ранят союзников. Включите ПКМ для безопасного лечения.'));
     }
-    if(me.class===5)nodes.push(el('div','sheetNotice','V · '+structures[k.profile]+'    Q · Перенести    X · Демонтаж'));
-    if(me.class===3)nodes.push(el('div','sheetNotice','V · '+profiles[k.profile]+'    Q · '+orders[k.order]));
+    if(me.class===5)nodes.push(el('div','sheetNotice',Comms.hints('Q · '+structures[k.profile]+'    V · Перенести    X · Демонтаж')));
+    if(me.class===3)nodes.push(el('div','sheetNotice',Comms.hints('V · '+profiles[k.profile]+'    Q · '+orders[k.order])));
     if(me.class===6)nodes.push(el('div','sheetNotice','До разрыва · '+k.threshold+' попаданий'));
     if(s){
       const grid=el('div','sheetMetrics');
@@ -113,7 +113,9 @@ const sheets=(()=>{
         for(const t of rows){
           const row=el('div','sheetRow');
           const line=el('div','');
-          const label=el('b','',t.name);label.title=t.id;
+          const label=el('b','',t.name);row.dataset.talent=t.id;
+          row.title=[title+' · '+t.id,t.effect,t.requires?'Требуется '+t.requires:''].filter(Boolean).join('\n');
+          label.title=row.title;
           line.append(label,el('span','','Ур. '+me.levels[t.id]+(t.max?' / '+t.max:'')));
           row.append(line,el('div',t.id==='patcher.wave.103'?'sheetRisk':'',t.effect));
           list.append(row);

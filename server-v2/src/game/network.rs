@@ -169,7 +169,7 @@ impl Player {
         }
         if alt {
             self.computer.barrage.retain(|&t| t > now);
-            self.computer.barrage.push(now + self.cd(12, false));
+            self.computer.barrage.push(now + self.ability_ticks(false));
             self.secondary_until = if self.computer.barrage.len() > self.skill(35) as usize {
                 self.computer.barrage[0]
             } else {

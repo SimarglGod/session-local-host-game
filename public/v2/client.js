@@ -107,7 +107,7 @@ async function setup(packet){
   if(config?.token!==packet.token || config?.id!==packet.id) measuredSession=null;
   config=packet;
   Lab.setup(packet);
-  document.title='Сессия · клиент 2.1.1 · сервер '+(packet.build||'архив');
+  document.title='Сессия · клиент 2.1.2 · сервер '+(packet.build||'архив');
   $('mapChoice').replaceChildren(...Object.entries(config.maps).map(([id,m])=>new Option(m.title,id)));
   status('');
   document.querySelectorAll('.duration').forEach(el=>el.textContent=packet.limit/packet.hz);

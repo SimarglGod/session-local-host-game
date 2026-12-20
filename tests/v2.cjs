@@ -556,9 +556,20 @@ async function mapsAndModes(url){
     await page.waitForSelector('#proceed');
     assert.equal(await page.evaluate(()=>me.wallet),150);
     await page.screenshot({path:join(out,'market.png')});
+    await page.selectOption('#focus','attack');
     await page.click('[data-price="150"]');
     await page.waitForFunction(()=>me.offer && me.wallet===0);
     const offer=await page.evaluate(()=>me.offer);
+    for(const id of offer.choices){
+      const button=page.locator('#decisions [data-talent="'+id+'"]');
+      const title=await button.getAttribute('title');
+      assert.ok(title.includes(id));
+      assert.equal(await button.locator('.preview div').count(),offer.preview[id].length);
+      for(const [name,from,to] of offer.preview[id]){
+        assert.ok(title.includes(name+' '+from+' → '+to));
+      }
+    }
+    await page.screenshot({path:join(out,'preview.png')});
     await page.reload();
     await page.waitForSelector('#decisions .pick');
     assert.deepEqual(await page.evaluate(()=>me.offer),offer);

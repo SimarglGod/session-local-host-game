@@ -15,7 +15,7 @@ mod exam;
 mod gauges;
 mod infection;
 pub mod lab;
-pub const BUILD: &str = "2.1.1 • Практикум";
+pub const BUILD: &str = "2.1.2 • Практикум";
 mod nav;
 mod network;
 mod optics;

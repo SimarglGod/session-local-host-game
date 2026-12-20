@@ -156,9 +156,9 @@ pub(super) fn orders(
         && (t >= p.secondary_until || p.skill(70) > 0 && t >= p.army.alt)
     {
         if t >= p.secondary_until {
-            p.secondary_until = t + p.cd(18, false)
+            p.secondary_until = t + p.ability_ticks(false)
         } else {
-            p.army.alt = t + p.cd(18, false)
+            p.army.alt = t + p.ability_ticks(false)
         }
         if p.skill(69) > 0 {
             p.charges.clear();
@@ -228,9 +228,9 @@ pub(super) fn orders(
         }
     }
     if t >= p.shift_until {
-        p.shift_until = t + p.cd(6, true)
+        p.shift_until = t + p.ability_ticks(true)
     } else {
-        p.army.shift = t + p.cd(6, true)
+        p.army.shift = t + p.ability_ticks(true)
     }
 }
 fn plasma(p: &Player, id: u32, stacks: &mut BTreeMap<u32, u32>, layers: u32) {

@@ -436,9 +436,7 @@ impl Player {
         if self.ready_alt(now, 12) {
             *next += 1;
             self.physics.alts.retain(|&t| t > now);
-            self.physics.alts.push(
-                now + (self.cd(12, false) as f32 * (1. + 0.5 * self.skill(77) as f32)) as u32,
-            );
+            self.physics.alts.push(now + self.ability_ticks(false));
             self.secondary_until = if self.physics.alts.len() > self.skill(54) as usize {
                 self.physics.alts[0]
             } else {
@@ -455,7 +453,7 @@ impl Player {
         }
         if std::mem::take(&mut self.shift) && now >= self.shift_until {
             self.physics.shifts.retain(|&t| t > now);
-            self.physics.shifts.push(now + self.cd(6, true));
+            self.physics.shifts.push(now + self.ability_ticks(true));
             self.shift_until = if self.physics.shifts.len() > self.skill(62) as usize {
                 self.physics.shifts[0]
             } else {

@@ -153,6 +153,8 @@ body:has(#sandbox:not([hidden])) #minimap {display:none}
 #desk .pick.L strong {font-size:clamp(16px,1.3vw,19px);letter-spacing:-.25px}
 #desk .pick span {color:#dae0eb;font:400 15px/1.5 "Segoe UI",sans-serif}
 #desk .pick b {margin-top:auto}
+#desk .preview {padding:8px 0;border-top:1px solid #ffffff24;width:100%;font:600 14px/1.5 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums;color:#e3efff;overflow-wrap:anywhere}
+#desk .preview::before {content:"Без временных эффектов";display:block;color:#a8b7ce;font-size:12px;font-weight:400}
 #controls {max-height:70vh;overflow:auto}
 @media(max-width:850px){#desk .pick{min-height:150px}#timing{top:105px;flex-wrap:wrap}#break{padding-top:55px}}
 

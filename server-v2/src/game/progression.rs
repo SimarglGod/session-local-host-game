@@ -41,6 +41,72 @@ pub struct Run {
 pub(super) struct Offer {
     pub id: u32,
     pub choices: Vec<String>,
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub preview: BTreeMap<String, Vec<(&'static str, f32, f32)>>,
+}
+
+impl Player {
+    // Only the permanent build is copied. No consumption of combat RNG,
+    // timers, temporary support, current HP, or randomized triggers.
+    pub(super) fn preview(&self, catalog: &Catalog, key: &str) -> Vec<(&'static str, f32, f32)> {
+        let mut sample = Player {
+            class: self.class,
+            levels: self.levels.clone(),
+            ..Default::default()
+        };
+        sample.stats.projects.clone_from(&self.stats.projects);
+        sample.stats.completed = self.stats.completed;
+        sample.recalculate(catalog);
+        let before = sample.metrics();
+        *sample.levels.entry(key.into()).or_default() += 1;
+        sample.recalculate(catalog);
+        before
+            .into_iter()
+            .zip(sample.metrics())
+            .filter_map(|((name, a), (_, b))| (a != b).then_some((name, a, b)))
+            .collect()
+    }
+    fn metrics(&self) -> Vec<(&'static str, f32)> {
+        let dmg = self.offense(false);
+        let mut m = vec![
+            ("Здоровье", self.max_hp as f32),
+            ("Броня", self.armor()),
+            ("HP/с", self.recovery()),
+            ("Скорость ×", self.speed(0)),
+            (
+                "Темп ×",
+                if self.class == Some(0) {
+                    self.spam_rate()
+                } else {
+                    self.rate()
+                },
+            ),
+            ("Обычные ×", dmg.ordinary),
+            ("Элита ×", dmg.elite),
+            ("Боссы ×", dmg.boss),
+            ("Лечение ×", self.healing()),
+            ("Барьер ×", self.shield()),
+            ("ПКМ, с", self.ability_ticks(false) as f32 / HZ as f32),
+            ("Shift, с", self.ability_ticks(true) as f32 / HZ as f32),
+            (
+                "Замедление, с",
+                self.projectile_slow_ticks() as f32 / HZ as f32,
+            ),
+        ];
+        if matches!(self.class, Some(0 | 7)) {
+            m.push(("Магазин", self.magazine() as f32));
+            m.push(("Перезарядка, с", self.reload_ticks() as f32 / HZ as f32));
+        }
+        if matches!(self.class, Some(1 | 3 | 5 | 6)) {
+            let ticks = match self.class {
+                Some(1) => self.rocket_delay(),
+                Some(6) => self.charge_ticks(3),
+                _ => self.charge_ticks(20),
+            };
+            m.push(("Заряд, с", ticks as f32 / HZ as f32));
+        }
+        m
+    }
 }
 impl Game {
     pub fn intermission(&self) -> bool {
@@ -198,7 +264,15 @@ impl Game {
             return Err("pool");
         }
         self.next += 1;
+        let preview = choices
+            .iter()
+            .filter_map(|k| {
+                let rows = p.preview(&self.catalog, k);
+                (!rows.is_empty()).then(|| (k.clone(), rows))
+            })
+            .collect();
         self.players.get_mut(&id).unwrap().offer = Some(Offer {
+            preview,
             id: self.next,
             choices,
         });

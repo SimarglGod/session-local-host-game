@@ -11,6 +11,9 @@ const Lab = (() => {
       const list=i===8?Array.from({length:20},(_,k)=>'Экзамен '+(k+1)):i<8?['Опасные зоны','Залп',['Антилев','Many и Much','TRACE MODE','Рекурсия','Короткое замыкание','INSERT','Вражеские сети','Администратор'][i]]:['Первый приём'];
       f.attack.replaceChildren(new Option('Обычный бой',''),...list.map((s,k)=>new Option(s,k)));
       f.count.max=i<9?9:1000;
+      const note=$('enemyNote');
+      note.textContent=({resistor:'Щит 13 из 26 · +8 в секунду в бою · сопротивление 25%. Мишень не восстанавливает щит.',inductor:'Поворачивает ваши снаряды на 0,2 радиана в радиусе 265.',acsource:'Веер из пяти снарядов движется по синусоиде.',capacitor:'После трёх секунд зарядки остановится и покажет область взрыва. Отойдите до кольцевого залпа.'})[f.enemy.value]||'';
+      note.hidden=!note.textContent;
     };
     f.enemy.value='reptiloid';
     f.enemy.onchange();

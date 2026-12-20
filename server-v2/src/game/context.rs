@@ -380,9 +380,7 @@ impl Player {
         }
         if alt {
             self.aura_state.alts.retain(|&t| t > now);
-            self.aura_state.alts.push(
-                now + (self.cd(12, false) as f32 * (1. + 0.5 * self.skill(91) as f32)) as u32,
-            );
+            self.aura_state.alts.push(now + self.ability_ticks(false));
             self.secondary_until = if self.aura_state.alts.len() > self.skill(69) as usize {
                 self.aura_state.alts[0]
             } else {

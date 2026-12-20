@@ -205,16 +205,27 @@ fn resistor_absorbs_then_recovers() {
     let mut g = lab("resistor");
     let e = &mut g.enemies[0];
     let hp = e.hp;
-    e.impact(0, 1, 24., &mut g.journal);
+    assert_eq!(e.protection.shield, 13.);
+    e.impact(0, 1, 16., &mut g.journal);
     assert_eq!(e.hp, hp);
-    assert_eq!(e.protection.shield, 6.);
-    for _ in 0..HZ {
+    assert_eq!(e.protection.shield, 3.);
+    for tick in 1..=HZ {
         g.step();
+        assert_eq!(
+            g.enemies[0].protection.shield,
+            3. + tick as f32 * 8. / HZ as f32
+        );
     }
-    assert_eq!(g.enemies[0].protection.shield, 14.);
     let e = &mut g.enemies[0];
     e.impact(HZ, 1, 24., &mut g.journal);
-    assert_eq!(e.hp, hp - 6.);
+    assert_eq!(e.hp, hp - 4.);
+    for _ in 0..4 * HZ {
+        g.step();
+    }
+    assert_eq!(g.enemies[0].protection.shield, 26.);
+    g.enemies[0].protection.shield = 50.;
+    g.step();
+    assert_eq!(g.enemies[0].protection.shield, 50.);
 }
 #[test]
 fn siege_at_each_module() {
@@ -537,11 +548,292 @@ fn shield_multiplier_stops_at_boundary() {
             let e = &mut g.enemies[0];
             e.protection.shield = shield;
             let hp = e.hp;
-            e.armored_hit(1, 1, 24., 0., (bonus, "probe", 77), &mut g.journal);
+            e.armored_hit(1, 1, 32., 0., (bonus, "probe", 77), &mut g.journal);
             assert!((hp - e.hp - expected_hp).abs() < 0.001);
             assert!((e.protection.shield - (shield - 20. * (1. + bonus)).max(0.)).abs() < 0.001);
         }
     }
+}
+
+#[test]
+fn offer_preview_is_pure_and_matches_purchase() {
+    let mut g = room("campus", Mode::Sandbox, 1);
+    let key = "spammer.shop.001";
+    let p = &g.players[&1];
+    let snapshot = serde_json::to_value(p).unwrap();
+    assert_eq!(p.preview(&g.catalog, key), [("Магазин", 40., 50.)]);
+    assert_eq!(snapshot, serde_json::to_value(p).unwrap());
+    for id in 1..=44 {
+        let id = format!("common.shop.{id:03}");
+        assert!(!p.preview(&g.catalog, &id).is_empty(), "{id}");
+    }
+    let p = g.players.get_mut(&1).unwrap();
+    p.stats.projects.push(13);
+    p.stats.tonic.damage = 2.;
+    p.recalculate(&g.catalog);
+    let expected = p.preview(&g.catalog, key);
+    assert_eq!(expected, [("Магазин", 50., 63.)]);
+    let damage = p.preview(&g.catalog, "common.shop.001");
+    assert_eq!(damage[0], ("Обычные ×", 1., 1.06));
+    g.apply_card(1, key.into()).unwrap();
+    assert_eq!(g.players[&1].magazine() as f32, expected[0].2);
+    g.draw(1, "shop", 150, "attack").unwrap();
+    let offer = g.players[&1].offer.as_ref().unwrap();
+    assert_eq!(offer.preview.len(), 3);
+    for id in &offer.choices {
+        assert_eq!(offer.preview[id], g.players[&1].preview(&g.catalog, id));
+    }
+}
+
+// Run actual weapon handlers. The lab case sets only the target and
+// preconditions. For each boundary the last tick starts at the same shield.
+fn shield_strike(
+    key: &str,
+    attack: &str,
+    enabled: bool,
+    shield: Option<f32>,
+    campaign: bool,
+) -> Value {
+    let mut g = lab("resistor");
+    let class = CLASSES.iter().position(|k| key.starts_with(k)).unwrap();
+    let p = g.players.get_mut(&1).unwrap();
+    p.class = Some(class);
+    p.spawn([1800., 2050.]);
+    g.lab_level(1, 1, key, 1, true).unwrap();
+    let p = g.players.get_mut(&1).unwrap();
+    if !enabled {
+        p.levels.remove(key);
+        p.recalculate(&g.catalog);
+    }
+    let plasma = attack == "plasma";
+    if campaign {
+        g.mode = Mode::Campaign;
+        g.scenario = None;
+        g.enemies.clear();
+        let idx = campaign::roster()
+            .iter()
+            .position(|t| t.key == "resistor")
+            .unwrap();
+        g.spawn_profile(idx, [1920., 2050.]);
+    }
+    let e = &mut g.enemies[0];
+    e.x = if class == 5 { 2040. } else { 1920. };
+    e.y = 2050.;
+    let target = e.id;
+    if !campaign {
+        e.motion.armor = Some(20.);
+        e.speed = 0.;
+        e.hp = 5000.;
+        e.max_hp = e.hp;
+    } else {
+        assert_eq!(e.protection.shield, 13.);
+    }
+    for i in 0..4 * HZ {
+        let p = g.players.get_mut(&1).unwrap();
+        p.last_input = g.tick;
+        p.fire = !matches!(class, 3 | 5);
+        p.control.cursor = 80.;
+        p.control.press = i == 1 && !plasma;
+        if plasma {
+            g.field.plasma.insert(target, 50);
+        }
+        if class == 4 {
+            g.field.heat.insert(target, 100.);
+        }
+        if class == 6 {
+            g.field.resonance.insert(target, (7, 12 * HZ));
+        }
+        if let Some(size) = shield {
+            g.enemies[0].protection.shield = size;
+        }
+        g.step();
+        for row in g
+            .journal
+            .trace
+            .as_ref()
+            .unwrap()
+            .iter()
+            .rev()
+            .take_while(|r| r["tick"] == g.tick)
+        {
+            if row["kind"] == "impact"
+                && row["target"] == target
+                // The opening wave lands before the rift in the same tick.
+                // Sample its next pulse against the requested starting shield.
+                && (class != 6 || g.tick > 13)
+                && (attack == "*" || row["attack"] == attack)
+            {
+                return row.clone();
+            }
+        }
+        if g.enemies.is_empty() {
+            break;
+        }
+    }
+    panic!(
+        "{key}: missing {attack} {:?}",
+        g.journal
+            .trace
+            .unwrap()
+            .iter()
+            .filter(|v| v["kind"] == "impact")
+            .map(|v| v["attack"].clone())
+            .take(6)
+            .collect::<Vec<_>>()
+    )
+}
+
+#[test]
+fn shield_cards_in_combat() {
+    let mut result = BTreeMap::new();
+    for (key, attack, factor, pen) in [
+        ("spammer.wave.019", "bullet", 1.2, 0.),
+        ("autocomplete.wave.013", "missile", 1.5, 0.),
+        ("context.wave.021", "strip", 1.5, 0.),
+        ("context.wave.046", "aura", 1.5, 0.),
+        ("orchestrator.wave.015", "agent", 1.25, 0.2),
+        ("orchestrator.wave.058", "plasma", 1.5, 0.),
+        ("compiler.wave.025", "beam", 1.5, 0.4),
+        ("compiler.boss.004", "beam", 2., 1.),
+        ("deployer.wave.036", "building", 1.25, 0.25),
+        ("pusher.wave.042", "rift", 1.5, 0.),
+        ("patcher.wave.030", "*", 1.25, 0.),
+    ] {
+        let mut rows = vec![];
+        for enabled in [false, true] {
+            let trial = shield_strike(key, attack, enabled, Some(500.), false);
+            let multiplier = if enabled { factor } else { 1. };
+            let penetration = if enabled || key == "compiler.wave.025" {
+                pen
+            } else if key == "compiler.boss.004" {
+                0.4
+            } else {
+                0.
+            };
+            let check = |row: &Value, name: &str, expected: f64| {
+                assert!(
+                    (row[name].as_f64().unwrap() - expected).abs() < 0.001,
+                    "{key} {name} expected {expected} {row}"
+                );
+            };
+            check(&trial, "shield_bonus", multiplier);
+            check(&trial, "penetration", penetration);
+            let armor = 20. * (1. - penetration);
+            check(&trial, "armor", armor);
+            let damage = trial["modified"].as_f64().unwrap() / (1. + armor / 100.);
+            assert!(damage > 0.);
+            for size in [0., damage * 0.25, damage, 500.] {
+                let hit = shield_strike(key, attack, enabled, Some(size as f32), false);
+                let hp = (damage - size).max(0.);
+                let absorbed = (damage * multiplier).min(size);
+                check(&hit, "shield_before", size);
+                check(&hit, "resistance", 0.25);
+                check(&hit, "hp", hp);
+                check(&hit, "shield", absorbed);
+                rows.push(json!({"active":enabled,"initial":size,"expected_hp":hp,"expected_absorbed":absorbed,"hit":hit}));
+            }
+            let hit = shield_strike(key, attack, enabled, None, true);
+            check(&hit, "shield_bonus", multiplier);
+            check(&hit, "resistance", 0.25);
+            let before = hit["shield_before"].as_f64().unwrap();
+            let damage = hit["modified"].as_f64().unwrap() / (1. + armor / 100.);
+            check(&hit, "shield", before.min(damage * multiplier));
+            check(&hit, "hp", (damage - before).max(0.).min(70.));
+            check(&hit, "penetration", penetration);
+            rows.push(json!({"active":enabled,"campaign":true,"hit":hit}));
+        }
+        assert!(
+            rows[8]["hit"]["shield"].as_f64() > rows[3]["hit"]["shield"].as_f64(),
+            "{key}"
+        );
+        assert_eq!(rows[4]["hit"]["raw"], rows[9]["hit"]["raw"], "{key}");
+        assert_eq!(rows[4]["hit"]["tick"], rows[9]["hit"]["tick"], "{key}");
+        result.insert(key, rows);
+    }
+    evidence("shield-cards.json", json!(result));
+}
+
+#[test]
+fn electrical_profiles_have_distinct_trajectories() {
+    let mut g = lab("acsource");
+    g.step();
+    assert_eq!(g.bullets.len(), 5);
+    let b = &g.bullets[2];
+    let (x, y, vx, vy, id) = (b.x, b.y, b.vx, b.vy, b.id);
+    assert_eq!(b.expires, 1 + 3 * HZ);
+    assert!((vx.hypot(vy) - 250.).abs() < 0.001);
+    for i in 1..=24 {
+        g.step();
+        let b = g.bullets.iter().find(|b| b.id == id).unwrap();
+        let side = ((b.y - y) * vx - (b.x - x) * vy) / 250.;
+        let expected = 26. * (std::f32::consts::TAU * 0.55 * i as f32 / HZ as f32).sin();
+        assert!((side - expected).abs() < 0.006, "{side} != {expected}");
+        assert_eq!(b.flight.changed, g.tick);
+    }
+    let mut g = lab("discharge");
+    g.step();
+    assert_eq!(g.bullets.len(), 2);
+    assert!(
+        g.bullets
+            .iter()
+            .all(|b| (b.vx.hypot(b.vy) - 320.).abs() < 0.001)
+    );
+    let mut g = lab("capacitor");
+    for _ in 0..(3 * HZ) {
+        g.step();
+    }
+    assert!(g.bullets.is_empty() && g.threats.is_empty());
+    g.step();
+    let start = (g.enemies[0].x, g.enemies[0].y);
+    assert_eq!(g.threats.len(), 1);
+    for _ in 0..54 {
+        g.step();
+        assert_eq!((g.enemies[0].x, g.enemies[0].y), start);
+        assert!(g.bullets.is_empty());
+    }
+    g.step();
+    assert_eq!(g.bullets.len(), 18);
+    let mut sum = (0., 0.);
+    for b in &g.bullets {
+        sum.0 += b.vx;
+        sum.1 += b.vy;
+        assert!((b.vx.hypot(b.vy) - 300.).abs() < 0.001);
+    }
+    assert!(sum.0.hypot(sum.1) < 0.002);
+}
+#[test]
+fn coil_turns_only_friendly_shots_in_range() {
+    let mut g = lab("inductor");
+    let e = &g.enemies[0];
+    for (dx, kind) in [(25., "bullet"), (400., "bullet"), (25., "hostile")] {
+        g.next += 1;
+        g.bullets.push(Bullet {
+            owner: 1,
+            id: g.next,
+            kind,
+            x: e.x + dx,
+            y: e.y,
+            r: 4.,
+            vx: 150.,
+            vy: 0.,
+            ignore: None,
+            expires: 1000,
+            flight: Default::default(),
+        });
+    }
+    g.tick = 13;
+    g.act_mobs();
+    assert_eq!(g.bullets.len(), 3);
+    let b = &g.bullets[0];
+    assert!((b.vy.atan2(b.vx) - 0.2).abs() < 0.00001);
+    assert!((b.vx.hypot(b.vy) - 150.).abs() < 0.001);
+    assert_eq!(b.flight.changed, 13);
+    for b in &g.bullets[1..] {
+        assert_eq!(b.vy, 0.);
+    }
+    g.tick = 14;
+    g.act_mobs();
+    assert_eq!(g.bullets[0].flight.changed, 13);
 }
 
 fn evidence(filename: &str, data: Value) {

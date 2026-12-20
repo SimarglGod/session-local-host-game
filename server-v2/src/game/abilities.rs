@@ -65,7 +65,13 @@ impl Enemy {
             * self.condition.armor(now);
         let before = self.protection.shield;
         let hp = self.hp;
+        let resistance = if self.art == "resistor" {
+            profiles::resistor().2
+        } else {
+            0.
+        };
         let base = damage
+            * (1. - resistance)
             * self.condition.incoming(now)
             * (1. + self.status.exposed + self.status.resonance);
         // Only the part spent on the shield receives the multiplier.
@@ -76,7 +82,7 @@ impl Enemy {
                 .min((before * (1. + armor / 100.) - base).max(0.));
         let amount = self.protection.damage(&mut self.hp, now, effective, armor);
         if log.trace.is_some() {
-            log.detail(json!({"tick":now,"owner":owner,"attack":attack,"executor":executor,"target":self.id,"kind":"impact","raw":raw,"modified":base,"armor":armor,"penetration":penetration,"shield_bonus":bonus,"shield":before-self.protection.shield,"hp":hp-self.hp}));
+            log.detail(json!({"tick":now,"owner":owner,"attack":attack,"executor":executor,"target":self.id,"kind":"impact","raw":raw,"modified":base,"resistance":resistance,"shield_before":before,"armor":armor,"penetration":penetration,"shield_bonus":bonus,"shield":before-self.protection.shield,"hp":hp-self.hp}));
         }
         if amount <= 0. {
             return;
@@ -102,7 +108,7 @@ impl Player {
                     self.dash = [vx, vy];
                     self.dash_ticks = (HZ as f32 * 0.18).round() as u32;
                     self.spam.dashes.retain(|&t| t > tick);
-                    self.spam.dashes.push(tick + self.cd(4, true));
+                    self.spam.dashes.push(tick + self.ability_ticks(true));
                     self.shift_until = if self.spam.dashes.len() > self.skill(26) as usize {
                         self.spam.dashes[0]
                     } else {
@@ -123,7 +129,7 @@ impl Player {
                             self.x = x;
                             self.y = y;
                             self.computer.skips.retain(|&t| t > tick);
-                            self.computer.skips.push(tick + self.cd(5, true));
+                            self.computer.skips.push(tick + self.ability_ticks(true));
                             self.shift_until =
                                 if self.computer.skips.len() > self.skill(36) as usize {
                                     self.computer.skips[0]
@@ -137,7 +143,7 @@ impl Player {
                 2 => {
                     self.boost_until = tick + 2 * HZ + self.skill(72) * HZ / 2;
                     self.aura_state.shifts.retain(|&t| t > tick);
-                    self.aura_state.shifts.push(tick + self.cd(6, true));
+                    self.aura_state.shifts.push(tick + self.ability_ticks(true));
                     self.shift_until = if self.aura_state.shifts.len() > self.skill(78) as usize {
                         self.aura_state.shifts[0]
                     } else {
@@ -382,8 +388,14 @@ impl Game {
                     b.vy = a.sin() * 430.;
                 }
             }
-            let x = b.x + b.vx / HZ as f32;
-            let y = b.y + b.vy / HZ as f32;
+            let mut x = b.x + b.vx / HZ as f32;
+            let mut y = b.y + b.vy / HZ as f32;
+            if b.flight.ac {
+                let lateral = profiles::ac_offset(now.saturating_sub(b.flight.start));
+                x -= lateral * b.vy;
+                y += lateral * b.vx;
+                b.flight.changed = now;
+            }
             if !rocket && b.kind != "hostile" && !self.map.free(x, y, b.r) {
                 if let Some(p) = spam {
                     if b.wall(p, &self.map, x, now) {
@@ -427,7 +439,11 @@ impl Game {
                 let ot = goal.as_ref().map_or(2., |v| v.0);
                 let t = at.min(ut).min(ot).min(1.);
                 let dist = (x - b.x).hypot(y - b.y) * t;
-                if self.map.distance([b.x, b.y], b.vy.atan2(b.vx), dist, b.r) < dist {
+                if self
+                    .map
+                    .distance([b.x, b.y], (y - b.y).atan2(x - b.x), dist, b.r)
+                    < dist
+                {
                     return false;
                 }
                 let dmg = if t == 1. && at.min(ut).min(ot) > 1. {
@@ -466,12 +482,7 @@ impl Game {
                 if let Some((_, p)) = hit {
                     let amount = p.hit(now, dmg * (1. - p.stats.aura.projectile));
                     if amount > 0. && self.mode.campaign() && b.r == 7. {
-                        let duration = (2.
-                            * HZ as f32
-                            * (1. - 0.75 * p.l(12))
-                            * (1. - p.stats.aura.resistance)
-                            / (1. + p.bonus("common.resistance") + 0.20 * p.project(3)))
-                            as u32;
+                        let duration = p.projectile_slow_ticks();
                         p.stats.slow_until =
                             p.stats.slow_until.max(now + p.slow_duration(now, duration));
                     }

@@ -421,7 +421,7 @@ impl Game {
                         .record(now, "rewind", p.id, p.id, [p.x, p.y], p.hp - before);
                 }
                 if std::mem::take(&mut p.secondary) {
-                    let cd = p.cd(12, false) / (1 + p.skill(106));
+                    let cd = p.ability_ticks(false);
                     if now >= p.secondary_until {
                         p.secondary_until = now + cd;
                         p.activate(now);
@@ -907,9 +907,9 @@ impl Player {
             self.activate(now);
         }
         if now >= self.shift_until {
-            self.shift_until = now + self.cd(8, true)
+            self.shift_until = now + self.ability_ticks(true)
         } else {
-            self.clinic.shift = now + self.cd(8, true)
+            self.clinic.shift = now + self.ability_ticks(true)
         }
         true
     }
