@@ -253,6 +253,9 @@ async function network(url){
   assert.ok(live.players.every(p=>p.online));
   host.send(2,'restart',{confirm:true});
   await host.wait(s=>s.session===3);
+  // A retry fenced to the old room generation must never restart twice.
+  host.send(2,'restart',{confirm:true});
+  await host.wait(s=>s.code==='stale_session');
   host.send(2,'lobby',{confirm:true});
   await host.wait(s=>s.code==='stale_session');
   host.send(3,'lobby',{confirm:true});
@@ -449,11 +452,55 @@ async function eightPages(url,separate=false,shaped=null){
       },null,2)+'\n');
     }
     await host.waitForFunction(session=>me && state?.session===session && me.id===state.host &&
-      state.players.length===8 && state.players.every(p=>p.online),liveSession,ready);
+      ws.readyState===WebSocket.OPEN && state.players.length===8 &&
+      state.players.every(p=>p.online),liveSession,ready);
     if(active)await host.evaluate(()=>clearInterval(window.sustainBattle));
+    if(process.env.SESSION_DROP_RESTART_ONCE==='1'){
+      await host.evaluate(()=>{
+        const original=WebSocket.prototype.send;
+        const decode=new TextDecoder();
+        window.droppedRestartOnce=false;
+        WebSocket.prototype.send=function(data){
+          const packet=data instanceof Uint8Array?JSON.parse(decode.decode(data)):null;
+          if(packet?.command?.op==='restart'){
+            WebSocket.prototype.send=original;
+            window.droppedRestartOnce=true;
+            this.close();
+            return;
+          }
+          return original.call(this,data);
+        };
+      });
+    }
     host.on('dialog',d=>d.accept());
     await host.click('#restart');
     try{
+      const changed=session=>!!me && state?.session===session+1;
+      const observe=options=>host.waitForFunction(changed,liveSession,options);
+      let acknowledged;
+      try{
+        acknowledged=await observe({...ready,timeout:process.env.SESSION_DROP_RESTART_ONCE==='1'?3000:10000});
+      }catch(error){
+        if(error.name!=='TimeoutError')throw error;
+        // A software-runner stall can close the socket between the UI's
+        // confirmation and send. Wait for the original host to reconnect.
+        // Never rebuild the command with a newer room generation.
+        const eligible=await host.waitForFunction(session=>me && state &&
+          (state.session!==session || (me.id===state.host && me.online &&
+            ws.readyState===WebSocket.OPEN && state.players.every(p=>p.online))),liveSession,ready);
+        await eligible.dispose();
+        const retried=await host.evaluate(session=>{
+          if(!state||state.session!==session||me?.id!==state.host||ws.readyState!==WebSocket.OPEN)return false;
+          send({session,command:{op:'restart',confirm:true}});
+          return true;
+        },liveSession);
+        console.log('Eight-client restart acknowledgement missing; old-generation retry:',retried);
+        acknowledged=await observe(ready);
+      }
+      await acknowledged.dispose();
+      if(process.env.SESSION_DROP_RESTART_ONCE==='1'){
+        assert.equal(await host.evaluate(()=>window.droppedRestartOnce),true);
+      }
       await Promise.all(pages.map((page,i)=>page.waitForFunction(([role,session])=>state?.session===session &&
         state.phase==='practice' && me?.class===role && state.players.length===8 &&
         state.players.every(p=>p.online),[i,liveSession+1],ready)));

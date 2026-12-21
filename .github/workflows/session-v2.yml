@@ -103,6 +103,13 @@ jobs:
       - run: npm ci --prefix tests --ignore-scripts
       - run: node tests/node_modules/playwright/cli.js install chromium --only-shell --with-deps
       - run: node tests/v2.cjs server-v2/target/release/session-server .
+      - name: Recover eight clients after dropping the first restart
+        run: node tests/v2.cjs server-v2/target/release/session-server .
+        env:
+          SESSION_EIGHT_PROCESSES: '0'
+          SESSION_EIGHT_CONTEXTS: '1'
+          SESSION_DROP_RESTART_ONCE: '1'
+          SESSION_QA_OUTPUT: tests/_browser/v2-restart-drop
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: Session-v2-Linux-telemetry
