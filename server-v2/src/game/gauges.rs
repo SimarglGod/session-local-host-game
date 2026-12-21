@@ -23,7 +23,14 @@ impl Player {
     pub(super) fn read_gauges(&mut self, now: u32) {
         let c = self.class.unwrap();
         let cap = self.magazine();
-        let slots = if c == 0 { 1 + self.skill(14) } else { 0 };
+        let double_ampoule = c == 7 && self.skill(8) > 0;
+        let slots = if c == 0 {
+            1 + self.skill(14)
+        } else if double_ampoule {
+            2
+        } else {
+            0
+        };
         let limit = if c == 4 { self.capacity() } else { 0. };
         let preparation = if c == 4 && self.control.channel > 0 {
             self.preparation()
@@ -45,12 +52,14 @@ impl Player {
         clock(&mut g.shift, self.shift_until, now);
         clock(&mut g.primary, self.primary_until, now);
         let loading = (self.reload > 0).then_some(now + self.reload);
+        let spare = (double_ampoule && self.clinic.spare > now).then_some(self.clinic.spare);
         let deadlines = || {
             self.charges
                 .iter()
                 .copied()
                 .chain(self.spam.reserve.iter().copied())
                 .chain(loading)
+                .chain(spare)
         };
         if deadlines().eq(g.bars.iter().map(|b| b[1])) {
             return;

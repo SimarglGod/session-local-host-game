@@ -467,12 +467,7 @@ impl Game {
                             if self.rng.random_range(0..100) < 10 * p.level("patcher.wave.007") {
                                 p.ammo = p.magazine()
                             } else {
-                                if p.skill(8) > 0 && p.clinic.spare <= now {
-                                    p.ammo = p.magazine();
-                                    p.clinic.spare = now + p.reload_ticks();
-                                } else {
-                                    p.reload = p.reload_ticks();
-                                }
+                                p.start_patcher_reload(now);
                             }
                         }
                         p.control.syringes += 1;
@@ -737,7 +732,7 @@ pub(super) struct Clinic {
     fracture: f32,
     pub reaction: f32,
     reaction_until: u32,
-    spare: u32,
+    pub(super) spare: u32,
     alt: u32,
     shift: u32,
     trail: Option<[f32; 2]>,
@@ -810,6 +805,26 @@ fn mutate(p: &mut Player, f: Formula, rng: &mut StdRng) {
     }
 }
 impl Player {
+    pub(super) fn start_patcher_reload(&mut self, now: u32) {
+        let delay = self.reload_ticks();
+        if self.skill(8) == 0 {
+            self.reload = delay;
+            return;
+        }
+        let other = self.clinic.spare;
+        let completion = now + delay;
+        if other <= now {
+            self.ammo = self.magazine();
+            self.clinic.spare = completion;
+        } else {
+            // The currently loaded magazine and its spare keep independent
+            // deadlines. Use the first one ready, not the last one emptied.
+            self.reload = other.min(completion) - now;
+            self.clinic.spare = other.max(completion);
+            self.ammo = 0;
+        }
+    }
+
     pub(super) fn expire_drugs(&mut self, now: u32) {
         self.stats.tonic.expire(now);
         if self.clinic.reaction_until <= now {

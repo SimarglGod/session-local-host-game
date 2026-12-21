@@ -348,6 +348,67 @@ fn patcher_dose_cards_only_scale_the_single_shot_treatment() {
 }
 
 #[test]
+fn patcher_spare_magazine_releases_each_independent_reload_deadline() {
+    let mut g = fixture(7);
+    give(&mut g, "patcher.wave.003", 15);
+    give(&mut g, "patcher.wave.008", 1);
+    let reload = g.players[&1].reload_ticks();
+    let mut first = None;
+    let mut second = None;
+    for tick in 1..50 {
+        g.tick = tick;
+        g.players.get_mut(&1).unwrap().fire = true;
+        g.patcher();
+        let p = &g.players[&1];
+        if p.control.syringes >= 30 && first.is_none() {
+            first = Some(tick);
+            assert_eq!(p.ammo, 30, "the fresh spare swaps in immediately");
+            assert_eq!(p.reload, 0);
+        }
+        if p.control.syringes == 60 {
+            second = Some(tick);
+            assert_eq!(p.ammo, 0);
+            break;
+        }
+    }
+    let (a, b) = (first.unwrap(), second.unwrap());
+    let first_ready = a + reload;
+    let second_ready = b + reload;
+    assert!(a < b && b < first_ready);
+    let deadlines = |g: &mut Game| {
+        let p = g.players.get_mut(&1).unwrap();
+        p.read_gauges(g.tick);
+        p.gauges.bars.iter().map(|bar| bar[1]).collect::<Vec<_>>()
+    };
+    assert_eq!(
+        g.players[&1].reload,
+        first_ready - b,
+        "the first magazine must not wait for the second's reload"
+    );
+    assert_eq!(deadlines(&mut g), [first_ready, second_ready]);
+    g.players.get_mut(&1).unwrap().fire = false;
+    for tick in b + 1..=second_ready {
+        g.tick = tick;
+        g.patcher();
+        let p = &g.players[&1];
+        assert_eq!(p.ammo, if tick < first_ready { 0 } else { 30 });
+        assert_eq!(
+            p.control.syringes, 60,
+            "a reload must not emit a shot or consume a syringe"
+        );
+        if tick == first_ready {
+            assert_eq!(deadlines(&mut g), [second_ready]);
+        }
+    }
+    assert!(deadlines(&mut g).is_empty());
+    if let Some(dir) = std::env::var_os("FINISH_EVIDENCE") {
+        let p = std::path::PathBuf::from(dir).join("patcher-independent-magazines.json");
+        std::fs::write(p,serde_json::to_string_pretty(&json!({"first_empty":a,"second_empty":b,
+            "first_ready":first_ready,"second_ready":second_ready,"shots":60,"empty_gap":first_ready-b})).unwrap()+"\n").unwrap();
+    }
+}
+
+#[test]
 fn rewind_requires_history_and_preserves_resources() {
     let mut g = fixture(7);
     g.players.get_mut(&1).unwrap().shift = true;

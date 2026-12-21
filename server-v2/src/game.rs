@@ -827,7 +827,7 @@ impl Game {
                     if p.class == Some(0) {
                         p.spam.manual = true;
                     } else {
-                        p.reload = p.reload_ticks();
+                        p.start_patcher_reload(self.tick);
                     }
                 }
                 p.spam.held = reload;
