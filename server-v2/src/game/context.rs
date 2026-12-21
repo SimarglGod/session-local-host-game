@@ -88,6 +88,7 @@ impl Game {
                     r: r * 0.7,
                     end: now + HZ / 2,
                     power: 8.,
+                    overload_locked: false,
                 });
             }
         }
@@ -529,6 +530,8 @@ pub(super) struct Echo {
     pub end: u32,
     #[serde(skip)]
     power: f32,
+    #[serde(skip)]
+    overload_locked: bool,
 }
 impl Player {
     pub(super) fn restore(&mut self, heal: f32) {
@@ -594,6 +597,7 @@ impl Player {
                     pos,
                     r: 180.,
                     power: 16.,
+                    overload_locked: false,
                     end: now + 3 * HZ,
                 });
             }
@@ -705,6 +709,7 @@ impl Player {
                 },
                 end: now + 2 * HZ,
                 power: 8.,
+                overload_locked: false,
             });
         }
         let rate = self.rate() * (1. + 0.75 * self.skill(83) as f32);
@@ -798,6 +803,7 @@ impl Player {
                         r: 180.,
                         end: now + 3 * HZ,
                         power: 8. * factor,
+                        overload_locked: over && self.legend(15) > 0,
                     });
                 }
                 if self.legend(14) > 0 {
@@ -814,6 +820,11 @@ impl Player {
         enemies: &mut [Enemy],
         log: &mut Journal,
     ) {
+        let overload = if now < self.overload_until {
+            1. + self.legend(15) as f32
+        } else {
+            1.
+        };
         let mut pairs = BTreeMap::new();
         let strips = (self.skill(27) > 0).then(|| Strips::new(&f.shapes));
         let balls: Vec<_> = f.shapes.iter().filter(|s| s.orb).collect();
@@ -858,17 +869,12 @@ impl Player {
                         .iter_mut()
                         .filter(|e| contact(s.a, end, [e.x, e.y], e.r + 2.).is_some())
                     {
-                        e.impact(now, self.id, 20., log);
+                        e.impact(now, self.id, 20. * overload, log);
                     }
                 }
             }
         }
         self.aura_state.pairs = pairs;
-        let overload = if now < self.overload_until {
-            1. + self.legend(15) as f32
-        } else {
-            1.
-        };
         let dmg = 25. * (1. + 0.2 * self.skill(35) as f32) * overload;
         let returning = self.skill(38) > 0;
         let mut order = vec![];
@@ -954,7 +960,9 @@ impl Player {
                     .echoes
                     .iter()
                     .filter(|a| (a.pos[0] - e.x).hypot(a.pos[1] - e.y) <= a.r + e.r)
-                    .map(|a| a.power)
+                    // Death echoes already capture the multiplier at birth.
+                    // Ordinary echoes gain it only while overload is active.
+                    .map(|a| a.power * if a.overload_locked { 1. } else { overload })
                     .fold(0., f32::max);
                 if power > 0. {
                     e.impact(now, self.id, power, log);

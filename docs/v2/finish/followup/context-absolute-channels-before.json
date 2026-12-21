@@ -1,0 +1,588 @@
+[
+  {
+    "name": "absolute",
+    "card": 15,
+    "x": 2100,
+    "prereq": [
+      "context.wave.070"
+    ],
+    "input": "overload",
+    "horizon": 162,
+    "enabled": false,
+    "maxRadius": 540,
+    "lastRadius": 540,
+    "peakShield": 0,
+    "playerHp": 140,
+    "hits": [
+      [
+        32,
+        "aura",
+        16,
+        16,
+        106
+      ],
+      [
+        64,
+        "aura",
+        16,
+        16,
+        106
+      ],
+      [
+        78,
+        "impact",
+        25,
+        25,
+        106
+      ],
+      [
+        96,
+        "aura",
+        16,
+        16,
+        106
+      ],
+      [
+        128,
+        "aura",
+        16,
+        16,
+        106
+      ],
+      [
+        142,
+        "impact",
+        25,
+        25,
+        106
+      ],
+      [
+        160,
+        "aura",
+        16,
+        16,
+        106
+      ]
+    ],
+    "incoming": [],
+    "deaths": [],
+    "ringStarts": [
+      64,
+      128
+    ],
+    "peakEchoes": 0
+  },
+  {
+    "name": "absolute",
+    "card": 15,
+    "x": 2100,
+    "prereq": [
+      "context.wave.070"
+    ],
+    "input": "overload",
+    "horizon": 162,
+    "enabled": true,
+    "maxRadius": 540,
+    "lastRadius": 540,
+    "peakShield": 0,
+    "playerHp": 140,
+    "hits": [
+      [
+        32,
+        "aura",
+        32,
+        32,
+        106
+      ],
+      [
+        64,
+        "aura",
+        32,
+        32,
+        106
+      ],
+      [
+        78,
+        "impact",
+        25,
+        25,
+        106
+      ],
+      [
+        96,
+        "aura",
+        32,
+        32,
+        106
+      ],
+      [
+        128,
+        "aura",
+        32,
+        32,
+        106
+      ],
+      [
+        142,
+        "impact",
+        25,
+        25,
+        106
+      ],
+      [
+        160,
+        "aura",
+        32,
+        32,
+        106
+      ]
+    ],
+    "incoming": [],
+    "deaths": [],
+    "ringStarts": [
+      64,
+      128
+    ],
+    "peakEchoes": 0
+  },
+  {
+    "name": "absolute-orb",
+    "card": 15,
+    "x": 1599,
+    "prereq": [
+      "context.wave.004",
+      "context.wave.068"
+    ],
+    "input": "overload",
+    "horizon": 38,
+    "enabled": false,
+    "maxRadius": 540,
+    "lastRadius": 540,
+    "peakShield": 0,
+    "playerHp": 140,
+    "hits": [
+      [
+        1,
+        "orb",
+        20,
+        20,
+        106
+      ],
+      [
+        32,
+        "aura",
+        16,
+        16,
+        106
+      ]
+    ],
+    "incoming": [],
+    "deaths": [],
+    "ringStarts": [],
+    "peakEchoes": 0
+  },
+  {
+    "name": "absolute-orb",
+    "card": 15,
+    "x": 1599,
+    "prereq": [
+      "context.wave.004",
+      "context.wave.068"
+    ],
+    "input": "overload",
+    "horizon": 38,
+    "enabled": true,
+    "maxRadius": 540,
+    "lastRadius": 540,
+    "peakShield": 0,
+    "playerHp": 140,
+    "hits": [
+      [
+        1,
+        "orb",
+        40,
+        40,
+        106
+      ],
+      [
+        32,
+        "aura",
+        32,
+        32,
+        106
+      ]
+    ],
+    "incoming": [],
+    "deaths": [],
+    "ringStarts": [],
+    "peakEchoes": 0
+  },
+  {
+    "name": "absolute-strip",
+    "card": 15,
+    "x": 2090,
+    "prereq": [
+      "context.wave.015"
+    ],
+    "input": "overload",
+    "horizon": 38,
+    "enabled": false,
+    "maxRadius": 540,
+    "lastRadius": 540,
+    "peakShield": 0,
+    "playerHp": 140,
+    "hits": [
+      [
+        1,
+        "strip",
+        35,
+        35,
+        106
+      ],
+      [
+        32,
+        "aura",
+        16,
+        16,
+        106
+      ]
+    ],
+    "incoming": [],
+    "deaths": [],
+    "ringStarts": [],
+    "peakEchoes": 0
+  },
+  {
+    "name": "absolute-strip",
+    "card": 15,
+    "x": 2090,
+    "prereq": [
+      "context.wave.015"
+    ],
+    "input": "overload",
+    "horizon": 38,
+    "enabled": true,
+    "maxRadius": 540,
+    "lastRadius": 540,
+    "peakShield": 0,
+    "playerHp": 140,
+    "hits": [
+      [
+        1,
+        "strip",
+        70,
+        70,
+        106
+      ],
+      [
+        32,
+        "aura",
+        32,
+        32,
+        106
+      ]
+    ],
+    "incoming": [],
+    "deaths": [],
+    "ringStarts": [],
+    "peakEchoes": 0
+  },
+  {
+    "name": "absolute-arc",
+    "card": 15,
+    "x": 2105,
+    "y": 2245,
+    "prereq": [
+      "context.wave.004",
+      "context.wave.030"
+    ],
+    "input": "overload",
+    "horizon": 48,
+    "enabled": false,
+    "maxRadius": 540,
+    "lastRadius": 540,
+    "peakShield": 0,
+    "playerHp": 140,
+    "hits": [
+      [
+        25,
+        "strip",
+        35,
+        35,
+        106
+      ],
+      [
+        32,
+        "aura",
+        16,
+        16,
+        106
+      ],
+      [
+        32,
+        "impact",
+        20,
+        20,
+        106
+      ]
+    ],
+    "incoming": [],
+    "deaths": [],
+    "ringStarts": [],
+    "peakEchoes": 0
+  },
+  {
+    "name": "absolute-arc",
+    "card": 15,
+    "x": 2105,
+    "y": 2245,
+    "prereq": [
+      "context.wave.004",
+      "context.wave.030"
+    ],
+    "input": "overload",
+    "horizon": 48,
+    "enabled": true,
+    "maxRadius": 540,
+    "lastRadius": 540,
+    "peakShield": 0,
+    "playerHp": 140,
+    "hits": [
+      [
+        25,
+        "strip",
+        70,
+        70,
+        106
+      ],
+      [
+        32,
+        "aura",
+        32,
+        32,
+        106
+      ],
+      [
+        32,
+        "impact",
+        20,
+        20,
+        106
+      ]
+    ],
+    "incoming": [],
+    "deaths": [],
+    "ringStarts": [],
+    "peakEchoes": 0
+  },
+  {
+    "name": "absolute-echo",
+    "card": 15,
+    "x": 2080,
+    "prereq": [
+      "context.wave.063"
+    ],
+    "input": "overload-primary",
+    "horizon": 205,
+    "enabled": false,
+    "maxRadius": 540,
+    "lastRadius": 180,
+    "peakShield": 0,
+    "playerHp": 140,
+    "hits": [
+      [
+        32,
+        "aura",
+        16,
+        16,
+        106
+      ],
+      [
+        32,
+        "impact",
+        16,
+        16,
+        106
+      ],
+      [
+        64,
+        "aura",
+        16,
+        16,
+        106
+      ],
+      [
+        64,
+        "impact",
+        16,
+        16,
+        106
+      ],
+      [
+        96,
+        "aura",
+        16,
+        16,
+        106
+      ],
+      [
+        96,
+        "impact",
+        16,
+        16,
+        106
+      ],
+      [
+        128,
+        "aura",
+        16,
+        16,
+        106
+      ],
+      [
+        128,
+        "impact",
+        16,
+        16,
+        106
+      ],
+      [
+        160,
+        "aura",
+        16,
+        16,
+        106
+      ],
+      [
+        160,
+        "impact",
+        16,
+        16,
+        106
+      ],
+      [
+        192,
+        "aura",
+        16,
+        16,
+        106
+      ],
+      [
+        192,
+        "impact",
+        16,
+        16,
+        106
+      ]
+    ],
+    "incoming": [],
+    "deaths": [],
+    "ringStarts": [],
+    "peakEchoes": 1
+  },
+  {
+    "name": "absolute-echo",
+    "card": 15,
+    "x": 2080,
+    "prereq": [
+      "context.wave.063"
+    ],
+    "input": "overload-primary",
+    "horizon": 205,
+    "enabled": true,
+    "maxRadius": 540,
+    "lastRadius": 180,
+    "peakShield": 0,
+    "playerHp": 140,
+    "hits": [
+      [
+        32,
+        "aura",
+        32,
+        32,
+        106
+      ],
+      [
+        32,
+        "impact",
+        16,
+        16,
+        106
+      ],
+      [
+        64,
+        "aura",
+        32,
+        32,
+        106
+      ],
+      [
+        64,
+        "impact",
+        16,
+        16,
+        106
+      ],
+      [
+        96,
+        "aura",
+        32,
+        32,
+        106
+      ],
+      [
+        96,
+        "impact",
+        16,
+        16,
+        106
+      ],
+      [
+        128,
+        "aura",
+        32,
+        32,
+        106
+      ],
+      [
+        128,
+        "impact",
+        16,
+        16,
+        106
+      ],
+      [
+        160,
+        "aura",
+        32,
+        32,
+        106
+      ],
+      [
+        160,
+        "impact",
+        16,
+        16,
+        106
+      ],
+      [
+        192,
+        "aura",
+        16,
+        16,
+        106
+      ],
+      [
+        192,
+        "impact",
+        16,
+        16,
+        106
+      ]
+    ],
+    "incoming": [],
+    "deaths": [],
+    "ringStarts": [],
+    "peakEchoes": 1
+  }
+]
