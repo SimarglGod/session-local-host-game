@@ -312,6 +312,84 @@ fn siege_at_each_module() {
     assert_eq!(g.objectives[0].hp, DEV_MAX);
 }
 #[test]
+fn complex_siege_removes_only_the_target_modules_benefit() {
+    fn benefits(g: &mut Game) -> (f32, f32, [u32; 5], u32) {
+        g.objectives[0].protection.shield = 0.;
+        let service = g.objectives.iter().find(|o| o.kind == "service").unwrap();
+        let p = g.players.get_mut(&1).unwrap();
+        (p.x, p.y) = (service.x, service.y);
+        p.hp = 50.;
+        g.tick = (g.tick / (2 * HZ) + 1) * (2 * HZ);
+        g.auxiliary_effects();
+        let p = &g.players[&1];
+        let weights = g.offer_weights(p, "wave", 0).unwrap();
+        let (shield, heal) = (g.objectives[0].protection.shield, p.hp - 50.);
+        g.phase = "vote";
+        g.run.left = 1;
+        // Military modernization does not change player HP or module benefits.
+        g.run.ballot = vec![1];
+        g.advance_intermission();
+        assert_eq!(g.phase, "countdown");
+        (shield, heal, weights, g.run.left)
+    }
+    let intact = (3., 3., [20, 35, 33, 12, 0], 2 * HZ);
+    let mut rows = Vec::new();
+    for kind in ["power", "service", "compute", "storage"] {
+        let mut g = room("complex", Mode::Campaign, 1);
+        g.run.pending.clear();
+        g.enemies.clear();
+        assert_eq!(benefits(&mut g), intact);
+        let pick = g.objectives.iter().position(|o| o.kind == kind).unwrap();
+        let o = &mut g.objectives[pick];
+        let start = [o.x, o.y];
+        o.hp = 1.;
+        // The player must not intercept the contact that is intended for the module.
+        let main = &g.objectives[0];
+        let p = g.players.get_mut(&1).unwrap();
+        (p.x, p.y) = (main.x, main.y);
+        let roster = campaign::roster()
+            .iter()
+            .position(|t| t.key == "techz")
+            .unwrap();
+        g.spawn_profile(roster, start);
+        g.phase = "practice";
+        let wallet = g.players[&1].wallet;
+        let budget = g.run.budget;
+        g.act_mobs();
+        assert_eq!(g.objectives[pick].hp, 0., "{kind}");
+        assert!(
+            g.objectives
+                .iter()
+                .enumerate()
+                .all(|(i, o)| i == pick || o.hp == o.max_hp)
+        );
+        let mut expected = intact;
+        match kind {
+            "power" => expected.0 = 0.,
+            "service" => expected.1 = 0.,
+            "compute" => expected.2 = [25, 35, 28, 12, 0],
+            "storage" => expected.3 = 3 * HZ,
+            _ => unreachable!(),
+        }
+        let after = benefits(&mut g);
+        assert_eq!(after, expected, "{kind}");
+        assert_eq!(g.players[&1].wallet, wallet);
+        assert_eq!(g.run.budget, budget);
+        g.run.left = 1;
+        g.advance_intermission();
+        assert_eq!(g.phase, "practice");
+        assert_eq!(g.objectives[pick].hp, 0., "wave transition restored {kind}");
+        assert!(g.objectives[0].hp > 0.);
+        rows.push(
+            json!({"destroyed":kind,"intact":intact,"after":after,"wallet":wallet,"budget":budget}),
+        );
+    }
+    evidence(
+        "complex-module-effects.json",
+        json!({"hz":HZ,"fields":["shield_hp", "healing_hp", "offer_weights_C_U_R_E_L", "countdown_ticks"],"cases":rows}),
+    );
+}
+#[test]
 fn split_does_not_pay_again() {
     let mut g = room("campus", Mode::Campaign, 1);
     g.run.pending.clear();

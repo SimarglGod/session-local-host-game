@@ -1,0 +1,887 @@
+{
+  "hz": 64,
+  "party_order": [
+    "context",
+    "spammer",
+    "compiler",
+    "autocomplete",
+    "orchestrator",
+    "deployer",
+    "pusher",
+    "patcher"
+  ],
+  "runs": [
+    {
+      "choices": 0,
+      "diagnostics": {
+        "all_players_zero": true,
+        "critical_zero": false,
+        "exam": null
+      },
+      "difficulty": 1,
+      "kills": [
+        84
+      ],
+      "map": "campus",
+      "objective_hp": [
+        241.60022
+      ],
+      "phase": "lost",
+      "projects": [],
+      "purchases": 0,
+      "size": 1,
+      "tick": 3125,
+      "votes": 0,
+      "wave": 1,
+      "wave_ticks": []
+    },
+    {
+      "choices": 0,
+      "diagnostics": {
+        "all_players_zero": true,
+        "critical_zero": false,
+        "exam": null
+      },
+      "difficulty": 1,
+      "kills": [
+        86,
+        26
+      ],
+      "map": "campus",
+      "objective_hp": [
+        199.2002
+      ],
+      "phase": "lost",
+      "projects": [],
+      "purchases": 0,
+      "size": 2,
+      "tick": 3883,
+      "votes": 0,
+      "wave": 1,
+      "wave_ticks": []
+    },
+    {
+      "choices": 6,
+      "diagnostics": {
+        "all_players_zero": false,
+        "critical_zero": true,
+        "exam": null
+      },
+      "difficulty": 1,
+      "kills": [
+        114,
+        82,
+        126
+      ],
+      "map": "campus",
+      "objective_hp": [
+        0.0
+      ],
+      "phase": "lost",
+      "projects": [],
+      "purchases": 3,
+      "size": 3,
+      "tick": 11515,
+      "votes": 0,
+      "wave": 2,
+      "wave_ticks": [
+        5001
+      ]
+    },
+    {
+      "choices": 28,
+      "diagnostics": {
+        "all_players_zero": false,
+        "critical_zero": true,
+        "exam": null
+      },
+      "difficulty": 1,
+      "kills": [
+        158,
+        135,
+        177,
+        255
+      ],
+      "map": "campus",
+      "objective_hp": [
+        0.0
+      ],
+      "phase": "lost",
+      "projects": [
+        14
+      ],
+      "purchases": 12,
+      "size": 4,
+      "tick": 27184,
+      "votes": 4,
+      "wave": 5,
+      "wave_ticks": [
+        4997,
+        6723,
+        8984,
+        1650
+      ]
+    },
+    {
+      "choices": 20,
+      "diagnostics": {
+        "all_players_zero": false,
+        "critical_zero": true,
+        "exam": null
+      },
+      "difficulty": 1,
+      "kills": [
+        74,
+        94,
+        121,
+        172,
+        164
+      ],
+      "map": "campus",
+      "objective_hp": [
+        0.0
+      ],
+      "phase": "lost",
+      "projects": [],
+      "purchases": 10,
+      "size": 5,
+      "tick": 10585,
+      "votes": 0,
+      "wave": 3,
+      "wave_ticks": [
+        2700,
+        3557
+      ]
+    },
+    {
+      "choices": 54,
+      "diagnostics": {
+        "all_players_zero": false,
+        "critical_zero": true,
+        "exam": null
+      },
+      "difficulty": 1,
+      "kills": [
+        139,
+        93,
+        134,
+        200,
+        233,
+        373
+      ],
+      "map": "campus",
+      "objective_hp": [
+        0.0
+      ],
+      "phase": "lost",
+      "projects": [
+        1
+      ],
+      "purchases": 24,
+      "size": 6,
+      "tick": 21559,
+      "votes": 6,
+      "wave": 6,
+      "wave_ticks": [
+        2568,
+        3397,
+        4466,
+        1306,
+        4603
+      ]
+    },
+    {
+      "choices": 49,
+      "diagnostics": {
+        "all_players_zero": true,
+        "critical_zero": false,
+        "exam": null
+      },
+      "difficulty": 1,
+      "kills": [
+        34,
+        39,
+        52,
+        107,
+        121,
+        227,
+        68
+      ],
+      "map": "campus",
+      "objective_hp": [
+        14.129005
+      ],
+      "phase": "lost",
+      "projects": [
+        1
+      ],
+      "purchases": 21,
+      "size": 7,
+      "tick": 13299,
+      "votes": 7,
+      "wave": 5,
+      "wave_ticks": [
+        2496,
+        3453,
+        4443,
+        1592
+      ]
+    },
+    {
+      "choices": 56,
+      "diagnostics": {
+        "all_players_zero": false,
+        "critical_zero": true,
+        "exam": null
+      },
+      "difficulty": 1,
+      "kills": [
+        30,
+        65,
+        64,
+        129,
+        123,
+        251,
+        70,
+        16
+      ],
+      "map": "campus",
+      "objective_hp": [
+        0.0
+      ],
+      "phase": "lost",
+      "projects": [
+        2
+      ],
+      "purchases": 24,
+      "size": 8,
+      "tick": 15980,
+      "votes": 8,
+      "wave": 5,
+      "wave_ticks": [
+        2498,
+        3497,
+        4480,
+        2654
+      ]
+    },
+    {
+      "choices": 0,
+      "diagnostics": {
+        "all_players_zero": true,
+        "critical_zero": false,
+        "exam": null
+      },
+      "difficulty": 1,
+      "kills": [
+        83
+      ],
+      "map": "complex",
+      "objective_hp": [
+        347.60016
+      ],
+      "phase": "lost",
+      "projects": [],
+      "purchases": 0,
+      "size": 1,
+      "tick": 3125,
+      "votes": 0,
+      "wave": 1,
+      "wave_ticks": []
+    },
+    {
+      "choices": 0,
+      "diagnostics": {
+        "all_players_zero": true,
+        "critical_zero": false,
+        "exam": null
+      },
+      "difficulty": 1,
+      "kills": [
+        105,
+        38
+      ],
+      "map": "complex",
+      "objective_hp": [
+        330.40015
+      ],
+      "phase": "lost",
+      "projects": [],
+      "purchases": 0,
+      "size": 2,
+      "tick": 4634,
+      "votes": 0,
+      "wave": 1,
+      "wave_ticks": []
+    },
+    {
+      "choices": 18,
+      "diagnostics": {
+        "all_players_zero": true,
+        "critical_zero": false,
+        "exam": null
+      },
+      "difficulty": 1,
+      "kills": [
+        241,
+        127,
+        279
+      ],
+      "map": "complex",
+      "objective_hp": [
+        239.8003
+      ],
+      "phase": "lost",
+      "projects": [
+        6
+      ],
+      "purchases": 9,
+      "size": 3,
+      "tick": 22909,
+      "votes": 3,
+      "wave": 4,
+      "wave_ticks": [
+        5073,
+        7279,
+        9121
+      ]
+    },
+    {
+      "choices": 24,
+      "diagnostics": {
+        "all_players_zero": true,
+        "critical_zero": false,
+        "exam": null
+      },
+      "difficulty": 1,
+      "kills": [
+        60,
+        143,
+        167,
+        226
+      ],
+      "map": "complex",
+      "objective_hp": [
+        500.0
+      ],
+      "phase": "lost",
+      "projects": [
+        2
+      ],
+      "purchases": 12,
+      "size": 4,
+      "tick": 24945,
+      "votes": 4,
+      "wave": 4,
+      "wave_ticks": [
+        4974,
+        6698,
+        9082
+      ]
+    },
+    {
+      "choices": 35,
+      "diagnostics": {
+        "all_players_zero": false,
+        "critical_zero": true,
+        "exam": null
+      },
+      "difficulty": 1,
+      "kills": [
+        155,
+        100,
+        105,
+        161,
+        179
+      ],
+      "map": "complex",
+      "objective_hp": [
+        0.0
+      ],
+      "phase": "lost",
+      "projects": [
+        11
+      ],
+      "purchases": 15,
+      "size": 5,
+      "tick": 14862,
+      "votes": 5,
+      "wave": 5,
+      "wave_ticks": [
+        2785,
+        3648,
+        4505,
+        2418
+      ]
+    },
+    {
+      "choices": 42,
+      "diagnostics": {
+        "all_players_zero": true,
+        "critical_zero": false,
+        "exam": null
+      },
+      "difficulty": 1,
+      "kills": [
+        31,
+        48,
+        51,
+        145,
+        126,
+        346
+      ],
+      "map": "complex",
+      "objective_hp": [
+        317.67465
+      ],
+      "phase": "lost",
+      "projects": [
+        6
+      ],
+      "purchases": 18,
+      "size": 6,
+      "tick": 15852,
+      "votes": 6,
+      "wave": 5,
+      "wave_ticks": [
+        2496,
+        3373,
+        4478,
+        2532
+      ]
+    },
+    {
+      "choices": 497,
+      "diagnostics": {
+        "all_players_zero": false,
+        "critical_zero": false,
+        "exam": {
+          "boss": 362943,
+          "by_owner": [
+            {
+              "actor": 1,
+              "class": "context",
+              "credited_damage": 79263.91342200006,
+              "damage_per_second": 8454.817431680007,
+              "first_3s": 16071.256329999987
+            },
+            {
+              "actor": 2,
+              "class": "spammer",
+              "credited_damage": 251970.39106499968,
+              "damage_per_second": 26876.841713599966,
+              "first_3s": 49386.728661999965
+            },
+            {
+              "actor": 3,
+              "class": "compiler",
+              "credited_damage": 907622.0244999996,
+              "damage_per_second": 96813.01594666662,
+              "first_3s": 39516.629100000006
+            },
+            {
+              "actor": 4,
+              "class": "autocomplete",
+              "credited_damage": 188740.56459999998,
+              "damage_per_second": 20132.326890666664,
+              "first_3s": 46054.00290000003
+            },
+            {
+              "actor": 5,
+              "class": "orchestrator",
+              "credited_damage": 184875.14693801233,
+              "damage_per_second": 19720.01567338798,
+              "first_3s": 28323.09137800005
+            },
+            {
+              "actor": 6,
+              "class": "deployer",
+              "credited_damage": 243535.28680000018,
+              "damage_per_second": 25977.097258666687,
+              "first_3s": 187141.63595000014
+            },
+            {
+              "actor": 7,
+              "class": "pusher",
+              "credited_damage": 33976.38049820007,
+              "damage_per_second": 3624.147253141341,
+              "first_3s": 2439.83151
+            }
+          ],
+          "first_seen": 157784,
+          "killed_at": 158384,
+          "last_seen": 158384,
+          "seconds_from_first_seen": 9.375
+        }
+      },
+      "difficulty": 1,
+      "kills": [
+        1303,
+        671,
+        309,
+        767,
+        619,
+        12617,
+        389
+      ],
+      "map": "complex",
+      "objective_hp": [
+        700.0
+      ],
+      "phase": "won",
+      "projects": [
+        10,
+        1,
+        7,
+        6,
+        2,
+        11,
+        14,
+        8,
+        12
+      ],
+      "purchases": 245,
+      "size": 7,
+      "tick": 158384,
+      "votes": 63,
+      "wave": 36,
+      "wave_ticks": [
+        2511,
+        3463,
+        4443,
+        2012,
+        4417,
+        5781,
+        6849,
+        966,
+        5418,
+        7169,
+        8897,
+        1025,
+        5313,
+        6822,
+        8918,
+        2149,
+        3801,
+        5196,
+        6684,
+        1683,
+        4097,
+        5098,
+        6282,
+        1121,
+        3663,
+        4737,
+        6017,
+        1349,
+        4049,
+        5249,
+        6657,
+        572,
+        3841,
+        5060,
+        6469,
+        606
+      ]
+    },
+    {
+      "choices": 72,
+      "diagnostics": {
+        "all_players_zero": false,
+        "critical_zero": true,
+        "exam": null
+      },
+      "difficulty": 1,
+      "kills": [
+        65,
+        41,
+        69,
+        239,
+        169,
+        378,
+        90,
+        22
+      ],
+      "map": "complex",
+      "objective_hp": [
+        0.0
+      ],
+      "phase": "lost",
+      "projects": [
+        2
+      ],
+      "purchases": 32,
+      "size": 8,
+      "tick": 20203,
+      "votes": 8,
+      "wave": 6,
+      "wave_ticks": [
+        2568,
+        3456,
+        4445,
+        1958,
+        4583
+      ]
+    },
+    {
+      "choices": 0,
+      "diagnostics": {
+        "all_players_zero": false,
+        "critical_zero": true,
+        "exam": null
+      },
+      "difficulty": 1,
+      "kills": [
+        17
+      ],
+      "map": "twin",
+      "objective_hp": [
+        464.6,
+        0.0
+      ],
+      "phase": "lost",
+      "projects": [],
+      "purchases": 0,
+      "size": 1,
+      "tick": 1961,
+      "votes": 0,
+      "wave": 1,
+      "wave_ticks": []
+    },
+    {
+      "choices": 0,
+      "diagnostics": {
+        "all_players_zero": false,
+        "critical_zero": true,
+        "exam": null
+      },
+      "difficulty": 1,
+      "kills": [
+        34,
+        46
+      ],
+      "map": "twin",
+      "objective_hp": [
+        379.20007,
+        0.0
+      ],
+      "phase": "lost",
+      "projects": [],
+      "purchases": 0,
+      "size": 2,
+      "tick": 3973,
+      "votes": 0,
+      "wave": 1,
+      "wave_ticks": []
+    },
+    {
+      "choices": 0,
+      "diagnostics": {
+        "all_players_zero": false,
+        "critical_zero": true,
+        "exam": null
+      },
+      "difficulty": 1,
+      "kills": [
+        12,
+        30,
+        15
+      ],
+      "map": "twin",
+      "objective_hp": [
+        496.0,
+        0.0
+      ],
+      "phase": "lost",
+      "projects": [],
+      "purchases": 0,
+      "size": 3,
+      "tick": 3127,
+      "votes": 0,
+      "wave": 1,
+      "wave_ticks": []
+    },
+    {
+      "choices": 16,
+      "diagnostics": {
+        "all_players_zero": false,
+        "critical_zero": true,
+        "exam": null
+      },
+      "difficulty": 1,
+      "kills": [
+        123,
+        83,
+        122,
+        192
+      ],
+      "map": "twin",
+      "objective_hp": [
+        0.0,
+        304.00018
+      ],
+      "phase": "lost",
+      "projects": [],
+      "purchases": 8,
+      "size": 4,
+      "tick": 18897,
+      "votes": 0,
+      "wave": 3,
+      "wave_ticks": [
+        5585,
+        7631
+      ]
+    },
+    {
+      "choices": 35,
+      "diagnostics": {
+        "all_players_zero": false,
+        "critical_zero": true,
+        "exam": null
+      },
+      "difficulty": 1,
+      "kills": [
+        69,
+        84,
+        169,
+        229,
+        154
+      ],
+      "map": "twin",
+      "objective_hp": [
+        0.0,
+        103.802124
+      ],
+      "phase": "lost",
+      "projects": [
+        14
+      ],
+      "purchases": 15,
+      "size": 5,
+      "tick": 27583,
+      "votes": 5,
+      "wave": 5,
+      "wave_ticks": [
+        5897,
+        7191,
+        9369,
+        2185
+      ]
+    },
+    {
+      "choices": 42,
+      "diagnostics": {
+        "all_players_zero": false,
+        "critical_zero": true,
+        "exam": null
+      },
+      "difficulty": 1,
+      "kills": [
+        56,
+        34,
+        163,
+        146,
+        150,
+        176
+      ],
+      "map": "twin",
+      "objective_hp": [
+        0.0,
+        148.45998
+      ],
+      "phase": "lost",
+      "projects": [
+        1
+      ],
+      "purchases": 18,
+      "size": 6,
+      "tick": 29513,
+      "votes": 6,
+      "wave": 5,
+      "wave_ticks": [
+        5873,
+        7221,
+        9747,
+        2067
+      ]
+    },
+    {
+      "choices": 49,
+      "diagnostics": {
+        "all_players_zero": false,
+        "critical_zero": true,
+        "exam": null
+      },
+      "difficulty": 1,
+      "kills": [
+        49,
+        19,
+        108,
+        158,
+        137,
+        156,
+        117
+      ],
+      "map": "twin",
+      "objective_hp": [
+        384.74005,
+        0.0
+      ],
+      "phase": "lost",
+      "projects": [
+        11
+      ],
+      "purchases": 21,
+      "size": 7,
+      "tick": 29594,
+      "votes": 7,
+      "wave": 5,
+      "wave_ticks": [
+        6105,
+        7655,
+        9137,
+        2936
+      ]
+    },
+    {
+      "choices": 72,
+      "diagnostics": {
+        "all_players_zero": false,
+        "critical_zero": true,
+        "exam": null
+      },
+      "difficulty": 1,
+      "kills": [
+        76,
+        25,
+        110,
+        126,
+        143,
+        145,
+        97,
+        8
+      ],
+      "map": "twin",
+      "objective_hp": [
+        177.6501,
+        0.0
+      ],
+      "phase": "lost",
+      "projects": [
+        10
+      ],
+      "purchases": 40,
+      "size": 8,
+      "tick": 30254,
+      "votes": 8,
+      "wave": 5,
+      "wave_ticks": [
+        6073,
+        7495,
+        9621,
+        4549
+      ]
+    }
+  ],
+  "seed": 211
+}
