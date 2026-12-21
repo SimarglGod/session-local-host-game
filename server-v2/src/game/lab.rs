@@ -38,11 +38,13 @@ impl Game {
             .iter()
             .position(|t| t.key == case.enemy)
             .ok_or("unknown_enemy")?;
+        // The final exam has eight distinct movement cycles, not three.
+        let last_phase = if idx == 8 { 7 } else { 2 };
         if case.count > 1000
             || (idx < 9 && case.count > 9)
             || case.difficulty > 3
             || !(1..=3600).contains(&case.wave)
-            || case.phase > 2
+            || case.phase > last_phase
             || case.attack.is_some_and(|k| {
                 k >= if idx == 8 {
                     20
@@ -74,6 +76,7 @@ impl Game {
         self.reset(true);
         self.enemies.clear();
         self.rng = StdRng::seed_from_u64(case.seed as u64);
+        self.discharge_rng = StdRng::seed_from_u64(case.seed as u64);
         self.wave = case.wave;
         self.journal.trace = case.trace.then(Default::default);
         for j in 0..case.count {

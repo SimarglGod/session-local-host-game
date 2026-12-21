@@ -74,6 +74,9 @@ pub(super) struct Brain {
     haste: f32,
     intercept: u32,
     grown: f32,
+    steer_at: u32,
+    steer_angle: f32,
+    velocity: [f32; 2],
     born: u32,
 }
 fn ticks(t: f32) -> u32 {
@@ -259,15 +262,18 @@ impl Game {
             if ghost {
                 angle += side * 0.95;
             }
-            if matches!(e.art, "bug" | "discharge" | "dbrow" | "function") {
+            if e.art == "discharge" {
+                if now >= b.steer_at {
+                    b.steer_at = now + ticks(t.n("zig_t", 0.16));
+                    let spread = t.n("zig", 1.05);
+                    // Steering must replay from the scenario seed without consuming
+                    // random draws for other profiles, shop offers or combat events.
+                    b.steer_angle =
+                        aim + rand::Rng::random_range(&mut self.discharge_rng, -spread..=spread);
+                }
+                angle = b.steer_angle;
+            } else if matches!(e.art, "bug" | "dbrow" | "function") {
                 angle += match e.art {
-                    "discharge" => {
-                        if age / ticks(0.16) % 2 == 0 {
-                            1.05
-                        } else {
-                            -1.05
-                        }
-                    }
                     "function" => (age as f32 / 64.).sin() * 1.25,
                     _ => (age as f32 / 17.).sin() * 0.65,
                 };
@@ -628,13 +634,25 @@ impl Game {
                 b.detour = false;
             }
             let step = stride / HZ as f32;
-            let (mut nx, mut ny) = (e.x + step * angle.cos(), e.y + step * angle.sin());
+            let mut delta = [step * angle.cos(), step * angle.sin()];
+            if e.art == "discharge" {
+                for (offset, prior) in delta.iter_mut().zip(&mut b.velocity) {
+                    *prior += (*offset - *prior) * 0.45;
+                    *offset = *prior;
+                }
+            }
+            let (mut nx, mut ny) = (e.x + delta[0], e.y + delta[1]);
             if !ghost && (b.detour || !self.map.free(nx, ny, e.r)) {
                 b.detour = true;
                 if let Some((_, [a, b])) = self.flow.route(pos).or_else(|| self.flow.rejoin(pos)) {
                     let a = (b - e.y).atan2(a - e.x);
-                    nx = e.x + step * a.cos();
-                    ny = e.y + step * a.sin();
+                    let distance = if e.art == "discharge" {
+                        delta[0].hypot(delta[1])
+                    } else {
+                        step
+                    };
+                    nx = e.x + distance * a.cos();
+                    ny = e.y + distance * a.sin();
                 }
             }
             if !ghost

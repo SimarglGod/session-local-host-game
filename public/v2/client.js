@@ -134,7 +134,7 @@ function lobby(){
   $('diffLabel').hidden=!campaign;
   $('difficulty').disabled=state.host!==me.id;
   $('difficulty').value=state.run.difficulty;
-  $('mission').textContent=campaign?(state.mode==='campaign'?'Защитите разработчиков в 27 волнах и победите 9 преподавателей.':'Все семейства врагов с первой волны. После девятого этапа преподаватели выступают парами.'):state.mode==='sandbox'?'Хост управляет сценой через F2. Для спасения союзника удерживайте E.':
+  $('mission').textContent=campaign?(state.mode==='campaign'?'Защитите разработчиков в 36 волнах и победите 9 преподавателей.':'Все семейства врагов с первой волны. После девятого этапа преподаватели выступают парами.'):state.mode==='sandbox'?'Хост управляет сценой через F2. Для спасения союзника удерживайте E.':
     'Защитите '+(state.map_id==='twin'?'обоих разработчиков':'разработчика')+
     (state.mode==='drill'?' в трёх волнах по ':' в течение ')+config.limit/config.hz+' с. Для спасения союзника удерживайте E.';
   $('count').textContent=state.players.length+' / '+config.classes.length;

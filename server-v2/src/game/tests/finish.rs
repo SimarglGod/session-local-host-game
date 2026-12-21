@@ -78,6 +78,68 @@ fn teacher_formations_and_cleanup() {
     assert!(g.threats.iter().any(|a| a.source == other));
 }
 #[test]
+fn sandbox_replays_every_final_exam_attack_and_phase() {
+    let mut g = room("campus", Mode::Sandbox, 2);
+    let command = |enemy: &str, phase, attack| {
+        serde_json::from_value(json!({
+            "op":"scenario","case":{"map":"campus","count":1,"wave":36,
+                "difficulty":1,"enemy":enemy,"trace":true,"seed":211,
+                "phase":phase,"attack":attack}
+        }))
+        .unwrap()
+    };
+    let start = g.session;
+    assert_eq!(
+        g.command(2, start, command("chistoe_zlo", 7, 0)),
+        Err("host_only")
+    );
+    assert_eq!(
+        g.command(1, start, command("chistoe_zlo", 8, 0)),
+        Err("invalid_scenario")
+    );
+    assert_eq!(
+        g.command(1, start, command("chistoe_zlo", 0, 20)),
+        Err("invalid_scenario")
+    );
+    assert_eq!(
+        g.command(1, start, command("shizik", 3, 0)),
+        Err("invalid_scenario")
+    );
+    assert_eq!(
+        g.session, start,
+        "rejected requests must not reset the game"
+    );
+    let mut rows = Vec::new();
+    for (phase, attack) in (0..20).map(|k| (k % 8, k)) {
+        let mut results = Vec::new();
+        for _ in 0..2 {
+            g.command(1, g.session, command("chistoe_zlo", phase, attack))
+                .unwrap();
+            assert!(g.threats.is_empty() && g.bullets.is_empty());
+            for _ in 0..8 {
+                g.step();
+            }
+            assert!(
+                !g.threats.is_empty() || !g.bullets.is_empty(),
+                "attack {attack}"
+            );
+            let report = g.lab_report(1, g.session).unwrap();
+            let events = report["events"].as_array().unwrap();
+            let casts: Vec<_> = events.iter().filter(|e| e["kind"] == "exam_cast").collect();
+            assert_eq!(casts.len(), 1);
+            assert_eq!(casts[0]["tick"], 1);
+            assert_eq!(casts[0]["target"], attack);
+            assert_eq!(casts[0]["amount"].as_f64(), Some(phase as f64));
+            results
+                .push(json!({"events":events,"threats":g.threats.len(),"bullets":g.bullets.len()}));
+        }
+        assert_eq!(results[0], results[1]);
+        rows.push(json!({"phase":phase,"attack":attack,"result":results.remove(0)}));
+    }
+    evidence("exam-isolated.json", json!(rows));
+}
+
+#[test]
 fn sandbox_replays_accepted_inputs() {
     let mut g = lab("resistor");
     g.command(
@@ -751,6 +813,46 @@ fn shield_cards_in_combat() {
         result.insert(key, rows);
     }
     evidence("shield-cards.json", json!(result));
+}
+
+#[test]
+fn discharge_steers_with_seeded_inertia() {
+    fn trace(seed: u32) -> Vec<[f32; 2]> {
+        let mut g = room("campus", Mode::Sandbox, 1);
+        let mut scenario: lab::Scenario = serde_json::from_value(json!({
+            "map":"campus", "count":1, "wave":1, "difficulty":1,
+            "enemy":"discharge", "trace":true, "seed":seed,
+        }))
+        .unwrap();
+        let (_, x, y) = g.map.devs[0];
+        scenario.point = Some([x, y - 224.]);
+        g.experiment(1, scenario).unwrap();
+        let mut positions = Vec::new();
+        for _ in 0..=23 {
+            let e = &g.enemies[0];
+            positions.push([e.x, e.y]);
+            g.step();
+        }
+        positions
+    }
+    let a = trace(211);
+    assert_eq!(a, trace(211), "identical seed must replay identically");
+    assert_ne!(a, trace(813), "different seeds must change the trajectory");
+    let velocity = |i: usize| [a[i + 1][0] - a[i][0], a[i + 1][1] - a[i][1]];
+    let speed = |v: [f32; 2]| v[0].hypot(v[1]);
+    let first = velocity(0);
+    let second = velocity(1);
+    assert!(speed(first) > 0.);
+    assert!((speed(second) / speed(first) - 1.55).abs() < 0.002);
+    let cruise = velocity(10);
+    let turn = velocity(11);
+    let corrected = [turn[0] - 0.55 * cruise[0], turn[1] - 0.55 * cruise[1]];
+    assert!((speed(corrected) / speed(first) - 1.).abs() < 0.002);
+    assert!((turn[0] * cruise[1] - turn[1] * cruise[0]).abs() > 0.01);
+    evidence(
+        "discharge-trajectories.json",
+        json!({"211":a,"813":trace(813)}),
+    );
 }
 
 #[test]

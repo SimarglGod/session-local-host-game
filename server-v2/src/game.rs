@@ -542,6 +542,7 @@ pub struct Game {
     flow: Flow,
     spatial: Spatial,
     rng: StdRng,
+    discharge_rng: StdRng,
     journal: Journal,
     sweeps: Vec<abilities::Sweep>,
     field: specialists::Field,
@@ -568,6 +569,7 @@ impl Default for Game {
             objectives: vec![],
             spatial: Spatial::default(),
             rng: StdRng::seed_from_u64(211),
+            discharge_rng: StdRng::seed_from_u64(211),
             catalog: Catalog::load(),
             session: 1,
             tick: 0,
@@ -874,6 +876,7 @@ impl Game {
         self.wave_start = 0;
         self.objectives.clear();
         self.rng = StdRng::seed_from_u64(211);
+        self.discharge_rng = StdRng::seed_from_u64(211);
         self.enemies.clear();
         self.bullets.clear();
         self.threats.clear();

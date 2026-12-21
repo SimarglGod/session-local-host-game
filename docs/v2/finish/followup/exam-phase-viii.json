@@ -1,0 +1,24 @@
+[
+  {
+    "actor": 106,
+    "amount": 7,
+    "kind": "exam_cast",
+    "point": [
+      2020,
+      2160
+    ],
+    "target": 19,
+    "tick": 1
+  },
+  {
+    "actor": 106,
+    "amount": 7,
+    "kind": "exam_cast",
+    "point": [
+      2020,
+      2160
+    ],
+    "target": 19,
+    "tick": 1
+  }
+]

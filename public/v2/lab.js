@@ -10,6 +10,10 @@ const Lab = (() => {
       const i=f.enemy.selectedIndex;
       const list=i===8?Array.from({length:20},(_,k)=>'Экзамен '+(k+1)):i<8?['Опасные зоны','Залп',['Антилев','Many и Much','TRACE MODE','Рекурсия','Короткое замыкание','INSERT','Вражеские сети','Администратор'][i]]:['Первый приём'];
       f.attack.replaceChildren(new Option('Обычный бой',''),...list.map((s,k)=>new Option(s,k)));
+      const oldPhase=f.phase.value;
+      const phases=['I','II','III','IV','V','VI','VII','VIII'].slice(0,i===8?8:3);
+      f.phase.replaceChildren(...phases.map((name,k)=>new Option(name,k)));
+      f.phase.value=phases[Number(oldPhase)]?oldPhase:'0';
       f.count.max=i<9?9:1000;
       const note=$('enemyNote');
       note.textContent=({resistor:'Щит 13 из 26 · +8 в секунду в бою · сопротивление 25%. Мишень не восстанавливает щит.',inductor:'Поворачивает ваши снаряды на 0,2 радиана в радиусе 265.',acsource:'Веер из пяти снарядов движется по синусоиде.',capacitor:'После трёх секунд зарядки остановится и покажет область взрыва. Отойдите до кольцевого залпа.'})[f.enemy.value]||'';

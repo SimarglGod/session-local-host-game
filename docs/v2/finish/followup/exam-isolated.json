@@ -1,0 +1,928 @@
+[
+  {
+    "attack": 0,
+    "phase": 0,
+    "result": {
+      "bullets": 9,
+      "events": [
+        {
+          "actor": 106,
+          "amount": 0.0,
+          "kind": "exam_cast",
+          "point": [
+            2020.0,
+            2160.0
+          ],
+          "target": 0,
+          "tick": 1
+        }
+      ],
+      "threats": 0
+    }
+  },
+  {
+    "attack": 1,
+    "phase": 1,
+    "result": {
+      "bullets": 11,
+      "events": [
+        {
+          "actor": 106,
+          "amount": 1.0,
+          "kind": "exam_cast",
+          "point": [
+            2020.0,
+            2160.0
+          ],
+          "target": 1,
+          "tick": 1
+        }
+      ],
+      "threats": 0
+    }
+  },
+  {
+    "attack": 2,
+    "phase": 2,
+    "result": {
+      "bullets": 0,
+      "events": [
+        {
+          "actor": 106,
+          "amount": 2.0,
+          "kind": "exam_cast",
+          "point": [
+            2020.0,
+            2160.0
+          ],
+          "target": 2,
+          "tick": 1
+        },
+        {
+          "actor": 107,
+          "amount": 0.0,
+          "kind": "telegraph",
+          "point": [
+            1885.0,
+            2022.0
+          ],
+          "target": 0,
+          "tick": 1
+        },
+        {
+          "actor": 108,
+          "amount": 0.0,
+          "kind": "telegraph",
+          "point": [
+            1930.0,
+            2068.0
+          ],
+          "target": 0,
+          "tick": 1
+        },
+        {
+          "actor": 109,
+          "amount": 0.0,
+          "kind": "telegraph",
+          "point": [
+            1975.0,
+            2114.0
+          ],
+          "target": 0,
+          "tick": 1
+        },
+        {
+          "actor": 110,
+          "amount": 0.0,
+          "kind": "telegraph",
+          "point": [
+            2020.0,
+            2160.0
+          ],
+          "target": 0,
+          "tick": 1
+        }
+      ],
+      "threats": 4
+    }
+  },
+  {
+    "attack": 3,
+    "phase": 3,
+    "result": {
+      "bullets": 0,
+      "events": [
+        {
+          "actor": 106,
+          "amount": 3.0,
+          "kind": "exam_cast",
+          "point": [
+            2020.0,
+            2160.0
+          ],
+          "target": 3,
+          "tick": 1
+        },
+        {
+          "actor": 107,
+          "amount": 0.0,
+          "kind": "telegraph",
+          "point": [
+            2241.5986328125,
+            1943.21875
+          ],
+          "target": 0,
+          "tick": 1
+        },
+        {
+          "actor": 108,
+          "amount": 0.0,
+          "kind": "telegraph",
+          "point": [
+            2130.79931640625,
+            2051.609375
+          ],
+          "target": 0,
+          "tick": 1
+        },
+        {
+          "actor": 109,
+          "amount": 0.0,
+          "kind": "telegraph",
+          "point": [
+            1909.20068359375,
+            2268.390625
+          ],
+          "target": 0,
+          "tick": 1
+        },
+        {
+          "actor": 110,
+          "amount": 0.0,
+          "kind": "telegraph",
+          "point": [
+            1798.4014892578125,
+            2376.78125
+          ],
+          "target": 0,
+          "tick": 1
+        }
+      ],
+      "threats": 4
+    }
+  },
+  {
+    "attack": 4,
+    "phase": 4,
+    "result": {
+      "bullets": 16,
+      "events": [
+        {
+          "actor": 106,
+          "amount": 4.0,
+          "kind": "exam_cast",
+          "point": [
+            2020.0,
+            2160.0
+          ],
+          "target": 4,
+          "tick": 1
+        }
+      ],
+      "threats": 0
+    }
+  },
+  {
+    "attack": 5,
+    "phase": 5,
+    "result": {
+      "bullets": 7,
+      "events": [
+        {
+          "actor": 106,
+          "amount": 5.0,
+          "kind": "exam_cast",
+          "point": [
+            2020.0,
+            2160.0
+          ],
+          "target": 5,
+          "tick": 1
+        }
+      ],
+      "threats": 0
+    }
+  },
+  {
+    "attack": 6,
+    "phase": 6,
+    "result": {
+      "bullets": 0,
+      "events": [
+        {
+          "actor": 106,
+          "amount": 6.0,
+          "kind": "exam_cast",
+          "point": [
+            2020.0,
+            2160.0
+          ],
+          "target": 6,
+          "tick": 1
+        },
+        {
+          "actor": 107,
+          "amount": 0.0,
+          "kind": "telegraph",
+          "point": [
+            2137.985107421875,
+            2024.060546875
+          ],
+          "target": 0,
+          "tick": 1
+        },
+        {
+          "actor": 108,
+          "amount": 0.0,
+          "kind": "telegraph",
+          "point": [
+            2196.719482421875,
+            2194.20849609375
+          ],
+          "target": 0,
+          "tick": 1
+        },
+        {
+          "actor": 109,
+          "amount": 0.0,
+          "kind": "telegraph",
+          "point": [
+            2078.734375,
+            2330.147705078125
+          ],
+          "target": 0,
+          "tick": 1
+        },
+        {
+          "actor": 110,
+          "amount": 0.0,
+          "kind": "telegraph",
+          "point": [
+            1902.014892578125,
+            2295.939453125
+          ],
+          "target": 0,
+          "tick": 1
+        },
+        {
+          "actor": 111,
+          "amount": 0.0,
+          "kind": "telegraph",
+          "point": [
+            1843.280517578125,
+            2125.79150390625
+          ],
+          "target": 0,
+          "tick": 1
+        }
+      ],
+      "threats": 5
+    }
+  },
+  {
+    "attack": 7,
+    "phase": 7,
+    "result": {
+      "bullets": 9,
+      "events": [
+        {
+          "actor": 106,
+          "amount": 7.0,
+          "kind": "exam_cast",
+          "point": [
+            2020.0,
+            2160.0
+          ],
+          "target": 7,
+          "tick": 1
+        }
+      ],
+      "threats": 0
+    }
+  },
+  {
+    "attack": 8,
+    "phase": 0,
+    "result": {
+      "bullets": 10,
+      "events": [
+        {
+          "actor": 106,
+          "amount": 0.0,
+          "kind": "exam_cast",
+          "point": [
+            2020.0,
+            2160.0
+          ],
+          "target": 8,
+          "tick": 1
+        }
+      ],
+      "threats": 0
+    }
+  },
+  {
+    "attack": 9,
+    "phase": 1,
+    "result": {
+      "bullets": 0,
+      "events": [
+        {
+          "actor": 106,
+          "amount": 1.0,
+          "kind": "exam_cast",
+          "point": [
+            2020.0,
+            2160.0
+          ],
+          "target": 9,
+          "tick": 1
+        },
+        {
+          "actor": 107,
+          "amount": 0.0,
+          "kind": "telegraph",
+          "point": [
+            2020.0,
+            2160.0
+          ],
+          "target": 0,
+          "tick": 1
+        },
+        {
+          "actor": 108,
+          "amount": 0.0,
+          "kind": "telegraph",
+          "point": [
+            2183.0,
+            2323.0
+          ],
+          "target": 0,
+          "tick": 1
+        },
+        {
+          "actor": 109,
+          "amount": 0.0,
+          "kind": "telegraph",
+          "point": [
+            1857.0,
+            2323.0
+          ],
+          "target": 0,
+          "tick": 1
+        },
+        {
+          "actor": 110,
+          "amount": 0.0,
+          "kind": "telegraph",
+          "point": [
+            2183.0,
+            1997.0
+          ],
+          "target": 0,
+          "tick": 1
+        },
+        {
+          "actor": 111,
+          "amount": 0.0,
+          "kind": "telegraph",
+          "point": [
+            1857.0,
+            1997.0
+          ],
+          "target": 0,
+          "tick": 1
+        }
+      ],
+      "threats": 5
+    }
+  },
+  {
+    "attack": 10,
+    "phase": 2,
+    "result": {
+      "bullets": 12,
+      "events": [
+        {
+          "actor": 106,
+          "amount": 2.0,
+          "kind": "exam_cast",
+          "point": [
+            2020.0,
+            2160.0
+          ],
+          "target": 10,
+          "tick": 1
+        }
+      ],
+      "threats": 0
+    }
+  },
+  {
+    "attack": 11,
+    "phase": 3,
+    "result": {
+      "bullets": 14,
+      "events": [
+        {
+          "actor": 106,
+          "amount": 3.0,
+          "kind": "exam_cast",
+          "point": [
+            2020.0,
+            2160.0
+          ],
+          "target": 11,
+          "tick": 1
+        }
+      ],
+      "threats": 0
+    }
+  },
+  {
+    "attack": 12,
+    "phase": 4,
+    "result": {
+      "bullets": 0,
+      "events": [
+        {
+          "actor": 106,
+          "amount": 4.0,
+          "kind": "exam_cast",
+          "point": [
+            2020.0,
+            2160.0
+          ],
+          "target": 12,
+          "tick": 1
+        },
+        {
+          "actor": 107,
+          "amount": 0.0,
+          "kind": "telegraph",
+          "point": [
+            1756.601806640625,
+            2219.341552734375
+          ],
+          "target": 0,
+          "tick": 1
+        },
+        {
+          "actor": 108,
+          "amount": 0.0,
+          "kind": "telegraph",
+          "point": [
+            1959.762451171875,
+            2058.533447265625
+          ],
+          "target": 0,
+          "tick": 1
+        },
+        {
+          "actor": 109,
+          "amount": 0.0,
+          "kind": "telegraph",
+          "point": [
+            2198.21337890625,
+            1957.170166015625
+          ],
+          "target": 0,
+          "tick": 1
+        },
+        {
+          "actor": 110,
+          "amount": 0.0,
+          "kind": "telegraph",
+          "point": [
+            2128.373779296875,
+            2206.681396484375
+          ],
+          "target": 0,
+          "tick": 1
+        },
+        {
+          "actor": 111,
+          "amount": 0.0,
+          "kind": "telegraph",
+          "point": [
+            1995.0426025390625,
+            2428.843994140625
+          ],
+          "target": 0,
+          "tick": 1
+        }
+      ],
+      "threats": 5
+    }
+  },
+  {
+    "attack": 13,
+    "phase": 5,
+    "result": {
+      "bullets": 0,
+      "events": [
+        {
+          "actor": 106,
+          "amount": 5.0,
+          "kind": "exam_cast",
+          "point": [
+            2020.0,
+            2160.0
+          ],
+          "target": 13,
+          "tick": 1
+        },
+        {
+          "actor": 107,
+          "amount": 0.0,
+          "kind": "telegraph",
+          "point": [
+            1754.0,
+            2374.412109375
+          ],
+          "target": 0,
+          "tick": 1
+        },
+        {
+          "actor": 108,
+          "amount": 0.0,
+          "kind": "telegraph",
+          "point": [
+            1887.0,
+            2213.60302734375
+          ],
+          "target": 0,
+          "tick": 1
+        },
+        {
+          "actor": 109,
+          "amount": 0.0,
+          "kind": "telegraph",
+          "point": [
+            2020.0,
+            2160.0
+          ],
+          "target": 0,
+          "tick": 1
+        },
+        {
+          "actor": 110,
+          "amount": 0.0,
+          "kind": "telegraph",
+          "point": [
+            2153.0,
+            2213.60302734375
+          ],
+          "target": 0,
+          "tick": 1
+        },
+        {
+          "actor": 111,
+          "amount": 0.0,
+          "kind": "telegraph",
+          "point": [
+            2286.0,
+            2374.412109375
+          ],
+          "target": 0,
+          "tick": 1
+        }
+      ],
+      "threats": 5
+    }
+  },
+  {
+    "attack": 14,
+    "phase": 6,
+    "result": {
+      "bullets": 18,
+      "events": [
+        {
+          "actor": 106,
+          "amount": 6.0,
+          "kind": "exam_cast",
+          "point": [
+            2020.0,
+            2160.0
+          ],
+          "target": 14,
+          "tick": 1
+        }
+      ],
+      "threats": 0
+    }
+  },
+  {
+    "attack": 15,
+    "phase": 7,
+    "result": {
+      "bullets": 0,
+      "events": [
+        {
+          "actor": 106,
+          "amount": 7.0,
+          "kind": "exam_cast",
+          "point": [
+            2020.0,
+            2160.0
+          ],
+          "target": 15,
+          "tick": 1
+        },
+        {
+          "actor": 107,
+          "amount": 0.0,
+          "kind": "telegraph",
+          "point": [
+            1760.0,
+            2160.0
+          ],
+          "target": 0,
+          "tick": 1
+        },
+        {
+          "actor": 108,
+          "amount": 0.0,
+          "kind": "telegraph",
+          "point": [
+            2020.0,
+            1900.0
+          ],
+          "target": 0,
+          "tick": 1
+        },
+        {
+          "actor": 109,
+          "amount": 0.0,
+          "kind": "telegraph",
+          "point": [
+            1890.0,
+            2160.0
+          ],
+          "target": 0,
+          "tick": 1
+        },
+        {
+          "actor": 110,
+          "amount": 0.0,
+          "kind": "telegraph",
+          "point": [
+            2020.0,
+            2030.0
+          ],
+          "target": 0,
+          "tick": 1
+        },
+        {
+          "actor": 111,
+          "amount": 0.0,
+          "kind": "telegraph",
+          "point": [
+            2150.0,
+            2160.0
+          ],
+          "target": 0,
+          "tick": 1
+        },
+        {
+          "actor": 112,
+          "amount": 0.0,
+          "kind": "telegraph",
+          "point": [
+            2020.0,
+            2290.0
+          ],
+          "target": 0,
+          "tick": 1
+        },
+        {
+          "actor": 113,
+          "amount": 0.0,
+          "kind": "telegraph",
+          "point": [
+            2280.0,
+            2160.0
+          ],
+          "target": 0,
+          "tick": 1
+        },
+        {
+          "actor": 114,
+          "amount": 0.0,
+          "kind": "telegraph",
+          "point": [
+            2020.0,
+            2420.0
+          ],
+          "target": 0,
+          "tick": 1
+        }
+      ],
+      "threats": 8
+    }
+  },
+  {
+    "attack": 16,
+    "phase": 0,
+    "result": {
+      "bullets": 10,
+      "events": [
+        {
+          "actor": 106,
+          "amount": 0.0,
+          "kind": "exam_cast",
+          "point": [
+            2020.0,
+            2160.0
+          ],
+          "target": 16,
+          "tick": 1
+        }
+      ],
+      "threats": 0
+    }
+  },
+  {
+    "attack": 17,
+    "phase": 1,
+    "result": {
+      "bullets": 0,
+      "events": [
+        {
+          "actor": 106,
+          "amount": 1.0,
+          "kind": "exam_cast",
+          "point": [
+            2020.0,
+            2160.0
+          ],
+          "target": 17,
+          "tick": 1
+        },
+        {
+          "actor": 107,
+          "amount": 0.0,
+          "kind": "telegraph",
+          "point": [
+            1716.0,
+            2270.0
+          ],
+          "target": 0,
+          "tick": 1
+        },
+        {
+          "actor": 108,
+          "amount": 0.0,
+          "kind": "telegraph",
+          "point": [
+            1868.0,
+            2050.0
+          ],
+          "target": 0,
+          "tick": 1
+        },
+        {
+          "actor": 109,
+          "amount": 0.0,
+          "kind": "telegraph",
+          "point": [
+            2020.0,
+            2270.0
+          ],
+          "target": 0,
+          "tick": 1
+        },
+        {
+          "actor": 110,
+          "amount": 0.0,
+          "kind": "telegraph",
+          "point": [
+            2172.0,
+            2050.0
+          ],
+          "target": 0,
+          "tick": 1
+        },
+        {
+          "actor": 111,
+          "amount": 0.0,
+          "kind": "telegraph",
+          "point": [
+            2324.0,
+            2270.0
+          ],
+          "target": 0,
+          "tick": 1
+        }
+      ],
+      "threats": 5
+    }
+  },
+  {
+    "attack": 18,
+    "phase": 2,
+    "result": {
+      "bullets": 8,
+      "events": [
+        {
+          "actor": 106,
+          "amount": 2.0,
+          "kind": "exam_cast",
+          "point": [
+            2020.0,
+            2160.0
+          ],
+          "target": 18,
+          "tick": 1
+        },
+        {
+          "actor": 115,
+          "amount": 0.0,
+          "kind": "telegraph",
+          "point": [
+            2020.0,
+            2160.0
+          ],
+          "target": 0,
+          "tick": 1
+        }
+      ],
+      "threats": 1
+    }
+  },
+  {
+    "attack": 19,
+    "phase": 3,
+    "result": {
+      "bullets": 4,
+      "events": [
+        {
+          "actor": 106,
+          "amount": 3.0,
+          "kind": "exam_cast",
+          "point": [
+            2020.0,
+            2160.0
+          ],
+          "target": 19,
+          "tick": 1
+        },
+        {
+          "actor": 111,
+          "amount": 0.0,
+          "kind": "telegraph",
+          "point": [
+            1898.1187744140625,
+            2331.011474609375
+          ],
+          "target": 0,
+          "tick": 1
+        },
+        {
+          "actor": 112,
+          "amount": 0.0,
+          "kind": "telegraph",
+          "point": [
+            1848.9884033203125,
+            2038.1187744140625
+          ],
+          "target": 0,
+          "tick": 1
+        },
+        {
+          "actor": 113,
+          "amount": 0.0,
+          "kind": "telegraph",
+          "point": [
+            2141.881103515625,
+            1988.9884033203125
+          ],
+          "target": 0,
+          "tick": 1
+        },
+        {
+          "actor": 114,
+          "amount": 0.0,
+          "kind": "telegraph",
+          "point": [
+            2191.011474609375,
+            2281.88134765625
+          ],
+          "target": 0,
+          "tick": 1
+        }
+      ],
+      "threats": 4
+    }
+  }
+]
