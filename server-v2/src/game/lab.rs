@@ -93,6 +93,8 @@ impl Game {
             || case.attack.is_some_and(|k| {
                 k >= if idx == 8 {
                     20
+                } else if idx == 4 {
+                    4
                 } else if idx < 8 {
                     3
                 } else {

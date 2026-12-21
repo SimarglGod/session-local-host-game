@@ -134,6 +134,79 @@ fn teacher_eight_ram_cannot_hit_through_a_wall_or_repeat_on_one_player() {
 }
 
 #[test]
+fn bezumets_warns_before_turning_the_same_eight_projectiles_once() {
+    let mut g = room("campus", Mode::Sandbox, 1);
+    let cmd = serde_json::from_value(json!({"op":"scenario","case":{
+        "map":"campus","count":1,"wave":4,"difficulty":1,
+        "enemy":"bezumets","trace":true,"seed":211,"attack":3
+    }}))
+    .unwrap();
+    g.command(1, g.session, cmd).unwrap();
+    g.map.rects.clear();
+    let [x, y] = [1600., 1900.];
+    g.enemies[0].x = x;
+    g.enemies[0].y = y;
+    g.enemies[0].speed = 0.;
+    let source = g.enemies[0].id;
+    g.players.get_mut(&1).unwrap().spawn([x + 600., y]);
+    (g.objectives[0].x, g.objectives[0].y) = (x + 900., y);
+    g.step();
+    let shots: Vec<_> = g.bullets.iter().filter(|b| b.owner == source).collect();
+    assert_eq!(shots.len(), 8);
+    let right = shots
+        .iter()
+        .find(|b| b.vx > 249. && b.vy.abs() < 0.01)
+        .unwrap()
+        .id;
+    let hint = |g: &Game| {
+        g.field
+            .lines
+            .iter()
+            .filter(|l| l.kind == "teacher_j_after")
+            .count()
+    };
+    let shot = |g: &Game| {
+        g.bullets
+            .iter()
+            .find(|b| b.id == right)
+            .map(|b| ([b.x, b.y], [b.vx, b.vy], b.flight.changed))
+            .unwrap()
+    };
+    let turn = 59;
+    let warn = 36;
+    while g.tick < turn - 1 {
+        g.step();
+        assert_eq!(hint(&g), if g.tick >= warn { 8 } else { 0 });
+        let (_, v, changed) = shot(&g);
+        assert!(v[0] > 249. && v[1].abs() < 0.01 && changed == 0);
+    }
+    let before = shot(&g);
+    g.step();
+    let after = shot(&g);
+    assert_eq!(g.tick, turn);
+    assert_eq!(hint(&g), 0);
+    assert_eq!(after.2, turn);
+    assert!((after.0[0] - before.0[0]).abs() < 0.01 && after.0[1] > before.0[1]);
+    assert!(after.1[0].abs() < 0.01 && after.1[1] > 249.);
+    for _ in 0..30 {
+        g.step();
+        assert_eq!(shot(&g).1, after.1);
+        assert_eq!(hint(&g), 0);
+    }
+    evidence(
+        "teacher-v-complex-turn.json",
+        json!({
+            "launch_tick":1,"warning_tick":warn,"turn_tick":turn,"projectiles":shots_len(&g,source),
+            "velocity_before":before.1,"velocity_after":after.1,"changed":after.2,
+            "spot":before.0,
+        }),
+    );
+}
+fn shots_len(g: &Game, source: u32) -> usize {
+    g.bullets.iter().filter(|b| b.owner == source).count()
+}
+
+#[test]
 fn starets_spreads_warnings_but_a_live_player_can_walk_out_before_impact() {
     fn scene(spread: bool, evade: bool) -> Value {
         let mut g = room("campus", Mode::Sandbox, 2);
@@ -256,6 +329,14 @@ fn natural_teacher_cycles_keep_distinct_formations_and_exam_schedule() {
         let report = g.lab_report(1, g.session).unwrap();
         let events = report["events"].as_array().unwrap();
         let tick = |e: &Value| e["tick"].as_u64().unwrap() as u32;
+        if profile == "bezumets" {
+            let turn_casts: Vec<_> = events
+                .iter()
+                .filter(|e| e["kind"] == "teacher_j_cast")
+                .map(tick)
+                .collect();
+            assert_eq!(turn_casts, [6 * HZ + 1]);
+        }
         let formations: Vec<_> = events
             .iter()
             .filter(|e| e["kind"] == "formation")

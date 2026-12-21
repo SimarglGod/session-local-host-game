@@ -9,6 +9,7 @@ const Lab = (() => {
     f.enemy.onchange=()=>{
       const i=f.enemy.selectedIndex;
       const list=i===8?Array.from({length:20},(_,k)=>'Экзамен '+(k+1)):i<8?['Опасные зоны','Залп',['Антилев','Many и Much','TRACE MODE','Рекурсия','Короткое замыкание','INSERT','Вражеские сети','Администратор'][i]]:['Первый приём'];
+      if(i===4)list.push('Умножение на j');
       f.attack.replaceChildren(new Option('Обычный бой',''),...list.map((s,k)=>new Option(s,k)));
       const oldPhase=f.phase.value;
       const phases=['I','II','III','IV','V','VI','VII','VIII'].slice(0,i===8?8:3);

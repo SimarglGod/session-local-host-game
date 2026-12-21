@@ -30,6 +30,7 @@ pub(super) struct Flight {
     pub bounce: u32,
     pub redirects: u32,
     pub pierces: u32,
+    pub hostile_turn_at: u32,
 }
 #[derive(Default)]
 pub(super) struct Status {

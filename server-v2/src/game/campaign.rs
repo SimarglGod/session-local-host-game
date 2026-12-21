@@ -593,6 +593,46 @@ impl Game {
             if i == 8 {
                 continue;
             }
+            let complex_turn = i == 4
+                && match forced {
+                    Some(3) => self.tick == 1,
+                    Some(_) => false,
+                    None => phase == 0 && cycle % 4 == 2,
+                };
+            if complex_turn {
+                for j in 0..8 {
+                    let a = aim + std::f32::consts::TAU * j as f32 / 8.;
+                    let (ay, ax) = a.sin_cos();
+                    let [x, y] = [e.x + e.r * ax, e.y + e.r * ay];
+                    if !self.map.free(x, y, 6.) {
+                        continue;
+                    }
+                    self.next += 1;
+                    self.bullets.push(Bullet {
+                        flight: spam::Flight {
+                            start: self.tick,
+                            hostile_turn_at: self.tick + 58,
+                            power: 13.75,
+                            ..Default::default()
+                        },
+                        ignore: None,
+                        id: self.next,
+                        owner: e.id,
+                        kind: "hostile",
+                        r: 6.,
+                        x,
+                        y,
+                        vx: ax * 250.,
+                        vy: ay * 250.,
+                        expires: self.tick + 205,
+                    });
+                }
+                self.journal
+                    .record(self.tick, "teacher_j_cast", e.id, 0, [e.x, e.y], 8.);
+            }
+            if i == 4 && forced == Some(3) {
+                continue;
+            }
             let period = balance().period[i];
             let period = e.condition.interval(self.tick, period);
             if matches!(forced, Some(0 | 2))

@@ -252,6 +252,12 @@ const Scene = (() => {
         if(!active)sprite('ring',(l.start[0]+l.end[0])/2,(l.start[1]+l.end[1])/2,220,ink,0.42);
         continue;
       }
+      if(l.kind==='teacher_j_before'||l.kind==='teacher_j_after'){
+        const exit=l.kind==='teacher_j_after', ink=exit?'#b9a2ff':'#83d8ff';
+        segment(...l.start,...l.end,l.width,ink,exit?0.86:0.55);
+        if(exit)sprite('ring',...l.start,29,ink,0.84);
+        continue;
+      }
       if(l.kind==='pgadmin_grid'){
         const [x,y]=l.start, dx=l.end[0]-x, dy=l.end[1]-y;
         const n=Math.max(2,Math.round(Math.hypot(dx,dy)));

@@ -1,0 +1,19 @@
+{
+  "changed": 59,
+  "launch_tick": 1,
+  "projectiles": 8,
+  "spot": [
+    1884.65625,
+    1900.0
+  ],
+  "turn_tick": 59,
+  "velocity_after": [
+    -0.0,
+    250.0
+  ],
+  "velocity_before": [
+    250.0,
+    0.0
+  ],
+  "warning_tick": 36
+}

@@ -430,6 +430,41 @@ impl Game {
                     return false;
                 }
             }
+            if b.flight.hostile_turn_at > 0 && b.kind == "hostile" {
+                let turn = b.flight.hostile_turn_at;
+                if now >= turn {
+                    (b.vx, b.vy) = (-b.vy, b.vx);
+                    b.flight.changed = now;
+                    b.flight.hostile_turn_at = 0;
+                } else if turn - now <= 23 {
+                    let start = [b.x, b.y];
+                    let speed = b.vx.hypot(b.vy);
+                    let runway = speed * (turn - now) as f32 / HZ as f32;
+                    let heading = b.vy.atan2(b.vx);
+                    if self.map.distance(start, heading, runway, b.r) >= runway {
+                        let corner = [
+                            b.x + b.vx * (turn - now) as f32 / HZ as f32,
+                            b.y + b.vy * (turn - now) as f32 / HZ as f32,
+                        ];
+                        let exit = heading + std::f32::consts::FRAC_PI_2;
+                        let lane = self.map.distance(corner, exit, 72., b.r);
+                        self.field.lines.push(specialists::Line {
+                            start,
+                            end: corner,
+                            width: 3.,
+                            kind: "teacher_j_before",
+                            until: now + 1,
+                        });
+                        self.field.lines.push(specialists::Line {
+                            start: corner,
+                            end: [corner[0] + lane * exit.cos(), corner[1] + lane * exit.sin()],
+                            width: 5.,
+                            kind: "teacher_j_after",
+                            until: now + 1,
+                        });
+                    }
+                }
+            }
             while first_live < self.enemies.len() && self.enemies[first_live].hp <= 0. {
                 first_live += 1;
             }
