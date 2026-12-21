@@ -1,0 +1,658 @@
+[
+  {
+    "name": "control",
+    "seed": 3,
+    "first": 27,
+    "arcHits": [
+      {
+        "target": 107,
+        "hp": 42
+      },
+      {
+        "target": 106,
+        "hp": 42
+      },
+      {
+        "target": 108,
+        "hp": 42
+      }
+    ],
+    "immobile": [],
+    "controlled": []
+  },
+  {
+    "name": "control",
+    "seed": 9,
+    "first": 27,
+    "arcHits": [
+      {
+        "target": 107,
+        "hp": 42
+      },
+      {
+        "target": 106,
+        "hp": 42
+      },
+      {
+        "target": 108,
+        "hp": 42
+      }
+    ],
+    "immobile": [],
+    "controlled": []
+  },
+  {
+    "name": "control",
+    "seed": 18,
+    "first": 27,
+    "arcHits": [
+      {
+        "target": 107,
+        "hp": 42
+      },
+      {
+        "target": 106,
+        "hp": 42
+      },
+      {
+        "target": 108,
+        "hp": 42
+      }
+    ],
+    "immobile": [],
+    "controlled": []
+  },
+  {
+    "name": "control",
+    "seed": 24,
+    "first": 28,
+    "arcHits": [
+      {
+        "target": 107,
+        "hp": 42
+      },
+      {
+        "target": 106,
+        "hp": 42
+      },
+      {
+        "target": 108,
+        "hp": 42
+      }
+    ],
+    "immobile": [],
+    "controlled": []
+  },
+  {
+    "name": "control",
+    "seed": 51,
+    "first": 27,
+    "arcHits": [
+      {
+        "target": 107,
+        "hp": 42
+      },
+      {
+        "target": 106,
+        "hp": 42
+      },
+      {
+        "target": 108,
+        "hp": 42
+      }
+    ],
+    "immobile": [],
+    "controlled": []
+  },
+  {
+    "name": "control",
+    "seed": 211,
+    "first": 28,
+    "arcHits": [
+      {
+        "target": 107,
+        "hp": 42
+      },
+      {
+        "target": 106,
+        "hp": 42
+      },
+      {
+        "target": 108,
+        "hp": 42
+      }
+    ],
+    "immobile": [],
+    "controlled": []
+  },
+  {
+    "name": "control",
+    "seed": 419,
+    "first": 27,
+    "arcHits": [
+      {
+        "target": 107,
+        "hp": 42
+      },
+      {
+        "target": 106,
+        "hp": 42
+      },
+      {
+        "target": 108,
+        "hp": 42
+      }
+    ],
+    "immobile": [],
+    "controlled": []
+  },
+  {
+    "name": "control",
+    "seed": 741,
+    "first": 27,
+    "arcHits": [
+      {
+        "target": 107,
+        "hp": 42
+      },
+      {
+        "target": 106,
+        "hp": 42
+      },
+      {
+        "target": 108,
+        "hp": 42
+      }
+    ],
+    "immobile": [],
+    "controlled": []
+  },
+  {
+    "name": "stun",
+    "seed": 3,
+    "first": 27,
+    "arcHits": [
+      {
+        "target": 107,
+        "hp": 42
+      },
+      {
+        "target": 106,
+        "hp": 42
+      },
+      {
+        "target": 108,
+        "hp": 42
+      }
+    ],
+    "immobile": [
+      106
+    ],
+    "controlled": []
+  },
+  {
+    "name": "stun",
+    "seed": 9,
+    "first": 27,
+    "arcHits": [
+      {
+        "target": 107,
+        "hp": 42
+      },
+      {
+        "target": 106,
+        "hp": 42
+      },
+      {
+        "target": 108,
+        "hp": 42
+      }
+    ],
+    "immobile": [],
+    "controlled": []
+  },
+  {
+    "name": "stun",
+    "seed": 18,
+    "first": 27,
+    "arcHits": [
+      {
+        "target": 107,
+        "hp": 42
+      },
+      {
+        "target": 106,
+        "hp": 42
+      },
+      {
+        "target": 108,
+        "hp": 42
+      }
+    ],
+    "immobile": [
+      107,
+      108
+    ],
+    "controlled": []
+  },
+  {
+    "name": "stun",
+    "seed": 24,
+    "first": 27,
+    "arcHits": [
+      {
+        "target": 107,
+        "hp": 42
+      },
+      {
+        "target": 106,
+        "hp": 42
+      },
+      {
+        "target": 108,
+        "hp": 42
+      }
+    ],
+    "immobile": [
+      106,
+      108
+    ],
+    "controlled": []
+  },
+  {
+    "name": "stun",
+    "seed": 51,
+    "first": 27,
+    "arcHits": [
+      {
+        "target": 107,
+        "hp": 42
+      },
+      {
+        "target": 106,
+        "hp": 42
+      },
+      {
+        "target": 108,
+        "hp": 42
+      }
+    ],
+    "immobile": [
+      106,
+      108
+    ],
+    "controlled": []
+  },
+  {
+    "name": "stun",
+    "seed": 211,
+    "first": 27,
+    "arcHits": [
+      {
+        "target": 107,
+        "hp": 42
+      },
+      {
+        "target": 106,
+        "hp": 42
+      },
+      {
+        "target": 108,
+        "hp": 42
+      }
+    ],
+    "immobile": [],
+    "controlled": []
+  },
+  {
+    "name": "stun",
+    "seed": 419,
+    "first": 27,
+    "arcHits": [
+      {
+        "target": 107,
+        "hp": 42
+      },
+      {
+        "target": 106,
+        "hp": 42
+      },
+      {
+        "target": 108,
+        "hp": 42
+      }
+    ],
+    "immobile": [
+      107,
+      106,
+      108
+    ],
+    "controlled": []
+  },
+  {
+    "name": "stun",
+    "seed": 741,
+    "first": 27,
+    "arcHits": [
+      {
+        "target": 107,
+        "hp": 42
+      },
+      {
+        "target": 106,
+        "hp": 42
+      },
+      {
+        "target": 108,
+        "hp": 42
+      }
+    ],
+    "immobile": [
+      107,
+      106,
+      108
+    ],
+    "controlled": []
+  },
+  {
+    "name": "charm",
+    "seed": 3,
+    "first": 27,
+    "arcHits": [
+      {
+        "target": 107,
+        "hp": 42
+      },
+      {
+        "target": 106,
+        "hp": 42
+      },
+      {
+        "target": 108,
+        "hp": 42
+      },
+      {
+        "target": 107,
+        "hp": 24
+      }
+    ],
+    "immobile": [],
+    "controlled": [
+      106
+    ]
+  },
+  {
+    "name": "charm",
+    "seed": 9,
+    "first": 27,
+    "arcHits": [
+      {
+        "target": 107,
+        "hp": 42
+      },
+      {
+        "target": 106,
+        "hp": 42
+      },
+      {
+        "target": 108,
+        "hp": 42
+      }
+    ],
+    "immobile": [],
+    "controlled": []
+  },
+  {
+    "name": "charm",
+    "seed": 18,
+    "first": 27,
+    "arcHits": [
+      {
+        "target": 107,
+        "hp": 42
+      },
+      {
+        "target": 106,
+        "hp": 42
+      },
+      {
+        "target": 108,
+        "hp": 42
+      },
+      {
+        "target": 106,
+        "hp": 24
+      },
+      {
+        "target": 106,
+        "hp": 24
+      }
+    ],
+    "immobile": [],
+    "controlled": [
+      107,
+      108
+    ]
+  },
+  {
+    "name": "charm",
+    "seed": 24,
+    "first": 27,
+    "arcHits": [
+      {
+        "target": 107,
+        "hp": 42
+      },
+      {
+        "target": 106,
+        "hp": 42
+      },
+      {
+        "target": 108,
+        "hp": 42
+      },
+      {
+        "target": 107,
+        "hp": 24
+      },
+      {
+        "target": 113,
+        "hp": 24
+      }
+    ],
+    "immobile": [],
+    "controlled": [
+      106,
+      108
+    ]
+  },
+  {
+    "name": "charm",
+    "seed": 51,
+    "first": 27,
+    "arcHits": [
+      {
+        "target": 107,
+        "hp": 42
+      },
+      {
+        "target": 106,
+        "hp": 42
+      },
+      {
+        "target": 108,
+        "hp": 42
+      },
+      {
+        "target": 107,
+        "hp": 24
+      },
+      {
+        "target": 113,
+        "hp": 24
+      }
+    ],
+    "immobile": [],
+    "controlled": [
+      106,
+      108
+    ]
+  },
+  {
+    "name": "charm",
+    "seed": 211,
+    "first": 27,
+    "arcHits": [
+      {
+        "target": 107,
+        "hp": 42
+      },
+      {
+        "target": 106,
+        "hp": 42
+      },
+      {
+        "target": 108,
+        "hp": 42
+      }
+    ],
+    "immobile": [],
+    "controlled": []
+  },
+  {
+    "name": "charm",
+    "seed": 419,
+    "first": 27,
+    "arcHits": [
+      {
+        "target": 107,
+        "hp": 42
+      },
+      {
+        "target": 106,
+        "hp": 42
+      },
+      {
+        "target": 108,
+        "hp": 42
+      },
+      {
+        "target": 109,
+        "hp": 24
+      },
+      {
+        "target": 112,
+        "hp": 24
+      },
+      {
+        "target": 113,
+        "hp": 24
+      }
+    ],
+    "immobile": [],
+    "controlled": [
+      106,
+      107,
+      108
+    ]
+  },
+  {
+    "name": "charm",
+    "seed": 741,
+    "first": 27,
+    "arcHits": [
+      {
+        "target": 107,
+        "hp": 42
+      },
+      {
+        "target": 106,
+        "hp": 42
+      },
+      {
+        "target": 108,
+        "hp": 42
+      },
+      {
+        "target": 109,
+        "hp": 24
+      },
+      {
+        "target": 112,
+        "hp": 24
+      },
+      {
+        "target": 113,
+        "hp": 24
+      }
+    ],
+    "immobile": [],
+    "controlled": [
+      106,
+      107,
+      108
+    ]
+  },
+  {
+    "name": "crossing-control",
+    "seed": 211,
+    "first": 52,
+    "arcHits": [
+      {
+        "target": 107,
+        "hp": 42
+      },
+      {
+        "target": 106,
+        "hp": 42
+      },
+      {
+        "target": 108,
+        "hp": 42
+      }
+    ],
+    "immobile": [],
+    "controlled": []
+  },
+  {
+    "name": "crossing",
+    "seed": 211,
+    "first": 52,
+    "arcHits": [
+      {
+        "target": 107,
+        "hp": 42
+      },
+      {
+        "target": 106,
+        "hp": 42
+      },
+      {
+        "target": 108,
+        "hp": 42
+      },
+      {
+        "target": 109,
+        "hp": 42
+      },
+      {
+        "target": 111,
+        "hp": 42
+      },
+      {
+        "target": 108,
+        "hp": 42
+      },
+      {
+        "target": 109,
+        "hp": 42
+      },
+      {
+        "target": 111,
+        "hp": 42
+      }
+    ],
+    "immobile": [],
+    "controlled": []
+  }
+]
