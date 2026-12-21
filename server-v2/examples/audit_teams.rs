@@ -263,6 +263,12 @@ fn campaign(
     let mut side = 0;
     let mut exam = ExamAudit::default();
     let mut trace = ExamTrace::default();
+    let mut census_gap = None;
+    let inspect = std::env::var_os("SESSION_AUDIT_WAVE_CENSUS").is_some();
+    let horizon = std::env::var("SESSION_AUDIT_MAX_SECONDS").map_or(3600u32, |s| {
+        s.parse().expect("invalid audit horizon (seconds)")
+    });
+    assert!((1..=14400).contains(&horizon));
 
     let mut kills = vec![];
     let priority = |k: &str, hp: u64| {
@@ -285,7 +291,7 @@ fn campaign(
             _ => 85,
         }
     };
-    for _ in 0..HZ * 3600 {
+    for _ in 0..HZ * horizon {
         if matches!(g.phase, "won" | "lost") {
             break;
         }
@@ -293,6 +299,12 @@ fn campaign(
         if g.phase == "practice" && wave != last_wave {
             last_wave = wave;
             start = g.tick;
+            if inspect {
+                let (active, pending, remaining) = g.offline_enemy_census();
+                eprintln!(
+                    "wave {wave} starts at {start}: {active} active + {pending} pending = {remaining}"
+                );
+            }
             assert_eq!(g.run.projects.len() as u32, wave / 4);
             if detailed && wave == 36 {
                 let view = g.snapshot();
@@ -433,6 +445,14 @@ fn campaign(
             }
         }
         g.step();
+        if inspect && g.phase == "practice" {
+            let (active, pending, remaining) = g.offline_enemy_census();
+            if census_gap.is_none() && active + pending != remaining as usize {
+                census_gap = Some(json!({"tick":g.tick,"wave":g.wave,"alive":active,
+                    "pending":pending,"remaining":remaining}));
+                eprintln!("first census gap: {}", census_gap.as_ref().unwrap());
+            }
+        }
         if trace.boss.is_some() {
             let (dropped, rows) = g.drain_offline_combat_trace();
             trace.collect(dropped, rows);
@@ -495,6 +515,12 @@ fn campaign(
                 .all(|p| p["hp"].as_f64() == Some(0.));
             result["diagnostics"] = json!({"critical_zero":critical_zero,
                 "all_players_zero":all_players_zero,"exam":exam.result(party)});
+        }
+        if inspect {
+            let (alive, pending, remaining) = g.offline_enemy_census();
+            result["wave_census"] = json!({"active":alive,"pending":pending,
+                "remaining":remaining,"first_gap":census_gap,"wave_started":start,"horizon_seconds":horizon,
+                "enemies":final_state["enemies"].as_array().unwrap().iter().take(6).collect::<Vec<_>>()});
         }
         if let Some(data) = trace.result() {
             result["exam_trace"] = data;

@@ -978,10 +978,37 @@ fn shoot(
     };
     let range = range * (1. + p.bonus("deployer.range"));
     let rate = freq * u.building.rate * (p.rate() - p.stats.aura.rate + u.aura.rate);
+    if !rate.is_finite() || rate <= 0. {
+        return;
+    }
     u.cooldown = (u.cooldown - rate / HZ as f32).max(-rate / HZ as f32);
     if u.cooldown > 0. {
         return;
     }
+    let volleys = (-u.cooldown).ceil().max(1.) as u32;
+    for _ in 0..volleys {
+        if !shoot_volley(
+            u, p, enemies, t, map, log, lines, strikes, range, rate, base,
+        ) {
+            break;
+        }
+    }
+}
+
+fn shoot_volley(
+    u: &mut Unit,
+    p: &Player,
+    enemies: &mut [Enemy],
+    t: u32,
+    map: &Map,
+    log: &mut Journal,
+    lines: &mut Vec<Line>,
+    strikes: &mut Vec<Strike>,
+    range: f32,
+    rate: f32,
+    base: f32,
+) -> bool {
+    let w = |k| p.skill(k) as f32;
     let mut targets: Vec<_> = enemies
         .iter()
         .enumerate()
@@ -1011,7 +1038,7 @@ fn shoot(
         .collect();
     if targets.is_empty() {
         u.building.chain = u.building.chain.saturating_sub(2);
-        return;
+        return false;
     }
     u.cooldown += 1.;
     if u.building.last_shot != 0 && t - u.building.last_shot <= (HZ as f32 / rate).ceil() as u32 + 1
@@ -1071,33 +1098,113 @@ fn shoot(
                 kind: if laser { "laser_link_shot" } else { "turret" },
                 until: t + if laser { HZ / 5 } else { 5 },
             });
-            for (index, e) in enemies.iter_mut().enumerate() {
-                if e.hp <= 0.
-                    || index != i
-                        && (!laser
-                            || w(48) == 0.
-                            || contact([u.x, u.y], end, [e.x, e.y], e.r + 2.).is_none())
-                {
-                    continue;
+            if laser && w(48) > 0. {
+                for (index, e) in enemies.iter_mut().enumerate() {
+                    if index == i || contact([u.x, u.y], end, [e.x, e.y], e.r + 2.).is_some() {
+                        shoot_hit(u, p, e, t, damage, laser, log);
+                    }
                 }
-                let old = e.hp;
-                if laser {
-                    e.condition.laser += 0.2 * w(49);
-                } else if w(38) > 0. {
-                    e.status.slow = 0.2;
-                    e.status.slow_until = t + HZ;
-                }
-                let bonus = if laser { 0. } else { 0.25 * w(36) };
-                e.armored_hit(
-                    t,
-                    p.id,
-                    damage,
-                    bonus.min(1.),
-                    (bonus, "building", u.id),
-                    log,
-                );
-                credit(u, p, old, e);
+            } else {
+                // A direct barrel already chose the target. No second walk
+                // over the entire enemy roster for every visible tracer.
+                shoot_hit(u, p, &mut enemies[i], t, damage, laser, log);
             }
+        }
+    }
+    true
+}
+
+fn shoot_hit(
+    u: &mut Unit,
+    p: &Player,
+    e: &mut Enemy,
+    tick: u32,
+    damage: f32,
+    laser: bool,
+    log: &mut Journal,
+) {
+    if e.hp <= 0. {
+        return;
+    }
+    let old = e.hp;
+    if laser {
+        e.condition.laser += 0.2 * p.skill(49) as f32;
+    } else if p.skill(38) > 0 {
+        e.status.slow = 0.2;
+        e.status.slow_until = tick + HZ;
+    }
+    let bonus = if laser { 0. } else { 0.25 * p.skill(36) as f32 };
+    e.armored_hit(
+        tick,
+        p.id,
+        damage,
+        bonus.min(1.),
+        (bonus, "building", u.id),
+        log,
+    );
+    credit(u, p, old, e);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn megastructure_counts_full_sets_and_one_server_in_the_linked_component() {
+        fn measure(sets: usize, server: bool, connected: bool, mega: bool) -> (f32, f32) {
+            let mut p = Player {
+                class: Some(5),
+                ..Default::default()
+            };
+            for key in ["deployer.wave.022", "deployer.boss.014"] {
+                p.levels.insert(key.into(), 1);
+            }
+            if mega {
+                p.levels.insert("deployer.boss.001".into(), 1);
+            }
+            p.refresh_build();
+            let mut units: Vec<_> = (0..sets * 8)
+                .map(|i| {
+                    let x = 1700. + 44. * (i % 6) as f32;
+                    let y = 2060. + 44. * (i / 6) as f32;
+                    let mut u = Unit::new(i as u32 + 1, 1, true, [x, y]);
+                    u.profile = (i % 8) as u32;
+                    u
+                })
+                .collect();
+            let mut cache = Network::default();
+            let mut lines = vec![];
+            graph(&mut units, &p, 1, &mut lines, &mut cache);
+            if server {
+                let mut u = Unit::new(100, 1, true, [1700., 2016.]);
+                u.profile = 8;
+                units.push(u);
+                lines.clear();
+                graph(&mut units, &p, 2, &mut lines, &mut cache);
+                assert_eq!(units[0].component, units.last().unwrap().component);
+                if !connected {
+                    units.last_mut().unwrap().x += 900.;
+                    lines.clear();
+                    graph(&mut units, &p, 3, &mut lines, &mut cache);
+                    assert_ne!(units[0].component, units.last().unwrap().component);
+                }
+            }
+            (units[0].max_hp, units[0].building.effect)
+        }
+        let close = |value: f32, expected: f32| {
+            assert!((value - expected).abs() < 0.00001, "{value} != {expected}")
+        };
+        for (sets, mult) in [(1, 2.4), (2, 3.8), (3, 5.2)] {
+            let base = measure(sets, false, false, false);
+            let standalone = measure(sets, false, false, true);
+            let server = measure(sets, true, true, true);
+            let severed = measure(sets, true, false, true);
+            close(standalone.0 / base.0, mult);
+            close(standalone.1 / base.1, mult);
+            close(server.0 / base.0, mult + 0.2);
+            close(server.1 / base.1, (mult + 0.2) * 2.);
+            close(severed.0 / base.0, mult);
+            close(severed.1 / base.1, mult);
         }
     }
 }

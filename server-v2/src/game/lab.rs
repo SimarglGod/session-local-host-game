@@ -22,6 +22,16 @@ pub struct Scenario {
     pub stationary: bool,
 }
 impl Game {
+    /// Remaining wave counters for offline calibration. Pending enemies are
+    /// intentionally absent from packets sent to players.
+    pub fn offline_enemy_census(&self) -> (usize, usize, u32) {
+        (
+            self.enemies.len(),
+            self.run.pending.len(),
+            self.run.remaining,
+        )
+    }
+
     /// Set a campaign seed for the offline survey. The game protocol has no
     /// command for this; a normal server always retains its standard seed.
     pub fn set_offline_campaign_seed(&mut self, seed: u64) -> Result<()> {

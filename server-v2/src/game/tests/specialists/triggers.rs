@@ -487,6 +487,83 @@ fn artillery_clears_obstruction_and_splits_salvo() {
     }
 }
 #[test]
+fn turret_adds_ten_independently_aimed_barrels_in_either_learning_order() {
+    for inverse in [false, true] {
+        for independent in [false, true] {
+            let mut g = fixture(5);
+            let mut counts = [("deployer.wave.034", 5, 1), ("deployer.wave.035", 1, 4)];
+            if inverse {
+                counts.reverse();
+            }
+            let mut barrels = 1;
+            assert_eq!(g.players[&1].barrels(), barrels);
+            for (key, levels, each) in counts {
+                for _ in 0..levels {
+                    give(&mut g, key, 1);
+                    barrels += each;
+                    assert_eq!(g.players[&1].barrels(), barrels);
+                }
+            }
+            if independent {
+                give(&mut g, "deployer.wave.037", 1);
+            }
+            for y in [1980., 2050., 2120.] {
+                enemy(&mut g, 2100.);
+                g.enemies.last_mut().unwrap().y = y;
+            }
+            place(&mut g, 0, 100.);
+            let u = &g.field.units[0];
+            assert_eq!(u.barrels, 10);
+            assert_eq!(u.barrel_angles.len(), 10);
+            assert_eq!(
+                g.journal
+                    .events
+                    .iter()
+                    .filter(|e| e.kind == "enemy_hit")
+                    .count(),
+                10
+            );
+            assert_eq!(
+                g.enemies.iter().map(|e| 10000. - e.hp).collect::<Vec<_>>(),
+                if independent {
+                    [36., 48., 36.]
+                } else {
+                    [0., 120., 0.]
+                }
+            );
+            assert_eq!(
+                g.field.lines.iter().filter(|l| l.kind == "turret").count(),
+                10
+            );
+        }
+    }
+}
+
+#[test]
+fn turret_does_not_drop_high_frequency_shots_or_bank_them_without_targets() {
+    for (tonic, expected) in [(0., 2), (63., 96), (127., 192)] {
+        let mut g = fixture(5);
+        g.players.get_mut(&1).unwrap().stats.tonic.rate = tonic;
+        place(&mut g, 0, 100.);
+        g.players.get_mut(&1).unwrap().control.press = false;
+        for _ in 0..2 * HZ {
+            g.tick += 1;
+            g.specialists();
+        }
+        enemy(&mut g, 2120.);
+        for _ in 0..HZ {
+            g.tick += 1;
+            g.specialists();
+        }
+        assert_eq!(
+            10000. - g.enemies[0].hp,
+            12. * expected as f32,
+            "tonic={tonic}"
+        );
+    }
+}
+
+#[test]
 fn fifty_turret_kills_grant_one_level() {
     let mut g = fixture(5);
     give(&mut g, "deployer.boss.004", 1);
