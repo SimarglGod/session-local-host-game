@@ -433,14 +433,14 @@ fn homework_pulse_tracks_its_source_and_does_not_stack() {
         );
         assert!(!g.field.lines.iter().any(|l| l.kind == "homework_pulse"));
         hit(g, 129);
-        assert!(g.field.lines.iter().any(|l| {
-            l.kind == "homework_pulse" && l.width == 330. && l.until == 129 + HZ / 2
-        }));
+        assert!(
+            g.field.lines.iter().any(|l| {
+                l.kind == "homework_pulse" && l.width == 330. && l.until == 129 + HZ / 2
+            })
+        );
         let ally = &g.enemies[1];
         assert!(g.field.lines.iter().any(|l| {
-            l.kind == "homework_link"
-                && l.end == [ally.x, ally.y]
-                && l.until == 129 + HZ / 4
+            l.kind == "homework_link" && l.end == [ally.x, ally.y] && l.until == 129 + HZ / 4
         }));
     }
     let single = hit(&mut one, 175);

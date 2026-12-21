@@ -1923,6 +1923,7 @@ fn army_offensive_modules_change_an_allied_projectile_and_shot_frequency() {
         g.players.get_mut(&2).unwrap().fire = true;
         g.tick = 2;
         g.army_support();
+        g.before_combat();
         g.abilities();
         assert_eq!(g.bullets.iter().filter(|b| b.owner == 2).count(), 1);
         g.players.get_mut(&2).unwrap().fire = false;
@@ -1936,7 +1937,10 @@ fn army_offensive_modules_change_an_allied_projectile_and_shot_frequency() {
     }
     for (level, damage) in [0, 1, 3, 5].into_iter().zip(&damages) {
         let expected = damages[0] * (1. + 0.1 * level as f32);
-        assert!((damage - expected).abs() < 0.005);
+        assert!(
+            (damage - expected).abs() < 0.005,
+            "rank {level}: {damage} HP, expected {expected}"
+        );
     }
     let mut counts = vec![];
     for level in [0, 1, 3, 5] {
