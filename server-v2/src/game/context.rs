@@ -959,6 +959,9 @@ impl Player {
 }
 
 #[cfg(test)]
+mod probes;
+
+#[cfg(test)]
 mod tests {
     use super::*;
     fn shape(key: u32, a: [f32; 2], b: [f32; 2], r: f32, orb: bool) -> Shape {
