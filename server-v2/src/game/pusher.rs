@@ -525,6 +525,10 @@ impl Player {
         }
     }
 }
+fn pusher_hostile(e: &Enemy, now: u32) -> bool {
+    e.hp > 0. && (e.boss || e.signal.until <= now)
+}
+
 impl Game {
     pub(super) fn pusher(&mut self) {
         let now = self.tick;
@@ -543,10 +547,10 @@ impl Game {
             let n = self
                 .enemies
                 .iter()
-                .filter(|e| e.hp > 0. && (e.x - q.x).hypot(e.y - q.y) <= q.r + e.r)
+                .filter(|e| pusher_hostile(e, now) && (e.x - q.x).hypot(e.y - q.y) <= q.r + e.r)
                 .count();
             q.r = base * (1. + 0.05 * p.skill(56) as f32 * n as f32).sqrt();
-            for e in self.enemies.iter_mut().filter(|e| e.hp > 0.) {
+            for e in self.enemies.iter_mut().filter(|e| pusher_hostile(e, now)) {
                 let d = (q.x - e.x).hypot(q.y - e.y);
                 if d > q.r + e.r {
                     continue;
@@ -583,7 +587,7 @@ impl Game {
             .enemies
             .iter()
             .enumerate()
-            .filter_map(|(i, e)| (e.hp > 0.).then_some(i))
+            .filter_map(|(i, e)| pusher_hostile(e, now).then_some(i))
             .collect();
         let mut hostile: Vec<_> = self
             .bullets
@@ -822,7 +826,11 @@ impl Game {
             if force.end <= now {
                 continue;
             }
-            let Some(i) = self.enemies.iter().position(|e| e.id == id && e.hp > 0.) else {
+            let Some(i) = self
+                .enemies
+                .iter()
+                .position(|e| e.id == id && pusher_hostile(e, now))
+            else {
                 continue;
             };
             let e = &self.enemies[i];
@@ -832,7 +840,7 @@ impl Game {
             let other = self.enemies.iter().position(|v| {
                 v.id != e.id
                     && v.id != force.previous
-                    && v.hp > 0.
+                    && pusher_hostile(v, now)
                     && (v.x - nx).hypot(v.y - ny) < e.r + v.r
             });
             let collision = if wall {
@@ -841,11 +849,9 @@ impl Game {
                 other.is_some() && p.skill(31) + p.skill(75) + p.legend(12) > 0
             };
             if p.skill(38) > 0 {
-                for v in self
-                    .enemies
-                    .iter_mut()
-                    .filter(|v| v.id != id && (v.x - nx).hypot(v.y - ny) < 160.)
-                {
+                for v in self.enemies.iter_mut().filter(|v| {
+                    v.id != id && pusher_hostile(v, now) && (v.x - nx).hypot(v.y - ny) < 160.
+                }) {
                     let (x, y) = (v.x + (nx - v.x) * 0.02, v.y + (ny - v.y) * 0.02);
                     if self.map.free(x, y, v.r) {
                         v.x = x;
@@ -911,12 +917,17 @@ impl Game {
         p.physics.scratch = std::mem::replace(&mut f.fronts, fronts);
         marks.extend(std::mem::take(&mut p.physics.reflected));
         while let Some((id, source)) = marks.pop_front() {
-            if !p.physics.seen.entry(source).or_default().insert(id) {
+            let seen = p.physics.seen.entry(source).or_default();
+            if !seen.insert(id) {
                 continue;
             }
             let Some(e) = self.enemies.iter().find(|e| e.id == id) else {
                 continue;
             };
+            if !e.boss && e.signal.until > now {
+                seen.remove(&id);
+                continue;
+            }
             let stack = f.resonance.entry(id).or_default();
             stack.0 += 1;
             stack.1 = now + (12 + 5 * p.skill(16)) * HZ;
@@ -954,7 +965,7 @@ impl Game {
             self.journal
                 .record(now, "rift", p.id, e.id, [e.x, e.y], disk.r);
             if p.skill(20) + p.legend(6) > 0 {
-                for v in self.enemies.iter().filter(|v| v.hp > 0.) {
+                for v in self.enemies.iter().filter(|v| pusher_hostile(v, now)) {
                     let d = (e.x - v.x).hypot(e.y - v.y);
                     if (p.skill(20) > 0 && d <= r + 65. || p.legend(6) > 0 && d > r && d <= 2. * r)
                         && !p.physics.seen[&source].contains(&v.id)
@@ -976,7 +987,14 @@ impl Game {
         let mut danger = vec![];
         for field in std::mem::take(&mut f.rifts) {
             let damage = p.rift_power(field.size) / HZ as f32;
+            let critical = field.size >= f.critical;
             for e in &mut self.enemies {
+                if !pusher_hostile(e, now) {
+                    if e.hp > 0. && critical && field.contains(e.x, e.y, e.r) {
+                        e.impact(now, p.id, damage * 0.2, &mut self.journal);
+                    }
+                    continue;
+                }
                 if p.skill(23) > 0
                     && let Some(d) = field
                         .parts
@@ -1016,14 +1034,14 @@ impl Game {
                     }
                 }
             }
-            if field.size >= f.critical {
+            if critical {
                 for u in &mut f.units {
                     if field.contains(u.x, u.y, 16.) {
                         u.hit(damage * 0.2, now, p.id, &mut self.journal);
                     }
                 }
                 for o in &mut self.objectives {
-                    if field.contains(o.x, o.y, o.r) {
+                    if o.critical && field.contains(o.x, o.y, o.r) {
                         o.damage(now, damage * 0.1);
                     }
                 }
@@ -1037,7 +1055,7 @@ impl Game {
             );
         }
         for e in &mut self.enemies {
-            e.status.resonance = if f.resonance.contains_key(&e.id) {
+            e.status.resonance = if pusher_hostile(e, now) && f.resonance.contains_key(&e.id) {
                 0.1 * p.skill(41) as f32
             } else {
                 0.
@@ -1108,6 +1126,86 @@ mod tests {
                 .collect();
             assert_eq!(ids, (4.max(tick + 1)..=capacity + 3).collect::<Vec<_>>());
         }
+    }
+
+    #[test]
+    fn rift_thresholds_spare_allies_until_critical_and_only_hit_critical_objectives() {
+        for radius in [599., 600., 799., 800., 801.] {
+            let mut g = crate::game::tests::room("complex", Mode::Sandbox, 7);
+            let owner = 7;
+            let [x, y] = g.center();
+            for id in [owner, 1] {
+                let p = g.players.get_mut(&id).unwrap();
+                (p.x, p.y) = (x, y);
+            }
+            g.objectives[1].x = x + 180.;
+            g.objectives[1].y = y;
+            let ordinary = g.objectives[1].hp;
+            let base = g.objectives[0].hp;
+            g.enemies.clear();
+            let index = campaign::roster()
+                .iter()
+                .position(|t| t.key == "reptiloid")
+                .unwrap();
+            for offset in [-105., 105.] {
+                g.spawn_profile(index, [x + offset, y]);
+            }
+            g.enemies[0].signal.until = HZ;
+            let ally_hp = g.enemies[0].hp;
+            let hostile_hp = g.enemies[1].hp;
+            let before_team = [g.players[&owner].hp, g.players[&1].hp];
+            g.tick = 1;
+            Rift::insert(&mut g.field.rifts, Disk { x, y, r: radius }, owner);
+            let area = g.field.rifts[0].size;
+            assert_eq!(area >= 36., radius >= 600.);
+            assert_eq!(area >= 64., radius >= 800.);
+            let damage = g.players[&owner].rift_power(area) / HZ as f32;
+            g.pusher();
+            let near = |actual: f32, expected: f32| {
+                assert!(
+                    (actual - expected).abs() < 0.0001,
+                    "R{radius}: actual {actual}, expected {expected}"
+                )
+            };
+            near(hostile_hp - g.enemies[1].hp, damage);
+            let danger = if radius >= 800. { 1. } else { 0. };
+            near(ally_hp - g.enemies[0].hp, damage * 0.2 * danger);
+            near(base - g.objectives[0].hp, damage * 0.1 * danger);
+            assert_eq!(ordinary, g.objectives[1].hp);
+            for (i, id) in [owner, 1].into_iter().enumerate() {
+                let p = &g.players[&id];
+                near(
+                    before_team[i] - p.hp,
+                    damage * 0.2 * danger * 100. / (100. + p.armor()),
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn noncritical_front_passes_a_hypnotized_unit_and_then_hits_an_enemy() {
+        let mut g = crate::game::tests::room("campus", Mode::Sandbox, 7);
+        g.enemies.clear();
+        let [x, y] = g.center();
+        let index = campaign::roster()
+            .iter()
+            .position(|t| t.key == "reptiloid")
+            .unwrap();
+        for offset in [52., 92.] {
+            g.spawn_profile(index, [x + offset, y]);
+        }
+        let hp = g.enemies[0].hp;
+        let hostile_hp = g.enemies[1].hp;
+        g.enemies[0].signal.until = HZ;
+        g.field.fronts.push(Front::new(700, 7, [x, y], 0., 1, 16.));
+        for tick in 1..=16 {
+            g.tick = tick;
+            g.pusher();
+        }
+        assert_eq!(g.enemies[0].hp, hp);
+        assert!(g.enemies[1].hp < hostile_hp);
+        assert!(!g.field.resonance.contains_key(&g.enemies[0].id));
+        assert!(g.field.resonance.contains_key(&g.enemies[1].id));
     }
 
     #[test]
