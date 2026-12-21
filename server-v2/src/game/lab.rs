@@ -22,6 +22,16 @@ pub struct Scenario {
     pub stationary: bool,
 }
 impl Game {
+    /// Set a campaign seed for the offline survey. The game protocol has no
+    /// command for this; a normal server always retains its standard seed.
+    pub fn set_offline_campaign_seed(&mut self, seed: u64) -> Result<()> {
+        if self.phase != "lobby" {
+            return Err("in_progress");
+        }
+        self.offline_seed = seed;
+        Ok(())
+    }
+
     /// Engine-only diagnostics for the offline campaign example; not a network command.
     pub fn start_offline_combat_trace(&mut self) {
         self.journal.trace = Some(Default::default());

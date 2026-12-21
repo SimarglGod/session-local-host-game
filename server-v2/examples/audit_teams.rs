@@ -226,9 +226,17 @@ fn exam_audit_counts_overlapping_snapshots_once() {
     assert_eq!(result["by_owner"][1]["credited_damage"].as_f64(), Some(7.));
 }
 
-fn campaign(map: &str, party: &[&str], difficulty: u8, diagnostics: bool, detailed: bool) -> Value {
+fn campaign(
+    map: &str,
+    party: &[&str],
+    difficulty: u8,
+    diagnostics: bool,
+    detailed: bool,
+    seed: u64,
+) -> Value {
     let size = party.len();
     let mut g = Game::default();
+    g.set_offline_campaign_seed(seed).unwrap();
     for id in 1..=size as u32 {
         g.join(id).unwrap();
     }
@@ -499,6 +507,8 @@ fn main() {
     let path = std::env::args().nth(1).expect("output JSON");
     let diagnostics = std::env::var_os("SESSION_AUDIT_DIAGNOSTICS").is_some();
     let detailed = std::env::var_os("SESSION_AUDIT_EXAM_TRACE").is_some();
+    let seed =
+        std::env::var("SESSION_AUDIT_SEED").map_or(211, |s| s.parse().expect("invalid audit seed"));
     let map_filter = std::env::var("SESSION_AUDIT_MAP").ok();
     let size_filter = std::env::var("SESSION_AUDIT_PARTY")
         .ok()
@@ -524,7 +534,7 @@ fn main() {
         let jobs: Vec<_> = chunk
             .iter()
             .map(|&(d, m, n)| {
-                std::thread::spawn(move || campaign(m, &PARTY[..n], d, diagnostics, detailed))
+                std::thread::spawn(move || campaign(m, &PARTY[..n], d, diagnostics, detailed, seed))
             })
             .collect();
         for j in jobs {
@@ -532,6 +542,6 @@ fn main() {
         }
     }
     let rows = output;
-    let report = json!({"seed":211,"party_order":PARTY,"hz":HZ,"runs":rows});
+    let report = json!({"seed":seed,"party_order":PARTY,"hz":HZ,"runs":rows});
     std::fs::write(path, serde_json::to_string_pretty(&report).unwrap() + "\n").unwrap();
 }

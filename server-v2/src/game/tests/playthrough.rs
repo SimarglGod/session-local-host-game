@@ -192,3 +192,42 @@ fn campaign_matrix() {
         .unwrap();
     }
 }
+
+#[test]
+fn offline_campaign_seed_replays_opening_without_touching_live_rules() {
+    fn opening(seed: Option<u64>) -> Value {
+        let mut g = Game::default();
+        if let Some(seed) = seed {
+            g.set_offline_campaign_seed(seed).unwrap();
+        }
+        g.join(1).unwrap();
+        g.command(
+            1,
+            g.session,
+            Configure {
+                map: "campus".into(),
+                mode: Mode::Campaign,
+            },
+        )
+        .unwrap();
+        g.command(
+            1,
+            g.session,
+            Select {
+                class: "context".into(),
+            },
+        )
+        .unwrap();
+        g.command(1, g.session, Difficulty { value: 1 }).unwrap();
+        g.command(1, g.session, Ready { value: true }).unwrap();
+        g.command(1, g.session, Start).unwrap();
+        assert_eq!(g.set_offline_campaign_seed(919), Err("in_progress"));
+        g.snapshot()["enemies"].clone()
+    }
+    let live = opening(None);
+    assert!(!live.as_array().unwrap().is_empty());
+    assert_eq!(live, opening(Some(211)));
+    let alternate = opening(Some(307));
+    assert_ne!(alternate, live);
+    assert_eq!(alternate, opening(Some(307)));
+}

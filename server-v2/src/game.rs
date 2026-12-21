@@ -541,6 +541,7 @@ pub struct Game {
     objectives: Vec<Objective>,
     flow: Flow,
     spatial: Spatial,
+    offline_seed: u64,
     rng: StdRng,
     discharge_rng: StdRng,
     journal: Journal,
@@ -568,6 +569,7 @@ impl Default for Game {
             wave_start: 0,
             objectives: vec![],
             spatial: Spatial::default(),
+            offline_seed: 211,
             rng: StdRng::seed_from_u64(211),
             discharge_rng: StdRng::seed_from_u64(211),
             catalog: Catalog::load(),
@@ -875,8 +877,8 @@ impl Game {
         self.paused = false;
         self.wave_start = 0;
         self.objectives.clear();
-        self.rng = StdRng::seed_from_u64(211);
-        self.discharge_rng = StdRng::seed_from_u64(211);
+        self.rng = StdRng::seed_from_u64(self.offline_seed);
+        self.discharge_rng = StdRng::seed_from_u64(self.offline_seed);
         self.enemies.clear();
         self.bullets.clear();
         self.threats.clear();
