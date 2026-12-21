@@ -1179,6 +1179,7 @@ async function visual(url){
   const controlledConductor=url=>require('./finish-autocomplete-conductor.cjs').controlledConductor(url,join(out,'controlled-conductor.json'));
   const inheritedCritical=url=>require('./finish-autocomplete-inherited-crit.cjs').inheritedCritical(url,join(out,'inherited-critical.json'));
   const returnElectric=url=>require('./finish-autocomplete-return-electric.cjs').returnElectric(url,join(out,'return-electric.json'));
+  const fullAutomation=url=>require('./finish-autocomplete-full-automation.cjs').fullAutomation(url,join(out,'full-automation.json'));
   const scenarios=process.env.SESSION_SHAPED_LINK==='1'?[async url=>{
     const link=await require('./finish-shaped-link.cjs').shapedLink(url);
     try {
@@ -1188,7 +1189,7 @@ async function visual(url){
         sandboxTargets:Number(process.env.SESSION_SHAPED_TARGETS||0),active:process.env.SESSION_SHAPED_ACTIVE==='1'
       },null,2)+'\n');
     } finally {await link.close();}
-  }]:process.env.SESSION_CONTEXT_DELTAS==='1'?[contextDeltas,deltas,mixedFrontFormats]:process.env.SESSION_EIGHT_PROCESSES==='1'?[cursorDash,observerHud,controlMissiles,controlSources,controlledConductor,inheritedCritical,returnElectric,url=>eightPages(url,true)]:process.env.SESSION_EIGHT_CONTEXTS==='1'?[url=>eightPages(url)]:process.env.SESSION_SPECIALISTS==='1'?[specialists]:process.env.SESSION_MAPS_MODES==='1'?[mapsAndModes]:process.env.SESSION_SERIES_CUE==='1'?[seriesDivisionCue]:[cursorDash,observerHud,controlMissiles,controlSources,controlledConductor,inheritedCritical,returnElectric,network,deltas,contextDeltas,mixedFrontFormats,mixedSession,specialists,mapsAndModes,visual,seriesDivisionCue,url=>eightPages(url,process.env.SESSION_ISOLATE_CLIENTS==='1')];
+  }]:process.env.SESSION_CONTEXT_DELTAS==='1'?[contextDeltas,deltas,mixedFrontFormats]:process.env.SESSION_EIGHT_PROCESSES==='1'?[cursorDash,observerHud,controlMissiles,controlSources,controlledConductor,inheritedCritical,returnElectric,fullAutomation,url=>eightPages(url,true)]:process.env.SESSION_EIGHT_CONTEXTS==='1'?[url=>eightPages(url)]:process.env.SESSION_SPECIALISTS==='1'?[specialists]:process.env.SESSION_MAPS_MODES==='1'?[mapsAndModes]:process.env.SESSION_SERIES_CUE==='1'?[seriesDivisionCue]:[cursorDash,observerHud,controlMissiles,controlSources,controlledConductor,inheritedCritical,returnElectric,fullAutomation,network,deltas,contextDeltas,mixedFrontFormats,mixedSession,specialists,mapsAndModes,visual,seriesDivisionCue,url=>eightPages(url,process.env.SESSION_ISOLATE_CLIENTS==='1')];
   for(const test of scenarios){
     const [server,url]=await boot();
     try {await test(url);} finally {server.kill();}

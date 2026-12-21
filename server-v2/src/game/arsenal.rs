@@ -48,13 +48,21 @@ impl Game {
                 };
                 let e = &self.enemies[i];
                 let aim = (e.y - p.y).atan2(e.x - p.x);
-                let count =
-                    1 + p.skill(17) + p.legend(5) * (p.rockets() - 1 + p.skill(11) + p.skill(4));
-                for j in 0..count {
-                    let a = aim + (j as f32 - (count - 1) as f32 * 0.5) * 0.14;
+                let count = 1 + p.skill(17) + p.legend(5) * (p.rockets() - 1 + p.skill(11));
+                let heavy = p.legend(5) > 0 && p.skill(4) > 0;
+                for j in 0..count + u32::from(heavy) {
+                    let is_heavy = j == count;
+                    let a = if is_heavy {
+                        aim
+                    } else {
+                        aim + (j as f32 - (count - 1) as f32 * 0.5) * 0.14
+                    };
                     self.next += 1;
                     self.bullets.push(Bullet {
-                        flight: Default::default(),
+                        flight: spam::Flight {
+                            power: if is_heavy { 2. } else { 0. },
+                            ..Default::default()
+                        },
                         ignore: None,
                         id: self.next,
                         owner: p.id,

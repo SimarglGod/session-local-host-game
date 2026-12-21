@@ -1,0 +1,53 @@
+[
+  {
+    "name": "ordinary",
+    "initialTick": 0,
+    "launchTick": 103,
+    "count": 1,
+    "charges": 3,
+    "hits": [
+      {
+        "tick": 109,
+        "hp": 48
+      }
+    ]
+  },
+  {
+    "name": "heavy",
+    "initialTick": 1,
+    "launchTick": 104,
+    "count": 2,
+    "charges": 3,
+    "hits": [
+      {
+        "tick": 110,
+        "hp": 48
+      },
+      {
+        "tick": 110,
+        "hp": 48
+      }
+    ]
+  },
+  {
+    "name": "additional",
+    "initialTick": 0,
+    "launchTick": 103,
+    "count": 3,
+    "charges": 3,
+    "hits": [
+      {
+        "tick": 109,
+        "hp": 48
+      },
+      {
+        "tick": 109,
+        "hp": 48
+      },
+      {
+        "tick": 109,
+        "hp": 48
+      }
+    ]
+  }
+]

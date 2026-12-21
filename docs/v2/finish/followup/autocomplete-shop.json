@@ -1,0 +1,132 @@
+[
+  {
+    "mode": "capacity",
+    "card": 0,
+    "ready": 3,
+    "stockAfter": 2
+  },
+  {
+    "mode": "capacity",
+    "card": 1,
+    "ready": 4,
+    "stockAfter": 3
+  },
+  {
+    "mode": "capacity",
+    "card": 2,
+    "ready": 5,
+    "stockAfter": 4
+  },
+  {
+    "mode": "capacity",
+    "card": 3,
+    "ready": 6,
+    "stockAfter": 5
+  },
+  {
+    "mode": "capacity",
+    "card": 4,
+    "ready": 7,
+    "stockAfter": 6
+  },
+  {
+    "mode": "haste",
+    "card": 0,
+    "p": 0,
+    "stockAfter": 2,
+    "delay": 384,
+    "restoredAt": 386
+  },
+  {
+    "mode": "haste",
+    "card": 5,
+    "p": 10,
+    "stockAfter": 2,
+    "delay": 350,
+    "restoredAt": 352
+  },
+  {
+    "mode": "haste",
+    "card": 6,
+    "p": 20,
+    "stockAfter": 2,
+    "delay": 320,
+    "restoredAt": 322
+  },
+  {
+    "mode": "haste",
+    "card": 7,
+    "p": 35,
+    "stockAfter": 2,
+    "delay": 285,
+    "restoredAt": 286
+  },
+  {
+    "mode": "haste",
+    "card": 8,
+    "p": 60,
+    "stockAfter": 2,
+    "delay": 240,
+    "restoredAt": 242
+  },
+  {
+    "mode": "barrage",
+    "card": 0,
+    "p": 0,
+    "damage": 120
+  },
+  {
+    "mode": "barrage",
+    "card": 9,
+    "p": 10,
+    "damage": 132
+  },
+  {
+    "mode": "barrage",
+    "card": 10,
+    "p": 20,
+    "damage": 144
+  },
+  {
+    "mode": "barrage",
+    "card": 11,
+    "p": 35,
+    "damage": 162
+  },
+  {
+    "mode": "barrage",
+    "card": 12,
+    "p": 60,
+    "damage": 192
+  },
+  {
+    "mode": "skip",
+    "card": 0,
+    "p": 0,
+    "distance": 280
+  },
+  {
+    "mode": "skip",
+    "card": 13,
+    "p": 10,
+    "distance": 308
+  },
+  {
+    "mode": "skip",
+    "card": 14,
+    "p": 20,
+    "distance": 336
+  },
+  {
+    "mode": "skip",
+    "card": 15,
+    "p": 35,
+    "distance": 378
+  },
+  {
+    "mode": "skip",
+    "card": 16,
+    "p": 60,
+    "distance": 448
+  }
+]
