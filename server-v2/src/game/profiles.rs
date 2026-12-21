@@ -91,6 +91,10 @@ struct HomeworkBuff {
 fn ticks(t: f32) -> u32 {
     (t * HZ as f32).ceil().max(1.) as u32
 }
+fn series(art: &str) -> bool {
+    matches!(art, "series" | "series2" | "series3")
+}
+
 type Spawn = (&'static str, u32, [f32; 2], usize);
 fn child_position(
     map: &Map,
@@ -131,7 +135,9 @@ impl Game {
                 motion.brain.parent = parent;
                 motion.brain.teacher = teacher;
                 motion.brain.born = self.tick;
-                motion.brain.expire = self.tick + ticks(t.n("life", 30.));
+                if !series(art) {
+                    motion.brain.expire = self.tick + ticks(t.n("life", 30.));
+                }
                 self.enemies.push(Enemy {
                     id: self.next,
                     art,
@@ -203,10 +209,10 @@ impl Game {
                 "series" => ("series2", 2),
                 _ => continue,
             };
-            let (health, radius) = if e.art == "many" {
-                (0.5, 0.7)
-            } else {
-                (1., 1.)
+            let (health, radius) = match e.art {
+                "many" => (0.5, 0.7),
+                "series" => (0.6, 0.7),
+                _ => (1., 1.),
             };
             births.push(((key, e.id, [e.x, e.y], n), health, radius));
         }
@@ -219,11 +225,15 @@ impl Game {
         let mut calls = vec![];
         let mut divisions = vec![];
         let mut small_many = vec![];
+        let mut series_members = vec![];
         let mut buffs = vec![];
         let mut counts = BTreeMap::new();
         for e in &self.enemies {
             if e.art == "many_little" && e.hp > 0. {
                 small_many.push([e.x, e.y]);
+            }
+            if series(e.art) && e.hp > 0. {
+                series_members.push([e.x, e.y]);
             }
             if e.motion.brain.parent != 0 {
                 *counts.entry(e.motion.brain.parent).or_insert(0usize) += 1;
@@ -314,8 +324,13 @@ impl Game {
                 * self.field.weakened.get(&e.id).copied().unwrap_or(1.)
                 * (1. + bonus);
             let damage = (t.dmg + b.grown) * power;
-            let near = t.n("rmin", t.n("keep", 0.) * 0.78);
-            let far = t.n("rmax", t.n("keep", 0.) * 1.12);
+            let row = series(e.art);
+            let keep = t.n("keep", 0.);
+            let (near, far) = if row {
+                (keep - 80., keep + 80.)
+            } else {
+                (t.n("rmin", keep * 0.78), t.n("rmax", keep * 1.12))
+            };
             let mut angle = aim;
             if !ghost
                 && d < far
@@ -327,7 +342,13 @@ impl Game {
             let mut stride =
                 e.speed * e.status.speed(now) * e.condition.mobility(now) * (1. + haste);
             let side = if e.id % 2 == 0 { 1. } else { -1. };
-            if d < far && near > 0. {
+            if row {
+                if d < near {
+                    angle += TAU / 2.;
+                } else if d <= far && !b.detour {
+                    stride = 0.;
+                }
+            } else if d < far && near > 0. {
                 angle += side * if d < near { TAU / 2. } else { TAU / 4. };
                 stride *= t.n("strafe", 0.6);
             }
@@ -481,6 +502,8 @@ impl Game {
                     "capacitor" => now + ticks(t.n("charge_t", 3.)),
                     "homework" => now + ticks(t.n("cd", 2.)),
                     "many" => now + ticks(t.n("cd", 4.2)),
+                    // Legacy starts after 0.5–1s, then uses the full period.
+                    "series" | "series2" => now + HZ / 2 + e.id.wrapping_mul(13) % (HZ / 2),
                     "acsource" | "discharge" => now,
                     _ => now + ticks(t.n("cd", 1.5) * 0.45),
                 };
@@ -492,7 +515,11 @@ impl Game {
                 && (b.pulse != 0
                     || now >= b.cast
                         && (!forced || !b.fired)
-                        && (d < 760. || forced || ghost || matches!(e.art, "homework" | "many")))
+                        && (d < 760.
+                            || forced
+                            || ghost
+                            || matches!(e.art, "homework" | "many")
+                            || row))
             {
                 if e.art == "capacitor" && b.pulse == 0 {
                     let delay = ticks(t.n("tele", 0.85));
@@ -632,15 +659,37 @@ impl Game {
                         }
                         volley(1, 0., 250., 0.);
                     }
-                    "series" | "series2" => summon(
-                        if e.art == "series" {
+                    "series" | "series2" => {
+                        let key = if e.art == "series" {
                             "series2"
                         } else {
                             "series3"
-                        },
-                        2,
-                        1,
-                    ),
+                        };
+                        let limit = t.n("max_local", 8.) as usize;
+                        let nearby = series_members
+                            .iter()
+                            .filter(|&&[x, y]| {
+                                (x - pos[0]).powi(2) + (y - pos[1]).powi(2) <= 620. * 620.
+                            })
+                            .take(limit)
+                            .count();
+                        let radius = 0.85;
+                        if nearby < limit
+                            && let Some(point) = child_position(
+                                &self.map,
+                                pos,
+                                profiles()[key].r * radius,
+                                e.id,
+                                1,
+                                0,
+                            )
+                        {
+                            series_members.push(point);
+                            divisions.push(((key, e.id, pos, 1), t.n("hp_mul", 0.6), radius));
+                            // Spending mass cannot heal HP already below the floor.
+                            e.hp = e.hp.min((e.hp - e.max_hp * 0.12).max(e.max_hp * 0.4));
+                        }
+                    }
                     "admin" => summon(
                         if now / HZ % 2 == 0 {
                             "dspmodule"
@@ -777,9 +826,16 @@ impl Game {
             }
             let step = stride / HZ as f32;
             let mut delta = [step * angle.cos(), step * angle.sin()];
-            if e.art == "discharge" {
+            if row || e.art == "discharge" {
+                let factor = if e.art == "discharge" {
+                    0.45
+                } else if step == 0. {
+                    0.1
+                } else {
+                    0.3
+                };
                 for (offset, prior) in delta.iter_mut().zip(&mut b.velocity) {
-                    *prior += (*offset - *prior) * 0.45;
+                    *prior += (*offset - *prior) * factor;
                     *offset = *prior;
                 }
             }

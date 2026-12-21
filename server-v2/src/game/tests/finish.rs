@@ -656,6 +656,158 @@ fn many_divides_on_its_own_clock_and_preserves_a_mass_floor() {
 }
 
 #[test]
+fn series_retreats_settles_and_approaches_at_distinct_ranges() {
+    fn walk(distance: f32) -> f32 {
+        let mut g = lab("series");
+        g.map.rects.clear();
+        let [x, y] = [1200., 1600.];
+        g.enemies[0].x = x;
+        g.enemies[0].y = y;
+        g.players.get_mut(&1).unwrap().spawn([x + distance, y]);
+        for tick in 1..=16 {
+            g.tick = tick;
+            g.act_mobs();
+        }
+        let e = &g.enemies[0];
+        assert!(
+            (e.y - y).abs() < 0.001,
+            "range {distance}: expected y={y}, got {}",
+            e.y
+        );
+        e.x - x
+    }
+    let offsets = [walk(180.), walk(300.), walk(440.)];
+    assert!(offsets[0] < -10. && offsets[1].abs() < 0.001 && offsets[2] > 10.);
+    evidence(
+        "series-motion.json",
+        json!({"ticks":16,"distance":[180,300,440],"x":offsets}),
+    );
+}
+
+#[test]
+fn series_checks_first_and_repeated_division_clocks() {
+    let mut g = lab("series");
+    let id = g.enemies[0].id;
+    let first = 1 + HZ / 2 + id.wrapping_mul(13) % (HZ / 2);
+    let next = first + (3.4 * HZ as f32).ceil() as u32;
+    let count = |g: &Game, art| g.enemies.iter().filter(|e| e.art == art).count();
+    let step = |g: &mut Game, tick| {
+        g.tick = tick;
+        g.act_mobs();
+    };
+    step(&mut g, 1);
+    step(&mut g, first - 1);
+    assert_eq!(count(&g, "series2"), 0);
+    step(&mut g, first);
+    assert_eq!(count(&g, "series2"), 1);
+    step(&mut g, next - 1);
+    assert_eq!(count(&g, "series2"), 1);
+    step(&mut g, next);
+    assert_eq!(count(&g, "series2"), 2);
+    let mut h = lab("series");
+    h.enemies[0].hp = 0.;
+    h.split_mobs();
+    h.enemies.remove(0);
+    h.enemies.truncate(1);
+    let leaf_first = 1 + HZ / 2 + h.enemies[0].id.wrapping_mul(13) % (HZ / 2);
+    let leaf_next = leaf_first + (4.2 * HZ as f32).ceil() as u32;
+    step(&mut h, 1);
+    step(&mut h, leaf_first - 1);
+    assert_eq!(count(&h, "series3"), 0);
+    step(&mut h, leaf_first);
+    assert_eq!(count(&h, "series3"), 1);
+    step(&mut h, leaf_next - 1);
+    assert_eq!(count(&h, "series3"), 1);
+    step(&mut h, leaf_next);
+    assert_eq!(count(&h, "series3"), 2);
+    evidence(
+        "series-clocks.json",
+        json!({
+            "hz":HZ,"root":[first,next],"second":[leaf_first,leaf_next]
+        }),
+    );
+}
+
+#[test]
+fn series_generations_share_local_capacity_and_keep_distinct_mass() {
+    fn place(g: &mut Game, art: &'static str, at: [f32; 2]) {
+        if art == "series" {
+            let idx = campaign::roster()
+                .iter()
+                .position(|t| t.key == art)
+                .unwrap();
+            g.spawn_profile(idx, at);
+        } else {
+            g.children(vec![(art, 0, at, 1)]);
+            let e = g.enemies.last_mut().unwrap();
+            e.x = at[0];
+            e.y = at[1];
+        }
+    }
+    let mut g = lab("series");
+    let [x, y] = [g.enemies[0].x, g.enemies[0].y];
+    place(&mut g, "series", [x + 25., y]);
+    place(&mut g, "series", [x, y - 780.]);
+    for j in 0..5 {
+        place(&mut g, "series3", [x + 45. + 15. * j as f32, y]);
+    }
+    for e in &mut g.enemies {
+        e.speed = 0.;
+    }
+    g.tick = 1;
+    g.act_mobs();
+    assert_eq!(g.enemies.len(), 8);
+    for e in &mut g.enemies[..2] {
+        e.hp *= 0.45;
+    }
+    g.tick = 65;
+    g.act_mobs();
+    // Two co-located parents plus five nearby leaves: share the last slot.
+    assert_eq!(g.enemies.len(), 10);
+    assert!((g.enemies[0].hp / g.enemies[0].max_hp - 0.40).abs() < 0.001);
+    assert!((g.enemies[1].hp / g.enemies[1].max_hp - 0.45).abs() < 0.001);
+    assert!((g.enemies[2].hp / g.enemies[2].max_hp - 0.88).abs() < 0.001);
+    let hp2 = g.mob_hp(26.);
+    let hp3 = g.mob_hp(15.);
+    let children: Vec<_> = g.enemies[8..].iter().map(|e| e.id).collect();
+    assert!(g.enemies[8..].iter().all(|e| e.art == "series2"
+        && (e.max_hp / hp2 - 0.60).abs() < 0.001
+        && (e.r - 8.5).abs() < 0.001
+        && e.weight == 0));
+    // With only the second-stage child alive, it emits a terminal 0.55× child.
+    g.enemies.retain(|e| e.id == children[0]);
+    g.tick = 66;
+    g.act_mobs();
+    g.tick = 130;
+    g.act_mobs();
+    assert_eq!(g.enemies.len(), 2);
+    let leaf = &g.enemies[1];
+    assert_eq!(leaf.art, "series3");
+    assert!((leaf.max_hp / hp3 - 0.55).abs() < 0.001);
+    assert!((leaf.r - 5.95).abs() < 0.001);
+    let leaf_id = leaf.id;
+    g.enemies.retain(|e| e.id == leaf_id);
+    g.tick = 2100;
+    g.act_mobs();
+    assert_eq!(g.enemies.len(), 1);
+    assert!(
+        g.enemies[0].hp > 0.,
+        "terminal copy has no arbitrary lifetime"
+    );
+    assert!(g.bullets.is_empty() && g.threats.is_empty());
+
+    let mut g = lab("series");
+    let hp2 = g.mob_hp(26.);
+    g.enemies[0].hp = 0.;
+    g.split_mobs();
+    assert_eq!(g.enemies.len(), 3);
+    assert!(g.enemies[1..].iter().all(|e| e.art == "series2"
+        && (e.max_hp / hp2 - 0.60).abs() < 0.001
+        && (e.r - 7.).abs() < 0.001
+        && e.weight == 0));
+}
+
+#[test]
 fn many_parents_share_nearby_capacity_without_global_throttling() {
     let mut g = lab("many");
     let idx = campaign::roster()
@@ -697,28 +849,30 @@ fn many_parents_share_nearby_capacity_without_global_throttling() {
 
 #[test]
 fn split_does_not_pay_again() {
-    let mut g = room("campus", Mode::Campaign, 1);
-    g.run.pending.clear();
-    g.enemies.clear();
-    g.run.remaining = 1;
-    let i = campaign::roster()
-        .iter()
-        .position(|t| t.key == "many")
-        .unwrap();
-    g.spawn_profile(i, g.center());
-    g.enemies[0].hp = 0.;
-    g.step();
-    let paid = g.run.credited;
-    assert_eq!(g.enemies.len(), 4);
-    assert_eq!(g.run.remaining, 4);
-    for e in &mut g.enemies {
-        assert_eq!(e.weight, 0);
-        e.hp = 0.;
+    for (art, children) in [("many", 4), ("series", 2)] {
+        let mut g = room("campus", Mode::Campaign, 1);
+        g.run.pending.clear();
+        g.enemies.clear();
+        g.run.remaining = 1;
+        let i = campaign::roster()
+            .iter()
+            .position(|t| t.key == art)
+            .unwrap();
+        g.spawn_profile(i, g.center());
+        g.enemies[0].hp = 0.;
+        g.step();
+        let paid = g.run.credited;
+        assert_eq!(g.enemies.len(), children);
+        assert_eq!(g.run.remaining, children as u32);
+        for e in &mut g.enemies {
+            assert_eq!(e.weight, 0);
+            e.hp = 0.;
+        }
+        g.split_mobs();
+        g.credit();
+        assert_eq!(g.run.credited, paid);
+        assert_eq!(g.run.remaining, 0);
     }
-    g.split_mobs();
-    g.credit();
-    assert_eq!(g.run.credited, paid);
-    assert_eq!(g.run.remaining, 0);
 }
 
 #[test]
