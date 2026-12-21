@@ -848,11 +848,13 @@ impl Player {
         if f.cleanse
             && (self.stats.slow_until > now
                 || self.stats.dough_until > now
-                || self.stats.suppressed_until > now)
+                || self.stats.suppressed_until > now
+                || self.stats.rooted_until > now)
         {
             self.stats.slow_until = 0;
             self.stats.dough_until = 0;
             self.stats.suppressed_until = 0;
+            self.stats.rooted_until = 0;
             if f.purge > 0. && self.clinic.purge_ready <= now {
                 purge = f.purge * (self.max_hp as f32 - self.hp).max(0.);
                 self.clinic.purge_ready = now + 2 * HZ;
@@ -916,6 +918,7 @@ impl Player {
             self.stats.slow_until = 0;
             self.stats.dough_until = 0;
             self.stats.suppressed_until = 0;
+            self.stats.rooted_until = 0;
         }
         if let Some(&(then, ammo, tonic)) = self.clinic.snapshots.front().filter(|s| s.0 == stamp) {
             if full || self.skill(93) > 0 {
@@ -1094,6 +1097,8 @@ mod tests {
             ..Default::default()
         };
         p.stats.slow_until = 100;
+        p.stats.rooted_until = 101;
+        p.stats.suppressed_until = 102;
         let f = Formula {
             duration: 6 * HZ,
             tonic: Tonic {
@@ -1104,6 +1109,8 @@ mod tests {
         };
         assert_eq!(p.medicate(1, f), 0.);
         assert_eq!(p.stats.slow_until, 100);
+        assert_eq!(p.stats.rooted_until, 101);
+        assert_eq!(p.stats.suppressed_until, 102);
         assert_eq!(p.slow_duration(2, 2 * HZ), 13);
         assert_eq!(p.slow_duration(1 + 6 * HZ, 2 * HZ), 2 * HZ);
         let antidote = Formula {
@@ -1113,6 +1120,8 @@ mod tests {
         };
         assert_eq!(p.medicate(2, antidote), 4.);
         assert_eq!(p.stats.slow_until, 0);
+        assert_eq!(p.stats.rooted_until, 0);
+        assert_eq!(p.stats.suppressed_until, 0);
         p.stats.slow_until = 999;
         assert_eq!(p.medicate(2 + 2 * HZ - 1, antidote), 0.);
         assert_eq!(p.stats.slow_until, 0);

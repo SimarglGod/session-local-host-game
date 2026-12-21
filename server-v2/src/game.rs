@@ -453,7 +453,11 @@ struct Threat {
     #[serde(skip)]
     player_suppress: u32,
     #[serde(skip)]
+    player_root: u32,
+    #[serde(skip)]
     hits_objectives: bool,
+    #[serde(skip)]
+    objective_multiplier: f32,
     source: u32,
     id: u32,
     x: f32,
@@ -918,7 +922,9 @@ impl Game {
             follow_source: false,
             player_slow: 0,
             player_suppress: 0,
+            player_root: 0,
             hits_objectives: true,
+            objective_multiplier: 1.,
             id: self.next,
             x,
             y,
@@ -1085,7 +1091,8 @@ impl Game {
                         && (o.x - t.x).hypot(o.y - t.y) <= t.r + o.r
                         && (!self.mode.campaign() || struck.insert((o.id, t.source)))
                     {
-                        let amount = o.damage(self.tick, t.damage * intensity);
+                        let amount =
+                            o.damage(self.tick, t.damage * intensity * t.objective_multiplier);
                         self.journal.record(
                             self.tick,
                             "objective_hit",
@@ -1106,6 +1113,12 @@ impl Game {
                             .stats
                             .slow_until
                             .max(self.tick + p.slow_duration(self.tick, t.player_slow));
+                    }
+                    if t.player_root > 0 && p.hp > 0. {
+                        p.stats.rooted_until = p
+                            .stats
+                            .rooted_until
+                            .max(self.tick + p.slow_duration(self.tick, t.player_root));
                     }
                     if t.player_suppress > 0 && p.hp > 0. {
                         p.stats.suppressed_until = p

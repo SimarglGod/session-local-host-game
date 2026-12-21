@@ -250,6 +250,9 @@ function update(next){
   const suppressed=me.hp>0 && me.stats.suppressed_until>state.tick
     ? 'ПКМ и Shift заблокированы '+secs(me.stats.suppressed_until)+' с' : '';
   if(suppressed)$('hint').textContent+=' · '+suppressed;
+  const rooted=me.hp>0 && me.stats.rooted_until>state.tick
+    ? 'Блокировка движения '+secs(me.stats.rooted_until)+' с' : '';
+  if(rooted)$('hint').textContent+=' · '+rooted;
   Gauges.sync(state,me,$('hint').textContent);
   if(me.gauges && me.hp>0 && state.phase==='practice'){
     const alerts=[];
@@ -257,6 +260,7 @@ function update(next){
     if(me.stats.tonic.until>state.tick)alerts.push('Препараты '+secs(me.stats.tonic.until)+' с');
     if(me.stats.slow_until>state.tick)alerts.push('Замедление '+secs(me.stats.slow_until)+' с');
     if(suppressed)alerts.push(suppressed);
+    if(rooted)alerts.push(rooted);
     $('hint').textContent=alerts.join(' · ');
   }
   drawSheet();

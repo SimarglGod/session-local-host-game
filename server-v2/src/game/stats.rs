@@ -78,6 +78,8 @@ pub(super) struct Stats {
     pub slow_until: u32,
     #[serde(skip_serializing_if = "is_zero")]
     pub suppressed_until: u32,
+    #[serde(skip_serializing_if = "is_zero")]
+    pub rooted_until: u32,
     #[serde(skip)]
     pub dough_until: u32,
     pub adrenaline: u32,

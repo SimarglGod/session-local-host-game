@@ -219,6 +219,7 @@ impl Player {
                     if self.skill(76) > 0 {
                         self.stats.slow_until = 0;
                         self.stats.dough_until = 0;
+                        self.stats.rooted_until = 0;
                     }
                     let heal = self.max_hp as f32 * 0.1 * self.skill(75) as f32 * self.healing();
                     self.restore(heal);
@@ -252,6 +253,11 @@ impl Player {
             }
         } else {
             self.control.kick = [0.; 2];
+        }
+        if tick < self.stats.rooted_until {
+            (vx, vy) = (0., 0.);
+        } else {
+            self.stats.rooted_until = 0;
         }
         let steps = (vx.hypot(vy) / 8.).ceil().max(1.);
         for _ in 0..steps as u32 {

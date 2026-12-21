@@ -1141,6 +1141,109 @@ fn ancient_requires_sight_and_threatens_the_base_with_real_projectiles() {
 }
 
 #[test]
+fn postgres_elephant_retains_deliberate_siege_with_its_own_damage_scale() {
+    let mut g = lab("dbelephant");
+    g.scenario.as_mut().unwrap().attack = Some(0);
+    g.map.rects.clear();
+    let [x, y] = [1600., 1900.];
+    let point = [x + 340., y];
+    g.enemies[0].x = x;
+    g.enemies[0].y = y;
+    g.enemies[0].speed = 0.;
+    let source = g.enemies[0].id;
+    (g.objectives[0].x, g.objectives[0].y) = (point[0], point[1]);
+    g.players.get_mut(&1).unwrap().spawn(point);
+    let hp = g.players[&1].hp;
+    let base = g.objectives[0].hp;
+    g.step();
+    let z = g.threats.iter().find(|t| t.source == source).unwrap();
+    let active = z.active;
+    assert_eq!((z.x, z.y, z.r, active), (point[0], point[1], 135., 69));
+    while g.tick < active - 1 {
+        g.step();
+        assert_eq!((g.players[&1].hp, g.objectives[0].hp), (hp, base));
+    }
+    g.step();
+    let player_loss = hp - g.players[&1].hp;
+    let base_loss = base - g.objectives[0].hp;
+    assert!(
+        (base_loss - 26. * 0.55 * 1.4).abs() < 0.001,
+        "base loss {base_loss}"
+    );
+    assert!(
+        (player_loss - 26. * 0.55 / 1.1).abs() < 0.001,
+        "player loss {player_loss}"
+    );
+    let hit = (g.players[&1].hp, g.objectives[0].hp);
+    g.step();
+    assert_eq!((g.players[&1].hp, g.objectives[0].hp), hit);
+    evidence(
+        "postgres-elephant-stomp.json",
+        json!({
+            "warn":1, "hit":active, "radius":135, "player_hp_lost":player_loss,
+            "base_hp_lost":base_loss
+        }),
+    );
+}
+
+#[test]
+fn database_lock_holds_walking_without_damaging_the_base_or_disabling_fire() {
+    let mut g = lab("dblock");
+    g.scenario.as_mut().unwrap().attack = Some(0);
+    g.map.rects.clear();
+    g.enemies[0].x = 1600.;
+    g.enemies[0].y = 1900.;
+    g.enemies[0].speed = 0.;
+    let source = g.enemies[0].id;
+    let [x, y] = [1940., 1900.];
+    g.players.get_mut(&1).unwrap().spawn([x, y]);
+    (g.objectives[0].x, g.objectives[0].y) = (x, y);
+    let hp = g.players[&1].hp;
+    let base = g.objectives[0].hp;
+    g.step();
+    let z = g.threats.iter().find(|t| t.source == source).unwrap();
+    let active = z.active;
+    assert_eq!((z.x, z.y, z.r, active), (x, y, 108., 88));
+    while g.tick < active {
+        g.step();
+    }
+    assert_eq!(g.objectives[0].hp, base);
+    let player_loss = hp - g.players[&1].hp;
+    assert!(
+        (player_loss - 12. * 0.7 / 1.1).abs() < 0.001,
+        "player loss {player_loss}"
+    );
+    let cmd = |seq, fire| {
+        serde_json::from_value(json!({
+            "op":"input", "seq":seq, "dx":1, "dy":0, "angle":0,
+            "fire":fire, "reload":false
+        }))
+        .unwrap()
+    };
+    g.command(1, g.session, cmd(1, true)).unwrap();
+    g.step();
+    assert_eq!(g.players[&1].x, x);
+    assert_eq!(g.players[&1].ammo, 39);
+    let until = active + 74;
+    while g.tick < until - 1 {
+        g.step();
+        assert_eq!(g.players[&1].x, x);
+    }
+    g.command(1, g.session, cmd(2, false)).unwrap();
+    g.step();
+    assert_eq!(g.tick, until);
+    assert!(g.players[&1].x > x);
+    evidence(
+        "database-root.json",
+        json!({
+            "warning":1,"hit":active,"release":until,"player_hp_lost":player_loss,
+            "objective_hp":base,"fire_during_tick":active+1,
+            "first_step_after_expiry":g.players[&1].x-x
+        }),
+    );
+}
+
+#[test]
 fn syserror_reverses_strafe_on_its_natural_cast_and_keeps_distance() {
     let mut g = lab("syserror");
     g.map.rects.clear();

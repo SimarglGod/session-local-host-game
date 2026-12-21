@@ -625,6 +625,8 @@ impl Game {
         let mut stomps = vec![];
         let mut suppression_zones = vec![];
         let mut ancient_zones = vec![];
+        let mut elephant_stomps = vec![];
+        let mut lock_zones = vec![];
         let mut calls = vec![];
         let mut divisions = vec![];
         let mut small_many = vec![];
@@ -814,6 +816,7 @@ impl Game {
             let element = e.art == "matrixelem";
             let graph_node = e.art == "graphnode";
             let syserror = e.art == "syserror";
+            let database_lock = e.art == "dblock";
             let graph = e.art == "graph" || graph_node;
             let keep = t.n("keep", 0.);
             let hold = row || variable || infinite || matrix || e.art == "graph";
@@ -860,6 +863,14 @@ impl Game {
                         let direction = if b.phase == 0. { side } else { -side };
                         angle += direction * TAU / 4.;
                         stride *= t.n("strafe", 0.6);
+                    }
+                }
+            } else if database_lock {
+                if player_velocity.is_some() {
+                    if d < near {
+                        angle += TAU / 2.;
+                    } else if d <= far && !b.detour {
+                        stride = 0.;
                     }
                 }
             } else if hold {
@@ -1149,6 +1160,8 @@ impl Game {
                     "much" => now + ticks(t.n("cd", 3.4)),
                     "syserror" => now + ticks(t.n("cd", 4.2)),
                     "ancient" => now + ticks(t.n("cd", 5.)),
+                    "dbelephant" => now + ticks(t.n("cd", 3.4)),
+                    "dblock" => now + ticks(t.n("cd", 4.)),
                     "many" => now + ticks(t.n("cd", 4.2)),
                     // Legacy starts after 0.5–1s, then uses the full period.
                     "series" | "series2" => now + HZ / 2 + e.id.wrapping_mul(13) % (HZ / 2),
@@ -1214,7 +1227,7 @@ impl Game {
                         && (e.art != "much"
                             || d <= t.n("reach", 265.)
                                 && self.map.beam_length(pos, aim, d, 1.) >= d)
-                        && (e.art != "syserror" || player_velocity.is_some())
+                        && (!(syserror || database_lock) || player_velocity.is_some())
                         && (!(infinite || matrix) || self.map.beam_length(pos, aim, d, 2.) >= d)
                         && (d < 760.
                             || forced
@@ -1533,7 +1546,41 @@ impl Game {
                             ticks(t.n("sup_dur", 3.2)),
                         ));
                     }
-                    "dbelephant" | "dblock" | "singularity" => zone(x, y),
+                    "dbelephant" => {
+                        let [vx, vy] = player_velocity.unwrap_or_default();
+                        let lead = [x + vx * 0.25, y + vy * 0.25];
+                        let at = if self.map.free(lead[0], lead[1], 1.) {
+                            lead
+                        } else {
+                            [x, y]
+                        };
+                        elephant_stomps.push((
+                            e.id,
+                            at,
+                            t.n("rad", 135.),
+                            ticks(t.n("tele", 1.05)),
+                            t.dmg * 0.55,
+                            t.n("dev_mult", 1.4),
+                        ));
+                    }
+                    "dblock" => {
+                        let [vx, vy] = player_velocity.unwrap();
+                        let lead = [x + vx * 0.35, y + vy * 0.35];
+                        let at = if self.map.free(lead[0], lead[1], 1.) {
+                            lead
+                        } else {
+                            [x, y]
+                        };
+                        lock_zones.push((
+                            e.id,
+                            at,
+                            t.n("rad", 108.),
+                            ticks(t.n("tele", 1.35)),
+                            t.dmg * 0.7,
+                            ticks(t.n("root_dur", 1.15)),
+                        ));
+                    }
+                    "singularity" => zone(x, y),
                     "observer" => {
                         zone(x, y);
                         volley(1, 0., 300., 0.);
@@ -1610,8 +1657,10 @@ impl Game {
             }
             let step = stride / HZ as f32;
             let mut delta = [step * angle.cos(), step * angle.sin()];
-            if hold || syserror || e.art == "discharge" {
-                let factor = if syserror {
+            if hold || syserror || database_lock || e.art == "discharge" {
+                let factor = if database_lock && step == 0. {
+                    0.1
+                } else if syserror || database_lock {
                     0.3
                 } else if e.art == "discharge" {
                     0.45
@@ -1718,12 +1767,27 @@ impl Game {
             self.warn_from(id, x, y, r, delay);
             self.threats.last_mut().unwrap().damage = damage;
         }
+        for (id, [x, y], r, delay, damage, multiplier) in elephant_stomps {
+            self.warn_from(id, x, y, r, delay);
+            let area = self.threats.last_mut().unwrap();
+            area.damage = damage;
+            area.objective_multiplier = multiplier;
+            area.fade = area.active + 1;
+        }
         for (id, [x, y], r, delay, damage) in ancient_zones {
             self.warn_from(id, x, y, r, delay);
             let area = self.threats.last_mut().unwrap();
             area.damage = damage;
             area.hits_objectives = false;
             area.fade = area.active + 1;
+        }
+        for (id, [x, y], r, delay, damage, duration) in lock_zones {
+            self.warn_from(id, x, y, r, delay);
+            let area = self.threats.last_mut().unwrap();
+            area.damage = damage;
+            area.player_root = duration;
+            area.fade = area.active + 1;
+            area.hits_objectives = false;
         }
         for (id, [x, y], r, delay, damage, duration) in suppression_zones {
             self.warn_from(id, x, y, r, delay);

@@ -1,0 +1,16 @@
+{
+  "warning": {
+    "tick": 2,
+    "active": 88,
+    "hp": 100,
+    "developer": 500
+  },
+  "hit": {
+    "tick": 88,
+    "until": 162,
+    "hp": 92.36364,
+    "developer": 500,
+    "hint": "Блокировка движения 2 с"
+  },
+  "cleared": true
+}

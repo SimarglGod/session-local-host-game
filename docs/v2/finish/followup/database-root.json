@@ -1,0 +1,9 @@
+{
+  "fire_during_tick": 89,
+  "first_step_after_expiry": 3.75,
+  "hit": 88,
+  "objective_hp": 500.0,
+  "player_hp_lost": 7.636360168457031,
+  "release": 162,
+  "warning": 1
+}
