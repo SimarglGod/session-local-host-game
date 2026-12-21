@@ -134,6 +134,90 @@ fn teacher_eight_ram_cannot_hit_through_a_wall_or_repeat_on_one_player() {
 }
 
 #[test]
+fn starets_spreads_warnings_but_a_live_player_can_walk_out_before_impact() {
+    fn scene(spread: bool, evade: bool) -> Value {
+        let mut g = room("campus", Mode::Sandbox, 2);
+        g.command(1, g.session, case("starets")).unwrap();
+        g.scenario.as_mut().unwrap().attack = Some(0);
+        g.map.rects.clear();
+        let source = g.enemies[0].id;
+        let [x, y] = [1800., 2050.];
+        g.enemies[0].x = x;
+        g.enemies[0].y = y;
+        g.players.get_mut(&1).unwrap().spawn([x + 140., y]);
+        g.players
+            .get_mut(&2)
+            .unwrap()
+            .spawn([x + if spread { 350. } else { 205. }, y]);
+        let start = [g.players[&1].hp, g.players[&2].hp];
+        g.step();
+        let warnings: Vec<_> = g
+            .threats
+            .iter()
+            .filter(|t| t.source == source)
+            .map(|t| [t.x, t.y, t.r])
+            .collect();
+        let mut expected = vec![[x + 140., y, 85.]];
+        if spread {
+            expected.push([x + 350., y, 85.]);
+        }
+        assert_eq!(warnings, expected);
+        let active = g.threats[0].active;
+        assert_eq!(active, 81);
+        for seq in 2..active {
+            if evade {
+                for player in [1, 2] {
+                    g.command(
+                        player,
+                        g.session,
+                        serde_json::from_value(json!({
+                            "op":"input", "seq":seq, "dx":0, "dy":1,
+                            "angle":0,"fire":false,"reload":false
+                        }))
+                        .unwrap(),
+                    )
+                    .unwrap();
+                }
+            }
+            g.step();
+            assert_eq!([g.players[&1].hp, g.players[&2].hp], start);
+        }
+        let displacement = [g.players[&1].y - y, g.players[&2].y - y];
+        g.step();
+        let hp_lost = [start[0] - g.players[&1].hp, start[1] - g.players[&2].hp];
+        if evade {
+            assert!(
+                displacement.iter().all(|d| *d > 85. + R),
+                "{displacement:?}"
+            );
+            assert_eq!(hp_lost, [0., 0.]);
+        } else {
+            assert!(hp_lost.iter().all(|d| *d > 0.), "{hp_lost:?}");
+        }
+        // Staying inside one marker causes one hit, not one hit per active tick.
+        for _ in 0..15 {
+            g.step();
+        }
+        assert_eq!(
+            [start[0] - g.players[&1].hp, start[1] - g.players[&2].hp],
+            hp_lost
+        );
+        let bullets = g.bullets.iter().filter(|b| b.owner == source).count();
+        assert_eq!(bullets, 0);
+        json!({"warnings":warnings,"active_tick":active,"hp_lost":hp_lost,
+            "displacement_before_impact":displacement})
+    }
+    evidence(
+        "starets-dodge.json",
+        json!({
+            "grouped":scene(false,false),
+            "spread":scene(true,false),
+            "moving":scene(true,true)
+        }),
+    );
+}
+
+#[test]
 fn natural_teacher_cycles_keep_distinct_formations_and_exam_schedule() {
     let mut rows = Vec::new();
     for (profile, key) in [

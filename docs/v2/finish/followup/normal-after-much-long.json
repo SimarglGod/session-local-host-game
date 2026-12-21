@@ -1,0 +1,370 @@
+{
+  "hz": 64,
+  "mode": "offline deterministic bots through normal commands",
+  "runtime_commit": "19f68b92716116b2cabf128231e18cb7e12aa1ad",
+  "audit_tool_commit": "ff9117eb797406c19fc5f5147d51c2ce7493bacc",
+  "traced_baseline_exact_match": true,
+  "runs": {
+    "twin_eight_419": {
+      "map": "twin",
+      "difficulty": 1,
+      "phase": "won",
+      "size": 8,
+      "tick": 250546,
+      "wave": 36,
+      "objective_hp": [
+        700.0,
+        700.0
+      ],
+      "wave_ticks": [
+        5728,
+        7456,
+        9854,
+        2355,
+        10671,
+        11849,
+        14921,
+        2169,
+        12211,
+        15737,
+        18398,
+        1440,
+        9574,
+        11943,
+        14757,
+        1617,
+        4961,
+        8656,
+        9302,
+        1394,
+        5046,
+        6745,
+        8148,
+        1385,
+        4245,
+        5661,
+        6859,
+        664,
+        4795,
+        5990,
+        7355,
+        1005,
+        4260,
+        5591,
+        7120,
+        684
+      ],
+      "seed": 419,
+      "classes": [
+        "context",
+        "spammer",
+        "compiler",
+        "autocomplete",
+        "orchestrator",
+        "deployer",
+        "pusher",
+        "patcher"
+      ],
+      "combat_seconds": 3914.78125,
+      "final_wave_seconds": 10.6875,
+      "all_players_zero": false
+    },
+    "complex_seven_211": {
+      "map": "complex",
+      "difficulty": 1,
+      "phase": "won",
+      "size": 7,
+      "tick": 155857,
+      "wave": 36,
+      "objective_hp": [
+        700.0
+      ],
+      "wave_ticks": [
+        2511,
+        3463,
+        4443,
+        2012,
+        4417,
+        5795,
+        6849,
+        1263,
+        5431,
+        7169,
+        8898,
+        935,
+        5313,
+        6785,
+        8904,
+        903,
+        3811,
+        5193,
+        6666,
+        976,
+        4097,
+        5077,
+        6281,
+        1005,
+        3654,
+        4737,
+        6017,
+        706,
+        4040,
+        5258,
+        6664,
+        768,
+        3859,
+        5070,
+        6477,
+        410
+      ],
+      "seed": 211,
+      "classes": [
+        "context",
+        "spammer",
+        "compiler",
+        "autocomplete",
+        "orchestrator",
+        "deployer",
+        "pusher"
+      ],
+      "combat_seconds": 2435.265625,
+      "final_wave_seconds": 6.40625,
+      "all_players_zero": false
+    },
+    "complex_four_419": {
+      "map": "complex",
+      "difficulty": 1,
+      "phase": "lost",
+      "size": 4,
+      "tick": 135940,
+      "wave": 16,
+      "objective_hp": [
+        700.0
+      ],
+      "wave_ticks": [
+        5107,
+        6878,
+        8949,
+        2467,
+        8951,
+        11528,
+        13796,
+        861,
+        10826,
+        14454,
+        17911,
+        833,
+        8089,
+        10359,
+        13475
+      ],
+      "seed": 419,
+      "classes": [
+        "context",
+        "spammer",
+        "compiler",
+        "autocomplete"
+      ],
+      "combat_seconds": 2101.3125,
+      "final_wave_seconds": 210.546875,
+      "all_players_zero": true,
+      "terminal_damage_by_source": {
+        "projectile:starets": {
+          "hits": 86,
+          "hp_lost": 1015.4551113000002
+        },
+        "threat:starets": {
+          "hits": 19,
+          "hp_lost": 446.449863
+        },
+        "unknown": {
+          "hits": 24,
+          "hp_lost": 356.93421600000005
+        }
+      },
+      "downs": [
+        {
+          "actor": 905,
+          "player": 2,
+          "source": "projectile:ufo",
+          "tick": 4965,
+          "wave_at_sample": 1
+        },
+        {
+          "actor": 4821,
+          "player": 4,
+          "source": "threat:shizik",
+          "tick": 22167,
+          "wave_at_sample": 4
+        },
+        {
+          "actor": 4882,
+          "player": 2,
+          "source": "threat:shizik",
+          "tick": 22369,
+          "wave_at_sample": 4
+        },
+        {
+          "actor": 71481,
+          "player": 3,
+          "source": "projectile:starets",
+          "tick": 135078,
+          "wave_at_sample": 16
+        },
+        {
+          "actor": 72349,
+          "player": 2,
+          "source": null,
+          "tick": 135547,
+          "wave_at_sample": 16
+        },
+        {
+          "actor": 72384,
+          "player": 1,
+          "source": null,
+          "tick": 135648,
+          "wave_at_sample": 16
+        },
+        {
+          "actor": 72519,
+          "player": 4,
+          "source": "projectile:starets",
+          "tick": 135940,
+          "wave_at_sample": 16
+        }
+      ]
+    },
+    "complex_four_with_patcher_419": {
+      "map": "complex",
+      "difficulty": 1,
+      "phase": "lost",
+      "size": 4,
+      "tick": 31567,
+      "wave": 5,
+      "objective_hp": [
+        308.82388
+      ],
+      "wave_ticks": [
+        5265,
+        6811,
+        9028,
+        2617
+      ],
+      "seed": 419,
+      "classes": [
+        "context",
+        "spammer",
+        "compiler",
+        "patcher"
+      ],
+      "combat_seconds": 370.640625,
+      "final_wave_seconds": 40.890625,
+      "all_players_zero": true,
+      "terminal_damage_by_source": {
+        "ginger": {
+          "hits": 3,
+          "hp_lost": 21.010389500000002
+        },
+        "much": {
+          "hits": 5,
+          "hp_lost": 100.246375
+        },
+        "projectile:textbook": {
+          "hits": 13,
+          "hp_lost": 107.32988099999999
+        },
+        "projectile:ufo": {
+          "hits": 17,
+          "hp_lost": 140.09527350000002
+        },
+        "threat:much": {
+          "hits": 78,
+          "hp_lost": 1924.1117119999994
+        },
+        "projectile:shizik": {
+          "hits": 1,
+          "hp_lost": 5.857606
+        },
+        "many_little": {
+          "hits": 1,
+          "hp_lost": 4.529173
+        }
+      },
+      "downs": [
+        {
+          "actor": 880,
+          "player": 2,
+          "source": "projectile:ufo",
+          "tick": 3590,
+          "wave_at_sample": 1
+        },
+        {
+          "actor": 6776,
+          "player": 3,
+          "source": "threat:much",
+          "tick": 27020,
+          "wave_at_sample": 5
+        },
+        {
+          "actor": 8715,
+          "player": 2,
+          "source": "threat:much",
+          "tick": 31209,
+          "wave_at_sample": 5
+        },
+        {
+          "actor": 8571,
+          "player": 4,
+          "source": "much",
+          "tick": 31355,
+          "wave_at_sample": 5
+        },
+        {
+          "actor": 8456,
+          "player": 1,
+          "source": "much",
+          "tick": 31567,
+          "wave_at_sample": 5
+        }
+      ]
+    },
+    "twin_eight_211": {
+      "map": "twin",
+      "difficulty": 1,
+      "phase": "lost",
+      "size": 8,
+      "tick": 97382,
+      "wave": 11,
+      "objective_hp": [
+        0.0,
+        101.69597
+      ],
+      "wave_ticks": [
+        6073,
+        7495,
+        9621,
+        4549,
+        10118,
+        12833,
+        14223,
+        2817,
+        11406,
+        14445
+      ],
+      "seed": 211,
+      "classes": [
+        "context",
+        "spammer",
+        "compiler",
+        "autocomplete",
+        "orchestrator",
+        "deployer",
+        "pusher",
+        "patcher"
+      ],
+      "elapsed_seconds": 1521.59375,
+      "completed_wave_seconds": 1462.1875,
+      "all_players_zero": false
+    }
+  }
+}
