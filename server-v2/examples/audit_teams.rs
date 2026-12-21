@@ -348,6 +348,7 @@ struct ExamTrace {
     building_executors: BTreeMap<(u64, u64), u64>,
     building_damage: BTreeMap<(u64, Option<u64>), SourceDamage>,
     levels: Option<Value>,
+    army_experience: Option<Value>,
 }
 
 impl ExamTrace {
@@ -367,6 +368,9 @@ impl ExamTrace {
         self.opening_hp = boss["hp"].as_f64();
         self.opened_at = Some(g.tick as u64);
         self.levels = Some(g.offline_talent_levels());
+        self.army_experience = g.offline_exam_army_experience(
+            std::env::var_os("SESSION_AUDIT_EXAM_DISABLE_ARMY_EXPERIENCE").is_some(),
+        );
         g.start_offline_combat_trace();
     }
 
@@ -450,6 +454,7 @@ impl ExamTrace {
             .collect();
         Some(json!({"boss":boss,"opening_sample_hp":self.opening_hp,
             "opening_tick":self.opened_at,"cast_events":self.casts,"per_second":windows,
+            "army_experience":self.army_experience,
             "dropped_rows":self.drops,"talents":self.levels,"by_attack":damage,
             "building_by_profile":structures}))
     }

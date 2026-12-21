@@ -147,6 +147,7 @@ jobs:
           mkdir -p tests/_browser/v2
           cargo run --manifest-path server-v2/Cargo.toml --release --locked --example audit_teams -- tests/_browser/v2/exam-audit.json
           SESSION_AUDIT_POLICY=without-infinite-compiler cargo run --manifest-path server-v2/Cargo.toml --release --locked --example audit_teams -- tests/_browser/v2/exam-without-infinite.json
+          SESSION_AUDIT_POLICY=without-infinite-compiler SESSION_AUDIT_EXAM_DISABLE_ARMY_EXPERIENCE=1 cargo run --manifest-path server-v2/Cargo.toml --release --locked --example audit_teams -- tests/_browser/v2/exam-without-army-experience.json
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: Session-v2-Linux-telemetry
@@ -154,4 +155,5 @@ jobs:
             tests/_browser/v2/eight-processes.json
             tests/_browser/v2/exam-audit.json
             tests/_browser/v2/exam-without-infinite.json
+            tests/_browser/v2/exam-without-army-experience.json
           if-no-files-found: error

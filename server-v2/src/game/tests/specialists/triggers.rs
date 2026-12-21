@@ -1540,3 +1540,47 @@ fn heavy_strike_is_immediate_and_new_wave_clears_projectiles() {
     g.field.new_wave();
     assert!(g.field.agent_shots.is_empty());
 }
+
+#[test]
+fn army_experience_grows_real_damage_and_health_only_at_each_thirtieth_kill() {
+    fn hit(g: &mut Game, hp: f32) -> f32 {
+        g.enemies.clear();
+        enemy(g, 1960.);
+        g.enemies[0].hp = hp;
+        for _ in 0..2 * HZ {
+            g.tick += 1;
+            g.specialists();
+            if g.enemies[0].hp < hp {
+                return hp - g.enemies[0].hp;
+            }
+        }
+        panic!("no actual agent hit");
+    }
+
+    for learned in [false, true] {
+        let mut g = fixture(3);
+        if learned {
+            give(&mut g, "orchestrator.boss.007", 1);
+        }
+        place(&mut g, 0, 100.);
+        assert_eq!(g.field.units.len(), 1);
+        for kills in 0..=60 {
+            assert_eq!(g.players[&1].army.kills, kills);
+            if [0, 29, 30, 59, 60].contains(&kills) {
+                let damage = hit(&mut g, 100.);
+                assert_eq!(g.players[&1].army.kills, kills);
+                let scale = 1. + if learned {
+                    0.05 * (kills / 30) as f32
+                } else {
+                    0.
+                };
+                assert!((damage - 12. * scale).abs() < 0.001);
+                assert!((g.field.units[0].max_hp - 100. * scale).abs() < 0.001);
+            }
+            if kills < 60 {
+                assert_eq!(hit(&mut g, 1.), 1.);
+                assert_eq!(g.players[&1].army.kills, kills + 1);
+            }
+        }
+    }
+}
