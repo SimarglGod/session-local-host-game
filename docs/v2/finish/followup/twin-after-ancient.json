@@ -1,0 +1,181 @@
+{
+  "runtime": "e2eda7fe77fbb909d1a47acd39878faf1ebd74a7",
+  "trace_matches_without_horizon": true,
+  "map": "twin",
+  "difficulty": "Normal",
+  "party": 8,
+  "by_seed": {
+    "211": {
+      "before_ancient": {
+        "phase": "lost",
+        "tick": 75830,
+        "wave": 9,
+        "objective_hp": [
+          0.0,
+          337.95197
+        ]
+      },
+      "after_ancient": {
+        "phase": "lost",
+        "tick": 204709,
+        "wave": 27,
+        "objective_hp": [
+          0.0,
+          276.36002
+        ]
+      },
+      "terminal_damage": [
+        {
+          "target": 1,
+          "source": "threat:dbelephant",
+          "hp_lost": 96.84146
+        },
+        {
+          "target": 2,
+          "source": "threat:dbelephant",
+          "hp_lost": 39.325
+        },
+        {
+          "target": 1,
+          "source": "threat:dblock",
+          "hp_lost": 18.15
+        },
+        {
+          "target": 2,
+          "source": "threat:dbadmin",
+          "hp_lost": 18.15
+        }
+      ],
+      "final_left_hit": {
+        "actor": 278799,
+        "amount": 18.191458,
+        "event": 122789,
+        "source": "threat:dbelephant",
+        "target": 1,
+        "tick": 204709,
+        "wave_at_sample": 27
+      }
+    },
+    "419": {
+      "before_ancient": {
+        "phase": "won",
+        "tick": 247103,
+        "wave": 36,
+        "objective_hp": [
+          481.66217,
+          700.0
+        ]
+      },
+      "after_ancient": {
+        "phase": "lost",
+        "tick": 198042,
+        "wave": 23,
+        "objective_hp": [
+          0.0,
+          700.0
+        ]
+      },
+      "terminal_damage": [
+        {
+          "target": 1,
+          "source": "threat:dbelephant",
+          "hp_lost": 634.49993
+        },
+        {
+          "target": 1,
+          "source": "threat:dbadmin",
+          "hp_lost": 291.38104
+        },
+        {
+          "target": 2,
+          "source": "threat:dbelephant",
+          "hp_lost": 70.49999
+        },
+        {
+          "target": 1,
+          "source": "debris",
+          "hp_lost": 54.23076
+        },
+        {
+          "target": 1,
+          "source": "threat:dblock",
+          "hp_lost": 32.53846
+        },
+        {
+          "target": 1,
+          "source": "threat:antilev",
+          "hp_lost": 23.5
+        },
+        {
+          "target": 2,
+          "source": "threat:dbadmin",
+          "hp_lost": 16.26923
+        },
+        {
+          "target": 1,
+          "source": "projectile:dbtwins",
+          "hp_lost": 13.01538
+        },
+        {
+          "target": 1,
+          "source": "cursor",
+          "hp_lost": 10.84615
+        },
+        {
+          "target": 1,
+          "source": "dbrow",
+          "hp_lost": 10.84615
+        },
+        {
+          "target": 1,
+          "source": "memleak",
+          "hp_lost": 10.84615
+        },
+        {
+          "target": 1,
+          "source": "projectile:dbtwin_pair",
+          "hp_lost": 6.50769
+        },
+        {
+          "target": 1,
+          "source": "projectile:imaginary",
+          "hp_lost": 6.50769
+        },
+        {
+          "target": 1,
+          "source": "projectile:discharge",
+          "hp_lost": 5.96538
+        },
+        {
+          "target": 1,
+          "source": null,
+          "hp_lost": 5.42308
+        },
+        {
+          "target": 1,
+          "source": "projectile:process",
+          "hp_lost": 4.88077
+        },
+        {
+          "target": 1,
+          "source": "projectile:ufo",
+          "hp_lost": 4.88077
+        },
+        {
+          "target": 1,
+          "source": "tracemode",
+          "hp_lost": 3.61538
+        }
+      ],
+      "final_left_hit": {
+        "actor": 270229,
+        "amount": 14.80413,
+        "event": 185601,
+        "source": "threat:dbadmin",
+        "target": 1,
+        "tick": 198042,
+        "wave_at_sample": 23
+      }
+    }
+  }
+}

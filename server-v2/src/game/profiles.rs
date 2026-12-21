@@ -813,6 +813,7 @@ impl Game {
             let matrix = e.art == "matrix";
             let element = e.art == "matrixelem";
             let graph_node = e.art == "graphnode";
+            let syserror = e.art == "syserror";
             let graph = e.art == "graph" || graph_node;
             let keep = t.n("keep", 0.);
             let hold = row || variable || infinite || matrix || e.art == "graph";
@@ -848,7 +849,20 @@ impl Game {
                 b.detour = false;
             }
             let side = if e.id % 2 == 0 { 1. } else { -1. };
-            if hold {
+            if syserror {
+                if player_velocity.is_some()
+                    && d <= far
+                    && self.map.beam_length(pos, aim, d, 1.) >= d
+                {
+                    if d < near {
+                        angle += TAU / 2.;
+                    } else {
+                        let direction = if b.phase == 0. { side } else { -side };
+                        angle += direction * TAU / 4.;
+                        stride *= t.n("strafe", 0.6);
+                    }
+                }
+            } else if hold {
                 if d < near {
                     angle += TAU / 2.;
                 } else if d <= far && !b.detour {
@@ -1502,6 +1516,7 @@ impl Game {
                         ));
                     }
                     "syserror" => {
+                        b.phase = 1. - b.phase;
                         let [vx, vy] = player_velocity.unwrap();
                         let lead = [x + vx * 0.35, y + vy * 0.35];
                         let at = if self.map.free(lead[0], lead[1], 1.) {
@@ -1595,8 +1610,10 @@ impl Game {
             }
             let step = stride / HZ as f32;
             let mut delta = [step * angle.cos(), step * angle.sin()];
-            if hold || e.art == "discharge" {
-                let factor = if e.art == "discharge" {
+            if hold || syserror || e.art == "discharge" {
+                let factor = if syserror {
+                    0.3
+                } else if e.art == "discharge" {
                     0.45
                 } else if step == 0. {
                     0.1

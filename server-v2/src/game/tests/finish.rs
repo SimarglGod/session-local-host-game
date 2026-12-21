@@ -1141,6 +1141,53 @@ fn ancient_requires_sight_and_threatens_the_base_with_real_projectiles() {
 }
 
 #[test]
+fn syserror_reverses_strafe_on_its_natural_cast_and_keeps_distance() {
+    let mut g = lab("syserror");
+    g.map.rects.clear();
+    let [x, y] = [1600., 1900.];
+    let actor = g.enemies[0].id;
+    let sample = |g: &mut Game, tick, distance| {
+        g.tick = tick;
+        g.enemies[0].x = x;
+        g.enemies[0].y = y;
+        g.players.get_mut(&1).unwrap().spawn([x + distance, y]);
+        g.act_mobs();
+        [g.enemies[0].x - x, g.enemies[0].y - y]
+    };
+    let mut settle = |start, end, range| {
+        (start..=end)
+            .map(|tick| sample(&mut g, tick, range))
+            .last()
+            .unwrap()
+    };
+    let first = settle(1, 20, 360.);
+    let retreat = settle(21, 40, 200.);
+    let pursuit = settle(41, 60, 560.);
+    assert!(first[0].abs() < 0.01 && first[1].abs() > 0.01);
+    assert!(
+        retreat[0] < -first[1].abs() && retreat[1].abs() < 0.01,
+        "{retreat:?}, {first:?}"
+    );
+    assert!(pursuit[0] > first[1].abs() && pursuit[1].abs() < 0.01);
+    let at = 1 + 269;
+    sample(&mut g, at, 360.);
+    let zone = g.threats.iter().find(|z| z.source == actor).unwrap();
+    assert_eq!(zone.active, at + 96);
+    let reversed = (at + 1..=at + 20)
+        .map(|tick| sample(&mut g, tick, 360.))
+        .last()
+        .unwrap();
+    assert!(first[1] * reversed[1] < 0., "{first:?} -> {reversed:?}");
+    evidence(
+        "syserror-strafe.json",
+        json!({
+            "first":first,"retreat":retreat,"pursuit":pursuit,
+            "cast":at,"next_strafe":reversed
+        }),
+    );
+}
+
+#[test]
 fn syserror_circle_is_a_player_debuff_not_an_objective_attack() {
     let mut g = lab("syserror");
     g.scenario.as_mut().unwrap().attack = Some(0);
