@@ -1,0 +1,19 @@
+{
+  "death_children": 4,
+  "floor": 0.45,
+  "hz": 64,
+  "living_ticks": [
+    270,
+    539,
+    808
+  ],
+  "max_nearby_children": 6,
+  "multi_parent_children": [
+    4,
+    2,
+    6
+  ],
+  "portion_health_death": 0.5,
+  "portion_health_live": 0.55,
+  "seed": 211
+}

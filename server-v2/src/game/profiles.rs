@@ -92,27 +92,41 @@ fn ticks(t: f32) -> u32 {
     (t * HZ as f32).ceil().max(1.) as u32
 }
 type Spawn = (&'static str, u32, [f32; 2], usize);
+fn child_position(
+    map: &Map,
+    [x, y]: [f32; 2],
+    r: f32,
+    parent: u32,
+    count: usize,
+    j: usize,
+) -> Option<[f32; 2]> {
+    let a = TAU * j as f32 / count as f32 + parent as f32;
+    let [nx, ny] = [x + a.cos() * (r + 18.), y + a.sin() * (r + 18.)];
+    if map.free(nx, ny, r) {
+        Some([nx, ny])
+    } else {
+        map.free(x, y, r).then_some([x, y])
+    }
+}
 impl Game {
     pub(super) fn children(&mut self, requests: Vec<Spawn>) {
-        for (art, parent, [x, y], count) in requests {
+        self.children_scaled(requests.into_iter().map(|spawn| (spawn, 1., 1.)));
+    }
+    fn children_scaled(&mut self, requests: impl IntoIterator<Item = (Spawn, f32, f32)>) {
+        for ((art, parent, [x, y], count), health, radius) in requests {
             let t = &profiles()[art];
+            let r = t.r * radius;
             let teacher = self
                 .enemies
                 .iter()
                 .find(|e| e.id == parent)
                 .map_or(0, |e| if e.boss { e.id } else { e.motion.brain.teacher });
             for j in 0..count {
-                let a = TAU * j as f32 / count as f32 + parent as f32;
-                let (nx, ny) = (x + a.cos() * (t.r + 18.), y + a.sin() * (t.r + 18.));
-                let (x, y) = if self.map.free(nx, ny, t.r) {
-                    (nx, ny)
-                } else if self.map.free(x, y, t.r) {
-                    (x, y)
-                } else {
+                let Some([x, y]) = child_position(&self.map, [x, y], r, parent, count, j) else {
                     continue;
                 };
                 self.next += 1;
-                let hp = self.mob_hp(t.hp);
+                let hp = self.mob_hp(t.hp) * health;
                 let mut motion = campaign::Motion::default();
                 motion.brain.parent = parent;
                 motion.brain.teacher = teacher;
@@ -125,7 +139,7 @@ impl Game {
                     y,
                     hp,
                     max_hp: hp,
-                    r: t.r,
+                    r,
                     speed: t.spd * 0.72,
                     weight: 0,
                     boss: false,
@@ -189,18 +203,28 @@ impl Game {
                 "series" => ("series2", 2),
                 _ => continue,
             };
-            births.push((key, e.id, [e.x, e.y], n));
+            let (health, radius) = if e.art == "many" {
+                (0.5, 0.7)
+            } else {
+                (1., 1.)
+            };
+            births.push(((key, e.id, [e.x, e.y], n), health, radius));
         }
-        self.children(births);
+        self.children_scaled(births);
     }
     pub(super) fn act_mobs(&mut self) {
         let now = self.tick;
         let scale = self.intensity();
         let mut zones = vec![];
         let mut calls = vec![];
+        let mut divisions = vec![];
+        let mut small_many = vec![];
         let mut buffs = vec![];
         let mut counts = BTreeMap::new();
         for e in &self.enemies {
+            if e.art == "many_little" && e.hp > 0. {
+                small_many.push([e.x, e.y]);
+            }
             if e.motion.brain.parent != 0 {
                 *counts.entry(e.motion.brain.parent).or_insert(0usize) += 1;
             }
@@ -456,6 +480,7 @@ impl Game {
                     _ if forced => now,
                     "capacitor" => now + ticks(t.n("charge_t", 3.)),
                     "homework" => now + ticks(t.n("cd", 2.)),
+                    "many" => now + ticks(t.n("cd", 4.2)),
                     "acsource" | "discharge" => now,
                     _ => now + ticks(t.n("cd", 1.5) * 0.45),
                 };
@@ -467,7 +492,7 @@ impl Game {
                 && (b.pulse != 0
                     || now >= b.cast
                         && (!forced || !b.fired)
-                        && (d < 760. || forced || ghost || e.art == "homework"))
+                        && (d < 760. || forced || ghost || matches!(e.art, "homework" | "many")))
             {
                 if e.art == "capacitor" && b.pulse == 0 {
                     let delay = ticks(t.n("tele", 0.85));
@@ -565,7 +590,27 @@ impl Game {
                         }
                     }
                     "spacejunk" => summon("debris", 4, 1),
-                    "many" => summon("many_little", 6, 1),
+                    "many" => {
+                        let floor = e.max_hp * 0.45;
+                        if e.hp > floor {
+                            let radius = profiles()["many_little"].r;
+                            let nearby = small_many
+                                .iter()
+                                .filter(|&&[x, y]| (x - pos[0]).hypot(y - pos[1]) <= 520.)
+                                .count();
+                            let count =
+                                (t.n("max_kids", 6.) as usize).saturating_sub(nearby).min(2);
+                            if count > 0 {
+                                divisions.push((("many_little", e.id, pos, count), 0.55, 1.));
+                                // Reserve the expected children now so two parents
+                                // in the same tick share this local population limit.
+                                small_many.extend((0..count).filter_map(|j| {
+                                    child_position(&self.map, pos, radius, e.id, count, j)
+                                }));
+                                e.hp = (e.hp - e.max_hp * 0.1).max(floor);
+                            }
+                        }
+                    }
                     "ramus" => summon("ramus_pair", 3, 1),
                     "tracemode" => summon("trace_inst", 3, 1),
                     "dbduplicate" => summon("dbdup_copy", 3, 1),
@@ -825,6 +870,7 @@ impl Game {
             self.threats.last_mut().unwrap().damage = damage;
         }
         self.children(calls);
+        self.children_scaled(divisions);
     }
 }
 pub(super) fn armor(key: &str) -> Option<f32> {

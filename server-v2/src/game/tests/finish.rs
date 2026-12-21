@@ -609,6 +609,93 @@ fn complex_siege_removes_only_the_target_modules_benefit() {
     );
 }
 #[test]
+fn many_divides_on_its_own_clock_and_preserves_a_mass_floor() {
+    let hp = |g: &Game| g.enemies[0].hp / g.enemies[0].max_hp;
+    let little = |g: &Game| g.enemies.iter().filter(|e| e.art == "many_little").count();
+    let mut g = lab("many");
+    let base_child = g.mob_hp(15.);
+    let start = g.enemies[0].id;
+    let clock = |tick, g: &mut Game| {
+        g.tick = tick;
+        g.act_mobs();
+    };
+    clock(1, &mut g);
+    clock(269, &mut g);
+    assert_eq!(little(&g), 0, "premature division");
+    for (tick, n, expected_mass) in [(270, 2, 0.9), (539, 4, 0.8), (808, 6, 0.7), (1077, 6, 0.7)] {
+        clock(tick, &mut g);
+        assert_eq!(little(&g), n);
+        assert!((hp(&g) - expected_mass).abs() < 0.00001);
+    }
+    assert!(
+        g.enemies
+            .iter()
+            .filter(|e| e.art == "many_little")
+            .all(|e| (e.max_hp / base_child - 0.55).abs() < 0.001 && e.weight == 0)
+    );
+    // Free one place and drop the parent's mass near the natural threshold.
+    g.enemies.retain(|e| e.id != start + 1);
+    g.enemies[0].hp = g.enemies[0].max_hp * 0.50;
+    clock(1346, &mut g);
+    assert_eq!(little(&g), 6);
+    assert!((hp(&g) - 0.45).abs() < 0.00001);
+    g.enemies.retain(|e| e.id == start);
+    clock(1615, &mut g);
+    assert_eq!(little(&g), 0, "division below the floor");
+    g.enemies[0].hp = 0.;
+    g.split_mobs();
+    assert_eq!(little(&g), 4);
+    assert!(
+        g.enemies
+            .iter()
+            .filter(|e| e.art == "many_little")
+            .all(|e| (e.max_hp / base_child - 0.5).abs() < 0.001
+                && (e.r - 4.9).abs() < 0.001
+                && e.weight == 0)
+    );
+}
+
+#[test]
+fn many_parents_share_nearby_capacity_without_global_throttling() {
+    let mut g = lab("many");
+    let idx = campaign::roster()
+        .iter()
+        .position(|t| t.key == "many")
+        .unwrap();
+    let at = [g.enemies[0].x, g.enemies[0].y];
+    g.spawn_profile(idx, [at[0] + 35., at[1]]);
+    // Outside the first group's 520-unit count.
+    g.spawn_profile(idx, [at[0], at[1] - 720.]);
+    let parents: Vec<_> = g.enemies.iter().map(|e| e.id).collect();
+    for e in &mut g.enemies {
+        e.speed = 0.;
+    }
+    for tick in [1, 270, 539, 808] {
+        g.tick = tick;
+        g.act_mobs();
+    }
+    let report = g.lab_report(1, g.session).unwrap();
+    let mut spawned = [0; 3];
+    for e in report["events"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|e| e["kind"] == "summon")
+    {
+        let id = e["actor"].as_u64().unwrap() as u32;
+        spawned[parents.iter().position(|p| *p == id).unwrap()] += 1;
+    }
+    assert_eq!(spawned[0] + spawned[1], 6);
+    assert_eq!(spawned[2], 6);
+    evidence(
+        "many-division.json",
+        json!({"hz":HZ,"seed":211,"living_ticks":[270,539,808],
+        "multi_parent_children":spawned,"portion_health_live":0.55,"portion_health_death":0.5,
+        "max_nearby_children":6,"floor":0.45,"death_children":4}),
+    );
+}
+
+#[test]
 fn split_does_not_pay_again() {
     let mut g = room("campus", Mode::Campaign, 1);
     g.run.pending.clear();
