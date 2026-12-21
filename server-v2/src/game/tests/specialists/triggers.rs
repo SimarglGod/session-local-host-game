@@ -1690,3 +1690,81 @@ fn autonomous_agent_repair_and_fatal_hit_heal_have_separate_triggers() {
         }
     }
 }
+
+#[test]
+fn medical_agents_apply_real_health_thresholds_and_shared_care() {
+    for (medic, level, improved, hp, expected) in [
+        (false, 0, false, 60., 60.),
+        (true, 0, false, 60., 64.),
+        (true, 3, false, 60., 70.),
+        (true, 0, true, 35., 43.),
+        (true, 0, true, 36., 40.),
+        (true, 0, false, 35., 39.),
+    ] {
+        let mut g = fixture(3);
+        if medic {
+            give(&mut g, "orchestrator.wave.022", 1);
+            give(&mut g, "orchestrator.wave.023", level);
+        }
+        if improved {
+            give(&mut g, "orchestrator.wave.025", 1);
+        }
+        place(&mut g, 0, 100.);
+        g.players.get_mut(&1).unwrap().hp = hp;
+        g.tick = HZ - 1;
+        g.army_support();
+        assert_eq!(g.players[&1].hp, hp);
+        g.tick = HZ;
+        g.army_support();
+        assert_eq!(g.players[&1].hp, expected);
+    }
+    for shared in [false, true] {
+        let mut g = fixture(3);
+        give(&mut g, "orchestrator.wave.022", 1);
+        give(&mut g, "orchestrator.wave.023", 3);
+        if shared {
+            give(&mut g, "orchestrator.wave.024", 1);
+        }
+        place(&mut g, 0, 100.);
+        place(&mut g, 0, 150.);
+        assert_eq!(g.field.units.len(), 2);
+        g.field.units[0].hp = 50.;
+        g.tick = HZ;
+        g.army_support();
+        assert_eq!(g.field.units[0].hp, if shared { 60. } else { 50. });
+        assert_eq!(g.field.units[1].hp, 100.);
+    }
+}
+
+#[test]
+fn medical_agents_revive_a_downed_player_and_bank_only_surplus_healing() {
+    for learned in [false, true] {
+        let mut g = fixture(3);
+        give(&mut g, "orchestrator.wave.022", 1);
+        if learned {
+            give(&mut g, "orchestrator.wave.026", 1);
+            give(&mut g, "orchestrator.wave.027", 1);
+        }
+        place(&mut g, 0, 100.);
+        g.players.get_mut(&1).unwrap().hp = 88.;
+        g.tick = HZ;
+        g.army_support();
+        assert_eq!(g.players[&1].hp, 90.);
+        assert_eq!(
+            g.players[&1].protection.shield,
+            if learned { 2. } else { 0. }
+        );
+        g.players.get_mut(&1).unwrap().hit(g.tick, 1000.);
+        assert_eq!(g.players[&1].hp, 0.);
+        assert!(g.players[&1].downed_until > g.tick);
+        for t in HZ + 1..4 * HZ {
+            g.tick = t;
+            g.army_support();
+        }
+        assert_eq!(g.players[&1].hp, 0.);
+        g.tick = 4 * HZ;
+        g.army_support();
+        assert!((g.players[&1].hp - if learned { 27. } else { 0. }).abs() < 0.001);
+        assert_eq!(g.players[&1].downed_until == 0, learned);
+    }
+}

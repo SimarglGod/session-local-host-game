@@ -1,0 +1,58 @@
+{
+  "rows": [
+    {
+      "level": 0,
+      "trials": 512,
+      "seedRange": [
+        21000,
+        21511
+      ],
+      "elite": 0,
+      "firstSeed": null
+    },
+    {
+      "level": 1,
+      "trials": 512,
+      "seedRange": [
+        21000,
+        21511
+      ],
+      "elite": 138,
+      "firstSeed": 21000
+    },
+    {
+      "level": 2,
+      "trials": 512,
+      "seedRange": [
+        21000,
+        21511
+      ],
+      "elite": 256,
+      "firstSeed": 21000
+    },
+    {
+      "level": 3,
+      "trials": 512,
+      "seedRange": [
+        21000,
+        21511
+      ],
+      "elite": 379,
+      "firstSeed": 21000
+    }
+  ],
+  "damage": [
+    {
+      "level": 0,
+      "seed": 21000,
+      "hp": 100,
+      "hpLost": 12
+    },
+    {
+      "level": 3,
+      "seed": 21000,
+      "hp": 300,
+      "hpLost": 36
+    }
+  ]
+}
