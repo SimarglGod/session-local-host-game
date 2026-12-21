@@ -1,0 +1,201 @@
+[
+  {
+    "name": "charm-control",
+    "initialTick": 0,
+    "stock": 2,
+    "controlled": [
+      110
+    ],
+    "impacts": [
+      {
+        "tick": 9,
+        "attack": "missile",
+        "executor": 114,
+        "target": 110,
+        "hp": 120
+      },
+      {
+        "tick": 9,
+        "attack": "impact",
+        "executor": 1,
+        "target": 107,
+        "hp": 24
+      }
+    ]
+  },
+  {
+    "name": "chain-charm",
+    "initialTick": 0,
+    "stock": 2,
+    "controlled": [
+      106,
+      107,
+      110
+    ],
+    "impacts": [
+      {
+        "tick": 9,
+        "attack": "missile",
+        "executor": 114,
+        "target": 110,
+        "hp": 120
+      },
+      {
+        "tick": 9,
+        "attack": "impact",
+        "executor": 1,
+        "target": 108,
+        "hp": 24
+      },
+      {
+        "tick": 9,
+        "attack": "impact",
+        "executor": 1,
+        "target": 112,
+        "hp": 24
+      },
+      {
+        "tick": 9,
+        "attack": "impact",
+        "executor": 1,
+        "target": 113,
+        "hp": 24
+      }
+    ]
+  },
+  {
+    "name": "electric-control",
+    "initialTick": 0,
+    "stock": 2,
+    "controlled": [],
+    "impacts": [
+      {
+        "tick": 9,
+        "attack": "missile",
+        "executor": 114,
+        "target": 110,
+        "hp": 120
+      },
+      {
+        "tick": 9,
+        "attack": "impact",
+        "executor": 1,
+        "target": 107,
+        "hp": 42
+      },
+      {
+        "tick": 9,
+        "attack": "impact",
+        "executor": 1,
+        "target": 106,
+        "hp": 42
+      },
+      {
+        "tick": 9,
+        "attack": "impact",
+        "executor": 1,
+        "target": 108,
+        "hp": 42
+      }
+    ]
+  },
+  {
+    "name": "cascade",
+    "initialTick": 0,
+    "stock": 2,
+    "controlled": [],
+    "impacts": [
+      {
+        "tick": 9,
+        "attack": "missile",
+        "executor": 114,
+        "target": 110,
+        "hp": 120
+      },
+      {
+        "tick": 9,
+        "attack": "impact",
+        "executor": 1,
+        "target": 107,
+        "hp": 42
+      },
+      {
+        "tick": 9,
+        "attack": "impact",
+        "executor": 1,
+        "target": 106,
+        "hp": 42
+      },
+      {
+        "tick": 9,
+        "attack": "impact",
+        "executor": 1,
+        "target": 108,
+        "hp": 42
+      },
+      {
+        "tick": 9,
+        "attack": "impact",
+        "executor": 1,
+        "target": 106,
+        "hp": 42
+      },
+      {
+        "tick": 9,
+        "attack": "impact",
+        "executor": 1,
+        "target": 107,
+        "hp": 42
+      },
+      {
+        "tick": 9,
+        "attack": "impact",
+        "executor": 1,
+        "target": 110,
+        "hp": 42
+      },
+      {
+        "tick": 9,
+        "attack": "impact",
+        "executor": 1,
+        "target": 107,
+        "hp": 42
+      },
+      {
+        "tick": 9,
+        "attack": "impact",
+        "executor": 1,
+        "target": 110,
+        "hp": 42
+      },
+      {
+        "tick": 9,
+        "attack": "impact",
+        "executor": 1,
+        "target": 113,
+        "hp": 42
+      },
+      {
+        "tick": 9,
+        "attack": "impact",
+        "executor": 1,
+        "target": 106,
+        "hp": 42
+      },
+      {
+        "tick": 9,
+        "attack": "impact",
+        "executor": 1,
+        "target": 108,
+        "hp": 42
+      },
+      {
+        "tick": 9,
+        "attack": "impact",
+        "executor": 1,
+        "target": 113,
+        "hp": 42
+      }
+    ]
+  }
+]
