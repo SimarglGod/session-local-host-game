@@ -661,7 +661,7 @@ async function specialists(url){
   }finally{await browser.close();}
 }
 async function mapsAndModes(url){
-  const browser=await chromium.launch({headless:true,args:['--enable-unsafe-swiftshader']});
+  const browser=await chromium.launch({executablePath:process.env.SESSION_CHROMIUM,headless:true,args:['--enable-unsafe-swiftshader']});
   const errors=[];
   try {
     const page=await browser.newPage({viewport:{width:1366,height:768}});
@@ -707,6 +707,14 @@ async function mapsAndModes(url){
     await page.waitForFunction(()=>state.wave===2);
     await page.click('#sandbox [data-action=strike]');
     await page.waitForFunction(()=>state.threats.length>0);
+    // The test strike legitimately consumes the shield. Use a fresh,
+    // empty scene to compare the precise initial balance with the HUD.
+    const strikeSession=await page.evaluate(()=>{
+      command('scenario',{case:{map:'complex',enemy:'reptiloid',wave:2,difficulty:state.run.difficulty,seed:211,count:0,stationary:true}});
+      return state.session;
+    });
+    await page.waitForFunction(from=>state.session>from&&state.enemies.length===0&&state.threats.length===0,strikeSession);
+    await page.keyboard.press('F2');
     await page.click('#sandbox [data-action=barrier]');
     await page.waitForFunction(()=>me.protection.shield===100 && me.barriers?.sandbox===100);
     await page.keyboard.down('Tab');
@@ -718,6 +726,10 @@ async function mapsAndModes(url){
     await page.click('#sandbox [data-action=reset]');
     await page.waitForFunction(id=>state.session===id+1 && me.protection.shield===0 && !me.barriers,session);
     assert.deepEqual(errors,[]);
+    if(process.env.SESSION_SHIELD_SMOKE==='1'){
+      console.log('PASS Complex test strike, isolated 100 HP HUD balance and reset');
+      return;
+    }
     await page.click('#back');
     await page.waitForSelector('#lobby');
     await launch('campus','campaign',2);
@@ -1077,7 +1089,7 @@ async function visual(url){
         sandboxTargets:Number(process.env.SESSION_SHAPED_TARGETS||0),active:process.env.SESSION_SHAPED_ACTIVE==='1'
       },null,2)+'\n');
     } finally {await link.close();}
-  }]:process.env.SESSION_CONTEXT_DELTAS==='1'?[contextDeltas,deltas,mixedFrontFormats]:process.env.SESSION_EIGHT_PROCESSES==='1'?[url=>eightPages(url,true)]:process.env.SESSION_EIGHT_CONTEXTS==='1'?[url=>eightPages(url)]:process.env.SESSION_SPECIALISTS==='1'?[specialists]:process.env.SESSION_SERIES_CUE==='1'?[seriesDivisionCue]:[network,deltas,contextDeltas,mixedFrontFormats,mixedSession,specialists,mapsAndModes,visual,seriesDivisionCue,url=>eightPages(url,process.env.SESSION_ISOLATE_CLIENTS==='1')];
+  }]:process.env.SESSION_CONTEXT_DELTAS==='1'?[contextDeltas,deltas,mixedFrontFormats]:process.env.SESSION_EIGHT_PROCESSES==='1'?[url=>eightPages(url,true)]:process.env.SESSION_EIGHT_CONTEXTS==='1'?[url=>eightPages(url)]:process.env.SESSION_SPECIALISTS==='1'?[specialists]:process.env.SESSION_MAPS_MODES==='1'?[mapsAndModes]:process.env.SESSION_SERIES_CUE==='1'?[seriesDivisionCue]:[network,deltas,contextDeltas,mixedFrontFormats,mixedSession,specialists,mapsAndModes,visual,seriesDivisionCue,url=>eightPages(url,process.env.SESSION_ISOLATE_CLIENTS==='1')];
   for(const test of scenarios){
     const [server,url]=await boot();
     try {await test(url);} finally {server.kill();}
