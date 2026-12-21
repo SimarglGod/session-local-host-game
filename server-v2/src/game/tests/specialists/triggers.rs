@@ -896,6 +896,122 @@ fn formation_bonuses_count_only_regular_places_for_health_and_fire() {
 }
 
 #[test]
+fn compiler_measures_real_stride_and_turn_with_each_stance() {
+    fn sample(
+        fire: bool,
+        secondary: bool,
+        shift: bool,
+        mobility: u32,
+        freedom: bool,
+    ) -> (f32, f32) {
+        let mut g = fixture(4);
+        give(&mut g, "compiler.wave.047", mobility);
+        if freedom {
+            give(&mut g, "compiler.wave.057", 1);
+        }
+        let p = g.players.get_mut(&1).unwrap();
+        p.dir = [1., 0.];
+        p.control.aim = 1.;
+        p.fire = fire;
+        p.secondary = secondary;
+        p.shift = shift;
+        let x = p.x;
+        g.abilities();
+        let p = &g.players[&1];
+        (
+            (p.x - x) / (SPEED[4] / HZ as f32),
+            p.angle / (std::f32::consts::TAU / HZ as f32),
+        )
+    }
+    let assert_stance = |actual: (f32, f32), expected: (f32, f32)| {
+        assert!(
+            (actual.0 - expected.0).abs() < 0.0001,
+            "stride {actual:?} != {expected:?}"
+        );
+        assert!(
+            (actual.1 - expected.1).abs() < 0.0001,
+            "turn {actual:?} != {expected:?}"
+        );
+    };
+    assert_stance(sample(false, false, false, 0, false), (1., 1.));
+    assert_stance(sample(true, false, false, 0, false), (0.25, 0.25));
+    assert_stance(sample(true, false, true, 0, false), (1., 1.));
+    assert_stance(sample(false, true, true, 0, false), (0.1, 0.1));
+    assert_stance(sample(false, true, false, 0, true), (0.1, 0.1));
+    assert_stance(sample(false, true, true, 0, true), (1., 1.));
+    for (level, expected) in [(0, 0.1), (1, 1. / 6.), (2, 0.2), (3, 0.22)] {
+        assert_stance(sample(false, true, false, level, false), (expected, 0.1));
+    }
+}
+
+#[test]
+fn compiler_launch_levels_shorten_real_windup_or_accelerate_instant_energy() {
+    for (level, delayed_tick) in [(0, 30), (1, 24), (7, 11), (1000, 2)] {
+        for instant in [false, true] {
+            let mut g = fixture(4);
+            enemy(&mut g, 2010.);
+            if level > 0 {
+                g.lab_level(1, 1, "compiler.wave.037", level, true).unwrap();
+            }
+            if instant {
+                give(&mut g, "compiler.wave.038", 1);
+            }
+            g.players.get_mut(&1).unwrap().fire = true;
+            let expected_tick = if instant { 1 } else { delayed_tick };
+            for tick in 1..expected_tick {
+                g.tick = tick;
+                g.specialists();
+                assert_eq!(g.enemies[0].hp, 10000.);
+            }
+            g.tick = expected_tick;
+            g.specialists();
+            let energy = if instant {
+                ((1. + 0.3 * level as f32) / 128.).min(1.)
+            } else {
+                0.
+            };
+            assert!((g.players[&1].kit.power - energy).abs() < 0.00001);
+            assert!((10000. - g.enemies[0].hp - 10. * (1. + energy)).abs() < 0.001);
+        }
+    }
+}
+
+#[test]
+fn compiler_damage_records_start_ramp_and_secondary_tick_rate() {
+    let damage = |secondary: bool, ticks: u32| {
+        let mut g = fixture(4);
+        enemy(&mut g, 2010.);
+        let p = g.players.get_mut(&1).unwrap();
+        p.fire = !secondary;
+        if secondary {
+            p.kit.active = ticks + 1;
+        }
+        let mut hits = vec![];
+        for tick in 1..=ticks {
+            g.tick = tick;
+            let hp = g.enemies[0].hp;
+            g.specialists();
+            let lost = hp - g.enemies[0].hp;
+            if lost > 0. {
+                hits.push((tick, lost));
+            }
+        }
+        hits
+    };
+    let primary = damage(false, 166);
+    assert_eq!(primary.len(), 18);
+    for (i, (tick, amount)) in primary.into_iter().enumerate() {
+        assert_eq!(tick, 30 + 8 * i as u32);
+        assert!(
+            (amount - (10. + 0.625 * i as f32).min(20.)).abs() < 0.001,
+            "tick {tick}: damage {amount}"
+        );
+    }
+    let alt = damage(true, 64);
+    assert_eq!(alt, (0..8).map(|i| (1 + 8 * i, 50.)).collect::<Vec<_>>());
+}
+
+#[test]
 fn agent_cadence_keeps_multiple_volleys_per_tick_without_banking() {
     for (tonic, expected) in [(0., 2), (63., 96), (127., 192)] {
         let mut g = fixture(3);
