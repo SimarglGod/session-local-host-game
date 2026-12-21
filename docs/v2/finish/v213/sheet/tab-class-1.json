@@ -1,0 +1,1262 @@
+{
+  "autocomplete.boss.001": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "autocomplete.boss.002": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "autocomplete.boss.003": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "autocomplete.boss.004": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "autocomplete.boss.005": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "autocomplete.boss.006": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "autocomplete.boss.007": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "autocomplete.boss.008": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "autocomplete.boss.009": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "autocomplete.boss.010": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "autocomplete.boss.011": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "autocomplete.boss.012": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "autocomplete.boss.013": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "autocomplete.boss.014": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "autocomplete.boss.015": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "autocomplete.shop.001": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "autocomplete.shop.002": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "autocomplete.shop.003": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "autocomplete.shop.004": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "autocomplete.shop.005": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "autocomplete.shop.006": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "autocomplete.shop.007": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "autocomplete.shop.008": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "autocomplete.shop.009": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "autocomplete.shop.010": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "autocomplete.shop.011": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "autocomplete.shop.012": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "autocomplete.shop.013": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "autocomplete.shop.014": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "autocomplete.shop.015": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "autocomplete.shop.016": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.001": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 7,
+      "shown": "Ур. 7",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.002": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 7,
+      "shown": "Ур. 7",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.003": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 7,
+      "shown": "Ур. 7",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.004": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.005": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.006": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.007": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.008": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 3",
+      "valid": true
+    },
+    {
+      "level": 3,
+      "shown": "Ур. 3 / 3",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.009": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 3",
+      "valid": true
+    },
+    {
+      "level": 3,
+      "shown": "Ур. 3 / 3",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.010": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.011": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.012": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.013": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.014": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.015": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 7,
+      "shown": "Ур. 7",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.016": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 7,
+      "shown": "Ур. 7",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.017": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 7,
+      "shown": "Ур. 7",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.018": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 3",
+      "valid": true
+    },
+    {
+      "level": 3,
+      "shown": "Ур. 3 / 3",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.019": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.020": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 7,
+      "shown": "Ур. 7",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.021": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 7,
+      "shown": "Ур. 7",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.022": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 7,
+      "shown": "Ур. 7",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.023": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.024": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.025": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.026": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.027": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 7,
+      "shown": "Ур. 7",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.028": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 7,
+      "shown": "Ур. 7",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.029": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.030": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.031": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 7,
+      "shown": "Ур. 7",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.032": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.033": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 7,
+      "shown": "Ур. 7",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.034": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.035": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.036": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 3",
+      "valid": true
+    },
+    {
+      "level": 3,
+      "shown": "Ур. 3 / 3",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.037": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 3",
+      "valid": true
+    },
+    {
+      "level": 3,
+      "shown": "Ур. 3 / 3",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.038": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.039": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.040": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.041": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.042": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.043": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.044": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.045": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.046": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.047": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.048": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 7,
+      "shown": "Ур. 7",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.049": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.050": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.051": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.052": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.053": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.054": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.055": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.056": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.057": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.058": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.059": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 7,
+      "shown": "Ур. 7",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.060": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 7,
+      "shown": "Ур. 7",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.061": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 7,
+      "shown": "Ур. 7",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.062": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.063": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.064": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.065": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.066": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.067": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.068": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.069": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.070": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.071": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.072": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.073": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "autocomplete.wave.074": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ]
+}

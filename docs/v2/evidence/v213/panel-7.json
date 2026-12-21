@@ -1,0 +1,156 @@
+{
+  "id": 7,
+  "frames": [
+    {
+      "label": "base",
+      "tick": 34,
+      "hud": "Шприцы 30 · R · 0/5   /   ПКМ ✓   /   Shift ✓   /   Tab",
+      "gauges": {
+        "bars": [],
+        "cap": 30,
+        "slots": 0,
+        "aux": 0,
+        "channel": 0,
+        "limit": 0,
+        "alt": [
+          0,
+          0
+        ],
+        "shift": [
+          0,
+          0
+        ],
+        "primary": [
+          0,
+          0
+        ]
+      },
+      "ammo": 30,
+      "levels": {}
+    },
+    {
+      "label": "used",
+      "tick": 60,
+      "hud": "Шприцы 28 · R · 0/5   /   ПКМ ✓   /   Shift ✓   /   Tab",
+      "gauges": {
+        "bars": [],
+        "cap": 30,
+        "slots": 0,
+        "aux": 0,
+        "channel": 0,
+        "limit": 0,
+        "alt": [
+          0,
+          0
+        ],
+        "shift": [
+          0,
+          0
+        ],
+        "primary": [
+          0,
+          0
+        ]
+      },
+      "ammo": 28,
+      "levels": {}
+    },
+    {
+      "label": "advanced",
+      "tick": 104,
+      "hud": "Шприцы Перезарядка 0.9 с · 0/5   /   ПКМ ✓   /   Shift ✓   /   Tab",
+      "gauges": {
+        "bars": [
+          [
+            64,
+            159
+          ]
+        ],
+        "cap": 30,
+        "slots": 0,
+        "aux": 0,
+        "channel": 0,
+        "limit": 0,
+        "alt": [
+          0,
+          0
+        ],
+        "shift": [
+          0,
+          0
+        ],
+        "primary": [
+          0,
+          0
+        ]
+      },
+      "ammo": 28,
+      "levels": {
+        "patcher.wave.009": 1
+      }
+    },
+    {
+      "label": "abilities",
+      "tick": 126,
+      "hud": "Шприцы Перезарядка 0.5 с · 0/5   /   ПКМ ● 6   /   Shift ✓   /   Tab",
+      "gauges": {
+        "bars": [
+          [
+            64,
+            159
+          ]
+        ],
+        "cap": 30,
+        "slots": 0,
+        "aux": 0,
+        "channel": 0,
+        "limit": 0,
+        "alt": [
+          110,
+          878
+        ],
+        "shift": [
+          0,
+          0
+        ],
+        "primary": [
+          0,
+          0
+        ]
+      },
+      "ammo": 28,
+      "levels": {
+        "patcher.wave.009": 1
+      }
+    },
+    {
+      "label": "recovered",
+      "tick": 268,
+      "hud": "Шприцы 30 · R · 0/5   /   ПКМ ● 4   /   Shift ✓   /   Tab",
+      "gauges": {
+        "bars": [],
+        "cap": 30,
+        "slots": 0,
+        "aux": 0,
+        "channel": 0,
+        "limit": 0,
+        "alt": [
+          110,
+          878
+        ],
+        "shift": [
+          0,
+          0
+        ],
+        "primary": [
+          0,
+          0
+        ]
+      },
+      "ammo": 30,
+      "levels": {
+        "patcher.wave.009": 1
+      }
+    }
+  ]
+}

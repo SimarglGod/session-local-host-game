@@ -1,0 +1,1514 @@
+{
+  "context.boss.001": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "context.boss.002": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "context.boss.003": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "context.boss.004": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "context.boss.005": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "context.boss.006": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "context.boss.007": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "context.boss.008": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "context.boss.009": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "context.boss.010": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "context.boss.011": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "context.boss.012": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "context.boss.013": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "context.boss.014": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "context.boss.015": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "context.shop.001": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "context.shop.002": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "context.shop.003": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "context.shop.004": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "context.shop.005": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "context.shop.006": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "context.shop.007": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "context.shop.008": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "context.shop.009": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "context.shop.010": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "context.shop.011": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "context.shop.012": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "context.shop.013": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "context.shop.014": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "context.shop.015": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "context.shop.016": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "context.shop.017": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "context.shop.018": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "context.shop.019": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "context.shop.020": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "context.wave.001": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "context.wave.002": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "context.wave.003": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "context.wave.004": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "context.wave.005": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "context.wave.006": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "context.wave.007": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "context.wave.008": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "context.wave.009": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "context.wave.010": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "context.wave.011": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "context.wave.012": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "context.wave.013": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "context.wave.014": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "context.wave.015": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "context.wave.016": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "context.wave.017": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "context.wave.018": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "context.wave.019": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "context.wave.020": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "context.wave.021": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "context.wave.022": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "context.wave.023": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "context.wave.024": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "context.wave.025": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "context.wave.026": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "context.wave.027": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "context.wave.028": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "context.wave.029": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "context.wave.030": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "context.wave.031": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "context.wave.032": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "context.wave.033": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "context.wave.034": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "context.wave.035": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "context.wave.036": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "context.wave.037": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "context.wave.038": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "context.wave.039": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "context.wave.040": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "context.wave.041": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "context.wave.042": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "context.wave.043": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "context.wave.044": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "context.wave.045": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 3",
+      "valid": true
+    },
+    {
+      "level": 3,
+      "shown": "Ур. 3 / 3",
+      "valid": true
+    }
+  ],
+  "context.wave.046": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "context.wave.047": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "context.wave.048": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "context.wave.049": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "context.wave.050": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "context.wave.051": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "context.wave.052": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "context.wave.053": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "context.wave.054": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 4",
+      "valid": true
+    },
+    {
+      "level": 4,
+      "shown": "Ур. 4 / 4",
+      "valid": true
+    }
+  ],
+  "context.wave.055": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "context.wave.056": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "context.wave.057": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "context.wave.058": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "context.wave.059": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "context.wave.060": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "context.wave.061": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "context.wave.062": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "context.wave.063": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "context.wave.064": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "context.wave.065": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "context.wave.066": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "context.wave.067": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "context.wave.068": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "context.wave.069": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 3",
+      "valid": true
+    },
+    {
+      "level": 3,
+      "shown": "Ур. 3 / 3",
+      "valid": true
+    }
+  ],
+  "context.wave.070": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "context.wave.071": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "context.wave.072": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "context.wave.073": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "context.wave.074": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "context.wave.075": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "context.wave.076": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "context.wave.077": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "context.wave.078": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 3",
+      "valid": true
+    },
+    {
+      "level": 3,
+      "shown": "Ур. 3 / 3",
+      "valid": true
+    }
+  ],
+  "context.wave.079": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "context.wave.080": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "context.wave.081": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "context.wave.082": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "context.wave.083": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "context.wave.084": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "context.wave.085": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "context.wave.086": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "context.wave.087": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "context.wave.088": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "context.wave.089": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "context.wave.090": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "context.wave.091": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ]
+}

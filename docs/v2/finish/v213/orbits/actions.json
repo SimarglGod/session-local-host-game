@@ -1,0 +1,928 @@
+[
+  {
+    "name": "base",
+    "tick": 32,
+    "session": 3,
+    "resumes": 0,
+    "levels": {
+      "context.wave.004": 1,
+      "context.wave.005": 1,
+      "context.wave.006": 1,
+      "context.wave.007": 1,
+      "context.wave.008": 1,
+      "context.wave.009": 1,
+      "context.wave.010": 1,
+      "context.wave.011": 1,
+      "context.wave.012": 1,
+      "context.wave.013": 1,
+      "context.wave.015": 1,
+      "context.wave.016": 1,
+      "context.wave.017": 1,
+      "context.wave.018": 1,
+      "context.wave.019": 1,
+      "context.wave.020": 1,
+      "context.wave.022": 1,
+      "context.wave.023": 1,
+      "context.wave.024": 1,
+      "context.wave.025": 1,
+      "context.wave.026": 1,
+      "context.wave.028": 1,
+      "context.wave.029": 1,
+      "context.wave.030": 1
+    },
+    "balls": 8,
+    "bars": 8,
+    "sizes": [
+      21.6,
+      15
+    ],
+    "cancel": true,
+    "arcs": 16,
+    "rings": [],
+    "boost": false,
+    "aura": 180
+  },
+  {
+    "name": "primary-0",
+    "tick": 38,
+    "session": 3,
+    "resumes": 0,
+    "levels": {
+      "context.wave.004": 1,
+      "context.wave.005": 1,
+      "context.wave.006": 1,
+      "context.wave.007": 1,
+      "context.wave.008": 1,
+      "context.wave.009": 1,
+      "context.wave.010": 1,
+      "context.wave.011": 1,
+      "context.wave.012": 1,
+      "context.wave.013": 1,
+      "context.wave.015": 1,
+      "context.wave.016": 1,
+      "context.wave.017": 1,
+      "context.wave.018": 1,
+      "context.wave.019": 1,
+      "context.wave.020": 1,
+      "context.wave.022": 1,
+      "context.wave.023": 1,
+      "context.wave.024": 1,
+      "context.wave.025": 1,
+      "context.wave.026": 1,
+      "context.wave.028": 1,
+      "context.wave.029": 1,
+      "context.wave.030": 1
+    },
+    "balls": 8,
+    "bars": 8,
+    "sizes": [
+      21.6,
+      15
+    ],
+    "cancel": true,
+    "arcs": 16,
+    "rings": [
+      {
+        "r": 9.375,
+        "count": 1,
+        "returning": false,
+        "n": 8
+      }
+    ],
+    "boost": false,
+    "aura": 184.68752
+  },
+  {
+    "name": "overload-0",
+    "tick": 44,
+    "session": 3,
+    "resumes": 0,
+    "levels": {
+      "context.wave.004": 1,
+      "context.wave.005": 1,
+      "context.wave.006": 1,
+      "context.wave.007": 1,
+      "context.wave.008": 1,
+      "context.wave.009": 1,
+      "context.wave.010": 1,
+      "context.wave.011": 1,
+      "context.wave.012": 1,
+      "context.wave.013": 1,
+      "context.wave.015": 1,
+      "context.wave.016": 1,
+      "context.wave.017": 1,
+      "context.wave.018": 1,
+      "context.wave.019": 1,
+      "context.wave.020": 1,
+      "context.wave.022": 1,
+      "context.wave.023": 1,
+      "context.wave.024": 1,
+      "context.wave.025": 1,
+      "context.wave.026": 1,
+      "context.wave.028": 1,
+      "context.wave.029": 1,
+      "context.wave.030": 1
+    },
+    "balls": 8,
+    "bars": 16,
+    "sizes": [
+      21.6,
+      15
+    ],
+    "cancel": true,
+    "arcs": 0,
+    "rings": [
+      {
+        "r": 37.5,
+        "count": 1,
+        "returning": false,
+        "n": 8
+      }
+    ],
+    "boost": true,
+    "aura": 540
+  },
+  {
+    "name": "fusion-0",
+    "tick": 212,
+    "session": 3,
+    "resumes": 0,
+    "levels": {
+      "context.wave.004": 1,
+      "context.wave.005": 1,
+      "context.wave.006": 1,
+      "context.wave.007": 1,
+      "context.wave.008": 1,
+      "context.wave.009": 1,
+      "context.wave.010": 1,
+      "context.wave.011": 1,
+      "context.wave.012": 1,
+      "context.wave.013": 1,
+      "context.wave.014": 1,
+      "context.wave.015": 1,
+      "context.wave.016": 1,
+      "context.wave.017": 1,
+      "context.wave.018": 1,
+      "context.wave.019": 1,
+      "context.wave.020": 1,
+      "context.wave.022": 1,
+      "context.wave.023": 1,
+      "context.wave.024": 1,
+      "context.wave.025": 1,
+      "context.wave.026": 1,
+      "context.wave.027": 1,
+      "context.wave.028": 1,
+      "context.wave.029": 1,
+      "context.wave.030": 1
+    },
+    "balls": 4,
+    "bars": 8,
+    "sizes": [
+      21.6,
+      15
+    ],
+    "cancel": true,
+    "arcs": 0,
+    "rings": [
+      {
+        "r": 534.375,
+        "count": 1,
+        "returning": false,
+        "n": 2
+      },
+      {
+        "r": 529.6875,
+        "count": 1,
+        "returning": false,
+        "n": 2
+      },
+      {
+        "r": 478.125,
+        "count": 1,
+        "returning": false,
+        "n": 2
+      },
+      {
+        "r": 473.4375,
+        "count": 1,
+        "returning": false,
+        "n": 2
+      },
+      {
+        "r": 417.1875,
+        "count": 1,
+        "returning": false,
+        "n": 2
+      },
+      {
+        "r": 412.5,
+        "count": 1,
+        "returning": false,
+        "n": 2
+      },
+      {
+        "r": 360.9375,
+        "count": 1,
+        "returning": false,
+        "n": 2
+      },
+      {
+        "r": 356.25,
+        "count": 1,
+        "returning": false,
+        "n": 2
+      },
+      {
+        "r": 300,
+        "count": 1,
+        "returning": false,
+        "n": 2
+      },
+      {
+        "r": 295.3125,
+        "count": 1,
+        "returning": false,
+        "n": 2
+      },
+      {
+        "r": 239.0625,
+        "count": 1,
+        "returning": false,
+        "n": 4
+      },
+      {
+        "r": 182.8125,
+        "count": 1,
+        "returning": false,
+        "n": 2
+      },
+      {
+        "r": 178.125,
+        "count": 1,
+        "returning": false,
+        "n": 2
+      },
+      {
+        "r": 121.875,
+        "count": 1,
+        "returning": false,
+        "n": 4
+      },
+      {
+        "r": 98.4375,
+        "count": 1,
+        "returning": false,
+        "n": 4
+      },
+      {
+        "r": 65.625,
+        "count": 1,
+        "returning": false,
+        "n": 2
+      },
+      {
+        "r": 60.9375,
+        "count": 1,
+        "returning": false,
+        "n": 2
+      },
+      {
+        "r": 18.75,
+        "count": 1,
+        "returning": false,
+        "n": 4
+      }
+    ],
+    "boost": false,
+    "aura": 180
+  },
+  {
+    "name": "return-0",
+    "tick": 268,
+    "session": 3,
+    "resumes": 0,
+    "levels": {
+      "context.wave.001": 5,
+      "context.wave.002": 5,
+      "context.wave.003": 1,
+      "context.wave.004": 1,
+      "context.wave.005": 1,
+      "context.wave.006": 1,
+      "context.wave.007": 1,
+      "context.wave.008": 1,
+      "context.wave.009": 1,
+      "context.wave.010": 1,
+      "context.wave.011": 1,
+      "context.wave.012": 1,
+      "context.wave.013": 1,
+      "context.wave.014": 1,
+      "context.wave.015": 1,
+      "context.wave.016": 1,
+      "context.wave.017": 1,
+      "context.wave.018": 1,
+      "context.wave.019": 1,
+      "context.wave.020": 1,
+      "context.wave.021": 5,
+      "context.wave.022": 1,
+      "context.wave.023": 1,
+      "context.wave.024": 1,
+      "context.wave.025": 1,
+      "context.wave.026": 1,
+      "context.wave.027": 1,
+      "context.wave.028": 1,
+      "context.wave.029": 1,
+      "context.wave.030": 1,
+      "context.wave.031": 1,
+      "context.wave.032": 1,
+      "context.wave.033": 1,
+      "context.wave.034": 1,
+      "context.wave.035": 7,
+      "context.wave.036": 7,
+      "context.wave.037": 7,
+      "context.wave.038": 1
+    },
+    "balls": 4,
+    "bars": 8,
+    "sizes": [
+      21.6,
+      15
+    ],
+    "cancel": true,
+    "arcs": 0,
+    "rings": [
+      {
+        "r": 407.8125,
+        "count": 1,
+        "returning": true,
+        "n": 2
+      },
+      {
+        "r": 412.5,
+        "count": 1,
+        "returning": true,
+        "n": 2
+      },
+      {
+        "r": 464.0625,
+        "count": 1,
+        "returning": true,
+        "n": 2
+      },
+      {
+        "r": 468.75,
+        "count": 1,
+        "returning": true,
+        "n": 2
+      },
+      {
+        "r": 525,
+        "count": 1,
+        "returning": true,
+        "n": 2
+      },
+      {
+        "r": 529.6875,
+        "count": 1,
+        "returning": true,
+        "n": 2
+      },
+      {
+        "r": 501.5625,
+        "count": 1,
+        "returning": false,
+        "n": 4
+      },
+      {
+        "r": 445.3125,
+        "count": 1,
+        "returning": false,
+        "n": 2
+      },
+      {
+        "r": 440.625,
+        "count": 1,
+        "returning": false,
+        "n": 2
+      },
+      {
+        "r": 384.375,
+        "count": 1,
+        "returning": false,
+        "n": 4
+      },
+      {
+        "r": 360.9375,
+        "count": 1,
+        "returning": false,
+        "n": 4
+      },
+      {
+        "r": 328.125,
+        "count": 1,
+        "returning": false,
+        "n": 2
+      },
+      {
+        "r": 323.4375,
+        "count": 1,
+        "returning": false,
+        "n": 2
+      },
+      {
+        "r": 84.375,
+        "count": 1,
+        "returning": true,
+        "n": 4
+      },
+      {
+        "r": 135.9375,
+        "count": 1,
+        "returning": true,
+        "n": 2
+      },
+      {
+        "r": 145.3125,
+        "count": 1,
+        "returning": true,
+        "n": 2
+      },
+      {
+        "r": 117.1875,
+        "count": 4,
+        "returning": false,
+        "n": 1
+      },
+      {
+        "r": 112.5,
+        "count": 3,
+        "returning": false,
+        "n": 2
+      },
+      {
+        "r": 103.125,
+        "count": 3,
+        "returning": false,
+        "n": 2
+      }
+    ],
+    "boost": false,
+    "aura": 180
+  },
+  {
+    "name": "reverse",
+    "tick": 32,
+    "session": 4,
+    "resumes": 0,
+    "levels": {
+      "context.wave.004": 1,
+      "context.wave.005": 1,
+      "context.wave.006": 1,
+      "context.wave.007": 1,
+      "context.wave.008": 1,
+      "context.wave.009": 1,
+      "context.wave.010": 1,
+      "context.wave.011": 1,
+      "context.wave.012": 1,
+      "context.wave.013": 1,
+      "context.wave.015": 1,
+      "context.wave.016": 1,
+      "context.wave.017": 1,
+      "context.wave.018": 1,
+      "context.wave.019": 1,
+      "context.wave.020": 1,
+      "context.wave.022": 1,
+      "context.wave.023": 1,
+      "context.wave.024": 1,
+      "context.wave.025": 1,
+      "context.wave.026": 1,
+      "context.wave.028": 1,
+      "context.wave.029": 1,
+      "context.wave.030": 1
+    },
+    "balls": 8,
+    "bars": 8,
+    "sizes": [
+      21.6,
+      15
+    ],
+    "cancel": true,
+    "arcs": 16,
+    "rings": [],
+    "boost": false,
+    "aura": 180
+  },
+  {
+    "name": "primary-1",
+    "tick": 40,
+    "session": 4,
+    "resumes": 0,
+    "levels": {
+      "context.wave.004": 1,
+      "context.wave.005": 1,
+      "context.wave.006": 1,
+      "context.wave.007": 1,
+      "context.wave.008": 1,
+      "context.wave.009": 1,
+      "context.wave.010": 1,
+      "context.wave.011": 1,
+      "context.wave.012": 1,
+      "context.wave.013": 1,
+      "context.wave.015": 1,
+      "context.wave.016": 1,
+      "context.wave.017": 1,
+      "context.wave.018": 1,
+      "context.wave.019": 1,
+      "context.wave.020": 1,
+      "context.wave.022": 1,
+      "context.wave.023": 1,
+      "context.wave.024": 1,
+      "context.wave.025": 1,
+      "context.wave.026": 1,
+      "context.wave.028": 1,
+      "context.wave.029": 1,
+      "context.wave.030": 1
+    },
+    "balls": 8,
+    "bars": 8,
+    "sizes": [
+      21.6,
+      15
+    ],
+    "cancel": true,
+    "arcs": 16,
+    "rings": [
+      {
+        "r": 14.0625,
+        "count": 1,
+        "returning": false,
+        "n": 8
+      }
+    ],
+    "boost": false,
+    "aura": 189.375
+  },
+  {
+    "name": "overload-1",
+    "tick": 46,
+    "session": 4,
+    "resumes": 0,
+    "levels": {
+      "context.wave.004": 1,
+      "context.wave.005": 1,
+      "context.wave.006": 1,
+      "context.wave.007": 1,
+      "context.wave.008": 1,
+      "context.wave.009": 1,
+      "context.wave.010": 1,
+      "context.wave.011": 1,
+      "context.wave.012": 1,
+      "context.wave.013": 1,
+      "context.wave.015": 1,
+      "context.wave.016": 1,
+      "context.wave.017": 1,
+      "context.wave.018": 1,
+      "context.wave.019": 1,
+      "context.wave.020": 1,
+      "context.wave.022": 1,
+      "context.wave.023": 1,
+      "context.wave.024": 1,
+      "context.wave.025": 1,
+      "context.wave.026": 1,
+      "context.wave.028": 1,
+      "context.wave.029": 1,
+      "context.wave.030": 1
+    },
+    "balls": 8,
+    "bars": 16,
+    "sizes": [
+      21.6,
+      15
+    ],
+    "cancel": true,
+    "arcs": 0,
+    "rings": [
+      {
+        "r": 42.1875,
+        "count": 1,
+        "returning": false,
+        "n": 8
+      }
+    ],
+    "boost": true,
+    "aura": 540
+  },
+  {
+    "name": "fusion-1",
+    "tick": 214,
+    "session": 4,
+    "resumes": 0,
+    "levels": {
+      "context.wave.004": 1,
+      "context.wave.005": 1,
+      "context.wave.006": 1,
+      "context.wave.007": 1,
+      "context.wave.008": 1,
+      "context.wave.009": 1,
+      "context.wave.010": 1,
+      "context.wave.011": 1,
+      "context.wave.012": 1,
+      "context.wave.013": 1,
+      "context.wave.014": 1,
+      "context.wave.015": 1,
+      "context.wave.016": 1,
+      "context.wave.017": 1,
+      "context.wave.018": 1,
+      "context.wave.019": 1,
+      "context.wave.020": 1,
+      "context.wave.022": 1,
+      "context.wave.023": 1,
+      "context.wave.024": 1,
+      "context.wave.025": 1,
+      "context.wave.026": 1,
+      "context.wave.027": 1,
+      "context.wave.028": 1,
+      "context.wave.029": 1,
+      "context.wave.030": 1
+    },
+    "balls": 4,
+    "bars": 8,
+    "sizes": [
+      21.6,
+      15
+    ],
+    "cancel": true,
+    "arcs": 0,
+    "rings": [
+      {
+        "r": 539.0625,
+        "count": 1,
+        "returning": false,
+        "n": 2
+      },
+      {
+        "r": 487.5,
+        "count": 1,
+        "returning": false,
+        "n": 2
+      },
+      {
+        "r": 482.8125,
+        "count": 1,
+        "returning": false,
+        "n": 2
+      },
+      {
+        "r": 426.5625,
+        "count": 1,
+        "returning": false,
+        "n": 2
+      },
+      {
+        "r": 421.875,
+        "count": 1,
+        "returning": false,
+        "n": 2
+      },
+      {
+        "r": 370.3125,
+        "count": 1,
+        "returning": false,
+        "n": 2
+      },
+      {
+        "r": 365.625,
+        "count": 1,
+        "returning": false,
+        "n": 2
+      },
+      {
+        "r": 309.375,
+        "count": 1,
+        "returning": false,
+        "n": 2
+      },
+      {
+        "r": 304.6875,
+        "count": 1,
+        "returning": false,
+        "n": 2
+      },
+      {
+        "r": 248.4375,
+        "count": 1,
+        "returning": false,
+        "n": 4
+      },
+      {
+        "r": 192.1875,
+        "count": 1,
+        "returning": false,
+        "n": 2
+      },
+      {
+        "r": 187.5,
+        "count": 1,
+        "returning": false,
+        "n": 2
+      },
+      {
+        "r": 131.25,
+        "count": 1,
+        "returning": false,
+        "n": 4
+      },
+      {
+        "r": 107.8125,
+        "count": 1,
+        "returning": false,
+        "n": 4
+      },
+      {
+        "r": 75,
+        "count": 1,
+        "returning": false,
+        "n": 2
+      },
+      {
+        "r": 70.3125,
+        "count": 1,
+        "returning": false,
+        "n": 2
+      },
+      {
+        "r": 14.0625,
+        "count": 1,
+        "returning": false,
+        "n": 4
+      }
+    ],
+    "boost": false,
+    "aura": 180
+  },
+  {
+    "name": "return-1",
+    "tick": 268,
+    "session": 4,
+    "resumes": 0,
+    "levels": {
+      "context.wave.001": 5,
+      "context.wave.002": 5,
+      "context.wave.003": 1,
+      "context.wave.004": 1,
+      "context.wave.005": 1,
+      "context.wave.006": 1,
+      "context.wave.007": 1,
+      "context.wave.008": 1,
+      "context.wave.009": 1,
+      "context.wave.010": 1,
+      "context.wave.011": 1,
+      "context.wave.012": 1,
+      "context.wave.013": 1,
+      "context.wave.014": 1,
+      "context.wave.015": 1,
+      "context.wave.016": 1,
+      "context.wave.017": 1,
+      "context.wave.018": 1,
+      "context.wave.019": 1,
+      "context.wave.020": 1,
+      "context.wave.021": 5,
+      "context.wave.022": 1,
+      "context.wave.023": 1,
+      "context.wave.024": 1,
+      "context.wave.025": 1,
+      "context.wave.026": 1,
+      "context.wave.027": 1,
+      "context.wave.028": 1,
+      "context.wave.029": 1,
+      "context.wave.030": 1,
+      "context.wave.031": 1,
+      "context.wave.032": 1,
+      "context.wave.033": 1,
+      "context.wave.034": 1,
+      "context.wave.035": 7,
+      "context.wave.036": 7,
+      "context.wave.037": 7,
+      "context.wave.038": 1
+    },
+    "balls": 4,
+    "bars": 8,
+    "sizes": [
+      21.6,
+      15
+    ],
+    "cancel": true,
+    "arcs": 0,
+    "rings": [
+      {
+        "r": 407.8125,
+        "count": 1,
+        "returning": true,
+        "n": 2
+      },
+      {
+        "r": 412.5,
+        "count": 1,
+        "returning": true,
+        "n": 2
+      },
+      {
+        "r": 464.0625,
+        "count": 1,
+        "returning": true,
+        "n": 2
+      },
+      {
+        "r": 468.75,
+        "count": 1,
+        "returning": true,
+        "n": 2
+      },
+      {
+        "r": 525,
+        "count": 1,
+        "returning": true,
+        "n": 2
+      },
+      {
+        "r": 529.6875,
+        "count": 1,
+        "returning": true,
+        "n": 2
+      },
+      {
+        "r": 501.5625,
+        "count": 1,
+        "returning": false,
+        "n": 4
+      },
+      {
+        "r": 445.3125,
+        "count": 1,
+        "returning": false,
+        "n": 2
+      },
+      {
+        "r": 440.625,
+        "count": 1,
+        "returning": false,
+        "n": 2
+      },
+      {
+        "r": 384.375,
+        "count": 1,
+        "returning": false,
+        "n": 4
+      },
+      {
+        "r": 360.9375,
+        "count": 1,
+        "returning": false,
+        "n": 4
+      },
+      {
+        "r": 328.125,
+        "count": 1,
+        "returning": false,
+        "n": 2
+      },
+      {
+        "r": 323.4375,
+        "count": 1,
+        "returning": false,
+        "n": 2
+      },
+      {
+        "r": 98.4375,
+        "count": 1,
+        "returning": true,
+        "n": 4
+      },
+      {
+        "r": 135.9375,
+        "count": 1,
+        "returning": true,
+        "n": 2
+      },
+      {
+        "r": 145.3125,
+        "count": 1,
+        "returning": true,
+        "n": 2
+      },
+      {
+        "r": 112.5,
+        "count": 3,
+        "returning": false,
+        "n": 3
+      },
+      {
+        "r": 103.125,
+        "count": 3,
+        "returning": false,
+        "n": 2
+      }
+    ],
+    "boost": false,
+    "aura": 180
+  }
+]

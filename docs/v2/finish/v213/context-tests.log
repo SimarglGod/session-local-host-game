@@ -1,0 +1,10 @@
+    Finished `release` profile [optimized] target(s) in 14.93s
+
+running 5 tests
+test game::context::tests::strip_mask_matches_individual_contacts_on_both_rotations ... ok
+test game::context::tests::simultaneous_rings_preserve_every_hit_roll_and_return ... ok
+test game::context::tests::millions_of_strip_contacts_count_once_and_queue_all_repeats ... ok
+test game::context::probes::orbit_conditions_and_pulse_scaling ... ok
+test game::context::probes::orbit_card_measurements ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 146 filtered out; finished in 0.64s

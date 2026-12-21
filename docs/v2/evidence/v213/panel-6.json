@@ -1,0 +1,169 @@
+{
+  "id": 6,
+  "frames": [
+    {
+      "label": "base",
+      "tick": 34,
+      "hud": "Волны 4   /   ПКМ ✓   /   Shift ✓   /   Tab",
+      "gauges": {
+        "bars": [],
+        "cap": 0,
+        "slots": 0,
+        "aux": 0,
+        "channel": 0,
+        "limit": 0,
+        "alt": [
+          0,
+          0
+        ],
+        "shift": [
+          0,
+          0
+        ],
+        "primary": [
+          0,
+          0
+        ]
+      },
+      "ammo": 0,
+      "levels": {}
+    },
+    {
+      "label": "used",
+      "tick": 60,
+      "hud": "Волны 3 · +1 через 3 с   /   ПКМ ✓   /   Shift ✓   /   Tab",
+      "gauges": {
+        "bars": [
+          [
+            37,
+            229
+          ]
+        ],
+        "cap": 0,
+        "slots": 0,
+        "aux": 0,
+        "channel": 0,
+        "limit": 0,
+        "alt": [
+          0,
+          0
+        ],
+        "shift": [
+          0,
+          0
+        ],
+        "primary": [
+          0,
+          0
+        ]
+      },
+      "ammo": 0,
+      "levels": {}
+    },
+    {
+      "label": "advanced",
+      "tick": 88,
+      "hud": "Волны 2 · +1 через 3 с   /   ПКМ ✓   /   Shift ✓   /   Tab",
+      "gauges": {
+        "bars": [
+          [
+            37,
+            229
+          ],
+          [
+            72,
+            264
+          ]
+        ],
+        "cap": 0,
+        "slots": 0,
+        "aux": 0,
+        "channel": 0,
+        "limit": 0,
+        "alt": [
+          0,
+          0
+        ],
+        "shift": [
+          0,
+          0
+        ],
+        "primary": [
+          0,
+          0
+        ]
+      },
+      "ammo": 0,
+      "levels": {
+        "pusher.wave.004": 1
+      }
+    },
+    {
+      "label": "abilities",
+      "tick": 112,
+      "hud": "Волны 2 · +1 через 2 с   /   ПКМ 12   /   Shift ● 3   /   Tab",
+      "gauges": {
+        "bars": [
+          [
+            37,
+            229
+          ],
+          [
+            72,
+            264
+          ]
+        ],
+        "cap": 0,
+        "slots": 0,
+        "aux": 0,
+        "channel": 0,
+        "limit": 0,
+        "alt": [
+          95,
+          863
+        ],
+        "shift": [
+          95,
+          479
+        ],
+        "primary": [
+          0,
+          0
+        ]
+      },
+      "ammo": 0,
+      "levels": {
+        "pusher.wave.004": 1
+      }
+    },
+    {
+      "label": "recovered",
+      "tick": 276,
+      "hud": "Волны 4   /   ПКМ 10   /   Shift ● 1   /   Tab",
+      "gauges": {
+        "bars": [],
+        "cap": 0,
+        "slots": 0,
+        "aux": 0,
+        "channel": 0,
+        "limit": 0,
+        "alt": [
+          95,
+          863
+        ],
+        "shift": [
+          95,
+          479
+        ],
+        "primary": [
+          0,
+          0
+        ]
+      },
+      "ammo": 0,
+      "levels": {
+        "pusher.wave.004": 1
+      }
+    }
+  ]
+}

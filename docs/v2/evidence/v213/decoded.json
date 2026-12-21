@@ -1,0 +1,138 @@
+[
+  {
+    "file": "panel-0.webm",
+    "width": 710,
+    "height": 100,
+    "changed": true,
+    "target": 1.81625,
+    "actual": 1.8178
+  },
+  {
+    "file": "panel-1.webm",
+    "width": 710,
+    "height": 100,
+    "changed": true,
+    "target": 2.285,
+    "actual": 2.296
+  },
+  {
+    "file": "panel-2.webm",
+    "width": 710,
+    "height": 100,
+    "changed": true,
+    "target": 1.25375,
+    "actual": 1.2709
+  },
+  {
+    "file": "panel-3.webm",
+    "width": 710,
+    "height": 100,
+    "changed": true,
+    "target": 1.25375,
+    "actual": 1.2657
+  },
+  {
+    "file": "panel-4.webm",
+    "width": 710,
+    "height": 100,
+    "changed": true,
+    "target": 3.69125,
+    "actual": 3.7013
+  },
+  {
+    "file": "panel-5.webm",
+    "width": 710,
+    "height": 100,
+    "changed": true,
+    "target": 1.25375,
+    "actual": 1.2662
+  },
+  {
+    "file": "panel-6.webm",
+    "width": 710,
+    "height": 100,
+    "changed": true,
+    "target": 1.285,
+    "actual": 1.291
+  },
+  {
+    "file": "panel-7.webm",
+    "width": 710,
+    "height": 100,
+    "changed": true,
+    "target": 1.535,
+    "actual": 1.5666
+  },
+  {
+    "file": "teacher-1-shizik.webm",
+    "width": 1280,
+    "height": 720,
+    "changed": true,
+    "target": 3.24,
+    "actual": 3.2565
+  },
+  {
+    "file": "teacher-2-pryanik.webm",
+    "width": 1280,
+    "height": 720,
+    "changed": true,
+    "target": 3.24,
+    "actual": 3.251
+  },
+  {
+    "file": "teacher-3-nadoeda.webm",
+    "width": 1280,
+    "height": 720,
+    "changed": true,
+    "target": 3.24,
+    "actual": 3.2493
+  },
+  {
+    "file": "teacher-4-starets.webm",
+    "width": 1280,
+    "height": 720,
+    "changed": true,
+    "target": 3.24,
+    "actual": 3.2417
+  },
+  {
+    "file": "teacher-5-bezumets.webm",
+    "width": 1280,
+    "height": 720,
+    "changed": true,
+    "target": 3.24,
+    "actual": 3.2475
+  },
+  {
+    "file": "teacher-6-svinomatka.webm",
+    "width": 1280,
+    "height": 720,
+    "changed": true,
+    "target": 3.24,
+    "actual": 3.2444
+  },
+  {
+    "file": "teacher-7-demon.webm",
+    "width": 1280,
+    "height": 720,
+    "changed": true,
+    "target": 3.24,
+    "actual": 3.2403
+  },
+  {
+    "file": "teacher-8-samorodok.webm",
+    "width": 1280,
+    "height": 720,
+    "changed": true,
+    "target": 3.24,
+    "actual": 3.2425
+  },
+  {
+    "file": "teacher-9-chistoe_zlo.webm",
+    "width": 1280,
+    "height": 720,
+    "changed": true,
+    "target": 3.24,
+    "actual": 3.2452
+  }
+]

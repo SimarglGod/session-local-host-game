@@ -1,0 +1,19 @@
+PASS 8 peers, unique classes, host permissions, resume, stale session, restart and lobby
+PASS full vs delta, 23 binary frames, 141 matching ids, 95 front tables, 138 deltas, 15 keyframes, missiles and linear motion
+Context snapshot parity {
+  compared: 70,
+  inherited: 50,
+  trains: 43,
+  refreshes: 2,
+  fullBytes: 777990,
+  deltaBytes: 370536
+}
+PASS legacy delta fallback and front tables after disconnect
+PASS 8 active classes, grant checks, simultaneous abilities, resume and clean reset
+PASS eight classes, live grant menu, squad, beam, construction, pull, injections and shortcuts
+PASS project vote and teacher, 5 legendary choices
+PASS campaign wave, choice, shop, paid offer after reload, second wave
+PASS Twin, Drill, barrage, solo pause, Complex, aura, sandbox barrier and reset
+PASS Chromium 159.0.8154.6 lobby, movement, firing, reload/resume, WebGL2 presets, replay, Canvas2D
+Ready: 1 processes, eight clients with WebGL2
+PASS 8 pages in 1 headless Chromium processes, all classes, mixed presets, restart

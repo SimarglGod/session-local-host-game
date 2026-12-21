@@ -1,0 +1,445 @@
+{
+  "guide": "Q · Турель    V · Перенести    X · Демонтаж",
+  "rows": [
+    {
+      "id": "common.shop.001",
+      "title": "Магазин · common.shop.001\n+6%",
+      "name": "Исходящий урон",
+      "level": 7,
+      "shown": "Ур. 7",
+      "effect": "+6%",
+      "matches": true,
+      "visible": true
+    },
+    {
+      "id": "common.shop.002",
+      "title": "Магазин · common.shop.002\n+12%",
+      "name": "Исходящий урон",
+      "level": 7,
+      "shown": "Ур. 7",
+      "effect": "+12%",
+      "matches": true,
+      "visible": true
+    },
+    {
+      "id": "common.shop.003",
+      "title": "Магазин · common.shop.003\n+20%",
+      "name": "Исходящий урон",
+      "level": 7,
+      "shown": "Ур. 7",
+      "effect": "+20%",
+      "matches": true,
+      "visible": true
+    },
+    {
+      "id": "common.shop.004",
+      "title": "Магазин · common.shop.004\n+35%",
+      "name": "Исходящий урон",
+      "level": 7,
+      "shown": "Ур. 7",
+      "effect": "+35%",
+      "matches": true,
+      "visible": true
+    },
+    {
+      "id": "common.shop.005",
+      "title": "Магазин · common.shop.005\n+100 HP",
+      "name": "Максимальное здоровье",
+      "level": 7,
+      "shown": "Ур. 7",
+      "effect": "+100 HP",
+      "matches": true,
+      "visible": true
+    },
+    {
+      "id": "common.shop.006",
+      "title": "Магазин · common.shop.006\n+200 HP",
+      "name": "Максимальное здоровье",
+      "level": 7,
+      "shown": "Ур. 7",
+      "effect": "+200 HP",
+      "matches": true,
+      "visible": true
+    },
+    {
+      "id": "common.shop.007",
+      "title": "Магазин · common.shop.007\n+350 HP",
+      "name": "Максимальное здоровье",
+      "level": 7,
+      "shown": "Ур. 7",
+      "effect": "+350 HP",
+      "matches": true,
+      "visible": true
+    },
+    {
+      "id": "common.shop.008",
+      "title": "Магазин · common.shop.008\n+600 HP",
+      "name": "Максимальное здоровье",
+      "level": 7,
+      "shown": "Ур. 7",
+      "effect": "+600 HP",
+      "matches": true,
+      "visible": true
+    },
+    {
+      "id": "common.shop.009",
+      "title": "Магазин · common.shop.009\n+4",
+      "name": "Броня",
+      "level": 7,
+      "shown": "Ур. 7",
+      "effect": "+4",
+      "matches": true,
+      "visible": true
+    },
+    {
+      "id": "common.shop.010",
+      "title": "Магазин · common.shop.010\n+8",
+      "name": "Броня",
+      "level": 7,
+      "shown": "Ур. 7",
+      "effect": "+8",
+      "matches": true,
+      "visible": true
+    },
+    {
+      "id": "common.shop.011",
+      "title": "Магазин · common.shop.011\n+14",
+      "name": "Броня",
+      "level": 7,
+      "shown": "Ур. 7",
+      "effect": "+14",
+      "matches": true,
+      "visible": true
+    },
+    {
+      "id": "common.shop.012",
+      "title": "Магазин · common.shop.012\n+24",
+      "name": "Броня",
+      "level": 7,
+      "shown": "Ур. 7",
+      "effect": "+24",
+      "matches": true,
+      "visible": true
+    },
+    {
+      "id": "common.shop.013",
+      "title": "Магазин · common.shop.013\n+2 HP/с",
+      "name": "Регенерация",
+      "level": 7,
+      "shown": "Ур. 7",
+      "effect": "+2 HP/с",
+      "matches": true,
+      "visible": true
+    },
+    {
+      "id": "common.shop.014",
+      "title": "Магазин · common.shop.014\n+4 HP/с",
+      "name": "Регенерация",
+      "level": 7,
+      "shown": "Ур. 7",
+      "effect": "+4 HP/с",
+      "matches": true,
+      "visible": true
+    },
+    {
+      "id": "common.shop.015",
+      "title": "Магазин · common.shop.015\n+7 HP/с",
+      "name": "Регенерация",
+      "level": 7,
+      "shown": "Ур. 7",
+      "effect": "+7 HP/с",
+      "matches": true,
+      "visible": true
+    },
+    {
+      "id": "common.shop.016",
+      "title": "Магазин · common.shop.016\n+12 HP/с",
+      "name": "Регенерация",
+      "level": 7,
+      "shown": "Ур. 7",
+      "effect": "+12 HP/с",
+      "matches": true,
+      "visible": true
+    },
+    {
+      "id": "common.shop.017",
+      "title": "Магазин · common.shop.017\n+5%",
+      "name": "Скорость движения",
+      "level": 7,
+      "shown": "Ур. 7",
+      "effect": "+5%",
+      "matches": true,
+      "visible": true
+    },
+    {
+      "id": "common.shop.018",
+      "title": "Магазин · common.shop.018\n+10%",
+      "name": "Скорость движения",
+      "level": 7,
+      "shown": "Ур. 7",
+      "effect": "+10%",
+      "matches": true,
+      "visible": true
+    },
+    {
+      "id": "common.shop.019",
+      "title": "Магазин · common.shop.019\n+17%",
+      "name": "Скорость движения",
+      "level": 7,
+      "shown": "Ур. 7",
+      "effect": "+17%",
+      "matches": true,
+      "visible": true
+    },
+    {
+      "id": "common.shop.020",
+      "title": "Магазин · common.shop.020\n+28%",
+      "name": "Скорость движения",
+      "level": 7,
+      "shown": "Ур. 7",
+      "effect": "+28%",
+      "matches": true,
+      "visible": true
+    },
+    {
+      "id": "common.shop.021",
+      "title": "Магазин · common.shop.021\n+8%",
+      "name": "Частота основных атак",
+      "level": 7,
+      "shown": "Ур. 7",
+      "effect": "+8%",
+      "matches": true,
+      "visible": true
+    },
+    {
+      "id": "common.shop.022",
+      "title": "Магазин · common.shop.022\n+15%",
+      "name": "Частота основных атак",
+      "level": 7,
+      "shown": "Ур. 7",
+      "effect": "+15%",
+      "matches": true,
+      "visible": true
+    },
+    {
+      "id": "common.shop.023",
+      "title": "Магазин · common.shop.023\n+25%",
+      "name": "Частота основных атак",
+      "level": 7,
+      "shown": "Ур. 7",
+      "effect": "+25%",
+      "matches": true,
+      "visible": true
+    },
+    {
+      "id": "common.shop.024",
+      "title": "Магазин · common.shop.024\n+40%",
+      "name": "Частота основных атак",
+      "level": 7,
+      "shown": "Ур. 7",
+      "effect": "+40%",
+      "matches": true,
+      "visible": true
+    },
+    {
+      "id": "common.shop.025",
+      "title": "Магазин · common.shop.025\n+10%",
+      "name": "Восстановление ПКМ",
+      "level": 7,
+      "shown": "Ур. 7",
+      "effect": "+10%",
+      "matches": true,
+      "visible": true
+    },
+    {
+      "id": "common.shop.026",
+      "title": "Магазин · common.shop.026\n+20%",
+      "name": "Восстановление ПКМ",
+      "level": 7,
+      "shown": "Ур. 7",
+      "effect": "+20%",
+      "matches": true,
+      "visible": true
+    },
+    {
+      "id": "common.shop.027",
+      "title": "Магазин · common.shop.027\n+35%",
+      "name": "Восстановление ПКМ",
+      "level": 7,
+      "shown": "Ур. 7",
+      "effect": "+35%",
+      "matches": true,
+      "visible": true
+    },
+    {
+      "id": "common.shop.028",
+      "title": "Магазин · common.shop.028\n+60%",
+      "name": "Восстановление ПКМ",
+      "level": 7,
+      "shown": "Ур. 7",
+      "effect": "+60%",
+      "matches": true,
+      "visible": true
+    },
+    {
+      "id": "common.shop.029",
+      "title": "Магазин · common.shop.029\n+10%",
+      "name": "Восстановление Shift",
+      "level": 7,
+      "shown": "Ур. 7",
+      "effect": "+10%",
+      "matches": true,
+      "visible": true
+    },
+    {
+      "id": "common.shop.030",
+      "title": "Магазин · common.shop.030\n+20%",
+      "name": "Восстановление Shift",
+      "level": 7,
+      "shown": "Ур. 7",
+      "effect": "+20%",
+      "matches": true,
+      "visible": true
+    },
+    {
+      "id": "common.shop.031",
+      "title": "Магазин · common.shop.031\n+35%",
+      "name": "Восстановление Shift",
+      "level": 7,
+      "shown": "Ур. 7",
+      "effect": "+35%",
+      "matches": true,
+      "visible": true
+    },
+    {
+      "id": "common.shop.032",
+      "title": "Магазин · common.shop.032\n+60%",
+      "name": "Восстановление Shift",
+      "level": 7,
+      "shown": "Ур. 7",
+      "effect": "+60%",
+      "matches": true,
+      "visible": true
+    },
+    {
+      "id": "common.shop.033",
+      "title": "Магазин · common.shop.033\n+10%",
+      "name": "Получаемое лечение",
+      "level": 7,
+      "shown": "Ур. 7",
+      "effect": "+10%",
+      "matches": true,
+      "visible": true
+    },
+    {
+      "id": "common.shop.034",
+      "title": "Магазин · common.shop.034\n+20%",
+      "name": "Получаемое лечение",
+      "level": 7,
+      "shown": "Ур. 7",
+      "effect": "+20%",
+      "matches": true,
+      "visible": true
+    },
+    {
+      "id": "common.shop.035",
+      "title": "Магазин · common.shop.035\n+35%",
+      "name": "Получаемое лечение",
+      "level": 7,
+      "shown": "Ур. 7",
+      "effect": "+35%",
+      "matches": true,
+      "visible": true
+    },
+    {
+      "id": "common.shop.036",
+      "title": "Магазин · common.shop.036\n+60%",
+      "name": "Получаемое лечение",
+      "level": 7,
+      "shown": "Ур. 7",
+      "effect": "+60%",
+      "matches": true,
+      "visible": true
+    },
+    {
+      "id": "common.shop.037",
+      "title": "Магазин · common.shop.037\n+15%\nТребуется есть источник барьеров",
+      "name": "Прочность создаваемых барьеров",
+      "level": 7,
+      "shown": "Ур. 7",
+      "effect": "+15%",
+      "matches": true,
+      "visible": true
+    },
+    {
+      "id": "common.shop.038",
+      "title": "Магазин · common.shop.038\n+30%\nТребуется есть источник барьеров",
+      "name": "Прочность создаваемых барьеров",
+      "level": 7,
+      "shown": "Ур. 7",
+      "effect": "+30%",
+      "matches": true,
+      "visible": true
+    },
+    {
+      "id": "common.shop.039",
+      "title": "Магазин · common.shop.039\n+50%\nТребуется есть источник барьеров",
+      "name": "Прочность создаваемых барьеров",
+      "level": 7,
+      "shown": "Ур. 7",
+      "effect": "+50%",
+      "matches": true,
+      "visible": true
+    },
+    {
+      "id": "common.shop.040",
+      "title": "Магазин · common.shop.040\n+85%\nТребуется есть источник барьеров",
+      "name": "Прочность создаваемых барьеров",
+      "level": 7,
+      "shown": "Ур. 7",
+      "effect": "+85%",
+      "matches": true,
+      "visible": true
+    },
+    {
+      "id": "common.shop.041",
+      "title": "Магазин · common.shop.041\n+10%",
+      "name": "Сопротивление отрицательным эффектам",
+      "level": 7,
+      "shown": "Ур. 7",
+      "effect": "+10%",
+      "matches": true,
+      "visible": true
+    },
+    {
+      "id": "common.shop.042",
+      "title": "Магазин · common.shop.042\n+20%",
+      "name": "Сопротивление отрицательным эффектам",
+      "level": 7,
+      "shown": "Ур. 7",
+      "effect": "+20%",
+      "matches": true,
+      "visible": true
+    },
+    {
+      "id": "common.shop.043",
+      "title": "Магазин · common.shop.043\n+35%",
+      "name": "Сопротивление отрицательным эффектам",
+      "level": 7,
+      "shown": "Ур. 7",
+      "effect": "+35%",
+      "matches": true,
+      "visible": true
+    },
+    {
+      "id": "common.shop.044",
+      "title": "Магазин · common.shop.044\n+60%",
+      "name": "Сопротивление отрицательным эффектам",
+      "level": 7,
+      "shown": "Ур. 7",
+      "effect": "+60%",
+      "matches": true,
+      "visible": true
+    }
+  ]
+}

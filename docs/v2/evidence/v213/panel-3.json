@@ -1,0 +1,169 @@
+{
+  "id": 3,
+  "frames": [
+    {
+      "label": "base",
+      "tick": 34,
+      "hud": "Штурмовой · Свободный бой · 0/5 · Заряды 3   /   ПКМ ✓   /   Shift ✓   /   Tab",
+      "gauges": {
+        "bars": [],
+        "cap": 0,
+        "slots": 0,
+        "aux": 0,
+        "channel": 0,
+        "limit": 0,
+        "alt": [
+          0,
+          0
+        ],
+        "shift": [
+          0,
+          0
+        ],
+        "primary": [
+          0,
+          0
+        ]
+      },
+      "ammo": 0,
+      "levels": {}
+    },
+    {
+      "label": "used",
+      "tick": 58,
+      "hud": "Штурмовой · Свободный бой · 1/5 · Заряды 2 · +1 через 20 с   /   ПКМ ✓   /   Shift ✓   /   Tab",
+      "gauges": {
+        "bars": [
+          [
+            36,
+            1316
+          ]
+        ],
+        "cap": 0,
+        "slots": 0,
+        "aux": 0,
+        "channel": 0,
+        "limit": 0,
+        "alt": [
+          0,
+          0
+        ],
+        "shift": [
+          0,
+          0
+        ],
+        "primary": [
+          0,
+          0
+        ]
+      },
+      "ammo": 0,
+      "levels": {}
+    },
+    {
+      "label": "advanced",
+      "tick": 86,
+      "hud": "Тяжёлый · Свободный бой · 2/5 · Заряды 1 · +1 через 20 с   /   ПКМ ✓   /   Shift ✓   /   Tab",
+      "gauges": {
+        "bars": [
+          [
+            36,
+            1316
+          ],
+          [
+            64,
+            1344
+          ]
+        ],
+        "cap": 0,
+        "slots": 0,
+        "aux": 0,
+        "channel": 0,
+        "limit": 0,
+        "alt": [
+          0,
+          0
+        ],
+        "shift": [
+          0,
+          0
+        ],
+        "primary": [
+          0,
+          0
+        ]
+      },
+      "ammo": 0,
+      "levels": {
+        "orchestrator.wave.001": 1
+      }
+    },
+    {
+      "label": "abilities",
+      "tick": 108,
+      "hud": "Тяжёлый · Свободный бой · 2/5 · Заряды 1 · +1 через 19 с   /   ПКМ ● 14   /   Shift 6   /   Tab",
+      "gauges": {
+        "bars": [
+          [
+            36,
+            1316
+          ],
+          [
+            64,
+            1344
+          ]
+        ],
+        "cap": 0,
+        "slots": 0,
+        "aux": 0,
+        "channel": 0,
+        "limit": 0,
+        "alt": [
+          92,
+          1244
+        ],
+        "shift": [
+          92,
+          476
+        ],
+        "primary": [
+          0,
+          0
+        ]
+      },
+      "ammo": 0,
+      "levels": {
+        "orchestrator.wave.001": 1
+      }
+    },
+    {
+      "label": "recovered",
+      "tick": 1356,
+      "hud": "Тяжёлый · Свободный бой · 2/5 · Заряды 3   /   ПКМ ✓   /   Shift ✓   /   Tab",
+      "gauges": {
+        "bars": [],
+        "cap": 0,
+        "slots": 0,
+        "aux": 0,
+        "channel": 0,
+        "limit": 0,
+        "alt": [
+          0,
+          0
+        ],
+        "shift": [
+          0,
+          0
+        ],
+        "primary": [
+          0,
+          0
+        ]
+      },
+      "ammo": 0,
+      "levels": {
+        "orchestrator.wave.001": 1
+      }
+    }
+  ]
+}

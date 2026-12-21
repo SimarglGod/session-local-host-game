@@ -1,0 +1,828 @@
+{
+  "scenario": {
+    "map": "campus",
+    "enemy": "nadoeda",
+    "count": 1,
+    "wave": 12,
+    "difficulty": 0,
+    "seed": 211,
+    "trace": true
+  },
+  "samples": [
+    {
+      "tick": 34,
+      "player": [
+        100,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "nadoeda",
+        "x": 1807.1189,
+        "y": 1993.6753,
+        "r": 60,
+        "hp": 4158,
+        "max_hp": 4158
+      },
+      "zones": [
+        {
+          "source": 106,
+          "id": 107,
+          "x": 2020,
+          "y": 2160,
+          "r": 85,
+          "active": 81,
+          "fade": 97,
+          "end": 121
+        },
+        {
+          "source": 106,
+          "id": 108,
+          "x": 1885,
+          "y": 2022,
+          "r": 85,
+          "active": 81,
+          "fade": 97,
+          "end": 121
+        },
+        {
+          "source": 106,
+          "id": 109,
+          "x": 1930,
+          "y": 2068,
+          "r": 85,
+          "active": 81,
+          "fade": 97,
+          "end": 121
+        },
+        {
+          "source": 106,
+          "id": 110,
+          "x": 1975,
+          "y": 2114,
+          "r": 85,
+          "active": 81,
+          "fade": 97,
+          "end": 121
+        }
+      ],
+      "shots": 0
+    },
+    {
+      "tick": 66,
+      "player": [
+        100,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "nadoeda",
+        "x": 1781.3794,
+        "y": 2016.0892,
+        "r": 60,
+        "hp": 4158,
+        "max_hp": 4158
+      },
+      "zones": [
+        {
+          "source": 106,
+          "id": 107,
+          "x": 2020,
+          "y": 2160,
+          "r": 85,
+          "active": 81,
+          "fade": 97,
+          "end": 121
+        },
+        {
+          "source": 106,
+          "id": 108,
+          "x": 1885,
+          "y": 2022,
+          "r": 85,
+          "active": 81,
+          "fade": 97,
+          "end": 121
+        },
+        {
+          "source": 106,
+          "id": 109,
+          "x": 1930,
+          "y": 2068,
+          "r": 85,
+          "active": 81,
+          "fade": 97,
+          "end": 121
+        },
+        {
+          "source": 106,
+          "id": 110,
+          "x": 1975,
+          "y": 2114,
+          "r": 85,
+          "active": 81,
+          "fade": 97,
+          "end": 121
+        }
+      ],
+      "shots": 0
+    },
+    {
+      "tick": 98,
+      "player": [
+        76.65454,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "nadoeda",
+        "x": 1760.6052,
+        "y": 2042.5312,
+        "r": 60,
+        "hp": 4158,
+        "max_hp": 4158
+      },
+      "zones": [
+        {
+          "source": 106,
+          "id": 107,
+          "x": 2020,
+          "y": 2160,
+          "r": 85,
+          "active": 81,
+          "fade": 97,
+          "end": 121
+        },
+        {
+          "source": 106,
+          "id": 108,
+          "x": 1885,
+          "y": 2022,
+          "r": 85,
+          "active": 81,
+          "fade": 97,
+          "end": 121
+        },
+        {
+          "source": 106,
+          "id": 109,
+          "x": 1930,
+          "y": 2068,
+          "r": 85,
+          "active": 81,
+          "fade": 97,
+          "end": 121
+        },
+        {
+          "source": 106,
+          "id": 110,
+          "x": 1975,
+          "y": 2114,
+          "r": 85,
+          "active": 81,
+          "fade": 97,
+          "end": 121
+        }
+      ],
+      "shots": 0
+    },
+    {
+      "tick": 130,
+      "player": [
+        77.15454,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "nadoeda",
+        "x": 1744.6486,
+        "y": 2071.835,
+        "r": 60,
+        "hp": 4158,
+        "max_hp": 4158
+      },
+      "zones": [],
+      "shots": 6
+    },
+    {
+      "tick": 170,
+      "player": [
+        77.15454,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "nadoeda",
+        "x": 1731.223,
+        "y": 2111.1143,
+        "r": 60,
+        "hp": 4158,
+        "max_hp": 4158
+      },
+      "zones": [],
+      "shots": 6
+    },
+    {
+      "tick": 202,
+      "player": [
+        77.65454,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "nadoeda",
+        "x": 1741.2495,
+        "y": 2134.797,
+        "r": 60,
+        "hp": 4158,
+        "max_hp": 4158
+      },
+      "zones": [
+        {
+          "source": 106,
+          "id": 118,
+          "x": 2033.0563,
+          "y": 2015.589,
+          "r": 85,
+          "active": 273,
+          "fade": 289,
+          "end": 313
+        },
+        {
+          "source": 106,
+          "id": 119,
+          "x": 2020,
+          "y": 2160,
+          "r": 85,
+          "active": 273,
+          "fade": 289,
+          "end": 313
+        },
+        {
+          "source": 106,
+          "id": 120,
+          "x": 1800.1138,
+          "y": 2140.12,
+          "r": 85,
+          "active": 273,
+          "fade": 289,
+          "end": 313
+        },
+        {
+          "source": 106,
+          "id": 121,
+          "x": 1873.4092,
+          "y": 2146.7466,
+          "r": 85,
+          "active": 273,
+          "fade": 289,
+          "end": 313
+        },
+        {
+          "source": 106,
+          "id": 122,
+          "x": 1946.7046,
+          "y": 2153.3733,
+          "r": 85,
+          "active": 273,
+          "fade": 289,
+          "end": 313
+        }
+      ],
+      "shots": 6
+    },
+    {
+      "tick": 254,
+      "player": [
+        71.81818,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "nadoeda",
+        "x": 1816.2915,
+        "y": 2141.5796,
+        "r": 60,
+        "hp": 4158,
+        "max_hp": 4158
+      },
+      "zones": [
+        {
+          "source": 106,
+          "id": 118,
+          "x": 2033.0563,
+          "y": 2015.589,
+          "r": 85,
+          "active": 273,
+          "fade": 289,
+          "end": 313
+        },
+        {
+          "source": 106,
+          "id": 119,
+          "x": 2020,
+          "y": 2160,
+          "r": 85,
+          "active": 273,
+          "fade": 289,
+          "end": 313
+        },
+        {
+          "source": 106,
+          "id": 120,
+          "x": 1800.1138,
+          "y": 2140.12,
+          "r": 85,
+          "active": 273,
+          "fade": 289,
+          "end": 313
+        },
+        {
+          "source": 106,
+          "id": 121,
+          "x": 1873.4092,
+          "y": 2146.7466,
+          "r": 85,
+          "active": 273,
+          "fade": 289,
+          "end": 313
+        },
+        {
+          "source": 106,
+          "id": 122,
+          "x": 1946.7046,
+          "y": 2153.3733,
+          "r": 85,
+          "active": 273,
+          "fade": 289,
+          "end": 313
+        }
+      ],
+      "shots": 9
+    },
+    {
+      "tick": 286,
+      "player": [
+        48.972717,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "nadoeda",
+        "x": 1862.4712,
+        "y": 2145.7554,
+        "r": 60,
+        "hp": 4158,
+        "max_hp": 4158
+      },
+      "zones": [
+        {
+          "source": 106,
+          "id": 118,
+          "x": 2033.0563,
+          "y": 2015.589,
+          "r": 85,
+          "active": 273,
+          "fade": 289,
+          "end": 313
+        },
+        {
+          "source": 106,
+          "id": 119,
+          "x": 2020,
+          "y": 2160,
+          "r": 85,
+          "active": 273,
+          "fade": 289,
+          "end": 313
+        },
+        {
+          "source": 106,
+          "id": 120,
+          "x": 1800.1138,
+          "y": 2140.12,
+          "r": 85,
+          "active": 273,
+          "fade": 289,
+          "end": 313
+        },
+        {
+          "source": 106,
+          "id": 121,
+          "x": 1873.4092,
+          "y": 2146.7466,
+          "r": 85,
+          "active": 273,
+          "fade": 289,
+          "end": 313
+        },
+        {
+          "source": 106,
+          "id": 122,
+          "x": 1946.7046,
+          "y": 2153.3733,
+          "r": 85,
+          "active": 273,
+          "fade": 289,
+          "end": 313
+        }
+      ],
+      "shots": 8
+    },
+    {
+      "tick": 318,
+      "player": [
+        43.136353,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "nadoeda",
+        "x": 1851.1749,
+        "y": 2111.8657,
+        "r": 60,
+        "hp": 4158,
+        "max_hp": 4158
+      },
+      "zones": [],
+      "shots": 11
+    },
+    {
+      "tick": 350,
+      "player": [
+        43.636353,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "nadoeda",
+        "x": 1842.9171,
+        "y": 2073.2898,
+        "r": 60,
+        "hp": 4158,
+        "max_hp": 4158
+      },
+      "zones": [],
+      "shots": 10
+    },
+    {
+      "tick": 384,
+      "player": [
+        38.299988,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "nadoeda",
+        "x": 1841.3373,
+        "y": 2031.3994,
+        "r": 60,
+        "hp": 4158,
+        "max_hp": 4158
+      },
+      "zones": [],
+      "shots": 7
+    },
+    {
+      "tick": 416,
+      "player": [
+        38.299988,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "nadoeda",
+        "x": 1805.9144,
+        "y": 2048.393,
+        "r": 60,
+        "hp": 4158,
+        "max_hp": 4158
+      },
+      "zones": [
+        {
+          "source": 106,
+          "id": 136,
+          "x": 2020,
+          "y": 2160,
+          "r": 85,
+          "active": 465,
+          "fade": 481,
+          "end": 505
+        },
+        {
+          "source": 106,
+          "id": 137,
+          "x": 1886.0029,
+          "y": 2063.5496,
+          "r": 85,
+          "active": 465,
+          "fade": 481,
+          "end": 505
+        },
+        {
+          "source": 106,
+          "id": 138,
+          "x": 1930.6687,
+          "y": 2095.6997,
+          "r": 85,
+          "active": 465,
+          "fade": 481,
+          "end": 505
+        },
+        {
+          "source": 106,
+          "id": 139,
+          "x": 1975.3344,
+          "y": 2127.8499,
+          "r": 85,
+          "active": 465,
+          "fade": 481,
+          "end": 505
+        }
+      ],
+      "shots": 12
+    },
+    {
+      "tick": 448,
+      "player": [
+        33.93635,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "nadoeda",
+        "x": 1777.4199,
+        "y": 2071.9233,
+        "r": 60,
+        "hp": 4158,
+        "max_hp": 4158
+      },
+      "zones": [
+        {
+          "source": 106,
+          "id": 136,
+          "x": 2020,
+          "y": 2160,
+          "r": 85,
+          "active": 465,
+          "fade": 481,
+          "end": 505
+        },
+        {
+          "source": 106,
+          "id": 137,
+          "x": 1886.0029,
+          "y": 2063.5496,
+          "r": 85,
+          "active": 465,
+          "fade": 481,
+          "end": 505
+        },
+        {
+          "source": 106,
+          "id": 138,
+          "x": 1930.6687,
+          "y": 2095.6997,
+          "r": 85,
+          "active": 465,
+          "fade": 481,
+          "end": 505
+        },
+        {
+          "source": 106,
+          "id": 139,
+          "x": 1975.3344,
+          "y": 2127.8499,
+          "r": 85,
+          "active": 465,
+          "fade": 481,
+          "end": 505
+        }
+      ],
+      "shots": 11
+    },
+    {
+      "tick": 482,
+      "player": [
+        2.8090782,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "nadoeda",
+        "x": 1755.6309,
+        "y": 2102.1526,
+        "r": 60,
+        "hp": 4158,
+        "max_hp": 4158
+      },
+      "zones": [
+        {
+          "source": 106,
+          "id": 136,
+          "x": 2020,
+          "y": 2160,
+          "r": 85,
+          "active": 465,
+          "fade": 481,
+          "end": 505
+        },
+        {
+          "source": 106,
+          "id": 137,
+          "x": 1886.0029,
+          "y": 2063.5496,
+          "r": 85,
+          "active": 465,
+          "fade": 481,
+          "end": 505
+        },
+        {
+          "source": 106,
+          "id": 138,
+          "x": 1930.6687,
+          "y": 2095.6997,
+          "r": 85,
+          "active": 465,
+          "fade": 481,
+          "end": 505
+        },
+        {
+          "source": 106,
+          "id": 139,
+          "x": 1975.3344,
+          "y": 2127.8499,
+          "r": 85,
+          "active": 465,
+          "fade": 481,
+          "end": 505
+        }
+      ],
+      "shots": 11
+    },
+    {
+      "tick": 504,
+      "player": [
+        0,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "nadoeda",
+        "x": 1745.6082,
+        "y": 2122.087,
+        "r": 60,
+        "hp": 4158,
+        "max_hp": 4158
+      },
+      "zones": [
+        {
+          "source": 106,
+          "id": 136,
+          "x": 2020,
+          "y": 2160,
+          "r": 85,
+          "active": 465,
+          "fade": 481,
+          "end": 505
+        },
+        {
+          "source": 106,
+          "id": 137,
+          "x": 1886.0029,
+          "y": 2063.5496,
+          "r": 85,
+          "active": 465,
+          "fade": 481,
+          "end": 505
+        },
+        {
+          "source": 106,
+          "id": 138,
+          "x": 1930.6687,
+          "y": 2095.6997,
+          "r": 85,
+          "active": 465,
+          "fade": 481,
+          "end": 505
+        },
+        {
+          "source": 106,
+          "id": 139,
+          "x": 1975.3344,
+          "y": 2127.8499,
+          "r": 85,
+          "active": 465,
+          "fade": 481,
+          "end": 505
+        }
+      ],
+      "shots": 10
+    }
+  ]
+}

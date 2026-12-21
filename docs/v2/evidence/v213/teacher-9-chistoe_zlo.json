@@ -1,0 +1,536 @@
+{
+  "scenario": {
+    "map": "campus",
+    "enemy": "chistoe_zlo",
+    "count": 1,
+    "wave": 36,
+    "difficulty": 0,
+    "seed": 211,
+    "trace": true
+  },
+  "samples": [
+    {
+      "tick": 32,
+      "player": [
+        100,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "chistoe_zlo",
+        "x": 1849.387,
+        "y": 1985.5953,
+        "r": 62,
+        "hp": 75600,
+        "max_hp": 75600
+      },
+      "zones": [],
+      "shots": 9
+    },
+    {
+      "tick": 64,
+      "player": [
+        100,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "chistoe_zlo",
+        "x": 1856.116,
+        "y": 1992.4735,
+        "r": 62,
+        "hp": 75600,
+        "max_hp": 75600
+      },
+      "zones": [],
+      "shots": 8
+    },
+    {
+      "tick": 98,
+      "player": [
+        93.01818,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "chistoe_zlo",
+        "x": 1861.1904,
+        "y": 1997.6606,
+        "r": 62,
+        "hp": 75600,
+        "max_hp": 75600
+      },
+      "zones": [],
+      "shots": 16
+    },
+    {
+      "tick": 130,
+      "player": [
+        93.51818,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "chistoe_zlo",
+        "x": 1864.5768,
+        "y": 2001.1223,
+        "r": 62,
+        "hp": 75600,
+        "max_hp": 75600
+      },
+      "zones": [],
+      "shots": 33
+    },
+    {
+      "tick": 164,
+      "player": [
+        93.51818,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "chistoe_zlo",
+        "x": 1867.1305,
+        "y": 2003.7333,
+        "r": 62,
+        "hp": 75600,
+        "max_hp": 75600
+      },
+      "zones": [],
+      "shots": 30
+    },
+    {
+      "tick": 200,
+      "player": [
+        94.01818,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "chistoe_zlo",
+        "x": 1863.196,
+        "y": 2011.5375,
+        "r": 62,
+        "hp": 75600,
+        "max_hp": 75600
+      },
+      "zones": [],
+      "shots": 36
+    },
+    {
+      "tick": 234,
+      "player": [
+        94.01818,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "chistoe_zlo",
+        "x": 1842.5077,
+        "y": 2040.0209,
+        "r": 62,
+        "hp": 75600,
+        "max_hp": 75600
+      },
+      "zones": [],
+      "shots": 33
+    },
+    {
+      "tick": 266,
+      "player": [
+        94.51818,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "chistoe_zlo",
+        "x": 1827.1339,
+        "y": 2069.35,
+        "r": 62,
+        "hp": 75600,
+        "max_hp": 75600
+      },
+      "zones": [],
+      "shots": 41
+    },
+    {
+      "tick": 300,
+      "player": [
+        94.51818,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "chistoe_zlo",
+        "x": 1815.657,
+        "y": 2102.5906,
+        "r": 62,
+        "hp": 75600,
+        "max_hp": 75600
+      },
+      "zones": [],
+      "shots": 37
+    },
+    {
+      "tick": 332,
+      "player": [
+        67.090904,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "chistoe_zlo",
+        "x": 1809.7775,
+        "y": 2135.1597,
+        "r": 62,
+        "hp": 75600,
+        "max_hp": 75600
+      },
+      "zones": [],
+      "shots": 29
+    },
+    {
+      "tick": 364,
+      "player": [
+        67.090904,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "chistoe_zlo",
+        "x": 1808.8833,
+        "y": 2168.2395,
+        "r": 62,
+        "hp": 75600,
+        "max_hp": 75600
+      },
+      "zones": [],
+      "shots": 23
+    },
+    {
+      "tick": 398,
+      "player": [
+        67.590904,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "chistoe_zlo",
+        "x": 1802.2821,
+        "y": 2190.021,
+        "r": 62,
+        "hp": 75600,
+        "max_hp": 75600
+      },
+      "zones": [],
+      "shots": 19
+    },
+    {
+      "tick": 430,
+      "player": [
+        67.590904,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "chistoe_zlo",
+        "x": 1782.5946,
+        "y": 2192.732,
+        "r": 62,
+        "hp": 75600,
+        "max_hp": 75600
+      },
+      "zones": [],
+      "shots": 10
+    },
+    {
+      "tick": 462,
+      "player": [
+        68.090904,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "chistoe_zlo",
+        "x": 1867.4896,
+        "y": 2181.0288,
+        "r": 62,
+        "hp": 75600,
+        "max_hp": 75600
+      },
+      "zones": [
+        {
+          "source": 106,
+          "id": 164,
+          "x": 1977.6584,
+          "y": 1852.9053,
+          "r": 85,
+          "active": 529,
+          "fade": 545,
+          "end": 569
+        },
+        {
+          "source": 106,
+          "id": 165,
+          "x": 1998.8292,
+          "y": 2006.4526,
+          "r": 85,
+          "active": 529,
+          "fade": 545,
+          "end": 569
+        },
+        {
+          "source": 106,
+          "id": 166,
+          "x": 2041.1708,
+          "y": 2313.5474,
+          "r": 85,
+          "active": 529,
+          "fade": 545,
+          "end": 569
+        },
+        {
+          "source": 106,
+          "id": 167,
+          "x": 2062.3416,
+          "y": 2467.0947,
+          "r": 85,
+          "active": 529,
+          "fade": 545,
+          "end": 569
+        }
+      ],
+      "shots": 5
+    },
+    {
+      "tick": 496,
+      "player": [
+        68.090904,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "chistoe_zlo",
+        "x": 1947.8734,
+        "y": 2169.9458,
+        "r": 62,
+        "hp": 75600,
+        "max_hp": 75600
+      },
+      "zones": [
+        {
+          "source": 106,
+          "id": 164,
+          "x": 1977.6584,
+          "y": 1852.9053,
+          "r": 85,
+          "active": 529,
+          "fade": 545,
+          "end": 569
+        },
+        {
+          "source": 106,
+          "id": 165,
+          "x": 1998.8292,
+          "y": 2006.4526,
+          "r": 85,
+          "active": 529,
+          "fade": 545,
+          "end": 569
+        },
+        {
+          "source": 106,
+          "id": 166,
+          "x": 2041.1708,
+          "y": 2313.5474,
+          "r": 85,
+          "active": 529,
+          "fade": 545,
+          "end": 569
+        },
+        {
+          "source": 106,
+          "id": 167,
+          "x": 2062.3416,
+          "y": 2467.0947,
+          "r": 85,
+          "active": 529,
+          "fade": 545,
+          "end": 569
+        }
+      ],
+      "shots": 5
+    },
+    {
+      "tick": 530,
+      "player": [
+        47.645447,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "chistoe_zlo",
+        "x": 1947.8734,
+        "y": 2169.9458,
+        "r": 62,
+        "hp": 75600,
+        "max_hp": 75600
+      },
+      "zones": [
+        {
+          "source": 106,
+          "id": 164,
+          "x": 1977.6584,
+          "y": 1852.9053,
+          "r": 85,
+          "active": 529,
+          "fade": 545,
+          "end": 569
+        },
+        {
+          "source": 106,
+          "id": 165,
+          "x": 1998.8292,
+          "y": 2006.4526,
+          "r": 85,
+          "active": 529,
+          "fade": 545,
+          "end": 569
+        },
+        {
+          "source": 106,
+          "id": 166,
+          "x": 2041.1708,
+          "y": 2313.5474,
+          "r": 85,
+          "active": 529,
+          "fade": 545,
+          "end": 569
+        },
+        {
+          "source": 106,
+          "id": 167,
+          "x": 2062.3416,
+          "y": 2467.0947,
+          "r": 85,
+          "active": 529,
+          "fade": 545,
+          "end": 569
+        }
+      ],
+      "shots": 10
+    }
+  ]
+}

@@ -1,0 +1,878 @@
+{
+  "context.wave.001": {
+    "above_limit_rejected": true,
+    "dependency_rejected": false,
+    "measurements": [
+      {
+        "actual": 16.0,
+        "expected": 16.0,
+        "level": 0,
+        "metric": "core_damage"
+      },
+      {
+        "actual": 24.0,
+        "expected": 24.0,
+        "level": 1,
+        "metric": "core_damage"
+      },
+      {
+        "actual": 40.0,
+        "expected": 40.0,
+        "level": 3,
+        "metric": "core_damage"
+      },
+      {
+        "actual": 56.0,
+        "expected": 56.0,
+        "level": 5,
+        "metric": "core_damage"
+      }
+    ]
+  },
+  "context.wave.002": {
+    "above_limit_rejected": true,
+    "dependency_rejected": true,
+    "measurements": [
+      {
+        "actual": 24.0,
+        "expected": 24.0,
+        "level": 0,
+        "metric": "core_damage"
+      },
+      {
+        "actual": 25.60009765625,
+        "expected": 25.600000381469727,
+        "level": 1,
+        "metric": "core_damage"
+      },
+      {
+        "actual": 28.7998046875,
+        "expected": 28.799999237060547,
+        "level": 3,
+        "metric": "core_damage"
+      },
+      {
+        "actual": 32.0,
+        "expected": 32.0,
+        "level": 5,
+        "metric": "core_damage"
+      }
+    ]
+  },
+  "context.wave.003": {
+    "above_limit_rejected": true,
+    "dependency_rejected": true,
+    "measurements": [
+      {
+        "actual": 24.0,
+        "expected": 24.0,
+        "level": 0,
+        "metric": "core_damage"
+      },
+      {
+        "actual": 40.0,
+        "expected": 40.0,
+        "level": 1,
+        "metric": "core_damage"
+      }
+    ]
+  },
+  "context.wave.004": {
+    "above_limit_rejected": true,
+    "dependency_rejected": false,
+    "measurements": [
+      {
+        "actual": 0.0,
+        "expected": 0.0,
+        "level": 0,
+        "metric": "shapes"
+      },
+      {
+        "actual": 1.0,
+        "expected": 1.0,
+        "level": 1,
+        "metric": "shapes"
+      }
+    ]
+  },
+  "context.wave.005": {
+    "above_limit_rejected": false,
+    "dependency_rejected": true,
+    "measurements": [
+      {
+        "actual": 1.0,
+        "expected": 1.0,
+        "level": 0,
+        "metric": "shapes"
+      },
+      {
+        "actual": 2.0,
+        "expected": 2.0,
+        "level": 1,
+        "metric": "shapes"
+      },
+      {
+        "actual": 8.0,
+        "expected": 8.0,
+        "level": 7,
+        "metric": "shapes"
+      },
+      {
+        "actual": 1001.0,
+        "expected": 1001.0,
+        "level": 1000,
+        "metric": "shapes"
+      }
+    ]
+  },
+  "context.wave.006": {
+    "above_limit_rejected": false,
+    "dependency_rejected": true,
+    "measurements": [
+      {
+        "actual": 1.0,
+        "expected": 1.0,
+        "level": 0,
+        "metric": "shapes"
+      },
+      {
+        "actual": 3.0,
+        "expected": 3.0,
+        "level": 1,
+        "metric": "shapes"
+      },
+      {
+        "actual": 15.0,
+        "expected": 15.0,
+        "level": 7,
+        "metric": "shapes"
+      },
+      {
+        "actual": 2001.0,
+        "expected": 2001.0,
+        "level": 1000,
+        "metric": "shapes"
+      }
+    ]
+  },
+  "context.wave.007": {
+    "above_limit_rejected": false,
+    "dependency_rejected": true,
+    "measurements": [
+      {
+        "actual": 20.0,
+        "expected": 20.0,
+        "level": 0,
+        "metric": "damage"
+      },
+      {
+        "actual": 24.0,
+        "expected": 24.0,
+        "level": 1,
+        "metric": "damage"
+      },
+      {
+        "actual": 48.0,
+        "expected": 48.0,
+        "level": 7,
+        "metric": "damage"
+      },
+      {
+        "actual": 4020.0,
+        "expected": 4020.0,
+        "level": 1000,
+        "metric": "damage"
+      }
+    ]
+  },
+  "context.wave.008": {
+    "above_limit_rejected": false,
+    "dependency_rejected": true,
+    "measurements": [
+      {
+        "actual": 18.0,
+        "expected": 18.0,
+        "level": 0,
+        "metric": "orb_radius"
+      },
+      {
+        "actual": 21.600000381469727,
+        "expected": 21.600000381469727,
+        "level": 1,
+        "metric": "orb_radius"
+      },
+      {
+        "actual": 43.20000076293945,
+        "expected": 43.19999694824219,
+        "level": 7,
+        "metric": "orb_radius"
+      },
+      {
+        "actual": 3618.0,
+        "expected": 3618.0,
+        "level": 1000,
+        "metric": "orb_radius"
+      }
+    ]
+  },
+  "context.wave.009": {
+    "above_limit_rejected": false,
+    "dependency_rejected": true,
+    "measurements": [
+      {
+        "actual": 32.0,
+        "expected": 32.0,
+        "level": 0,
+        "metric": "hit_period_ticks"
+      },
+      {
+        "actual": 26.0,
+        "expected": 26.0,
+        "level": 1,
+        "metric": "hit_period_ticks"
+      },
+      {
+        "actual": 12.0,
+        "expected": 12.0,
+        "level": 7,
+        "metric": "hit_period_ticks"
+      },
+      {
+        "actual": 1.0,
+        "expected": 1.0,
+        "level": 1000,
+        "metric": "hit_period_ticks"
+      }
+    ]
+  },
+  "context.wave.010": {
+    "above_limit_rejected": true,
+    "dependency_rejected": true,
+    "measurements": [
+      {
+        "actual": 0.0,
+        "expected": 0.0,
+        "level": 0,
+        "metric": "trains"
+      },
+      {
+        "actual": 1.0,
+        "expected": 1.0,
+        "level": 1,
+        "metric": "trains"
+      }
+    ]
+  },
+  "context.wave.011": {
+    "above_limit_rejected": true,
+    "dependency_rejected": true,
+    "measurements": [
+      {
+        "actual": 2.0,
+        "expected": 2.0,
+        "level": 0,
+        "metric": "surviving_bullets"
+      },
+      {
+        "actual": 1.0,
+        "expected": 1.0,
+        "level": 1,
+        "metric": "surviving_bullets"
+      }
+    ]
+  },
+  "context.wave.012": {
+    "above_limit_rejected": true,
+    "dependency_rejected": true,
+    "measurements": [
+      {
+        "actual": 1.0,
+        "expected": 1.0,
+        "level": 0,
+        "metric": "shapes"
+      },
+      {
+        "actual": 2.0,
+        "expected": 2.0,
+        "level": 1,
+        "metric": "shapes"
+      }
+    ]
+  },
+  "context.wave.013": {
+    "above_limit_rejected": true,
+    "dependency_rejected": true,
+    "measurements": [
+      {
+        "actual": 0.0,
+        "expected": 0.0,
+        "level": 0,
+        "metric": "arcs"
+      },
+      {
+        "actual": 1.0,
+        "expected": 1.0,
+        "level": 1,
+        "metric": "arcs"
+      }
+    ]
+  },
+  "context.wave.014": {
+    "above_limit_rejected": true,
+    "dependency_rejected": true,
+    "measurements": [
+      {
+        "actual": 20.0,
+        "expected": 20.0,
+        "level": 0,
+        "metric": "damage"
+      },
+      {
+        "actual": 160.0,
+        "expected": 160.0,
+        "level": 1,
+        "metric": "damage"
+      }
+    ]
+  },
+  "context.wave.015": {
+    "above_limit_rejected": true,
+    "dependency_rejected": false,
+    "measurements": [
+      {
+        "actual": 0.0,
+        "expected": 0.0,
+        "level": 0,
+        "metric": "shapes"
+      },
+      {
+        "actual": 1.0,
+        "expected": 1.0,
+        "level": 1,
+        "metric": "shapes"
+      }
+    ]
+  },
+  "context.wave.016": {
+    "above_limit_rejected": false,
+    "dependency_rejected": true,
+    "measurements": [
+      {
+        "actual": 35.0,
+        "expected": 35.0,
+        "level": 0,
+        "metric": "damage"
+      },
+      {
+        "actual": 42.0,
+        "expected": 42.0,
+        "level": 1,
+        "metric": "damage"
+      },
+      {
+        "actual": 84.0,
+        "expected": 84.0,
+        "level": 7,
+        "metric": "damage"
+      },
+      {
+        "actual": 7035.0,
+        "expected": 7035.0,
+        "level": 1000,
+        "metric": "damage"
+      }
+    ]
+  },
+  "context.wave.017": {
+    "above_limit_rejected": false,
+    "dependency_rejected": true,
+    "measurements": [
+      {
+        "actual": 12.0,
+        "expected": 12.0,
+        "level": 0,
+        "metric": "strip_half_width"
+      },
+      {
+        "actual": 15.0,
+        "expected": 15.0,
+        "level": 1,
+        "metric": "strip_half_width"
+      },
+      {
+        "actual": 33.0,
+        "expected": 33.0,
+        "level": 7,
+        "metric": "strip_half_width"
+      },
+      {
+        "actual": 3012.0,
+        "expected": 3012.0,
+        "level": 1000,
+        "metric": "strip_half_width"
+      }
+    ]
+  },
+  "context.wave.018": {
+    "above_limit_rejected": false,
+    "dependency_rejected": true,
+    "measurements": [
+      {
+        "actual": 1.0,
+        "expected": 1.0,
+        "level": 0,
+        "metric": "shapes"
+      },
+      {
+        "actual": 2.0,
+        "expected": 2.0,
+        "level": 1,
+        "metric": "shapes"
+      },
+      {
+        "actual": 8.0,
+        "expected": 8.0,
+        "level": 7,
+        "metric": "shapes"
+      },
+      {
+        "actual": 1001.0,
+        "expected": 1001.0,
+        "level": 1000,
+        "metric": "shapes"
+      }
+    ]
+  },
+  "context.wave.019": {
+    "above_limit_rejected": false,
+    "dependency_rejected": true,
+    "measurements": [
+      {
+        "actual": 1.0,
+        "expected": 1.0,
+        "level": 0,
+        "metric": "shapes"
+      },
+      {
+        "actual": 3.0,
+        "expected": 3.0,
+        "level": 1,
+        "metric": "shapes"
+      },
+      {
+        "actual": 15.0,
+        "expected": 15.0,
+        "level": 7,
+        "metric": "shapes"
+      },
+      {
+        "actual": 2001.0,
+        "expected": 2001.0,
+        "level": 1000,
+        "metric": "shapes"
+      }
+    ]
+  },
+  "context.wave.020": {
+    "above_limit_rejected": false,
+    "dependency_rejected": true,
+    "measurements": [
+      {
+        "actual": 32.0,
+        "expected": 32.0,
+        "level": 0,
+        "metric": "hit_period_ticks"
+      },
+      {
+        "actual": 25.0,
+        "expected": 25.0,
+        "level": 1,
+        "metric": "hit_period_ticks"
+      },
+      {
+        "actual": 11.0,
+        "expected": 11.0,
+        "level": 7,
+        "metric": "hit_period_ticks"
+      },
+      {
+        "actual": 1.0,
+        "expected": 1.0,
+        "level": 1000,
+        "metric": "hit_period_ticks"
+      }
+    ]
+  },
+  "context.wave.021": {
+    "above_limit_rejected": true,
+    "dependency_rejected": true,
+    "measurements": [
+      {
+        "actual": 35.0,
+        "expected": 35.0,
+        "level": 0,
+        "metric": "shield_damage"
+      },
+      {
+        "actual": 52.5,
+        "expected": 52.5,
+        "level": 1,
+        "metric": "shield_damage"
+      },
+      {
+        "actual": 87.5,
+        "expected": 87.5,
+        "level": 3,
+        "metric": "shield_damage"
+      },
+      {
+        "actual": 122.5,
+        "expected": 122.5,
+        "level": 5,
+        "metric": "shield_damage"
+      }
+    ]
+  },
+  "context.wave.022": {
+    "above_limit_rejected": true,
+    "dependency_rejected": true,
+    "measurements": [
+      {
+        "actual": 2.0,
+        "expected": 2.0,
+        "level": 0,
+        "metric": "surviving_bullets"
+      },
+      {
+        "actual": 1.0,
+        "expected": 1.0,
+        "level": 1,
+        "metric": "surviving_bullets"
+      }
+    ]
+  },
+  "context.wave.023": {
+    "above_limit_rejected": true,
+    "dependency_rejected": true,
+    "measurements": [
+      {
+        "actual": 1.0,
+        "expected": 1.0,
+        "level": 0,
+        "metric": "shapes"
+      },
+      {
+        "actual": 2.0,
+        "expected": 2.0,
+        "level": 1,
+        "metric": "shapes"
+      }
+    ]
+  },
+  "context.wave.024": {
+    "above_limit_rejected": true,
+    "dependency_rejected": true,
+    "measurements": [
+      {
+        "actual": 35.0,
+        "expected": 35.0,
+        "level": 0,
+        "metric": "damage"
+      },
+      {
+        "actual": 70.0,
+        "expected": 70.0,
+        "level": 1,
+        "metric": "damage"
+      }
+    ]
+  },
+  "context.wave.025": {
+    "above_limit_rejected": true,
+    "dependency_rejected": true,
+    "measurements": [
+      {
+        "actual": 1.0,
+        "expected": 1.0,
+        "level": 0,
+        "metric": "shapes"
+      },
+      {
+        "actual": 2.0,
+        "expected": 2.0,
+        "level": 1,
+        "metric": "shapes"
+      }
+    ]
+  },
+  "context.wave.026": {
+    "above_limit_rejected": true,
+    "dependency_rejected": true,
+    "measurements": [
+      {
+        "actual": 0.0,
+        "expected": 0.0,
+        "level": 0,
+        "metric": "healed"
+      },
+      {
+        "actual": 5.0,
+        "expected": 5.0,
+        "level": 1,
+        "metric": "healed"
+      }
+    ]
+  },
+  "context.wave.027": {
+    "above_limit_rejected": true,
+    "dependency_rejected": true,
+    "measurements": [
+      {
+        "actual": 0.0,
+        "expected": 0.0,
+        "level": 0,
+        "metric": "trains"
+      },
+      {
+        "actual": 1.0,
+        "expected": 1.0,
+        "level": 1,
+        "metric": "trains"
+      }
+    ]
+  },
+  "context.wave.028": {
+    "above_limit_rejected": true,
+    "dependency_rejected": true,
+    "measurements": [
+      {
+        "actual": 0.0,
+        "expected": 0.0,
+        "level": 0,
+        "metric": "trains"
+      },
+      {
+        "actual": 1.0,
+        "expected": 1.0,
+        "level": 1,
+        "metric": "trains"
+      }
+    ]
+  },
+  "context.wave.029": {
+    "above_limit_rejected": true,
+    "dependency_rejected": false,
+    "measurements": [
+      {
+        "actual": 55.0,
+        "expected": 55.0,
+        "level": 0,
+        "metric": "damage"
+      },
+      {
+        "actual": 110.0,
+        "expected": 110.0,
+        "level": 1,
+        "metric": "damage"
+      }
+    ]
+  },
+  "context.wave.030": {
+    "above_limit_rejected": true,
+    "dependency_rejected": true,
+    "measurements": [
+      {
+        "actual": 0.0,
+        "expected": 0.0,
+        "level": 0,
+        "metric": "arcs"
+      },
+      {
+        "actual": 3.0,
+        "expected": 3.0,
+        "level": 1,
+        "metric": "arcs"
+      }
+    ]
+  },
+  "context.wave.031": {
+    "above_limit_rejected": true,
+    "dependency_rejected": true,
+    "measurements": [
+      {
+        "actual": 24.0,
+        "expected": 24.0,
+        "level": 0,
+        "metric": "core_damage"
+      },
+      {
+        "actual": 48.0,
+        "expected": 48.0,
+        "level": 1,
+        "metric": "core_damage"
+      }
+    ]
+  },
+  "context.wave.032": {
+    "above_limit_rejected": true,
+    "dependency_rejected": false,
+    "measurements": [
+      {
+        "actual": 0.0,
+        "expected": 0.0,
+        "level": 0,
+        "metric": "pulse_bonus"
+      },
+      {
+        "actual": 25.0,
+        "expected": 25.0,
+        "level": 1,
+        "metric": "pulse_bonus"
+      }
+    ]
+  },
+  "context.wave.033": {
+    "above_limit_rejected": true,
+    "dependency_rejected": false,
+    "measurements": [
+      {
+        "actual": 0.0,
+        "expected": 0.0,
+        "level": 0,
+        "metric": "moving_echoes"
+      },
+      {
+        "actual": 1.0,
+        "expected": 1.0,
+        "level": 1,
+        "metric": "moving_echoes"
+      }
+    ]
+  },
+  "context.wave.034": {
+    "above_limit_rejected": true,
+    "dependency_rejected": false,
+    "measurements": [
+      {
+        "actual": 0.0,
+        "expected": 0.0,
+        "level": 0,
+        "metric": "first_ring_tick"
+      },
+      {
+        "actual": 256.0,
+        "expected": 256.0,
+        "level": 1,
+        "metric": "first_ring_tick"
+      }
+    ]
+  },
+  "context.wave.035": {
+    "above_limit_rejected": false,
+    "dependency_rejected": true,
+    "measurements": [
+      {
+        "actual": 25.0,
+        "expected": 25.0,
+        "level": 0,
+        "metric": "ring_damage"
+      },
+      {
+        "actual": 30.0,
+        "expected": 30.0,
+        "level": 1,
+        "metric": "ring_damage"
+      },
+      {
+        "actual": 60.0,
+        "expected": 60.0,
+        "level": 7,
+        "metric": "ring_damage"
+      },
+      {
+        "actual": 5025.0,
+        "expected": 5025.0,
+        "level": 1000,
+        "metric": "ring_damage"
+      }
+    ]
+  },
+  "context.wave.036": {
+    "above_limit_rejected": false,
+    "dependency_rejected": true,
+    "measurements": [
+      {
+        "actual": 256.0,
+        "expected": 256.0,
+        "level": 0,
+        "metric": "first_ring_tick"
+      },
+      {
+        "actual": 214.0,
+        "expected": 214.0,
+        "level": 1,
+        "metric": "first_ring_tick"
+      },
+      {
+        "actual": 107.0,
+        "expected": 107.0,
+        "level": 7,
+        "metric": "first_ring_tick"
+      },
+      {
+        "actual": 2.0,
+        "expected": 2.0,
+        "level": 1000,
+        "metric": "first_ring_tick"
+      }
+    ]
+  },
+  "context.wave.037": {
+    "above_limit_rejected": false,
+    "dependency_rejected": true,
+    "measurements": [
+      {
+        "actual": 1.0,
+        "expected": 1.0,
+        "level": 0,
+        "metric": "ring_count"
+      },
+      {
+        "actual": 2.0,
+        "expected": 2.0,
+        "level": 1,
+        "metric": "ring_count"
+      },
+      {
+        "actual": 8.0,
+        "expected": 8.0,
+        "level": 7,
+        "metric": "ring_count"
+      },
+      {
+        "actual": 1001.0,
+        "expected": 1001.0,
+        "level": 1000,
+        "metric": "ring_count"
+      }
+    ]
+  },
+  "context.wave.038": {
+    "above_limit_rejected": true,
+    "dependency_rejected": true,
+    "measurements": [
+      {
+        "actual": 25.0,
+        "expected": 25.0,
+        "level": 0,
+        "metric": "ring_damage"
+      },
+      {
+        "actual": 50.0,
+        "expected": 50.0,
+        "level": 1,
+        "metric": "ring_damage"
+      }
+    ]
+  }
+}

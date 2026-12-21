@@ -1,0 +1,401 @@
+{
+  "scenario": {
+    "map": "campus",
+    "enemy": "starets",
+    "count": 1,
+    "wave": 16,
+    "difficulty": 0,
+    "seed": 211,
+    "trace": true
+  },
+  "samples": [
+    {
+      "tick": 32,
+      "player": [
+        100,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "starets",
+        "x": 1850.9454,
+        "y": 1987.1886,
+        "r": 60,
+        "hp": 8610,
+        "max_hp": 8610
+      },
+      "zones": [
+        {
+          "source": 106,
+          "id": 107,
+          "x": 2020,
+          "y": 2160,
+          "r": 85,
+          "active": 81,
+          "fade": 97,
+          "end": 121
+        }
+      ],
+      "shots": 0
+    },
+    {
+      "tick": 64,
+      "player": [
+        100,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "starets",
+        "x": 1858.9062,
+        "y": 1995.3265,
+        "r": 60,
+        "hp": 8610,
+        "max_hp": 8610
+      },
+      "zones": [
+        {
+          "source": 106,
+          "id": 107,
+          "x": 2020,
+          "y": 2160,
+          "r": 85,
+          "active": 81,
+          "fade": 97,
+          "end": 121
+        }
+      ],
+      "shots": 0
+    },
+    {
+      "tick": 96,
+      "player": [
+        87.94546,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "starets",
+        "x": 1864.6963,
+        "y": 2001.2452,
+        "r": 60,
+        "hp": 8610,
+        "max_hp": 8610
+      },
+      "zones": [
+        {
+          "source": 106,
+          "id": 107,
+          "x": 2020,
+          "y": 2160,
+          "r": 85,
+          "active": 81,
+          "fade": 97,
+          "end": 121
+        }
+      ],
+      "shots": 12
+    },
+    {
+      "tick": 134,
+      "player": [
+        88.44546,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "starets",
+        "x": 1869.5588,
+        "y": 2006.2155,
+        "r": 60,
+        "hp": 8610,
+        "max_hp": 8610
+      },
+      "zones": [],
+      "shots": 12
+    },
+    {
+      "tick": 170,
+      "player": [
+        88.44546,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "starets",
+        "x": 1872.745,
+        "y": 2009.4719,
+        "r": 60,
+        "hp": 8610,
+        "max_hp": 8610
+      },
+      "zones": [],
+      "shots": 11
+    },
+    {
+      "tick": 208,
+      "player": [
+        82.91818,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "starets",
+        "x": 1893.2843,
+        "y": 1994.3064,
+        "r": 60,
+        "hp": 8610,
+        "max_hp": 8610
+      },
+      "zones": [
+        {
+          "source": 106,
+          "id": 133,
+          "x": 2020,
+          "y": 2160,
+          "r": 85,
+          "active": 273,
+          "fade": 289,
+          "end": 313
+        }
+      ],
+      "shots": 22
+    },
+    {
+      "tick": 240,
+      "player": [
+        82.91818,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "starets",
+        "x": 1936.777,
+        "y": 1968.5178,
+        "r": 60,
+        "hp": 8610,
+        "max_hp": 8610
+      },
+      "zones": [
+        {
+          "source": 106,
+          "id": 133,
+          "x": 2020,
+          "y": 2160,
+          "r": 85,
+          "active": 273,
+          "fade": 289,
+          "end": 313
+        }
+      ],
+      "shots": 22
+    },
+    {
+      "tick": 274,
+      "player": [
+        65.336365,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "starets",
+        "x": 1947.017,
+        "y": 1964.2542,
+        "r": 60,
+        "hp": 8610,
+        "max_hp": 8610
+      },
+      "zones": [
+        {
+          "source": 106,
+          "id": 133,
+          "x": 2020,
+          "y": 2160,
+          "r": 85,
+          "active": 273,
+          "fade": 289,
+          "end": 313
+        }
+      ],
+      "shots": 18
+    },
+    {
+      "tick": 306,
+      "player": [
+        65.336365,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "starets",
+        "x": 1923.845,
+        "y": 1974.4813,
+        "r": 60,
+        "hp": 8610,
+        "max_hp": 8610
+      },
+      "zones": [
+        {
+          "source": 106,
+          "id": 133,
+          "x": 2020,
+          "y": 2160,
+          "r": 85,
+          "active": 273,
+          "fade": 289,
+          "end": 313
+        }
+      ],
+      "shots": 26
+    },
+    {
+      "tick": 332,
+      "player": [
+        65.836365,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "starets",
+        "x": 1906.0391,
+        "y": 1984.8079,
+        "r": 60,
+        "hp": 8610,
+        "max_hp": 8610
+      },
+      "zones": [],
+      "shots": 23
+    },
+    {
+      "tick": 382,
+      "player": [
+        47.754547,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "starets",
+        "x": 1875.035,
+        "y": 2009.3481,
+        "r": 60,
+        "hp": 8610,
+        "max_hp": 8610
+      },
+      "zones": [],
+      "shots": 14
+    },
+    {
+      "tick": 426,
+      "player": [
+        40.720455,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "starets",
+        "x": 1876.0612,
+        "y": 2012.6656,
+        "r": 60,
+        "hp": 8610,
+        "max_hp": 8610
+      },
+      "zones": [
+        {
+          "source": 106,
+          "id": 160,
+          "x": 2020,
+          "y": 2160,
+          "r": 85,
+          "active": 465,
+          "fade": 481,
+          "end": 505
+        }
+      ],
+      "shots": 22
+    }
+  ]
+}

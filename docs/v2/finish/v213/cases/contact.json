@@ -1,0 +1,69 @@
+{
+  "build": "2.1.3 • Практикум",
+  "dropped": 0,
+  "events": [
+    {
+      "actor": 106,
+      "amount": 7.2727274894714355,
+      "kind": "player_hit",
+      "point": [
+        2020,
+        2160
+      ],
+      "target": 1,
+      "tick": 1
+    }
+  ],
+  "host": 1,
+  "hz": 64,
+  "incomplete": false,
+  "inputs": [
+    {
+      "command": {
+        "action": null,
+        "angle": 0.40567049384117126,
+        "cursor": 599.8998413085938,
+        "dx": 0,
+        "dy": 0,
+        "fire": false,
+        "interact": false,
+        "op": "input",
+        "reload": false,
+        "secondary": false,
+        "seq": 1,
+        "shift": false
+      },
+      "player": 1,
+      "tick": 2
+    }
+  ],
+  "levels": [
+    {
+      "class": 0,
+      "id": 1,
+      "levels": {}
+    }
+  ],
+  "op": "lab_report",
+  "scenario": {
+    "armor": null,
+    "attack": null,
+    "count": 1,
+    "difficulty": 1,
+    "enemy": "reptiloid",
+    "hp": null,
+    "map": "campus",
+    "phase": 0,
+    "point": [
+      2040,
+      2160
+    ],
+    "seed": 211,
+    "shield": null,
+    "stationary": false,
+    "trace": true,
+    "wave": 1
+  },
+  "session": 3,
+  "tick": 3
+}

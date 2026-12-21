@@ -1,0 +1,554 @@
+{
+  "scenario": {
+    "map": "campus",
+    "enemy": "shizik",
+    "count": 1,
+    "wave": 4,
+    "difficulty": 0,
+    "seed": 211,
+    "trace": true
+  },
+  "samples": [
+    {
+      "tick": 36,
+      "player": [
+        100,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "shizik",
+        "x": 1850.4381,
+        "y": 2012.3435,
+        "r": 58,
+        "hp": 1596,
+        "max_hp": 1596
+      },
+      "zones": [
+        {
+          "source": 106,
+          "id": 107,
+          "x": 2020,
+          "y": 2160,
+          "r": 85,
+          "active": 81,
+          "fade": 97,
+          "end": 121
+        }
+      ],
+      "shots": 0
+    },
+    {
+      "tick": 70,
+      "player": [
+        100,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "shizik",
+        "x": 1856.6206,
+        "y": 2040.5513,
+        "r": 58,
+        "hp": 1596,
+        "max_hp": 1596
+      },
+      "zones": [
+        {
+          "source": 106,
+          "id": 107,
+          "x": 2020,
+          "y": 2160,
+          "r": 85,
+          "active": 81,
+          "fade": 97,
+          "end": 121
+        }
+      ],
+      "shots": 0
+    },
+    {
+      "tick": 102,
+      "player": [
+        89.09091,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "shizik",
+        "x": 1859.8931,
+        "y": 2063.2583,
+        "r": 58,
+        "hp": 1596,
+        "max_hp": 1596
+      },
+      "zones": [
+        {
+          "source": 106,
+          "id": 107,
+          "x": 2020,
+          "y": 2160,
+          "r": 85,
+          "active": 81,
+          "fade": 97,
+          "end": 121
+        }
+      ],
+      "shots": 0
+    },
+    {
+      "tick": 134,
+      "player": [
+        89.59091,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "shizik",
+        "x": 1861.6207,
+        "y": 2083.6086,
+        "r": 58,
+        "hp": 1596,
+        "max_hp": 1596
+      },
+      "zones": [],
+      "shots": 8
+    },
+    {
+      "tick": 166,
+      "player": [
+        89.59091,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "shizik",
+        "x": 1862.5472,
+        "y": 2102.5178,
+        "r": 58,
+        "hp": 1596,
+        "max_hp": 1596
+      },
+      "zones": [],
+      "shots": 7
+    },
+    {
+      "tick": 202,
+      "player": [
+        90.09091,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "shizik",
+        "x": 1885.5409,
+        "y": 2123.3452,
+        "r": 58,
+        "hp": 1596,
+        "max_hp": 1596
+      },
+      "zones": [
+        {
+          "source": 106,
+          "id": 117,
+          "x": 2020,
+          "y": 2160,
+          "r": 85,
+          "active": 273,
+          "fade": 289,
+          "end": 313
+        }
+      ],
+      "shots": 7
+    },
+    {
+      "tick": 236,
+      "player": [
+        90.09091,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "shizik",
+        "x": 1961.7089,
+        "y": 2144.1091,
+        "r": 58,
+        "hp": 1596,
+        "max_hp": 1596
+      },
+      "zones": [
+        {
+          "source": 106,
+          "id": 117,
+          "x": 2020,
+          "y": 2160,
+          "r": 85,
+          "active": 273,
+          "fade": 289,
+          "end": 313
+        }
+      ],
+      "shots": 7
+    },
+    {
+      "tick": 268,
+      "player": [
+        90.59091,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "shizik",
+        "x": 1948.2578,
+        "y": 2158.6274,
+        "r": 58,
+        "hp": 1596,
+        "max_hp": 1596
+      },
+      "zones": [
+        {
+          "source": 106,
+          "id": 117,
+          "x": 2020,
+          "y": 2160,
+          "r": 85,
+          "active": 273,
+          "fade": 289,
+          "end": 313
+        },
+        {
+          "source": 116,
+          "id": 118,
+          "x": 1969.8816,
+          "y": 2135.8599,
+          "r": 120,
+          "active": 317,
+          "fade": 333,
+          "end": 357
+        }
+      ],
+      "shots": 15
+    },
+    {
+      "tick": 300,
+      "player": [
+        79.68182,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "shizik",
+        "x": 1930.6764,
+        "y": 2177.1438,
+        "r": 58,
+        "hp": 1596,
+        "max_hp": 1596
+      },
+      "zones": [
+        {
+          "source": 106,
+          "id": 117,
+          "x": 2020,
+          "y": 2160,
+          "r": 85,
+          "active": 273,
+          "fade": 289,
+          "end": 313
+        },
+        {
+          "source": 116,
+          "id": 118,
+          "x": 1969.8816,
+          "y": 2135.8599,
+          "r": 120,
+          "active": 317,
+          "fade": 333,
+          "end": 357
+        }
+      ],
+      "shots": 14
+    },
+    {
+      "tick": 334,
+      "player": [
+        68.36364,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "shizik",
+        "x": 1921.0687,
+        "y": 2198.6362,
+        "r": 58,
+        "hp": 1596,
+        "max_hp": 1596
+      },
+      "zones": [],
+      "shots": 12
+    },
+    {
+      "tick": 366,
+      "player": [
+        68.36364,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "shizik",
+        "x": 1919.0718,
+        "y": 2218.4167,
+        "r": 58,
+        "hp": 1596,
+        "max_hp": 1596
+      },
+      "zones": [],
+      "shots": 12
+    },
+    {
+      "tick": 400,
+      "player": [
+        68.86364,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "shizik",
+        "x": 1922.6395,
+        "y": 2237.8186,
+        "r": 58,
+        "hp": 1596,
+        "max_hp": 1596
+      },
+      "zones": [
+        {
+          "source": 106,
+          "id": 127,
+          "x": 2020,
+          "y": 2160,
+          "r": 85,
+          "active": 465,
+          "fade": 481,
+          "end": 505
+        }
+      ],
+      "shots": 16
+    },
+    {
+      "tick": 434,
+      "player": [
+        68.86364,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "shizik",
+        "x": 1930.6504,
+        "y": 2254.9805,
+        "r": 58,
+        "hp": 1596,
+        "max_hp": 1596
+      },
+      "zones": [
+        {
+          "source": 106,
+          "id": 127,
+          "x": 2020,
+          "y": 2160,
+          "r": 85,
+          "active": 465,
+          "fade": 481,
+          "end": 505
+        }
+      ],
+      "shots": 13
+    },
+    {
+      "tick": 466,
+      "player": [
+        58.454548,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "shizik",
+        "x": 1941.2522,
+        "y": 2268.833,
+        "r": 58,
+        "hp": 1596,
+        "max_hp": 1596
+      },
+      "zones": [
+        {
+          "source": 106,
+          "id": 127,
+          "x": 2020,
+          "y": 2160,
+          "r": 85,
+          "active": 465,
+          "fade": 481,
+          "end": 505
+        }
+      ],
+      "shots": 11
+    },
+    {
+      "tick": 500,
+      "player": [
+        58.454548,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "shizik",
+        "x": 1954.9506,
+        "y": 2280.9893,
+        "r": 58,
+        "hp": 1596,
+        "max_hp": 1596
+      },
+      "zones": [
+        {
+          "source": 106,
+          "id": 127,
+          "x": 2020,
+          "y": 2160,
+          "r": 85,
+          "active": 465,
+          "fade": 481,
+          "end": 505
+        }
+      ],
+      "shots": 10
+    },
+    {
+      "tick": 532,
+      "player": [
+        58.954548,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "shizik",
+        "x": 1969.532,
+        "y": 2289.982,
+        "r": 58,
+        "hp": 1596,
+        "max_hp": 1596
+      },
+      "zones": [],
+      "shots": 14
+    }
+  ]
+}

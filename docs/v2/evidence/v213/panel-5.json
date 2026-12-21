@@ -1,0 +1,169 @@
+{
+  "id": 5,
+  "frames": [
+    {
+      "label": "base",
+      "tick": 34,
+      "hud": "Турель · 0/8 · Заряды 3   /   ПКМ ✓   /   Shift ✓   /   Tab",
+      "gauges": {
+        "bars": [],
+        "cap": 0,
+        "slots": 0,
+        "aux": 0,
+        "channel": 0,
+        "limit": 0,
+        "alt": [
+          0,
+          0
+        ],
+        "shift": [
+          0,
+          0
+        ],
+        "primary": [
+          0,
+          0
+        ]
+      },
+      "ammo": 0,
+      "levels": {}
+    },
+    {
+      "label": "used",
+      "tick": 60,
+      "hud": "Турель · 1/8 · Заряды 2 · +1 через 20 с   /   ПКМ ✓   /   Shift ✓   /   Tab",
+      "gauges": {
+        "bars": [
+          [
+            36,
+            1316
+          ]
+        ],
+        "cap": 0,
+        "slots": 0,
+        "aux": 0,
+        "channel": 0,
+        "limit": 0,
+        "alt": [
+          0,
+          0
+        ],
+        "shift": [
+          0,
+          0
+        ],
+        "primary": [
+          0,
+          0
+        ]
+      },
+      "ammo": 0,
+      "levels": {}
+    },
+    {
+      "label": "advanced",
+      "tick": 86,
+      "hud": "Артиллерия · 2/8 · Заряды 1 · +1 через 20 с   /   ПКМ ✓   /   Shift ✓   /   Tab",
+      "gauges": {
+        "bars": [
+          [
+            36,
+            1316
+          ],
+          [
+            65,
+            1345
+          ]
+        ],
+        "cap": 0,
+        "slots": 0,
+        "aux": 0,
+        "channel": 0,
+        "limit": 0,
+        "alt": [
+          0,
+          0
+        ],
+        "shift": [
+          0,
+          0
+        ],
+        "primary": [
+          0,
+          0
+        ]
+      },
+      "ammo": 0,
+      "levels": {
+        "deployer.wave.001": 1
+      }
+    },
+    {
+      "label": "abilities",
+      "tick": 110,
+      "hud": "Артиллерия · 2/8 · Заряды 1 · +1 через 19 с   /   ПКМ ● 8   /   Shift ● 4   /   Tab",
+      "gauges": {
+        "bars": [
+          [
+            36,
+            1316
+          ],
+          [
+            65,
+            1345
+          ]
+        ],
+        "cap": 0,
+        "slots": 0,
+        "aux": 0,
+        "channel": 0,
+        "limit": 0,
+        "alt": [
+          93,
+          1373
+        ],
+        "shift": [
+          93,
+          861
+        ],
+        "primary": [
+          0,
+          0
+        ]
+      },
+      "ammo": 0,
+      "levels": {
+        "deployer.wave.001": 1
+      }
+    },
+    {
+      "label": "recovered",
+      "tick": 1358,
+      "hud": "Артиллерия · 2/8 · Заряды 3   /   ПКМ 1   /   Shift ✓   /   Tab",
+      "gauges": {
+        "bars": [],
+        "cap": 0,
+        "slots": 0,
+        "aux": 0,
+        "channel": 0,
+        "limit": 0,
+        "alt": [
+          93,
+          1373
+        ],
+        "shift": [
+          0,
+          0
+        ],
+        "primary": [
+          0,
+          0
+        ]
+      },
+      "ammo": 0,
+      "levels": {
+        "deployer.wave.001": 1
+      }
+    }
+  ]
+}

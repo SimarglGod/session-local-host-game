@@ -1,0 +1,17 @@
+{
+  "first": {
+    "tick": 480,
+    "resumes": 0,
+    "shapes": 8026,
+    "rings": 258,
+    "pulses": 1567308247
+  },
+  "last": {
+    "tick": 672,
+    "resumes": 0,
+    "shapes": 8026,
+    "rings": 450,
+    "pulses": 7833767910
+  },
+  "elapsedMs": 2981
+}

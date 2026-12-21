@@ -1,0 +1,4501 @@
+{
+  "chromium": "159.0.8154.6",
+  "processes": 1,
+  "software": true,
+  "eco": true,
+  "viewport": {
+    "width": 960,
+    "height": 620
+  },
+  "deviceScaleFactor": 0.75,
+  "disconnectsBeforeRestart": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "clients": [
+    {
+      "role": 0,
+      "mode": "webgl2",
+      "resumes": 0,
+      "samples": [
+        {
+          "seconds": 0.9927999999523163,
+          "resumes": 0,
+          "ms": {
+            "gap": {
+              "count": 32,
+              "p50": 31.2,
+              "p95": 34.6,
+              "p99": 37.7,
+              "max": 37.7,
+              "over50": 0
+            },
+            "decode": {
+              "count": 32,
+              "p50": 0.1,
+              "p95": 0.3,
+              "p99": 0.5,
+              "max": 0.5,
+              "over50": 0
+            },
+            "restore": {
+              "count": 32,
+              "p50": 0,
+              "p95": 0.1,
+              "p99": 0.1,
+              "max": 0.1,
+              "over50": 0
+            },
+            "hud": {
+              "count": 32,
+              "p50": 0.1,
+              "p95": 0.2,
+              "p99": 0.2,
+              "max": 0.2,
+              "over50": 0
+            },
+            "render": {
+              "count": 5,
+              "p50": 0.4,
+              "p95": 0.5,
+              "p99": 0.5,
+              "max": 0.5,
+              "over50": 0
+            },
+            "gauges": {
+              "count": 19,
+              "p50": 0.3,
+              "p95": 0.9,
+              "p99": 0.9,
+              "max": 0.9,
+              "over50": 0
+            },
+            "frame": {
+              "count": 5,
+              "p50": 116.6,
+              "p95": 1033.3,
+              "p99": 1033.3,
+              "max": 1033.3,
+              "over50": 5
+            }
+          },
+          "at": 1797842507980,
+          "session": 2,
+          "mode": "practice",
+          "map": "campus",
+          "wave": 1,
+          "phase": "practice",
+          "host": true,
+          "visible": true,
+          "activeGapMs": 15,
+          "server": {
+            "tick_p95_us": 150,
+            "tick_p99_us": 438,
+            "over_budget": 0,
+            "queue_peak": 3,
+            "snapshots": 32
+          },
+          "decodedBytesPerSecond": 422836,
+          "packed": 32,
+          "received": 32,
+          "queue": 206,
+          "heap": 10000000,
+          "objects": 0,
+          "quality": "high",
+          "tick": 118,
+          "paused": false,
+          "fps": 5,
+          "low1": 1,
+          "bytesPerSecond": 84353,
+          "enemies": 5,
+          "bullets": 0,
+          "players": 8
+        },
+        {
+          "seconds": 1.0084000000953675,
+          "resumes": 0,
+          "ms": {
+            "gap": {
+              "count": 32,
+              "p50": 30.7,
+              "p95": 35.3,
+              "p99": 35.4,
+              "max": 35.4,
+              "over50": 0
+            },
+            "decode": {
+              "count": 32,
+              "p50": 0.1,
+              "p95": 0.3,
+              "p99": 0.7,
+              "max": 0.7,
+              "over50": 0
+            },
+            "restore": {
+              "count": 32,
+              "p50": 0,
+              "p95": 0.1,
+              "p99": 0.1,
+              "max": 0.1,
+              "over50": 0
+            },
+            "hud": {
+              "count": 32,
+              "p50": 0.1,
+              "p95": 0.2,
+              "p99": 0.6,
+              "max": 0.6,
+              "over50": 0
+            },
+            "render": {
+              "count": 10,
+              "p50": 0.2,
+              "p95": 0.4,
+              "p99": 0.4,
+              "max": 0.4,
+              "over50": 0
+            },
+            "gauges": {
+              "count": 60,
+              "p50": 0.2,
+              "p95": 0.8,
+              "p99": 1.4,
+              "max": 1.4,
+              "over50": 0
+            },
+            "frame": {
+              "count": 10,
+              "p50": 100,
+              "p95": 100.1,
+              "p99": 100.1,
+              "max": 100.1,
+              "over50": 10
+            }
+          },
+          "at": 1797842508988,
+          "session": 2,
+          "mode": "practice",
+          "map": "campus",
+          "wave": 1,
+          "phase": "practice",
+          "host": true,
+          "visible": true,
+          "activeGapMs": 24,
+          "server": {
+            "tick_p95_us": 166,
+            "tick_p99_us": 271,
+            "over_budget": 0,
+            "queue_peak": 1,
+            "snapshots": 32
+          },
+          "decodedBytesPerSecond": 396267,
+          "packed": 32,
+          "received": 32,
+          "queue": 0,
+          "heap": 10000000,
+          "objects": 0,
+          "quality": "high",
+          "tick": 182,
+          "paused": false,
+          "fps": 10,
+          "low1": 1,
+          "bytesPerSecond": 79869,
+          "enemies": 5,
+          "bullets": 0,
+          "players": 8
+        },
+        {
+          "seconds": 0.9935,
+          "resumes": 0,
+          "ms": {
+            "gap": {
+              "count": 32,
+              "p50": 31.3,
+              "p95": 35.6,
+              "p99": 36.9,
+              "max": 36.9,
+              "over50": 0
+            },
+            "decode": {
+              "count": 32,
+              "p50": 0.1,
+              "p95": 0.3,
+              "p99": 0.3,
+              "max": 0.3,
+              "over50": 0
+            },
+            "restore": {
+              "count": 32,
+              "p50": 0,
+              "p95": 0.1,
+              "p99": 0.1,
+              "max": 0.1,
+              "over50": 0
+            },
+            "hud": {
+              "count": 32,
+              "p50": 0.1,
+              "p95": 0.5,
+              "p99": 1.3,
+              "max": 1.3,
+              "over50": 0
+            },
+            "render": {
+              "count": 10,
+              "p50": 0.3,
+              "p95": 0.6,
+              "p99": 0.6,
+              "max": 0.6,
+              "over50": 0
+            },
+            "gauges": {
+              "count": 59,
+              "p50": 0.3,
+              "p95": 0.9,
+              "p99": 2.2,
+              "max": 2.2,
+              "over50": 0
+            },
+            "frame": {
+              "count": 10,
+              "p50": 100,
+              "p95": 100.1,
+              "p99": 100.1,
+              "max": 100.1,
+              "over50": 10
+            }
+          },
+          "at": 1797842509982,
+          "session": 2,
+          "mode": "practice",
+          "map": "campus",
+          "wave": 1,
+          "phase": "practice",
+          "host": true,
+          "visible": true,
+          "activeGapMs": 18,
+          "server": {
+            "tick_p95_us": 144,
+            "tick_p99_us": 167,
+            "over_budget": 0,
+            "queue_peak": 1,
+            "snapshots": 32
+          },
+          "decodedBytesPerSecond": 421920,
+          "packed": 32,
+          "received": 32,
+          "queue": 0,
+          "heap": 10000000,
+          "objects": 0,
+          "quality": "high",
+          "tick": 246,
+          "paused": false,
+          "fps": 10,
+          "low1": 1,
+          "bytesPerSecond": 85290,
+          "enemies": 5,
+          "bullets": 0,
+          "players": 8
+        },
+        {
+          "seconds": 1.0065999999046327,
+          "resumes": 0,
+          "ms": {
+            "gap": {
+              "count": 32,
+              "p50": 31.7,
+              "p95": 34.8,
+              "p99": 37.1,
+              "max": 37.1,
+              "over50": 0
+            },
+            "decode": {
+              "count": 32,
+              "p50": 0.2,
+              "p95": 0.3,
+              "p99": 0.5,
+              "max": 0.5,
+              "over50": 0
+            },
+            "restore": {
+              "count": 32,
+              "p50": 0,
+              "p95": 0.1,
+              "p99": 0.1,
+              "max": 0.1,
+              "over50": 0
+            },
+            "hud": {
+              "count": 32,
+              "p50": 0.1,
+              "p95": 0.2,
+              "p99": 0.2,
+              "max": 0.2,
+              "over50": 0
+            },
+            "render": {
+              "count": 10,
+              "p50": 0.3,
+              "p95": 0.4,
+              "p99": 0.4,
+              "max": 0.4,
+              "over50": 0
+            },
+            "gauges": {
+              "count": 61,
+              "p50": 0.2,
+              "p95": 0.4,
+              "p99": 0.7,
+              "max": 0.7,
+              "over50": 0
+            },
+            "frame": {
+              "count": 10,
+              "p50": 100,
+              "p95": 100,
+              "p99": 100,
+              "max": 100,
+              "over50": 10
+            }
+          },
+          "at": 1797842510988,
+          "session": 2,
+          "mode": "practice",
+          "map": "campus",
+          "wave": 1,
+          "phase": "practice",
+          "host": true,
+          "visible": true,
+          "activeGapMs": 23,
+          "server": {
+            "tick_p95_us": 155,
+            "tick_p99_us": 460,
+            "over_budget": 0,
+            "queue_peak": 1,
+            "snapshots": 32
+          },
+          "decodedBytesPerSecond": 422187,
+          "packed": 32,
+          "received": 32,
+          "queue": 207,
+          "heap": 10000000,
+          "objects": 0,
+          "quality": "high",
+          "tick": 310,
+          "paused": false,
+          "fps": 10,
+          "low1": 1,
+          "bytesPerSecond": 86901,
+          "enemies": 5,
+          "bullets": 0,
+          "players": 8
+        },
+        {
+          "seconds": 0.9915,
+          "resumes": 0,
+          "ms": {
+            "gap": {
+              "count": 32,
+              "p50": 31.9,
+              "p95": 34.5,
+              "p99": 35.5,
+              "max": 35.5,
+              "over50": 0
+            },
+            "decode": {
+              "count": 32,
+              "p50": 0.2,
+              "p95": 0.2,
+              "p99": 0.7,
+              "max": 0.7,
+              "over50": 0
+            },
+            "restore": {
+              "count": 32,
+              "p50": 0,
+              "p95": 0.1,
+              "p99": 0.1,
+              "max": 0.1,
+              "over50": 0
+            },
+            "hud": {
+              "count": 32,
+              "p50": 0.1,
+              "p95": 0.2,
+              "p99": 0.2,
+              "max": 0.2,
+              "over50": 0
+            },
+            "render": {
+              "count": 10,
+              "p50": 0.2,
+              "p95": 0.3,
+              "p99": 0.3,
+              "max": 0.3,
+              "over50": 0
+            },
+            "gauges": {
+              "count": 60,
+              "p50": 0.2,
+              "p95": 0.5,
+              "p99": 3.1,
+              "max": 3.1,
+              "over50": 0
+            },
+            "frame": {
+              "count": 10,
+              "p50": 100,
+              "p95": 100.1,
+              "p99": 100.1,
+              "max": 100.1,
+              "over50": 10
+            }
+          },
+          "at": 1797842511980,
+          "session": 2,
+          "mode": "practice",
+          "map": "campus",
+          "wave": 1,
+          "phase": "practice",
+          "host": true,
+          "visible": true,
+          "activeGapMs": 15,
+          "server": {
+            "tick_p95_us": 147,
+            "tick_p99_us": 172,
+            "over_budget": 0,
+            "queue_peak": 2,
+            "snapshots": 32
+          },
+          "decodedBytesPerSecond": 403276,
+          "packed": 32,
+          "received": 32,
+          "queue": 207,
+          "heap": 10000000,
+          "objects": 0,
+          "quality": "high",
+          "tick": 374,
+          "paused": false,
+          "fps": 10,
+          "low1": 1,
+          "bytesPerSecond": 83194,
+          "enemies": 5,
+          "bullets": 0,
+          "players": 8
+        },
+        {
+          "seconds": 1.0085,
+          "resumes": 0,
+          "ms": {
+            "gap": {
+              "count": 32,
+              "p50": 31.8,
+              "p95": 34.3,
+              "p99": 34.9,
+              "max": 34.9,
+              "over50": 0
+            },
+            "decode": {
+              "count": 32,
+              "p50": 0.1,
+              "p95": 0.3,
+              "p99": 0.4,
+              "max": 0.4,
+              "over50": 0
+            },
+            "restore": {
+              "count": 32,
+              "p50": 0,
+              "p95": 0.1,
+              "p99": 0.1,
+              "max": 0.1,
+              "over50": 0
+            },
+            "hud": {
+              "count": 32,
+              "p50": 0.1,
+              "p95": 0.2,
+              "p99": 0.2,
+              "max": 0.2,
+              "over50": 0
+            },
+            "render": {
+              "count": 10,
+              "p50": 0.3,
+              "p95": 0.4,
+              "p99": 0.4,
+              "max": 0.4,
+              "over50": 0
+            },
+            "gauges": {
+              "count": 60,
+              "p50": 0.2,
+              "p95": 0.5,
+              "p99": 0.9,
+              "max": 0.9,
+              "over50": 0
+            },
+            "frame": {
+              "count": 10,
+              "p50": 100,
+              "p95": 100.1,
+              "p99": 100.1,
+              "max": 100.1,
+              "over50": 10
+            }
+          },
+          "at": 1797842512989,
+          "session": 2,
+          "mode": "practice",
+          "map": "campus",
+          "wave": 1,
+          "phase": "practice",
+          "host": true,
+          "visible": true,
+          "activeGapMs": 24,
+          "server": {
+            "tick_p95_us": 144,
+            "tick_p99_us": 212,
+            "over_budget": 0,
+            "queue_peak": 1,
+            "snapshots": 32
+          },
+          "decodedBytesPerSecond": 416755,
+          "packed": 32,
+          "received": 32,
+          "queue": 0,
+          "heap": 10000000,
+          "objects": 0,
+          "quality": "high",
+          "tick": 438,
+          "paused": false,
+          "fps": 10,
+          "low1": 1,
+          "bytesPerSecond": 85976,
+          "enemies": 4,
+          "bullets": 0,
+          "players": 8
+        }
+      ]
+    },
+    {
+      "role": 1,
+      "mode": "webgl2",
+      "resumes": 0,
+      "samples": [
+        {
+          "seconds": 1.0076000000238419,
+          "resumes": 0,
+          "ms": {
+            "gap": {
+              "count": 33,
+              "p50": 31.1,
+              "p95": 38,
+              "p99": 106.4,
+              "max": 106.4,
+              "over50": 1
+            },
+            "decode": {
+              "count": 33,
+              "p50": 0.2,
+              "p95": 0.3,
+              "p99": 0.5,
+              "max": 0.5,
+              "over50": 0
+            },
+            "restore": {
+              "count": 33,
+              "p50": 0,
+              "p95": 0.1,
+              "p99": 0.1,
+              "max": 0.1,
+              "over50": 0
+            },
+            "hud": {
+              "count": 33,
+              "p50": 0.1,
+              "p95": 0.3,
+              "p99": 0.3,
+              "max": 0.3,
+              "over50": 0
+            },
+            "render": null,
+            "gauges": null,
+            "frame": null
+          },
+          "at": 1797842507370,
+          "session": 2,
+          "mode": "practice",
+          "map": "campus",
+          "wave": 1,
+          "phase": "practice",
+          "host": false,
+          "visible": true,
+          "activeGapMs": 1,
+          "server": {
+            "tick_p95_us": 150,
+            "tick_p99_us": 438,
+            "over_budget": 0,
+            "queue_peak": 3,
+            "snapshots": 32
+          },
+          "decodedBytesPerSecond": 424066,
+          "packed": 33,
+          "received": 33,
+          "queue": 207,
+          "heap": 10000000,
+          "objects": 0,
+          "quality": "medium",
+          "tick": 80,
+          "paused": false,
+          "fps": 0,
+          "low1": 0,
+          "bytesPerSecond": 81407,
+          "enemies": 5,
+          "bullets": 0,
+          "players": 8
+        },
+        {
+          "seconds": 0.9923999999761581,
+          "resumes": 0,
+          "ms": {
+            "gap": {
+              "count": 31,
+              "p50": 31.2,
+              "p95": 36.1,
+              "p99": 38,
+              "max": 38,
+              "over50": 0
+            },
+            "decode": {
+              "count": 31,
+              "p50": 0.2,
+              "p95": 0.4,
+              "p99": 0.5,
+              "max": 0.5,
+              "over50": 0
+            },
+            "restore": {
+              "count": 31,
+              "p50": 0,
+              "p95": 0.1,
+              "p99": 0.1,
+              "max": 0.1,
+              "over50": 0
+            },
+            "hud": {
+              "count": 31,
+              "p50": 0.1,
+              "p95": 0.2,
+              "p99": 0.7,
+              "max": 0.7,
+              "over50": 0
+            },
+            "render": {
+              "count": 8,
+              "p50": 0.2,
+              "p95": 0.5,
+              "p99": 0.5,
+              "max": 0.5,
+              "over50": 0
+            },
+            "gauges": {
+              "count": 40,
+              "p50": 0.1,
+              "p95": 0.4,
+              "p99": 1.1,
+              "max": 1.1,
+              "over50": 0
+            },
+            "frame": {
+              "count": 8,
+              "p50": 100,
+              "p95": 1433.3,
+              "p99": 1433.3,
+              "max": 1433.3,
+              "over50": 8
+            }
+          },
+          "at": 1797842508362,
+          "session": 2,
+          "mode": "practice",
+          "map": "campus",
+          "wave": 1,
+          "phase": "practice",
+          "host": false,
+          "visible": true,
+          "activeGapMs": 23,
+          "server": {
+            "tick_p95_us": 166,
+            "tick_p99_us": 271,
+            "over_budget": 0,
+            "queue_peak": 1,
+            "snapshots": 32
+          },
+          "decodedBytesPerSecond": 404790,
+          "packed": 31,
+          "received": 31,
+          "queue": 0,
+          "heap": 10000000,
+          "objects": 0,
+          "quality": "medium",
+          "tick": 142,
+          "paused": false,
+          "fps": 8,
+          "low1": 1,
+          "bytesPerSecond": 82271,
+          "enemies": 5,
+          "bullets": 1,
+          "players": 8
+        },
+        {
+          "seconds": 1.0077000000476837,
+          "resumes": 0,
+          "ms": {
+            "gap": {
+              "count": 32,
+              "p50": 31.6,
+              "p95": 36,
+              "p99": 36.5,
+              "max": 36.5,
+              "over50": 0
+            },
+            "decode": {
+              "count": 32,
+              "p50": 0.1,
+              "p95": 0.3,
+              "p99": 0.3,
+              "max": 0.3,
+              "over50": 0
+            },
+            "restore": {
+              "count": 32,
+              "p50": 0,
+              "p95": 0.1,
+              "p99": 0.2,
+              "max": 0.2,
+              "over50": 0
+            },
+            "hud": {
+              "count": 32,
+              "p50": 0.1,
+              "p95": 0.6,
+              "p99": 1.5,
+              "max": 1.5,
+              "over50": 0
+            },
+            "render": {
+              "count": 10,
+              "p50": 0.2,
+              "p95": 0.7,
+              "p99": 0.7,
+              "max": 0.7,
+              "over50": 0
+            },
+            "gauges": {
+              "count": 60,
+              "p50": 0.1,
+              "p95": 0.6,
+              "p99": 0.7,
+              "max": 0.7,
+              "over50": 0
+            },
+            "frame": {
+              "count": 10,
+              "p50": 100,
+              "p95": 100.1,
+              "p99": 100.1,
+              "max": 100.1,
+              "over50": 10
+            }
+          },
+          "at": 1797842509370,
+          "session": 2,
+          "mode": "practice",
+          "map": "campus",
+          "wave": 1,
+          "phase": "practice",
+          "host": false,
+          "visible": true,
+          "activeGapMs": 30,
+          "server": {
+            "tick_p95_us": 144,
+            "tick_p99_us": 167,
+            "over_budget": 0,
+            "queue_peak": 1,
+            "snapshots": 32
+          },
+          "decodedBytesPerSecond": 401085,
+          "packed": 32,
+          "received": 32,
+          "queue": 208,
+          "heap": 10000000,
+          "objects": 0,
+          "quality": "medium",
+          "tick": 206,
+          "paused": false,
+          "fps": 10,
+          "low1": 1,
+          "bytesPerSecond": 80826,
+          "enemies": 5,
+          "bullets": 0,
+          "players": 8
+        },
+        {
+          "seconds": 0.9926000000238419,
+          "resumes": 0,
+          "ms": {
+            "gap": {
+              "count": 32,
+              "p50": 31.2,
+              "p95": 34.3,
+              "p99": 38.1,
+              "max": 38.1,
+              "over50": 0
+            },
+            "decode": {
+              "count": 32,
+              "p50": 0.2,
+              "p95": 0.3,
+              "p99": 0.8,
+              "max": 0.8,
+              "over50": 0
+            },
+            "restore": {
+              "count": 32,
+              "p50": 0,
+              "p95": 0.1,
+              "p99": 0.1,
+              "max": 0.1,
+              "over50": 0
+            },
+            "hud": {
+              "count": 32,
+              "p50": 0.1,
+              "p95": 0.2,
+              "p99": 0.2,
+              "max": 0.2,
+              "over50": 0
+            },
+            "render": {
+              "count": 10,
+              "p50": 0.2,
+              "p95": 0.5,
+              "p99": 0.5,
+              "max": 0.5,
+              "over50": 0
+            },
+            "gauges": {
+              "count": 60,
+              "p50": 0.1,
+              "p95": 0.3,
+              "p99": 0.4,
+              "max": 0.4,
+              "over50": 0
+            },
+            "frame": {
+              "count": 10,
+              "p50": 100,
+              "p95": 100.1,
+              "p99": 100.1,
+              "max": 100.1,
+              "over50": 10
+            }
+          },
+          "at": 1797842510363,
+          "session": 2,
+          "mode": "practice",
+          "map": "campus",
+          "wave": 1,
+          "phase": "practice",
+          "host": false,
+          "visible": true,
+          "activeGapMs": 23,
+          "server": {
+            "tick_p95_us": 155,
+            "tick_p99_us": 460,
+            "over_budget": 0,
+            "queue_peak": 1,
+            "snapshots": 32
+          },
+          "decodedBytesPerSecond": 426243,
+          "packed": 32,
+          "received": 32,
+          "queue": 208,
+          "heap": 10000000,
+          "objects": 0,
+          "quality": "medium",
+          "tick": 270,
+          "paused": false,
+          "fps": 10,
+          "low1": 1,
+          "bytesPerSecond": 86455,
+          "enemies": 5,
+          "bullets": 1,
+          "players": 8
+        },
+        {
+          "seconds": 1.0078999999761582,
+          "resumes": 0,
+          "ms": {
+            "gap": {
+              "count": 33,
+              "p50": 31.7,
+              "p95": 35.1,
+              "p99": 35.5,
+              "max": 35.5,
+              "over50": 0
+            },
+            "decode": {
+              "count": 33,
+              "p50": 0.1,
+              "p95": 0.3,
+              "p99": 0.4,
+              "max": 0.4,
+              "over50": 0
+            },
+            "restore": {
+              "count": 33,
+              "p50": 0,
+              "p95": 0.1,
+              "p99": 0.1,
+              "max": 0.1,
+              "over50": 0
+            },
+            "hud": {
+              "count": 33,
+              "p50": 0.1,
+              "p95": 0.2,
+              "p99": 0.3,
+              "max": 0.3,
+              "over50": 0
+            },
+            "render": {
+              "count": 10,
+              "p50": 0.2,
+              "p95": 0.3,
+              "p99": 0.3,
+              "max": 0.3,
+              "over50": 0
+            },
+            "gauges": {
+              "count": 60,
+              "p50": 0.1,
+              "p95": 0.4,
+              "p99": 0.6,
+              "max": 0.6,
+              "over50": 0
+            },
+            "frame": {
+              "count": 10,
+              "p50": 100,
+              "p95": 100.1,
+              "p99": 100.1,
+              "max": 100.1,
+              "over50": 10
+            }
+          },
+          "at": 1797842511371,
+          "session": 2,
+          "mode": "practice",
+          "map": "campus",
+          "wave": 1,
+          "phase": "practice",
+          "host": false,
+          "visible": true,
+          "activeGapMs": 2,
+          "server": {
+            "tick_p95_us": 147,
+            "tick_p99_us": 172,
+            "over_budget": 0,
+            "queue_peak": 2,
+            "snapshots": 32
+          },
+          "decodedBytesPerSecond": 425289,
+          "packed": 33,
+          "received": 33,
+          "queue": 0,
+          "heap": 10000000,
+          "objects": 0,
+          "quality": "medium",
+          "tick": 336,
+          "paused": false,
+          "fps": 10,
+          "low1": 1,
+          "bytesPerSecond": 87948,
+          "enemies": 5,
+          "bullets": 0,
+          "players": 8
+        },
+        {
+          "seconds": 0.9917999999523163,
+          "resumes": 0,
+          "ms": {
+            "gap": {
+              "count": 31,
+              "p50": 31.8,
+              "p95": 34.7,
+              "p99": 35.2,
+              "max": 35.2,
+              "over50": 0
+            },
+            "decode": {
+              "count": 31,
+              "p50": 0.1,
+              "p95": 0.2,
+              "p99": 0.7,
+              "max": 0.7,
+              "over50": 0
+            },
+            "restore": {
+              "count": 31,
+              "p50": 0,
+              "p95": 0.1,
+              "p99": 0.1,
+              "max": 0.1,
+              "over50": 0
+            },
+            "hud": {
+              "count": 31,
+              "p50": 0.1,
+              "p95": 0.2,
+              "p99": 0.3,
+              "max": 0.3,
+              "over50": 0
+            },
+            "render": {
+              "count": 10,
+              "p50": 0.2,
+              "p95": 0.2,
+              "p99": 0.2,
+              "max": 0.2,
+              "over50": 0
+            },
+            "gauges": {
+              "count": 60,
+              "p50": 0.1,
+              "p95": 0.4,
+              "p99": 6.3,
+              "max": 6.3,
+              "over50": 0
+            },
+            "frame": {
+              "count": 10,
+              "p50": 100,
+              "p95": 100.1,
+              "p99": 100.1,
+              "max": 100.1,
+              "over50": 10
+            }
+          },
+          "at": 1797842512363,
+          "session": 2,
+          "mode": "practice",
+          "map": "campus",
+          "wave": 1,
+          "phase": "practice",
+          "host": false,
+          "visible": true,
+          "activeGapMs": 25,
+          "server": {
+            "tick_p95_us": 144,
+            "tick_p99_us": 212,
+            "over_budget": 0,
+            "queue_peak": 1,
+            "snapshots": 32
+          },
+          "decodedBytesPerSecond": 396712,
+          "packed": 31,
+          "received": 31,
+          "queue": 0,
+          "heap": 10000000,
+          "objects": 0,
+          "quality": "medium",
+          "tick": 398,
+          "paused": false,
+          "fps": 10,
+          "low1": 1,
+          "bytesPerSecond": 82023,
+          "enemies": 4,
+          "bullets": 1,
+          "players": 8
+        }
+      ]
+    },
+    {
+      "role": 2,
+      "mode": "webgl2",
+      "resumes": 0,
+      "samples": [
+        {
+          "seconds": 1.009399999976158,
+          "resumes": 0,
+          "ms": {
+            "gap": {
+              "count": 32,
+              "p50": 31.8,
+              "p95": 37.6,
+              "p99": 39.6,
+              "max": 39.6,
+              "over50": 0
+            },
+            "decode": {
+              "count": 32,
+              "p50": 0.2,
+              "p95": 0.4,
+              "p99": 0.5,
+              "max": 0.5,
+              "over50": 0
+            },
+            "restore": {
+              "count": 32,
+              "p50": 0,
+              "p95": 0.1,
+              "p99": 0.2,
+              "max": 0.2,
+              "over50": 0
+            },
+            "hud": {
+              "count": 32,
+              "p50": 0.1,
+              "p95": 0.2,
+              "p99": 0.2,
+              "max": 0.2,
+              "over50": 0
+            },
+            "render": {
+              "count": 7,
+              "p50": 0.3,
+              "p95": 0.7,
+              "p99": 0.7,
+              "max": 0.7,
+              "over50": 0
+            },
+            "gauges": {
+              "count": 28,
+              "p50": 0.1,
+              "p95": 0.5,
+              "p99": 0.5,
+              "max": 0.5,
+              "over50": 0
+            },
+            "frame": {
+              "count": 7,
+              "p50": 100.1,
+              "p95": 1200,
+              "p99": 1200,
+              "max": 1200,
+              "over50": 7
+            }
+          },
+          "at": 1797842508132,
+          "session": 2,
+          "mode": "practice",
+          "map": "campus",
+          "wave": 1,
+          "phase": "practice",
+          "host": false,
+          "visible": true,
+          "activeGapMs": 6,
+          "server": {
+            "tick_p95_us": 150,
+            "tick_p99_us": 438,
+            "over_budget": 0,
+            "queue_peak": 3,
+            "snapshots": 32
+          },
+          "decodedBytesPerSecond": 414947,
+          "packed": 32,
+          "received": 32,
+          "queue": 0,
+          "heap": 11200000,
+          "objects": 0,
+          "quality": "low",
+          "tick": 128,
+          "paused": false,
+          "fps": 7,
+          "low1": 1,
+          "bytesPerSecond": 83570,
+          "enemies": 5,
+          "bullets": 1,
+          "players": 8
+        },
+        {
+          "seconds": 0.9917000000476837,
+          "resumes": 0,
+          "ms": {
+            "gap": {
+              "count": 32,
+              "p50": 31,
+              "p95": 36.3,
+              "p99": 37.3,
+              "max": 37.3,
+              "over50": 0
+            },
+            "decode": {
+              "count": 32,
+              "p50": 0.1,
+              "p95": 0.7,
+              "p99": 1.3,
+              "max": 1.3,
+              "over50": 0
+            },
+            "restore": {
+              "count": 32,
+              "p50": 0,
+              "p95": 0.1,
+              "p99": 0.1,
+              "max": 0.1,
+              "over50": 0
+            },
+            "hud": {
+              "count": 32,
+              "p50": 0.1,
+              "p95": 0.4,
+              "p99": 0.5,
+              "max": 0.5,
+              "over50": 0
+            },
+            "render": {
+              "count": 9,
+              "p50": 0.2,
+              "p95": 0.4,
+              "p99": 0.4,
+              "max": 0.4,
+              "over50": 0
+            },
+            "gauges": {
+              "count": 59,
+              "p50": 0.1,
+              "p95": 0.5,
+              "p99": 0.7,
+              "max": 0.7,
+              "over50": 0
+            },
+            "frame": {
+              "count": 9,
+              "p50": 100,
+              "p95": 100.1,
+              "p99": 100.1,
+              "max": 100.1,
+              "over50": 9
+            }
+          },
+          "at": 1797842509123,
+          "session": 2,
+          "mode": "practice",
+          "map": "campus",
+          "wave": 1,
+          "phase": "practice",
+          "host": false,
+          "visible": true,
+          "activeGapMs": 6,
+          "server": {
+            "tick_p95_us": 166,
+            "tick_p99_us": 271,
+            "over_budget": 0,
+            "queue_peak": 1,
+            "snapshots": 32
+          },
+          "decodedBytesPerSecond": 401436,
+          "packed": 32,
+          "received": 32,
+          "queue": 0,
+          "heap": 11200000,
+          "objects": 0,
+          "quality": "low",
+          "tick": 192,
+          "paused": false,
+          "fps": 9,
+          "low1": 1,
+          "bytesPerSecond": 80773,
+          "enemies": 5,
+          "bullets": 0,
+          "players": 8
+        },
+        {
+          "seconds": 1.007399999976158,
+          "resumes": 0,
+          "ms": {
+            "gap": {
+              "count": 32,
+              "p50": 31.3,
+              "p95": 33.9,
+              "p99": 37,
+              "max": 37,
+              "over50": 0
+            },
+            "decode": {
+              "count": 32,
+              "p50": 0.1,
+              "p95": 0.4,
+              "p99": 6.3,
+              "max": 6.3,
+              "over50": 0
+            },
+            "restore": {
+              "count": 32,
+              "p50": 0,
+              "p95": 0.1,
+              "p99": 4.2,
+              "max": 4.2,
+              "over50": 0
+            },
+            "hud": {
+              "count": 32,
+              "p50": 0.1,
+              "p95": 0.3,
+              "p99": 0.3,
+              "max": 0.3,
+              "over50": 0
+            },
+            "render": {
+              "count": 11,
+              "p50": 0.3,
+              "p95": 0.5,
+              "p99": 0.5,
+              "max": 0.5,
+              "over50": 0
+            },
+            "gauges": {
+              "count": 61,
+              "p50": 0.1,
+              "p95": 0.3,
+              "p99": 0.8,
+              "max": 0.8,
+              "over50": 0
+            },
+            "frame": {
+              "count": 11,
+              "p50": 100,
+              "p95": 100.1,
+              "p99": 100.1,
+              "max": 100.1,
+              "over50": 11
+            }
+          },
+          "at": 1797842510131,
+          "session": 2,
+          "mode": "practice",
+          "map": "campus",
+          "wave": 1,
+          "phase": "practice",
+          "host": false,
+          "visible": true,
+          "activeGapMs": 12,
+          "server": {
+            "tick_p95_us": 144,
+            "tick_p99_us": 167,
+            "over_budget": 0,
+            "queue_peak": 1,
+            "snapshots": 32
+          },
+          "decodedBytesPerSecond": 420625,
+          "packed": 32,
+          "received": 32,
+          "queue": 0,
+          "heap": 11200000,
+          "objects": 0,
+          "quality": "low",
+          "tick": 256,
+          "paused": false,
+          "fps": 11,
+          "low1": 1,
+          "bytesPerSecond": 85226,
+          "enemies": 5,
+          "bullets": 1,
+          "players": 8
+        },
+        {
+          "seconds": 0.9916000000238419,
+          "resumes": 0,
+          "ms": {
+            "gap": {
+              "count": 32,
+              "p50": 31.3,
+              "p95": 34.4,
+              "p99": 37.4,
+              "max": 37.4,
+              "over50": 0
+            },
+            "decode": {
+              "count": 32,
+              "p50": 0.2,
+              "p95": 0.3,
+              "p99": 0.5,
+              "max": 0.5,
+              "over50": 0
+            },
+            "restore": {
+              "count": 32,
+              "p50": 0,
+              "p95": 0.1,
+              "p99": 0.1,
+              "max": 0.1,
+              "over50": 0
+            },
+            "hud": {
+              "count": 32,
+              "p50": 0.1,
+              "p95": 0.2,
+              "p99": 0.2,
+              "max": 0.2,
+              "over50": 0
+            },
+            "render": {
+              "count": 9,
+              "p50": 0.1,
+              "p95": 0.2,
+              "p99": 0.2,
+              "max": 0.2,
+              "over50": 0
+            },
+            "gauges": {
+              "count": 59,
+              "p50": 0.1,
+              "p95": 0.4,
+              "p99": 4,
+              "max": 4,
+              "over50": 0
+            },
+            "frame": {
+              "count": 9,
+              "p50": 100,
+              "p95": 100,
+              "p99": 100,
+              "max": 100,
+              "over50": 9
+            }
+          },
+          "at": 1797842511122,
+          "session": 2,
+          "mode": "practice",
+          "map": "campus",
+          "wave": 1,
+          "phase": "practice",
+          "host": false,
+          "visible": true,
+          "activeGapMs": 6,
+          "server": {
+            "tick_p95_us": 155,
+            "tick_p99_us": 460,
+            "over_budget": 0,
+            "queue_peak": 1,
+            "snapshots": 32
+          },
+          "decodedBytesPerSecond": 424966,
+          "packed": 32,
+          "received": 32,
+          "queue": 0,
+          "heap": 11200000,
+          "objects": 0,
+          "quality": "low",
+          "tick": 320,
+          "paused": false,
+          "fps": 9,
+          "low1": 1,
+          "bytesPerSecond": 87648,
+          "enemies": 5,
+          "bullets": 0,
+          "players": 8
+        },
+        {
+          "seconds": 1.0116999999284744,
+          "resumes": 0,
+          "ms": {
+            "gap": {
+              "count": 32,
+              "p50": 31.8,
+              "p95": 34.5,
+              "p99": 35.6,
+              "max": 35.6,
+              "over50": 0
+            },
+            "decode": {
+              "count": 32,
+              "p50": 0.1,
+              "p95": 0.2,
+              "p99": 0.3,
+              "max": 0.3,
+              "over50": 0
+            },
+            "restore": {
+              "count": 32,
+              "p50": 0,
+              "p95": 0.1,
+              "p99": 0.7,
+              "max": 0.7,
+              "over50": 0
+            },
+            "hud": {
+              "count": 32,
+              "p50": 0.1,
+              "p95": 0.2,
+              "p99": 0.3,
+              "max": 0.3,
+              "over50": 0
+            },
+            "render": {
+              "count": 11,
+              "p50": 0.1,
+              "p95": 0.2,
+              "p99": 0.2,
+              "max": 0.2,
+              "over50": 0
+            },
+            "gauges": {
+              "count": 61,
+              "p50": 0.1,
+              "p95": 0.5,
+              "p99": 1.6,
+              "max": 1.6,
+              "over50": 0
+            },
+            "frame": {
+              "count": 11,
+              "p50": 100,
+              "p95": 100.1,
+              "p99": 100.1,
+              "max": 100.1,
+              "over50": 11
+            }
+          },
+          "at": 1797842512134,
+          "session": 2,
+          "mode": "practice",
+          "map": "campus",
+          "wave": 1,
+          "phase": "practice",
+          "host": false,
+          "visible": true,
+          "activeGapMs": 16,
+          "server": {
+            "tick_p95_us": 147,
+            "tick_p99_us": 172,
+            "over_budget": 0,
+            "queue_peak": 2,
+            "snapshots": 32
+          },
+          "decodedBytesPerSecond": 395529,
+          "packed": 32,
+          "received": 32,
+          "queue": 207,
+          "heap": 11200000,
+          "objects": 0,
+          "quality": "low",
+          "tick": 384,
+          "paused": false,
+          "fps": 11,
+          "low1": 1,
+          "bytesPerSecond": 81760,
+          "enemies": 4,
+          "bullets": 1,
+          "players": 8
+        },
+        {
+          "seconds": 0.9893999999761581,
+          "resumes": 0,
+          "ms": {
+            "gap": {
+              "count": 31,
+              "p50": 31.7,
+              "p95": 35,
+              "p99": 35.5,
+              "max": 35.5,
+              "over50": 0
+            },
+            "decode": {
+              "count": 31,
+              "p50": 0.2,
+              "p95": 0.2,
+              "p99": 0.4,
+              "max": 0.4,
+              "over50": 0
+            },
+            "restore": {
+              "count": 31,
+              "p50": 0,
+              "p95": 0.1,
+              "p99": 0.1,
+              "max": 0.1,
+              "over50": 0
+            },
+            "hud": {
+              "count": 31,
+              "p50": 0.1,
+              "p95": 0.2,
+              "p99": 0.3,
+              "max": 0.3,
+              "over50": 0
+            },
+            "render": {
+              "count": 9,
+              "p50": 0.2,
+              "p95": 0.3,
+              "p99": 0.3,
+              "max": 0.3,
+              "over50": 0
+            },
+            "gauges": {
+              "count": 59,
+              "p50": 0.1,
+              "p95": 0.3,
+              "p99": 0.7,
+              "max": 0.7,
+              "over50": 0
+            },
+            "frame": {
+              "count": 9,
+              "p50": 100,
+              "p95": 100.1,
+              "p99": 100.1,
+              "max": 100.1,
+              "over50": 9
+            }
+          },
+          "at": 1797842513123,
+          "session": 2,
+          "mode": "practice",
+          "map": "campus",
+          "wave": 1,
+          "phase": "practice",
+          "host": false,
+          "visible": true,
+          "activeGapMs": 31,
+          "server": {
+            "tick_p95_us": 144,
+            "tick_p99_us": 212,
+            "over_budget": 0,
+            "queue_peak": 1,
+            "snapshots": 32
+          },
+          "decodedBytesPerSecond": 413900,
+          "packed": 31,
+          "received": 31,
+          "queue": 207,
+          "heap": 11200000,
+          "objects": 0,
+          "quality": "low",
+          "tick": 446,
+          "paused": false,
+          "fps": 9,
+          "low1": 1,
+          "bytesPerSecond": 85136,
+          "enemies": 4,
+          "bullets": 0,
+          "players": 8
+        }
+      ]
+    },
+    {
+      "role": 3,
+      "mode": "webgl2",
+      "resumes": 0,
+      "samples": [
+        {
+          "seconds": 0.9917999999523163,
+          "resumes": 0,
+          "ms": {
+            "gap": {
+              "count": 32,
+              "p50": 31.4,
+              "p95": 34.6,
+              "p99": 38.5,
+              "max": 38.5,
+              "over50": 0
+            },
+            "decode": {
+              "count": 32,
+              "p50": 0.1,
+              "p95": 0.2,
+              "p99": 0.3,
+              "max": 0.3,
+              "over50": 0
+            },
+            "restore": {
+              "count": 32,
+              "p50": 0,
+              "p95": 0.1,
+              "p99": 0.1,
+              "max": 0.1,
+              "over50": 0
+            },
+            "hud": {
+              "count": 32,
+              "p50": 0.1,
+              "p95": 0.3,
+              "p99": 0.5,
+              "max": 0.5,
+              "over50": 0
+            },
+            "render": {
+              "count": 5,
+              "p50": 0.3,
+              "p95": 0.7,
+              "p99": 0.7,
+              "max": 0.7,
+              "over50": 0
+            },
+            "gauges": {
+              "count": 19,
+              "p50": 0.2,
+              "p95": 0.5,
+              "p99": 0.5,
+              "max": 0.5,
+              "over50": 0
+            },
+            "frame": {
+              "count": 5,
+              "p50": 116.7,
+              "p95": 1250,
+              "p99": 1250,
+              "max": 1250,
+              "over50": 5
+            }
+          },
+          "at": 1797842508008,
+          "session": 2,
+          "mode": "practice",
+          "map": "campus",
+          "wave": 1,
+          "phase": "practice",
+          "host": false,
+          "visible": true,
+          "activeGapMs": 10,
+          "server": {
+            "tick_p95_us": 150,
+            "tick_p99_us": 438,
+            "over_budget": 0,
+            "queue_peak": 3,
+            "snapshots": 32
+          },
+          "decodedBytesPerSecond": 423495,
+          "packed": 32,
+          "received": 32,
+          "queue": 206,
+          "heap": 10600000,
+          "objects": 0,
+          "quality": "high",
+          "tick": 120,
+          "paused": false,
+          "fps": 5,
+          "low1": 1,
+          "bytesPerSecond": 84650,
+          "enemies": 5,
+          "bullets": 0,
+          "players": 8
+        },
+        {
+          "seconds": 1.0077000000476837,
+          "resumes": 0,
+          "ms": {
+            "gap": {
+              "count": 32,
+              "p50": 31.3,
+              "p95": 34.7,
+              "p99": 36.4,
+              "max": 36.4,
+              "over50": 0
+            },
+            "decode": {
+              "count": 32,
+              "p50": 0.1,
+              "p95": 0.2,
+              "p99": 0.6,
+              "max": 0.6,
+              "over50": 0
+            },
+            "restore": {
+              "count": 32,
+              "p50": 0,
+              "p95": 0.1,
+              "p99": 0.1,
+              "max": 0.1,
+              "over50": 0
+            },
+            "hud": {
+              "count": 32,
+              "p50": 0.1,
+              "p95": 0.7,
+              "p99": 0.7,
+              "max": 0.7,
+              "over50": 0
+            },
+            "render": {
+              "count": 10,
+              "p50": 0.2,
+              "p95": 0.7,
+              "p99": 0.7,
+              "max": 0.7,
+              "over50": 0
+            },
+            "gauges": {
+              "count": 61,
+              "p50": 0.1,
+              "p95": 0.3,
+              "p99": 0.5,
+              "max": 0.5,
+              "over50": 0
+            },
+            "frame": {
+              "count": 10,
+              "p50": 100,
+              "p95": 100.1,
+              "p99": 100.1,
+              "max": 100.1,
+              "over50": 10
+            }
+          },
+          "at": 1797842509016,
+          "session": 2,
+          "mode": "practice",
+          "map": "campus",
+          "wave": 1,
+          "phase": "practice",
+          "host": false,
+          "visible": true,
+          "activeGapMs": 17,
+          "server": {
+            "tick_p95_us": 166,
+            "tick_p99_us": 271,
+            "over_budget": 0,
+            "queue_peak": 1,
+            "snapshots": 32
+          },
+          "decodedBytesPerSecond": 395829,
+          "packed": 32,
+          "received": 32,
+          "queue": 0,
+          "heap": 10600000,
+          "objects": 0,
+          "quality": "high",
+          "tick": 184,
+          "paused": false,
+          "fps": 10,
+          "low1": 1,
+          "bytesPerSecond": 79748,
+          "enemies": 5,
+          "bullets": 0,
+          "players": 8
+        },
+        {
+          "seconds": 0.9927000000476837,
+          "resumes": 0,
+          "ms": {
+            "gap": {
+              "count": 32,
+              "p50": 31.7,
+              "p95": 35.3,
+              "p99": 35.4,
+              "max": 35.4,
+              "over50": 0
+            },
+            "decode": {
+              "count": 32,
+              "p50": 0.2,
+              "p95": 0.3,
+              "p99": 0.4,
+              "max": 0.4,
+              "over50": 0
+            },
+            "restore": {
+              "count": 32,
+              "p50": 0,
+              "p95": 0.1,
+              "p99": 0.1,
+              "max": 0.1,
+              "over50": 0
+            },
+            "hud": {
+              "count": 32,
+              "p50": 0.1,
+              "p95": 0.2,
+              "p99": 0.3,
+              "max": 0.3,
+              "over50": 0
+            },
+            "render": {
+              "count": 10,
+              "p50": 0.2,
+              "p95": 0.3,
+              "p99": 0.3,
+              "max": 0.3,
+              "over50": 0
+            },
+            "gauges": {
+              "count": 58,
+              "p50": 0.1,
+              "p95": 0.4,
+              "p99": 0.5,
+              "max": 0.5,
+              "over50": 0
+            },
+            "frame": {
+              "count": 10,
+              "p50": 100,
+              "p95": 100.1,
+              "p99": 100.1,
+              "max": 100.1,
+              "over50": 10
+            }
+          },
+          "at": 1797842510008,
+          "session": 2,
+          "mode": "practice",
+          "map": "campus",
+          "wave": 1,
+          "phase": "practice",
+          "host": false,
+          "visible": true,
+          "activeGapMs": 15,
+          "server": {
+            "tick_p95_us": 144,
+            "tick_p99_us": 167,
+            "over_budget": 0,
+            "queue_peak": 1,
+            "snapshots": 32
+          },
+          "decodedBytesPerSecond": 423021,
+          "packed": 32,
+          "received": 32,
+          "queue": 0,
+          "heap": 10600000,
+          "objects": 0,
+          "quality": "high",
+          "tick": 248,
+          "paused": false,
+          "fps": 10,
+          "low1": 1,
+          "bytesPerSecond": 85526,
+          "enemies": 5,
+          "bullets": 0,
+          "players": 8
+        },
+        {
+          "seconds": 1.0065999999046327,
+          "resumes": 0,
+          "ms": {
+            "gap": {
+              "count": 32,
+              "p50": 31.6,
+              "p95": 35.9,
+              "p99": 37.4,
+              "max": 37.4,
+              "over50": 0
+            },
+            "decode": {
+              "count": 32,
+              "p50": 0.2,
+              "p95": 0.2,
+              "p99": 0.3,
+              "max": 0.3,
+              "over50": 0
+            },
+            "restore": {
+              "count": 32,
+              "p50": 0,
+              "p95": 0.1,
+              "p99": 0.1,
+              "max": 0.1,
+              "over50": 0
+            },
+            "hud": {
+              "count": 32,
+              "p50": 0.1,
+              "p95": 0.2,
+              "p99": 0.2,
+              "max": 0.2,
+              "over50": 0
+            },
+            "render": {
+              "count": 10,
+              "p50": 0.2,
+              "p95": 0.4,
+              "p99": 0.4,
+              "max": 0.4,
+              "over50": 0
+            },
+            "gauges": {
+              "count": 61,
+              "p50": 0.2,
+              "p95": 0.8,
+              "p99": 2.6,
+              "max": 2.6,
+              "over50": 0
+            },
+            "frame": {
+              "count": 10,
+              "p50": 100,
+              "p95": 100.1,
+              "p99": 100.1,
+              "max": 100.1,
+              "over50": 10
+            }
+          },
+          "at": 1797842511015,
+          "session": 2,
+          "mode": "practice",
+          "map": "campus",
+          "wave": 1,
+          "phase": "practice",
+          "host": false,
+          "visible": true,
+          "activeGapMs": 13,
+          "server": {
+            "tick_p95_us": 155,
+            "tick_p99_us": 460,
+            "over_budget": 0,
+            "queue_peak": 1,
+            "snapshots": 32
+          },
+          "decodedBytesPerSecond": 422203,
+          "packed": 32,
+          "received": 32,
+          "queue": 207,
+          "heap": 10600000,
+          "objects": 0,
+          "quality": "high",
+          "tick": 312,
+          "paused": false,
+          "fps": 10,
+          "low1": 1,
+          "bytesPerSecond": 86963,
+          "enemies": 5,
+          "bullets": 0,
+          "players": 8
+        },
+        {
+          "seconds": 0.9932000000476837,
+          "resumes": 0,
+          "ms": {
+            "gap": {
+              "count": 32,
+              "p50": 31.3,
+              "p95": 34.5,
+              "p99": 34.6,
+              "max": 34.6,
+              "over50": 0
+            },
+            "decode": {
+              "count": 32,
+              "p50": 0.1,
+              "p95": 0.4,
+              "p99": 0.4,
+              "max": 0.4,
+              "over50": 0
+            },
+            "restore": {
+              "count": 32,
+              "p50": 0,
+              "p95": 0.1,
+              "p99": 0.1,
+              "max": 0.1,
+              "over50": 0
+            },
+            "hud": {
+              "count": 32,
+              "p50": 0.1,
+              "p95": 0.2,
+              "p99": 0.3,
+              "max": 0.3,
+              "over50": 0
+            },
+            "render": {
+              "count": 10,
+              "p50": 0.2,
+              "p95": 0.3,
+              "p99": 0.3,
+              "max": 0.3,
+              "over50": 0
+            },
+            "gauges": {
+              "count": 59,
+              "p50": 0.2,
+              "p95": 0.7,
+              "p99": 2.1,
+              "max": 2.1,
+              "over50": 0
+            },
+            "frame": {
+              "count": 10,
+              "p50": 100,
+              "p95": 100.1,
+              "p99": 100.1,
+              "max": 100.1,
+              "over50": 10
+            }
+          },
+          "at": 1797842512008,
+          "session": 2,
+          "mode": "practice",
+          "map": "campus",
+          "wave": 1,
+          "phase": "practice",
+          "host": false,
+          "visible": true,
+          "activeGapMs": 9,
+          "server": {
+            "tick_p95_us": 147,
+            "tick_p99_us": 172,
+            "over_budget": 0,
+            "queue_peak": 2,
+            "snapshots": 32
+          },
+          "decodedBytesPerSecond": 401839,
+          "packed": 32,
+          "received": 32,
+          "queue": 207,
+          "heap": 10600000,
+          "objects": 0,
+          "quality": "high",
+          "tick": 376,
+          "paused": false,
+          "fps": 10,
+          "low1": 1,
+          "bytesPerSecond": 82885,
+          "enemies": 5,
+          "bullets": 0,
+          "players": 8
+        },
+        {
+          "seconds": 1.006899999976158,
+          "resumes": 0,
+          "ms": {
+            "gap": {
+              "count": 32,
+              "p50": 31.9,
+              "p95": 34.3,
+              "p99": 34.5,
+              "max": 34.5,
+              "over50": 0
+            },
+            "decode": {
+              "count": 32,
+              "p50": 0.2,
+              "p95": 0.4,
+              "p99": 1.4,
+              "max": 1.4,
+              "over50": 0
+            },
+            "restore": {
+              "count": 32,
+              "p50": 0,
+              "p95": 0.1,
+              "p99": 0.1,
+              "max": 0.1,
+              "over50": 0
+            },
+            "hud": {
+              "count": 32,
+              "p50": 0.1,
+              "p95": 0.3,
+              "p99": 0.4,
+              "max": 0.4,
+              "over50": 0
+            },
+            "render": {
+              "count": 10,
+              "p50": 0.2,
+              "p95": 0.6,
+              "p99": 0.6,
+              "max": 0.6,
+              "over50": 0
+            },
+            "gauges": {
+              "count": 61,
+              "p50": 0.2,
+              "p95": 0.6,
+              "p99": 2.4,
+              "max": 2.4,
+              "over50": 0
+            },
+            "frame": {
+              "count": 10,
+              "p50": 100,
+              "p95": 100,
+              "p99": 100,
+              "max": 100,
+              "over50": 10
+            }
+          },
+          "at": 1797842513015,
+          "session": 2,
+          "mode": "practice",
+          "map": "campus",
+          "wave": 1,
+          "phase": "practice",
+          "host": false,
+          "visible": true,
+          "activeGapMs": 18,
+          "server": {
+            "tick_p95_us": 144,
+            "tick_p99_us": 212,
+            "over_budget": 0,
+            "queue_peak": 1,
+            "snapshots": 32
+          },
+          "decodedBytesPerSecond": 418120,
+          "packed": 32,
+          "received": 32,
+          "queue": 0,
+          "heap": 10600000,
+          "objects": 0,
+          "quality": "high",
+          "tick": 440,
+          "paused": false,
+          "fps": 10,
+          "low1": 1,
+          "bytesPerSecond": 86253,
+          "enemies": 4,
+          "bullets": 0,
+          "players": 8
+        }
+      ]
+    },
+    {
+      "role": 4,
+      "mode": "webgl2",
+      "resumes": 0,
+      "samples": [
+        {
+          "seconds": 0.9925,
+          "resumes": 0,
+          "ms": {
+            "gap": {
+              "count": 32,
+              "p50": 30.9,
+              "p95": 37,
+              "p99": 38.4,
+              "max": 38.4,
+              "over50": 0
+            },
+            "decode": {
+              "count": 32,
+              "p50": 0.2,
+              "p95": 0.3,
+              "p99": 0.3,
+              "max": 0.3,
+              "over50": 0
+            },
+            "restore": {
+              "count": 32,
+              "p50": 0,
+              "p95": 0.1,
+              "p99": 0.1,
+              "max": 0.1,
+              "over50": 0
+            },
+            "hud": {
+              "count": 32,
+              "p50": 0.1,
+              "p95": 0.3,
+              "p99": 0.3,
+              "max": 0.3,
+              "over50": 0
+            },
+            "render": {
+              "count": 2,
+              "p50": 0.4,
+              "p95": 0.6,
+              "p99": 0.6,
+              "max": 0.6,
+              "over50": 0
+            },
+            "gauges": {
+              "count": 3,
+              "p50": 0.2,
+              "p95": 0.3,
+              "p99": 0.3,
+              "max": 0.3,
+              "over50": 0
+            },
+            "frame": {
+              "count": 2,
+              "p50": 216.6,
+              "p95": 1266.6,
+              "p99": 1266.6,
+              "max": 1266.6,
+              "over50": 2
+            }
+          },
+          "at": 1797842507669,
+          "session": 2,
+          "mode": "practice",
+          "map": "campus",
+          "wave": 1,
+          "phase": "practice",
+          "host": false,
+          "visible": true,
+          "activeGapMs": 17,
+          "server": {
+            "tick_p95_us": 150,
+            "tick_p99_us": 438,
+            "over_budget": 0,
+            "queue_peak": 3,
+            "snapshots": 32
+          },
+          "decodedBytesPerSecond": 420650,
+          "packed": 32,
+          "received": 32,
+          "queue": 0,
+          "heap": 10000000,
+          "objects": 0,
+          "quality": "medium",
+          "tick": 98,
+          "paused": false,
+          "fps": 2,
+          "low1": 1,
+          "bytesPerSecond": 82282,
+          "enemies": 5,
+          "bullets": 0,
+          "players": 8
+        },
+        {
+          "seconds": 1.008899999976158,
+          "resumes": 0,
+          "ms": {
+            "gap": {
+              "count": 32,
+              "p50": 31.3,
+              "p95": 34.4,
+              "p99": 39.1,
+              "max": 39.1,
+              "over50": 0
+            },
+            "decode": {
+              "count": 32,
+              "p50": 0.1,
+              "p95": 0.3,
+              "p99": 0.3,
+              "max": 0.3,
+              "over50": 0
+            },
+            "restore": {
+              "count": 32,
+              "p50": 0,
+              "p95": 0.1,
+              "p99": 0.2,
+              "max": 0.2,
+              "over50": 0
+            },
+            "hud": {
+              "count": 32,
+              "p50": 0.1,
+              "p95": 0.3,
+              "p99": 0.3,
+              "max": 0.3,
+              "over50": 0
+            },
+            "render": {
+              "count": 10,
+              "p50": 0.3,
+              "p95": 0.5,
+              "p99": 0.5,
+              "max": 0.5,
+              "over50": 0
+            },
+            "gauges": {
+              "count": 55,
+              "p50": 0.1,
+              "p95": 0.3,
+              "p99": 0.5,
+              "max": 0.5,
+              "over50": 0
+            },
+            "frame": {
+              "count": 10,
+              "p50": 100,
+              "p95": 133.4,
+              "p99": 133.4,
+              "max": 133.4,
+              "over50": 10
+            }
+          },
+          "at": 1797842508678,
+          "session": 2,
+          "mode": "practice",
+          "map": "campus",
+          "wave": 1,
+          "phase": "practice",
+          "host": false,
+          "visible": true,
+          "activeGapMs": 23,
+          "server": {
+            "tick_p95_us": 166,
+            "tick_p99_us": 271,
+            "over_budget": 0,
+            "queue_peak": 1,
+            "snapshots": 32
+          },
+          "decodedBytesPerSecond": 403070,
+          "packed": 32,
+          "received": 32,
+          "queue": 206,
+          "heap": 10000000,
+          "objects": 0,
+          "quality": "medium",
+          "tick": 162,
+          "paused": false,
+          "fps": 10,
+          "low1": 1,
+          "bytesPerSecond": 81548,
+          "enemies": 5,
+          "bullets": 1,
+          "players": 8
+        },
+        {
+          "seconds": 0.9917000000476837,
+          "resumes": 0,
+          "ms": {
+            "gap": {
+              "count": 32,
+              "p50": 31.5,
+              "p95": 36.3,
+              "p99": 38.1,
+              "max": 38.1,
+              "over50": 0
+            },
+            "decode": {
+              "count": 32,
+              "p50": 0.1,
+              "p95": 0.6,
+              "p99": 1.7,
+              "max": 1.7,
+              "over50": 0
+            },
+            "restore": {
+              "count": 32,
+              "p50": 0,
+              "p95": 0.1,
+              "p99": 0.6,
+              "max": 0.6,
+              "over50": 0
+            },
+            "hud": {
+              "count": 32,
+              "p50": 0.1,
+              "p95": 0.2,
+              "p99": 0.2,
+              "max": 0.2,
+              "over50": 0
+            },
+            "render": {
+              "count": 10,
+              "p50": 0.2,
+              "p95": 0.5,
+              "p99": 0.5,
+              "max": 0.5,
+              "over50": 0
+            },
+            "gauges": {
+              "count": 59,
+              "p50": 0.2,
+              "p95": 0.6,
+              "p99": 0.6,
+              "max": 0.6,
+              "over50": 0
+            },
+            "frame": {
+              "count": 10,
+              "p50": 100,
+              "p95": 100.1,
+              "p99": 100.1,
+              "max": 100.1,
+              "over50": 10
+            }
+          },
+          "at": 1797842509669,
+          "session": 2,
+          "mode": "practice",
+          "map": "campus",
+          "wave": 1,
+          "phase": "practice",
+          "host": false,
+          "visible": true,
+          "activeGapMs": 20,
+          "server": {
+            "tick_p95_us": 144,
+            "tick_p99_us": 167,
+            "over_budget": 0,
+            "queue_peak": 1,
+            "snapshots": 32
+          },
+          "decodedBytesPerSecond": 415178,
+          "packed": 32,
+          "received": 32,
+          "queue": 0,
+          "heap": 10000000,
+          "objects": 0,
+          "quality": "medium",
+          "tick": 226,
+          "paused": false,
+          "fps": 10,
+          "low1": 1,
+          "bytesPerSecond": 83832,
+          "enemies": 5,
+          "bullets": 0,
+          "players": 8
+        },
+        {
+          "seconds": 1.0072999999523162,
+          "resumes": 0,
+          "ms": {
+            "gap": {
+              "count": 32,
+              "p50": 31.4,
+              "p95": 33.3,
+              "p99": 34,
+              "max": 34,
+              "over50": 0
+            },
+            "decode": {
+              "count": 32,
+              "p50": 0.2,
+              "p95": 0.2,
+              "p99": 0.3,
+              "max": 0.3,
+              "over50": 0
+            },
+            "restore": {
+              "count": 32,
+              "p50": 0,
+              "p95": 0.1,
+              "p99": 0.1,
+              "max": 0.1,
+              "over50": 0
+            },
+            "hud": {
+              "count": 32,
+              "p50": 0.1,
+              "p95": 0.2,
+              "p99": 0.5,
+              "max": 0.5,
+              "over50": 0
+            },
+            "render": {
+              "count": 10,
+              "p50": 0.3,
+              "p95": 0.5,
+              "p99": 0.5,
+              "max": 0.5,
+              "over50": 0
+            },
+            "gauges": {
+              "count": 60,
+              "p50": 0.2,
+              "p95": 0.6,
+              "p99": 0.7,
+              "max": 0.7,
+              "over50": 0
+            },
+            "frame": {
+              "count": 10,
+              "p50": 100,
+              "p95": 100.1,
+              "p99": 100.1,
+              "max": 100.1,
+              "over50": 10
+            }
+          },
+          "at": 1797842510677,
+          "session": 2,
+          "mode": "practice",
+          "map": "campus",
+          "wave": 1,
+          "phase": "practice",
+          "host": false,
+          "visible": true,
+          "activeGapMs": 24,
+          "server": {
+            "tick_p95_us": 155,
+            "tick_p99_us": 460,
+            "over_budget": 0,
+            "queue_peak": 1,
+            "snapshots": 32
+          },
+          "decodedBytesPerSecond": 421652,
+          "packed": 32,
+          "received": 32,
+          "queue": 207,
+          "heap": 10000000,
+          "objects": 0,
+          "quality": "medium",
+          "tick": 290,
+          "paused": false,
+          "fps": 10,
+          "low1": 1,
+          "bytesPerSecond": 86084,
+          "enemies": 5,
+          "bullets": 1,
+          "players": 8
+        },
+        {
+          "seconds": 0.9922000000476837,
+          "resumes": 0,
+          "ms": {
+            "gap": {
+              "count": 32,
+              "p50": 31.8,
+              "p95": 33.8,
+              "p99": 34.6,
+              "max": 34.6,
+              "over50": 0
+            },
+            "decode": {
+              "count": 32,
+              "p50": 0.2,
+              "p95": 0.3,
+              "p99": 0.4,
+              "max": 0.4,
+              "over50": 0
+            },
+            "restore": {
+              "count": 32,
+              "p50": 0,
+              "p95": 0.1,
+              "p99": 0.1,
+              "max": 0.1,
+              "over50": 0
+            },
+            "hud": {
+              "count": 32,
+              "p50": 0.1,
+              "p95": 0.2,
+              "p99": 0.3,
+              "max": 0.3,
+              "over50": 0
+            },
+            "render": {
+              "count": 10,
+              "p50": 0.2,
+              "p95": 1.1,
+              "p99": 1.1,
+              "max": 1.1,
+              "over50": 0
+            },
+            "gauges": {
+              "count": 60,
+              "p50": 0.1,
+              "p95": 0.4,
+              "p99": 1.4,
+              "max": 1.4,
+              "over50": 0
+            },
+            "frame": {
+              "count": 10,
+              "p50": 100,
+              "p95": 100.1,
+              "p99": 100.1,
+              "max": 100.1,
+              "over50": 10
+            }
+          },
+          "at": 1797842511669,
+          "session": 2,
+          "mode": "practice",
+          "map": "campus",
+          "wave": 1,
+          "phase": "practice",
+          "host": false,
+          "visible": true,
+          "activeGapMs": 14,
+          "server": {
+            "tick_p95_us": 147,
+            "tick_p99_us": 172,
+            "over_budget": 0,
+            "queue_peak": 2,
+            "snapshots": 32
+          },
+          "decodedBytesPerSecond": 410573,
+          "packed": 32,
+          "received": 32,
+          "queue": 207,
+          "heap": 10000000,
+          "objects": 0,
+          "quality": "medium",
+          "tick": 354,
+          "paused": false,
+          "fps": 10,
+          "low1": 1,
+          "bytesPerSecond": 84923,
+          "enemies": 5,
+          "bullets": 0,
+          "players": 8
+        },
+        {
+          "seconds": 1.0075999999046326,
+          "resumes": 0,
+          "ms": {
+            "gap": {
+              "count": 32,
+              "p50": 31.9,
+              "p95": 34.2,
+              "p99": 39.4,
+              "max": 39.4,
+              "over50": 0
+            },
+            "decode": {
+              "count": 32,
+              "p50": 0.2,
+              "p95": 0.3,
+              "p99": 1.2,
+              "max": 1.2,
+              "over50": 0
+            },
+            "restore": {
+              "count": 32,
+              "p50": 0,
+              "p95": 0.1,
+              "p99": 0.1,
+              "max": 0.1,
+              "over50": 0
+            },
+            "hud": {
+              "count": 32,
+              "p50": 0.1,
+              "p95": 0.2,
+              "p99": 0.2,
+              "max": 0.2,
+              "over50": 0
+            },
+            "render": {
+              "count": 10,
+              "p50": 0.2,
+              "p95": 0.3,
+              "p99": 0.3,
+              "max": 0.3,
+              "over50": 0
+            },
+            "gauges": {
+              "count": 60,
+              "p50": 0.2,
+              "p95": 0.3,
+              "p99": 1.6,
+              "max": 1.6,
+              "over50": 0
+            },
+            "frame": {
+              "count": 10,
+              "p50": 100,
+              "p95": 100.1,
+              "p99": 100.1,
+              "max": 100.1,
+              "over50": 10
+            }
+          },
+          "at": 1797842512676,
+          "session": 2,
+          "mode": "practice",
+          "map": "campus",
+          "wave": 1,
+          "phase": "practice",
+          "host": false,
+          "visible": true,
+          "activeGapMs": 24,
+          "server": {
+            "tick_p95_us": 144,
+            "tick_p99_us": 212,
+            "over_budget": 0,
+            "queue_peak": 1,
+            "snapshots": 32
+          },
+          "decodedBytesPerSecond": 410093,
+          "packed": 32,
+          "received": 32,
+          "queue": 0,
+          "heap": 10000000,
+          "objects": 0,
+          "quality": "medium",
+          "tick": 418,
+          "paused": false,
+          "fps": 10,
+          "low1": 1,
+          "bytesPerSecond": 84646,
+          "enemies": 4,
+          "bullets": 0,
+          "players": 8
+        }
+      ]
+    },
+    {
+      "role": 5,
+      "mode": "webgl2",
+      "resumes": 0,
+      "samples": [
+        {
+          "seconds": 1.0072999999523162,
+          "resumes": 0,
+          "ms": {
+            "gap": {
+              "count": 33,
+              "p50": 31.2,
+              "p95": 36,
+              "p99": 37.8,
+              "max": 37.8,
+              "over50": 0
+            },
+            "decode": {
+              "count": 33,
+              "p50": 0.2,
+              "p95": 0.3,
+              "p99": 0.4,
+              "max": 0.4,
+              "over50": 0
+            },
+            "restore": {
+              "count": 33,
+              "p50": 0,
+              "p95": 0.1,
+              "p99": 0.2,
+              "max": 0.2,
+              "over50": 0
+            },
+            "hud": {
+              "count": 33,
+              "p50": 0.1,
+              "p95": 0.2,
+              "p99": 0.3,
+              "max": 0.3,
+              "over50": 0
+            },
+            "render": {
+              "count": 1,
+              "p50": 0.4,
+              "p95": 0.4,
+              "p99": 0.4,
+              "max": 0.4,
+              "over50": 0
+            },
+            "gauges": {
+              "count": 2,
+              "p50": 0.1,
+              "p95": 1.7,
+              "p99": 1.7,
+              "max": 1.7,
+              "over50": 0
+            },
+            "frame": {
+              "count": 1,
+              "p50": 1133.2,
+              "p95": 1133.2,
+              "p99": 1133.2,
+              "max": 1133.2,
+              "over50": 1
+            }
+          },
+          "at": 1797842507534,
+          "session": 2,
+          "mode": "practice",
+          "map": "campus",
+          "wave": 1,
+          "phase": "practice",
+          "host": false,
+          "visible": true,
+          "activeGapMs": 10,
+          "server": {
+            "tick_p95_us": 150,
+            "tick_p99_us": 438,
+            "over_budget": 0,
+            "queue_peak": 3,
+            "snapshots": 32
+          },
+          "decodedBytesPerSecond": 426400,
+          "packed": 33,
+          "received": 33,
+          "queue": 205,
+          "heap": 10000000,
+          "objects": 0,
+          "quality": "low",
+          "tick": 90,
+          "paused": false,
+          "fps": 1,
+          "low1": 1,
+          "bytesPerSecond": 82718,
+          "enemies": 5,
+          "bullets": 0,
+          "players": 8
+        },
+        {
+          "seconds": 0.9937000000476837,
+          "resumes": 0,
+          "ms": {
+            "gap": {
+              "count": 31,
+              "p50": 31.5,
+              "p95": 34.6,
+              "p99": 37.4,
+              "max": 37.4,
+              "over50": 0
+            },
+            "decode": {
+              "count": 31,
+              "p50": 0.2,
+              "p95": 0.3,
+              "p99": 0.5,
+              "max": 0.5,
+              "over50": 0
+            },
+            "restore": {
+              "count": 31,
+              "p50": 0,
+              "p95": 0.1,
+              "p99": 0.1,
+              "max": 0.1,
+              "over50": 0
+            },
+            "hud": {
+              "count": 31,
+              "p50": 0.1,
+              "p95": 0.2,
+              "p99": 0.2,
+              "max": 0.2,
+              "over50": 0
+            },
+            "render": {
+              "count": 9,
+              "p50": 0.2,
+              "p95": 0.6,
+              "p99": 0.6,
+              "max": 0.6,
+              "over50": 0
+            },
+            "gauges": {
+              "count": 49,
+              "p50": 0.1,
+              "p95": 0.4,
+              "p99": 0.7,
+              "max": 0.7,
+              "over50": 0
+            },
+            "frame": {
+              "count": 9,
+              "p50": 100,
+              "p95": 350,
+              "p99": 350,
+              "max": 350,
+              "over50": 9
+            }
+          },
+          "at": 1797842508528,
+          "session": 2,
+          "mode": "practice",
+          "map": "campus",
+          "wave": 1,
+          "phase": "practice",
+          "host": false,
+          "visible": true,
+          "activeGapMs": 35,
+          "server": {
+            "tick_p95_us": 166,
+            "tick_p99_us": 271,
+            "over_budget": 0,
+            "queue_peak": 1,
+            "snapshots": 32
+          },
+          "decodedBytesPerSecond": 399584,
+          "packed": 31,
+          "received": 31,
+          "queue": 205,
+          "heap": 10000000,
+          "objects": 0,
+          "quality": "low",
+          "tick": 152,
+          "paused": false,
+          "fps": 9,
+          "low1": 1,
+          "bytesPerSecond": 81015,
+          "enemies": 5,
+          "bullets": 1,
+          "players": 8
+        },
+        {
+          "seconds": 1.0092000000476837,
+          "resumes": 0,
+          "ms": {
+            "gap": {
+              "count": 33,
+              "p50": 31.8,
+              "p95": 35.7,
+              "p99": 37,
+              "max": 37,
+              "over50": 0
+            },
+            "decode": {
+              "count": 33,
+              "p50": 0.1,
+              "p95": 0.3,
+              "p99": 0.5,
+              "max": 0.5,
+              "over50": 0
+            },
+            "restore": {
+              "count": 33,
+              "p50": 0,
+              "p95": 0.1,
+              "p99": 0.1,
+              "max": 0.1,
+              "over50": 0
+            },
+            "hud": {
+              "count": 33,
+              "p50": 0.1,
+              "p95": 0.2,
+              "p99": 0.2,
+              "max": 0.2,
+              "over50": 0
+            },
+            "render": {
+              "count": 11,
+              "p50": 0.2,
+              "p95": 0.3,
+              "p99": 0.3,
+              "max": 0.3,
+              "over50": 0
+            },
+            "gauges": {
+              "count": 60,
+              "p50": 0.1,
+              "p95": 0.3,
+              "p99": 0.7,
+              "max": 0.7,
+              "over50": 0
+            },
+            "frame": {
+              "count": 11,
+              "p50": 100,
+              "p95": 100,
+              "p99": 100,
+              "max": 100,
+              "over50": 11
+            }
+          },
+          "at": 1797842509537,
+          "session": 2,
+          "mode": "practice",
+          "map": "campus",
+          "wave": 1,
+          "phase": "practice",
+          "host": false,
+          "visible": true,
+          "activeGapMs": 10,
+          "server": {
+            "tick_p95_us": 144,
+            "tick_p99_us": 167,
+            "over_budget": 0,
+            "queue_peak": 1,
+            "snapshots": 32
+          },
+          "decodedBytesPerSecond": 417312,
+          "packed": 33,
+          "received": 33,
+          "queue": 0,
+          "heap": 10000000,
+          "objects": 0,
+          "quality": "low",
+          "tick": 218,
+          "paused": false,
+          "fps": 11,
+          "low1": 1,
+          "bytesPerSecond": 84149,
+          "enemies": 5,
+          "bullets": 0,
+          "players": 8
+        },
+        {
+          "seconds": 0.9885999999046325,
+          "resumes": 0,
+          "ms": {
+            "gap": {
+              "count": 32,
+              "p50": 31.2,
+              "p95": 34.6,
+              "p99": 35.4,
+              "max": 35.4,
+              "over50": 0
+            },
+            "decode": {
+              "count": 32,
+              "p50": 0.1,
+              "p95": 0.2,
+              "p99": 0.3,
+              "max": 0.3,
+              "over50": 0
+            },
+            "restore": {
+              "count": 32,
+              "p50": 0,
+              "p95": 0.1,
+              "p99": 0.1,
+              "max": 0.1,
+              "over50": 0
+            },
+            "hud": {
+              "count": 32,
+              "p50": 0.1,
+              "p95": 0.2,
+              "p99": 0.9,
+              "max": 0.9,
+              "over50": 0
+            },
+            "render": {
+              "count": 9,
+              "p50": 0.2,
+              "p95": 0.9,
+              "p99": 0.9,
+              "max": 0.9,
+              "over50": 0
+            },
+            "gauges": {
+              "count": 59,
+              "p50": 0.2,
+              "p95": 0.7,
+              "p99": 2.4,
+              "max": 2.4,
+              "over50": 0
+            },
+            "frame": {
+              "count": 9,
+              "p50": 100,
+              "p95": 100.1,
+              "p99": 100.1,
+              "max": 100.1,
+              "over50": 9
+            }
+          },
+          "at": 1797842510526,
+          "session": 2,
+          "mode": "practice",
+          "map": "campus",
+          "wave": 1,
+          "phase": "practice",
+          "host": false,
+          "visible": true,
+          "activeGapMs": 1,
+          "server": {
+            "tick_p95_us": 155,
+            "tick_p99_us": 460,
+            "over_budget": 0,
+            "queue_peak": 1,
+            "snapshots": 32
+          },
+          "decodedBytesPerSecond": 429469,
+          "packed": 32,
+          "received": 32,
+          "queue": 0,
+          "heap": 10000000,
+          "objects": 0,
+          "quality": "low",
+          "tick": 282,
+          "paused": false,
+          "fps": 9,
+          "low1": 1,
+          "bytesPerSecond": 87400,
+          "enemies": 5,
+          "bullets": 1,
+          "players": 8
+        },
+        {
+          "seconds": 1.0083000000715256,
+          "resumes": 0,
+          "ms": {
+            "gap": {
+              "count": 32,
+              "p50": 31.6,
+              "p95": 33.8,
+              "p99": 35.4,
+              "max": 35.4,
+              "over50": 0
+            },
+            "decode": {
+              "count": 32,
+              "p50": 0.2,
+              "p95": 0.5,
+              "p99": 0.6,
+              "max": 0.6,
+              "over50": 0
+            },
+            "restore": {
+              "count": 32,
+              "p50": 0,
+              "p95": 0.2,
+              "p99": 0.2,
+              "max": 0.2,
+              "over50": 0
+            },
+            "hud": {
+              "count": 32,
+              "p50": 0.1,
+              "p95": 0.2,
+              "p99": 0.3,
+              "max": 0.3,
+              "over50": 0
+            },
+            "render": {
+              "count": 11,
+              "p50": 0.2,
+              "p95": 0.3,
+              "p99": 0.3,
+              "max": 0.3,
+              "over50": 0
+            },
+            "gauges": {
+              "count": 61,
+              "p50": 0.1,
+              "p95": 0.4,
+              "p99": 1.2,
+              "max": 1.2,
+              "over50": 0
+            },
+            "frame": {
+              "count": 11,
+              "p50": 100,
+              "p95": 100.1,
+              "p99": 100.1,
+              "max": 100.1,
+              "over50": 11
+            }
+          },
+          "at": 1797842511534,
+          "session": 2,
+          "mode": "practice",
+          "map": "campus",
+          "wave": 1,
+          "phase": "practice",
+          "host": false,
+          "visible": true,
+          "activeGapMs": 10,
+          "server": {
+            "tick_p95_us": 147,
+            "tick_p99_us": 172,
+            "over_budget": 0,
+            "queue_peak": 2,
+            "snapshots": 32
+          },
+          "decodedBytesPerSecond": 406957,
+          "packed": 32,
+          "received": 32,
+          "queue": 206,
+          "heap": 10000000,
+          "objects": 0,
+          "quality": "low",
+          "tick": 346,
+          "paused": false,
+          "fps": 11,
+          "low1": 1,
+          "bytesPerSecond": 84202,
+          "enemies": 5,
+          "bullets": 0,
+          "players": 8
+        },
+        {
+          "seconds": 0.9918999999761582,
+          "resumes": 0,
+          "ms": {
+            "gap": {
+              "count": 32,
+              "p50": 31.9,
+              "p95": 33.4,
+              "p99": 34.8,
+              "max": 34.8,
+              "over50": 0
+            },
+            "decode": {
+              "count": 32,
+              "p50": 0.1,
+              "p95": 0.3,
+              "p99": 0.3,
+              "max": 0.3,
+              "over50": 0
+            },
+            "restore": {
+              "count": 32,
+              "p50": 0,
+              "p95": 0.1,
+              "p99": 0.1,
+              "max": 0.1,
+              "over50": 0
+            },
+            "hud": {
+              "count": 32,
+              "p50": 0.1,
+              "p95": 0.2,
+              "p99": 0.3,
+              "max": 0.3,
+              "over50": 0
+            },
+            "render": {
+              "count": 9,
+              "p50": 0.2,
+              "p95": 0.6,
+              "p99": 0.6,
+              "max": 0.6,
+              "over50": 0
+            },
+            "gauges": {
+              "count": 59,
+              "p50": 0.1,
+              "p95": 0.4,
+              "p99": 0.9,
+              "max": 0.9,
+              "over50": 0
+            },
+            "frame": {
+              "count": 9,
+              "p50": 100,
+              "p95": 100,
+              "p99": 100,
+              "max": 100,
+              "over50": 9
+            }
+          },
+          "at": 1797842512526,
+          "session": 2,
+          "mode": "practice",
+          "map": "campus",
+          "wave": 1,
+          "phase": "practice",
+          "host": false,
+          "visible": true,
+          "activeGapMs": 1,
+          "server": {
+            "tick_p95_us": 144,
+            "tick_p99_us": 212,
+            "over_budget": 0,
+            "queue_peak": 1,
+            "snapshots": 32
+          },
+          "decodedBytesPerSecond": 413625,
+          "packed": 32,
+          "received": 32,
+          "queue": 206,
+          "heap": 10000000,
+          "objects": 0,
+          "quality": "low",
+          "tick": 410,
+          "paused": false,
+          "fps": 9,
+          "low1": 1,
+          "bytesPerSecond": 85431,
+          "enemies": 4,
+          "bullets": 0,
+          "players": 8
+        }
+      ]
+    },
+    {
+      "role": 6,
+      "mode": "webgl2",
+      "resumes": 0,
+      "samples": [
+        {
+          "seconds": 0.9413999999761582,
+          "resumes": 0,
+          "ms": {
+            "gap": {
+              "count": 33,
+              "p50": 31.2,
+              "p95": 37.3,
+              "p99": 104.1,
+              "max": 104.1,
+              "over50": 1
+            },
+            "decode": {
+              "count": 33,
+              "p50": 0.2,
+              "p95": 0.4,
+              "p99": 0.5,
+              "max": 0.5,
+              "over50": 0
+            },
+            "restore": {
+              "count": 33,
+              "p50": 0,
+              "p95": 0.1,
+              "p99": 0.1,
+              "max": 0.1,
+              "over50": 0
+            },
+            "hud": {
+              "count": 33,
+              "p50": 0.1,
+              "p95": 0.2,
+              "p99": 1,
+              "max": 1,
+              "over50": 0
+            },
+            "render": null,
+            "gauges": null,
+            "frame": null
+          },
+          "at": 1797842507412,
+          "session": 2,
+          "mode": "practice",
+          "map": "campus",
+          "wave": 1,
+          "phase": "practice",
+          "host": false,
+          "visible": true,
+          "activeGapMs": 9,
+          "server": {
+            "tick_p95_us": 150,
+            "tick_p99_us": 438,
+            "over_budget": 0,
+            "queue_peak": 3,
+            "snapshots": 32
+          },
+          "decodedBytesPerSecond": 455275,
+          "packed": 33,
+          "received": 33,
+          "queue": 0,
+          "heap": 10000000,
+          "objects": 0,
+          "quality": "high",
+          "tick": 82,
+          "paused": false,
+          "fps": 0,
+          "low1": 0,
+          "bytesPerSecond": 87613,
+          "enemies": 5,
+          "bullets": 0,
+          "players": 8
+        },
+        {
+          "seconds": 0.9906000000238419,
+          "resumes": 0,
+          "ms": {
+            "gap": {
+              "count": 32,
+              "p50": 31,
+              "p95": 36.1,
+              "p99": 38.1,
+              "max": 38.1,
+              "over50": 0
+            },
+            "decode": {
+              "count": 32,
+              "p50": 0.2,
+              "p95": 0.4,
+              "p99": 1.3,
+              "max": 1.3,
+              "over50": 0
+            },
+            "restore": {
+              "count": 32,
+              "p50": 0,
+              "p95": 0.1,
+              "p99": 0.2,
+              "max": 0.2,
+              "over50": 0
+            },
+            "hud": {
+              "count": 32,
+              "p50": 0.1,
+              "p95": 0.3,
+              "p99": 0.3,
+              "max": 0.3,
+              "over50": 0
+            },
+            "render": {
+              "count": 9,
+              "p50": 0.4,
+              "p95": 0.6,
+              "p99": 0.6,
+              "max": 0.6,
+              "over50": 0
+            },
+            "gauges": {
+              "count": 41,
+              "p50": 0.2,
+              "p95": 0.3,
+              "p99": 0.3,
+              "max": 0.3,
+              "over50": 0
+            },
+            "frame": {
+              "count": 9,
+              "p50": 100,
+              "p95": 1366.7,
+              "p99": 1366.7,
+              "max": 1366.7,
+              "over50": 9
+            }
+          },
+          "at": 1797842508402,
+          "session": 2,
+          "mode": "practice",
+          "map": "campus",
+          "wave": 1,
+          "phase": "practice",
+          "host": false,
+          "visible": true,
+          "activeGapMs": 0,
+          "server": {
+            "tick_p95_us": 166,
+            "tick_p99_us": 271,
+            "over_budget": 0,
+            "queue_peak": 1,
+            "snapshots": 32
+          },
+          "decodedBytesPerSecond": 416276,
+          "packed": 32,
+          "received": 32,
+          "queue": 0,
+          "heap": 10000000,
+          "objects": 0,
+          "quality": "high",
+          "tick": 146,
+          "paused": false,
+          "fps": 9,
+          "low1": 1,
+          "bytesPerSecond": 84498,
+          "enemies": 5,
+          "bullets": 1,
+          "players": 8
+        },
+        {
+          "seconds": 1.009100000023842,
+          "resumes": 0,
+          "ms": {
+            "gap": {
+              "count": 32,
+              "p50": 31.4,
+              "p95": 36.9,
+              "p99": 37.1,
+              "max": 37.1,
+              "over50": 0
+            },
+            "decode": {
+              "count": 32,
+              "p50": 0.1,
+              "p95": 0.3,
+              "p99": 0.3,
+              "max": 0.3,
+              "over50": 0
+            },
+            "restore": {
+              "count": 32,
+              "p50": 0,
+              "p95": 0.1,
+              "p99": 0.1,
+              "max": 0.1,
+              "over50": 0
+            },
+            "hud": {
+              "count": 32,
+              "p50": 0.1,
+              "p95": 0.2,
+              "p99": 0.2,
+              "max": 0.2,
+              "over50": 0
+            },
+            "render": {
+              "count": 10,
+              "p50": 0.2,
+              "p95": 0.4,
+              "p99": 0.4,
+              "max": 0.4,
+              "over50": 0
+            },
+            "gauges": {
+              "count": 60,
+              "p50": 0.1,
+              "p95": 0.3,
+              "p99": 0.3,
+              "max": 0.3,
+              "over50": 0
+            },
+            "frame": {
+              "count": 10,
+              "p50": 100,
+              "p95": 100.1,
+              "p99": 100.1,
+              "max": 100.1,
+              "over50": 10
+            }
+          },
+          "at": 1797842509411,
+          "session": 2,
+          "mode": "practice",
+          "map": "campus",
+          "wave": 1,
+          "phase": "practice",
+          "host": false,
+          "visible": true,
+          "activeGapMs": 12,
+          "server": {
+            "tick_p95_us": 144,
+            "tick_p99_us": 167,
+            "over_budget": 0,
+            "queue_peak": 1,
+            "snapshots": 32
+          },
+          "decodedBytesPerSecond": 402031,
+          "packed": 32,
+          "received": 32,
+          "queue": 208,
+          "heap": 10000000,
+          "objects": 0,
+          "quality": "high",
+          "tick": 210,
+          "paused": false,
+          "fps": 10,
+          "low1": 1,
+          "bytesPerSecond": 81048,
+          "enemies": 5,
+          "bullets": 0,
+          "players": 8
+        },
+        {
+          "seconds": 0.9931999999284744,
+          "resumes": 0,
+          "ms": {
+            "gap": {
+              "count": 31,
+              "p50": 31.8,
+              "p95": 35.5,
+              "p99": 36.2,
+              "max": 36.2,
+              "over50": 0
+            },
+            "decode": {
+              "count": 31,
+              "p50": 0.2,
+              "p95": 0.2,
+              "p99": 0.3,
+              "max": 0.3,
+              "over50": 0
+            },
+            "restore": {
+              "count": 31,
+              "p50": 0,
+              "p95": 0.1,
+              "p99": 0.1,
+              "max": 0.1,
+              "over50": 0
+            },
+            "hud": {
+              "count": 31,
+              "p50": 0.1,
+              "p95": 0.2,
+              "p99": 0.4,
+              "max": 0.4,
+              "over50": 0
+            },
+            "render": {
+              "count": 10,
+              "p50": 0.3,
+              "p95": 0.5,
+              "p99": 0.5,
+              "max": 0.5,
+              "over50": 0
+            },
+            "gauges": {
+              "count": 59,
+              "p50": 0.1,
+              "p95": 0.3,
+              "p99": 0.3,
+              "max": 0.3,
+              "over50": 0
+            },
+            "frame": {
+              "count": 10,
+              "p50": 100,
+              "p95": 100.1,
+              "p99": 100.1,
+              "max": 100.1,
+              "over50": 10
+            }
+          },
+          "at": 1797842510405,
+          "session": 2,
+          "mode": "practice",
+          "map": "campus",
+          "wave": 1,
+          "phase": "practice",
+          "host": false,
+          "visible": true,
+          "activeGapMs": 32,
+          "server": {
+            "tick_p95_us": 155,
+            "tick_p99_us": 460,
+            "over_budget": 0,
+            "queue_peak": 1,
+            "snapshots": 32
+          },
+          "decodedBytesPerSecond": 412717,
+          "packed": 31,
+          "received": 31,
+          "queue": 208,
+          "heap": 10000000,
+          "objects": 0,
+          "quality": "high",
+          "tick": 272,
+          "paused": false,
+          "fps": 10,
+          "low1": 1,
+          "bytesPerSecond": 83739,
+          "enemies": 5,
+          "bullets": 1,
+          "players": 8
+        },
+        {
+          "seconds": 1.0063000000715256,
+          "resumes": 0,
+          "ms": {
+            "gap": {
+              "count": 33,
+              "p50": 31.6,
+              "p95": 34.6,
+              "p99": 34.9,
+              "max": 34.9,
+              "over50": 0
+            },
+            "decode": {
+              "count": 33,
+              "p50": 0.2,
+              "p95": 0.3,
+              "p99": 3.3,
+              "max": 3.3,
+              "over50": 0
+            },
+            "restore": {
+              "count": 33,
+              "p50": 0,
+              "p95": 0.1,
+              "p99": 0.1,
+              "max": 0.1,
+              "over50": 0
+            },
+            "hud": {
+              "count": 33,
+              "p50": 0.1,
+              "p95": 0.2,
+              "p99": 0.4,
+              "max": 0.4,
+              "over50": 0
+            },
+            "render": {
+              "count": 10,
+              "p50": 0.2,
+              "p95": 0.7,
+              "p99": 0.7,
+              "max": 0.7,
+              "over50": 0
+            },
+            "gauges": {
+              "count": 60,
+              "p50": 0.2,
+              "p95": 0.4,
+              "p99": 0.5,
+              "max": 0.5,
+              "over50": 0
+            },
+            "frame": {
+              "count": 10,
+              "p50": 100,
+              "p95": 100,
+              "p99": 100,
+              "max": 100,
+              "over50": 10
+            }
+          },
+          "at": 1797842511411,
+          "session": 2,
+          "mode": "practice",
+          "map": "campus",
+          "wave": 1,
+          "phase": "practice",
+          "host": false,
+          "visible": true,
+          "activeGapMs": 9,
+          "server": {
+            "tick_p95_us": 147,
+            "tick_p99_us": 172,
+            "over_budget": 0,
+            "queue_peak": 2,
+            "snapshots": 32
+          },
+          "decodedBytesPerSecond": 425227,
+          "packed": 33,
+          "received": 33,
+          "queue": 0,
+          "heap": 10000000,
+          "objects": 0,
+          "quality": "high",
+          "tick": 338,
+          "paused": false,
+          "fps": 10,
+          "low1": 1,
+          "bytesPerSecond": 87971,
+          "enemies": 5,
+          "bullets": 0,
+          "players": 8
+        },
+        {
+          "seconds": 0.9925,
+          "resumes": 0,
+          "ms": {
+            "gap": {
+              "count": 32,
+              "p50": 31.3,
+              "p95": 34.8,
+              "p99": 35.6,
+              "max": 35.6,
+              "over50": 0
+            },
+            "decode": {
+              "count": 32,
+              "p50": 0.2,
+              "p95": 0.3,
+              "p99": 0.3,
+              "max": 0.3,
+              "over50": 0
+            },
+            "restore": {
+              "count": 32,
+              "p50": 0,
+              "p95": 0,
+              "p99": 0.1,
+              "max": 0.1,
+              "over50": 0
+            },
+            "hud": {
+              "count": 32,
+              "p50": 0.2,
+              "p95": 0.4,
+              "p99": 0.6,
+              "max": 0.6,
+              "over50": 0
+            },
+            "render": {
+              "count": 10,
+              "p50": 0.2,
+              "p95": 0.7,
+              "p99": 0.7,
+              "max": 0.7,
+              "over50": 0
+            },
+            "gauges": {
+              "count": 60,
+              "p50": 0.1,
+              "p95": 0.3,
+              "p99": 0.8,
+              "max": 0.8,
+              "over50": 0
+            },
+            "frame": {
+              "count": 10,
+              "p50": 100,
+              "p95": 100.1,
+              "p99": 100.1,
+              "max": 100.1,
+              "over50": 10
+            }
+          },
+          "at": 1797842512403,
+          "session": 2,
+          "mode": "practice",
+          "map": "campus",
+          "wave": 1,
+          "phase": "practice",
+          "host": false,
+          "visible": true,
+          "activeGapMs": 3,
+          "server": {
+            "tick_p95_us": 144,
+            "tick_p99_us": 212,
+            "over_budget": 0,
+            "queue_peak": 1,
+            "snapshots": 32
+          },
+          "decodedBytesPerSecond": 410416,
+          "packed": 32,
+          "received": 32,
+          "queue": 0,
+          "heap": 10000000,
+          "objects": 0,
+          "quality": "high",
+          "tick": 402,
+          "paused": false,
+          "fps": 10,
+          "low1": 1,
+          "bytesPerSecond": 84806,
+          "enemies": 4,
+          "bullets": 1,
+          "players": 8
+        }
+      ]
+    },
+    {
+      "role": 7,
+      "mode": "webgl2",
+      "resumes": 0,
+      "samples": [
+        {
+          "seconds": 0.9916999999284745,
+          "resumes": 0,
+          "ms": {
+            "gap": {
+              "count": 32,
+              "p50": 31.4,
+              "p95": 38.1,
+              "p99": 41.4,
+              "max": 41.4,
+              "over50": 0
+            },
+            "decode": {
+              "count": 32,
+              "p50": 0.1,
+              "p95": 0.3,
+              "p99": 0.6,
+              "max": 0.6,
+              "over50": 0
+            },
+            "restore": {
+              "count": 32,
+              "p50": 0,
+              "p95": 0.1,
+              "p99": 0.2,
+              "max": 0.2,
+              "over50": 0
+            },
+            "hud": {
+              "count": 32,
+              "p50": 0.1,
+              "p95": 0.3,
+              "p99": 0.4,
+              "max": 0.4,
+              "over50": 0
+            },
+            "render": {
+              "count": 6,
+              "p50": 0.3,
+              "p95": 0.6,
+              "p99": 0.6,
+              "max": 0.6,
+              "over50": 0
+            },
+            "gauges": {
+              "count": 21,
+              "p50": 0.1,
+              "p95": 0.2,
+              "p99": 0.6,
+              "max": 0.6,
+              "over50": 0
+            },
+            "frame": {
+              "count": 6,
+              "p50": 100,
+              "p95": 1316.7,
+              "p99": 1316.7,
+              "max": 1316.7,
+              "over50": 6
+            }
+          },
+          "at": 1797842508076,
+          "session": 2,
+          "mode": "practice",
+          "map": "campus",
+          "wave": 1,
+          "phase": "practice",
+          "host": false,
+          "visible": true,
+          "activeGapMs": 16,
+          "server": {
+            "tick_p95_us": 150,
+            "tick_p99_us": 438,
+            "over_budget": 0,
+            "queue_peak": 3,
+            "snapshots": 32
+          },
+          "decodedBytesPerSecond": 422550,
+          "packed": 32,
+          "received": 32,
+          "queue": 206,
+          "heap": 10600000,
+          "objects": 0,
+          "quality": "medium",
+          "tick": 124,
+          "paused": false,
+          "fps": 6,
+          "low1": 1,
+          "bytesPerSecond": 84704,
+          "enemies": 5,
+          "bullets": 0,
+          "players": 8
+        },
+        {
+          "seconds": 1.0093000000715255,
+          "resumes": 0,
+          "ms": {
+            "gap": {
+              "count": 32,
+              "p50": 31.3,
+              "p95": 36.9,
+              "p99": 37.3,
+              "max": 37.3,
+              "over50": 0
+            },
+            "decode": {
+              "count": 32,
+              "p50": 0.2,
+              "p95": 0.4,
+              "p99": 0.7,
+              "max": 0.7,
+              "over50": 0
+            },
+            "restore": {
+              "count": 32,
+              "p50": 0,
+              "p95": 0.1,
+              "p99": 0.1,
+              "max": 0.1,
+              "over50": 0
+            },
+            "hud": {
+              "count": 32,
+              "p50": 0.1,
+              "p95": 0.2,
+              "p99": 0.2,
+              "max": 0.2,
+              "over50": 0
+            },
+            "render": {
+              "count": 10,
+              "p50": 0.2,
+              "p95": 0.8,
+              "p99": 0.8,
+              "max": 0.8,
+              "over50": 0
+            },
+            "gauges": {
+              "count": 61,
+              "p50": 0.1,
+              "p95": 0.3,
+              "p99": 1.2,
+              "max": 1.2,
+              "over50": 0
+            },
+            "frame": {
+              "count": 10,
+              "p50": 100,
+              "p95": 100.1,
+              "p99": 100.1,
+              "max": 100.1,
+              "over50": 10
+            }
+          },
+          "at": 1797842509085,
+          "session": 2,
+          "mode": "practice",
+          "map": "campus",
+          "wave": 1,
+          "phase": "practice",
+          "host": false,
+          "visible": true,
+          "activeGapMs": 24,
+          "server": {
+            "tick_p95_us": 166,
+            "tick_p99_us": 271,
+            "over_budget": 0,
+            "queue_peak": 1,
+            "snapshots": 32
+          },
+          "decodedBytesPerSecond": 395203,
+          "packed": 32,
+          "received": 32,
+          "queue": 0,
+          "heap": 10600000,
+          "objects": 0,
+          "quality": "medium",
+          "tick": 188,
+          "paused": false,
+          "fps": 10,
+          "low1": 1,
+          "bytesPerSecond": 79639,
+          "enemies": 5,
+          "bullets": 0,
+          "players": 8
+        },
+        {
+          "seconds": 0.9918999999761582,
+          "resumes": 0,
+          "ms": {
+            "gap": {
+              "count": 32,
+              "p50": 31.7,
+              "p95": 35.6,
+              "p99": 35.9,
+              "max": 35.9,
+              "over50": 0
+            },
+            "decode": {
+              "count": 32,
+              "p50": 0.1,
+              "p95": 0.3,
+              "p99": 0.5,
+              "max": 0.5,
+              "over50": 0
+            },
+            "restore": {
+              "count": 32,
+              "p50": 0,
+              "p95": 0.1,
+              "p99": 0.2,
+              "max": 0.2,
+              "over50": 0
+            },
+            "hud": {
+              "count": 32,
+              "p50": 0.1,
+              "p95": 0.2,
+              "p99": 0.2,
+              "max": 0.2,
+              "over50": 0
+            },
+            "render": {
+              "count": 10,
+              "p50": 0.2,
+              "p95": 0.4,
+              "p99": 0.4,
+              "max": 0.4,
+              "over50": 0
+            },
+            "gauges": {
+              "count": 58,
+              "p50": 0.1,
+              "p95": 0.4,
+              "p99": 1.5,
+              "max": 1.5,
+              "over50": 0
+            },
+            "frame": {
+              "count": 10,
+              "p50": 100,
+              "p95": 100.1,
+              "p99": 100.1,
+              "max": 100.1,
+              "over50": 10
+            }
+          },
+          "at": 1797842510077,
+          "session": 2,
+          "mode": "practice",
+          "map": "campus",
+          "wave": 1,
+          "phase": "practice",
+          "host": false,
+          "visible": true,
+          "activeGapMs": 20,
+          "server": {
+            "tick_p95_us": 144,
+            "tick_p99_us": 167,
+            "over_budget": 0,
+            "queue_peak": 1,
+            "snapshots": 32
+          },
+          "decodedBytesPerSecond": 424890,
+          "packed": 32,
+          "received": 32,
+          "queue": 0,
+          "heap": 10600000,
+          "objects": 0,
+          "quality": "medium",
+          "tick": 252,
+          "paused": false,
+          "fps": 10,
+          "low1": 1,
+          "bytesPerSecond": 85935,
+          "enemies": 5,
+          "bullets": 0,
+          "players": 8
+        },
+        {
+          "seconds": 1.007399999976158,
+          "resumes": 0,
+          "ms": {
+            "gap": {
+              "count": 32,
+              "p50": 31.5,
+              "p95": 34.6,
+              "p99": 34.6,
+              "max": 34.6,
+              "over50": 0
+            },
+            "decode": {
+              "count": 32,
+              "p50": 0.1,
+              "p95": 0.2,
+              "p99": 0.4,
+              "max": 0.4,
+              "over50": 0
+            },
+            "restore": {
+              "count": 32,
+              "p50": 0,
+              "p95": 0.1,
+              "p99": 0.1,
+              "max": 0.1,
+              "over50": 0
+            },
+            "hud": {
+              "count": 32,
+              "p50": 0.1,
+              "p95": 0.2,
+              "p99": 0.2,
+              "max": 0.2,
+              "over50": 0
+            },
+            "render": {
+              "count": 10,
+              "p50": 0.2,
+              "p95": 0.5,
+              "p99": 0.5,
+              "max": 0.5,
+              "over50": 0
+            },
+            "gauges": {
+              "count": 61,
+              "p50": 0.1,
+              "p95": 0.3,
+              "p99": 0.4,
+              "max": 0.4,
+              "over50": 0
+            },
+            "frame": {
+              "count": 10,
+              "p50": 100,
+              "p95": 100.1,
+              "p99": 100.1,
+              "max": 100.1,
+              "over50": 10
+            }
+          },
+          "at": 1797842511085,
+          "session": 2,
+          "mode": "practice",
+          "map": "campus",
+          "wave": 1,
+          "phase": "practice",
+          "host": false,
+          "visible": true,
+          "activeGapMs": 31,
+          "server": {
+            "tick_p95_us": 155,
+            "tick_p99_us": 460,
+            "over_budget": 0,
+            "queue_peak": 1,
+            "snapshots": 32
+          },
+          "decodedBytesPerSecond": 420420,
+          "packed": 32,
+          "received": 32,
+          "queue": 207,
+          "heap": 10600000,
+          "objects": 0,
+          "quality": "medium",
+          "tick": 316,
+          "paused": false,
+          "fps": 10,
+          "low1": 1,
+          "bytesPerSecond": 86679,
+          "enemies": 5,
+          "bullets": 0,
+          "players": 8
+        },
+        {
+          "seconds": 0.9912000000476837,
+          "resumes": 0,
+          "ms": {
+            "gap": {
+              "count": 32,
+              "p50": 31.4,
+              "p95": 35.2,
+              "p99": 35.4,
+              "max": 35.4,
+              "over50": 0
+            },
+            "decode": {
+              "count": 32,
+              "p50": 0.2,
+              "p95": 0.6,
+              "p99": 0.9,
+              "max": 0.9,
+              "over50": 0
+            },
+            "restore": {
+              "count": 32,
+              "p50": 0,
+              "p95": 0.1,
+              "p99": 0.1,
+              "max": 0.1,
+              "over50": 0
+            },
+            "hud": {
+              "count": 32,
+              "p50": 0.1,
+              "p95": 0.5,
+              "p99": 2,
+              "max": 2,
+              "over50": 0
+            },
+            "render": {
+              "count": 10,
+              "p50": 0.2,
+              "p95": 0.3,
+              "p99": 0.3,
+              "max": 0.3,
+              "over50": 0
+            },
+            "gauges": {
+              "count": 59,
+              "p50": 0.2,
+              "p95": 0.4,
+              "p99": 0.5,
+              "max": 0.5,
+              "over50": 0
+            },
+            "frame": {
+              "count": 10,
+              "p50": 100,
+              "p95": 100.1,
+              "p99": 100.1,
+              "max": 100.1,
+              "over50": 10
+            }
+          },
+          "at": 1797842512076,
+          "session": 2,
+          "mode": "practice",
+          "map": "campus",
+          "wave": 1,
+          "phase": "practice",
+          "host": false,
+          "visible": true,
+          "activeGapMs": 18,
+          "server": {
+            "tick_p95_us": 147,
+            "tick_p99_us": 172,
+            "over_budget": 0,
+            "queue_peak": 2,
+            "snapshots": 32
+          },
+          "decodedBytesPerSecond": 402652,
+          "packed": 32,
+          "received": 32,
+          "queue": 207,
+          "heap": 10600000,
+          "objects": 0,
+          "quality": "medium",
+          "tick": 380,
+          "paused": false,
+          "fps": 10,
+          "low1": 1,
+          "bytesPerSecond": 83061,
+          "enemies": 5,
+          "bullets": 0,
+          "players": 8
+        },
+        {
+          "seconds": 1.0087999999523163,
+          "resumes": 0,
+          "ms": {
+            "gap": {
+              "count": 32,
+              "p50": 31,
+              "p95": 34.6,
+              "p99": 35.1,
+              "max": 35.1,
+              "over50": 0
+            },
+            "decode": {
+              "count": 32,
+              "p50": 0.1,
+              "p95": 0.4,
+              "p99": 0.5,
+              "max": 0.5,
+              "over50": 0
+            },
+            "restore": {
+              "count": 32,
+              "p50": 0,
+              "p95": 0.2,
+              "p99": 0.2,
+              "max": 0.2,
+              "over50": 0
+            },
+            "hud": {
+              "count": 32,
+              "p50": 0.1,
+              "p95": 0.4,
+              "p99": 0.5,
+              "max": 0.5,
+              "over50": 0
+            },
+            "render": {
+              "count": 10,
+              "p50": 0.3,
+              "p95": 4.9,
+              "p99": 4.9,
+              "max": 4.9,
+              "over50": 0
+            },
+            "gauges": {
+              "count": 61,
+              "p50": 0.1,
+              "p95": 0.3,
+              "p99": 0.6,
+              "max": 0.6,
+              "over50": 0
+            },
+            "frame": {
+              "count": 10,
+              "p50": 100,
+              "p95": 100.1,
+              "p99": 100.1,
+              "max": 100.1,
+              "over50": 10
+            }
+          },
+          "at": 1797842513085,
+          "session": 2,
+          "mode": "practice",
+          "map": "campus",
+          "wave": 1,
+          "phase": "practice",
+          "host": false,
+          "visible": true,
+          "activeGapMs": 22,
+          "server": {
+            "tick_p95_us": 144,
+            "tick_p99_us": 212,
+            "over_budget": 0,
+            "queue_peak": 1,
+            "snapshots": 32
+          },
+          "decodedBytesPerSecond": 418736,
+          "packed": 32,
+          "received": 32,
+          "queue": 0,
+          "heap": 10600000,
+          "objects": 0,
+          "quality": "medium",
+          "tick": 444,
+          "paused": false,
+          "fps": 10,
+          "low1": 1,
+          "bytesPerSecond": 86368,
+          "enemies": 4,
+          "bullets": 0,
+          "players": 8
+        }
+      ]
+    }
+  ]
+}
