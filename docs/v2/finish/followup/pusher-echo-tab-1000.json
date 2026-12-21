@@ -1,0 +1,35 @@
+{
+  "guide": "До разрыва · 8 попаданий",
+  "rows": [
+    {
+      "id": "pusher.wave.007",
+      "title": "За волны · pusher.wave.007\nПосле прохождения волны возникает копия с 35% урона, задержка 0,55с",
+      "name": "Эхо",
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "effect": "После прохождения волны возникает копия с 35% урона, задержка 0,55с",
+      "matches": true,
+      "visible": true
+    },
+    {
+      "id": "pusher.wave.008",
+      "title": "За волны · pusher.wave.008\n+1 эхо\nТребуется Эхо",
+      "name": "Дополнительное эхо",
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "effect": "+1 эхо",
+      "matches": true,
+      "visible": true
+    },
+    {
+      "id": "pusher.wave.009",
+      "title": "За волны · pusher.wave.009\n+25% урона эха\nТребуется Эхо",
+      "name": "Мощное эхо",
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "effect": "+25% урона эха",
+      "matches": true,
+      "visible": true
+    }
+  ]
+}

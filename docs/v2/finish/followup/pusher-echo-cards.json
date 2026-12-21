@@ -1,0 +1,186 @@
+[
+  {
+    "charge_spent": 1,
+    "echo": false,
+    "extras": 0,
+    "hits": [
+      [
+        22,
+        40.0
+      ]
+    ],
+    "num_echoes": 0,
+    "power_level": 0,
+    "resonance": 1
+  },
+  {
+    "charge_spent": 1,
+    "echo": true,
+    "extras": 0,
+    "hits": [
+      [
+        22,
+        40.0
+      ],
+      [
+        58,
+        14.0
+      ]
+    ],
+    "num_echoes": 1,
+    "power_level": 0,
+    "resonance": 1
+  },
+  {
+    "charge_spent": 1,
+    "echo": true,
+    "extras": 1,
+    "hits": [
+      [
+        22,
+        40.0
+      ],
+      [
+        58,
+        14.0
+      ],
+      [
+        94,
+        14.0
+      ]
+    ],
+    "num_echoes": 2,
+    "power_level": 0,
+    "resonance": 1
+  },
+  {
+    "charge_spent": 1,
+    "echo": true,
+    "extras": 5,
+    "hits": [
+      [
+        22,
+        40.0
+      ],
+      [
+        58,
+        14.0
+      ],
+      [
+        94,
+        14.0
+      ],
+      [
+        130,
+        14.0
+      ],
+      [
+        166,
+        14.0
+      ],
+      [
+        202,
+        14.0
+      ],
+      [
+        238,
+        14.0
+      ]
+    ],
+    "num_echoes": 6,
+    "power_level": 0,
+    "resonance": 1
+  },
+  {
+    "charge_spent": 1,
+    "echo": true,
+    "extras": 0,
+    "hits": [
+      [
+        22,
+        40.0
+      ],
+      [
+        58,
+        17.5
+      ]
+    ],
+    "num_echoes": 1,
+    "power_level": 1,
+    "resonance": 1
+  },
+  {
+    "charge_spent": 1,
+    "echo": true,
+    "extras": 0,
+    "hits": [
+      [
+        22,
+        40.0
+      ],
+      [
+        58,
+        38.5
+      ]
+    ],
+    "num_echoes": 1,
+    "power_level": 7,
+    "resonance": 1
+  },
+  {
+    "charge_spent": 1,
+    "echo": true,
+    "extras": 0,
+    "hits": [
+      [
+        22,
+        40.0
+      ],
+      [
+        58,
+        3514.0
+      ]
+    ],
+    "num_echoes": 1,
+    "power_level": 1000,
+    "resonance": 1
+  },
+  {
+    "charge_spent": 1,
+    "echo": true,
+    "extras": 5,
+    "hits": [
+      [
+        22,
+        40.0
+      ],
+      [
+        58,
+        38.5
+      ],
+      [
+        94,
+        38.5
+      ],
+      [
+        130,
+        38.5
+      ],
+      [
+        166,
+        38.5
+      ],
+      [
+        202,
+        38.5
+      ],
+      [
+        238,
+        38.5
+      ]
+    ],
+    "num_echoes": 6,
+    "power_level": 7,
+    "resonance": 1
+  }
+]

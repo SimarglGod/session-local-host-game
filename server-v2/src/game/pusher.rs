@@ -1293,6 +1293,83 @@ mod tests {
     }
 
     #[test]
+    fn pusher_echo_cards_keep_damage_cadence_and_source_resonance() {
+        let cases = [
+            (false, 0, 0),
+            (true, 0, 0),
+            (true, 1, 0),
+            (true, 5, 0),
+            (true, 0, 1),
+            (true, 0, 7),
+            (true, 0, 1000),
+            (true, 5, 7),
+        ];
+        let owner = 7;
+        let mut rows = vec![];
+        for (echo, extras, power) in cases {
+            let mut g = crate::game::tests::room("campus", Mode::Sandbox, owner as usize);
+            g.enemies.clear();
+            g.map.rects.clear();
+            for card in ["pusher.wave.008", "pusher.wave.009"] {
+                assert!(g.lab_level(1, owner, card, 1, false).is_err());
+            }
+            if echo {
+                g.lab_level(1, owner, "pusher.wave.007", 1, false).unwrap();
+            }
+            if extras > 0 {
+                g.lab_level(1, owner, "pusher.wave.008", extras, false)
+                    .unwrap();
+            }
+            if power > 0 {
+                g.lab_level(1, owner, "pusher.wave.009", power, false)
+                    .unwrap();
+            }
+            let p = g.players.get_mut(&owner).unwrap();
+            p.control.press = true;
+            p.angle = 0.;
+            let target = [p.x + 200., p.y];
+            g.spawn("reptiloid", target).unwrap();
+            let e = &mut g.enemies[0];
+            e.hp = 100_000.;
+            e.max_hp = 100_000.;
+            let target_id = e.id;
+            let echoes = if echo { 1 + extras } else { 0 };
+            let mut count = 0;
+            for tick in 1..=64 + 36 * echoes {
+                g.tick = tick;
+                g.pusher();
+                let p = g.players.get_mut(&owner).unwrap();
+                p.control.press = false;
+                assert_eq!(p.charges.len(), usize::from(tick < 193));
+                count = count.max(g.field.fronts.iter().filter(|w| w.echo).count());
+            }
+            assert_eq!(count, echoes as usize);
+            let hits: Vec<_> = g
+                .journal
+                .events
+                .iter()
+                .filter(|e| e.kind == "enemy_hit" && e.target == target_id)
+                .map(|e| (e.tick, e.amount))
+                .collect();
+            assert_eq!(hits.len(), 1 + echoes as usize);
+            assert_eq!(hits[0].1, 40.);
+            let expected = 14. * (1. + 0.25 * power as f32);
+            assert!(hits.iter().skip(1).all(|x| (x.1 - expected).abs() < 0.001));
+            assert!(hits.windows(2).all(|part| part[1].0 - part[0].0 == 36));
+            assert_eq!(g.field.resonance[&target_id].0, 1);
+            rows.push(json!({"echo":echo,"extras":extras,"power_level":power,
+                "num_echoes":echoes,"hits":hits,"resonance":1,"charge_spent":1}));
+        }
+        if let Some(dir) = std::env::var_os("FINISH_EVIDENCE") {
+            std::fs::write(
+                std::path::PathBuf::from(dir).join("pusher-echo-cards.json"),
+                serde_json::to_string_pretty(&rows).unwrap() + "\n",
+            )
+            .unwrap();
+        }
+    }
+
+    #[test]
     fn rift_thresholds_spare_allies_until_critical_and_only_hit_critical_objectives() {
         for radius in [599., 600., 799., 800., 801.] {
             let mut g = crate::game::tests::room("complex", Mode::Sandbox, 7);
