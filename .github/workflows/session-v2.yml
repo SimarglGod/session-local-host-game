@@ -71,6 +71,7 @@ jobs:
       - run: node tests/finish-syserror.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки' dblock
       - run: node tests/finish-bezumets.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - run: node tests/finish-imaginary.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+      - run: node tests/finish-homework-visual.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - name: Verify the shipped rescue HUD with actual game snapshots
         run: |
           New-Item -ItemType Directory -Force tests/_browser/rescue-hud
@@ -102,6 +103,8 @@ jobs:
             tests/_browser/imaginary/imaginary-webgl.json
             tests/_browser/imaginary/ghost.png
             tests/_browser/imaginary/solid.png
+            tests/_browser/homework/pulse.png
+            tests/_browser/homework/homework-webgl.json
             tests/_browser/rescue-hud/rescue-hud.json
             tests/_browser/rescue-hud/rescue-half.png
             paired-talents.json

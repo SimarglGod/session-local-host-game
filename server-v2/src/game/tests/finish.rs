@@ -431,7 +431,17 @@ fn homework_pulse_tracks_its_source_and_does_not_stack() {
             (hit(g, 120) - normal).abs() < 0.001,
             "buffed before two seconds"
         );
+        assert!(!g.field.lines.iter().any(|l| l.kind == "homework_pulse"));
         hit(g, 129);
+        assert!(g.field.lines.iter().any(|l| {
+            l.kind == "homework_pulse" && l.width == 330. && l.until == 129 + HZ / 2
+        }));
+        let ally = &g.enemies[1];
+        assert!(g.field.lines.iter().any(|l| {
+            l.kind == "homework_link"
+                && l.end == [ally.x, ally.y]
+                && l.until == 129 + HZ / 4
+        }));
     }
     let single = hit(&mut one, 175);
     let two = hit(&mut both, 175);
@@ -441,8 +451,12 @@ fn homework_pulse_tracks_its_source_and_does_not_stack() {
         "normal {normal}, single {single}"
     );
     assert!((two - single).abs() < 0.001);
+    let first = both.enemies[0].id;
+    let second = both.enemies[2].id;
     both.enemies[0].hp = 0.;
     both.split_mobs();
+    assert!(!both.field.lines.iter().any(|l| l.source == Some(first)));
+    assert!(both.field.lines.iter().any(|l| l.source == Some(second)));
     let remaining = hit(&mut both, 230);
     assert!((remaining - single).abs() < 0.001);
     both.enemies[2].hp = 0.;

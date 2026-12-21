@@ -1,0 +1,73 @@
+// Confirm a real homework cast paints its authored pulse and delivery links.
+const {chromium}=require('playwright');
+const {spawn}=require('node:child_process');
+const {once}=require('node:events');
+const {join,resolve}=require('node:path');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const out=process.env.SESSION_QA_OUTPUT||'tests/_browser/homework';
+fs.mkdirSync(out,{recursive:true});
+(async()=>{
+  const server=spawn(resolve(process.argv[2]),['127.0.0.1:0'],{windowsHide:true,cwd:process.argv[3]||process.cwd()});
+  let browser;
+  try {
+    const address=(await once(server.stdout,'data'))[0].toString().trim().split(' ').pop();
+    browser=await chromium.launch({executablePath:process.env.SESSION_CHROMIUM,
+      args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+    const page=await browser.newPage({viewport:{width:1366,height:768}});
+    const errors=[];
+    page.on('pageerror',err=>errors.push(err.message));
+    await page.goto(address);
+    await page.selectOption('#modeChoice','sandbox');
+    await page.waitForFunction(()=>state?.mode==='sandbox');
+    await page.locator('.slot').first().click();
+    await page.click('#ready');
+    await page.click('#start');
+    await page.waitForFunction(()=>state?.phase==='practice'&&me.class===0&&G.render.mode==='webgl2'&&lastFrame>0);
+    const prev=await page.evaluate(()=>{
+      const r=G.render, original=r.spr;
+      const pulse=r.col('#bf9df9'), link=r.col('#ecd7ff');
+      window.homeworkPaint={};
+      r.spr=function(sprite,x,y,w,h,angle,color,alpha,...rest){
+        if(state&&(color===pulse||color===link)){
+          const key=color===pulse?'pulse':'link';
+          if(!homeworkPaint[key])homeworkPaint[key]={
+            tick:state.tick,x,y,w,h,alpha,kind:color===pulse?'ring':'segment',
+            sprite:color===pulse?sprite===G.atlas.sprites.ring:sprite===G.atlas.sprites.white,
+            live:state.field.lines.filter(l=>l.kind==='homework_'+key).length,
+          };
+        }
+        return original.call(this,sprite,x,y,w,h,angle,color,alpha,...rest);
+      };
+      command('scenario',{case:{map:'campus',count:2,enemy:'homework',
+        point:[me.x+255,me.y],wave:1,seed:211,difficulty:1,trace:true}});
+      return state.session;
+    });
+    await page.waitForFunction(prev=>state.session!==prev&&state.tick>=64,prev);
+    const early=await page.evaluate(()=>({
+      enemyCount:state.enemies.filter(e=>e.art==='homework').length,
+      lines:state.field.lines.filter(l=>l.kind.startsWith('homework_')).length,
+      painted:Object.keys(homeworkPaint).length,
+    }));
+    assert.deepEqual(early,{enemyCount:2,lines:0,painted:0});
+    await page.waitForFunction(()=>homeworkPaint.pulse&&homeworkPaint.link);
+    await page.evaluate(()=>command('pause',{value:true}));
+    await page.waitForFunction(()=>state.paused);
+    await page.screenshot({path:join(out,'pulse.png')});
+    const paint=await page.evaluate(()=>({...homeworkPaint,mode:G.render.mode}));
+    assert.equal(paint.mode,'webgl2');
+    assert.ok(paint.pulse.sprite&&paint.link.sprite);
+    assert.ok(paint.pulse.tick>=128&&paint.pulse.tick<=146);
+    assert.ok(paint.pulse.w>470&&paint.pulse.alpha>0);
+    assert.ok(paint.link.w>10&&paint.link.h===3&&paint.link.alpha>0);
+    assert.equal(paint.pulse.live,2);
+    assert.equal(paint.link.live,2);
+    await page.evaluate(()=>command('pause',{value:false}));
+    await page.waitForFunction(()=>state.tick>=172);
+    const expired=await page.evaluate(()=>state.field.lines.every(l=>!l.kind.startsWith('homework_')));
+    assert.equal(expired,true);
+    assert.deepEqual(errors,[]);
+    fs.writeFileSync(join(out,'homework-webgl.json'),JSON.stringify({early,paint,expired},null,2)+'\n');
+    console.log('PASS Homework: live WebGL support range, links and expiration');
+  } finally {await browser?.close();server.kill();}
+})().catch(err=>{console.error(err);process.exitCode=1;});

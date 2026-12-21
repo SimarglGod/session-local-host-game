@@ -379,6 +379,10 @@ impl Game {
             .map(|e| e.id)
             .collect();
         if !expired_homework.is_empty() {
+            self.field.lines.retain(|line| {
+                !matches!(line.kind, "homework_pulse" | "homework_link")
+                    || line.source.is_none_or(|id| !expired_homework.contains(&id))
+            });
             for e in &mut self.enemies {
                 e.motion
                     .brain
@@ -1899,6 +1903,7 @@ impl Game {
             }
         }
         for (source, [x, y], radius, duration, power, haste) in homework_pulses {
+            let mut shown = 0;
             for recipient in &mut self.enemies {
                 let links = &mut recipient.motion.brain.homework;
                 links.retain(|link| link.source != source);
@@ -1914,7 +1919,29 @@ impl Game {
                         power,
                         haste,
                     });
+                    // Bound the transient display cost, not the number of buffs.
+                    if shown < 8 {
+                        self.field.lines.push(specialists::Line {
+                            source: Some(source),
+                            start: [x, y],
+                            end: [recipient.x, recipient.y],
+                            width: 3.,
+                            kind: "homework_link",
+                            until: now + HZ / 4,
+                        });
+                        shown += 1;
+                    }
                 }
+            }
+            if shown > 0 {
+                self.field.lines.push(specialists::Line {
+                    source: Some(source),
+                    start: [x, y],
+                    end: [x, y],
+                    width: radius,
+                    kind: "homework_pulse",
+                    until: now + HZ / 2,
+                });
             }
         }
         for (id, x, y, r, delay, damage) in zones {
