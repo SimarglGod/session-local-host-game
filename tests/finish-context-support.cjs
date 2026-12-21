@@ -27,6 +27,8 @@ const cases=[
   {name:'combat-no',card:0,kind:'combat'},{name:'combat',card:47,kind:'combat'},
   {name:'amplified',card:56,kind:'combat'},
   {name:'support-tradeoff',card:90,kind:'combat'},
+  {name:'legend-support',card:10,boss:true,kind:'combat'},
+  {name:'ally-echo-no',card:0,kind:'echo'},{name:'ally-echo',card:6,boss:true,kind:'echo'},
   {name:'linger-no',card:47,kind:'linger'},{name:'linger',card:57,kind:'linger'},
   {name:'move-no',card:0,kind:'move'},{name:'move',card:48,kind:'move'},
   {name:'armor-no',card:0,kind:'armor'},{name:'armor',card:49,kind:'armor'},
@@ -54,16 +56,18 @@ async function supportAuras(url,output=process.env.SESSION_SUPPORT_OUTPUT||'test
     const peer=s=>s.players?.find(p=>p.id===b.hello.id);
     const selected=process.env.SESSION_SUPPORT_ONLY==='defense'?cases.filter(c=>['resist','projectile'].includes(c.kind))
       :process.env.SESSION_SUPPORT_ONLY==='tradeoff'?cases.filter(c=>['combat','support-tradeoff'].includes(c.name))
-      :process.env.SESSION_SUPPORT_ONLY==='rate'?cases.filter(c=>c.kind==='rate'):cases;
+      :process.env.SESSION_SUPPORT_ONLY==='rate'?cases.filter(c=>c.kind==='rate')
+      :process.env.SESSION_SUPPORT_ONLY==='legend'?cases.filter(c=>c.boss||['combat-no','combat','ally-echo-no'].includes(c.name)):cases;
     for(const [i,c] of selected.entries()){
       const session=base.session+i+1;
       const combat=c.kind==='combat';
       const linger=c.kind==='linger';
+      const echo=c.kind==='echo';
       const armor=c.kind==='armor'||c.kind==='regen';
       const resist=c.kind==='resist', projectile=c.kind==='projectile';
-      a.send(session-1,'scenario',{case:{map:'campus',count:(combat||armor||linger||resist||projectile)?1:0,wave:1,difficulty:1,enemy:resist?'syserror':projectile?'ufo':'reptiloid',
-        trace:true,stationary:combat||linger,seed:211,hp:5000,armor:0,point:combat?[1900,2287]:linger?[1730,2287]:resist||projectile?[1617,2287]:[1967,2350]}});
-      const key='context.wave.'+String(c.card).padStart(3,'0');
+      a.send(session-1,'scenario',{case:{map:'campus',count:(combat||armor||linger||resist||projectile||echo)?1:0,wave:1,difficulty:1,enemy:resist?'syserror':projectile?'ufo':'reptiloid',
+        trace:true,stationary:combat||linger||echo,seed:211,hp:5000,armor:0,point:combat?[1900,2287]:echo?[1967,2400]:linger?[1730,2287]:resist||projectile?[1617,2287]:[1967,2350]}});
+      const key='context.'+(c.boss?'boss.':'wave.')+String(c.card).padStart(3,'0');
       if([56,57,90].includes(c.card))a.send(session,'level',{player:a.hello.id,talent:'context.wave.047',level:1,prepare:false});
       const level=c.level??Number(!!c.card);
       if(level)a.send(session,'level',{player:a.hello.id,talent:key,level,prepare:false});
@@ -79,6 +83,12 @@ async function supportAuras(url,output=process.env.SESSION_SUPPORT_OUTPUT||'test
         const t=await a.read(s=>s.session===session&&s.op==='lab_report');
         row.bullet=t.events.find(e=>e.kind==='impact'&&e.owner===b.hello.id&&e.attack==='bullet')?.hp;
         row.aura=t.events.find(e=>e.kind==='impact'&&e.owner===a.hello.id&&e.attack==='aura')?.hp;
+      }
+      if(echo){
+        await a.read(s=>s.session===session&&s.tick>=108);
+        a.send(session,'report');
+        const t=await a.read(s=>s.session===session&&s.op==='lab_report');
+        row.echo=t.events.filter(e=>e.kind==='impact'&&e.owner===a.hello.id).map(e=>[e.tick,e.attack,e.hp]);
       }
       if(linger){
         let seq=1;
@@ -176,6 +186,14 @@ async function supportAuras(url,output=process.env.SESSION_SUPPORT_OUTPUT||'test
     }
     const r=Object.fromEntries(report.map(row=>[row.name,row]));
     const near=(got,want,tolerance=.003)=>assert.ok(Math.abs(got-want)<=tolerance,JSON.stringify({got,want}));
+    if(r['legend-support']){
+      near(r['combat-no'].bullet,10);
+      near(r.combat.bullet,11);
+      near(r['legend-support'].bullet,12);
+      near(r['legend-support'].aura,19.2);
+      assert.deepEqual(r['ally-echo-no'].echo,[]);
+      assert.deepEqual(r['ally-echo'].echo,[32,64,96].map(t=>[t,'impact',8]));
+    }
     if(r['support-tradeoff']){
       near(r['support-tradeoff'].bullet,12);
       near(r['support-tradeoff'].aura,13.44);
@@ -263,6 +281,6 @@ if(require.main===module){
   }
   (async()=>{
     if(process.env.SESSION_SUPPORT_ONLY!=='solo')await live(supportAuras);
-    if(!['pair','defense','tradeoff','rate'].includes(process.env.SESSION_SUPPORT_ONLY))await live(soloAura);
+    if(!['pair','defense','tradeoff','rate','legend'].includes(process.env.SESSION_SUPPORT_ONLY))await live(soloAura);
   })().catch(err=>{console.error(err);process.exitCode=1;});
 }

@@ -1,0 +1,1156 @@
+{
+  "solo": [
+    {
+      "name": "growth",
+      "card": 1,
+      "x": 2080,
+      "hp": 15,
+      "horizon": 304,
+      "enabled": false,
+      "maxRadius": 180,
+      "lastRadius": 180,
+      "peakShield": 0,
+      "playerHp": 140,
+      "hits": [
+        [
+          32,
+          "aura",
+          15,
+          16,
+          106
+        ]
+      ],
+      "incoming": [],
+      "deaths": [
+        [
+          32,
+          106
+        ]
+      ],
+      "ringStarts": [],
+      "peakEchoes": 0
+    },
+    {
+      "name": "growth",
+      "card": 1,
+      "x": 2080,
+      "hp": 15,
+      "horizon": 304,
+      "enabled": true,
+      "maxRadius": 184.44511,
+      "lastRadius": 180,
+      "peakShield": 0,
+      "playerHp": 140,
+      "hits": [
+        [
+          32,
+          "aura",
+          15,
+          16,
+          106
+        ]
+      ],
+      "incoming": [],
+      "deaths": [
+        [
+          32,
+          106
+        ]
+      ],
+      "ringStarts": [],
+      "peakEchoes": 0
+    },
+    {
+      "name": "spin",
+      "card": 2,
+      "x": 1900,
+      "prereq": [
+        "context.wave.015"
+      ],
+      "input": "primary",
+      "horizon": 120,
+      "enabled": false,
+      "maxRadius": 357.18753,
+      "lastRadius": 180,
+      "peakShield": 0,
+      "playerHp": 140,
+      "hits": [
+        [
+          32,
+          "aura",
+          16,
+          16,
+          106
+        ],
+        [
+          64,
+          "aura",
+          16,
+          16,
+          106
+        ],
+        [
+          96,
+          "aura",
+          16,
+          16,
+          106
+        ]
+      ],
+      "incoming": [],
+      "deaths": [],
+      "ringStarts": [],
+      "peakEchoes": 0
+    },
+    {
+      "name": "spin",
+      "card": 2,
+      "x": 1900,
+      "prereq": [
+        "context.wave.015"
+      ],
+      "input": "primary",
+      "horizon": 120,
+      "enabled": true,
+      "maxRadius": 357.18753,
+      "lastRadius": 180,
+      "peakShield": 0,
+      "playerHp": 140,
+      "hits": [
+        [
+          25,
+          "strip",
+          105,
+          105,
+          106
+        ],
+        [
+          32,
+          "aura",
+          16,
+          16,
+          106
+        ],
+        [
+          64,
+          "aura",
+          16,
+          16,
+          106
+        ],
+        [
+          96,
+          "aura",
+          16,
+          16,
+          106
+        ]
+      ],
+      "incoming": [],
+      "deaths": [],
+      "ringStarts": [],
+      "peakEchoes": 0
+    },
+    {
+      "name": "collapse",
+      "card": 3,
+      "x": 2290,
+      "input": "primary",
+      "horizon": 130,
+      "enabled": false,
+      "maxRadius": 357.18753,
+      "lastRadius": 180,
+      "peakShield": 0,
+      "playerHp": 140,
+      "hits": [
+        [
+          32,
+          "aura",
+          16,
+          16,
+          106
+        ]
+      ],
+      "incoming": [],
+      "deaths": [],
+      "ringStarts": [],
+      "peakEchoes": 0
+    },
+    {
+      "name": "collapse",
+      "card": 3,
+      "x": 2290,
+      "input": "primary",
+      "horizon": 130,
+      "enabled": true,
+      "maxRadius": 357.18753,
+      "lastRadius": 180,
+      "peakShield": 0,
+      "playerHp": 140,
+      "hits": [
+        [
+          32,
+          "aura",
+          16,
+          16,
+          106
+        ],
+        [
+          78,
+          "impact",
+          48,
+          48,
+          106
+        ]
+      ],
+      "incoming": [],
+      "deaths": [],
+      "ringStarts": [],
+      "peakEchoes": 0
+    },
+    {
+      "name": "resonance",
+      "card": 4,
+      "x": 2145,
+      "prereq": [
+        "context.wave.004"
+      ],
+      "horizon": 255,
+      "enabled": false,
+      "maxRadius": 180,
+      "lastRadius": 180,
+      "peakShield": 0,
+      "playerHp": 140,
+      "hits": [
+        [
+          1,
+          "orb",
+          20,
+          20,
+          106
+        ],
+        [
+          32,
+          "aura",
+          16,
+          16,
+          106
+        ],
+        [
+          64,
+          "aura",
+          16,
+          16,
+          106
+        ],
+        [
+          96,
+          "aura",
+          16,
+          16,
+          106
+        ],
+        [
+          128,
+          "aura",
+          16,
+          16,
+          106
+        ],
+        [
+          160,
+          "aura",
+          16,
+          16,
+          106
+        ],
+        [
+          192,
+          "aura",
+          16,
+          16,
+          106
+        ],
+        [
+          224,
+          "aura",
+          16,
+          16,
+          106
+        ],
+        [
+          249,
+          "orb",
+          20,
+          20,
+          106
+        ],
+        [
+          256,
+          "aura",
+          16,
+          16,
+          106
+        ]
+      ],
+      "incoming": [],
+      "deaths": [],
+      "ringStarts": [],
+      "peakEchoes": 0
+    },
+    {
+      "name": "resonance",
+      "card": 4,
+      "x": 2145,
+      "prereq": [
+        "context.wave.004"
+      ],
+      "horizon": 255,
+      "enabled": true,
+      "maxRadius": 180,
+      "lastRadius": 180,
+      "peakShield": 0,
+      "playerHp": 140,
+      "hits": [
+        [
+          1,
+          "orb",
+          40,
+          40,
+          106
+        ],
+        [
+          32,
+          "aura",
+          16,
+          16,
+          106
+        ],
+        [
+          64,
+          "aura",
+          16,
+          16,
+          106
+        ],
+        [
+          96,
+          "aura",
+          16,
+          16,
+          106
+        ],
+        [
+          128,
+          "aura",
+          16,
+          16,
+          106
+        ],
+        [
+          160,
+          "aura",
+          16,
+          16,
+          106
+        ],
+        [
+          192,
+          "aura",
+          16,
+          16,
+          106
+        ],
+        [
+          224,
+          "aura",
+          16,
+          16,
+          106
+        ],
+        [
+          229,
+          "impact",
+          25,
+          25,
+          106
+        ],
+        [
+          249,
+          "orb",
+          40,
+          40,
+          106
+        ],
+        [
+          256,
+          "aura",
+          16,
+          16,
+          106
+        ]
+      ],
+      "incoming": [],
+      "deaths": [],
+      "ringStarts": [
+        192
+      ],
+      "peakEchoes": 0
+    },
+    {
+      "name": "afterimage",
+      "card": 5,
+      "x": 2222,
+      "hp": 15,
+      "count": 2,
+      "horizon": 206,
+      "enabled": false,
+      "maxRadius": 180,
+      "lastRadius": 180,
+      "peakShield": 0,
+      "playerHp": 140,
+      "hits": [
+        [
+          32,
+          "aura",
+          15,
+          16,
+          107
+        ]
+      ],
+      "incoming": [],
+      "deaths": [
+        [
+          32,
+          107
+        ]
+      ],
+      "ringStarts": [],
+      "peakEchoes": 0
+    },
+    {
+      "name": "afterimage",
+      "card": 5,
+      "x": 2222,
+      "hp": 15,
+      "count": 2,
+      "horizon": 206,
+      "enabled": true,
+      "maxRadius": 180,
+      "lastRadius": 180,
+      "peakShield": 0,
+      "playerHp": 140,
+      "hits": [
+        [
+          32,
+          "aura",
+          15,
+          16,
+          107
+        ],
+        [
+          32,
+          "impact",
+          8,
+          8,
+          106
+        ],
+        [
+          64,
+          "impact",
+          7,
+          8,
+          106
+        ]
+      ],
+      "incoming": [],
+      "deaths": [
+        [
+          32,
+          107
+        ],
+        [
+          64,
+          106
+        ]
+      ],
+      "ringStarts": [],
+      "peakEchoes": 1
+    },
+    {
+      "name": "team-echo",
+      "card": 6,
+      "x": 1770,
+      "y": 2200,
+      "prereq": [
+        "context.shop.001"
+      ],
+      "horizon": 124,
+      "enabled": false,
+      "maxRadius": 193.0285,
+      "lastRadius": 193.0285,
+      "peakShield": 0,
+      "playerHp": 140,
+      "hits": [],
+      "incoming": [],
+      "deaths": [],
+      "ringStarts": [],
+      "peakEchoes": 0
+    },
+    {
+      "name": "team-echo",
+      "card": 6,
+      "x": 1770,
+      "y": 2200,
+      "prereq": [
+        "context.shop.001"
+      ],
+      "horizon": 124,
+      "enabled": true,
+      "maxRadius": 193.0285,
+      "lastRadius": 193.0285,
+      "peakShield": 0,
+      "playerHp": 140,
+      "hits": [
+        [
+          32,
+          "impact",
+          8,
+          8,
+          106
+        ],
+        [
+          64,
+          "impact",
+          8,
+          8,
+          106
+        ],
+        [
+          96,
+          "impact",
+          8,
+          8,
+          106
+        ]
+      ],
+      "incoming": [],
+      "deaths": [],
+      "ringStarts": [],
+      "peakEchoes": 1
+    },
+    {
+      "name": "build-up",
+      "card": 8,
+      "x": 2290,
+      "prereq": [
+        "context.wave.069"
+      ],
+      "input": "overload-repeat",
+      "horizon": 264,
+      "enabled": false,
+      "recast": true,
+      "maxRadius": 540,
+      "lastRadius": 540,
+      "peakShield": 0,
+      "playerHp": 140,
+      "hits": [
+        [
+          32,
+          "aura",
+          16,
+          16,
+          106
+        ],
+        [
+          64,
+          "aura",
+          16,
+          16,
+          106
+        ],
+        [
+          96,
+          "aura",
+          16,
+          16,
+          106
+        ],
+        [
+          128,
+          "aura",
+          16,
+          16,
+          106
+        ],
+        [
+          160,
+          "aura",
+          16,
+          16,
+          106
+        ],
+        [
+          224,
+          "aura",
+          16,
+          16,
+          106
+        ],
+        [
+          256,
+          "aura",
+          16,
+          16,
+          106
+        ]
+      ],
+      "incoming": [],
+      "deaths": [],
+      "ringStarts": [],
+      "peakEchoes": 0
+    },
+    {
+      "name": "build-up",
+      "card": 8,
+      "x": 2290,
+      "prereq": [
+        "context.wave.069"
+      ],
+      "input": "overload-repeat",
+      "horizon": 264,
+      "enabled": true,
+      "recast": true,
+      "maxRadius": 540,
+      "lastRadius": 540,
+      "peakShield": 0,
+      "playerHp": 140,
+      "hits": [
+        [
+          32,
+          "aura",
+          16,
+          16,
+          106
+        ],
+        [
+          64,
+          "aura",
+          17.60009765625,
+          17.600000381469727,
+          106
+        ],
+        [
+          96,
+          "aura",
+          17.60009765625,
+          17.600000381469727,
+          106
+        ],
+        [
+          128,
+          "aura",
+          19.2001953125,
+          19.200000762939453,
+          106
+        ],
+        [
+          160,
+          "aura",
+          19.2001953125,
+          19.200000762939453,
+          106
+        ],
+        [
+          224,
+          "aura",
+          16,
+          16,
+          106
+        ],
+        [
+          256,
+          "aura",
+          16,
+          16,
+          106
+        ]
+      ],
+      "incoming": [],
+      "deaths": [],
+      "ringStarts": [],
+      "peakEchoes": 0
+    },
+    {
+      "name": "adaptive",
+      "card": 9,
+      "x": 2080,
+      "dynamic": true,
+      "horizon": 204,
+      "enabled": false,
+      "maxRadius": 180,
+      "lastRadius": 180,
+      "peakShield": 0,
+      "playerHp": 115.5298,
+      "hits": [
+        [
+          32,
+          "aura",
+          16,
+          16,
+          106
+        ],
+        [
+          64,
+          "aura",
+          16,
+          16,
+          106
+        ],
+        [
+          96,
+          "aura",
+          16,
+          16,
+          106
+        ],
+        [
+          128,
+          "aura",
+          16,
+          16,
+          106
+        ],
+        [
+          160,
+          "aura",
+          16,
+          16,
+          106
+        ],
+        [
+          192,
+          "aura",
+          16,
+          16,
+          106
+        ]
+      ],
+      "incoming": [
+        [
+          20,
+          7.017543792724609
+        ],
+        [
+          72,
+          7.017543792724609
+        ],
+        [
+          124,
+          7.017543792724609
+        ],
+        [
+          176,
+          7.017543792724609
+        ]
+      ],
+      "deaths": [],
+      "ringStarts": [],
+      "peakEchoes": 0
+    },
+    {
+      "name": "adaptive",
+      "card": 9,
+      "x": 2080,
+      "dynamic": true,
+      "horizon": 204,
+      "enabled": true,
+      "maxRadius": 180,
+      "lastRadius": 180,
+      "peakShield": 0,
+      "playerHp": 117.20659,
+      "hits": [
+        [
+          32,
+          "aura",
+          16,
+          16,
+          106
+        ],
+        [
+          64,
+          "aura",
+          16,
+          16,
+          106
+        ],
+        [
+          96,
+          "aura",
+          16,
+          16,
+          106
+        ],
+        [
+          128,
+          "aura",
+          16,
+          16,
+          106
+        ],
+        [
+          160,
+          "aura",
+          16,
+          16,
+          106
+        ],
+        [
+          192,
+          "aura",
+          16,
+          16,
+          106
+        ]
+      ],
+      "incoming": [
+        [
+          20,
+          7.017543792724609
+        ],
+        [
+          72,
+          6.722689151763916
+        ],
+        [
+          124,
+          6.451612949371338
+        ],
+        [
+          176,
+          6.201550483703613
+        ]
+      ],
+      "deaths": [],
+      "ringStarts": [],
+      "peakEchoes": 0
+    },
+    {
+      "name": "excess",
+      "card": 11,
+      "x": 2080,
+      "dynamic": true,
+      "prereq": [
+        "context.wave.075"
+      ],
+      "input": "heal",
+      "horizon": 92,
+      "enabled": false,
+      "injured": 132.98245,
+      "immediateShield": 0,
+      "immediateHp": 140,
+      "maxRadius": 180,
+      "lastRadius": 180,
+      "peakShield": 0,
+      "playerHp": 132.98245,
+      "hits": [
+        [
+          32,
+          "aura",
+          16,
+          16,
+          106
+        ],
+        [
+          64,
+          "aura",
+          16,
+          16,
+          106
+        ]
+      ],
+      "incoming": [
+        [
+          20,
+          7.017543792724609
+        ],
+        [
+          72,
+          7.017543792724609
+        ]
+      ],
+      "deaths": [],
+      "ringStarts": [],
+      "peakEchoes": 0
+    },
+    {
+      "name": "excess",
+      "card": 11,
+      "x": 2080,
+      "dynamic": true,
+      "prereq": [
+        "context.wave.075"
+      ],
+      "input": "heal",
+      "horizon": 92,
+      "enabled": true,
+      "injured": 132.98245,
+      "immediateShield": 6.9824524,
+      "immediateHp": 140,
+      "maxRadius": 180,
+      "lastRadius": 180,
+      "peakShield": 8.182452,
+      "playerHp": 140,
+      "hits": [
+        [
+          32,
+          "aura",
+          16,
+          16,
+          106
+        ],
+        [
+          64,
+          "aura",
+          16,
+          16,
+          106
+        ]
+      ],
+      "incoming": [
+        [
+          20,
+          7.017543792724609
+        ],
+        [
+          72,
+          7.017543792724609
+        ]
+      ],
+      "deaths": [],
+      "ringStarts": [],
+      "peakEchoes": 0
+    },
+    {
+      "name": "synchronize",
+      "card": 12,
+      "x": 2080,
+      "count": 0,
+      "input": "sync",
+      "horizon": 60,
+      "enabled": false,
+      "firstAlt": 769,
+      "afterShift": 769,
+      "shift": 395,
+      "maxRadius": 540,
+      "lastRadius": 540,
+      "peakShield": 0,
+      "playerHp": 140,
+      "hits": [],
+      "incoming": [],
+      "deaths": [],
+      "ringStarts": [],
+      "peakEchoes": 0
+    },
+    {
+      "name": "synchronize",
+      "card": 12,
+      "x": 2080,
+      "count": 0,
+      "input": "sync",
+      "horizon": 60,
+      "enabled": true,
+      "firstAlt": 769,
+      "afterShift": 577,
+      "shift": 395,
+      "maxRadius": 540,
+      "lastRadius": 540,
+      "peakShield": 0,
+      "playerHp": 140,
+      "hits": [],
+      "incoming": [],
+      "deaths": [],
+      "ringStarts": [],
+      "peakEchoes": 0
+    },
+    {
+      "name": "synchronize-reverse",
+      "card": 12,
+      "x": 2080,
+      "count": 0,
+      "input": "sync-reverse",
+      "horizon": 60,
+      "enabled": false,
+      "firstShift": 385,
+      "afterAlt": 385,
+      "maxRadius": 540,
+      "lastRadius": 540,
+      "peakShield": 0,
+      "playerHp": 140,
+      "hits": [],
+      "incoming": [],
+      "deaths": [],
+      "ringStarts": [],
+      "peakEchoes": 0
+    },
+    {
+      "name": "synchronize-reverse",
+      "card": 12,
+      "x": 2080,
+      "count": 0,
+      "input": "sync-reverse",
+      "horizon": 60,
+      "enabled": true,
+      "firstShift": 385,
+      "afterAlt": 193,
+      "maxRadius": 540,
+      "lastRadius": 540,
+      "peakShield": 0,
+      "playerHp": 140,
+      "hits": [],
+      "incoming": [],
+      "deaths": [],
+      "ringStarts": [],
+      "peakEchoes": 0
+    },
+    {
+      "name": "victory",
+      "card": 14,
+      "x": 2222,
+      "hp": 15,
+      "count": 2,
+      "input": "victory",
+      "horizon": 130,
+      "enabled": false,
+      "maxRadius": 540,
+      "lastRadius": 540,
+      "peakShield": 0,
+      "playerHp": 140,
+      "hits": [
+        [
+          32,
+          "aura",
+          15,
+          16,
+          107
+        ],
+        [
+          64,
+          "aura",
+          15,
+          16,
+          106
+        ]
+      ],
+      "incoming": [],
+      "deaths": [
+        [
+          32,
+          107
+        ],
+        [
+          64,
+          106
+        ]
+      ],
+      "ringStarts": [],
+      "peakEchoes": 0
+    },
+    {
+      "name": "victory",
+      "card": 14,
+      "x": 2222,
+      "hp": 15,
+      "count": 2,
+      "input": "victory",
+      "horizon": 130,
+      "enabled": true,
+      "maxRadius": 540,
+      "lastRadius": 540,
+      "peakShield": 0,
+      "playerHp": 140,
+      "hits": [
+        [
+          32,
+          "aura",
+          15,
+          16,
+          107
+        ],
+        [
+          64,
+          "aura",
+          15,
+          20.799999237060547,
+          106
+        ]
+      ],
+      "incoming": [],
+      "deaths": [
+        [
+          32,
+          107
+        ],
+        [
+          64,
+          106
+        ]
+      ],
+      "ringStarts": [],
+      "peakEchoes": 0
+    }
+  ],
+  "coop": [
+    {
+      "name": "combat-no",
+      "card": 0,
+      "kind": "combat",
+      "bullet": 10,
+      "aura": 16
+    },
+    {
+      "name": "combat",
+      "card": 47,
+      "kind": "combat",
+      "bullet": 11,
+      "aura": 17.60009765625
+    },
+    {
+      "name": "legend-support",
+      "card": 10,
+      "boss": true,
+      "kind": "combat",
+      "bullet": 12,
+      "aura": 19.2001953125
+    },
+    {
+      "name": "ally-echo-no",
+      "card": 0,
+      "kind": "echo",
+      "echo": []
+    },
+    {
+      "name": "ally-echo",
+      "card": 6,
+      "boss": true,
+      "kind": "echo",
+      "echo": [
+        [
+          32,
+          "impact",
+          8
+        ],
+        [
+          64,
+          "impact",
+          8
+        ],
+        [
+          96,
+          "impact",
+          8
+        ]
+      ]
+    }
+  ]
+}
