@@ -91,7 +91,21 @@ pub(super) struct Brain {
     grid_anchor: [f32; 2],
     velocity: [f32; 2],
     born: u32,
+    imaginary_ground: [f32; 2],
     variance: Variance,
+}
+impl Brain {
+    pub(super) fn initialize_imaginary(&mut self, now: u32, point: [f32; 2]) {
+        self.born = now;
+        self.imaginary_ground = point;
+    }
+    pub(super) fn imaginary_phased(&self, now: u32) -> bool {
+        let config = &profiles()["imaginary"];
+        now.saturating_sub(self.born).saturating_sub(1) / ticks(config.n("period", 2.4)) % 2 == 0
+    }
+}
+pub(super) fn imaginary_resistance() -> f32 {
+    profiles()["imaginary"].n("resist", 0.5)
 }
 #[derive(Default)]
 struct Variance {
@@ -241,6 +255,7 @@ impl Game {
                     motion.brain.expire = self.tick + ticks(t.n("life", 30.));
                 }
                 self.enemies.push(Enemy {
+                    spectral: false,
                     id: self.next,
                     art,
                     x,
@@ -673,8 +688,22 @@ impl Game {
             let Some(t) = profiles().get(e.art) else {
                 continue;
             };
-            let pos = [e.x, e.y];
             let b = &mut e.motion.brain;
+            let imaginary = e.art == "imaginary";
+            let imaginary_phased = imaginary && b.imaginary_phased(now);
+            if imaginary {
+                if e.spectral != imaginary_phased {
+                    b.detour = false;
+                    b.velocity = [0.; 2];
+                }
+                e.spectral = imaginary_phased;
+                if !e.spectral && !self.map.free(e.x, e.y, e.r) {
+                    // Materializing inside a wall returns to the last legal point,
+                    // not through the other side of a wall the ghost didn't clear.
+                    (e.x, e.y) = (b.imaginary_ground[0], b.imaginary_ground[1]);
+                }
+            }
+            let pos = [e.x, e.y];
             if e.art == "matrix" && b.matrix_links > 0 {
                 // An outline marks resistance, not an extra pool of shield HP.
                 self.field.lines.push(specialists::Line {
@@ -846,7 +875,7 @@ impl Game {
             let d = distance(x, y);
             let gap = d - r - e.r;
             let aim = (y - e.y).atan2(x - e.x);
-            let ghost = t.flags & 8 != 0;
+            let ghost = t.flags & 8 != 0 || imaginary_phased;
             b.homework.retain(|b| b.until > now);
             let generic = if now < b.buff {
                 (b.power, b.haste)
@@ -861,7 +890,12 @@ impl Game {
                 * (1. - e.status.suppressed)
                 * self.field.weakened.get(&e.id).copied().unwrap_or(1.)
                 * (1. + bonus);
-            let damage = (t.dmg + b.grown) * power;
+            let phase_power = if imaginary_phased {
+                t.n("dmg_mul", 0.6)
+            } else {
+                1.
+            };
+            let damage = (t.dmg + b.grown) * power * phase_power;
             let row = series(e.art);
             let variable = e.art == "randomvar";
             let infinite = e.art == "infinity";
@@ -907,7 +941,13 @@ impl Game {
                 b.detour = false;
             }
             let side = if e.id % 2 == 0 { 1. } else { -1. };
-            if syserror {
+            if imaginary && !imaginary_phased {
+                if d < 220. {
+                    angle += TAU / 2.;
+                } else {
+                    stride *= 0.9;
+                }
+            } else if syserror {
                 if player_velocity.is_some()
                     && d <= far
                     && self.map.beam_length(pos, aim, d, 1.) >= d
@@ -953,7 +993,7 @@ impl Game {
                 angle += side * if d < near { TAU / 2. } else { TAU / 4. };
                 stride *= t.n("strafe", 0.6);
             }
-            if ghost {
+            if ghost && !imaginary_phased {
                 angle += side * 0.95;
             }
             let (route_aim, route_distance) = if e.art == "homework" {
@@ -1057,7 +1097,7 @@ impl Game {
                 zones.push((e.id, e.x, e.y, 120., 1, 30.));
                 continue;
             }
-            if now >= b.next_hit && t.flags & 40 == 0 {
+            if now >= b.next_hit && t.flags & 40 == 0 && !imaginary_phased {
                 let p = self
                     .players
                     .values_mut()
@@ -1331,7 +1371,7 @@ impl Game {
                         && (!(infinite || matrix) || self.map.beam_length(pos, aim, d, 2.) >= d)
                         && (d < 760.
                             || forced
-                            || ghost
+                            || ghost && !imaginary
                             || matches!(e.art, "homework" | "many")
                             || integral
                             || graph
@@ -1404,6 +1444,7 @@ impl Game {
                             flight: spam::Flight {
                                 ac: e.art == "acsource",
                                 power: (t.dmg + b.grown)
+                                    * phase_power
                                     * match e.art {
                                         "acsource" => 0.55,
                                         "capacitor" => 0.8,
@@ -1736,7 +1777,7 @@ impl Game {
                 }
                 angle = b.rush[0];
                 stride = t.n("hop_spd", t.n("dash_spd", stride * t.n("dash_mul", 2.3)));
-            } else if gap <= 1. && near == 0. && !ghost && !element {
+            } else if gap <= 1. && near == 0. && !ghost && !element && !imaginary {
                 continue;
             }
             // A failed straight step must not alternate with a successful step back
@@ -1812,6 +1853,9 @@ impl Game {
             if ghost || self.map.free(nx, ny, e.r) {
                 e.x = nx.clamp(e.r, self.map.w - e.r);
                 e.y = ny.clamp(e.r, self.map.h - e.r);
+                if imaginary && (!imaginary_phased || self.map.free(e.x, e.y, e.r)) {
+                    b.imaginary_ground = [e.x, e.y];
+                }
             }
         }
         for (id, [x, y], r, d, p, h, shield) in buffs {

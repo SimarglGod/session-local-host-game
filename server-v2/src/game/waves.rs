@@ -130,6 +130,7 @@ impl Game {
         }
         self.next += 1;
         self.enemies.push(Enemy {
+            spectral: false,
             signal: Default::default(),
             status: Default::default(),
             motion: Default::default(),

@@ -166,13 +166,18 @@ impl Game {
             self.mob_hp(t.hp)
         };
         self.next += 1;
+        let mut motion = Motion {
+            armor: profiles::armor(t.key),
+            ..Default::default()
+        };
+        if t.key == "imaginary" {
+            motion.brain.initialize_imaginary(self.tick, point);
+        }
         self.enemies.push(Enemy {
+            spectral: t.key == "imaginary",
             signal: Default::default(),
             status: Default::default(),
-            motion: Motion {
-                armor: profiles::armor(t.key),
-                ..Default::default()
-            },
+            motion,
             condition: Default::default(),
             id: self.next,
             art: t.key,

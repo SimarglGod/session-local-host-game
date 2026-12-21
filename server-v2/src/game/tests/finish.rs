@@ -730,6 +730,114 @@ fn exam_cross_allows_each_class_to_escape_along_real_map_walls() {
 }
 
 #[test]
+fn imaginary_alternates_wall_phasing_contact_and_resistance() {
+    fn scene(physical: bool, wall: bool) -> (f32, f32, f32, f32) {
+        let mut g = lab("imaginary");
+        g.map.rects.clear();
+        let [x, y] = [1800., 2050.];
+        if wall {
+            let cell = g.map.cell;
+            g.map
+                .rects
+                .push([(x + 20.) / cell, (y - 100.) / cell, 20. / cell, 200. / cell]);
+        }
+        let starting_age = if physical { 154 } else { 0 };
+        g.tick = starting_age;
+        if !wall {
+            g.scenario.as_mut().unwrap().attack = Some(0);
+        }
+        let e = &mut g.enemies[0];
+        (e.x, e.y, e.hp, e.max_hp) = (x, y, 1000., 1000.);
+        let p = g.players.get_mut(&1).unwrap();
+        p.spawn([x + if wall { 320. } else { 26. }, y]);
+        let player_hp = p.hp;
+        for _ in 0..if wall { 40 } else { 1 } {
+            g.step();
+        }
+        assert_eq!(
+            g.snapshot()["enemies"][0]["spectral"]
+                .as_bool()
+                .unwrap_or(false),
+            !physical
+        );
+        let e = &mut g.enemies[0];
+        let before = e.hp;
+        e.impact(g.tick, 1, 10., &mut g.journal);
+        let shot_power = g
+            .bullets
+            .iter()
+            .find(|shot| shot.owner == e.id)
+            .map_or(0., |shot| shot.flight.power);
+        (
+            e.x - x,
+            player_hp - g.players[&1].hp,
+            before - e.hp,
+            shot_power,
+        )
+    }
+    let phased = scene(false, true);
+    let solid = scene(true, true);
+    assert!(
+        phased.0 > 52. && solid.0 <= 8.001,
+        "{phased:?} vs {solid:?}"
+    );
+    let contact_phased = scene(false, false);
+    let contact_solid = scene(true, false);
+    assert!(contact_solid.1 > 0.);
+    assert_eq!(contact_phased.1, 0.);
+    assert_eq!((phased.2, solid.2), (5., 10.));
+    assert!((contact_phased.3 - 7.2).abs() < 0.001, "{contact_phased:?}");
+    assert_eq!(contact_solid.3, 12.);
+    evidence(
+        "imaginary-phases.json",
+        json!({
+            "ghost_wall_advance":phased.0,"physical_wall_advance":solid.0,
+            "ghost_contact_loss":contact_phased.1,"physical_contact_loss":contact_solid.1,
+            "ghost_received_loss":phased.2,"physical_received_loss":solid.2,
+            "ghost_shot_power":contact_phased.3,"physical_shot_power":contact_solid.3
+        }),
+    );
+}
+
+#[test]
+fn imaginary_materializes_outside_a_wall_and_uses_its_own_spawn_clock() {
+    let mut g = lab("imaginary");
+    let [x, y] = [1800., 2050.];
+    let cell = g.map.cell;
+    g.map.rects = vec![[
+        (x + 20.) / cell,
+        (y - 100.) / cell,
+        400. / cell,
+        200. / cell,
+    ]];
+    g.enemies.clear();
+    let idx = campaign::roster()
+        .iter()
+        .position(|e| e.key == "imaginary")
+        .unwrap();
+    g.spawn_profile(idx, [x, y]);
+    g.players.get_mut(&1).unwrap().spawn([x + 540., y]);
+    for _ in 0..154 {
+        g.step();
+    }
+    assert!(g.enemies[0].spectral);
+    assert!(!g.map.free(g.enemies[0].x, g.enemies[0].y, g.enemies[0].r));
+    g.spawn_profile(idx, [x, y + 145.]);
+    let first = g.enemies[0].id;
+    let second = g.enemies[1].id;
+    g.step();
+    assert_eq!(g.tick, 155);
+    assert_eq!([g.enemies[0].id, g.enemies[1].id], [first, second]);
+    assert!(!g.enemies[0].spectral && g.enemies[1].spectral);
+    assert!(g.map.free(g.enemies[0].x, g.enemies[0].y, g.enemies[0].r));
+    assert!(g.enemies[0].x < x + 20.);
+    while g.tick < 309 {
+        g.step();
+    }
+    assert!(g.enemies[0].spectral && !g.enemies[1].spectral);
+}
+
+#[test]
 fn sandbox_replays_accepted_inputs() {
     let mut g = lab("resistor");
     g.command(

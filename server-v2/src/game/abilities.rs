@@ -129,6 +129,9 @@ impl Enemy {
         let hp = self.hp;
         let resistance = match self.art {
             "resistor" => profiles::resistor().2,
+            "imaginary" if self.motion.brain.imaginary_phased(now) => {
+                profiles::imaginary_resistance()
+            }
             "matrix" if self.motion.brain.matrix_links > 0 => profiles::matrix_resistance(),
             _ => 0.,
         };

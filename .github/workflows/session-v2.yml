@@ -64,6 +64,7 @@ jobs:
       - run: node tests/finish-syserror.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - run: node tests/finish-syserror.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки' dblock
       - run: node tests/finish-bezumets.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+      - run: node tests/finish-imaginary.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - run: node tests/v2.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - run: Get-FileHash -Algorithm SHA256 Session-v2-win64.zip
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
@@ -82,6 +83,9 @@ jobs:
             tests/_browser/syserror/syserror-hud.json
             tests/_browser/dblock/dblock-hud.json
             tests/_browser/bezumets/bezumets-turn-webgl.json
+            tests/_browser/imaginary/imaginary-webgl.json
+            tests/_browser/imaginary/ghost.png
+            tests/_browser/imaginary/solid.png
             paired-talents.json
           if-no-files-found: error
 

@@ -1,0 +1,10 @@
+{
+  "ghost_contact_loss": 0.0,
+  "ghost_received_loss": 5.0,
+  "ghost_shot_power": 7.200000286102295,
+  "ghost_wall_advance": 85.498046875,
+  "physical_contact_loss": 10.909088134765625,
+  "physical_received_loss": 10.0,
+  "physical_shot_power": 12.0,
+  "physical_wall_advance": 0.16552734375
+}

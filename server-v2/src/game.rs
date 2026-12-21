@@ -419,6 +419,8 @@ struct Enemy {
     speed: f32,
     #[serde(skip)]
     weight: u32,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    spectral: bool,
     art: &'static str,
     x: f32,
     y: f32,

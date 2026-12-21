@@ -1,0 +1,32 @@
+{
+  "ghost": {
+    "tick": 113,
+    "id": 106,
+    "alpha": 0.68,
+    "color": {
+      "r": 0.8823529411764706,
+      "g": 0.7450980392156863,
+      "b": 0.9058823529411765,
+      "css": "#e1bee7"
+    },
+    "hp": 30,
+    "ring": true,
+    "spectral": true,
+    "mode": "webgl2"
+  },
+  "solid": {
+    "tick": 259,
+    "id": 106,
+    "alpha": 1,
+    "color": {
+      "r": 1,
+      "g": 1,
+      "b": 1,
+      "css": "#fff"
+    },
+    "hp": 30,
+    "ring": false,
+    "spectral": false,
+    "mode": "webgl2"
+  }
+}

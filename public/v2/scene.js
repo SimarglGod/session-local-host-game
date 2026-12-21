@@ -429,7 +429,8 @@ const Scene = (() => {
           if(school===8)segment(x,y,...point(j+4).slice(0,2),1.6,accent,0.4);
         }
       }
-      sprite('et'+monsters.indexOf(e.art),e.x,e.y,e.r*2.25);
+      if(e.spectral)sprite('ring',e.x,e.y,e.r*2.9,'#c7a6ff',0.82);
+      sprite('et'+monsters.indexOf(e.art),e.x,e.y,e.r*2.25,e.spectral?'#e1bee7':undefined,e.spectral?0.68:1);
       rect(e.x-e.r,e.y+e.r+12,e.r*2,4,'#191a1f');
       rect(e.x-e.r,e.y+e.r+12,e.r*2*e.hp/e.max_hp,4,boss?'#cfabff':'#fa787c');
       if(e.protection.shield>0){
