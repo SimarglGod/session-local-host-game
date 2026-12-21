@@ -1,0 +1,862 @@
+[
+  {
+    "name": "none",
+    "cards": [],
+    "missiles": 2,
+    "firstFields": [],
+    "lastFields": [],
+    "impacts": [
+      {
+        "tick": 15,
+        "attack": "missile",
+        "executor": 114,
+        "target": 110,
+        "hp": 120
+      }
+    ],
+    "damageByTick": [
+      {
+        "tick": 15,
+        "count": 1,
+        "distinct": 1,
+        "damage": 120
+      }
+    ]
+  },
+  {
+    "name": "chain",
+    "cards": [
+      [
+        53,
+        1
+      ]
+    ],
+    "missiles": 2,
+    "firstFields": [],
+    "lastFields": [],
+    "impacts": [
+      {
+        "tick": 15,
+        "attack": "missile",
+        "executor": 114,
+        "target": 110,
+        "hp": 120
+      },
+      {
+        "tick": 15,
+        "attack": "impact",
+        "executor": 1,
+        "target": 107,
+        "hp": 42
+      },
+      {
+        "tick": 15,
+        "attack": "impact",
+        "executor": 1,
+        "target": 106,
+        "hp": 42
+      },
+      {
+        "tick": 15,
+        "attack": "impact",
+        "executor": 1,
+        "target": 108,
+        "hp": 42
+      }
+    ],
+    "damageByTick": [
+      {
+        "tick": 15,
+        "count": 4,
+        "distinct": 4,
+        "damage": 246
+      }
+    ]
+  },
+  {
+    "name": "boost",
+    "cards": [
+      [
+        53,
+        1
+      ],
+      [
+        59,
+        2
+      ]
+    ],
+    "missiles": 2,
+    "firstFields": [],
+    "lastFields": [],
+    "impacts": [
+      {
+        "tick": 15,
+        "attack": "missile",
+        "executor": 114,
+        "target": 110,
+        "hp": 120
+      },
+      {
+        "tick": 15,
+        "attack": "impact",
+        "executor": 1,
+        "target": 107,
+        "hp": 54.5999755859375
+      },
+      {
+        "tick": 15,
+        "attack": "impact",
+        "executor": 1,
+        "target": 106,
+        "hp": 54.5999755859375
+      },
+      {
+        "tick": 15,
+        "attack": "impact",
+        "executor": 1,
+        "target": 108,
+        "hp": 54.5999755859375
+      }
+    ],
+    "damageByTick": [
+      {
+        "tick": 15,
+        "count": 4,
+        "distinct": 4,
+        "damage": 283.7999267578125
+      }
+    ]
+  },
+  {
+    "name": "long",
+    "cards": [
+      [
+        53,
+        1
+      ],
+      [
+        60,
+        1
+      ]
+    ],
+    "missiles": 2,
+    "firstFields": [],
+    "lastFields": [],
+    "impacts": [
+      {
+        "tick": 15,
+        "attack": "missile",
+        "executor": 114,
+        "target": 110,
+        "hp": 120
+      },
+      {
+        "tick": 15,
+        "attack": "impact",
+        "executor": 1,
+        "target": 107,
+        "hp": 42
+      },
+      {
+        "tick": 15,
+        "attack": "impact",
+        "executor": 1,
+        "target": 106,
+        "hp": 42
+      },
+      {
+        "tick": 15,
+        "attack": "impact",
+        "executor": 1,
+        "target": 108,
+        "hp": 42
+      },
+      {
+        "tick": 15,
+        "attack": "impact",
+        "executor": 1,
+        "target": 113,
+        "hp": 42
+      }
+    ],
+    "damageByTick": [
+      {
+        "tick": 15,
+        "count": 5,
+        "distinct": 5,
+        "damage": 288
+      }
+    ]
+  },
+  {
+    "name": "many",
+    "cards": [
+      [
+        53,
+        1
+      ],
+      [
+        61,
+        1
+      ]
+    ],
+    "missiles": 2,
+    "firstFields": [],
+    "lastFields": [],
+    "impacts": [
+      {
+        "tick": 15,
+        "attack": "missile",
+        "executor": 114,
+        "target": 110,
+        "hp": 120
+      },
+      {
+        "tick": 15,
+        "attack": "impact",
+        "executor": 1,
+        "target": 107,
+        "hp": 42
+      },
+      {
+        "tick": 15,
+        "attack": "impact",
+        "executor": 1,
+        "target": 106,
+        "hp": 42
+      },
+      {
+        "tick": 15,
+        "attack": "impact",
+        "executor": 1,
+        "target": 108,
+        "hp": 42
+      },
+      {
+        "tick": 15,
+        "attack": "impact",
+        "executor": 1,
+        "target": 113,
+        "hp": 42
+      },
+      {
+        "tick": 15,
+        "attack": "impact",
+        "executor": 1,
+        "target": 111,
+        "hp": 42
+      }
+    ],
+    "damageByTick": [
+      {
+        "tick": 15,
+        "count": 6,
+        "distinct": 6,
+        "damage": 330
+      }
+    ]
+  },
+  {
+    "name": "conductivity",
+    "cards": [
+      [
+        53,
+        1
+      ],
+      [
+        63,
+        1
+      ]
+    ],
+    "missiles": 0,
+    "firstFields": [],
+    "lastFields": [],
+    "impacts": [
+      {
+        "tick": 15,
+        "attack": "missile",
+        "executor": 114,
+        "target": 110,
+        "hp": 120
+      },
+      {
+        "tick": 15,
+        "attack": "impact",
+        "executor": 1,
+        "target": 107,
+        "hp": 42
+      },
+      {
+        "tick": 15,
+        "attack": "impact",
+        "executor": 1,
+        "target": 106,
+        "hp": 42
+      },
+      {
+        "tick": 15,
+        "attack": "impact",
+        "executor": 1,
+        "target": 108,
+        "hp": 42
+      },
+      {
+        "tick": 51,
+        "attack": "missile",
+        "executor": 115,
+        "target": 110,
+        "hp": 120
+      },
+      {
+        "tick": 51,
+        "attack": "impact",
+        "executor": 1,
+        "target": 107,
+        "hp": 50.4000244140625
+      },
+      {
+        "tick": 51,
+        "attack": "impact",
+        "executor": 1,
+        "target": 106,
+        "hp": 50.4000244140625
+      },
+      {
+        "tick": 51,
+        "attack": "impact",
+        "executor": 1,
+        "target": 108,
+        "hp": 50.4000244140625
+      },
+      {
+        "tick": 171,
+        "attack": "missile",
+        "executor": 116,
+        "target": 110,
+        "hp": 120
+      },
+      {
+        "tick": 171,
+        "attack": "impact",
+        "executor": 1,
+        "target": 107,
+        "hp": 50.4000244140625
+      },
+      {
+        "tick": 171,
+        "attack": "impact",
+        "executor": 1,
+        "target": 106,
+        "hp": 50.4000244140625
+      },
+      {
+        "tick": 171,
+        "attack": "impact",
+        "executor": 1,
+        "target": 108,
+        "hp": 50.4000244140625
+      }
+    ],
+    "damageByTick": [
+      {
+        "tick": 15,
+        "count": 4,
+        "distinct": 4,
+        "damage": 246
+      },
+      {
+        "tick": 51,
+        "count": 4,
+        "distinct": 4,
+        "damage": 271.2000732421875
+      },
+      {
+        "tick": 171,
+        "count": 4,
+        "distinct": 4,
+        "damage": 271.2000732421875
+      }
+    ]
+  },
+  {
+    "name": "conductivity-control",
+    "cards": [
+      [
+        53,
+        1
+      ]
+    ],
+    "missiles": 0,
+    "firstFields": [],
+    "lastFields": [],
+    "impacts": [
+      {
+        "tick": 16,
+        "attack": "missile",
+        "executor": 114,
+        "target": 110,
+        "hp": 120
+      },
+      {
+        "tick": 16,
+        "attack": "impact",
+        "executor": 1,
+        "target": 107,
+        "hp": 42
+      },
+      {
+        "tick": 16,
+        "attack": "impact",
+        "executor": 1,
+        "target": 106,
+        "hp": 42
+      },
+      {
+        "tick": 16,
+        "attack": "impact",
+        "executor": 1,
+        "target": 108,
+        "hp": 42
+      },
+      {
+        "tick": 53,
+        "attack": "missile",
+        "executor": 115,
+        "target": 110,
+        "hp": 120
+      },
+      {
+        "tick": 53,
+        "attack": "impact",
+        "executor": 1,
+        "target": 107,
+        "hp": 42
+      },
+      {
+        "tick": 53,
+        "attack": "impact",
+        "executor": 1,
+        "target": 106,
+        "hp": 42
+      },
+      {
+        "tick": 53,
+        "attack": "impact",
+        "executor": 1,
+        "target": 108,
+        "hp": 42
+      },
+      {
+        "tick": 171,
+        "attack": "missile",
+        "executor": 116,
+        "target": 110,
+        "hp": 120
+      },
+      {
+        "tick": 171,
+        "attack": "impact",
+        "executor": 1,
+        "target": 107,
+        "hp": 42
+      },
+      {
+        "tick": 171,
+        "attack": "impact",
+        "executor": 1,
+        "target": 106,
+        "hp": 42
+      },
+      {
+        "tick": 171,
+        "attack": "impact",
+        "executor": 1,
+        "target": 108,
+        "hp": 42
+      }
+    ],
+    "damageByTick": [
+      {
+        "tick": 16,
+        "count": 4,
+        "distinct": 4,
+        "damage": 246
+      },
+      {
+        "tick": 53,
+        "count": 4,
+        "distinct": 4,
+        "damage": 246
+      },
+      {
+        "tick": 171,
+        "count": 4,
+        "distinct": 4,
+        "damage": 246
+      }
+    ]
+  },
+  {
+    "name": "fields",
+    "cards": [
+      [
+        53,
+        1
+      ],
+      [
+        65,
+        1
+      ]
+    ],
+    "missiles": 2,
+    "firstFields": [
+      {
+        "pos": [
+          2163.7778,
+          2174.8608
+        ],
+        "end": 143,
+        "power": 8.400001
+      },
+      {
+        "pos": [
+          2180,
+          2160
+        ],
+        "end": 143,
+        "power": 8.400001
+      },
+      {
+        "pos": [
+          2182.72,
+          2129.0063
+        ],
+        "end": 143,
+        "power": 8.400001
+      }
+    ],
+    "lastFields": [],
+    "impacts": [
+      {
+        "tick": 15,
+        "attack": "missile",
+        "executor": 114,
+        "target": 110,
+        "hp": 120
+      },
+      {
+        "tick": 15,
+        "attack": "impact",
+        "executor": 1,
+        "target": 107,
+        "hp": 42
+      },
+      {
+        "tick": 15,
+        "attack": "impact",
+        "executor": 1,
+        "target": 106,
+        "hp": 42
+      },
+      {
+        "tick": 15,
+        "attack": "impact",
+        "executor": 1,
+        "target": 108,
+        "hp": 42
+      },
+      {
+        "tick": 16,
+        "attack": "impact",
+        "executor": 1,
+        "target": 106,
+        "hp": 8.4000244140625
+      },
+      {
+        "tick": 16,
+        "attack": "impact",
+        "executor": 1,
+        "target": 107,
+        "hp": 8.4000244140625
+      },
+      {
+        "tick": 16,
+        "attack": "impact",
+        "executor": 1,
+        "target": 108,
+        "hp": 8.4000244140625
+      },
+      {
+        "tick": 16,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 8.4000244140625
+      },
+      {
+        "tick": 16,
+        "attack": "impact",
+        "executor": 1,
+        "target": 110,
+        "hp": 8.4000244140625
+      },
+      {
+        "tick": 16,
+        "attack": "impact",
+        "executor": 1,
+        "target": 111,
+        "hp": 8.4000244140625
+      },
+      {
+        "tick": 16,
+        "attack": "impact",
+        "executor": 1,
+        "target": 112,
+        "hp": 8.4000244140625
+      },
+      {
+        "tick": 16,
+        "attack": "impact",
+        "executor": 1,
+        "target": 113,
+        "hp": 8.4000244140625
+      },
+      {
+        "tick": 16,
+        "attack": "impact",
+        "executor": 1,
+        "target": 106,
+        "hp": 8.4000244140625
+      },
+      {
+        "tick": 16,
+        "attack": "impact",
+        "executor": 1,
+        "target": 107,
+        "hp": 8.4000244140625
+      },
+      {
+        "tick": 16,
+        "attack": "impact",
+        "executor": 1,
+        "target": 108,
+        "hp": 8.4000244140625
+      },
+      {
+        "tick": 16,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 8.4000244140625
+      },
+      {
+        "tick": 16,
+        "attack": "impact",
+        "executor": 1,
+        "target": 110,
+        "hp": 8.4000244140625
+      },
+      {
+        "tick": 16,
+        "attack": "impact",
+        "executor": 1,
+        "target": 111,
+        "hp": 8.4000244140625
+      },
+      {
+        "tick": 16,
+        "attack": "impact",
+        "executor": 1,
+        "target": 112,
+        "hp": 8.4000244140625
+      },
+      {
+        "tick": 16,
+        "attack": "impact",
+        "executor": 1,
+        "target": 113,
+        "hp": 8.4000244140625
+      },
+      {
+        "tick": 16,
+        "attack": "impact",
+        "executor": 1,
+        "target": 106,
+        "hp": 8.4000244140625
+      },
+      {
+        "tick": 16,
+        "attack": "impact",
+        "executor": 1,
+        "target": 107,
+        "hp": 8.4000244140625
+      },
+      {
+        "tick": 16,
+        "attack": "impact",
+        "executor": 1,
+        "target": 108,
+        "hp": 8.4000244140625
+      },
+      {
+        "tick": 16,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 8.4000244140625
+      },
+      {
+        "tick": 16,
+        "attack": "impact",
+        "executor": 1,
+        "target": 110,
+        "hp": 8.4000244140625
+      },
+      {
+        "tick": 16,
+        "attack": "impact",
+        "executor": 1,
+        "target": 111,
+        "hp": 8.4000244140625
+      },
+      {
+        "tick": 16,
+        "attack": "impact",
+        "executor": 1,
+        "target": 113,
+        "hp": 8.4000244140625
+      }
+    ],
+    "damageByTick": [
+      {
+        "tick": 15,
+        "count": 4,
+        "distinct": 4,
+        "damage": 246
+      },
+      {
+        "tick": 16,
+        "count": 23,
+        "distinct": 8,
+        "damage": 193.2005615234375
+      },
+      {
+        "tick": 32,
+        "count": 23,
+        "distinct": 8,
+        "damage": 193.2005615234375
+      },
+      {
+        "tick": 48,
+        "count": 23,
+        "distinct": 8,
+        "damage": 193.2005615234375
+      },
+      {
+        "tick": 64,
+        "count": 23,
+        "distinct": 8,
+        "damage": 193.2005615234375
+      },
+      {
+        "tick": 80,
+        "count": 23,
+        "distinct": 8,
+        "damage": 193.2005615234375
+      },
+      {
+        "tick": 96,
+        "count": 23,
+        "distinct": 8,
+        "damage": 193.2005615234375
+      },
+      {
+        "tick": 112,
+        "count": 23,
+        "distinct": 8,
+        "damage": 193.2005615234375
+      },
+      {
+        "tick": 128,
+        "count": 23,
+        "distinct": 8,
+        "damage": 193.2005615234375
+      }
+    ]
+  },
+  {
+    "name": "double",
+    "cards": [
+      [
+        53,
+        1
+      ],
+      [
+        66,
+        1
+      ]
+    ],
+    "missiles": 2,
+    "firstFields": [],
+    "lastFields": [],
+    "impacts": [
+      {
+        "tick": 15,
+        "attack": "missile",
+        "executor": 114,
+        "target": 110,
+        "hp": 120
+      },
+      {
+        "tick": 15,
+        "attack": "impact",
+        "executor": 1,
+        "target": 107,
+        "hp": 42
+      },
+      {
+        "tick": 15,
+        "attack": "impact",
+        "executor": 1,
+        "target": 106,
+        "hp": 42
+      },
+      {
+        "tick": 15,
+        "attack": "impact",
+        "executor": 1,
+        "target": 108,
+        "hp": 42
+      },
+      {
+        "tick": 15,
+        "attack": "impact",
+        "executor": 1,
+        "target": 107,
+        "hp": 42
+      },
+      {
+        "tick": 15,
+        "attack": "impact",
+        "executor": 1,
+        "target": 106,
+        "hp": 42
+      },
+      {
+        "tick": 15,
+        "attack": "impact",
+        "executor": 1,
+        "target": 108,
+        "hp": 42
+      }
+    ],
+    "damageByTick": [
+      {
+        "tick": 15,
+        "count": 7,
+        "distinct": 4,
+        "damage": 372
+      }
+    ]
+  }
+]

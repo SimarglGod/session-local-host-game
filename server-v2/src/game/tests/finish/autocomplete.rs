@@ -372,8 +372,10 @@ fn retaliation_uses_real_hp_damage_and_a_one_second_cooldown() {
         }
         assert_eq!(rockets, vec![2 * level as usize, 0, 0, 2 * level as usize]);
         assert_eq!(g.players[&2].missiles, 3);
-        rows.push(json!({"level":level,"hits_at":[1,2,64,65],"hp_losses":losses,
-                         "retaliation_rockets":rockets,"charges_spent":0}));
+        rows.push(
+            json!({"level":level,"hits_at":[1,2,64,65],"hp_losses":losses,
+                         "retaliation_rockets":rockets,"charges_spent":0}),
+        );
     }
     evidence("autocomplete-retaliation.json", json!(rows));
 }

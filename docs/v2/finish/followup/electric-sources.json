@@ -1,0 +1,778 @@
+[
+  {
+    "name": "orb-control",
+    "cards": [
+      [
+        53,
+        1
+      ]
+    ],
+    "missiles": 2,
+    "fields": [],
+    "impacts": [
+      {
+        "tick": 39,
+        "attack": "missile",
+        "executor": 114,
+        "target": 110,
+        "hp": 120
+      },
+      {
+        "tick": 39,
+        "attack": "impact",
+        "executor": 1,
+        "target": 107,
+        "hp": 42
+      },
+      {
+        "tick": 39,
+        "attack": "impact",
+        "executor": 1,
+        "target": 106,
+        "hp": 42
+      },
+      {
+        "tick": 39,
+        "attack": "impact",
+        "executor": 1,
+        "target": 108,
+        "hp": 42
+      }
+    ]
+  },
+  {
+    "name": "orb",
+    "cards": [
+      [
+        53,
+        1
+      ],
+      [
+        55,
+        1
+      ]
+    ],
+    "missiles": 2,
+    "fields": [
+      {
+        "tick": 16,
+        "cells": [
+          {
+            "pos": [
+              2127.4575,
+              2157.0234
+            ],
+            "end": 32,
+            "power": 8
+          }
+        ]
+      },
+      {
+        "tick": 18,
+        "cells": [
+          {
+            "pos": [
+              2127.4575,
+              2157.0234
+            ],
+            "end": 32,
+            "power": 8
+          }
+        ]
+      },
+      {
+        "tick": 20,
+        "cells": [
+          {
+            "pos": [
+              2127.4575,
+              2157.0234
+            ],
+            "end": 32,
+            "power": 8
+          }
+        ]
+      },
+      {
+        "tick": 22,
+        "cells": [
+          {
+            "pos": [
+              2127.4575,
+              2157.0234
+            ],
+            "end": 32,
+            "power": 8
+          }
+        ]
+      },
+      {
+        "tick": 24,
+        "cells": [
+          {
+            "pos": [
+              2127.4575,
+              2157.0234
+            ],
+            "end": 32,
+            "power": 8
+          }
+        ]
+      },
+      {
+        "tick": 26,
+        "cells": [
+          {
+            "pos": [
+              2127.4575,
+              2157.0234
+            ],
+            "end": 32,
+            "power": 8
+          }
+        ]
+      },
+      {
+        "tick": 28,
+        "cells": [
+          {
+            "pos": [
+              2127.4575,
+              2157.0234
+            ],
+            "end": 32,
+            "power": 8
+          }
+        ]
+      },
+      {
+        "tick": 30,
+        "cells": [
+          {
+            "pos": [
+              2127.4575,
+              2157.0234
+            ],
+            "end": 32,
+            "power": 8
+          }
+        ]
+      },
+      {
+        "tick": 32,
+        "cells": [
+          {
+            "pos": [
+              2234.9146,
+              2154.0469
+            ],
+            "end": 48,
+            "power": 8
+          }
+        ]
+      },
+      {
+        "tick": 34,
+        "cells": [
+          {
+            "pos": [
+              2234.9146,
+              2154.0469
+            ],
+            "end": 48,
+            "power": 8
+          }
+        ]
+      },
+      {
+        "tick": 36,
+        "cells": [
+          {
+            "pos": [
+              2234.9146,
+              2154.0469
+            ],
+            "end": 48,
+            "power": 8
+          }
+        ]
+      },
+      {
+        "tick": 38,
+        "cells": [
+          {
+            "pos": [
+              2234.9146,
+              2154.0469
+            ],
+            "end": 48,
+            "power": 8
+          }
+        ]
+      },
+      {
+        "tick": 40,
+        "cells": [
+          {
+            "pos": [
+              2234.9146,
+              2154.0469
+            ],
+            "end": 48,
+            "power": 8
+          }
+        ]
+      },
+      {
+        "tick": 42,
+        "cells": [
+          {
+            "pos": [
+              2234.9146,
+              2154.0469
+            ],
+            "end": 48,
+            "power": 8
+          }
+        ]
+      },
+      {
+        "tick": 44,
+        "cells": [
+          {
+            "pos": [
+              2234.9146,
+              2154.0469
+            ],
+            "end": 48,
+            "power": 8
+          }
+        ]
+      }
+    ],
+    "impacts": [
+      {
+        "tick": 32,
+        "attack": "impact",
+        "executor": 1,
+        "target": 110,
+        "hp": 8
+      },
+      {
+        "tick": 39,
+        "attack": "missile",
+        "executor": 114,
+        "target": 110,
+        "hp": 120
+      },
+      {
+        "tick": 39,
+        "attack": "impact",
+        "executor": 1,
+        "target": 107,
+        "hp": 42
+      },
+      {
+        "tick": 39,
+        "attack": "impact",
+        "executor": 1,
+        "target": 106,
+        "hp": 42
+      },
+      {
+        "tick": 39,
+        "attack": "impact",
+        "executor": 1,
+        "target": 108,
+        "hp": 42
+      }
+    ]
+  },
+  {
+    "name": "drone-control",
+    "cards": [
+      [
+        19,
+        1
+      ],
+      [
+        22,
+        20
+      ],
+      [
+        24,
+        1
+      ]
+    ],
+    "missiles": 3,
+    "fields": [],
+    "impacts": [
+      {
+        "tick": 14,
+        "attack": "drone",
+        "executor": 114,
+        "target": 110,
+        "hp": 65
+      },
+      {
+        "tick": 27,
+        "attack": "drone",
+        "executor": 115,
+        "target": 110,
+        "hp": 65
+      },
+      {
+        "tick": 39,
+        "attack": "drone",
+        "executor": 116,
+        "target": 110,
+        "hp": 65
+      }
+    ]
+  },
+  {
+    "name": "drone-chain",
+    "cards": [
+      [
+        19,
+        1
+      ],
+      [
+        22,
+        20
+      ],
+      [
+        24,
+        1
+      ],
+      [
+        56,
+        1
+      ]
+    ],
+    "missiles": 3,
+    "fields": [],
+    "impacts": [
+      {
+        "tick": 14,
+        "attack": "drone",
+        "executor": 114,
+        "target": 110,
+        "hp": 65
+      },
+      {
+        "tick": 14,
+        "attack": "impact",
+        "executor": 1,
+        "target": 107,
+        "hp": 22.75
+      },
+      {
+        "tick": 14,
+        "attack": "impact",
+        "executor": 1,
+        "target": 106,
+        "hp": 22.75
+      },
+      {
+        "tick": 14,
+        "attack": "impact",
+        "executor": 1,
+        "target": 108,
+        "hp": 22.75
+      },
+      {
+        "tick": 27,
+        "attack": "drone",
+        "executor": 115,
+        "target": 110,
+        "hp": 65
+      },
+      {
+        "tick": 27,
+        "attack": "impact",
+        "executor": 1,
+        "target": 107,
+        "hp": 22.75
+      },
+      {
+        "tick": 27,
+        "attack": "impact",
+        "executor": 1,
+        "target": 106,
+        "hp": 22.75
+      },
+      {
+        "tick": 27,
+        "attack": "impact",
+        "executor": 1,
+        "target": 108,
+        "hp": 22.75
+      },
+      {
+        "tick": 39,
+        "attack": "drone",
+        "executor": 116,
+        "target": 110,
+        "hp": 65
+      },
+      {
+        "tick": 39,
+        "attack": "impact",
+        "executor": 1,
+        "target": 107,
+        "hp": 22.75
+      },
+      {
+        "tick": 39,
+        "attack": "impact",
+        "executor": 1,
+        "target": 106,
+        "hp": 22.75
+      },
+      {
+        "tick": 39,
+        "attack": "impact",
+        "executor": 1,
+        "target": 108,
+        "hp": 22.75
+      }
+    ]
+  },
+  {
+    "name": "barrage-control",
+    "cards": [],
+    "missiles": 3,
+    "fields": [],
+    "impacts": [
+      {
+        "tick": 15,
+        "attack": "barrage",
+        "executor": 114,
+        "target": 110,
+        "hp": 120
+      },
+      {
+        "tick": 15,
+        "attack": "barrage",
+        "executor": 123,
+        "target": 110,
+        "hp": 120
+      },
+      {
+        "tick": 16,
+        "attack": "barrage",
+        "executor": 115,
+        "target": 110,
+        "hp": 120
+      },
+      {
+        "tick": 19,
+        "attack": "barrage",
+        "executor": 122,
+        "target": 110,
+        "hp": 120
+      },
+      {
+        "tick": 21,
+        "attack": "barrage",
+        "executor": 116,
+        "target": 110,
+        "hp": 120
+      },
+      {
+        "tick": 26,
+        "attack": "barrage",
+        "executor": 121,
+        "target": 113,
+        "hp": 120
+      },
+      {
+        "tick": 28,
+        "attack": "barrage",
+        "executor": 117,
+        "target": 112,
+        "hp": 120
+      },
+      {
+        "tick": 37,
+        "attack": "barrage",
+        "executor": 120,
+        "target": 113,
+        "hp": 120
+      },
+      {
+        "tick": 39,
+        "attack": "barrage",
+        "executor": 118,
+        "target": 112,
+        "hp": 120
+      }
+    ]
+  },
+  {
+    "name": "barrage-chain",
+    "cards": [
+      [
+        57,
+        1
+      ]
+    ],
+    "missiles": 3,
+    "fields": [],
+    "impacts": [
+      {
+        "tick": 15,
+        "attack": "barrage",
+        "executor": 114,
+        "target": 110,
+        "hp": 120
+      },
+      {
+        "tick": 15,
+        "attack": "impact",
+        "executor": 1,
+        "target": 107,
+        "hp": 42
+      },
+      {
+        "tick": 15,
+        "attack": "impact",
+        "executor": 1,
+        "target": 106,
+        "hp": 42
+      },
+      {
+        "tick": 15,
+        "attack": "impact",
+        "executor": 1,
+        "target": 108,
+        "hp": 42
+      },
+      {
+        "tick": 15,
+        "attack": "barrage",
+        "executor": 123,
+        "target": 110,
+        "hp": 120
+      },
+      {
+        "tick": 15,
+        "attack": "impact",
+        "executor": 1,
+        "target": 107,
+        "hp": 42
+      },
+      {
+        "tick": 15,
+        "attack": "impact",
+        "executor": 1,
+        "target": 106,
+        "hp": 42
+      },
+      {
+        "tick": 15,
+        "attack": "impact",
+        "executor": 1,
+        "target": 108,
+        "hp": 42
+      },
+      {
+        "tick": 16,
+        "attack": "barrage",
+        "executor": 115,
+        "target": 110,
+        "hp": 120
+      },
+      {
+        "tick": 16,
+        "attack": "impact",
+        "executor": 1,
+        "target": 107,
+        "hp": 42
+      },
+      {
+        "tick": 16,
+        "attack": "impact",
+        "executor": 1,
+        "target": 106,
+        "hp": 42
+      },
+      {
+        "tick": 16,
+        "attack": "impact",
+        "executor": 1,
+        "target": 108,
+        "hp": 42
+      },
+      {
+        "tick": 19,
+        "attack": "barrage",
+        "executor": 122,
+        "target": 110,
+        "hp": 120
+      },
+      {
+        "tick": 19,
+        "attack": "impact",
+        "executor": 1,
+        "target": 107,
+        "hp": 42
+      },
+      {
+        "tick": 19,
+        "attack": "impact",
+        "executor": 1,
+        "target": 106,
+        "hp": 42
+      },
+      {
+        "tick": 19,
+        "attack": "impact",
+        "executor": 1,
+        "target": 108,
+        "hp": 42
+      },
+      {
+        "tick": 21,
+        "attack": "barrage",
+        "executor": 116,
+        "target": 110,
+        "hp": 120
+      },
+      {
+        "tick": 21,
+        "attack": "impact",
+        "executor": 1,
+        "target": 107,
+        "hp": 42
+      },
+      {
+        "tick": 21,
+        "attack": "impact",
+        "executor": 1,
+        "target": 106,
+        "hp": 42
+      },
+      {
+        "tick": 21,
+        "attack": "impact",
+        "executor": 1,
+        "target": 108,
+        "hp": 42
+      },
+      {
+        "tick": 26,
+        "attack": "barrage",
+        "executor": 121,
+        "target": 113,
+        "hp": 120
+      },
+      {
+        "tick": 26,
+        "attack": "impact",
+        "executor": 1,
+        "target": 108,
+        "hp": 42
+      },
+      {
+        "tick": 26,
+        "attack": "impact",
+        "executor": 1,
+        "target": 106,
+        "hp": 42
+      },
+      {
+        "tick": 26,
+        "attack": "impact",
+        "executor": 1,
+        "target": 107,
+        "hp": 42
+      },
+      {
+        "tick": 28,
+        "attack": "barrage",
+        "executor": 117,
+        "target": 112,
+        "hp": 120
+      },
+      {
+        "tick": 28,
+        "attack": "impact",
+        "executor": 1,
+        "target": 107,
+        "hp": 42
+      },
+      {
+        "tick": 28,
+        "attack": "impact",
+        "executor": 1,
+        "target": 106,
+        "hp": 42
+      },
+      {
+        "tick": 28,
+        "attack": "impact",
+        "executor": 1,
+        "target": 108,
+        "hp": 42
+      },
+      {
+        "tick": 37,
+        "attack": "barrage",
+        "executor": 120,
+        "target": 113,
+        "hp": 120
+      },
+      {
+        "tick": 37,
+        "attack": "impact",
+        "executor": 1,
+        "target": 108,
+        "hp": 42
+      },
+      {
+        "tick": 37,
+        "attack": "impact",
+        "executor": 1,
+        "target": 106,
+        "hp": 42
+      },
+      {
+        "tick": 37,
+        "attack": "impact",
+        "executor": 1,
+        "target": 107,
+        "hp": 42
+      },
+      {
+        "tick": 39,
+        "attack": "barrage",
+        "executor": 118,
+        "target": 112,
+        "hp": 120
+      },
+      {
+        "tick": 39,
+        "attack": "impact",
+        "executor": 1,
+        "target": 107,
+        "hp": 42
+      },
+      {
+        "tick": 39,
+        "attack": "impact",
+        "executor": 1,
+        "target": 106,
+        "hp": 42
+      },
+      {
+        "tick": 39,
+        "attack": "impact",
+        "executor": 1,
+        "target": 108,
+        "hp": 42
+      }
+    ]
+  }
+]
