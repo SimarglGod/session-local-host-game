@@ -614,6 +614,7 @@ impl Game {
                 }
                 continue;
             }
+            let received = p.received_buff_factor();
             let b = &mut p.army.buff;
             b.damage = 0.1 * w(34) * amp;
             b.rate = 0.1 * w(35) * amp;
@@ -626,6 +627,11 @@ impl Game {
                     p.army.guard = Some(u.id);
                 }
             }
+            b.damage *= received;
+            b.rate *= received;
+            b.speed *= received;
+            b.haste *= received;
+            b.armor *= received;
             if t % HZ == 0 && w(22) > 0. {
                 let amount = (4. + 2. * w(23))
                     * amp

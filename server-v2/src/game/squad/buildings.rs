@@ -543,6 +543,7 @@ impl Game {
         }
 
         for target in self.players.values_mut() {
+            let received = target.received_buff_factor();
             let d = &mut target.deploy;
             d.cover = false;
             d.haste = 0.;
@@ -550,7 +551,7 @@ impl Game {
             d.haste_charge = 0.;
             d.accel = false;
             d.armor = if target.id == id && target.boost_until > t {
-                10. * w(95)
+                10. * w(95) * received
             } else {
                 0.
             };
@@ -622,7 +623,7 @@ impl Game {
                 } else {
                     None
                 };
-                d.armor += 10. * w(62);
+                d.armor += 10. * w(62) * received;
                 d.accel = w(64) > 0.;
                 if t + (3. * HZ as f32 / (1. + 0.2 * w(59))) as u32 == u.building.pulse
                     && target.hp > 0.
@@ -638,9 +639,9 @@ impl Game {
             let d = &mut target.deploy;
             if let Some(i) = best[6] {
                 let strength = units[i].building.effect * (1. + 0.2 * w(71)) * (1. + w(76));
-                d.damage = 0.1 * strength;
-                d.haste = 0.15 * w(74) * strength;
-                d.haste_charge = 0.15 * w(75) * strength;
+                d.damage = 0.1 * strength * received;
+                d.haste = 0.15 * w(74) * strength * received;
+                d.haste_charge = 0.15 * w(75) * strength * received;
             }
         }
         if generator && t % (3 * HZ) == 0 {

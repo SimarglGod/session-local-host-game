@@ -103,6 +103,10 @@ impl Player {
     pub(super) fn bonus(&self, key: &str) -> f32 {
         self.stats.bonuses.get(key).copied().unwrap_or_default()
     }
+    /// Strength of a numeric timed buff applied to this player, not to the source.
+    pub(super) fn received_buff_factor(&self) -> f32 {
+        1. + 0.5 * self.l(4)
+    }
     pub(super) fn project(&self, id: u8) -> f32 {
         self.stats.projects.iter().filter(|&&i| i == id).count() as f32
     }
@@ -196,7 +200,7 @@ impl Player {
             + self.bonus("common.armor")
             + 12. * self.project(0)
             + 40. * self.w(12)
-            + 4. * (1. + 0.5 * self.l(4)) * self.stats.armor_buffs.len() as f32)
+            + 4. * self.received_buff_factor() * self.stats.armor_buffs.len() as f32)
             * (1. + self.kit.armor)
             * (1. + self.l(11))
     }
@@ -210,14 +214,14 @@ impl Player {
             + self.kit.speed
             + self.stats.aura.speed
             + if self.class == Some(5) && now < self.boost_until {
-                0.1
+                0.1 * self.received_buff_factor()
             } else {
                 0.
             }
             + self.army.buff.speed
             + self.stats.tonic.speed
             + if now < self.stats.adrenaline {
-                0.3 * (1. + 0.5 * self.l(4))
+                0.3 * self.received_buff_factor()
             } else {
                 0.
             };

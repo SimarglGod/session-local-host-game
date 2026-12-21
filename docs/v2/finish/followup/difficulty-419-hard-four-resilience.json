@@ -1,0 +1,117 @@
+{
+  "hz": 64,
+  "party_order": [
+    "context",
+    "spammer",
+    "compiler",
+    "autocomplete",
+    "orchestrator",
+    "deployer",
+    "pusher",
+    "patcher"
+  ],
+  "policy": "baseline",
+  "runs": [
+    {
+      "choices": 0,
+      "compiler_infinite": {
+        "chosen": 0,
+        "offered": 0
+      },
+      "diagnostics": {
+        "all_players_zero": false,
+        "critical_zero": true,
+        "exam": null
+      },
+      "difficulty": 2,
+      "kills": [
+        29,
+        29,
+        63,
+        54
+      ],
+      "map": "campus",
+      "objective_hp": [
+        0.0
+      ],
+      "phase": "lost",
+      "projects": [],
+      "purchases": 0,
+      "size": 4,
+      "tick": 6306,
+      "votes": 0,
+      "wave": 1,
+      "wave_ticks": []
+    },
+    {
+      "choices": 24,
+      "compiler_infinite": {
+        "chosen": 0,
+        "offered": 0
+      },
+      "diagnostics": {
+        "all_players_zero": true,
+        "critical_zero": false,
+        "exam": null
+      },
+      "difficulty": 2,
+      "kills": [
+        73,
+        147,
+        174,
+        356
+      ],
+      "map": "complex",
+      "objective_hp": [
+        525.98035
+      ],
+      "phase": "lost",
+      "projects": [
+        6
+      ],
+      "purchases": 12,
+      "size": 4,
+      "tick": 28315,
+      "votes": 4,
+      "wave": 4,
+      "wave_ticks": [
+        6657,
+        8121,
+        10768
+      ]
+    },
+    {
+      "choices": 0,
+      "compiler_infinite": {
+        "chosen": 0,
+        "offered": 0
+      },
+      "diagnostics": {
+        "all_players_zero": false,
+        "critical_zero": true,
+        "exam": null
+      },
+      "difficulty": 2,
+      "kills": [
+        25,
+        28,
+        71,
+        55
+      ],
+      "map": "twin",
+      "objective_hp": [
+        0.0,
+        403.4001
+      ],
+      "phase": "lost",
+      "projects": [],
+      "purchases": 0,
+      "size": 4,
+      "tick": 7079,
+      "votes": 0,
+      "wave": 1,
+      "wave_ticks": []
+    }
+  ],
+  "seed": 419
+}

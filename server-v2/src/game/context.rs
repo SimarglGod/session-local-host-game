@@ -114,7 +114,7 @@ impl Game {
             let in_range = (p.x - x).hypot(p.y - y) <= r;
             p.aura_state.covered = cover && in_range;
             if in_range || !stay || p.aura_state.linger <= now {
-                p.stats.aura = inside(p.x, p.y).amplified(1. + 0.5 * p.l(4));
+                p.stats.aura = inside(p.x, p.y).amplified(p.received_buff_factor());
                 p.aura_state.linger = if in_range { now + 8 * HZ } else { 0 };
             }
             p.aura_state.armor.retain(|&end| end > now);

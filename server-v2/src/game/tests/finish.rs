@@ -3847,6 +3847,108 @@ fn common_boss_resilience_shortens_live_suppression_and_dough() {
 }
 
 #[test]
+fn common_boss_double_efficiency_applies_once_to_recipient_not_their_units() {
+    fn trial(recipient: Option<u32>) -> ([f32; 4], Vec<(u32, f32, f32)>, f32) {
+        let mut g = room("campus", Mode::Sandbox, 6);
+        g.command(1, g.session, case("reptiloid")).unwrap();
+        g.enemies.clear();
+        g.map.rects.clear();
+        for (id, x) in [
+            (1, 1770.),
+            (2, 1780.),
+            (3, 1800.),
+            (4, 1840.),
+            (5, 2700.),
+            (6, 1860.),
+        ] {
+            g.players.get_mut(&id).unwrap().spawn([x, 2050.]);
+        }
+        let grant = |g: &mut Game, player, key: &str, prepare| {
+            g.lab_level(1, player, key, 1, prepare).unwrap()
+        };
+        grant(&mut g, 3, "context.wave.047", false);
+        grant(&mut g, 4, "orchestrator.wave.034", false);
+        grant(&mut g, 6, "deployer.wave.074", true);
+        if let Some(id) = recipient {
+            grant(&mut g, id, "common.boss.004", false);
+        }
+        g.players.get_mut(&6).unwrap().kit.profile = 6;
+        for (id, angle) in [(4, 0.), (6, std::f32::consts::PI)] {
+            let cmd = json!({"op":"input","seq":1,"dx":0,"dy":0,"angle":angle,"cursor":100,
+                           "fire":true,"reload":false});
+            g.command(id, g.session, serde_json::from_value(cmd).unwrap())
+                .unwrap();
+        }
+        g.step();
+        for id in [4, 6] {
+            let cmd = json!({"op":"input","seq":2,"dx":0,"dy":0,"angle":0,"cursor":100,
+                           "fire":false,"reload":false});
+            g.command(id, g.session, serde_json::from_value(cmd).unwrap())
+                .unwrap();
+        }
+        for _ in 0..3 {
+            g.step();
+        }
+        assert_eq!(g.field.units.len(), 2);
+        assert!(g.field.units.iter().any(|u| u.turret && u.profile == 6));
+        let units = g
+            .field
+            .units
+            .iter()
+            .map(|u| (u.owner, u.aura.damage, u.building_effect()))
+            .collect();
+        g.spawn("reptiloid", [2400., 1850.]).unwrap();
+        g.before_combat();
+        let e = &mut g.enemies[0];
+        let mut losses = [0.; 4];
+        for (index, player) in [1, 2, 4, 6].into_iter().enumerate() {
+            e.hp = 1000.;
+            e.impact(g.tick, player, 100., &mut g.journal);
+            losses[index] = 1000. - e.hp;
+        }
+        g.players.get_mut(&1).unwrap().x = 2920.;
+        for _ in 0..3 {
+            g.step();
+        }
+        g.before_combat();
+        let e = &mut g.enemies[0];
+        e.hp = 1000.;
+        e.impact(g.tick, 1, 100., &mut g.journal);
+        (losses, units, 1000. - e.hp)
+    }
+    let base = trial(None);
+    let ally = trial(Some(1));
+    let orc = trial(Some(4));
+    let dep = trial(Some(6));
+    eprintln!(
+        "control {:?}; ally {:?}; Orchestrator {:?}; Deployer {:?}",
+        base.0, ally.0, orc.0, dep.0
+    );
+    let close = |measured: f32, target: f32| {
+        assert!((measured - target).abs() < 0.001, "{measured} vs {target}")
+    };
+    for &damage in &base.0 {
+        close(damage, 131.5);
+    }
+    close(base.2, 100.);
+    for (run, index) in [(&ally, 0), (&orc, 2), (&dep, 3)] {
+        assert_eq!(run.1, base.1);
+        close(run.2, 100.);
+        for (i, &damage) in run.0.iter().enumerate() {
+            close(damage, if i == index { 147.25 } else { 131.5 });
+        }
+    }
+    evidence(
+        "common-boss-double-efficiency.json",
+        json!({
+            "player_ids":[1,2,4,6],"without_card":base.0,"ally_has_card":ally.0,
+            "orchestrator_has_card":orc.0,"deployer_has_card":dep.0,"units_owner_aura_building_effect":base.1,
+        "player_1_after_leaving_all_auras":ally.2
+        }),
+    );
+}
+
+#[test]
 fn common_shop_series() {
     // Values transcribed from the design, independent of the loaded effects map.
     let values = [

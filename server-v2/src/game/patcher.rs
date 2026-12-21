@@ -840,7 +840,7 @@ impl Player {
     pub(super) fn shield_broken(&mut self, now: u32) {
         if self.stats.tonic.armor > 0. && self.clinic.fracture > 0. {
             self.clinic.reaction_until = now + 3 * HZ;
-            self.clinic.reaction = self.clinic.fracture * (1. + 0.5 * self.l(4));
+            self.clinic.reaction = self.clinic.fracture * self.received_buff_factor();
         }
     }
     fn medicate(&mut self, now: u32, f: Formula) -> f32 {
@@ -866,7 +866,8 @@ impl Player {
             self.clinic.fracture = f.fracture;
         }
         if f.duration > 0 {
-            self.stats.tonic.update(now, f, 1. + 0.5 * self.l(4));
+            let received = self.received_buff_factor();
+            self.stats.tonic.update(now, f, received);
         }
         purge
     }
@@ -1088,6 +1089,38 @@ mod tests {
             assert_eq!(deadline(end, end, base, true), end + base);
         }
     }
+    #[test]
+    fn double_efficiency_amplifies_the_received_tonic_once_until_expiry() {
+        for (enhanced, expected) in [(false, 16.), (true, 19.)] {
+            let mut p = Player {
+                class: Some(0),
+                max_hp: 100,
+                hp: 100.,
+                ..Default::default()
+            };
+            if enhanced {
+                p.levels.insert("common.boss.004".into(), 1);
+                p.refresh_build();
+            }
+            let tonic = Formula {
+                duration: 6 * HZ,
+                tonic: Tonic {
+                    armor: 6.,
+                    ..Default::default()
+                },
+                ..Default::default()
+            };
+            for _ in 0..10 {
+                p.medicate(1, tonic);
+            }
+            assert_eq!(p.armor(), expected);
+            p.expire_drugs(6 * HZ);
+            assert_eq!(p.armor(), expected);
+            p.expire_drugs(6 * HZ + 1);
+            assert_eq!(p.armor(), 10.);
+        }
+    }
+
     #[test]
     fn immunity_applies_to_future_slows_and_antidote_has_per_player_cooldown() {
         let mut p = Player {
