@@ -1,0 +1,50 @@
+[
+  {
+    "damage_triple": false,
+    "parent_and_secondary_loss": [
+      10.0,
+      5.0
+    ],
+    "shard": {
+      "armor": 0.0,
+      "attack": "shard",
+      "executor": 109,
+      "hp": 5.0,
+      "kind": "impact",
+      "modified": 5.0,
+      "owner": 1,
+      "penetration": 0.0,
+      "raw": 5.0,
+      "resistance": 0.0,
+      "shield": 0.0,
+      "shield_before": 0.0,
+      "shield_bonus": 1.0,
+      "target": 107,
+      "tick": 13
+    }
+  },
+  {
+    "damage_triple": true,
+    "parent_and_secondary_loss": [
+      30.0,
+      15.0
+    ],
+    "shard": {
+      "armor": 0.0,
+      "attack": "shard",
+      "executor": 109,
+      "hp": 15.0,
+      "kind": "impact",
+      "modified": 15.0,
+      "owner": 1,
+      "penetration": 0.0,
+      "raw": 5.0,
+      "resistance": 0.0,
+      "shield": 0.0,
+      "shield_before": 0.0,
+      "shield_bonus": 1.0,
+      "target": 107,
+      "tick": 13
+    }
+  }
+]

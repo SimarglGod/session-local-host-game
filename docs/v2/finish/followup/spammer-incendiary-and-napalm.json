@@ -1,0 +1,38 @@
+[
+  {
+    "damage_triple": false,
+    "max_flames": 0,
+    "napalm": false,
+    "primary_and_near_hp_lost": [
+      25.0,
+      0.0
+    ]
+  },
+  {
+    "damage_triple": true,
+    "max_flames": 0,
+    "napalm": false,
+    "primary_and_near_hp_lost": [
+      75.0,
+      0.0
+    ]
+  },
+  {
+    "damage_triple": false,
+    "max_flames": 1,
+    "napalm": true,
+    "primary_and_near_hp_lost": [
+      31.0,
+      21.0
+    ]
+  },
+  {
+    "damage_triple": true,
+    "max_flames": 1,
+    "napalm": true,
+    "primary_and_near_hp_lost": [
+      93.0,
+      63.0
+    ]
+  }
+]

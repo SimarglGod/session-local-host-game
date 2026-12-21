@@ -301,47 +301,50 @@ impl Game {
                 0 => {
                     if p.sweep_due(now, alt) {
                         let scale = 1. + 0.25 * p.level("spammer.wave.033") as f32;
+                        let first = self.sweeps.len();
                         for direction in 0..if p.level("spammer.boss.008") > 0 {
                             4
                         } else {
                             1
                         } {
-                            let s = Sweep {
+                            self.sweeps.push(Sweep {
                                 x: p.x,
                                 y: p.y,
                                 angle: p.angle + direction as f32 * TAU / 4.,
                                 length: 250. * scale,
                                 half_width: 100. * scale,
                                 end: now + 10,
-                            };
-
-                            self.bullets.retain_mut(|b| {
-                                if b.kind != "hostile" || !s.contains(b.x, b.y, b.r) {
-                                    return true;
-                                }
-                                p.ammo = (p.ammo + p.skill(34)).min(p.magazine());
-                                if p.legend(9) == 0 {
-                                    return false;
-                                }
-                                b.owner = p.id;
-                                b.kind = "bullet";
-                                b.vx *= -1.;
-                                b.vy *= -1.;
-                                b.flight.changed = now;
-                                b.flight.start = now;
-                                true
                             });
-                            for e in &mut self.enemies {
-                                if s.contains(e.x, e.y, e.r) {
-                                    e.impact(
-                                        now,
-                                        p.id,
-                                        40. * (1. + p.bonus("spammer.secondary_damage")),
-                                        &mut self.journal,
-                                    );
-                                }
+                        }
+                        // A cross is one cast with four visible arms. Evaluate the union
+                        // so overlap neither repeats damage nor reprocesses a projectile.
+                        let areas = &self.sweeps[first..];
+                        let inside = |x, y, r| areas.iter().any(|area| area.contains(x, y, r));
+                        self.bullets.retain_mut(|b| {
+                            if b.kind != "hostile" || !inside(b.x, b.y, b.r) {
+                                return true;
                             }
-                            self.sweeps.push(s);
+                            p.ammo = (p.ammo + p.skill(34)).min(p.magazine());
+                            if p.legend(9) == 0 {
+                                return false;
+                            }
+                            b.owner = p.id;
+                            b.kind = "bullet";
+                            b.vx *= -1.;
+                            b.vy *= -1.;
+                            b.flight.changed = now;
+                            b.flight.start = now;
+                            true
+                        });
+                        for e in &mut self.enemies {
+                            if inside(e.x, e.y, e.r) {
+                                e.impact(
+                                    now,
+                                    p.id,
+                                    40. * (1. + p.bonus("spammer.secondary_damage")),
+                                    &mut self.journal,
+                                );
+                            }
                         }
                     }
                     p.fire_spam(now, &mut self.next, &mut self.bullets, &mut self.rng);

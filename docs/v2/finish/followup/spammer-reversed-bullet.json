@@ -1,0 +1,46 @@
+[
+  {
+    "compatible_cards": false,
+    "hit": {
+      "armor": 100.0,
+      "attack": "bullet",
+      "executor": 107,
+      "hp": 5.0,
+      "kind": "impact",
+      "modified": 10.0,
+      "owner": 1,
+      "penetration": 0.0,
+      "raw": 10.0,
+      "resistance": 0.0,
+      "shield": 0.0,
+      "shield_before": 0.0,
+      "shield_bonus": 1.0,
+      "target": 106,
+      "tick": 10
+    },
+    "same_id": 107,
+    "shards": 0
+  },
+  {
+    "compatible_cards": true,
+    "hit": {
+      "armor": 60.000003814697266,
+      "attack": "bullet",
+      "executor": 107,
+      "hp": 6.25,
+      "kind": "impact",
+      "modified": 10.0,
+      "owner": 1,
+      "penetration": 0.3999999761581421,
+      "raw": 10.0,
+      "resistance": 0.0,
+      "shield": 0.0,
+      "shield_before": 0.0,
+      "shield_bonus": 1.0,
+      "target": 106,
+      "tick": 10
+    },
+    "same_id": 107,
+    "shards": 2
+  }
+]

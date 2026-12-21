@@ -1,0 +1,22 @@
+[
+  {
+    "ammo_refunded_once": 2,
+    "converted": false,
+    "four_directions": 4,
+    "overlap_and_single_loss": [
+      40.0,
+      40.0
+    ],
+    "same_projectile_id": false
+  },
+  {
+    "ammo_refunded_once": 2,
+    "converted": true,
+    "four_directions": 4,
+    "overlap_and_single_loss": [
+      40.0,
+      40.0
+    ],
+    "same_projectile_id": true
+  }
+]

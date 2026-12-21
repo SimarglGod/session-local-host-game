@@ -1,0 +1,72 @@
+{
+  "amplified_by_3": {
+    "blasts": 1,
+    "hit_tick": 6,
+    "primary_near_and_far_hp_lost": [
+      48.0,
+      18.0,
+      0.0
+    ],
+    "shards": 0
+  },
+  "blast": {
+    "blasts": 1,
+    "hit_tick": 6,
+    "primary_near_and_far_hp_lost": [
+      16.0,
+      6.0,
+      0.0
+    ],
+    "shards": 0
+  },
+  "combined": {
+    "blasts": 1,
+    "hit_tick": 6,
+    "primary_near_and_far_hp_lost": [
+      16.0,
+      6.0,
+      0.0
+    ],
+    "shards": 6
+  },
+  "control": {
+    "blasts": 0,
+    "hit_tick": 6,
+    "primary_near_and_far_hp_lost": [
+      10.0,
+      0.0,
+      0.0
+    ],
+    "shards": 0
+  },
+  "explosive_shards": {
+    "blasts": 1,
+    "hit_tick": 6,
+    "primary_near_and_far_hp_lost": [
+      16.0,
+      6.0,
+      0.0
+    ],
+    "shards": 4
+  },
+  "impact_shard_level_1": {
+    "blasts": 0,
+    "hit_tick": 6,
+    "primary_near_and_far_hp_lost": [
+      10.0,
+      0.0,
+      0.0
+    ],
+    "shards": 2
+  },
+  "impact_shard_level_3": {
+    "blasts": 0,
+    "hit_tick": 6,
+    "primary_near_and_far_hp_lost": [
+      10.0,
+      0.0,
+      0.0
+    ],
+    "shards": 6
+  }
+}

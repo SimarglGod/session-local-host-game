@@ -1,0 +1,26 @@
+[
+  {
+    "actual_shards": 0,
+    "end_tick": 98,
+    "level": 0,
+    "returns_once": false
+  },
+  {
+    "actual_shards": 2,
+    "end_tick": 98,
+    "level": 1,
+    "returns_once": false
+  },
+  {
+    "actual_shards": 6,
+    "end_tick": 98,
+    "level": 3,
+    "returns_once": false
+  },
+  {
+    "actual_shards": 2,
+    "end_tick": 195,
+    "level": 1,
+    "returns_once": true
+  }
+]

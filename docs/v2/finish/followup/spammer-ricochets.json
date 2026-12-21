@@ -1,0 +1,34 @@
+[
+  {
+    "bounce_tick_x_vx": [],
+    "closed_at": 5,
+    "level": 0
+  },
+  {
+    "bounce_tick_x_vx": [
+      [
+        5.0,
+        1847.5,
+        -760.0
+      ]
+    ],
+    "closed_at": 13,
+    "level": 1
+  },
+  {
+    "bounce_tick_x_vx": [
+      [
+        5.0,
+        1847.5,
+        -760.0
+      ],
+      [
+        13.0,
+        1764.375,
+        760.0
+      ]
+    ],
+    "closed_at": 21,
+    "level": 2
+  }
+]

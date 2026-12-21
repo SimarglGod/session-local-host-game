@@ -1,0 +1,53 @@
+{
+  "repeat": [
+    {
+      "enabled": false,
+      "first_tick": 1,
+      "new_projectile_caught": false,
+      "second_if_enabled": 17,
+      "total_damage": 40.0
+    },
+    {
+      "enabled": true,
+      "first_tick": 1,
+      "new_projectile_caught": true,
+      "second_if_enabled": 17,
+      "total_damage": 80.0
+    }
+  ],
+  "width": [
+    {
+      "half_width": 100.0,
+      "length": 250.0,
+      "level": 0,
+      "projectile_alive": [
+        false,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "half_width": 125.0,
+      "length": 312.5,
+      "level": 1,
+      "projectile_alive": [
+        false,
+        false,
+        false,
+        true
+      ]
+    },
+    {
+      "half_width": 150.0,
+      "length": 375.0,
+      "level": 2,
+      "projectile_alive": [
+        false,
+        false,
+        false,
+        false
+      ]
+    }
+  ]
+}

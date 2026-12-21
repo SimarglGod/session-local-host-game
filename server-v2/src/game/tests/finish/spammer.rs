@@ -459,3 +459,632 @@ fn extended_shift_moves_the_player_over_the_expected_actual_distance() {
     }
     evidence("spammer-long-dash.json", json!(rows));
 }
+
+#[test]
+fn blast_and_hit_fragments_use_real_impact_and_one_offense_multiplier() {
+    fn scene(cards: &[(u32, u32)], attack_bonus: bool) -> Value {
+        let mut g = lab_gun(true);
+        for &(id, level) in cards {
+            grant(&mut g, id, level);
+        }
+        if attack_bonus {
+            g.lab_level(1, 1, "common.wave.021", 1, false).unwrap();
+        }
+        for y in [2103., 2220.] {
+            g.spawn("reptiloid", [1880., y]).unwrap();
+        }
+        for e in &mut g.enemies {
+            e.hp = 1000.;
+            e.max_hp = 1000.;
+            e.motion.armor = Some(0.);
+        }
+        input(&mut g, 1, true, false);
+        g.step();
+        input(&mut g, 2, false, false);
+        while g.enemies[0].hp == 1000. {
+            g.step();
+            assert!(g.tick < 18);
+        }
+        let hp = g.enemies.iter().map(|e| 1000. - e.hp).collect::<Vec<_>>();
+        let count = g.bullets.iter().filter(|b| b.kind == "shard").count();
+        assert!(
+            g.bullets
+                .iter()
+                .filter(|b| b.kind == "shard")
+                .all(|b| b.ignore == Some(g.enemies[0].id) && b.flight.start == g.tick)
+        );
+        let blast = g
+            .journal
+            .events
+            .iter()
+            .filter(|e| e.kind == "blast")
+            .count();
+        json!({"hit_tick":g.tick,"primary_near_and_far_hp_lost":hp,"shards":count,"blasts":blast})
+    }
+    let control = scene(&[], false);
+    assert_eq!(
+        control["primary_near_and_far_hp_lost"],
+        json!([10., 0., 0.])
+    );
+    let blast = scene(&[(27, 1)], false);
+    assert_eq!(blast["primary_near_and_far_hp_lost"], json!([16., 6., 0.]));
+    assert_eq!(blast["blasts"], 1);
+    let amplified = scene(&[(27, 1)], true);
+    assert_eq!(
+        amplified["primary_near_and_far_hp_lost"],
+        json!([48., 18., 0.])
+    );
+    let chip = scene(&[(28, 1)], false);
+    let chips = scene(&[(28, 3)], false);
+    assert_eq!(chip["shards"], 2);
+    assert_eq!(chips["shards"], 6);
+    assert_eq!(chips["blasts"], 0);
+    let explosive = scene(&[(27, 1), (31, 1)], false);
+    assert_eq!(explosive["shards"], 4);
+    let combined = scene(&[(27, 1), (28, 1), (31, 1)], false);
+    assert_eq!(combined["shards"], 6);
+    evidence(
+        "spammer-blast-and-shards.json",
+        json!({
+            "control":control,"blast":blast,"amplified_by_3":amplified,"impact_shard_level_1":chip,
+            "impact_shard_level_3":chips,"explosive_shards":explosive,"combined":combined
+        }),
+    );
+}
+
+#[test]
+fn terminal_fragments_happen_once_after_the_actual_path_including_a_return() {
+    let mut cases = Vec::new();
+    for (level, returning, terminal) in [
+        (0, false, 98),
+        (1, false, 98),
+        (3, false, 98),
+        (1, true, 195),
+    ] {
+        let mut g = lab_gun(false);
+        if level > 0 {
+            grant(&mut g, 29, level);
+        }
+        if returning {
+            grant(&mut g, 8, 1);
+        }
+        input(&mut g, 1, true, false);
+        g.step();
+        input(&mut g, 2, false, false);
+        let id = g.bullets[0].id;
+        while g.tick < terminal {
+            g.step();
+            if returning && g.tick == 98 {
+                let b = &g.bullets[0];
+                assert_eq!(b.id, id);
+                assert!(b.vx < -750. && b.flight.returned);
+                assert_eq!(b.expires, terminal);
+            }
+            if g.tick < terminal {
+                assert_eq!(g.bullets.len(), 1);
+            }
+        }
+        assert_eq!(g.bullets.len() as u32, 2 * level);
+        assert!(
+            g.bullets
+                .iter()
+                .all(|b| b.kind == "shard" && b.flight.start == terminal)
+        );
+        while g.tick < terminal + 33 {
+            g.step();
+        }
+        assert!(g.bullets.is_empty());
+        cases.push(json!({"level":level,"returns_once":returning,"end_tick":terminal,"actual_shards":2*level}));
+    }
+    evidence("spammer-end-path-and-return.json", json!(cases));
+}
+
+#[test]
+fn incendiary_and_napalm_pulse_without_chaining_or_double_amplification() {
+    let mut rows = Vec::new();
+    for (napalm, boosted, expected) in [
+        (false, false, [25., 0.]),
+        (false, true, [75., 0.]),
+        (true, false, [31., 21.]),
+        (true, true, [93., 63.]),
+    ] {
+        let mut g = lab_gun(true);
+        if napalm {
+            grant(&mut g, 27, 1);
+            grant(&mut g, 32, 1);
+        } else {
+            grant(&mut g, 30, 1);
+        }
+        if boosted {
+            g.lab_level(1, 1, "common.wave.021", 1, false).unwrap();
+        }
+        g.spawn("reptiloid", [1880., 2103.]).unwrap();
+        g.enemies[1].hp = 1000.;
+        g.enemies[1].max_hp = 1000.;
+        input(&mut g, 1, true, false);
+        g.step();
+        input(&mut g, 2, false, false);
+        let mut flames_peak = 0;
+        while g.tick < 220 {
+            g.step();
+            flames_peak = flames_peak.max(g.field.flames.len());
+        }
+        let actual = [1000. - g.enemies[0].hp, 1000. - g.enemies[1].hp];
+        assert_eq!(actual, expected, "napalm {napalm}, bonus {boosted}");
+        assert_eq!(flames_peak, usize::from(napalm));
+        assert!(g.field.flames.is_empty());
+        rows.push(json!({"napalm":napalm,"damage_triple":boosted,
+                         "primary_and_near_hp_lost":actual,"max_flames":flames_peak}));
+    }
+    evidence("spammer-incendiary-and-napalm.json", json!(rows));
+}
+
+#[test]
+fn actual_shard_hit_applies_the_owner_bonus_only_once() {
+    let mut cases = Vec::new();
+    for enhanced in [false, true] {
+        let mut g = lab_gun(true);
+        grant(&mut g, 28, 1);
+        if enhanced {
+            g.lab_level(1, 1, "common.wave.021", 1, false).unwrap();
+        }
+        g.spawn("reptiloid", [1950., 2050.]).unwrap();
+        g.enemies[1].hp = 1000.;
+        g.enemies[1].max_hp = 1000.;
+        let id = g.enemies[1].id;
+        input(&mut g, 1, true, false);
+        g.step();
+        input(&mut g, 2, false, false);
+        while g.tick < 33 {
+            g.step();
+        }
+        let actual = [1000. - g.enemies[0].hp, 1000. - g.enemies[1].hp];
+        assert_eq!(actual, if enhanced { [30., 15.] } else { [10., 5.] });
+        let hit: Vec<_> = g
+            .journal
+            .trace
+            .as_ref()
+            .unwrap()
+            .iter()
+            .filter(|e| e["kind"] == "impact" && e["target"] == id)
+            .collect();
+        assert_eq!(hit.len(), 1);
+        assert_eq!(hit[0]["attack"], "shard");
+        cases.push(
+            json!({"damage_triple":enhanced,"parent_and_secondary_loss":actual,"shard":hit[0]}),
+        );
+    }
+    evidence("spammer-shard-damage.json", json!(cases));
+}
+
+#[test]
+fn real_dash_leaves_one_overlapping_flame_damage_tick_not_one_per_patch() {
+    let mut rows = Vec::new();
+    for (level, expected) in [(0, 0.), (1, 1.5625), (5, 2.8125)] {
+        let mut g = lab_gun(true);
+        if level > 0 {
+            grant(&mut g, 24, level);
+        }
+        let cmd = json!({"op":"input","seq":1,"dx":0,"dy":0,"angle":0,"fire":false,
+                        "reload":false,"shift":true});
+        g.command(1, g.session, serde_json::from_value(cmd).unwrap())
+            .unwrap();
+        while g.tick < 15 {
+            g.step();
+        }
+        assert_eq!(g.enemies[0].hp, 1000.);
+        let count = g.field.flames.iter().filter(|f| f.owner == 1).count();
+        assert_eq!(count > 1, level > 0);
+        let x = g.players[&1].x;
+        assert!(x > 2000.);
+        g.step();
+        let loss = 1000. - g.enemies[0].hp;
+        assert!((loss - expected).abs() < 0.001);
+        rows.push(
+            json!({"level":level,"dash_final_x":x,"patches":count,"first_damage_tick":16,
+                         "actual_first_flame_damage":loss}),
+        );
+    }
+    evidence("spammer-dash-trail.json", json!(rows));
+}
+
+fn sweep(g: &mut Game, seq: u32) {
+    let cmd = json!({"op":"input","seq":seq,"dx":0,"dy":0,"angle":0,"fire":false,
+                  "reload":false,"secondary":true});
+    g.command(1, g.session, serde_json::from_value(cmd).unwrap())
+        .unwrap();
+    g.step();
+}
+
+fn boss_perk(g: &mut Game, id: u32) {
+    g.lab_level(1, 1, &format!("spammer.boss.{id:03}"), 1, false)
+        .unwrap();
+}
+
+fn hostile_at(g: &mut Game, x: f32, y: f32, vx: f32) -> u32 {
+    g.next += 1;
+    g.bullets.push(Bullet {
+        flight: Default::default(),
+        ignore: None,
+        owner: 9001,
+        id: g.next,
+        kind: "hostile",
+        r: 3.,
+        x,
+        y,
+        vx,
+        vy: 0.,
+        expires: 200,
+    });
+    g.next
+}
+
+#[test]
+fn cross_sweep_processes_every_target_and_projectile_at_most_once_per_cast() {
+    let mut cases = Vec::new();
+    for convert in [false, true] {
+        let mut g = lab_gun(true);
+        boss_perk(&mut g, 8);
+        if convert {
+            boss_perk(&mut g, 9);
+        }
+        grant(&mut g, 34, 2);
+        g.players.get_mut(&1).unwrap().ammo = 10;
+        (g.enemies[0].x, g.enemies[0].y) = (1850., 2100.);
+        g.spawn("reptiloid", [1960., 2050.]).unwrap();
+        g.enemies[1].hp = 1000.;
+        let id = hostile_at(&mut g, 1830., 2080., -64.);
+        sweep(&mut g, 1);
+        assert_eq!(g.sweeps.len(), 4);
+        assert_eq!(g.players[&1].ammo, 12);
+        let loss = [1000. - g.enemies[0].hp, 1000. - g.enemies[1].hp];
+        assert_eq!(
+            loss,
+            [40., 40.],
+            "overlapping planes must not repeat damage"
+        );
+        let shot = g.bullets.iter().find(|b| b.id == id);
+        if convert {
+            let b = shot.unwrap();
+            assert_eq!(
+                (b.owner, b.kind, b.vx, b.flight.changed),
+                (1, "bullet", 64., 1)
+            );
+        } else {
+            assert!(shot.is_none());
+        }
+        cases.push(
+            json!({"converted":convert,"four_directions":4,"overlap_and_single_loss":loss,
+                          "ammo_refunded_once":2,"same_projectile_id":convert}),
+        );
+    }
+    evidence("spammer-cross-sweep.json", json!(cases));
+}
+
+#[test]
+fn wide_and_repeat_sweeps_catch_new_targets_at_the_shown_times() {
+    let mut widths = Vec::new();
+    for level in [0, 1, 2] {
+        let mut g = lab_gun(false);
+        if level > 0 {
+            grant(&mut g, 33, level);
+        }
+        let ids = [
+            hostile_at(&mut g, 1900., 2050., 0.),
+            hostile_at(&mut g, 2110., 2050., 0.),
+            hostile_at(&mut g, 2000., 2170., 0.),
+            hostile_at(&mut g, 2170., 2050., 0.),
+        ];
+        sweep(&mut g, 1);
+        let alive = ids.map(|id| g.bullets.iter().any(|b| b.id == id));
+        assert_eq!(
+            alive,
+            match level {
+                0 => [false, true, true, true],
+                1 => [false, false, false, true],
+                _ => [false, false, false, false],
+            }
+        );
+        let s = &g.snapshot()["sweeps"][0];
+        let f = 1. + 0.25 * level as f32;
+        assert_eq!(s["length"], json!(250. * f));
+        assert_eq!(s["half_width"], json!(100. * f));
+        widths.push(json!({"level":level,"length":s["length"],"half_width":s["half_width"],"projectile_alive":alive}));
+    }
+    let mut repeat = Vec::new();
+    for enabled in [false, true] {
+        let mut g = lab_gun(true);
+        if enabled {
+            grant(&mut g, 35, 1);
+        }
+        sweep(&mut g, 1);
+        assert_eq!(g.enemies[0].hp, 960.);
+        let id = hostile_at(&mut g, 1900., 2070., 0.);
+        while g.tick < 17 {
+            g.step();
+            if g.tick < 17 {
+                assert!(g.bullets.iter().any(|b| b.id == id));
+                assert_eq!(g.enemies[0].hp, 960.);
+            }
+        }
+        assert_eq!(g.bullets.iter().any(|b| b.id == id), !enabled);
+        let loss = 1000. - g.enemies[0].hp;
+        assert_eq!(loss, if enabled { 80. } else { 40. });
+        repeat.push(
+            json!({"enabled":enabled,"first_tick":1,"second_if_enabled":17,
+                           "new_projectile_caught":enabled,"total_damage":loss}),
+        );
+    }
+    evidence(
+        "spammer-wide-and-repeat-sweep.json",
+        json!({"width":widths,"repeat":repeat}),
+    );
+}
+
+#[test]
+fn converted_hostile_projectile_applies_compatible_penetration_and_fragments() {
+    let mut cases = Vec::new();
+    for modified in [false, true] {
+        let mut g = lab_gun(true);
+        boss_perk(&mut g, 9);
+        if modified {
+            grant(&mut g, 20, 5);
+            grant(&mut g, 28, 1);
+        }
+        let target = g.enemies[0].id;
+        g.enemies[0].x = 1970.;
+        g.enemies[0].motion.armor = Some(100.);
+        let bolt = hostile_at(&mut g, 1910., 2050., -320.);
+        sweep(&mut g, 1);
+        assert_eq!(1000. - g.enemies[0].hp, 20.);
+        let projectile = g.bullets.iter().find(|p| p.id == bolt).unwrap();
+        assert_eq!(
+            (
+                projectile.owner,
+                projectile.kind,
+                projectile.vx,
+                projectile.r
+            ),
+            (1, "bullet", 320., 3.)
+        );
+        while g.tick < 16 && 1000. - g.enemies[0].hp == 20. {
+            g.step();
+        }
+        let expected = if modified { 26.25 } else { 25. };
+        assert_eq!(1000. - g.enemies[0].hp, expected);
+        let hit = g
+            .journal
+            .trace
+            .as_ref()
+            .unwrap()
+            .iter()
+            .find(|e| e["executor"] == bolt && e["target"] == target && e["attack"] == "bullet")
+            .unwrap();
+        let armor = hit["armor"].as_f64().unwrap();
+        assert!((armor - if modified { 60. } else { 100. }).abs() < 0.0001);
+        let shards = g.bullets.iter().filter(|p| p.kind == "shard").count();
+        assert_eq!(shards, if modified { 2 } else { 0 });
+        cases.push(json!({"compatible_cards":modified,"same_id":bolt,"hit":hit,"shards":shards}));
+    }
+    evidence("spammer-reversed-bullet.json", json!(cases));
+}
+
+#[test]
+fn actual_piercing_and_redirected_bullets_hit_distinct_targets() {
+    fn scene(pierce: u32, redirect: bool) -> Value {
+        let mut g = lab_gun(true);
+        if pierce > 0 {
+            grant(&mut g, 15, pierce);
+        }
+        if redirect {
+            grant(&mut g, 17, 1);
+        }
+        let near = if redirect {
+            [1940., 2110.]
+        } else {
+            [1950., 2050.]
+        };
+        g.spawn("reptiloid", near).unwrap();
+        g.spawn("reptiloid", [2020., 2050.]).unwrap();
+        for e in &mut g.enemies {
+            e.hp = 1000.;
+            e.motion.armor = Some(0.);
+        }
+        input(&mut g, 1, true, false);
+        g.step();
+        input(&mut g, 2, false, false);
+        while g.tick < 35 {
+            g.step();
+        }
+        let losses = g.enemies.iter().map(|e| 1000. - e.hp).collect::<Vec<_>>();
+        let target_ids: Vec<_> = g
+            .journal
+            .trace
+            .as_ref()
+            .unwrap()
+            .iter()
+            .filter(|e| e["kind"] == "impact" && e["attack"] == "bullet")
+            .map(|e| e["target"].clone())
+            .collect();
+        assert_eq!(
+            target_ids
+                .iter()
+                .map(Value::to_string)
+                .collect::<std::collections::BTreeSet<_>>()
+                .len(),
+            target_ids.len()
+        );
+        json!({"lost":losses,"target_ids":target_ids})
+    }
+    let control = scene(0, false);
+    let first = scene(1, false);
+    let second = scene(2, false);
+    let redirect = scene(0, true);
+    assert_eq!(control["lost"], json!([10., 0., 0.]));
+    assert_eq!(first["lost"], json!([10., 10., 0.]));
+    assert_eq!(second["lost"], json!([10., 10., 10.]));
+    assert_eq!(redirect["lost"], json!([10., 10., 0.]));
+    evidence(
+        "spammer-pierce-and-redirect.json",
+        json!({
+            "control":control,"pierce1":first,"pierce2":second,"lateral_redirect1":redirect
+        }),
+    );
+}
+
+#[test]
+fn real_ricochets_obey_each_wall_and_stop_at_the_owned_limit() {
+    let mut cases = Vec::new();
+    for level in [0, 1, 2] {
+        let mut g = lab_gun(false);
+        if level > 0 {
+            grant(&mut g, 16, level);
+        }
+        let c = g.map.cell;
+        for x in [1740., 1860.] {
+            g.map.rects.push([x / c, 1980. / c, 16. / c, 140. / c]);
+        }
+        input(&mut g, 1, true, false);
+        g.step();
+        input(&mut g, 2, false, false);
+        let id = g.bullets[0].id;
+        let mut bounces = Vec::new();
+        while g.tick < 40 && !g.bullets.is_empty() {
+            g.step();
+            if let Some(b) = g.bullets.first() {
+                assert_eq!(b.id, id);
+                if b.flight.bounce as usize > bounces.len() {
+                    let i = b.flight.bounce;
+                    let want = if i % 2 == 1 { -760. } else { 760. };
+                    assert_eq!(b.vx, want);
+                    bounces.push([g.tick as f32, b.x, b.vx]);
+                }
+            }
+        }
+        assert!(g.bullets.is_empty());
+        assert_eq!(bounces.len(), level as usize);
+        cases.push(json!({"level":level,"bounce_tick_x_vx":bounces,"closed_at":g.tick}));
+    }
+    evidence("spammer-ricochets.json", json!(cases));
+}
+
+#[test]
+fn real_round_impact_uses_the_shield_and_armour_cards_on_their_own_layers() {
+    let mut cases = Vec::new();
+    for (card, level, armor, shield, expected_hp, expected_shield) in [
+        (18, 1, 0., 0., 10., 0.),
+        (18, 5, 0., 0., 10., 0.),
+        (19, 0, 0., 100., 0., 10.),
+        (19, 1, 0., 100., 0., 12.),
+        (19, 5, 0., 100., 0., 20.),
+        (19, 5, 0., 0., 10., 0.),
+        (20, 0, 100., 0., 5., 0.),
+        (20, 1, 100., 0., 5.208333, 0.),
+        (20, 5, 100., 0., 6.25, 0.),
+    ] {
+        let mut g = lab_gun(true);
+        if level > 0 {
+            grant(&mut g, card, level);
+        }
+        g.enemies[0].motion.armor = Some(armor);
+        g.enemies[0].protection.shield = shield;
+        input(&mut g, 1, true, false);
+        g.step();
+        input(&mut g, 2, false, false);
+        while g.tick < 20 {
+            g.step();
+        }
+        let e = &g.enemies[0];
+        let (lost, blocked, distance) = (1000. - e.hp, shield - e.protection.shield, e.x - 1880.);
+        assert!((lost - expected_hp).abs() < 0.001);
+        assert!((blocked - expected_shield).abs() < 0.001);
+        let expected = if card == 18 {
+            12. * (1. + 0.2 * level as f32)
+        } else {
+            0.
+        };
+        assert!((distance - expected).abs() < 0.001);
+        cases.push(
+            json!({"id":card,"level":level,"body_loss":lost,"shield_loss":blocked,
+                          "target_displacement":distance}),
+        );
+    }
+    evidence("spammer-layered-rounds.json", json!(cases));
+}
+
+#[test]
+fn actual_hits_apply_stun_chance_and_slow_for_the_right_lifetime() {
+    fn first_hit(g: &mut Game) {
+        input(g, 1, true, false);
+        g.step();
+        input(g, 2, false, false);
+        while g.enemies[0].hp == 1000. {
+            g.step();
+            assert!(g.tick < 18);
+        }
+    }
+    let mut stuns = Vec::new();
+    for level in [0, 1, 5] {
+        let mut stunned = 0;
+        let mut restoration = None;
+        for seed in 0..48 {
+            let mut g = lab_gun(true);
+            if level > 0 {
+                grant(&mut g, 21, level);
+            }
+            g.rng = StdRng::seed_from_u64(seed);
+            let mut rng = StdRng::seed_from_u64(seed);
+            let expected = rand::Rng::random_range(&mut rng, 0..100) < level * 10;
+            first_hit(&mut g);
+            let until = g.enemies[0].status.stun;
+            assert_eq!(until > g.tick, expected);
+            if expected {
+                stunned += 1;
+                assert_eq!(until - g.tick, HZ / 3);
+                if restoration.is_none() {
+                    g.scenario.as_mut().unwrap().stationary = false;
+                    let x = g.enemies[0].x;
+                    g.tick = until - 2;
+                    g.step();
+                    assert_eq!(g.enemies[0].x, x);
+                    g.step();
+                    assert!(g.enemies[0].x < x);
+                    restoration = Some(
+                        json!({"seed":seed,"resumed_tick":g.tick,"first_stride":x-g.enemies[0].x}),
+                    );
+                }
+            }
+        }
+        assert_eq!(restoration.is_some(), level > 0);
+        stuns.push(json!({"level":level,"trials":48,"actual_stuns":stunned,
+                          "duration_when_stunned":HZ/3,"resumption":restoration}));
+    }
+    let mut slows = Vec::new();
+    for level in [0, 1, 5] {
+        let mut g = lab_gun(true);
+        if level > 0 {
+            grant(&mut g, 22, level);
+        }
+        first_hit(&mut g);
+        let hit = g.tick;
+        let until = g.enemies[0].status.slow_until;
+        assert_eq!(until, if level == 0 { 0 } else { hit + 2 * HZ });
+        let speed = g.enemies[0].speed / HZ as f32;
+        g.scenario.as_mut().unwrap().stationary = false;
+        let x = g.enemies[0].x;
+        g.step();
+        let stride = x - g.enemies[0].x;
+        assert!((stride - speed * (1. - 0.08 * level as f32)).abs() < 0.001);
+        let last = g.enemies[0].x;
+        g.tick = hit + 2 * HZ - 1;
+        g.step();
+        let normal = last - g.enemies[0].x;
+        assert!((normal - speed).abs() < 0.001);
+        slows.push(json!({"level":level,"hit_tick":hit,"active_until":until,
+                          "active_stride":stride,"restored_stride":normal}));
+    }
+    evidence(
+        "spammer-stun-and-slow.json",
+        json!({"stun":stuns,"slow":slows}),
+    );
+}
