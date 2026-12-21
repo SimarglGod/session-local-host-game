@@ -17,6 +17,7 @@ const PARTY: [&str; 8] = [
 enum Policy {
     Baseline,
     TwinLane,
+    TwinCleanup,
     WithoutInfiniteCompiler,
 }
 impl Policy {
@@ -24,8 +25,23 @@ impl Policy {
         match name {
             "baseline" => Self::Baseline,
             "twin-lane" => Self::TwinLane,
+            "twin-cleanup" => Self::TwinCleanup,
             "without-infinite-compiler" => Self::WithoutInfiniteCompiler,
             _ => panic!("unknown audit policy: {name}"),
+        }
+    }
+
+    fn twin_radius(self, wave: u32, active: usize, remaining: u32) -> Option<f32> {
+        match self {
+            Self::TwinLane => Some(340.),
+            // Preserve the baseline opening and boss tactics. Use a deeper
+            // lane sweep only when all remaining ordinary enemies are live.
+            Self::TwinCleanup
+                if wave % 4 != 0 && active > 0 && active as u32 == remaining && active <= 60 =>
+            {
+                Some(900.)
+            }
+            _ => None,
         }
     }
 
@@ -64,6 +80,14 @@ fn audit_policies_change_only_the_declared_choices() {
     let list = cards.as_array().unwrap();
     assert_eq!(choose(list, Policy::Baseline, score), "compiler.boss.001");
     assert_eq!(choose(list, Policy::TwinLane, score), "compiler.boss.001");
+    assert_eq!(
+        choose(list, Policy::TwinCleanup, score),
+        "compiler.boss.001"
+    );
+    assert_eq!(Policy::TwinCleanup.twin_radius(5, 30, 50), None);
+    assert_eq!(Policy::TwinCleanup.twin_radius(5, 30, 30), Some(900.));
+    assert_eq!(Policy::TwinCleanup.twin_radius(4, 1, 1), None);
+    assert_eq!(Policy::TwinLane.twin_radius(5, 30, 30), Some(340.));
     assert_eq!(
         choose(list, Policy::WithoutInfiniteCompiler, score),
         "compiler.wave.001"
@@ -164,6 +188,9 @@ struct ObjectiveTrace {
     previous_id: u64,
     hits: Vec<Value>,
     samples: Vec<Value>,
+    player_damage: BTreeMap<(u64, u64, String), (u64, f64)>,
+    downs: Vec<Value>,
+    trace_players: bool,
 }
 impl ObjectiveTrace {
     fn sample(&mut self, snapshot: &Value) {
@@ -199,13 +226,33 @@ impl ObjectiveTrace {
                 continue;
             }
             self.previous_id = id;
+            let source = event["actor"].as_u64().and_then(|id| self.actors.get(&id));
+            if self.trace_players && event["target"].as_u64().is_some_and(|p| p <= 8) {
+                if event["kind"] == "player_hit" {
+                    let row = self
+                        .player_damage
+                        .entry((
+                            wave,
+                            event["target"].as_u64().unwrap(),
+                            source.cloned().unwrap_or_else(|| "unknown".into()),
+                        ))
+                        .or_default();
+                    row.0 += 1;
+                    row.1 += event["amount"].as_f64().unwrap_or_default();
+                }
+                if event["kind"] == "down" {
+                    self.downs.push(
+                        json!({"tick":event["tick"],"wave_at_sample":wave,"player":event["target"],
+                        "actor":event["actor"],"source":source}),
+                    );
+                }
+            }
             if event["kind"] != "objective_hit"
                 || event["amount"].as_f64().unwrap_or_default() <= 0.
             {
                 continue;
             }
             damaged = true;
-            let source = event["actor"].as_u64().and_then(|id| self.actors.get(&id));
             self.hits.push(json!({"event":id,"wave_at_sample":wave,"tick":event["tick"],
                 "source":source,"actor":event["actor"],"target":event["target"],"amount":event["amount"]}));
         }
@@ -402,8 +449,13 @@ fn campaign(
     let mut side = 0;
     let mut exam = ExamAudit::default();
     let mut trace = ExamTrace::default();
-    let mut objective_trace =
-        std::env::var_os("SESSION_AUDIT_OBJECTIVES").map(|_| ObjectiveTrace::default());
+    let trace_players = std::env::var_os("SESSION_AUDIT_PLAYERS").is_some();
+    let mut objective_trace = (trace_players
+        || std::env::var_os("SESSION_AUDIT_OBJECTIVES").is_some())
+    .then(|| ObjectiveTrace {
+        trace_players,
+        ..Default::default()
+    });
     let mut census_gap = None;
     let inspect = std::env::var_os("SESSION_AUDIT_WAVE_CENSUS").is_some();
     let horizon = std::env::var("SESSION_AUDIT_MAX_SECONDS").map_or(3600u32, |s| {
@@ -542,16 +594,18 @@ fn campaign(
                         .hypot(a.1 - y)
                         .total_cmp(&(b.0 - x).hypot(b.1 - y))
                 });
-                let lane = if policy == Policy::TwinLane && goals.len() == 2 && size > 1 {
-                    lane_target(foes, (ox, oy), (goals[0].0 + goals[1].0) / 2.)
+                let radius = if goals.len() == 2 && size > 1 {
+                    policy.twin_radius(wave, foes.len(), g.run.remaining)
                 } else {
                     None
                 };
+                let lane = radius
+                    .and_then(|_| lane_target(foes, (ox, oy), (goals[0].0 + goals[1].0) / 2.));
                 let (tx, ty) = lane.or(nearest).unwrap_or((ox, oy));
                 let a = g.tick as f32 * 0.038 + i as f32 * 2.4;
                 let (cx, cy) = if let Some((tx, ty)) = lane {
                     let dist = (tx - ox).hypot(ty - oy).max(1.);
-                    let reach = dist.min(340.);
+                    let reach = dist.min(radius.unwrap());
                     (ox + (tx - ox) * reach / dist, oy + (ty - oy) * reach / dist)
                 } else if patrol
                     && (ox - x).abs() < 450.
@@ -680,6 +734,11 @@ fn campaign(
         if let Some(steps) = objective_trace {
             result["objective_trace"] =
                 json!({"period_ticks":HZ/2,"hits":steps.hits,"samples":steps.samples});
+            if steps.trace_players {
+                let damage: Vec<_> = steps.player_damage.into_iter().map(|((wave,id,source),(hits,lost))|
+                    json!({"wave_at_sample":wave,"player":id,"source":source,"hits":hits,"hp_lost":lost})).collect();
+                result["player_trace"] = json!({"damage":damage,"downs":steps.downs});
+            }
         }
         if let Some(data) = trace.result() {
             result["exam_trace"] = data;

@@ -1,0 +1,695 @@
+[
+  {
+    "phase": "lost",
+    "wave": 5,
+    "tick": 30015,
+    "wave_ticks": [
+      5728,
+      7456,
+      9854,
+      2355
+    ],
+    "objective_hp": [
+      0.0,
+      700.0
+    ],
+    "kills": [
+      45,
+      17,
+      89,
+      156,
+      163,
+      119,
+      88,
+      6
+    ],
+    "compiler_infinite": {
+      "chosen": 0,
+      "offered": 0
+    },
+    "diagnostics": {
+      "all_players_zero": false,
+      "critical_zero": true,
+      "exam": null
+    },
+    "variant": "before_much",
+    "seed": 419,
+    "policy": "baseline",
+    "census": {
+      "active": 19,
+      "enemies": [
+        {
+          "art": "much",
+          "boss": false,
+          "elite": true,
+          "hp": 31.930298,
+          "id": 12069,
+          "max_hp": 1340.264,
+          "protection": {
+            "immune_until": 0,
+            "shield": 0.0
+          },
+          "r": 30.0,
+          "x": 711.2905,
+          "y": 1606.5015
+        },
+        {
+          "art": "much",
+          "boss": false,
+          "elite": true,
+          "hp": 953.5968,
+          "id": 12579,
+          "max_hp": 1340.264,
+          "protection": {
+            "immune_until": 0,
+            "shield": 0.0
+          },
+          "r": 30.0,
+          "x": 752.838,
+          "y": 1642.9677
+        },
+        {
+          "art": "much",
+          "boss": false,
+          "elite": true,
+          "hp": 1186.9304,
+          "id": 12705,
+          "max_hp": 1340.264,
+          "protection": {
+            "immune_until": 0,
+            "shield": 0.0
+          },
+          "r": 30.0,
+          "x": 711.2114,
+          "y": 1634.4431
+        },
+        {
+          "art": "textbook",
+          "boss": false,
+          "elite": false,
+          "hp": 137.5712,
+          "id": 13053,
+          "max_hp": 313.5712,
+          "protection": {
+            "immune_until": 0,
+            "shield": 0.0
+          },
+          "r": 17.0,
+          "x": 988.7251,
+          "y": 1902.7036
+        },
+        {
+          "art": "ufo",
+          "boss": false,
+          "elite": false,
+          "hp": 155.9584,
+          "id": 13406,
+          "max_hp": 171.9584,
+          "protection": {
+            "immune_until": 0,
+            "shield": 0.0
+          },
+          "r": 14.0,
+          "x": 1184.2231,
+          "y": 1744.9928
+        },
+        {
+          "art": "textbook",
+          "boss": false,
+          "elite": false,
+          "hp": 217.5712,
+          "id": 13472,
+          "max_hp": 313.5712,
+          "protection": {
+            "immune_until": 0,
+            "shield": 0.0
+          },
+          "r": 17.0,
+          "x": 382.84222,
+          "y": 1900.5852
+        }
+      ],
+      "first_gap": null,
+      "horizon_seconds": 1200,
+      "pending": 67,
+      "remaining": 86,
+      "wave_started": 25393
+    }
+  },
+  {
+    "phase": "practice",
+    "wave": 9,
+    "tick": 75230,
+    "wave_ticks": [
+      5728,
+      7456,
+      9854,
+      2355,
+      10671,
+      11849,
+      14921,
+      2169
+    ],
+    "objective_hp": [
+      575.8002,
+      700.0
+    ],
+    "kills": [
+      154,
+      79,
+      201,
+      496,
+      495,
+      242,
+      258,
+      10
+    ],
+    "compiler_infinite": {
+      "chosen": 0,
+      "offered": 0
+    },
+    "diagnostics": {
+      "all_players_zero": false,
+      "critical_zero": false,
+      "exam": null
+    },
+    "variant": "restored_stomp_20min",
+    "seed": 419,
+    "policy": "baseline",
+    "census": {
+      "active": 6,
+      "enemies": [
+        {
+          "art": "much",
+          "boss": false,
+          "elite": true,
+          "hp": 418.23212,
+          "id": 45186,
+          "max_hp": 1450.9281,
+          "protection": {
+            "immune_until": 0,
+            "shield": 0.0
+          },
+          "r": 30.0,
+          "x": 1485.1746,
+          "y": 1448.7855
+        },
+        {
+          "art": "much",
+          "boss": false,
+          "elite": true,
+          "hp": 1075.4291,
+          "id": 45345,
+          "max_hp": 1450.9281,
+          "protection": {
+            "immune_until": 0,
+            "shield": 0.0
+          },
+          "r": 30.0,
+          "x": 1538.9059,
+          "y": 1999.9991
+        },
+        {
+          "art": "textbook",
+          "boss": false,
+          "elite": false,
+          "hp": 313.86243,
+          "id": 47090,
+          "max_hp": 339.4624,
+          "protection": {
+            "immune_until": 0,
+            "shield": 0.0
+          },
+          "r": 17.0,
+          "x": 522.7514,
+          "y": 1999.999
+        },
+        {
+          "art": "ginger",
+          "boss": false,
+          "elite": false,
+          "hp": 131.40482,
+          "id": 47164,
+          "max_hp": 131.40482,
+          "protection": {
+            "immune_until": 0,
+            "shield": 0.0
+          },
+          "r": 10.0,
+          "x": 1441.5386,
+          "y": 1999.9998
+        },
+        {
+          "art": "techz",
+          "boss": false,
+          "elite": false,
+          "hp": 8.119263,
+          "id": 47200,
+          "max_hp": 525.61926,
+          "protection": {
+            "immune_until": 0,
+            "shield": 0.0
+          },
+          "r": 16.0,
+          "x": 3866.2908,
+          "y": 1240.0004
+        },
+        {
+          "art": "cursor",
+          "boss": false,
+          "elite": false,
+          "hp": 229.9584,
+          "id": 47361,
+          "max_hp": 229.9584,
+          "protection": {
+            "immune_until": 0,
+            "shield": 0.0
+          },
+          "r": 12.0,
+          "x": 600.55334,
+          "y": 1991.6086
+        }
+      ],
+      "first_gap": null,
+      "horizon_seconds": 1200,
+      "pending": 10,
+      "remaining": 16,
+      "wave_started": 65003
+    },
+    "wave5_left_damage": 30.094614199999995,
+    "logged_much_zone_objective_hits": 0
+  },
+  {
+    "phase": "practice",
+    "wave": 9,
+    "tick": 75228,
+    "wave_ticks": [
+      6073,
+      7495,
+      9621,
+      4549,
+      10118,
+      12833,
+      14223,
+      2817
+    ],
+    "objective_hp": [
+      218.18921,
+      337.95197
+    ],
+    "kills": [
+      312,
+      55,
+      211,
+      349,
+      450,
+      416,
+      226,
+      20
+    ],
+    "compiler_infinite": {
+      "chosen": 0,
+      "offered": 0
+    },
+    "diagnostics": {
+      "all_players_zero": false,
+      "critical_zero": false,
+      "exam": null
+    },
+    "variant": "restored_stomp_20min",
+    "seed": 211,
+    "policy": "baseline",
+    "census": {
+      "active": 4,
+      "enemies": [
+        {
+          "art": "many",
+          "boss": false,
+          "elite": true,
+          "hp": 430.56686,
+          "id": 45882,
+          "max_hp": 613.2224,
+          "protection": {
+            "immune_until": 0,
+            "shield": 0.0
+          },
+          "r": 22.0,
+          "x": 1195.0974,
+          "y": 1240.0006
+        },
+        {
+          "art": "many_little",
+          "boss": false,
+          "elite": false,
+          "hp": 45.170403,
+          "id": 46064,
+          "max_hp": 45.170403,
+          "protection": {
+            "immune_until": 0,
+            "shield": 0.0
+          },
+          "r": 7.0,
+          "x": 1291.8911,
+          "y": 1240.0002
+        },
+        {
+          "art": "many_little",
+          "boss": false,
+          "elite": false,
+          "hp": 45.170403,
+          "id": 46065,
+          "max_hp": 45.170403,
+          "protection": {
+            "immune_until": 0,
+            "shield": 0.0
+          },
+          "r": 7.0,
+          "x": 1210.39,
+          "y": 1240.0002
+        },
+        {
+          "art": "ancient",
+          "boss": false,
+          "elite": false,
+          "hp": 812.56006,
+          "id": 46143,
+          "max_hp": 958.16003,
+          "protection": {
+            "immune_until": 0,
+            "shield": 0.0
+          },
+          "r": 26.0,
+          "x": 555.591,
+          "y": 1104.4011
+        }
+      ],
+      "first_gap": null,
+      "horizon_seconds": 1200,
+      "pending": 52,
+      "remaining": 56,
+      "wave_started": 67729
+    },
+    "wave5_left_damage": 42.2279994,
+    "logged_much_zone_objective_hits": 0
+  },
+  {
+    "phase": "practice",
+    "wave": 16,
+    "tick": 150654,
+    "wave_ticks": [
+      5728,
+      7456,
+      9854,
+      2355,
+      10671,
+      11849,
+      14921,
+      2169,
+      12211,
+      15737,
+      18398,
+      1440,
+      9574,
+      11943,
+      14757
+    ],
+    "objective_hp": [
+      479.0002,
+      700.0
+    ],
+    "kills": [
+      483,
+      140,
+      363,
+      1109,
+      1240,
+      565,
+      363,
+      22
+    ],
+    "compiler_infinite": {
+      "chosen": 0,
+      "offered": 0
+    },
+    "diagnostics": {
+      "all_players_zero": false,
+      "critical_zero": false,
+      "exam": null
+    },
+    "variant": "restored_stomp_40min",
+    "seed": 419,
+    "policy": "baseline",
+    "census": {
+      "active": 1,
+      "enemies": [
+        {
+          "art": "starets",
+          "boss": true,
+          "elite": false,
+          "hp": 6627.593,
+          "id": 112841,
+          "max_hp": 266500.0,
+          "protection": {
+            "immune_until": 0,
+            "shield": 0.0
+          },
+          "r": 60.0,
+          "x": 2214.8374,
+          "y": 1427.3352
+        }
+      ],
+      "first_gap": null,
+      "horizon_seconds": 2400,
+      "pending": 0,
+      "remaining": 1,
+      "wave_started": 149063
+    }
+  },
+  {
+    "phase": "lost",
+    "wave": 9,
+    "tick": 70693,
+    "wave_ticks": [
+      5632,
+      7407,
+      9082,
+      2647,
+      10094,
+      12226,
+      15045,
+      1163
+    ],
+    "objective_hp": [
+      0.0,
+      452.582
+    ],
+    "kills": [
+      152,
+      41,
+      250,
+      398,
+      265,
+      339,
+      342,
+      41
+    ],
+    "compiler_infinite": {
+      "chosen": 0,
+      "offered": 1
+    },
+    "diagnostics": {
+      "all_players_zero": false,
+      "critical_zero": true,
+      "exam": null
+    },
+    "variant": "deep_sweep_tail",
+    "seed": 419,
+    "policy": "twin-cleanup",
+    "census": {
+      "active": 11,
+      "enemies": [
+        {
+          "art": "homework",
+          "boss": false,
+          "elite": false,
+          "hp": 392.78604,
+          "id": 30843,
+          "max_hp": 394.21442,
+          "protection": {
+            "immune_until": 0,
+            "shield": 0.0
+          },
+          "r": 16.0,
+          "x": 1019.6299,
+          "y": 1997.727
+        },
+        {
+          "art": "homework",
+          "boss": false,
+          "elite": false,
+          "hp": 394.21442,
+          "id": 31549,
+          "max_hp": 394.21442,
+          "protection": {
+            "immune_until": 0,
+            "shield": 0.0
+          },
+          "r": 16.0,
+          "x": 1026.7448,
+          "y": 1997.69
+        },
+        {
+          "art": "trace_inst",
+          "boss": false,
+          "elite": false,
+          "hp": 251.85919,
+          "id": 32310,
+          "max_hp": 251.85919,
+          "protection": {
+            "immune_until": 0,
+            "shield": 0.0
+          },
+          "r": 15.0,
+          "x": 1049.4302,
+          "y": 1999.9994
+        },
+        {
+          "art": "homework",
+          "boss": false,
+          "elite": false,
+          "hp": 394.21442,
+          "id": 32311,
+          "max_hp": 394.21442,
+          "protection": {
+            "immune_until": 0,
+            "shield": 0.0
+          },
+          "r": 16.0,
+          "x": 800.5236,
+          "y": 2001.0359
+        },
+        {
+          "art": "tracemode",
+          "boss": false,
+          "elite": false,
+          "hp": 388.37592,
+          "id": 32723,
+          "max_hp": 711.77606,
+          "protection": {
+            "immune_until": 0,
+            "shield": 0.0
+          },
+          "r": 22.0,
+          "x": 1113.2136,
+          "y": 1240.0006
+        },
+        {
+          "art": "trace_inst",
+          "boss": false,
+          "elite": false,
+          "hp": 251.85919,
+          "id": 32736,
+          "max_hp": 251.85919,
+          "protection": {
+            "immune_until": 0,
+            "shield": 0.0
+          },
+          "r": 15.0,
+          "x": 1431.8217,
+          "y": 1755.6123
+        }
+      ],
+      "first_gap": null,
+      "horizon_seconds": 1200,
+      "pending": 54,
+      "remaining": 65,
+      "wave_started": 63296
+    },
+    "wave5_left_damage": 16.7669991,
+    "logged_much_zone_objective_hits": 0
+  },
+  {
+    "phase": "practice",
+    "wave": 10,
+    "tick": 75038,
+    "wave_ticks": [
+      5761,
+      7167,
+      9632,
+      2275,
+      9780,
+      12352,
+      14658,
+      1327,
+      11841
+    ],
+    "objective_hp": [
+      567.40015,
+      694.6
+    ],
+    "kills": [
+      140,
+      35,
+      476,
+      410,
+      311,
+      431,
+      185,
+      9
+    ],
+    "compiler_infinite": {
+      "chosen": 1,
+      "offered": 1
+    },
+    "diagnostics": {
+      "all_players_zero": false,
+      "critical_zero": false,
+      "exam": null
+    },
+    "variant": "deep_sweep_tail",
+    "seed": 211,
+    "policy": "twin-cleanup",
+    "census": {
+      "active": 2,
+      "enemies": [
+        {
+          "art": "many",
+          "boss": false,
+          "elite": true,
+          "hp": 613.2224,
+          "id": 27974,
+          "max_hp": 613.2224,
+          "protection": {
+            "immune_until": 0,
+            "shield": 0.0
+          },
+          "r": 22.0,
+          "x": 814.36884,
+          "y": 1999.9963
+        },
+        {
+          "art": "antilev",
+          "boss": false,
+          "elite": false,
+          "hp": 219.008,
+          "id": 28025,
+          "max_hp": 219.008,
+          "protection": {
+            "immune_until": 0,
+            "shield": 0.0
+          },
+          "r": 13.0,
+          "x": 659.9992,
+          "y": 1996.83
+        }
+      ],
+      "first_gap": null,
+      "horizon_seconds": 1200,
+      "pending": 221,
+      "remaining": 223,
+      "wave_started": 74793
+    },
+    "wave5_left_damage": 17.1969224,
+    "logged_much_zone_objective_hits": 0
+  }
+]
