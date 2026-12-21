@@ -26,6 +26,7 @@ const wsConnect=async url=>{
 const cases=[
   {name:'combat-no',card:0,kind:'combat'},{name:'combat',card:47,kind:'combat'},
   {name:'amplified',card:56,kind:'combat'},
+  {name:'support-tradeoff',card:90,kind:'combat'},
   {name:'linger-no',card:47,kind:'linger'},{name:'linger',card:57,kind:'linger'},
   {name:'move-no',card:0,kind:'move'},{name:'move',card:48,kind:'move'},
   {name:'armor-no',card:0,kind:'armor'},{name:'armor',card:49,kind:'armor'},
@@ -51,7 +52,8 @@ async function supportAuras(url,output=process.env.SESSION_SUPPORT_OUTPUT||'test
     const base=await a.read(s=>s.phase==='practice');
     const self=s=>s.players?.find(p=>p.id===a.hello.id);
     const peer=s=>s.players?.find(p=>p.id===b.hello.id);
-    const selected=process.env.SESSION_SUPPORT_ONLY==='defense'?cases.filter(c=>['resist','projectile'].includes(c.kind)):cases;
+    const selected=process.env.SESSION_SUPPORT_ONLY==='defense'?cases.filter(c=>['resist','projectile'].includes(c.kind))
+      :process.env.SESSION_SUPPORT_ONLY==='tradeoff'?cases.filter(c=>['combat','support-tradeoff'].includes(c.name)):cases;
     for(const [i,c] of selected.entries()){
       const session=base.session+i+1;
       const combat=c.kind==='combat';
@@ -61,7 +63,7 @@ async function supportAuras(url,output=process.env.SESSION_SUPPORT_OUTPUT||'test
       a.send(session-1,'scenario',{case:{map:'campus',count:(combat||armor||linger||resist||projectile)?1:0,wave:1,difficulty:1,enemy:resist?'syserror':projectile?'ufo':'reptiloid',
         trace:true,stationary:combat||linger,seed:211,hp:5000,armor:0,point:combat?[1900,2287]:linger?[1730,2287]:resist||projectile?[1617,2287]:[1967,2350]}});
       const key='context.wave.'+String(c.card).padStart(3,'0');
-      if([56,57].includes(c.card))a.send(session,'level',{player:a.hello.id,talent:'context.wave.047',level:1,prepare:false});
+      if([56,57,90].includes(c.card))a.send(session,'level',{player:a.hello.id,talent:'context.wave.047',level:1,prepare:false});
       const level=c.level??Number(!!c.card);
       if(level)a.send(session,'level',{player:a.hello.id,talent:key,level,prepare:false});
       const ready=await a.read(s=>s.session===session&&self(s)&&peer(s)&&Number(self(s).levels[key]??0)===level);
@@ -160,12 +162,20 @@ async function supportAuras(url,output=process.env.SESSION_SUPPORT_OUTPUT||'test
     }
     const r=Object.fromEntries(report.map(row=>[row.name,row]));
     const near=(got,want,tolerance=.003)=>assert.ok(Math.abs(got-want)<=tolerance,JSON.stringify({got,want}));
-    const normalDuration=r['resist-no'].until-r['resist-no'].from;
-    const reducedDuration=r.resist.until-r.resist.from;
-    near(reducedDuration/normalDuration,.8,.02);
-    near((r['resist-mid'].until-r['resist-mid'].from)/normalDuration,.6,.02);
-    near((r['resist-max'].until-r['resist-max'].from)/normalDuration,.2,.02);
-    near(r.projectile.received/r['projectile-no'].received,.75);
+    if(r['support-tradeoff']){
+      near(r['support-tradeoff'].bullet,12);
+      near(r['support-tradeoff'].aura,13.44);
+      near(r.combat.bullet,11);
+      near(r.combat.aura,17.6);
+    }
+    if(r.resist){
+      const normalDuration=r['resist-no'].until-r['resist-no'].from;
+      const reducedDuration=r.resist.until-r.resist.from;
+      near(reducedDuration/normalDuration,.8,.02);
+      near((r['resist-mid'].until-r['resist-mid'].from)/normalDuration,.6,.02);
+      near((r['resist-max'].until-r['resist-max'].from)/normalDuration,.2,.02);
+      near(r.projectile.received/r['projectile-no'].received,.75);
+    }
     if(selected===cases){
       assert.equal(r['combat-no'].bullet,10);
       assert.equal(r.combat.bullet,11);
@@ -236,6 +246,6 @@ if(require.main===module){
   }
   (async()=>{
     if(process.env.SESSION_SUPPORT_ONLY!=='solo')await live(supportAuras);
-    if(!['pair','defense'].includes(process.env.SESSION_SUPPORT_ONLY))await live(soloAura);
+    if(!['pair','defense','tradeoff'].includes(process.env.SESSION_SUPPORT_ONLY))await live(soloAura);
   })().catch(err=>{console.error(err);process.exitCode=1;});
 }
