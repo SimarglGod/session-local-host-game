@@ -11,6 +11,7 @@ on:
     paths-ignore:
       - 'docs/v2/*.json'
       - 'docs/v2/evidence/**'
+      - 'docs/v2/finish/**'
       - 'docs/v2/stream.md'
       - 'docs/v2/README.md'
       - 'README.md'
@@ -134,7 +135,7 @@ jobs:
           SESSION_DROP_RESTART_ONCE: '1'
           SESSION_QA_OUTPUT: tests/_browser/v2-restart-drop
       - name: Record final exam response by second
-        if: inputs.audit_exam || contains(github.event.head_commit.message, '[exam-audit]')
+        if: inputs.audit_exam || contains(github.event.head_commit.message, '[exam-audit]') || contains(github.event.head_commit.message, '[experience-audit]')
         env:
           SESSION_AUDIT_SEED: '419'
           SESSION_AUDIT_MAP: twin
@@ -143,12 +144,19 @@ jobs:
           SESSION_AUDIT_DIAGNOSTICS: '1'
           SESSION_AUDIT_EXAM_TRACE: '1'
           SESSION_AUDIT_MAX_SECONDS: '7200'
+          SESSION_EXPERIENCE_ONLY: ${{ contains(github.event.head_commit.message, '[experience-audit]') }}
         run: |
           cargo test --manifest-path server-v2/Cargo.toml --release --locked --example audit_teams exam_
           mkdir -p tests/_browser/v2
-          cargo run --manifest-path server-v2/Cargo.toml --release --locked --example audit_teams -- tests/_browser/v2/exam-audit.json
+          if [ "$SESSION_EXPERIENCE_ONLY" = 'false' ]; then
+            cargo run --manifest-path server-v2/Cargo.toml --release --locked --example audit_teams -- tests/_browser/v2/exam-audit.json
+          fi
           SESSION_AUDIT_POLICY=without-infinite-compiler cargo run --manifest-path server-v2/Cargo.toml --release --locked --example audit_teams -- tests/_browser/v2/exam-without-infinite.json
-          SESSION_AUDIT_POLICY=without-infinite-compiler SESSION_AUDIT_EXAM_DISABLE_ARMY_EXPERIENCE=1 cargo run --manifest-path server-v2/Cargo.toml --release --locked --example audit_teams -- tests/_browser/v2/exam-without-army-experience.json
+          if [ "$SESSION_EXPERIENCE_ONLY" = 'true' ]; then
+            SESSION_AUDIT_POLICY=without-infinite-compiler SESSION_AUDIT_EXAM_ARMY_EXPERIENCE=injected cargo run --manifest-path server-v2/Cargo.toml --release --locked --example audit_teams -- tests/_browser/v2/exam-injected-army-experience.json
+          else
+            SESSION_AUDIT_POLICY=without-infinite-compiler SESSION_AUDIT_EXAM_DISABLE_ARMY_EXPERIENCE=1 cargo run --manifest-path server-v2/Cargo.toml --release --locked --example audit_teams -- tests/_browser/v2/exam-without-army-experience.json
+          fi
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: Session-v2-Linux-telemetry
@@ -157,4 +165,5 @@ jobs:
             tests/_browser/v2/exam-audit.json
             tests/_browser/v2/exam-without-infinite.json
             tests/_browser/v2/exam-without-army-experience.json
+            tests/_browser/v2/exam-injected-army-experience.json
           if-no-files-found: error

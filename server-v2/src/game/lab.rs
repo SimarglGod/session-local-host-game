@@ -70,7 +70,7 @@ impl Game {
     }
     /// Change one effect for a counterfactual at the beginning of the offline
     /// final exam. This is never decoded as a client command.
-    pub fn offline_exam_army_experience(&mut self, suppress: bool) -> Option<Value> {
+    pub fn offline_exam_army_experience(&mut self, mode: &str) -> Option<Value> {
         if self.offline_seed == 0
             || self.phase != "practice"
             || self.wave != 36
@@ -85,16 +85,26 @@ impl Game {
         let key = "orchestrator.boss.007";
         let level = p.level(key);
         let kills = p.army.kills;
-        if suppress && level > 0 {
-            p.levels.remove(key);
+        let active_level = match mode {
+            "disabled" => 0,
+            "injected" => 1,
+            _ => level,
+        };
+        if active_level != level {
+            if active_level == 0 {
+                p.levels.remove(key);
+            } else {
+                p.levels.insert(key.into(), active_level);
+            }
             p.refresh_build();
         }
         Some(json!({
             "player": p.id,
             "kills_at_opening": kills,
             "experience_level": level,
-            "experience_suppressed": suppress && level > 0,
-            "natural_strength_multiplier": 1. + 0.05 * (kills / 30 * level) as f32,
+            "active_level": active_level,
+            "mode": mode,
+            "strength_multiplier": 1. + 0.05 * (kills / 30 * active_level) as f32,
         }))
     }
 

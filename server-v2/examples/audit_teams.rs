@@ -368,9 +368,15 @@ impl ExamTrace {
         self.opening_hp = boss["hp"].as_f64();
         self.opened_at = Some(g.tick as u64);
         self.levels = Some(g.offline_talent_levels());
-        self.army_experience = g.offline_exam_army_experience(
-            std::env::var_os("SESSION_AUDIT_EXAM_DISABLE_ARMY_EXPERIENCE").is_some(),
-        );
+        let mode = std::env::var("SESSION_AUDIT_EXAM_ARMY_EXPERIENCE").ok();
+        let mode = mode.as_deref().unwrap_or_else(|| {
+            if std::env::var_os("SESSION_AUDIT_EXAM_DISABLE_ARMY_EXPERIENCE").is_some() {
+                "disabled"
+            } else {
+                "natural"
+            }
+        });
+        self.army_experience = g.offline_exam_army_experience(mode);
         g.start_offline_combat_trace();
     }
 
