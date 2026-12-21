@@ -1,0 +1,676 @@
+{
+  "seed": 419,
+  "difficulty": 1,
+  "party": 8,
+  "phase": "lost",
+  "wave": 5,
+  "tick": 30015,
+  "objective_hp": [
+    0.0,
+    700.0
+  ],
+  "result_without_probe_exact": true,
+  "hits": 102,
+  "sample_count": 176,
+  "wave_goals": [
+    {
+      "Wave": 1,
+      "first": {
+        "goals": [
+          {
+            "enemies_r300": 0,
+            "hp": 500.0,
+            "id": 1,
+            "players_r300": [],
+            "point": [
+              640.0,
+              1620.0
+            ]
+          },
+          {
+            "enemies_r300": 0,
+            "hp": 500.0,
+            "id": 2,
+            "players_r300": [],
+            "point": [
+              3840.0,
+              1620.0
+            ]
+          }
+        ],
+        "phase": "practice",
+        "tick": 256,
+        "wave": 1
+      },
+      "last": {
+        "goals": [
+          {
+            "enemies_r300": 0,
+            "hp": 473.00003,
+            "id": 1,
+            "players_r300": [
+              3
+            ],
+            "point": [
+              640.0,
+              1620.0
+            ]
+          },
+          {
+            "enemies_r300": 0,
+            "hp": 500.0,
+            "id": 2,
+            "players_r300": [],
+            "point": [
+              3840.0,
+              1620.0
+            ]
+          }
+        ],
+        "phase": "practice",
+        "tick": 5632,
+        "wave": 1
+      }
+    },
+    {
+      "Wave": 2,
+      "first": {
+        "goals": [
+          {
+            "enemies_r300": 0,
+            "hp": 473.00003,
+            "id": 1,
+            "players_r300": [
+              1,
+              3,
+              5,
+              7
+            ],
+            "point": [
+              640.0,
+              1620.0
+            ]
+          },
+          {
+            "enemies_r300": 0,
+            "hp": 500.0,
+            "id": 2,
+            "players_r300": [
+              6,
+              8
+            ],
+            "point": [
+              3840.0,
+              1620.0
+            ]
+          }
+        ],
+        "phase": "practice",
+        "tick": 5888,
+        "wave": 2
+      },
+      "last": {
+        "goals": [
+          {
+            "enemies_r300": 0,
+            "hp": 440.60007,
+            "id": 1,
+            "players_r300": [
+              3
+            ],
+            "point": [
+              640.0,
+              1620.0
+            ]
+          },
+          {
+            "enemies_r300": 0,
+            "hp": 500.0,
+            "id": 2,
+            "players_r300": [],
+            "point": [
+              3840.0,
+              1620.0
+            ]
+          }
+        ],
+        "phase": "reward",
+        "tick": 13184,
+        "wave": 2
+      }
+    },
+    {
+      "Wave": 3,
+      "first": {
+        "goals": [
+          {
+            "enemies_r300": 0,
+            "hp": 440.60007,
+            "id": 1,
+            "players_r300": [
+              1,
+              3,
+              5,
+              7
+            ],
+            "point": [
+              640.0,
+              1620.0
+            ]
+          },
+          {
+            "enemies_r300": 0,
+            "hp": 500.0,
+            "id": 2,
+            "players_r300": [
+              2,
+              4,
+              6,
+              8
+            ],
+            "point": [
+              3840.0,
+              1620.0
+            ]
+          }
+        ],
+        "phase": "practice",
+        "tick": 13312,
+        "wave": 3
+      },
+      "last": {
+        "goals": [
+          {
+            "enemies_r300": 0,
+            "hp": 375.80014,
+            "id": 1,
+            "players_r300": [
+              1,
+              3,
+              7
+            ],
+            "point": [
+              640.0,
+              1620.0
+            ]
+          },
+          {
+            "enemies_r300": 0,
+            "hp": 500.0,
+            "id": 2,
+            "players_r300": [
+              2,
+              8
+            ],
+            "point": [
+              3840.0,
+              1620.0
+            ]
+          }
+        ],
+        "phase": "practice",
+        "tick": 22976,
+        "wave": 3
+      }
+    },
+    {
+      "Wave": 4,
+      "first": {
+        "goals": [
+          {
+            "enemies_r300": 0,
+            "hp": 575.8002,
+            "id": 1,
+            "players_r300": [
+              3
+            ],
+            "point": [
+              640.0,
+              1620.0
+            ]
+          },
+          {
+            "enemies_r300": 0,
+            "hp": 700.0,
+            "id": 2,
+            "players_r300": [],
+            "point": [
+              3840.0,
+              1620.0
+            ]
+          }
+        ],
+        "phase": "practice",
+        "tick": 23040,
+        "wave": 4
+      },
+      "last": {
+        "goals": [
+          {
+            "enemies_r300": 0,
+            "hp": 575.8002,
+            "id": 1,
+            "players_r300": [],
+            "point": [
+              640.0,
+              1620.0
+            ]
+          },
+          {
+            "enemies_r300": 0,
+            "hp": 700.0,
+            "id": 2,
+            "players_r300": [],
+            "point": [
+              3840.0,
+              1620.0
+            ]
+          }
+        ],
+        "phase": "practice",
+        "tick": 25344,
+        "wave": 4
+      }
+    },
+    {
+      "Wave": 5,
+      "first": {
+        "goals": [
+          {
+            "enemies_r300": 0,
+            "hp": 575.8002,
+            "id": 1,
+            "players_r300": [],
+            "point": [
+              640.0,
+              1620.0
+            ]
+          },
+          {
+            "enemies_r300": 1,
+            "hp": 700.0,
+            "id": 2,
+            "players_r300": [],
+            "point": [
+              3840.0,
+              1620.0
+            ]
+          }
+        ],
+        "phase": "practice",
+        "tick": 25600,
+        "wave": 5
+      },
+      "last": {
+        "goals": [
+          {
+            "enemies_r300": 10,
+            "hp": 0.0,
+            "id": 1,
+            "players_r300": [],
+            "point": [
+              640.0,
+              1620.0
+            ]
+          },
+          {
+            "enemies_r300": 0,
+            "hp": 700.0,
+            "id": 2,
+            "players_r300": [
+              2,
+              4,
+              6,
+              8
+            ],
+            "point": [
+              3840.0,
+              1620.0
+            ]
+          }
+        ],
+        "phase": "lost",
+        "tick": 30015,
+        "wave": 5
+      }
+    }
+  ],
+  "damage_by_source": [
+    {
+      "wave": 1,
+      "target": 1,
+      "source": "projectile:ufo",
+      "damage": 27.0
+    },
+    {
+      "wave": 2,
+      "target": 1,
+      "source": "projectile:ufo",
+      "damage": 32.4
+    },
+    {
+      "wave": 3,
+      "target": 1,
+      "source": "projectile:ufo",
+      "damage": 64.8
+    },
+    {
+      "wave": 4,
+      "target": 1,
+      "source": "threat:shizik",
+      "damage": 18.46154
+    },
+    {
+      "wave": 5,
+      "target": 1,
+      "source": "many",
+      "damage": 9.55385
+    },
+    {
+      "wave": 5,
+      "target": 1,
+      "source": "many_little",
+      "damage": 37.60413
+    },
+    {
+      "wave": 5,
+      "target": 1,
+      "source": "much",
+      "damage": 15.92308
+    },
+    {
+      "wave": 5,
+      "target": 1,
+      "source": "projectile:textbook",
+      "damage": 51.59077
+    },
+    {
+      "wave": 5,
+      "target": 1,
+      "source": "projectile:ufo",
+      "damage": 12.89769
+    },
+    {
+      "wave": 5,
+      "target": 1,
+      "source": "reptiloid",
+      "damage": 12.73846
+    },
+    {
+      "wave": 5,
+      "target": 1,
+      "source": "threat:much",
+      "damage": 974.49226
+    },
+    {
+      "wave": 5,
+      "target": 2,
+      "source": "projectile:textbook",
+      "damage": 4.29923
+    },
+    {
+      "wave": 5,
+      "target": 2,
+      "source": "threat:much",
+      "damage": 113.54378
+    }
+  ],
+  "final_samples": [
+    {
+      "goals": [
+        {
+          "enemies_r300": 7,
+          "hp": 141.4472,
+          "id": 1,
+          "players_r300": [],
+          "point": [
+            640.0,
+            1620.0
+          ]
+        },
+        {
+          "enemies_r300": 0,
+          "hp": 700.0,
+          "id": 2,
+          "players_r300": [
+            2,
+            4,
+            6,
+            8
+          ],
+          "point": [
+            3840.0,
+            1620.0
+          ]
+        }
+      ],
+      "phase": "practice",
+      "tick": 29792,
+      "wave": 5
+    },
+    {
+      "goals": [
+        {
+          "enemies_r300": 7,
+          "hp": 135.70874,
+          "id": 1,
+          "players_r300": [],
+          "point": [
+            640.0,
+            1620.0
+          ]
+        },
+        {
+          "enemies_r300": 0,
+          "hp": 700.0,
+          "id": 2,
+          "players_r300": [
+            2,
+            4,
+            6,
+            8
+          ],
+          "point": [
+            3840.0,
+            1620.0
+          ]
+        }
+      ],
+      "phase": "practice",
+      "tick": 29824,
+      "wave": 5
+    },
+    {
+      "goals": [
+        {
+          "enemies_r300": 7,
+          "hp": 123.92567,
+          "id": 1,
+          "players_r300": [],
+          "point": [
+            640.0,
+            1620.0
+          ]
+        },
+        {
+          "enemies_r300": 0,
+          "hp": 700.0,
+          "id": 2,
+          "players_r300": [
+            2,
+            4,
+            6,
+            8
+          ],
+          "point": [
+            3840.0,
+            1620.0
+          ]
+        }
+      ],
+      "phase": "practice",
+      "tick": 29856,
+      "wave": 5
+    },
+    {
+      "goals": [
+        {
+          "enemies_r300": 7,
+          "hp": 89.525665,
+          "id": 1,
+          "players_r300": [],
+          "point": [
+            640.0,
+            1620.0
+          ]
+        },
+        {
+          "enemies_r300": 0,
+          "hp": 700.0,
+          "id": 2,
+          "players_r300": [
+            2,
+            4,
+            6,
+            8
+          ],
+          "point": [
+            3840.0,
+            1620.0
+          ]
+        }
+      ],
+      "phase": "practice",
+      "tick": 29888,
+      "wave": 5
+    },
+    {
+      "goals": [
+        {
+          "enemies_r300": 7,
+          "hp": 57.679512,
+          "id": 1,
+          "players_r300": [],
+          "point": [
+            640.0,
+            1620.0
+          ]
+        },
+        {
+          "enemies_r300": 0,
+          "hp": 700.0,
+          "id": 2,
+          "players_r300": [
+            2,
+            4,
+            6,
+            8
+          ],
+          "point": [
+            3840.0,
+            1620.0
+          ]
+        }
+      ],
+      "phase": "practice",
+      "tick": 29920,
+      "wave": 5
+    },
+    {
+      "goals": [
+        {
+          "enemies_r300": 7,
+          "hp": 51.94105,
+          "id": 1,
+          "players_r300": [],
+          "point": [
+            640.0,
+            1620.0
+          ]
+        },
+        {
+          "enemies_r300": 0,
+          "hp": 700.0,
+          "id": 2,
+          "players_r300": [
+            2,
+            4,
+            6,
+            8
+          ],
+          "point": [
+            3840.0,
+            1620.0
+          ]
+        }
+      ],
+      "phase": "practice",
+      "tick": 29952,
+      "wave": 5
+    },
+    {
+      "goals": [
+        {
+          "enemies_r300": 10,
+          "hp": 5.127206,
+          "id": 1,
+          "players_r300": [],
+          "point": [
+            640.0,
+            1620.0
+          ]
+        },
+        {
+          "enemies_r300": 0,
+          "hp": 700.0,
+          "id": 2,
+          "players_r300": [
+            2,
+            4,
+            6,
+            8
+          ],
+          "point": [
+            3840.0,
+            1620.0
+          ]
+        }
+      ],
+      "phase": "practice",
+      "tick": 29984,
+      "wave": 5
+    },
+    {
+      "goals": [
+        {
+          "enemies_r300": 10,
+          "hp": 0.0,
+          "id": 1,
+          "players_r300": [],
+          "point": [
+            640.0,
+            1620.0
+          ]
+        },
+        {
+          "enemies_r300": 0,
+          "hp": 700.0,
+          "id": 2,
+          "players_r300": [
+            2,
+            4,
+            6,
+            8
+          ],
+          "point": [
+            3840.0,
+            1620.0
+          ]
+        }
+      ],
+      "phase": "lost",
+      "tick": 30015,
+      "wave": 5
+    }
+  ]
+}

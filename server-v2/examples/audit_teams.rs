@@ -159,6 +159,77 @@ impl ExamAudit {
 }
 
 #[derive(Default)]
+struct ObjectiveTrace {
+    actors: BTreeMap<u64, String>,
+    previous_id: u64,
+    hits: Vec<Value>,
+    samples: Vec<Value>,
+}
+impl ObjectiveTrace {
+    fn sample(&mut self, snapshot: &Value) {
+        let wave = snapshot["wave"].as_u64().unwrap();
+        let tick = snapshot["tick"].as_u64().unwrap();
+        for row in snapshot["enemies"].as_array().into_iter().flatten() {
+            if let (Some(id), Some(art)) = (row["id"].as_u64(), row["art"].as_str()) {
+                self.actors.insert(id, art.into());
+            }
+        }
+        for (collection, owner, label) in [
+            ("bullets", "owner", "projectile"),
+            ("threats", "source", "threat"),
+        ] {
+            for row in snapshot[collection].as_array().into_iter().flatten() {
+                if collection == "bullets" && row["kind"] != "hostile" {
+                    continue;
+                }
+                if let Some(id) = row["id"].as_u64() {
+                    let source = row[owner].as_u64().and_then(|id| self.actors.get(&id));
+                    let name =
+                        source.map_or_else(|| label.to_string(), |name| format!("{label}:{name}"));
+                    if !self.actors.contains_key(&id) || source.is_some() {
+                        self.actors.insert(id, name);
+                    }
+                }
+            }
+        }
+        let mut damaged = false;
+        for event in snapshot["events"].as_array().into_iter().flatten() {
+            let id = event["id"].as_u64().unwrap();
+            if id <= self.previous_id {
+                continue;
+            }
+            self.previous_id = id;
+            if event["kind"] != "objective_hit"
+                || event["amount"].as_f64().unwrap_or_default() <= 0.
+            {
+                continue;
+            }
+            damaged = true;
+            let source = event["actor"].as_u64().and_then(|id| self.actors.get(&id));
+            self.hits.push(json!({"event":id,"wave_at_sample":wave,"tick":event["tick"],
+                "source":source,"actor":event["actor"],"target":event["target"],"amount":event["amount"]}));
+        }
+        if damaged || tick % (4 * HZ as u64) == 0 || snapshot["phase"] == "lost" {
+            let goals: Vec<_> = snapshot["objectives"].as_array().into_iter().flatten()
+                .filter(|o| o["critical"] == true).map(|o| {
+                    let (x,y) = point(o);
+                    let near = |row: &&Value| {
+                        if row["hp"].as_f64().unwrap_or_default()<=0. {return false;}
+                        let (u,v)=point(row);
+                        (x-u).hypot(y-v)<=300.
+                    };
+                    let players: Vec<_> = snapshot["players"].as_array().into_iter().flatten().filter(near)
+                        .map(|r| r["id"].clone()).collect();
+                    let hostiles=snapshot["enemies"].as_array().into_iter().flatten().filter(near).count();
+                    json!({"id":o["id"],"hp":o["hp"],"point":[x,y],"players_r300":players,"enemies_r300":hostiles})
+                }).collect();
+            self.samples
+                .push(json!({"tick":tick,"wave":wave,"phase":snapshot["phase"],"goals":goals}));
+        }
+    }
+}
+
+#[derive(Default)]
 struct SourceDamage {
     hits: u64,
     lost_hp: f64,
@@ -331,6 +402,8 @@ fn campaign(
     let mut side = 0;
     let mut exam = ExamAudit::default();
     let mut trace = ExamTrace::default();
+    let mut objective_trace =
+        std::env::var_os("SESSION_AUDIT_OBJECTIVES").map(|_| ObjectiveTrace::default());
     let mut census_gap = None;
     let inspect = std::env::var_os("SESSION_AUDIT_WAVE_CENSUS").is_some();
     let horizon = std::env::var("SESSION_AUDIT_MAX_SECONDS").map_or(3600u32, |s| {
@@ -528,6 +601,12 @@ fn campaign(
                 eprintln!("first census gap: {}", census_gap.as_ref().unwrap());
             }
         }
+        if let Some(trace) = &mut objective_trace
+            && (g.tick % (HZ / 2) == 0 || g.phase == "lost")
+            && trace.samples.last().and_then(|v| v["tick"].as_u64()) != Some(g.tick as u64)
+        {
+            trace.sample(&g.snapshot());
+        }
         if trace.boss.is_some() {
             let (dropped, rows) = g.drain_offline_combat_trace();
             trace.collect(dropped, rows);
@@ -597,6 +676,10 @@ fn campaign(
             result["wave_census"] = json!({"active":alive,"pending":pending,
                 "remaining":remaining,"first_gap":census_gap,"wave_started":start,"horizon_seconds":horizon,
                 "enemies":final_state["enemies"].as_array().unwrap().iter().take(6).collect::<Vec<_>>()});
+        }
+        if let Some(steps) = objective_trace {
+            result["objective_trace"] =
+                json!({"period_ticks":HZ/2,"hits":steps.hits,"samples":steps.samples});
         }
         if let Some(data) = trace.result() {
             result["exam_trace"] = data;
