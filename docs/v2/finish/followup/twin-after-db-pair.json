@@ -1,0 +1,163 @@
+{
+  "runtime": "428fb2d64b7e39294f4d2ade009c07013c8ca26e",
+  "map": "twin",
+  "difficulty": "Normal",
+  "party": 8,
+  "hz": 64,
+  "runs": {
+    "211": {
+      "phase": "won",
+      "wave": 36,
+      "tick": 247481,
+      "wave_ticks": [
+        6073,
+        7495,
+        9621,
+        4549,
+        10118,
+        12833,
+        14223,
+        2817,
+        10965,
+        14426,
+        18021,
+        2988,
+        7996,
+        10395,
+        14162,
+        2351,
+        5271,
+        7116,
+        8603,
+        1490,
+        5109,
+        6086,
+        7623,
+        1870,
+        4322,
+        5525,
+        6785,
+        1906,
+        4780,
+        6040,
+        7566,
+        812,
+        4239,
+        5567,
+        7105,
+        633
+      ],
+      "objective_hp": [
+        700.0,
+        700.0
+      ],
+      "exam_elapsed_s": 9.890625,
+      "crucial_hits": [
+        {
+          "wave": 23,
+          "target": 2,
+          "source": "threat:dbelephant",
+          "hp_lost": 35.93868
+        },
+        {
+          "wave": 27,
+          "target": 1,
+          "source": "threat:dbelephant",
+          "hp_lost": 16.14947
+        },
+        {
+          "wave": 27,
+          "target": 2,
+          "source": "threat:dbelephant",
+          "hp_lost": 16.14947
+        },
+        {
+          "wave": 27,
+          "target": 1,
+          "source": "threat:dbadmin",
+          "hp_lost": 14.52
+        },
+        {
+          "wave": 27,
+          "target": 2,
+          "source": "threat:dbadmin",
+          "hp_lost": 14.23529
+        },
+        {
+          "wave": 23,
+          "target": 2,
+          "source": "threat:dbadmin",
+          "hp_lost": 12.3375
+        }
+      ]
+    },
+    "419": {
+      "phase": "won",
+      "wave": 36,
+      "tick": 247661,
+      "wave_ticks": [
+        5728,
+        7456,
+        9854,
+        2355,
+        10671,
+        11849,
+        14921,
+        2169,
+        11209,
+        15191,
+        19126,
+        1661,
+        9043,
+        11732,
+        14438,
+        1830,
+        5119,
+        7623,
+        9823,
+        1199,
+        4985,
+        6455,
+        7554,
+        1106,
+        4734,
+        5457,
+        6895,
+        1036,
+        4781,
+        6009,
+        7441,
+        759,
+        4177,
+        5782,
+        7006,
+        487
+      ],
+      "objective_hp": [
+        700.0,
+        700.0
+      ],
+      "exam_elapsed_s": 7.578125,
+      "crucial_hits": [
+        {
+          "wave": 27,
+          "target": 1,
+          "source": "threat:dbadmin",
+          "hp_lost": 117.27691
+        },
+        {
+          "wave": 23,
+          "target": 1,
+          "source": "threat:dbadmin",
+          "hp_lost": 81.34615
+        },
+        {
+          "wave": 27,
+          "target": 1,
+          "source": "threat:dbelephant",
+          "hp_lost": 37.268
+        }
+      ]
+    }
+  }
+}

@@ -1141,6 +1141,81 @@ fn ancient_requires_sight_and_threatens_the_base_with_real_projectiles() {
 }
 
 #[test]
+fn pgadmin_marks_one_grid_then_releases_crossing_packets_from_fixed_intersections() {
+    fn scene(kill: bool) -> Value {
+        let mut g = lab("dbadmin");
+        g.scenario.as_mut().unwrap().attack = Some(0);
+        g.map.rects.clear();
+        let [x, y] = [1600., 1900.];
+        let anchor = [1940., y];
+        g.enemies[0].x = x;
+        g.enemies[0].y = y;
+        g.enemies[0].speed = 0.;
+        let source = g.enemies[0].id;
+        g.players.get_mut(&1).unwrap().spawn(anchor);
+        g.step();
+        assert!(
+            g.threats.iter().all(|t| t.source != source),
+            "the grid has no circular siege strike"
+        );
+        let preview = g
+            .field
+            .lines
+            .iter()
+            .find(|l| l.kind == "pgadmin_grid")
+            .unwrap();
+        assert_eq!(
+            (preview.start, preview.end, preview.width),
+            (anchor, [anchor[0] + 4., y], 66.)
+        );
+        g.players.get_mut(&1).unwrap().spawn([x + 600., y + 360.]);
+        let active = 53;
+        while g.tick < active - 1 {
+            g.step();
+            let preview = g
+                .field
+                .lines
+                .iter()
+                .find(|l| l.kind == "pgadmin_grid")
+                .unwrap();
+            assert_eq!(
+                preview.start, anchor,
+                "moving after the warning does not retarget"
+            );
+            assert!(g.bullets.iter().all(|b| b.owner != source));
+        }
+        if kill {
+            g.enemies[0].hp = 0.;
+        }
+        g.step();
+        assert!(g.field.lines.iter().all(|l| l.kind != "pgadmin_grid"));
+        let mut horizontal = 0;
+        let mut vertical = 0;
+        let mut samples = vec![];
+        for b in g.bullets.iter().filter(|b| b.owner == source) {
+            assert_eq!(b.flight.power, 6.);
+            assert!((b.vx.hypot(b.vy) - 250.).abs() < 0.001);
+            horizontal += usize::from(b.vx.abs() > 1.);
+            vertical += usize::from(b.vy.abs() > 1.);
+            let px = b.x - anchor[0];
+            let py = b.y - anchor[1];
+            assert!(
+                [-99., -33., 33., 99.].contains(&px) && [-99., -33., 33., 99.].contains(&py),
+                "{px}, {py}"
+            );
+            samples.push([px, py, b.vx, b.vy]);
+        }
+        assert_eq!((horizontal, vertical), if kill { (0, 0) } else { (8, 8) });
+        json!({"warning":1,"release":active,"fixed_target":anchor,
+            "horizontal":horizontal,"vertical":vertical,"packets":samples})
+    }
+    evidence(
+        "pgadmin-grid.json",
+        json!({"intact":scene(false),"cancelled":scene(true)}),
+    );
+}
+
+#[test]
 fn postgres_elephant_retains_deliberate_siege_with_its_own_damage_scale() {
     let mut g = lab("dbelephant");
     g.scenario.as_mut().unwrap().attack = Some(0);

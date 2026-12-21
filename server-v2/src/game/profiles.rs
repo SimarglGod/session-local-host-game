@@ -88,6 +88,7 @@ pub(super) struct Brain {
     dough_at: u32,
     steer_at: u32,
     steer_angle: f32,
+    grid_anchor: [f32; 2],
     velocity: [f32; 2],
     born: u32,
     variance: Variance,
@@ -750,6 +751,59 @@ impl Game {
                 }
                 continue;
             }
+            if e.art == "dbadmin" && b.pulse != 0 {
+                let center = b.grid_anchor;
+                let (uy, ux) = b.steer_angle.sin_cos();
+                let n = t.n("n", 4.) as usize;
+                let spacing = t.n("step", 66.);
+                if now >= b.pulse {
+                    b.pulse = 0;
+                    b.cast = now + e.condition.interval(now, ticks(t.n("cd", 2.9)));
+                    let middle = (n as f32 - 1.) * 0.5;
+                    let speed = t.n("pspd", 250.);
+                    for i in 0..n {
+                        let a = (i as f32 - middle) * spacing;
+                        for j in 0..n {
+                            let b = (j as f32 - middle) * spacing;
+                            let (x, y) = (center[0] + ux * a - uy * b, center[1] + uy * a + ux * b);
+                            if !self.map.free(x, y, 5.) {
+                                continue;
+                            }
+                            let (vx, vy) = if (i + j) & 1 == 0 {
+                                (ux, uy)
+                            } else {
+                                (-uy, ux)
+                            };
+                            self.next += 1;
+                            self.bullets.push(Bullet {
+                                id: self.next,
+                                owner: e.id,
+                                kind: "hostile",
+                                r: 5.,
+                                x,
+                                y,
+                                vx: vx * speed,
+                                vy: vy * speed,
+                                expires: now + ticks(2.8),
+                                ignore: None,
+                                flight: spam::Flight {
+                                    power: t.dmg * 0.5,
+                                    start: now,
+                                    ..Default::default()
+                                },
+                            });
+                        }
+                    }
+                } else {
+                    self.field.lines.push(specialists::Line {
+                        start: center,
+                        end: [center[0] + ux * n as f32, center[1] + uy * n as f32],
+                        width: spacing,
+                        kind: "pgadmin_grid",
+                        until: now + 1,
+                    });
+                }
+            }
             if now < e.signal.until || now < e.status.stun {
                 continue;
             }
@@ -817,6 +871,7 @@ impl Game {
             let graph_node = e.art == "graphnode";
             let syserror = e.art == "syserror";
             let database_lock = e.art == "dblock";
+            let pgadmin = e.art == "dbadmin";
             let graph = e.art == "graph" || graph_node;
             let keep = t.n("keep", 0.);
             let hold = row || variable || infinite || matrix || e.art == "graph";
@@ -863,6 +918,17 @@ impl Game {
                         let direction = if b.phase == 0. { side } else { -side };
                         angle += direction * TAU / 4.;
                         stride *= t.n("strafe", 0.6);
+                    }
+                }
+            } else if pgadmin {
+                if player_velocity.is_some()
+                    && d <= far
+                    && self.map.beam_length(pos, aim, d, 1.) >= d
+                {
+                    if d < near {
+                        angle += TAU / 2.;
+                    } else {
+                        stride = 0.;
                     }
                 }
             } else if database_lock {
@@ -1162,6 +1228,7 @@ impl Game {
                     "ancient" => now + ticks(t.n("cd", 5.)),
                     "dbelephant" => now + ticks(t.n("cd", 3.4)),
                     "dblock" => now + ticks(t.n("cd", 4.)),
+                    "dbadmin" => now + ticks(t.n("cd", 2.9)),
                     "many" => now + ticks(t.n("cd", 4.2)),
                     // Legacy starts after 0.5–1s, then uses the full period.
                     "series" | "series2" => now + HZ / 2 + e.id.wrapping_mul(13) % (HZ / 2),
@@ -1215,12 +1282,45 @@ impl Game {
                 });
                 continue;
             }
-            if b.pulse > now {
+            if pgadmin
+                && b.pulse == 0
+                && now >= b.cast
+                && (!forced || !b.fired)
+                && d <= 760.
+                && self.map.beam_length(pos, aim, d, 1.) >= d
+            {
+                let [vx, vy] = player_velocity.unwrap_or_default();
+                let lead = [x + vx * 0.3, y + vy * 0.3];
+                let lead_distance = distance(lead[0], lead[1]);
+                let lead_heading = (lead[1] - e.y).atan2(lead[0] - e.x);
+                let center = if self.map.free(lead[0], lead[1], 1.)
+                    && self.map.beam_length(pos, lead_heading, lead_distance, 1.) >= lead_distance
+                {
+                    lead
+                } else {
+                    [x, y]
+                };
+                b.steer_angle = (center[1] - e.y).atan2(center[0] - e.x);
+                b.grid_anchor = center;
+                b.fired = true;
+                b.pulse = now + ticks(t.n("tele", 0.8));
+                let (uy, ux) = b.steer_angle.sin_cos();
+                let n = t.n("n", 4.);
+                self.field.lines.push(specialists::Line {
+                    start: center,
+                    end: [center[0] + ux * n, center[1] + uy * n],
+                    width: t.n("step", 66.),
+                    kind: "pgadmin_grid",
+                    until: now + 1,
+                });
+                self.journal.record(now, "pgadmin_grid", e.id, 0, center, n);
+            }
+            if b.pulse > now && !pgadmin {
                 continue;
             }
             if !variable
                 && !element
-                && !matches!(e.art, "inductor" | "ancient")
+                && !matches!(e.art, "inductor" | "ancient" | "dbadmin")
                 && (b.pulse != 0
                     || now >= b.cast
                         && (!forced || !b.fired)
@@ -1496,14 +1596,6 @@ impl Game {
                         t.n("pspd", 270.),
                         rand::Rng::random_range(&mut self.rng, 0.0..TAU),
                     ),
-                    "dbadmin" => {
-                        for k in 0..4 {
-                            zone(
-                                x + (k as f32 - 1.5) * 66. * aim.sin(),
-                                y - (k as f32 - 1.5) * 66. * aim.cos(),
-                            );
-                        }
-                    }
                     "distribution" => {
                         for k in 0..4 {
                             let a = aim + k as f32 * TAU / 4.;
@@ -1657,10 +1749,10 @@ impl Game {
             }
             let step = stride / HZ as f32;
             let mut delta = [step * angle.cos(), step * angle.sin()];
-            if hold || syserror || database_lock || e.art == "discharge" {
-                let factor = if database_lock && step == 0. {
+            if hold || syserror || database_lock || pgadmin || e.art == "discharge" {
+                let factor = if (database_lock || pgadmin) && step == 0. {
                     0.1
-                } else if syserror || database_lock {
+                } else if syserror || database_lock || pgadmin {
                     0.3
                 } else if e.art == "discharge" {
                     0.45

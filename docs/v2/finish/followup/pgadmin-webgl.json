@@ -1,0 +1,27 @@
+{
+  "warning": {
+    "tick": 4,
+    "start": [
+      2020,
+      2160
+    ],
+    "step": 66,
+    "painted": {
+      "tick": 4,
+      "h": 4,
+      "v": 4
+    },
+    "mode": "webgl2",
+    "hp": 100,
+    "threats": 0
+  },
+  "salvo": {
+    "tick": 54,
+    "hp": 100,
+    "gridGone": true,
+    "axes": [
+      8,
+      8
+    ]
+  }
+}

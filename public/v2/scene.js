@@ -252,6 +252,20 @@ const Scene = (() => {
         if(!active)sprite('ring',(l.start[0]+l.end[0])/2,(l.start[1]+l.end[1])/2,220,ink,0.42);
         continue;
       }
+      if(l.kind==='pgadmin_grid'){
+        const [x,y]=l.start, dx=l.end[0]-x, dy=l.end[1]-y;
+        const n=Math.max(2,Math.round(Math.hypot(dx,dy)));
+        const ux=dx/n,uy=dy/n, extent=l.width*(n-1)/2;
+        if(Math.hypot(x-me.x,y-me.y)>reach+extent*2)continue;
+        for(let i=0;i<n;i++){
+          const shift=i*l.width-extent;
+          segment(x-uy*shift-ux*extent,y+ux*shift-uy*extent,
+            x-uy*shift+ux*extent,y+ux*shift+uy*extent,3,'#ecb4ff',0.79);
+          segment(x+ux*shift+uy*extent,y+uy*shift-ux*extent,
+            x+ux*shift-uy*extent,y+uy*shift+ux*extent,3,'#ffd3a0',0.79);
+        }
+        continue;
+      }
       if(l.kind==='matrix_shell'){
         const [x,y]=l.start;
         if(Math.hypot(x-me.x,y-me.y)<=reach+l.width)
