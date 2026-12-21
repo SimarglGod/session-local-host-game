@@ -202,17 +202,31 @@ fn pressure_matrix() {
 fn engine_series() {
     assert!(!cfg!(debug_assertions));
     let mut rows = vec![];
-    for (n, e, b) in [(1, 100, 500), (4, 300, 2000), (8, 500, 5000)] {
+    let selected = std::env::var("SESSION_ENGINE_PLAYERS").ok().map(|count| {
+        let n = count.parse::<usize>().unwrap();
+        assert!([1, 4, 8].contains(&n), "expected engine profile 1, 4 or 8");
+        n
+    });
+    let cases = [(1, 100, 500), (4, 300, 2000), (8, 500, 5000)];
+    let cases = cases
+        .into_iter()
+        .filter(|(n, _, _)| selected.is_none_or(|pick| *n == pick));
+    let expected = 3 * cases.clone().count();
+    let output = std::env::var_os("SESSION_ENGINE_REPORT");
+    for (n, e, b) in cases {
         run(n, e, b, 2);
         for _ in 0..3 {
             let row = run(n, e, b, 60);
             println!("{n} players, p95 {} us", row["tick_us"]["p95"]);
             rows.push(row);
+            if let Some(path) = &output {
+                let report = json!({"talents":talents::ACTIVE,"seed":211,"hz":HZ,
+                    "snapshot_profiles":[32,20,16],"warmup_seconds_per_profile":2,
+                    "expected_runs":expected,"complete":rows.len()==expected,"runs":rows});
+                std::fs::write(path, serde_json::to_string_pretty(&report).unwrap() + "\n")
+                    .unwrap();
+            }
         }
-    }
-    let report = json!({"talents":talents::ACTIVE,"seed":211,"hz":HZ,"snapshot_profiles":[32,20,16],"warmup_seconds_per_profile":2,"runs":rows});
-    if let Some(path) = std::env::var_os("SESSION_ENGINE_REPORT") {
-        std::fs::write(path, serde_json::to_string_pretty(&report).unwrap() + "\n").unwrap();
     }
 }
 
