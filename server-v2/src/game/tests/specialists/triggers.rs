@@ -1768,3 +1768,131 @@ fn medical_agents_revive_a_downed_player_and_bank_only_surplus_healing() {
         assert_eq!(g.players[&1].downed_until == 0, learned);
     }
 }
+
+#[test]
+fn army_interception_removes_only_real_nearby_hostile_rounds_on_cadence() {
+    for (enabled, haste, channels, first, second) in [
+        (false, 0, 0, 0, 0),
+        (true, 0, 0, 1, 38),
+        (true, 1, 0, 1, 32),
+        (true, 3, 0, 1, 24),
+        (true, 0, 2, 3, 38),
+        (true, 0, 5, 6, 38),
+    ] {
+        let mut g = fixture(3);
+        if enabled {
+            give(&mut g, "orchestrator.wave.028", 1);
+            give(&mut g, "orchestrator.wave.029", haste);
+            give(&mut g, "orchestrator.wave.030", channels);
+        }
+        place(&mut g, 0, 100.);
+        let (x, y) = (g.field.units[0].x, g.field.units[0].y);
+        g.tick = 10;
+        for id in 100..114 {
+            g.bullets.push(Bullet {
+                id,
+                owner: 25,
+                kind: if id == 112 { "bullet" } else { "hostile" },
+                x: x + if id == 113 { 101. } else { 75. },
+                y,
+                r: 4.,
+                vx: -250.,
+                vy: 0.,
+                expires: HZ * 10,
+                flight: Default::default(),
+                ignore: None,
+            });
+        }
+        g.army_support();
+        assert_eq!(g.bullets.len(), 14 - first);
+        if enabled {
+            g.tick += second - 1;
+            g.army_support();
+            assert_eq!(g.bullets.len(), 14 - first);
+            g.tick += 1;
+            g.army_support();
+            assert_eq!(g.bullets.len(), 14 - 2 * first);
+        }
+        assert!(g.bullets.iter().any(|b| b.id == 112));
+        assert!(g.bullets.iter().any(|b| b.id == 113));
+    }
+}
+
+#[test]
+fn army_barriers_absorb_actual_hits_and_refresh_without_stacking() {
+    for (level, boosted, shield) in [
+        (0, false, 0.),
+        (1, false, 20.),
+        (3, false, 60.),
+        (5, false, 100.),
+        (1, true, 30.),
+    ] {
+        let mut g = fixture(3);
+        give(&mut g, "orchestrator.wave.031", level);
+        if boosted {
+            give(&mut g, "orchestrator.wave.038", 1);
+        }
+        place(&mut g, 0, 100.);
+        g.tick = 3 * HZ - 1;
+        g.army_support();
+        assert_eq!(g.players[&1].protection.shield, 0.);
+        g.tick = 3 * HZ;
+        g.army_support();
+        assert_eq!(g.players[&1].protection.shield, shield);
+        let player = g.players.get_mut(&1).unwrap();
+        let hp = player.hp;
+        player.hit(g.tick, 10.6);
+        assert!((player.protection.shield - (shield - 10.).max(0.)).abs() < 0.001);
+        assert!((player.hp - if level == 0 { hp - 10. } else { hp }).abs() < 0.001);
+        assert!(g.players[&1].hp > 0.);
+        for t in [6 * HZ, 9 * HZ] {
+            g.tick = t;
+            g.army_support();
+            assert_eq!(g.players[&1].protection.shield, shield);
+        }
+    }
+}
+
+#[test]
+fn army_escort_armour_and_bodyguard_change_actual_damage() {
+    for (level, bodyguard, escorted) in [
+        (0, false, true),
+        (1, false, true),
+        (3, false, true),
+        (5, false, true),
+        (0, true, true),
+        (3, true, true),
+        (3, true, false),
+    ] {
+        let mut g = room("campus", Mode::Sandbox, 2);
+        let owner = g.players.get_mut(&1).unwrap();
+        owner.class = Some(3);
+        owner.spawn([1800., 2050.]);
+        let ally = g.players.get_mut(&2).unwrap();
+        ally.class = Some(0);
+        ally.spawn([1925., 2050.]);
+        g.enemies.clear();
+        g.tick = 1;
+        give(&mut g, "orchestrator.wave.032", level);
+        if bodyguard {
+            give(&mut g, "orchestrator.wave.033", 1);
+        }
+        place(&mut g, 0, 100.);
+        for t in 2..=if escorted { 3 } else { 2 } {
+            g.tick = t;
+            g.players.get_mut(&1).unwrap().control.action = Some(Action::Cycle);
+            g.specialists();
+        }
+        assert_eq!(g.players[&1].kit.order, if escorted { 2 } else { 1 });
+        g.army_support();
+        let ally = g.players.get_mut(&2).unwrap();
+        let hp = ally.hp;
+        let guard = bodyguard && escorted;
+        let armor = 10. + if escorted { 8. * level as f32 } else { 0. };
+        let expected = 4000. * if guard { 0.75 } else { 1. } / (100. + armor);
+        ally.hit(g.tick, 40.);
+        assert!((hp - ally.hp - expected).abs() < 0.001);
+        g.unit_deaths();
+        assert_eq!(g.field.units[0].hp, if guard { 90. } else { 100. });
+    }
+}
