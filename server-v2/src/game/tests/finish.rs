@@ -3285,6 +3285,58 @@ fn shield_cards_in_combat() {
 }
 
 #[test]
+fn discharge_does_not_spend_its_pair_until_there_is_a_line_of_fire() {
+    let mut g = lab("discharge");
+    let [x, y] = [1800., 2050.];
+    let cell = g.map.cell;
+    g.map.rects = vec![[(x + 80.) / cell, (y - 100.) / cell, 30. / cell, 200. / cell]];
+    (g.enemies[0].x, g.enemies[0].y) = (x, y);
+    g.players.get_mut(&1).unwrap().spawn([x + 350., y]);
+    let owner = g.enemies[0].id;
+    for _ in 0..15 {
+        g.step();
+    }
+    assert!(g.bullets.iter().all(|b| b.owner != owner));
+    g.map.rects.clear();
+    g.step();
+    let shots: Vec<_> = g.bullets.iter().filter(|b| b.owner == owner).collect();
+    assert_eq!(
+        shots.len(),
+        2,
+        "first clear tick {}, previously blocked",
+        g.tick
+    );
+    for shot in &shots {
+        assert!((shot.vx.hypot(shot.vy) - 320.).abs() < 0.001);
+    }
+    let first_tick = g.tick;
+    let first_power = shots[0].flight.power;
+    while g.tick < first_tick + 115 {
+        g.step();
+        assert!(
+            g.bullets
+                .iter()
+                .all(|b| b.owner != owner || b.flight.start == first_tick)
+        );
+    }
+    g.step();
+    assert_eq!(
+        g.bullets
+            .iter()
+            .filter(|b| b.owner == owner && b.flight.start == g.tick)
+            .count(),
+        2
+    );
+    evidence(
+        "discharge-line-of-fire.json",
+        json!({
+            "blocked_ticks":15,"first_pair_tick":first_tick,"repeat_pair_tick":g.tick,
+            "pair_speed":320,"base_shot_power":first_power
+        }),
+    );
+}
+
+#[test]
 fn discharge_steers_with_seeded_inertia() {
     fn trace(seed: u32) -> Vec<[f32; 2]> {
         let mut g = room("campus", Mode::Sandbox, 1);

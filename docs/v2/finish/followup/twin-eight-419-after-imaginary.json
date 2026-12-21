@@ -1,0 +1,157 @@
+{
+  "hz": 64,
+  "party_order": [
+    "context",
+    "spammer",
+    "compiler",
+    "autocomplete",
+    "orchestrator",
+    "deployer",
+    "pusher",
+    "patcher"
+  ],
+  "policy": "baseline",
+  "runs": [
+    {
+      "choices": 560,
+      "compiler_infinite": {
+        "chosen": 0,
+        "offered": 1
+      },
+      "diagnostics": {
+        "all_players_zero": false,
+        "critical_zero": false,
+        "exam": {
+          "boss": 426463,
+          "by_owner": [
+            {
+              "actor": 1,
+              "class": "context",
+              "credited_damage": 9961.649849000007,
+              "damage_per_second": 1152.8853351464745,
+              "first_3s": 3060.021582999999
+            },
+            {
+              "actor": 2,
+              "class": "spammer",
+              "credited_damage": 46631.38745699951,
+              "damage_per_second": 5396.760935348949,
+              "first_3s": 10228.552913999996
+            },
+            {
+              "actor": 4,
+              "class": "autocomplete",
+              "credited_damage": 291627.95308800106,
+              "damage_per_second": 33750.793847435925,
+              "first_3s": 59195.72474999996
+            },
+            {
+              "actor": 5,
+              "class": "orchestrator",
+              "credited_damage": 1904056.4427399873,
+              "damage_per_second": 220360.9626317526,
+              "first_3s": 0.0
+            },
+            {
+              "actor": 6,
+              "class": "deployer",
+              "credited_damage": 50319.10126999996,
+              "damage_per_second": 5823.548790741406,
+              "first_3s": 15731.039341999996
+            },
+            {
+              "actor": 7,
+              "class": "pusher",
+              "credited_damage": 20406.97089310001,
+              "damage_per_second": 2361.747083469079,
+              "first_3s": 0.0
+            },
+            {
+              "actor": 8,
+              "class": "patcher",
+              "credited_damage": 17011.09002110001,
+              "damage_per_second": 1968.7337456607609,
+              "first_3s": 2519.0633833999987
+            }
+          ],
+          "first_seen": 247240,
+          "killed_at": 247793,
+          "last_seen": 247793,
+          "seconds_from_first_seen": 8.640625
+        }
+      },
+      "difficulty": 1,
+      "kills": [
+        4092,
+        380,
+        712,
+        4858,
+        3593,
+        2858,
+        1091,
+        95
+      ],
+      "map": "twin",
+      "objective_hp": [
+        575.8002,
+        700.0
+      ],
+      "phase": "won",
+      "projects": [
+        6,
+        10,
+        11,
+        13,
+        4,
+        1,
+        12,
+        2,
+        14
+      ],
+      "purchases": 272,
+      "size": 8,
+      "tick": 247793,
+      "votes": 72,
+      "wave": 36,
+      "wave_ticks": [
+        5728,
+        7456,
+        9854,
+        2355,
+        10671,
+        11849,
+        14921,
+        2169,
+        11209,
+        15191,
+        19126,
+        1661,
+        9043,
+        11732,
+        14438,
+        1830,
+        5681,
+        7132,
+        9019,
+        1292,
+        5042,
+        6009,
+        7655,
+        1403,
+        4704,
+        5703,
+        6962,
+        769,
+        4984,
+        5854,
+        7463,
+        1319,
+        4309,
+        5596,
+        7111,
+        553
+      ]
+    }
+  ],
+  "seed": 419
+}

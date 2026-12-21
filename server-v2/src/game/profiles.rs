@@ -1368,6 +1368,8 @@ impl Game {
                             || d <= t.n("reach", 265.)
                                 && self.map.beam_length(pos, aim, d, 1.) >= d)
                         && (!(syserror || database_lock) || player_velocity.is_some())
+                        // A blocked attempt does not consume Discharge's armed pair.
+                        && (e.art != "discharge" || self.map.beam_length(pos, aim, d, 1.) >= d)
                         && (!(infinite || matrix) || self.map.beam_length(pos, aim, d, 2.) >= d)
                         && (d < 760.
                             || forced
@@ -1609,15 +1611,13 @@ impl Game {
                         );
                     }
                     "discharge" => {
-                        if self.map.beam_length(pos, aim, d, 1.) >= d {
-                            for _ in 0..2 {
-                                volley(
-                                    1,
-                                    0.,
-                                    320.,
-                                    angle - aim + rand::Rng::random_range(&mut self.rng, -0.5..0.5),
-                                );
-                            }
+                        for _ in 0..2 {
+                            volley(
+                                1,
+                                0.,
+                                320.,
+                                angle - aim + rand::Rng::random_range(&mut self.rng, -0.5..0.5),
+                            );
                         }
                     }
                     "capacitor" => volley(

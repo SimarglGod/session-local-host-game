@@ -1,0 +1,79 @@
+{
+  "hz": 64,
+  "party_order": [
+    "context",
+    "spammer",
+    "compiler",
+    "autocomplete",
+    "orchestrator",
+    "deployer",
+    "pusher",
+    "patcher"
+  ],
+  "policy": "baseline",
+  "runs": [
+    {
+      "choices": 172,
+      "compiler_infinite": {
+        "chosen": 1,
+        "offered": 1
+      },
+      "diagnostics": {
+        "all_players_zero": false,
+        "critical_zero": true,
+        "exam": null
+      },
+      "difficulty": 1,
+      "kills": [
+        865,
+        587,
+        1267,
+        4836
+      ],
+      "map": "complex",
+      "objective_hp": [
+        0.0
+      ],
+      "phase": "lost",
+      "projects": [
+        7,
+        2,
+        1,
+        11,
+        12,
+        0
+      ],
+      "purchases": 80,
+      "size": 4,
+      "tick": 176486,
+      "votes": 24,
+      "wave": 24,
+      "wave_ticks": [
+        5107,
+        6878,
+        8949,
+        2467,
+        8951,
+        11528,
+        13796,
+        861,
+        10868,
+        14414,
+        17918,
+        1209,
+        8000,
+        10329,
+        13472,
+        841,
+        4786,
+        6591,
+        8402,
+        1954,
+        4862,
+        6027,
+        7340
+      ]
+    }
+  ],
+  "seed": 419
+}
