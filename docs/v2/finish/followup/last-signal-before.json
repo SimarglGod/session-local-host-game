@@ -1,0 +1,203 @@
+[
+  {
+    "name": "control",
+    "cards": [
+      [
+        "autocomplete.wave.043",
+        1
+      ]
+    ],
+    "enemy": "reptiloid",
+    "initialTick": 1,
+    "control": {
+      "106": 194,
+      "107": 194,
+      "108": 194
+    },
+    "positions": [
+      {
+        "id": 106,
+        "x": 2300,
+        "y": 2160
+      },
+      {
+        "id": 107,
+        "x": 2283.7778,
+        "y": 2174.8608
+      },
+      {
+        "id": 108,
+        "x": 2302.72,
+        "y": 2129.0063
+      },
+      {
+        "id": 109,
+        "x": 2323.1846,
+        "y": 2190.2402
+      }
+    ],
+    "finalHp": [
+      {
+        "id": 107,
+        "hp": 80
+      },
+      {
+        "id": 108,
+        "hp": 80
+      },
+      {
+        "id": 109,
+        "hp": 8
+      }
+    ],
+    "impacts": [
+      {
+        "tick": 2,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 24
+      },
+      {
+        "tick": 2,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 24
+      },
+      {
+        "tick": 2,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 24
+      },
+      {
+        "tick": 7,
+        "attack": "missile",
+        "executor": 110,
+        "target": 106,
+        "hp": 80
+      }
+    ],
+    "kills": [
+      {
+        "tick": 7,
+        "target": 106
+      }
+    ]
+  },
+  {
+    "name": "last-signal",
+    "cards": [
+      [
+        "autocomplete.wave.043",
+        1
+      ],
+      [
+        "autocomplete.boss.014",
+        1
+      ]
+    ],
+    "enemy": "reptiloid",
+    "initialTick": 0,
+    "control": {
+      "106": 193,
+      "107": 193,
+      "108": 193
+    },
+    "positions": [
+      {
+        "id": 106,
+        "x": 2300,
+        "y": 2160
+      },
+      {
+        "id": 107,
+        "x": 2283.7778,
+        "y": 2174.8608
+      },
+      {
+        "id": 108,
+        "x": 2302.72,
+        "y": 2129.0063
+      },
+      {
+        "id": 109,
+        "x": 2323.1846,
+        "y": 2190.2402
+      }
+    ],
+    "finalHp": [
+      {
+        "id": 107,
+        "hp": 38
+      },
+      {
+        "id": 108,
+        "hp": 38
+      }
+    ],
+    "impacts": [
+      {
+        "tick": 1,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 24
+      },
+      {
+        "tick": 1,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 24
+      },
+      {
+        "tick": 1,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 24
+      },
+      {
+        "tick": 5,
+        "attack": "missile",
+        "executor": 110,
+        "target": 106,
+        "hp": 80
+      },
+      {
+        "tick": 5,
+        "attack": "impact",
+        "executor": 1,
+        "target": 107,
+        "hp": 42
+      },
+      {
+        "tick": 5,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 8
+      },
+      {
+        "tick": 5,
+        "attack": "impact",
+        "executor": 1,
+        "target": 108,
+        "hp": 42
+      }
+    ],
+    "kills": [
+      {
+        "tick": 5,
+        "target": 106
+      },
+      {
+        "tick": 5,
+        "target": 109
+      }
+    ]
+  }
+]

@@ -40,6 +40,8 @@ pub(super) struct Field {
     pub pos: [f32; 2],
     pub end: u32,
     pub power: f32,
+    #[serde(skip)]
+    from_controlled: bool,
 }
 
 pub(super) fn missile(
@@ -252,13 +254,23 @@ pub(super) struct Electricity<'a> {
     pub rng: &'a mut StdRng,
 }
 impl Electricity<'_> {
-    fn zap(&mut self, p: &Player, i: usize, power: f32) {
+    fn zap(&mut self, p: &Player, i: usize, power: f32, from_controlled: bool) {
         let e = &mut self.enemies[i];
+        if from_controlled && !e.boss && e.signal.until > self.now {
+            return;
+        }
         let scale = 1. + if e.signal.shock > self.now { 0.2 } else { 0. };
-        e.impact(
+        e.armored_hit_shared(
             self.now,
             p.id,
             power * scale * (1. + 0.15 * p.skill(59) as f32),
+            0.,
+            (0., "impact", p.id),
+            if from_controlled {
+                0.5 * p.skill(52) as f32
+            } else {
+                1.
+            },
             self.log,
         );
         if p.skill(63) > 0 {
@@ -272,19 +284,28 @@ impl Electricity<'_> {
         }
     }
     pub fn arc(&mut self, p: &Player, start: [f32; 2], seed: Option<usize>, damage: f32) {
-        self.arc_excluding(p, start, seed, damage, &[]);
+        self.arc_source(p, start, seed, damage, false);
     }
-    fn arc_excluding(
+    pub(super) fn arc_source(
         &mut self,
         p: &Player,
         start: [f32; 2],
         seed: Option<usize>,
         damage: f32,
-        allies: &[usize],
+        from_controlled: bool,
     ) {
+        let allies: Vec<_> = if from_controlled {
+            self.enemies
+                .iter()
+                .enumerate()
+                .filter_map(|(i, e)| (!e.boss && e.signal.until > self.now).then_some(i))
+                .collect()
+        } else {
+            vec![]
+        };
         let mut queue = vec![(start, seed, true); 1 + p.skill(66) as usize];
         while let Some((mut from, root, primary)) = queue.pop() {
-            let mut visited = allies.to_vec();
+            let mut visited = allies.clone();
             if let Some(root) = root
                 && !visited.contains(&root)
             {
@@ -296,7 +317,7 @@ impl Electricity<'_> {
                 };
                 visited.push(j);
                 let to = [self.enemies[j].x, self.enemies[j].y];
-                self.zap(p, j, damage);
+                self.zap(p, j, damage, from_controlled);
                 if p.skill(64) > 0 {
                     for k in 0..self.enemies.len() {
                         let e = &self.enemies[k];
@@ -304,7 +325,7 @@ impl Electricity<'_> {
                             && !visited.contains(&k)
                             && contact(from, to, [e.x, e.y], e.r + 1.5).is_some()
                         {
-                            self.zap(p, k, damage);
+                            self.zap(p, k, damage, from_controlled);
                         }
                     }
                 }
@@ -313,6 +334,7 @@ impl Electricity<'_> {
                         pos: to,
                         end: self.now + 2 * HZ,
                         power: damage * 0.2,
+                        from_controlled,
                     });
                 }
                 self.lines.push(Line {
@@ -470,7 +492,7 @@ impl Game {
                     if e.hp > 0. {
                         team.push(i)
                     } else if p.legend(14) > 0 {
-                        chains.push(([e.x, e.y], Some(i), false));
+                        chains.push(([e.x, e.y], Some(i), true));
                     }
                 }
             }
@@ -546,10 +568,14 @@ impl Game {
                         pos,
                         end: now + HZ / 4,
                         power: 8.,
+                        from_controlled: false,
                     });
                 }
             }
-            let groups = [links, if p.skill(54) > 0 { rockets } else { vec![] }];
+            let groups = [
+                (links, true),
+                (if p.skill(54) > 0 { rockets } else { vec![] }, false),
+            ];
             let mut electricity = Electricity {
                 now,
                 enemies: &mut self.enemies,
@@ -558,7 +584,7 @@ impl Game {
                 fields: &mut f.electric,
                 rng: &mut self.rng,
             };
-            for group in groups {
+            for (group, from_controlled) in groups {
                 for pair in group.windows(2) {
                     electricity.lines.push(Line {
                         source: None,
@@ -574,17 +600,22 @@ impl Game {
                             && !team.contains(&i)
                             && contact(pair[0], pair[1], [e.x, e.y], e.r + 2.).is_some()
                         {
-                            electricity.zap(p, i, 9.);
+                            electricity.zap(p, i, 9., from_controlled);
                         }
                     }
                 }
             }
             for k in 0..electricity.fields.len() {
-                let Field { pos, power, .. } = electricity.fields[k];
+                let Field {
+                    pos,
+                    power,
+                    from_controlled,
+                    ..
+                } = electricity.fields[k];
                 for i in 0..electricity.enemies.len() {
                     let e = &electricity.enemies[i];
                     if e.hp > 0. && (e.x - pos[0]).hypot(e.y - pos[1]) <= 70. + e.r {
-                        electricity.zap(p, i, power);
+                        electricity.zap(p, i, power, from_controlled);
                     }
                 }
             }
@@ -598,7 +629,7 @@ impl Game {
                 fields: &mut f.electric,
                 rng: &mut self.rng,
             }
-            .arc_excluding(p, point, seed, 42., if from_ally { &team } else { &[] });
+            .arc_source(p, point, seed, 42., from_ally);
         }
     }
 }

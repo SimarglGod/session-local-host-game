@@ -400,7 +400,7 @@ impl Impacts<'_> {
                     fields: self.electric,
                     rng: self.rng,
                 }
-                .arc(p, [x, y], Some(i), damage * 0.35);
+                .arc_source(p, [x, y], Some(i), damage * 0.35, b.flight.controlled_missile);
             }
         }
     }

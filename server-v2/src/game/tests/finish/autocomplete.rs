@@ -424,3 +424,30 @@ fn controlled_network_hits_the_hostile_crossing_but_not_its_allied_endpoints() {
     }
     evidence("autocomplete-network-crossing.json", json!(rows));
 }
+
+#[test]
+fn automation_evolution_counts_already_defeated_teachers() {
+    let mut rows = vec![];
+    for (waves, first) in [(0, 103), (4, 82), (8, 69), (16, 52)] {
+        let mut g = fixture();
+        g.players.get_mut(&2).unwrap().stats.completed = waves;
+        g.lab_level(1, 2, "autocomplete.boss.015", 1, false)
+            .unwrap();
+        for _ in 1..first {
+            g.step();
+            assert!(g.bullets.is_empty());
+        }
+        g.step();
+        assert_eq!(g.tick, first);
+        assert_eq!(g.bullets.len(), 1);
+        assert_eq!(g.bullets[0].kind, "auto_missile");
+        for _ in 0..28 {
+            g.step();
+        }
+        let damage = 1000. - g.enemies[0].hp;
+        assert_eq!(damage, 48.);
+        assert_eq!(g.players[&2].missiles, 3);
+        rows.push(json!([waves, first, damage]));
+    }
+    evidence("autocomplete-evolution.json", json!(rows));
+}
