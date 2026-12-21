@@ -395,14 +395,26 @@ async function eightPages(url,separate=false,shaped=null){
       await host.waitForTimeout(5000);
       // Capture the active slot and its session history atomically.
       const clients=await Promise.all(pages.map(async(p,i)=>{
-        const sample=await p.waitForFunction(([role,session,expected,start])=>{
+        let sample;
+        try{
+          sample=await p.waitForFunction(([role,session,expected,start])=>{
           if(me?.class!==role||!me.online||state?.session!==session||ws.readyState!==WebSocket.OPEN)return false;
           if(start>0&&state.phase!=='practice')throw new Error('active sandbox ended before reconnect');
           const samples=historySeconds.filter(row=>row.server&&row.enemies>=expected&&row.tick>=start&&
             (!start||row.phase==='practice'&&row.bullets>=8));
           return samples.length>=(start?3:1)&&samples.some(s=>s.packed&&s.fps>0&&s.players===8)
             ? {role:me.class,mode:G.render.mode,resumes,samples}:false;
-        },[i,liveSession,active?Math.floor(density*0.8):density,battle?.[i].tick??0],ready);
+          },[i,liveSession,active?Math.floor(density*0.8):density,battle?.[i].tick??0],ready);
+        }catch(error){
+          console.error('Client sample missing',i,await p.evaluate(()=>({
+            role:me?.class,online:me?.online,session:state?.session,phase:state?.phase,tick:state?.tick,
+            socket:ws?.readyState,hidden:document.hidden,mode:G.render.mode,
+            players:state?.players.length,enemies:state?.enemies.length,drop:resumes,
+            recent:historySeconds.slice(-6).map(({tick,phase,players,enemies,bullets,visible,fps,packed,received,server})=>
+              ({tick,phase,players,enemies,bullets,visible,fps,packed,received,server:!!server}))
+          })));
+          throw error;
+        }
         try{return await sample.jsonValue();}finally{await sample.dispose();}
       }));
       for(const client of clients){

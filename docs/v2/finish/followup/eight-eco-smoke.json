@@ -1,0 +1,415 @@
+{
+  "chromium": "159.0.8154.6",
+  "processes": 1,
+  "software": true,
+  "eco": true,
+  "viewport": {
+    "width": 960,
+    "height": 620
+  },
+  "deviceScaleFactor": 0.75,
+  "disconnectsBeforeRestart": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "clients": [
+    {
+      "role": 0,
+      "resumes": 0,
+      "mode": "webgl2",
+      "samples": [
+        {
+          "tick": 94,
+          "players": 8,
+          "fps": 3,
+          "packed": 31,
+          "server": true
+        },
+        {
+          "tick": 160,
+          "players": 8,
+          "fps": 1,
+          "packed": 33,
+          "server": true
+        },
+        {
+          "tick": 222,
+          "players": 8,
+          "fps": 1,
+          "packed": 31,
+          "server": true
+        },
+        {
+          "tick": 286,
+          "players": 8,
+          "fps": 3,
+          "packed": 32,
+          "server": true
+        },
+        {
+          "tick": 350,
+          "players": 8,
+          "fps": 5,
+          "packed": 32,
+          "server": true
+        },
+        {
+          "tick": 416,
+          "players": 8,
+          "fps": 6,
+          "packed": 33,
+          "server": true
+        }
+      ]
+    },
+    {
+      "role": 1,
+      "resumes": 0,
+      "mode": "webgl2",
+      "samples": [
+        {
+          "tick": 82,
+          "players": 8,
+          "fps": 2,
+          "packed": 31,
+          "server": true
+        },
+        {
+          "tick": 148,
+          "players": 8,
+          "fps": 1,
+          "packed": 33,
+          "server": true
+        },
+        {
+          "tick": 210,
+          "players": 8,
+          "fps": 1,
+          "packed": 31,
+          "server": true
+        },
+        {
+          "tick": 274,
+          "players": 8,
+          "fps": 3,
+          "packed": 32,
+          "server": true
+        },
+        {
+          "tick": 340,
+          "players": 8,
+          "fps": 4,
+          "packed": 33,
+          "server": true
+        },
+        {
+          "tick": 404,
+          "players": 8,
+          "fps": 6,
+          "packed": 32,
+          "server": true
+        }
+      ]
+    },
+    {
+      "role": 2,
+      "resumes": 0,
+      "mode": "webgl2",
+      "samples": [
+        {
+          "tick": 120,
+          "players": 8,
+          "fps": 1,
+          "packed": 32,
+          "server": true
+        },
+        {
+          "tick": 184,
+          "players": 8,
+          "fps": 1,
+          "packed": 32,
+          "server": true
+        },
+        {
+          "tick": 246,
+          "players": 8,
+          "fps": 2,
+          "packed": 31,
+          "server": true
+        },
+        {
+          "tick": 312,
+          "players": 8,
+          "fps": 4,
+          "packed": 33,
+          "server": true
+        },
+        {
+          "tick": 376,
+          "players": 8,
+          "fps": 5,
+          "packed": 32,
+          "server": true
+        },
+        {
+          "tick": 440,
+          "players": 8,
+          "fps": 6,
+          "packed": 32,
+          "server": true
+        }
+      ]
+    },
+    {
+      "role": 3,
+      "resumes": 0,
+      "mode": "webgl2",
+      "samples": [
+        {
+          "tick": 72,
+          "players": 8,
+          "fps": 3,
+          "packed": 32,
+          "server": true
+        },
+        {
+          "tick": 136,
+          "players": 8,
+          "fps": 2,
+          "packed": 32,
+          "server": true
+        },
+        {
+          "tick": 200,
+          "players": 8,
+          "fps": 1,
+          "packed": 32,
+          "server": true
+        },
+        {
+          "tick": 262,
+          "players": 8,
+          "fps": 2,
+          "packed": 31,
+          "server": true
+        },
+        {
+          "tick": 328,
+          "players": 8,
+          "fps": 4,
+          "packed": 33,
+          "server": true
+        },
+        {
+          "tick": 392,
+          "players": 8,
+          "fps": 6,
+          "packed": 32,
+          "server": true
+        }
+      ]
+    },
+    {
+      "role": 4,
+      "resumes": 0,
+      "mode": "webgl2",
+      "samples": [
+        {
+          "tick": 82,
+          "players": 8,
+          "fps": 2,
+          "packed": 33,
+          "server": true
+        },
+        {
+          "tick": 146,
+          "players": 8,
+          "fps": 1,
+          "packed": 32,
+          "server": true
+        },
+        {
+          "tick": 210,
+          "players": 8,
+          "fps": 1,
+          "packed": 32,
+          "server": true
+        },
+        {
+          "tick": 274,
+          "players": 8,
+          "fps": 3,
+          "packed": 32,
+          "server": true
+        },
+        {
+          "tick": 336,
+          "players": 8,
+          "fps": 5,
+          "packed": 31,
+          "server": true
+        },
+        {
+          "tick": 400,
+          "players": 8,
+          "fps": 5,
+          "packed": 32,
+          "server": true
+        }
+      ]
+    },
+    {
+      "role": 5,
+      "resumes": 0,
+      "mode": "webgl2",
+      "samples": [
+        {
+          "tick": 118,
+          "players": 8,
+          "fps": 2,
+          "packed": 33,
+          "server": true
+        },
+        {
+          "tick": 182,
+          "players": 8,
+          "fps": 1,
+          "packed": 32,
+          "server": true
+        },
+        {
+          "tick": 244,
+          "players": 8,
+          "fps": 2,
+          "packed": 31,
+          "server": true
+        },
+        {
+          "tick": 308,
+          "players": 8,
+          "fps": 3,
+          "packed": 32,
+          "server": true
+        },
+        {
+          "tick": 374,
+          "players": 8,
+          "fps": 6,
+          "packed": 33,
+          "server": true
+        },
+        {
+          "tick": 438,
+          "players": 8,
+          "fps": 5,
+          "packed": 32,
+          "server": true
+        }
+      ]
+    },
+    {
+      "role": 6,
+      "resumes": 0,
+      "mode": "webgl2",
+      "samples": [
+        {
+          "tick": 108,
+          "players": 8,
+          "fps": 1,
+          "packed": 31,
+          "server": true
+        },
+        {
+          "tick": 172,
+          "players": 8,
+          "fps": 1,
+          "packed": 32,
+          "server": true
+        },
+        {
+          "tick": 236,
+          "players": 8,
+          "fps": 2,
+          "packed": 32,
+          "server": true
+        },
+        {
+          "tick": 300,
+          "players": 8,
+          "fps": 4,
+          "packed": 32,
+          "server": true
+        },
+        {
+          "tick": 364,
+          "players": 8,
+          "fps": 5,
+          "packed": 32,
+          "server": true
+        },
+        {
+          "tick": 430,
+          "players": 8,
+          "fps": 5,
+          "packed": 33,
+          "server": true
+        }
+      ]
+    },
+    {
+      "role": 7,
+      "resumes": 0,
+      "mode": "webgl2",
+      "samples": [
+        {
+          "tick": 114,
+          "players": 8,
+          "fps": 1,
+          "packed": 32,
+          "server": true
+        },
+        {
+          "tick": 178,
+          "players": 8,
+          "fps": 1,
+          "packed": 32,
+          "server": true
+        },
+        {
+          "tick": 242,
+          "players": 8,
+          "fps": 2,
+          "packed": 32,
+          "server": true
+        },
+        {
+          "tick": 306,
+          "players": 8,
+          "fps": 3,
+          "packed": 32,
+          "server": true
+        },
+        {
+          "tick": 370,
+          "players": 8,
+          "fps": 6,
+          "packed": 32,
+          "server": true
+        },
+        {
+          "tick": 434,
+          "players": 8,
+          "fps": 5,
+          "packed": 32,
+          "server": true
+        }
+      ]
+    }
+  ]
+}
