@@ -805,6 +805,96 @@ fn integral_charges_before_releasing_a_ring_and_a_following_single_strike() {
 }
 
 #[test]
+fn foreign_key_connects_two_distinct_non_boss_endpoints_per_cast() {
+    let mut g = lab("dbfkey");
+    g.map.rects.clear();
+    g.enemies[0].x = 1600.;
+    g.enemies[0].y = 1900.;
+    g.enemies[0].speed = 0.;
+    let source = g.enemies[0].id;
+    g.players.get_mut(&1).unwrap().spawn([1300., 2150.]);
+    g.spawn("shizik", [1630., 1900.]).unwrap();
+    let local = [[1700., 1800.], [1800., 1900.], [1850., 2000.]];
+    for pos in local.into_iter().chain([[2121., 1900.]]) {
+        g.spawn("reptiloid", pos).unwrap();
+    }
+    let mut cast = None;
+    for tick in 1..=195 {
+        g.tick = tick;
+        g.field.lines.clear();
+        g.act_mobs();
+        assert!(g.bullets.iter().all(|b| b.owner != source));
+        let links: Vec<_> = g
+            .field
+            .lines
+            .iter()
+            .filter(|l| l.kind == "foreign_key_warning")
+            .collect();
+        if links.is_empty() {
+            continue;
+        }
+        assert!((192..=194).contains(&tick));
+        assert_eq!(links.len(), 2);
+        assert!(
+            links
+                .iter()
+                .all(|l| l.start == [1600., 1900.] && local.contains(&l.end) && l.width == 12.)
+        );
+        assert_ne!(links[0].end, links[1].end);
+        cast = Some((tick, [links[0].end, links[1].end]));
+        break;
+    }
+    let (first, ends) = cast.expect("foreign key must warn on two non-boss links");
+    assert!(ends.contains(&[1800., 1900.]));
+    g.players.get_mut(&1).unwrap().spawn([1710., 1900.]);
+    let hp = g.players[&1].hp;
+    for tick in first + 1..=first + 26 {
+        g.tick = tick;
+        g.field.lines.clear();
+        g.act_mobs();
+        if tick < first + 26 {
+            assert_eq!(g.players[&1].hp, hp, "warning cannot deal damage");
+        }
+    }
+    let lost = hp - g.players[&1].hp;
+    let expected = 500. / (100. + g.players[&1].armor());
+    assert!(
+        (lost - expected).abs() < 0.001,
+        "lost {lost}, expected {expected}"
+    );
+    g.players.get_mut(&1).unwrap().spawn([1300., 2150.]);
+    for tick in first + 27..=first + 192 {
+        g.tick = tick;
+        g.field.lines.clear();
+        g.act_mobs();
+    }
+    let unlinked = local.into_iter().find(|pos| !ends.contains(pos)).unwrap();
+    let warnings: Vec<_> = g
+        .field
+        .lines
+        .iter()
+        .filter(|l| l.kind == "foreign_key_warning")
+        .collect();
+    assert_eq!(warnings.len(), 1);
+    assert_eq!(warnings[0].end, unlinked, "do not duplicate live pairs");
+    assert_eq!(
+        g.field
+            .lines
+            .iter()
+            .filter(|l| l.kind == "foreign_key_link")
+            .count(),
+        2
+    );
+    evidence(
+        "foreign-key.json",
+        json!({
+            "first_warning":first, "first_endpoints":ends, "hit_tick":first+26,
+            "hp_lost":lost, "second_warning":first+192, "second_endpoint":unlinked
+        }),
+    );
+}
+
+#[test]
 fn electrical_node_uses_nearest_live_endpoint_and_no_projectiles() {
     let mut g = lab("elecnode");
     g.map.rects.clear();

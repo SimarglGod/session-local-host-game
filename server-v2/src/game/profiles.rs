@@ -97,8 +97,14 @@ struct Variance {
     cycle: u32,
     in_burst: u32,
 }
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum LinkKind {
+    Graph,
+    Electric,
+    ForeignKey,
+}
 pub(super) struct EnemyLink {
-    electric: bool,
+    kind: LinkKind,
     source: u32,
     target: u32,
     period: f64,
@@ -355,13 +361,16 @@ impl Game {
         };
         let t = &profiles()[e.art];
         let origin = [e.x, e.y];
-        let node = e.art == "graphnode";
-        let radius = t.n("rad", if node { 380. } else { 420. });
-        let electric = e.art == "elecnode";
-        let radius = if electric {
-            t.n("link_r", 520.)
-        } else {
-            radius
+        let kind = match e.art {
+            "elecnode" => LinkKind::Electric,
+            "dbfkey" => LinkKind::ForeignKey,
+            _ => LinkKind::Graph,
+        };
+        let can_spawn = e.art == "graph";
+        let radius = match kind {
+            LinkKind::Graph => t.n("rad", if can_spawn { 420. } else { 380. }),
+            LinkKind::Electric => t.n("link_r", 520.),
+            LinkKind::ForeignKey => t.n("rad", 520.),
         };
         let available = self.enemies.iter().filter_map(|o| {
             let d2 = (o.x - origin[0]).powi(2) + (o.y - origin[1]).powi(2);
@@ -369,51 +378,71 @@ impl Game {
                 && o.hp > 0.
                 && o.signal.until <= self.tick
                 && !self.field.controlled.contains_key(&o.id)
-                && d2 <= radius * radius)
+                && d2 <= radius * radius
+                && (kind != LinkKind::ForeignKey || !o.boss))
                 .then_some((o.id, d2))
         });
-        let mut target = if electric {
-            available.min_by(|a, b| a.1.total_cmp(&b.1).then(a.0.cmp(&b.0)))
+        let mut targets: Vec<_> = if kind == LinkKind::Electric {
+            available
+                .min_by(|a, b| a.1.total_cmp(&b.1).then(a.0.cmp(&b.0)))
+                .map(|(id, _)| id)
+                .into_iter()
+                .collect()
         } else {
-            available.into_iter().find(|&(id, _)| {
-                !self.field.enemy_links.iter().any(|l| {
-                    l.until > self.tick
-                        && ((l.source == source && l.target == id)
-                            || (l.target == source && l.source == id))
+            let max = if kind == LinkKind::ForeignKey {
+                t.n("max_links", 2.) as usize
+            } else {
+                1
+            };
+            available
+                .filter(|&(id, _)| {
+                    !self.field.enemy_links.iter().any(|l| {
+                        l.until > self.tick
+                            && ((l.source == source && l.target == id)
+                                || (l.target == source && l.source == id))
+                    })
                 })
-            })
-        }
-        .map(|(id, _)| id);
-        if target.is_none() && !node && !electric {
+                .take(max)
+                .map(|(id, _)| id)
+                .collect()
+        };
+        if targets.is_empty() && can_spawn {
             let count = self.enemies.len();
             self.children(vec![("graphnode", source, origin, 1)]);
             if self.enemies.len() > count {
-                target = self.enemies.last().map(|o| o.id);
+                targets.push(self.enemies.last().unwrap().id);
             }
         }
-        let Some(target) = target else { return };
-        let (interval, life, width, multiplier) = if electric {
-            (0.35, t.n("link_life", 2.6), t.n("link_w", 9.), 0.7)
-        } else {
-            (
+        let (interval, life, width, multiplier) = match kind {
+            LinkKind::Electric => (0.35, t.n("link_life", 2.6), t.n("link_w", 9.), 0.7),
+            LinkKind::Graph | LinkKind::ForeignKey => (
                 t.n("iv", 0.4),
                 t.n("life", 6.),
                 t.n("w", 12.),
-                t.n("power", 0.55),
-            )
+                t.n(
+                    "power",
+                    if kind == LinkKind::ForeignKey {
+                        0.5
+                    } else {
+                        0.55
+                    },
+                ),
+            ),
         };
         let period = f64::from(interval) * f64::from(HZ);
-        self.field.enemy_links.push(EnemyLink {
-            electric,
-            source,
-            target,
-            period,
-            next: f64::from(self.tick) + period,
-            until: self.tick + ticks(life),
-            width,
-            damage: power * multiplier,
-            started: false,
-        });
+        self.field
+            .enemy_links
+            .extend(targets.into_iter().map(|target| EnemyLink {
+                kind,
+                source,
+                target,
+                period,
+                next: f64::from(self.tick) + period,
+                until: self.tick + ticks(life),
+                width,
+                damage: power * multiplier,
+                started: false,
+            }));
     }
 
     fn advance_enemy_links(&mut self) {
@@ -436,11 +465,13 @@ impl Game {
                 start: a,
                 end: b,
                 width: l.width,
-                kind: match (l.electric, due || l.started) {
-                    (true, false) => "electric_link_warning",
-                    (true, true) => "electric_link",
-                    (false, false) => "graph_warning",
-                    (false, true) => "graph_link",
+                kind: match (l.kind, due || l.started) {
+                    (LinkKind::Electric, false) => "electric_link_warning",
+                    (LinkKind::Electric, true) => "electric_link",
+                    (LinkKind::Graph, false) => "graph_warning",
+                    (LinkKind::Graph, true) => "graph_link",
+                    (LinkKind::ForeignKey, false) => "foreign_key_warning",
+                    (LinkKind::ForeignKey, true) => "foreign_key_link",
                 },
                 until: now + 1,
             });
@@ -650,7 +681,7 @@ impl Game {
                 } else if d <= far && !b.detour {
                     stride = 0.;
                 }
-            } else if e.art == "elecnode" {
+            } else if matches!(e.art, "elecnode" | "dbfkey") {
                 if d < keep {
                     angle += TAU / 2.;
                 }
@@ -927,6 +958,7 @@ impl Game {
                         now + e.condition.interval(now, ticks(t.n("charge_t", 3.4)))
                     }
                     "homework" => now + ticks(t.n("cd", 2.)),
+                    "dbfkey" => now + ticks(t.n("cd", 3.)),
                     "many" => now + ticks(t.n("cd", 4.2)),
                     // Legacy starts after 0.5–1s, then uses the full period.
                     "series" | "series2" => now + HZ / 2 + e.id.wrapping_mul(13) % (HZ / 2),
@@ -964,7 +996,7 @@ impl Game {
                             || matches!(e.art, "homework" | "many")
                             || integral
                             || graph
-                            || e.art == "elecnode"
+                            || matches!(e.art, "elecnode" | "dbfkey")
                             || row))
             {
                 if e.art == "capacitor" && b.pulse == 0 {
@@ -1160,7 +1192,9 @@ impl Game {
                         3,
                         1,
                     ),
-                    "graph" | "graphnode" | "elecnode" => link_casts.push((e.id, damage)),
+                    "graph" | "graphnode" | "elecnode" | "dbfkey" => {
+                        link_casts.push((e.id, damage))
+                    }
                     "matrix" => volley(t.n("n", 5.) as usize, 0.22, t.n("pspd", 250.), 0.),
                     "homework" => homework_pulses.push((
                         e.id,

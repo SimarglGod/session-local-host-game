@@ -911,28 +911,39 @@ async function seriesDivisionCue(url){
       console.log('PASS Integral charge ring rendered in WebGL before the attack');
     }
     for(const profile of [
-      {flag:'SESSION_GRAPH_CUE',enemy:'graph',count:1,required:'graphnode',link:'graph_link',warningColor:'#ffb275',activeColor:'#ff536e',file:'graph-danger-visual.json'},
-      {flag:'SESSION_ELECTRIC_LINK_CUE',enemy:'elecnode',count:2,required:'elecnode',link:'electric_link',warningColor:'#c3a6ff',activeColor:'#ff8bdf',file:'electrical-node-visual.json'}
+      {flag:'SESSION_GRAPH_CUE',enemy:'graph',count:1,required:'graphnode',link:'graph_link',warningKind:'graph_warning',warningColor:'#ffb275',activeColor:'#ff536e',file:'graph-danger-visual.json'},
+      {flag:'SESSION_ELECTRIC_LINK_CUE',enemy:'elecnode',count:2,required:'elecnode',link:'electric_link',warningKind:'electric_link_warning',warningColor:'#c3a6ff',activeColor:'#ff8bdf',file:'electrical-node-visual.json'},
+      {flag:'SESSION_FOREIGN_KEY_CUE',enemy:'dbfkey',count:3,required:'dbfkey',link:'foreign_key_link',warningKind:'foreign_key_warning',warningColor:'#ecca87',activeColor:'#ff785f',file:'foreign-key-visual.json'}
     ].filter(x=>process.env[x.flag]==='1')){
-      const from=await page.evaluate(({warningColor,activeColor,enemy,count})=>{
+      const from=await page.evaluate(({warningColor,activeColor,enemy,count,warningKind,link})=>{
+        const before=state.session;
         const render=G.render, spr=render.spr;
         const colors=new Map([[render.col(warningColor),'warning'],[render.col(activeColor),'active']]);
-        window.graphCueSeen={};
+        window.graphCueSeen={warning:[],active:[]};
         render.spr=function(tile,x,y,w,h,angle,tint,alpha,...rest){
           const kind=colors.get(tint);
-          if(tile===G.atlas.sprites.white&&kind&&w>20&&alpha>0.1&&!window.graphCueSeen[kind]){
-            window.graphCueSeen[kind]={x,y,w,h,angle,alpha,tick:state.tick};
+          if(state.session>before&&tile===G.atlas.sprites.white&&kind&&w>20&&alpha>0.1&&window.graphCueSeen[kind].length<200
+             &&state.field.lines.some(l=>l.kind===(kind==='warning'?warningKind:link)
+                  && x===(l.start[0]+l.end[0])/2 && y===(l.start[1]+l.end[1])/2
+                  && h===2*l.width)){
+            window.graphCueSeen[kind].push({x,y,w,h,angle,alpha,tick:state.tick});
           }
           return spr.call(this,tile,x,y,w,h,angle,tint,alpha,...rest);
         };
         command('scenario',{case:{map:'campus',count,enemy,wave:1,seed:211,difficulty:1}});
-        return state.session;
+        return before;
       },profile);
       const witness=await page.waitForFunction(({from,link,required})=>{
         if(state.session<=from)return false;
         const cue=state.field.lines.find(l=>l.kind===link);
-        const {warning,active}=window.graphCueSeen;
-        return cue&&warning&&active&&state.enemies.some(e=>e.art===required)&&{cue,warning,active};
+        const seen=window.graphCueSeen;
+        if(!cue||!state.enemies.some(e=>e.art===required))return false;
+        for(const active of seen.active){
+          const warning=seen.warning.find(w=>w.tick<active.tick&&active.tick-w.tick<60
+              &&Math.hypot(w.x-active.x,w.y-active.y)<Math.max(14,active.w*.4));
+          if(warning)return {cue,warning,active};
+        }
+        return false;
       },{from,...profile});
       const observed=await witness.jsonValue();
       await witness.dispose();
