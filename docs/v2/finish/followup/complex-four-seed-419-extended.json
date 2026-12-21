@@ -1,0 +1,135 @@
+{
+  "hz": 64,
+  "party_order": [
+    "context",
+    "spammer",
+    "compiler",
+    "autocomplete",
+    "orchestrator",
+    "deployer",
+    "pusher",
+    "patcher"
+  ],
+  "runs": [
+    {
+      "choices": 280,
+      "diagnostics": {
+        "all_players_zero": false,
+        "critical_zero": false,
+        "exam": {
+          "boss": 328680,
+          "by_owner": [
+            {
+              "actor": 1,
+              "class": "context",
+              "credited_damage": 2229.861884,
+              "damage_per_second": 1829.6302637948718,
+              "first_3s": 2229.861884
+            },
+            {
+              "actor": 2,
+              "class": "spammer",
+              "credited_damage": 6514.696972799981,
+              "damage_per_second": 5345.3923879384465,
+              "first_3s": 6514.696972799981
+            },
+            {
+              "actor": 3,
+              "class": "compiler",
+              "credited_damage": 868244.08,
+              "damage_per_second": 712405.3989743589,
+              "first_3s": 868244.08
+            },
+            {
+              "actor": 4,
+              "class": "autocomplete",
+              "credited_damage": 23014.60940699999,
+              "damage_per_second": 18883.782077538453,
+              "first_3s": 23014.60940699999
+            }
+          ],
+          "first_seen": 224800,
+          "killed_at": 224878,
+          "last_seen": 224878,
+          "seconds_from_first_seen": 1.21875
+        }
+      },
+      "difficulty": 1,
+      "kills": [
+        2143,
+        1068,
+        1793,
+        11779
+      ],
+      "map": "complex",
+      "objective_hp": [
+        500.0
+      ],
+      "phase": "won",
+      "projects": [
+        7,
+        12,
+        13,
+        10,
+        1,
+        2,
+        14,
+        0,
+        4
+      ],
+      "purchases": 136,
+      "size": 4,
+      "tick": 224878,
+      "votes": 36,
+      "wave": 36,
+      "wave_census": {
+        "active": 0,
+        "enemies": [],
+        "first_gap": null,
+        "horizon_seconds": 5400,
+        "pending": 0,
+        "remaining": 0,
+        "wave_started": 224798
+      },
+      "wave_ticks": [
+        5107,
+        6878,
+        8949,
+        2467,
+        8940,
+        11503,
+        13720,
+        556,
+        10866,
+        14436,
+        17878,
+        821,
+        8074,
+        10229,
+        13417,
+        787,
+        4810,
+        6550,
+        8394,
+        651,
+        4843,
+        5994,
+        7360,
+        611,
+        4126,
+        5345,
+        6848,
+        97,
+        4457,
+        5837,
+        7374,
+        116,
+        4230,
+        5517,
+        7010,
+        80
+      ]
+    }
+  ],
+  "seed": 419
+}
