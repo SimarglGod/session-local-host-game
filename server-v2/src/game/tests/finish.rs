@@ -78,6 +78,135 @@ fn teacher_formations_and_cleanup() {
     assert!(g.threats.iter().any(|a| a.source == other));
 }
 #[test]
+fn homework_pulse_tracks_its_source_and_does_not_stack() {
+    fn setup(second: bool) -> Game {
+        let mut g = lab("homework");
+        let p = g.players.get_mut(&1).unwrap();
+        p.spawn([1800., 2050.]);
+        let roster = |key| {
+            campaign::roster()
+                .iter()
+                .position(|t| t.key == key)
+                .unwrap()
+        };
+        (g.enemies[0].x, g.enemies[0].y) = (1800., 2200.);
+        g.spawn_profile(roster("reptiloid"), [1803., 2050.]);
+        if second {
+            g.spawn_profile(roster("homework"), [1860., 2200.]);
+        }
+        for e in &mut g.enemies {
+            e.speed = 0.;
+        }
+        g
+    }
+    fn hit(g: &mut Game, tick: u32) -> f32 {
+        g.tick = tick;
+        let before = g.players[&1].hp;
+        g.act_mobs();
+        before - g.players[&1].hp
+    }
+    let mut both = setup(true);
+    let mut one = setup(false);
+    let normal = hit(&mut both, 1);
+    hit(&mut one, 1);
+    assert!(normal > 0.);
+    // The first cast must wait two seconds, even when a target is close.
+    for g in [&mut one, &mut both] {
+        hit(g, 60);
+        assert!(
+            (hit(g, 120) - normal).abs() < 0.001,
+            "buffed before two seconds"
+        );
+        hit(g, 129);
+    }
+    let single = hit(&mut one, 175);
+    let two = hit(&mut both, 175);
+    // Not additive: two living sources have the same effect as one.
+    assert!(
+        (single / normal - 1.35).abs() < 0.001,
+        "normal {normal}, single {single}"
+    );
+    assert!((two - single).abs() < 0.001);
+    both.enemies[0].hp = 0.;
+    both.split_mobs();
+    let remaining = hit(&mut both, 230);
+    assert!((remaining - single).abs() < 0.001);
+    both.enemies[2].hp = 0.;
+    both.split_mobs();
+    let cleared = hit(&mut both, 285);
+    assert!((cleared - normal).abs() < 0.001);
+
+    one.enemies[0].y = 2500.;
+    hit(&mut one, 257);
+    let left_area = hit(&mut one, 320);
+    assert!((left_area - normal).abs() < 0.001);
+    evidence(
+        "homework-pulse.json",
+        json!({
+            "hz":HZ, "normal":normal, "single":single, "two":two,
+            "remaining":remaining, "cleared":cleared, "left_area":left_area
+        }),
+    );
+}
+
+#[test]
+fn homework_escorts_a_fighter_and_accelerates_it() {
+    fn setup() -> Game {
+        let mut g = lab("homework");
+        (g.enemies[0].x, g.enemies[0].y) = (1800., 2050.);
+        let roster = campaign::roster()
+            .iter()
+            .position(|t| t.key == "reptiloid")
+            .unwrap();
+        g.spawn_profile(roster, [2120., 2050.]);
+        g.players.get_mut(&1).unwrap().spawn([1500., 2050.]);
+        g
+    }
+    let mut escort = setup();
+    escort.tick = 1;
+    escort.act_mobs();
+    let toward_ally = escort.enemies[0].x - 1800.;
+    assert!(toward_ally > 0., "the fighter is east, the player is west");
+    escort.enemies[1].x = 1990.;
+    escort.tick = 25;
+    let x = escort.enemies[0].x;
+    escort.act_mobs();
+    assert_eq!(escort.enemies[0].x, x, "hold within the escort radius");
+    escort.enemies[1].hp = 0.;
+    escort.tick = 49;
+    escort.act_mobs();
+    let alone = x - escort.enemies[0].x;
+    assert!((alone / toward_ally - 0.7).abs() < 0.001);
+
+    let moved = |with_source: bool| {
+        let mut g = setup();
+        g.enemies[0].speed = 0.;
+        if !with_source {
+            g.enemies[0].hp = 0.;
+        }
+        for tick in [1, 129] {
+            g.tick = tick;
+            g.act_mobs();
+        }
+        g.tick = 130;
+        let x = g.enemies[1].x;
+        g.act_mobs();
+        x - g.enemies[1].x
+    };
+    let normal = moved(false);
+    let buffed = moved(true);
+    assert!(normal > 0.);
+    assert!((buffed / normal - 1.14).abs() < 0.001);
+    evidence(
+        "homework-escort.json",
+        json!({
+            "hz":HZ, "step_toward_ally":toward_ally, "step_alone":alone,
+            "fighter_step":normal, "fighter_buffed_step":buffed
+        }),
+    );
+}
+
+#[test]
 fn sandbox_replays_every_final_exam_attack_and_phase() {
     let mut g = room("campus", Mode::Sandbox, 2);
     let command = |enemy: &str, phase, attack| {

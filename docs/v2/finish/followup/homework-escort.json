@@ -1,0 +1,7 @@
+{
+  "fighter_buffed_step": 1.923828125,
+  "fighter_step": 1.6875,
+  "hz": 64,
+  "step_alone": 0.8189697265625,
+  "step_toward_ally": 1.1700439453125
+}

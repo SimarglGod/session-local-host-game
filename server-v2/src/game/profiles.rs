@@ -72,12 +72,21 @@ pub(super) struct Brain {
     buff: u32,
     power: f32,
     haste: f32,
+    homework: Vec<HomeworkBuff>,
+    mate: Option<[f32; 2]>,
+    mate_at: u32,
     intercept: u32,
     grown: f32,
     steer_at: u32,
     steer_angle: f32,
     velocity: [f32; 2],
     born: u32,
+}
+struct HomeworkBuff {
+    source: u32,
+    until: u32,
+    power: f32,
+    haste: f32,
 }
 fn ticks(t: f32) -> u32 {
     (t * HZ as f32).ceil().max(1.) as u32
@@ -156,6 +165,20 @@ impl Game {
             self.bullets
                 .retain(|b| b.kind != "hostile" || !gone.contains(&b.owner));
         }
+        let expired_homework: Vec<_> = self
+            .enemies
+            .iter()
+            .filter(|e| e.hp <= 0. && e.art == "homework")
+            .map(|e| e.id)
+            .collect();
+        if !expired_homework.is_empty() {
+            for e in &mut self.enemies {
+                e.motion
+                    .brain
+                    .homework
+                    .retain(|b| !expired_homework.contains(&b.source));
+            }
+        }
         for e in self.enemies.iter().filter(|e| e.hp <= 0.) {
             if gone.contains(&e.id) {
                 continue;
@@ -182,6 +205,24 @@ impl Game {
                 *counts.entry(e.motion.brain.parent).or_insert(0usize) += 1;
             }
         }
+        // Build a position snapshot only for ticks with a support unit that needs
+        // a new escort target; other profiles keep the normal navigation path.
+        let mates = if self.enemies.iter().any(|e| {
+            e.art == "homework"
+                && e.hp > 0.
+                && now >= e.motion.brain.mate_at
+                && now >= e.signal.until
+                && now >= e.status.stun
+        }) {
+            self.enemies
+                .iter()
+                .filter(|e| !e.boss && e.role != "support" && e.hp > 0. && now >= e.signal.until)
+                .map(|e| [e.x, e.y])
+                .collect::<Vec<_>>()
+        } else {
+            Vec::new()
+        };
+        let mut homework_pulses = Vec::new();
         let forced = self.scenario.as_ref().is_some_and(|s| s.attack.is_some());
         for e in self.enemies.iter_mut().filter(|e| !e.boss && e.hp > 0.) {
             let Some(t) = profiles().get(e.art) else {
@@ -234,11 +275,20 @@ impl Game {
             let gap = d - r - e.r;
             let aim = (y - e.y).atan2(x - e.x);
             let ghost = t.flags & 8 != 0;
+            b.homework.retain(|b| b.until > now);
+            let generic = if now < b.buff {
+                (b.power, b.haste)
+            } else {
+                (0., 0.)
+            };
+            let (bonus, haste) = b.homework.iter().fold(generic, |(power, speed), link| {
+                (power.max(link.power), speed.max(link.haste))
+            });
             let power = scale
                 * e.condition.output(now)
                 * (1. - e.status.suppressed)
                 * self.field.weakened.get(&e.id).copied().unwrap_or(1.)
-                * if now < b.buff { 1. + b.power } else { 1. };
+                * (1. + bonus);
             let damage = (t.dmg + b.grown) * power;
             let near = t.n("rmin", t.n("keep", 0.) * 0.78);
             let far = t.n("rmax", t.n("keep", 0.) * 1.12);
@@ -250,10 +300,8 @@ impl Game {
             {
                 b.detour = true;
             }
-            let mut stride = e.speed
-                * e.status.speed(now)
-                * e.condition.mobility(now)
-                * if now < b.buff { 1. + b.haste } else { 1. };
+            let mut stride =
+                e.speed * e.status.speed(now) * e.condition.mobility(now) * (1. + haste);
             let side = if e.id % 2 == 0 { 1. } else { -1. };
             if d < far && near > 0. {
                 angle += side * if d < near { TAU / 2. } else { TAU / 4. };
@@ -262,6 +310,41 @@ impl Game {
             if ghost {
                 angle += side * 0.95;
             }
+            let (route_aim, route_distance) = if e.art == "homework" {
+                if now >= b.mate_at {
+                    b.mate_at = now + ticks(0.3);
+                    let mut best = 700.;
+                    b.mate = None;
+                    for &[mx, my] in &mates {
+                        let range = distance(mx, my);
+                        if range < best {
+                            let heading = (my - e.y).atan2(mx - e.x);
+                            if self.map.beam_length(pos, heading, range, 1.) >= range {
+                                best = range;
+                                b.mate = Some([mx, my]);
+                            }
+                        }
+                    }
+                    // Route decisions refer to the current escort, not an old path.
+                    if b.mate.is_some() {
+                        b.detour = false;
+                    }
+                }
+                if let Some([mx, my]) = b.mate {
+                    let range = distance(mx, my);
+                    angle = (my - e.y).atan2(mx - e.x);
+                    if range <= t.n("mate_keep", 250.) {
+                        stride = 0.;
+                    }
+                    (angle, range)
+                } else {
+                    stride *= 0.7;
+                    (aim, d)
+                }
+            } else {
+                (aim, d)
+            };
+
             if e.art == "discharge" {
                 if now >= b.steer_at {
                     b.steer_at = now + ticks(t.n("zig_t", 0.16));
@@ -372,6 +455,7 @@ impl Game {
                 b.cast = match e.art {
                     _ if forced => now,
                     "capacitor" => now + ticks(t.n("charge_t", 3.)),
+                    "homework" => now + ticks(t.n("cd", 2.)),
                     "acsource" | "discharge" => now,
                     _ => now + ticks(t.n("cd", 1.5) * 0.45),
                 };
@@ -381,7 +465,9 @@ impl Game {
             }
             if e.art != "inductor"
                 && (b.pulse != 0
-                    || now >= b.cast && (!forced || !b.fired) && (d < 760. || forced || ghost))
+                    || now >= b.cast
+                        && (!forced || !b.fired)
+                        && (d < 760. || forced || ghost || e.art == "homework"))
             {
                 if e.art == "capacitor" && b.pulse == 0 {
                     let delay = ticks(t.n("tele", 0.85));
@@ -524,7 +610,15 @@ impl Game {
                         summon("matrixelem", 4, 4);
                         volley(5, TAU, 250., 0.);
                     }
-                    "homework" | "scheduler" | "ndhcp" | "amplifier" | "dspmodule" => {
+                    "homework" => homework_pulses.push((
+                        e.id,
+                        pos,
+                        t.n("rad", 330.),
+                        ticks(t.n("dur", 4.5)),
+                        t.n("dmg_mul", 1.35) - 1.,
+                        t.n("spd_mul", 1.14) - 1.,
+                    )),
+                    "scheduler" | "ndhcp" | "amplifier" | "dspmodule" => {
                         buffs.push((
                             e.id,
                             pos,
@@ -630,7 +724,10 @@ impl Game {
             }
             // A failed straight step must not alternate with a successful step back
             // towards the same wall. Follow the flow until the route is clear again.
-            if b.detour && now % 8 == e.id % 8 && self.map.beam_length(pos, aim, d, e.r) >= d {
+            if b.detour
+                && now % 8 == e.id % 8
+                && self.map.beam_length(pos, route_aim, route_distance, e.r) >= route_distance
+            {
                 b.detour = false;
             }
             let step = stride / HZ as f32;
@@ -701,6 +798,25 @@ impl Game {
                     b.buff = now + d;
                     b.power = p;
                     b.haste = h;
+                }
+            }
+        }
+        for (source, [x, y], radius, duration, power, haste) in homework_pulses {
+            for recipient in &mut self.enemies {
+                let links = &mut recipient.motion.brain.homework;
+                links.retain(|link| link.source != source);
+                if recipient.id != source
+                    && recipient.hp > 0.
+                    && !recipient.boss
+                    && now >= recipient.signal.until
+                    && (recipient.x - x).hypot(recipient.y - y) <= radius
+                {
+                    links.push(HomeworkBuff {
+                        source,
+                        until: now + duration,
+                        power,
+                        haste,
+                    });
                 }
             }
         }
