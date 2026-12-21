@@ -329,9 +329,20 @@ impl SourceDamage {
 }
 
 #[derive(Default)]
+struct ExamWindow {
+    damage: SourceDamage,
+    raw_sum: f64,
+    modified_sum: f64,
+    armor_sum: f64,
+}
+
+#[derive(Default)]
 struct ExamTrace {
     boss: Option<u64>,
     opening_hp: Option<f64>,
+    opened_at: Option<u64>,
+    windows: BTreeMap<(u64, u64, String), ExamWindow>,
+    casts: Vec<Value>,
     drops: u64,
     damage: BTreeMap<(u64, String), SourceDamage>,
     building_executors: BTreeMap<(u64, u64), u64>,
@@ -354,6 +365,7 @@ impl ExamTrace {
         };
         self.boss = boss["id"].as_u64();
         self.opening_hp = boss["hp"].as_f64();
+        self.opened_at = Some(g.tick as u64);
         self.levels = Some(g.offline_talent_levels());
         g.start_offline_combat_trace();
     }
@@ -372,6 +384,10 @@ impl ExamTrace {
                 );
                 continue;
             }
+            if row["kind"] == "exam_cast" && row["actor"].as_u64() == Some(boss) {
+                self.casts.push(row);
+                continue;
+            }
             if row["kind"] != "impact" || row["target"].as_u64() != Some(boss) {
                 continue;
             }
@@ -384,6 +400,17 @@ impl ExamTrace {
             let executor = row["executor"].as_u64().unwrap();
             let attack = row["attack"].as_str().unwrap();
             let raw = row["raw"].as_f64().unwrap();
+            if let Some((tick, start)) = row["tick"].as_u64().zip(self.opened_at) {
+                let second = tick.saturating_sub(start) / u64::from(HZ);
+                let window = self
+                    .windows
+                    .entry((second, owner, attack.to_owned()))
+                    .or_default();
+                window.damage.record(hp, shield, raw, executor);
+                window.raw_sum += raw;
+                window.modified_sum += row["modified"].as_f64().unwrap_or(raw);
+                window.armor_sum += row["armor"].as_f64().unwrap_or_default();
+            }
             self.damage
                 .entry((owner, attack.to_owned()))
                 .or_default()
@@ -409,7 +436,14 @@ impl ExamTrace {
             "owner":owner,"profile":profile,"hits":d.hits,"lost_hp":d.lost_hp,
             "absorbed_shield":d.absorbed,"largest_hp":d.largest_hp,"executor_ids":d.executors.len(),
         })).collect();
+        let windows: Vec<_> = self.windows.iter().map(|((second, owner, attack), w)| json!({
+            "second":second,"owner":owner,"attack":attack,"hits":w.damage.hits,
+            "lost_hp":w.damage.lost_hp,"absorbed_shield":w.damage.absorbed,
+            "executors":w.damage.executors.len(),"raw_sum":w.raw_sum,
+            "modified_sum":w.modified_sum,"armor_sum":w.armor_sum,
+        })).collect();
         Some(json!({"boss":boss,"opening_sample_hp":self.opening_hp,
+            "opening_tick":self.opened_at,"cast_events":self.casts,"per_second":windows,
             "dropped_rows":self.drops,"talents":self.levels,"by_attack":damage,
             "building_by_profile":structures}))
     }
@@ -449,6 +483,41 @@ fn exam_trace_separates_agent_and_plasma_and_counts_only_actual_losses() {
     assert_eq!(rows[0]["executor_ids"], 2);
     assert_eq!(rows[0]["hits"], 3);
     assert_eq!(rows[1]["lost_hp"], 4.);
+}
+
+#[test]
+fn exam_windows_report_authoritative_casts_hits_and_applied_damage() {
+    let mut trace = ExamTrace {
+        boss: Some(98),
+        opened_at: Some(100),
+        ..Default::default()
+    };
+    let hit = |tick, executor, hp| {
+        json!({"kind":"impact","owner":5,"attack":"agent","target":98,"tick":tick,
+        "hp":hp,"shield":0.,"raw":20.,"modified":45.,"armor":10.,"executor":executor})
+    };
+    trace.collect(
+        0,
+        vec![
+            hit(100, 4, 41.),
+            hit(163, 5, 41.),
+            json!({"kind":"exam_cast","actor":98,"target":2,"tick":164}),
+            json!({"kind":"exam_cast","actor":97,"target":9,"tick":165}),
+            hit(164, 4, 33.),
+        ],
+    );
+    let result = trace.result().unwrap();
+    assert_eq!(result["cast_events"].as_array().unwrap().len(), 1);
+    let rows = result["per_second"].as_array().unwrap();
+    assert_eq!(rows.len(), 2);
+    assert_eq!(rows[0]["second"], 0);
+    assert_eq!(rows[0]["hits"], 2);
+    assert_eq!(rows[0]["executors"], 2);
+    assert_eq!(rows[0]["raw_sum"], 40.);
+    assert_eq!(rows[0]["modified_sum"], 90.);
+    assert_eq!(rows[0]["armor_sum"], 20.);
+    assert_eq!(rows[1]["second"], 1);
+    assert_eq!(rows[1]["lost_hp"], 33.);
 }
 
 #[test]
