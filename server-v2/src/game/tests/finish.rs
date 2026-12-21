@@ -764,6 +764,21 @@ fn series_generations_share_local_capacity_and_keep_distinct_mass() {
     g.act_mobs();
     // Two co-located parents plus five nearby leaves: share the last slot.
     assert_eq!(g.enemies.len(), 10);
+    let flashes = g
+        .field
+        .lines
+        .iter()
+        .filter(|l| l.kind == "series_division")
+        .collect::<Vec<_>>();
+    assert_eq!(
+        flashes.len(),
+        2,
+        "one cue per successful division, no cue when at capacity"
+    );
+    assert!(flashes.iter().all(|l| l.start == l.end
+        && l.until == 65 + HZ / 2
+        && (l.width - 14. * 2.4).abs() < 0.001));
+    assert!(g.threats.is_empty());
     assert!((g.enemies[0].hp / g.enemies[0].max_hp - 0.40).abs() < 0.001);
     assert!((g.enemies[1].hp / g.enemies[1].max_hp - 0.45).abs() < 0.001);
     assert!((g.enemies[2].hp / g.enemies[2].max_hp - 0.88).abs() < 0.001);

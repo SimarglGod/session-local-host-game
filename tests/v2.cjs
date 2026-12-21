@@ -737,6 +737,46 @@ async function mapsAndModes(url){
     console.log('PASS Twin, Drill, barrage, solo pause, Complex, aura, sandbox barrier and reset');
   }finally{await browser.close();}
 }
+async function seriesDivisionCue(url){
+  const browser=await chromium.launch({executablePath:process.env.SESSION_CHROMIUM,headless:true,args:['--enable-unsafe-swiftshader']});
+  const errors=[];
+  try {
+    const page=await browser.newPage({viewport:{width:1366,height:768}});
+    page.on('pageerror',e=>errors.push(e.message));
+    page.setDefaultTimeout(7500);
+    await page.goto(url);
+    await page.selectOption('#modeChoice','sandbox');
+    await page.waitForFunction(()=>state.mode==='sandbox');
+    await page.locator('.slot').first().click();
+    await page.click('#ready');
+    await page.click('#start');
+    await page.waitForFunction(()=>state.phase==='practice'&&state.tick>1&&G.render.inst>0);
+    const from=await page.evaluate(()=>{
+      const stamp=state.session, render=G.render, spr=render.spr, color=render.col('#bf9afa');
+      window.seriesCueSeen=[];
+      render.spr=function(tile,x,y,w,h,angle,tint,alpha,...rest){
+        if(tile===G.atlas.sprites.ring&&tint===color&&alpha>0&&window.seriesCueSeen.length<32){
+          window.seriesCueSeen.push({x,y,w,alpha});
+        }
+        return spr.call(this,tile,x,y,w,h,angle,tint,alpha,...rest);
+      };
+      command('scenario',{case:{map:'campus',count:1,enemy:'series',wave:1,seed:211,difficulty:1}});
+      return stamp;
+    });
+    const data=await page.waitForFunction(from=>{
+      const cue=state?.field?.lines.find(l=>l.kind==='series_division');
+      const sprite=window.seriesCueSeen.find(d=>cue&&d.x===cue.start[0]&&d.y===cue.start[1]);
+      return state.session>from&&state.enemies.some(e=>e.art==='series2')&&sprite&&{cue,sprite,session:state.session,tick:state.tick};
+    },from).then(handle=>handle.jsonValue());
+    assert.ok(data.cue.until>data.tick);
+    assert.ok(data.sprite.w>0 && data.sprite.alpha>0);
+    await page.waitForFunction(({cue,session})=>state.session===session&&state.tick>=cue.until&&
+      !state.field.lines.some(l=>l.kind==='series_division'&&l.until===cue.until),data);
+    assert.deepEqual(errors,[]);
+    fs.writeFileSync(join(out,'series-division-cue.json'),JSON.stringify(data,null,2)+'\n');
+    console.log('PASS Series division ring rendered in WebGL and expired on schedule');
+  } finally {await browser.close();}
+}
 async function visual(url){
   const browser=await chromium.launch({headless:true,args:['--enable-unsafe-swiftshader']});
   const errors=[];
@@ -833,7 +873,7 @@ async function visual(url){
         sandboxTargets:Number(process.env.SESSION_SHAPED_TARGETS||0)
       },null,2)+'\n');
     } finally {await link.close();}
-  }]:process.env.SESSION_CONTEXT_DELTAS==='1'?[contextDeltas,deltas,mixedFrontFormats]:process.env.SESSION_EIGHT_PROCESSES==='1'?[url=>eightPages(url,true)]:[network,deltas,contextDeltas,mixedFrontFormats,mixedSession,specialists,mapsAndModes,visual,url=>eightPages(url,process.env.SESSION_ISOLATE_CLIENTS==='1')];
+  }]:process.env.SESSION_CONTEXT_DELTAS==='1'?[contextDeltas,deltas,mixedFrontFormats]:process.env.SESSION_EIGHT_PROCESSES==='1'?[url=>eightPages(url,true)]:process.env.SESSION_SERIES_CUE==='1'?[seriesDivisionCue]:[network,deltas,contextDeltas,mixedFrontFormats,mixedSession,specialists,mapsAndModes,visual,seriesDivisionCue,url=>eightPages(url,process.env.SESSION_ISOLATE_CLIENTS==='1')];
   for(const test of scenarios){
     const [server,url]=await boot();
     try {await test(url);} finally {server.kill();}

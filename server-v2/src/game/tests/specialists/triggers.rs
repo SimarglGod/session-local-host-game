@@ -1089,6 +1089,127 @@ fn compiler_damage_records_start_ramp_and_secondary_tick_rate() {
 }
 
 #[test]
+fn compiler_refill_respects_a_finite_cap_and_does_not_invent_an_unlimited_source() {
+    for (unlimited, refill, expected) in [
+        (false, false, 0.375),
+        (false, true, 1.5),
+        (true, false, 0.375),
+        (true, true, 0.375),
+    ] {
+        let mut g = fixture(4);
+        enemy(&mut g, 2010.);
+        give(&mut g, "compiler.wave.035", 2);
+        if unlimited {
+            give(&mut g, "compiler.boss.001", 1);
+        }
+        if refill {
+            give(&mut g, "compiler.wave.051", 1);
+        }
+        let p = g.players.get_mut(&1).unwrap();
+        p.kit.power = 0.375;
+        p.secondary = true;
+        g.abilities(); // The input stage opens the alternate attack.
+        g.specialists();
+        assert_eq!(10000. - g.enemies[0].hp, 50., "ПКМ still hits normally");
+        assert_eq!(
+            g.players[&1].kit.power, expected,
+            "unlimited={unlimited}, refill={refill}"
+        );
+    }
+}
+
+#[test]
+fn compiler_unlimited_energy_builds_linearly_and_retention_requires_a_source() {
+    for (unlimited, retain, expected) in [(false, false, 1.), (true, false, 2.), (true, true, 2.)] {
+        let mut g = fixture(4);
+        enemy(&mut g, 2010.);
+        give(&mut g, "compiler.wave.038", 1);
+        if unlimited {
+            give(&mut g, "compiler.boss.001", 1);
+        }
+        if retain {
+            give(&mut g, "compiler.boss.005", 1);
+        }
+        g.players.get_mut(&1).unwrap().fire = true;
+        for tick in 1..=4 * HZ {
+            g.tick = tick;
+            let prior = g.enemies[0].hp;
+            g.specialists();
+            if [1, 129, 249].contains(&tick) {
+                let ramp = tick as f32 / (2 * HZ) as f32;
+                let power = if unlimited { ramp } else { ramp.min(1.) };
+                assert!((prior - g.enemies[0].hp - 10. * (1. + power)).abs() < 0.001);
+            }
+        }
+        assert_eq!(g.players[&1].kit.power, expected);
+        let point = g.enemies[0].hp;
+        g.players.get_mut(&1).unwrap().fire = false;
+        for tick in 4 * HZ + 1..=6 * HZ {
+            g.tick = tick;
+            g.specialists();
+        }
+        assert_eq!(g.enemies[0].hp, point);
+        assert_eq!(g.players[&1].kit.power, if retain { expected } else { 0. });
+        g.players.get_mut(&1).unwrap().fire = true;
+        g.tick += 1;
+        g.specialists();
+        let recovered = if retain { expected } else { 0. };
+        assert!((point - g.enemies[0].hp - 10. * (1. + recovered + 1. / 128.)).abs() < 0.001);
+    }
+}
+
+#[test]
+fn compiler_frequency_focus_and_heavy_build_have_independent_outputs() {
+    for (rate, focus, heavy, expected_damage, expected_width) in [
+        (0, false, false, 10.078125, 16.),
+        (26, false, false, 31.040625, 16.),
+        (0, true, false, 17.636719, 11.2),
+        (0, false, true, 25.195313, 24.),
+        (26, true, true, 135.80273, 16.8),
+    ] {
+        let mut g = fixture(4);
+        enemy(&mut g, 2010.);
+        give(&mut g, "compiler.wave.038", 1);
+        for (on, key) in [(focus, "compiler.wave.059"), (heavy, "compiler.wave.063")] {
+            if on {
+                give(&mut g, key, 1);
+            }
+        }
+        if rate > 0 {
+            g.lab_level(1, 1, "common.shop.021", rate, false).unwrap();
+        }
+        g.players.get_mut(&1).unwrap().fire = true;
+        let mut hits = vec![];
+        for tick in 1..=9 {
+            g.tick = tick;
+            let prior = g.enemies[0].hp;
+            g.specialists();
+            let lost = prior - g.enemies[0].hp;
+            if lost > 0. {
+                hits.push((tick, lost));
+            }
+        }
+        assert_eq!(
+            hits.iter().map(|(tick, _)| *tick).collect::<Vec<_>>(),
+            [1, 9]
+        );
+        assert!((hits[0].1 - expected_damage).abs() < 0.002, "{hits:?}");
+        let line = g
+            .field
+            .lines
+            .iter()
+            .find(|line| line.kind == "beam" && line.until == 10)
+            .unwrap();
+        assert!((line.width - expected_width).abs() < 0.001);
+        let x = g.players[&1].x;
+        g.players.get_mut(&1).unwrap().dir = [1., 0.];
+        g.abilities();
+        let stride = (g.players[&1].x - x) / (SPEED[4] / HZ as f32);
+        assert!((stride - if heavy { 0.125 } else { 0.25 }).abs() < 0.0001);
+    }
+}
+
+#[test]
 fn agent_cadence_keeps_multiple_volleys_per_tick_without_banking() {
     for (tonic, expected) in [(0., 2), (63., 96), (127., 192)] {
         let mut g = fixture(3);

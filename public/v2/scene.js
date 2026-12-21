@@ -129,7 +129,7 @@ const Scene = (() => {
       }
     }
   }
-  function drawField(s,me,low){
+  function drawField(s,me,low,hz){
     const f=s.field;
     for(const zone of f.rifts){
       const edge=zone.size>=(f.critical||64)?'#ff5367':zone.size>=36?'#ffd36a':'#48dccf';
@@ -219,6 +219,11 @@ const Scene = (() => {
     // Normalize the alpha of dense fans, keeping every visible segment.
     const arcs=f.lines.length>128?f.lines.reduce((n,l)=>n+(l.kind==='arc'),0):0;
     for(const l of f.lines){
+      if(l.kind==='series_division'){
+        const elapsed=Math.max(0,Math.min(1,1-(l.until-s.tick)/(hz/2)));
+        if(elapsed<1)sprite('ring',...l.start,l.width*(0.6+0.4*elapsed)*128/61,'#bf9afa',0.85*(1-elapsed));
+        continue;
+      }
       if(l.kind==='arc'&&arcs>128){
         const [x,y]=l.start,dx=l.end[0]-x,dy=l.end[1]-y;
         const u=Math.max(0,Math.min(1,((me.x-x)*dx+(me.y-y)*dy)/(dx*dx+dy*dy||1)));
@@ -311,7 +316,7 @@ const Scene = (() => {
       sprite('disc',p.x,p.y,p.aura*128/62,colors[p.class],0.085);
       if(Math.hypot(me.x-p.x,me.y-p.y)+Math.hypot(w,h)/2>=p.aura*0.83)sprite('ring',p.x,p.y,p.aura*128/61,colors[p.class],0.22);
     }
-    drawField(s,me,low);
+    drawField(s,me,low,config.hz);
     for(const m of s.messages||[]){
       if(!m.point||s.tick-m.tick>config.hz*6)continue;
       const [x,y]=m.point;

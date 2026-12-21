@@ -686,6 +686,14 @@ impl Game {
                         {
                             series_members.push(point);
                             divisions.push(((key, e.id, pos, 1), t.n("hp_mul", 0.6), radius));
+                            // Visual-only division cue: do not add a threat zone.
+                            self.field.lines.push(specialists::Line {
+                                start: pos,
+                                end: pos,
+                                width: e.r * 2.4,
+                                kind: "series_division",
+                                until: now + HZ / 2,
+                            });
                             // Spending mass cannot heal HP already below the floor.
                             e.hp = e.hp.min((e.hp - e.max_hp * 0.12).max(e.max_hp * 0.4));
                         }

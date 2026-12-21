@@ -232,11 +232,12 @@ impl Player {
                     self.optics.repeat = now + duration;
                 }
                 if self.skill(51) > 0 {
-                    self.kit.power = if self.legend(1) > 0 {
-                        self.kit.power + 1.
-                    } else {
-                        self.capacity()
-                    };
+                    let cap = self.capacity();
+                    // Refill targets a finite cap; removing it does not add a
+                    // new source of energy or change the secondary attack.
+                    if cap.is_finite() {
+                        self.kit.power = cap;
+                    }
                 }
             }
         }
