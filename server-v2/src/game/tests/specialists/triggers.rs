@@ -1569,11 +1569,12 @@ fn army_experience_grows_real_damage_and_health_only_at_each_thirtieth_kill() {
             if [0, 29, 30, 59, 60].contains(&kills) {
                 let damage = hit(&mut g, 100.);
                 assert_eq!(g.players[&1].army.kills, kills);
-                let scale = 1. + if learned {
-                    0.05 * (kills / 30) as f32
-                } else {
-                    0.
-                };
+                let scale = 1.
+                    + if learned {
+                        0.05 * (kills / 30) as f32
+                    } else {
+                        0.
+                    };
                 assert!((damage - 12. * scale).abs() < 0.001);
                 assert!((g.field.units[0].max_hp - 100. * scale).abs() < 0.001);
             }
