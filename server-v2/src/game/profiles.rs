@@ -621,7 +621,7 @@ impl Game {
                     p.stats.dough_until = p
                         .stats
                         .dough_until
-                        .max(now + p.slow_duration(now, ticks(0.9)));
+                        .max(now + p.control_duration(now, ticks(0.9)));
                 }
             }
             for u in &mut self.field.units {

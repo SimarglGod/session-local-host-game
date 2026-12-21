@@ -1,0 +1,50 @@
+[
+  {
+    "active_stacks_after_sample": 1,
+    "damage": 100.0,
+    "kill_after_sample": true,
+    "tick": 10
+  },
+  {
+    "active_stacks_after_sample": 1,
+    "damage": 102.0,
+    "kill_after_sample": false,
+    "tick": 11
+  },
+  {
+    "active_stacks_after_sample": 2,
+    "damage": 102.0,
+    "kill_after_sample": true,
+    "tick": 50
+  },
+  {
+    "active_stacks_after_sample": 2,
+    "damage": 104.0,
+    "kill_after_sample": false,
+    "tick": 51
+  },
+  {
+    "active_stacks_after_sample": 2,
+    "damage": 104.0,
+    "kill_after_sample": false,
+    "tick": 393
+  },
+  {
+    "active_stacks_after_sample": 1,
+    "damage": 102.0,
+    "kill_after_sample": false,
+    "tick": 394
+  },
+  {
+    "active_stacks_after_sample": 1,
+    "damage": 102.0,
+    "kill_after_sample": false,
+    "tick": 433
+  },
+  {
+    "active_stacks_after_sample": 0,
+    "damage": 100.0,
+    "kill_after_sample": false,
+    "tick": 434
+  }
+]

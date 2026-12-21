@@ -1,0 +1,86 @@
+[
+  {
+    "actual_damage": 100.0,
+    "completed_waves": 0,
+    "id": 13,
+    "max_hp": 100,
+    "stride": 3.75
+  },
+  {
+    "actual_damage": 109.0,
+    "completed_waves": 3,
+    "id": 13,
+    "max_hp": 100,
+    "stride": 3.75
+  },
+  {
+    "actual_damage": 115.0,
+    "completed_waves": 4,
+    "id": 13,
+    "max_hp": 100,
+    "stride": 3.75
+  },
+  {
+    "actual_damage": 235.0,
+    "completed_waves": 36,
+    "id": 13,
+    "max_hp": 100,
+    "stride": 3.75
+  },
+  {
+    "actual_damage": 100.0,
+    "completed_waves": 0,
+    "id": 14,
+    "max_hp": 100,
+    "stride": 3.75
+  },
+  {
+    "actual_damage": 100.0,
+    "completed_waves": 3,
+    "id": 14,
+    "max_hp": 220,
+    "stride": 3.75
+  },
+  {
+    "actual_damage": 100.0,
+    "completed_waves": 4,
+    "id": 14,
+    "max_hp": 320,
+    "stride": 3.75
+  },
+  {
+    "actual_damage": 100.0,
+    "completed_waves": 36,
+    "id": 14,
+    "max_hp": 2080,
+    "stride": 3.75
+  },
+  {
+    "actual_damage": 100.0,
+    "completed_waves": 0,
+    "id": 15,
+    "max_hp": 100,
+    "stride": 3.75
+  },
+  {
+    "actual_damage": 100.0,
+    "completed_waves": 3,
+    "id": 15,
+    "max_hp": 100,
+    "stride": 3.86083984375
+  },
+  {
+    "actual_damage": 100.0,
+    "completed_waves": 4,
+    "id": 15,
+    "max_hp": 100,
+    "stride": 3.9329833984375
+  },
+  {
+    "actual_damage": 100.0,
+    "completed_waves": 36,
+    "id": 15,
+    "max_hp": 100,
+    "stride": 5.1275634765625
+  }
+]

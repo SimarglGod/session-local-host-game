@@ -333,9 +333,15 @@ impl Player {
         .ceil()
         .max(1.) as u32
     }
-    pub(super) fn projectile_slow_ticks(&self) -> u32 {
-        (2. * HZ as f32 * (1. - 0.75 * self.l(12)) * (1. - self.stats.aura.resistance)
+    fn status_ticks(&self, base: u32) -> u32 {
+        (base as f32 * (1. - 0.75 * self.l(12)) * (1. - self.stats.aura.resistance)
             / (1. + self.bonus("common.resistance") + 0.20 * self.project(3))) as u32
+    }
+    pub(super) fn control_duration(&self, now: u32, base: u32) -> u32 {
+        self.slow_duration(now, self.status_ticks(base))
+    }
+    pub(super) fn projectile_slow_ticks(&self) -> u32 {
+        self.status_ticks(2 * HZ)
     }
     pub(super) fn charge_ticks(&self, seconds: u32) -> u32 {
         let key = match self.class {

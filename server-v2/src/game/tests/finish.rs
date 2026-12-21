@@ -3263,7 +3263,12 @@ fn common_ability_tradeoffs_change_both_actual_reuse_timers() {
             .unwrap();
     }
     let mut rows = Vec::new();
-    for (n, shift_ticks, secondary_ticks) in [(0, 256, 640), (15, 342, 320), (16, 128, 854)] {
+    for (n, shift_ticks, secondary_ticks) in [
+        (0, 256, 640),
+        (15, 342, 320),
+        (16, 128, 854),
+        (108, 128, 320),
+    ] {
         let mut g = lab("reptiloid");
         g.enemies.clear();
         g.map.rects.clear();
@@ -3273,7 +3278,11 @@ fn common_ability_tradeoffs_change_both_actual_reuse_timers() {
                 g.session,
                 Level {
                     player: 1,
-                    talent: format!("common.wave.{n:03}"),
+                    talent: if n == 108 {
+                        "common.boss.008".into()
+                    } else {
+                        format!("common.wave.{n:03}")
+                    },
                     level: 1,
                     prepare: false,
                 },
@@ -3309,7 +3318,7 @@ fn common_ability_tradeoffs_change_both_actual_reuse_timers() {
             checked.push(json!({"shift":shift,"first_ready":until,"second_ready":next}));
             seq += 2;
         }
-        rows.push(json!({"id":n,"initial_shift_ticks":shift_ticks,"initial_secondary_ticks":secondary_ticks,
+        rows.push(json!({"id":n,"talent":if n==108 {Some("common.boss.008")} else {None},"initial_shift_ticks":shift_ticks,"initial_secondary_ticks":secondary_ticks,
             "actual_reuse":checked}));
     }
     evidence("common-ability-tradeoffs.json", json!(rows));
@@ -3444,6 +3453,300 @@ fn common_protective_shell_triples_an_actual_shift_barrier_and_costs_health() {
             "enhanced":{"max_hp":enhanced,"barrier":multiplied,"hp_loss":saved,"remaining_barrier":remaining}
         }),
     );
+}
+
+fn common_boss_grant(g: &mut Game, n: u32) {
+    g.command(
+        1,
+        g.session,
+        Level {
+            player: 1,
+            talent: format!("common.boss.{n:03}"),
+            level: 1,
+            prepare: false,
+        },
+    )
+    .unwrap();
+}
+
+#[test]
+fn common_boss_combat_cards_apply_to_actual_health_repair_and_damage() {
+    let mut rows = Vec::new();
+    for (n, max, outgoing, received, regen, restore) in [
+        (0, 100, 40., 50., 0.5, 2.),
+        (3, 200, 40., 50., 0.5, 2.),
+        (5, 100, 60., 50., 0.5, 2.),
+        (9, 100, 40., 35., 0.5, 2.),
+        (10, 100, 40., 50., 1., 4.),
+        (11, 100, 40., 5500. / 120., 0.5, 2.),
+    ] {
+        let mut g = lab("reptiloid");
+        g.map.rects.clear();
+        let x = g.players[&1].x;
+        let y = g.players[&1].y;
+        g.enemies[0].x = x + 900.;
+        g.enemies[0].y = y;
+        if n > 0 {
+            common_boss_grant(&mut g, n);
+        }
+        g.command(
+            1,
+            g.session,
+            Level {
+                player: 1,
+                talent: "common.wave.001".into(),
+                level: 5,
+                prepare: false,
+            },
+        )
+        .unwrap();
+        let p = g.players.get_mut(&1).unwrap();
+        assert_eq!(p.max_hp, max);
+        p.hp = 100.;
+        let hurt = p.hit(1, 55.);
+        assert!((hurt - received).abs() < 0.001);
+        let mut damage = Vec::new();
+        for (i, (elite, boss)) in [(false, false), (true, false), (false, true)]
+            .into_iter()
+            .enumerate()
+        {
+            g.tick = 1 + i as u32;
+            g.before_combat();
+            let e = &mut g.enemies[0];
+            e.elite = elite;
+            e.boss = boss;
+            e.hp = 1000.;
+            e.motion.armor = Some(0.);
+            e.impact(g.tick, 1, 40., &mut g.journal);
+            let d = 1000. - e.hp;
+            assert_eq!(d, outgoing);
+            damage.push(d);
+        }
+        let hp = g.players[&1].hp;
+        g.after_combat();
+        let gain = g.players[&1].hp - hp;
+        // The life-steal source uses actual applied damage, including the 1.5x damage card.
+        let expected_heal = if n == 5 { 3. } else { restore };
+        assert!((gain - expected_heal).abs() < 0.001);
+        g.enemies.clear();
+        g.players.get_mut(&1).unwrap().hp = 20.;
+        g.tick = HZ - 1;
+        g.step();
+        let repair = g.players[&1].hp - 20.;
+        assert!((repair - regen).abs() < 0.001);
+        rows.push(json!({"id":n,"max_hp":max,"damage_ordinary_elite_boss":damage,
+            "incoming_hit_55":hurt,"health_restored_by_hit":gain,"health_restored_by_second":repair}));
+    }
+    evidence("common-boss-combat.json", json!(rows));
+}
+
+#[test]
+fn common_boss_progress_cards_include_previous_bosses_and_waves() {
+    let mut rows = Vec::new();
+    for (n, completed, damage, hp, speed_points) in [
+        (13, 0, 100., 100, 0.),
+        (13, 3, 109., 100, 0.),
+        (13, 4, 115., 100, 0.),
+        (13, 36, 235., 100, 0.),
+        (14, 0, 100., 100, 0.),
+        (14, 3, 100., 220, 0.),
+        (14, 4, 100., 320, 0.),
+        (14, 36, 100., 2080, 0.),
+        (15, 0, 100., 100, 0.),
+        (15, 3, 100., 100, 0.03),
+        (15, 4, 100., 100, 0.05),
+        (15, 36, 100., 100, 0.45),
+    ] {
+        let mut g = lab("reptiloid");
+        g.map.rects.clear();
+        g.players.get_mut(&1).unwrap().spawn([1800., 2050.]);
+        g.players.get_mut(&1).unwrap().stats.completed = completed;
+        common_boss_grant(&mut g, n);
+        g.before_combat();
+        let e = &mut g.enemies[0];
+        e.hp = 1000.;
+        e.impact(0, 1, 100., &mut g.journal);
+        let dealt = 1000. - e.hp;
+        assert!((dealt - damage).abs() < 0.001, "{n} at {completed}");
+        assert_eq!(g.players[&1].max_hp, hp, "{n} at {completed}");
+        g.enemies.clear();
+        let cmd = json!({"op":"input","seq":1,"dx":1,"dy":0,"angle":0,"fire":false,"reload":false});
+        g.command(1, g.session, serde_json::from_value(cmd).unwrap())
+            .unwrap();
+        g.step();
+        let stride = g.players[&1].x - 1800.;
+        let target = 3.75 * (1. + 2. * speed_points / (2. + speed_points));
+        assert!(
+            (stride - target).abs() < 0.001,
+            "{n} at {completed}: {stride} vs {target}"
+        );
+        rows.push(json!({"id":n,"completed_waves":completed,"max_hp":hp,"actual_damage":dealt,"stride":stride}));
+    }
+    evidence("common-boss-progress.json", json!(rows));
+}
+
+#[test]
+fn common_boss_survival_and_buffer_are_not_permanent_immunity_or_stacks() {
+    let mut g = lab("reptiloid");
+    common_boss_grant(&mut g, 1);
+    let p = g.players.get_mut(&1).unwrap();
+    assert_eq!(p.hit(10, 10000.), 100.);
+    assert!((p.hp - 30.).abs() < 0.001);
+    assert_eq!(p.hit(10 + 2 * HZ - 1, 10000.), 0.);
+    assert!((p.hit(10 + 2 * HZ, 10000.) - 30.).abs() < 0.001);
+    assert_eq!(p.hp, 0.);
+    let p = g.players.get_mut(&1).unwrap();
+    p.revive(180, 1.);
+    g.tick = 310;
+    g.wave = 2;
+    g.spawn_wave();
+    let p = g.players.get_mut(&1).unwrap();
+    assert_eq!(p.hit(311, 10000.), 100.);
+    assert!((p.hp - 30.).abs() < 0.001);
+
+    let mut shield = lab("reptiloid");
+    common_boss_grant(&mut shield, 3);
+    common_boss_grant(&mut shield, 7);
+    shield.enemies.clear();
+    let mut samples = Vec::new();
+    for (tick, expected) in [(511, 0.), (512, 40.), (1023, 17.), (1024, 40.), (1536, 40.)] {
+        shield.tick = tick - 1;
+        shield.step();
+        let p = shield.players.get_mut(&1).unwrap();
+        assert!(
+            (p.protection.shield - expected).abs() < 0.001,
+            "tick {tick}: {}",
+            p.protection.shield
+        );
+        samples.push([tick as f32, p.protection.shield]);
+        if tick == 512 {
+            let hp = p.hp;
+            assert!((p.hit(tick, 25.3) - 23.).abs() < 0.001);
+            assert_eq!(p.hp, hp);
+        }
+    }
+    evidence(
+        "common-boss-survival.json",
+        json!({
+            "last_chance":{"first_lethal":10,"immune_until_exclusive":138,"second_lethal_downed":138,
+                           "after_new_wave_lethal":311,"after_new_wave_hp":30},
+            "buffer_20_percent_of_200":samples
+        }),
+    );
+}
+
+#[test]
+fn common_boss_resilience_shortens_real_database_root() {
+    let mut rows = Vec::new();
+    for (legend, gear, expected, bolt_duration) in [
+        (false, false, 74, 128),
+        (true, false, 18, 32),
+        (false, true, 46, 80),
+        (true, true, 11, 20),
+    ] {
+        let mut g = lab("dblock");
+        g.scenario.as_mut().unwrap().attack = Some(0);
+        g.map.rects.clear();
+        let [x, y] = [1940., 1900.];
+        g.enemies[0].x = x - 340.;
+        g.enemies[0].y = y;
+        g.enemies[0].speed = 0.;
+        g.players.get_mut(&1).unwrap().spawn([x, y]);
+        if legend {
+            common_boss_grant(&mut g, 12);
+        }
+        if gear {
+            g.lab_level(1, 1, "common.shop.044", 1, false).unwrap();
+        }
+        while g.tick < 88 {
+            g.step();
+        }
+        let until = g.players[&1].stats.rooted_until;
+        assert_eq!(until, 88 + expected, "legend {legend} gear {gear}");
+        for seq in 89..=until {
+            let cmd =
+                json!({"op":"input","seq":seq,"dx":1,"dy":0,"angle":0,"fire":false,"reload":false});
+            g.command(1, g.session, serde_json::from_value(cmd).unwrap())
+                .unwrap();
+            g.step();
+            assert_eq!(g.players[&1].x > x, seq == until);
+        }
+        let mut bolt = lab("reptiloid");
+        bolt.map.rects.clear();
+        bolt.enemies.clear();
+        bolt.players.get_mut(&1).unwrap().spawn([x, y]);
+        if legend {
+            common_boss_grant(&mut bolt, 12);
+        }
+        if gear {
+            bolt.lab_level(1, 1, "common.shop.044", 1, false).unwrap();
+        }
+        bolt.scenario = None;
+        bolt.mode = Mode::Campaign;
+        bolt.next += 1;
+        bolt.bullets.push(Bullet {
+            flight: spam::Flight {
+                power: 12.,
+                ..Default::default()
+            },
+            ignore: None,
+            owner: 100001,
+            kind: "hostile",
+            id: bolt.next,
+            x,
+            y,
+            r: 7.,
+            vx: 18.,
+            vy: 0.,
+            expires: HZ,
+        });
+        bolt.step();
+        assert!(bolt.bullets.is_empty());
+        assert_eq!(
+            bolt.players[&1].stats.slow_until,
+            1 + bolt_duration,
+            "projectile duration for legend {legend}, gear {gear}"
+        );
+        rows.push(
+            json!({"resilience":legend,"shop_resistance_60_percent":gear,"hit":88,
+                         "first_moving_tick":until,"root_duration":expected,"projectile_slow_ticks":bolt_duration}),
+        );
+    }
+    evidence("common-boss-resilience.json", json!(rows));
+}
+
+#[test]
+fn common_boss_kill_bonus_expires_separately_for_each_kill() {
+    let mut g = lab("reptiloid");
+    common_boss_grant(&mut g, 2);
+    let mut rows = Vec::new();
+    for (tick, kill, expected) in [
+        (10, true, 100.),
+        (11, false, 102.),
+        (50, true, 102.),
+        (51, false, 104.),
+        (393, false, 104.),
+        (394, false, 102.),
+        (433, false, 102.),
+        (434, false, 100.),
+    ] {
+        g.tick = tick;
+        g.before_combat();
+        let e = &mut g.enemies[0];
+        e.hp = 1000.;
+        e.impact(tick, 1, 100., &mut g.journal);
+        let dealt = 1000. - e.hp;
+        assert!((dealt - expected).abs() < 0.001, "at {tick}: {dealt}");
+        if kill {
+            e.hp = 10.;
+            e.impact(tick, 1, 100., &mut g.journal);
+            assert_eq!(e.hp, 0.);
+        }
+        g.after_combat();
+        rows.push(json!({"tick":tick,"kill_after_sample":kill,"damage":dealt,
+                        "active_stacks_after_sample":g.players[&1].stats.kills.len()}));
+    }
+    evidence("common-boss-kill-window.json", json!(rows));
 }
 
 #[test]

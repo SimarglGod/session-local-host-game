@@ -610,9 +610,10 @@ impl Game {
                 if let Some((_, p)) = hit {
                     let amount = p.hit(now, dmg * (1. - p.stats.aura.projectile));
                     if amount > 0. && self.mode.campaign() && b.r == 7. {
-                        let duration = p.projectile_slow_ticks();
-                        p.stats.slow_until =
-                            p.stats.slow_until.max(now + p.slow_duration(now, duration));
+                        p.stats.slow_until = p
+                            .stats
+                            .slow_until
+                            .max(now + p.control_duration(now, 2 * HZ));
                     }
                     if amount > 0. {
                         self.journal

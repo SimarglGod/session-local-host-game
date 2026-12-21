@@ -14,7 +14,8 @@
     ],
     "id": 0,
     "initial_secondary_ticks": 640,
-    "initial_shift_ticks": 256
+    "initial_shift_ticks": 256,
+    "talent": null
   },
   {
     "actual_reuse": [
@@ -31,7 +32,8 @@
     ],
     "id": 15,
     "initial_secondary_ticks": 320,
-    "initial_shift_ticks": 342
+    "initial_shift_ticks": 342,
+    "talent": null
   },
   {
     "actual_reuse": [
@@ -48,6 +50,25 @@
     ],
     "id": 16,
     "initial_secondary_ticks": 854,
-    "initial_shift_ticks": 128
+    "initial_shift_ticks": 128,
+    "talent": null
+  },
+  {
+    "actual_reuse": [
+      {
+        "first_ready": 129,
+        "second_ready": 257,
+        "shift": true
+      },
+      {
+        "first_ready": 321,
+        "second_ready": 641,
+        "shift": false
+      }
+    ],
+    "id": 108,
+    "initial_secondary_ticks": 320,
+    "initial_shift_ticks": 128,
+    "talent": "common.boss.008"
   }
 ]

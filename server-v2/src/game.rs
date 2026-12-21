@@ -1115,19 +1115,19 @@ impl Game {
                         p.stats.slow_until = p
                             .stats
                             .slow_until
-                            .max(self.tick + p.slow_duration(self.tick, t.player_slow));
+                            .max(self.tick + p.control_duration(self.tick, t.player_slow));
                     }
                     if t.player_root > 0 && p.hp > 0. {
                         p.stats.rooted_until = p
                             .stats
                             .rooted_until
-                            .max(self.tick + p.slow_duration(self.tick, t.player_root));
+                            .max(self.tick + p.control_duration(self.tick, t.player_root));
                     }
                     if t.player_suppress > 0 && p.hp > 0. {
                         p.stats.suppressed_until = p
                             .stats
                             .suppressed_until
-                            .max(self.tick + p.slow_duration(self.tick, t.player_suppress));
+                            .max(self.tick + p.control_duration(self.tick, t.player_suppress));
                     }
                     if amount > 0. {
                         self.journal.record(

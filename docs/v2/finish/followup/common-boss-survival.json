@@ -1,0 +1,31 @@
+{
+  "buffer_20_percent_of_200": [
+    [
+      511.0,
+      0.0
+    ],
+    [
+      512.0,
+      40.0
+    ],
+    [
+      1023.0,
+      17.0
+    ],
+    [
+      1024.0,
+      40.0
+    ],
+    [
+      1536.0,
+      40.0
+    ]
+  ],
+  "last_chance": {
+    "after_new_wave_hp": 30,
+    "after_new_wave_lethal": 311,
+    "first_lethal": 10,
+    "immune_until_exclusive": 138,
+    "second_lethal_downed": 138
+  }
+}

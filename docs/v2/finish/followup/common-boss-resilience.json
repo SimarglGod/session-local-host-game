@@ -1,0 +1,34 @@
+[
+  {
+    "first_moving_tick": 162,
+    "hit": 88,
+    "projectile_slow_ticks": 128,
+    "resilience": false,
+    "root_duration": 74,
+    "shop_resistance_60_percent": false
+  },
+  {
+    "first_moving_tick": 106,
+    "hit": 88,
+    "projectile_slow_ticks": 32,
+    "resilience": true,
+    "root_duration": 18,
+    "shop_resistance_60_percent": false
+  },
+  {
+    "first_moving_tick": 134,
+    "hit": 88,
+    "projectile_slow_ticks": 80,
+    "resilience": false,
+    "root_duration": 46,
+    "shop_resistance_60_percent": true
+  },
+  {
+    "first_moving_tick": 99,
+    "hit": 88,
+    "projectile_slow_ticks": 20,
+    "resilience": true,
+    "root_duration": 11,
+    "shop_resistance_60_percent": true
+  }
+]
