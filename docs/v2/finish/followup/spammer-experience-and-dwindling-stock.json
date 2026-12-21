@@ -1,0 +1,39 @@
+{
+  "last_queue": [
+    {
+      "real_body_loss": 10.25,
+      "stock_before": 40
+    },
+    {
+      "real_body_loss": 15.25,
+      "stock_before": 20
+    },
+    {
+      "real_body_loss": 20.0,
+      "stock_before": 1
+    }
+  ],
+  "past_teachers": [
+    {
+      "damage": 10.0,
+      "exams": 0,
+      "next_shot_tick": 9,
+      "walked": 3.75,
+      "waves": 0
+    },
+    {
+      "damage": 11.0,
+      "exams": 1,
+      "next_shot_tick": 8,
+      "walked": 3.86083984375,
+      "waves": 4
+    },
+    {
+      "damage": 19.0,
+      "exams": 9,
+      "next_shot_tick": 5,
+      "walked": 4.64208984375,
+      "waves": 36
+    }
+  ]
+}

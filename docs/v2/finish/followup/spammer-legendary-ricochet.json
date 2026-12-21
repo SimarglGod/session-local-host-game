@@ -1,0 +1,14 @@
+[
+  {
+    "bounce": 5,
+    "damage_on_contact": 10.0,
+    "legendary": false,
+    "post_bounce_speed": 760.0
+  },
+  {
+    "bounce": 5,
+    "damage_on_contact": 11.5,
+    "legendary": true,
+    "post_bounce_speed": 874.0
+  }
+]

@@ -1,0 +1,28 @@
+{
+  "legendary_blast": [
+    17.5,
+    7.5
+  ],
+  "ordinary_blast": [
+    16.0,
+    0.0
+  ],
+  "piercing": [
+    {
+      "legendary": false,
+      "three_body_losses": [
+        10.0,
+        10.0,
+        10.0
+      ]
+    },
+    {
+      "legendary": true,
+      "three_body_losses": [
+        10.0,
+        12.5,
+        15.0
+      ]
+    }
+  ]
+}

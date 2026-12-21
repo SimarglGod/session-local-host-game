@@ -1088,3 +1088,152 @@ fn actual_hits_apply_stun_chance_and_slow_for_the_right_lifetime() {
         json!({"stun":stuns,"slow":slows}),
     );
 }
+
+#[test]
+fn legendary_explosion_and_penetration_scale_the_real_follow_up_hits() {
+    fn mega(enabled: bool) -> [f32; 2] {
+        let mut g = lab_gun(true);
+        if enabled {
+            boss_perk(&mut g, 5);
+        } else {
+            grant(&mut g, 27, 1);
+        }
+        g.spawn("reptiloid", [1880., 2147.]).unwrap();
+        g.enemies[1].hp = 1000.;
+        input(&mut g, 1, true, false);
+        g.step();
+        input(&mut g, 2, false, false);
+        while g.tick < 16 {
+            g.step();
+        }
+        [1000. - g.enemies[0].hp, 1000. - g.enemies[1].hp]
+    }
+    let small = mega(false);
+    let large = mega(true);
+    assert_eq!(small, [16., 0.]);
+    assert_eq!(large, [17.5, 7.5]);
+    let mut pierce = Vec::new();
+    for enhanced in [false, true] {
+        let mut g = lab_gun(true);
+        if enhanced {
+            boss_perk(&mut g, 6);
+        }
+        grant(&mut g, 15, 2);
+        for x in [1950., 2020.] {
+            g.spawn("reptiloid", [x, 2050.]).unwrap();
+        }
+        for e in &mut g.enemies {
+            e.hp = 1000.;
+        }
+        input(&mut g, 1, true, false);
+        g.step();
+        input(&mut g, 2, false, false);
+        while g.tick < 30 {
+            g.step();
+        }
+        let losses = g.enemies.iter().map(|e| 1000. - e.hp).collect::<Vec<_>>();
+        assert_eq!(
+            losses,
+            if enhanced {
+                vec![10., 12.5, 15.]
+            } else {
+                vec![10., 10., 10.]
+            }
+        );
+        pierce.push(json!({"legendary":enhanced,"three_body_losses":losses}));
+    }
+    evidence(
+        "spammer-legendary-blast-pierce.json",
+        json!({
+            "ordinary_blast":small,"legendary_blast":large,"piercing":pierce
+        }),
+    );
+}
+
+#[test]
+fn legendary_ricochet_increases_speed_and_damage_after_a_real_wall_contact() {
+    let mut cases = Vec::new();
+    for legendary in [false, true] {
+        let mut g = lab_gun(true);
+        if legendary {
+            boss_perk(&mut g, 7);
+        } else {
+            grant(&mut g, 16, 1);
+        }
+        let c = g.map.cell;
+        g.map.rects.push([1860. / c, 1980. / c, 16. / c, 140. / c]);
+        g.enemies[0].x = 1710.;
+        input(&mut g, 1, true, false);
+        g.step();
+        input(&mut g, 2, false, false);
+        while g.tick < 5 {
+            g.step();
+        }
+        let shot = &g.bullets[0];
+        assert_eq!(shot.flight.bounce, 1);
+        let speed = shot.vx.abs();
+        assert!((speed - if legendary { 874. } else { 760. }).abs() < 0.001);
+        while g.tick < 27 {
+            g.step();
+        }
+        let damage = 1000. - g.enemies[0].hp;
+        assert!((damage - if legendary { 11.5 } else { 10. }).abs() < 0.001);
+        cases.push(json!({"legendary":legendary,"bounce":5,"post_bounce_speed":speed,"damage_on_contact":damage}));
+    }
+    evidence("spammer-legendary-ricochet.json", json!(cases));
+}
+
+#[test]
+fn legendary_damage_tracks_prior_teachers_and_the_remaining_magazine() {
+    let mut previous = Vec::new();
+    for (waves, bosses, expected_damage, expected_next) in
+        [(0, 0, 10., 9), (4, 1, 11., 8), (36, 9, 19., 5)]
+    {
+        let mut g = lab_gun(true);
+        g.players.get_mut(&1).unwrap().stats.completed = waves;
+        boss_perk(&mut g, 14);
+        input(&mut g, 1, true, false);
+        g.step();
+        input(&mut g, 2, false, false);
+        while g.tick < 15 {
+            g.step();
+        }
+        let loss = 1000. - g.enemies[0].hp;
+        assert!((loss - expected_damage).abs() < 0.001);
+        let mut path = lab_gun(false);
+        path.players.get_mut(&1).unwrap().stats.completed = waves;
+        boss_perk(&mut path, 14);
+        let cmd = json!({"op":"input","seq":1,"dx":1,"dy":0,"angle":0,"fire":true,"reload":false});
+        path.command(1, path.session, serde_json::from_value(cmd).unwrap())
+            .unwrap();
+        path.step();
+        let stride = path.players[&1].x - 1800.;
+        let nominal = 0.03 * bosses as f32;
+        let want = 3.75 * (1. + 2. * nominal / (2. + nominal));
+        assert!((stride - want).abs() < 0.001);
+        while path.tick < 13 {
+            path.step();
+        }
+        assert_eq!(path.bullets[1].flight.start, expected_next);
+        previous.push(json!({"waves":waves,"exams":bosses,"damage":loss,"next_shot_tick":expected_next,"walked":stride}));
+    }
+    let mut dwindling = Vec::new();
+    for (stock, expected) in [(40, 10.25), (20, 15.25), (1, 20.)] {
+        let mut g = lab_gun(true);
+        g.players.get_mut(&1).unwrap().ammo = stock;
+        boss_perk(&mut g, 15);
+        input(&mut g, 1, true, false);
+        g.step();
+        input(&mut g, 2, false, false);
+        while g.tick < 16 {
+            g.step();
+        }
+        let loss = 1000. - g.enemies[0].hp;
+        assert!((loss - expected).abs() < 0.001);
+        dwindling.push(json!({"stock_before":stock,"real_body_loss":loss}));
+    }
+    evidence(
+        "spammer-experience-and-dwindling-stock.json",
+        json!({"past_teachers":previous,"last_queue":dwindling}),
+    );
+}
