@@ -1237,3 +1237,323 @@ fn legendary_damage_tracks_prior_teachers_and_the_remaining_magazine() {
         json!({"past_teachers":previous,"last_queue":dwindling}),
     );
 }
+
+#[test]
+fn legendary_domino_has_two_nonzero_generations_and_no_third() {
+    let mut g = lab_gun(true);
+    boss_perk(&mut g, 3);
+    for x in [1950., 2020.] {
+        g.spawn("reptiloid", [x, 2050.]).unwrap();
+    }
+    for e in &mut g.enemies {
+        e.hp = 1000.;
+    }
+    input(&mut g, 1, true, false);
+    g.step();
+    input(&mut g, 2, false, false);
+    let mut generated = std::collections::BTreeMap::new();
+    while g.tick < 215 {
+        g.step();
+        for b in &g.bullets {
+            if b.flight.generation > 0 {
+                generated
+                    .entry(b.id)
+                    .or_insert((b.flight.generation, b.flight.power));
+            }
+        }
+    }
+    let losses = g.enemies.iter().map(|e| 1000. - e.hp).collect::<Vec<_>>();
+    assert_eq!(losses, [10., 6., 2.]);
+    assert_eq!(generated.len(), 6);
+    for generation in [1, 2] {
+        let shots: Vec<_> = generated
+            .values()
+            .filter(|(g, _)| *g == generation)
+            .collect();
+        assert_eq!(shots.len(), 3);
+        assert!(
+            shots
+                .into_iter()
+                .all(|(_, p)| (*p - (1. - 0.4 * generation as f32)).abs() < 0.0001)
+        );
+    }
+    assert!(g.bullets.is_empty());
+    evidence(
+        "spammer-domino.json",
+        json!({"actual_body_losses":losses,"generated_ranges":generated,
+                                         "all_expired_without_third_generation":true}),
+    );
+}
+
+#[test]
+fn legendary_shards_inherit_bullet_penetration_without_spawning_more_shards() {
+    let mut cases = Vec::new();
+    for inherited in [false, true] {
+        let mut g = lab_gun(true);
+        if inherited {
+            boss_perk(&mut g, 1);
+        } else {
+            grant(&mut g, 28, 1);
+        }
+        grant(&mut g, 20, 5);
+        g.spawn("reptiloid", [1950., 2050.]).unwrap();
+        g.enemies[1].hp = 1000.;
+        g.enemies[1].motion.armor = Some(100.);
+        input(&mut g, 1, true, false);
+        g.step();
+        input(&mut g, 2, false, false);
+        let mut created = std::collections::BTreeSet::new();
+        while g.tick < 55 {
+            g.step();
+            for b in &g.bullets {
+                if b.kind == "shard" {
+                    created.insert(b.id);
+                }
+            }
+        }
+        let hurt = 1000. - g.enemies[1].hp;
+        let expected = if inherited { 3.125 } else { 2.5 };
+        assert!((hurt - expected).abs() < 0.001);
+        assert_eq!(created.len(), 2);
+        assert!(g.bullets.is_empty());
+        cases.push(json!({"legendary":inherited,"body_loss":hurt,"total_shards":created.len()}));
+    }
+    evidence("spammer-legendary-inherited-shards.json", json!(cases));
+}
+
+#[test]
+fn legendary_hits_refund_one_round_for_each_three_actual_contacts() {
+    let mut cases = Vec::new();
+    for enabled in [false, true] {
+        let mut g = lab_gun(true);
+        if enabled {
+            boss_perk(&mut g, 2);
+        }
+        g.players.get_mut(&1).unwrap().ammo = 10;
+        input(&mut g, 1, true, false);
+        let mut seq = 2;
+        let mut shot_count = 0;
+        let mut samples = Vec::new();
+        let mut hit_count = 0;
+        let mut hp = 1000.;
+        for _ in 0..48 {
+            if g.tick == 41 {
+                input(&mut g, seq, false, false);
+                seq += 1;
+            } else if g.tick > 0 && g.tick < 41 && g.tick % 10 == 0 {
+                input(&mut g, seq, true, false);
+                seq += 1;
+            }
+            g.step();
+            shot_count += g
+                .bullets
+                .iter()
+                .filter(|b| b.flight.start == g.tick)
+                .count() as u32;
+            let current = g.enemies[0].hp;
+            if current < hp {
+                hp = current;
+                hit_count += 1;
+                let refund = if enabled { hit_count / 3 } else { 0 };
+                assert_eq!(g.players[&1].ammo, 10 - shot_count + refund);
+                samples.push(json!({"hit":hit_count,"tick":g.tick,"ammo":g.players[&1].ammo,"refund_total":refund}));
+            }
+        }
+        assert_eq!((shot_count, hit_count), (6, 6));
+        assert_eq!(g.players[&1].ammo, if enabled { 6 } else { 4 });
+        cases.push(json!({"legendary":enabled,"hits":samples}));
+    }
+    evidence("spammer-legendary-hit-ammo.json", json!(cases));
+}
+
+#[test]
+fn legendary_sustained_fire_enters_its_cap_and_decays_without_firing() {
+    let mut g = lab_gun(false);
+    boss_perk(&mut g, 4);
+    g.lab_level(1, 1, "spammer.shop.001", 30, false).unwrap();
+    let max = g.players[&1].magazine();
+    g.players.get_mut(&1).unwrap().ammo = max;
+    let mut per_second = [0; 11];
+    let mut seq = 1;
+    for t in 1..=11 * HZ {
+        if t % 12 == 1 {
+            input(&mut g, seq, true, false);
+            seq += 1;
+        }
+        g.step();
+        per_second[((t - 1) / HZ) as usize] +=
+            g.bullets.iter().filter(|b| b.flight.start == t).count() as u32;
+    }
+    assert_eq!(per_second[0], 8);
+    assert_eq!(per_second[10], 28);
+    assert!(per_second[8] > per_second[2]);
+    assert_eq!(g.players[&1].spam.streak, 10 * HZ);
+    let ammo = g.players[&1].ammo;
+    input(&mut g, seq, false, false);
+    for _ in 0..HZ {
+        g.step();
+    }
+    assert_eq!(g.players[&1].ammo, ammo);
+    assert_eq!(g.players[&1].spam.streak, 8 * HZ);
+    seq += 1;
+    let mut after = 0;
+    for i in 0..HZ {
+        if i % 12 == 0 {
+            input(&mut g, seq, true, false);
+            seq += 1;
+        }
+        g.step();
+        after += g
+            .bullets
+            .iter()
+            .filter(|b| b.flight.start == g.tick)
+            .count();
+    }
+    assert!((23..=27).contains(&after), "{after} moving; {per_second:?}");
+    evidence(
+        "spammer-legendary-sustained.json",
+        json!({
+            "shots_by_second":per_second,"streak_ticks_after_one_second_idle":8*HZ,
+            "rounds_after_resuming":after
+        }),
+    );
+}
+
+#[test]
+fn legendary_burning_spreads_only_on_death_to_the_local_neighbour() {
+    let mut rows = Vec::new();
+    for enabled in [false, true] {
+        let mut g = lab_gun(true);
+        if enabled {
+            boss_perk(&mut g, 10);
+        } else {
+            grant(&mut g, 30, 1);
+        }
+        g.enemies[0].hp = 5.;
+        for y in [2150., 2250.] {
+            g.spawn("reptiloid", [1880., y]).unwrap();
+        }
+        for e in g.enemies.iter_mut().skip(1) {
+            e.hp = 1000.;
+        }
+        input(&mut g, 1, true, false);
+        g.step();
+        input(&mut g, 2, false, false);
+        while g.tick < 215 {
+            g.step();
+        }
+        assert_eq!(g.enemies.len(), 2);
+        let losses = [1000. - g.enemies[0].hp, 1000. - g.enemies[1].hp];
+        assert_eq!(losses, if enabled { [15., 0.] } else { [0., 0.] });
+        rows.push(json!({"legendary":enabled,"near_and_far_losses":losses}));
+    }
+    evidence("spammer-legendary-fire-spread.json", json!(rows));
+}
+
+#[test]
+fn legendary_free_repeat_fires_while_the_spent_magazine_reloads() {
+    let mut success = 0;
+    for seed in 0..48 {
+        let mut g = lab_gun(false);
+        boss_perk(&mut g, 11);
+        g.players.get_mut(&1).unwrap().ammo = 1;
+        g.rng = StdRng::seed_from_u64(seed);
+        let mut rng = StdRng::seed_from_u64(seed);
+        let bonus = rand::Rng::random_ratio(&mut rng, 1, 4);
+        input(&mut g, 1, true, false);
+        g.step();
+        assert_eq!(g.players[&1].ammo, 0);
+        input(&mut g, 2, false, false);
+        while g.tick < 12 {
+            g.step();
+        }
+        let shots = g.bullets.iter().map(|b| b.flight.start).collect::<Vec<_>>();
+        assert_eq!(shots, if bonus { vec![1, 8] } else { vec![1] });
+        assert_eq!(g.players[&1].ammo, 0);
+        assert!(g.players[&1].reload > 0);
+        success += u32::from(bonus);
+    }
+    assert!((3..=24).contains(&success));
+    evidence(
+        "spammer-legendary-free-queue.json",
+        json!({"trials":48,"free_rounds":success,"free_due":8,
+              "shot_count_by_rng_threshold_matches":true,"magazine_reload_stayed_active":true}),
+    );
+}
+
+#[test]
+fn legendary_empty_magazine_creates_exactly_one_circle_of_normal_bullets() {
+    let mut rows = Vec::new();
+    for enabled in [false, true] {
+        let mut g = lab_gun(false);
+        if enabled {
+            boss_perk(&mut g, 12);
+        }
+        grant(&mut g, 9, 1);
+        g.players.get_mut(&1).unwrap().ammo = 1;
+        input(&mut g, 1, true, false);
+        g.step();
+        assert_eq!(g.bullets[0].flight.power, 2.);
+        let expected = if enabled { 13 } else { 1 };
+        assert_eq!(g.bullets.len(), expected);
+        if enabled {
+            for (i, b) in g.bullets.iter().skip(1).enumerate() {
+                let angle = std::f32::consts::TAU * i as f32 / 12.;
+                let length = b.vx.hypot(b.vy);
+                assert!((b.vx / length - angle.cos()).abs() < 0.0001);
+                assert!((b.vy / length - angle.sin()).abs() < 0.0001);
+                assert_eq!((b.kind, b.flight.power), ("bullet", 1.));
+            }
+        }
+        input(&mut g, 2, false, false);
+        while g.tick < 40 {
+            g.step();
+        }
+        assert_eq!(g.bullets.len(), expected);
+        assert!(g.bullets.iter().all(|b| b.flight.start == 1));
+        assert_eq!(g.players[&1].ammo, 0);
+        rows.push(
+            json!({"legendary":enabled,"paid_shots":1,"extra_normal_bullets":expected-1,
+                         "all_created_at_tick":1,"same_bullet_count_after_40_ticks":true}),
+        );
+    }
+    evidence("spammer-legendary-empty-mag.json", json!(rows));
+}
+
+#[test]
+fn legendary_fire_convergence_crosses_the_cursor_then_continues() {
+    let mut rows = Vec::new();
+    for enabled in [false, true] {
+        let mut g = lab_gun(false);
+        if enabled {
+            boss_perk(&mut g, 13);
+        }
+        grant(&mut g, 1, 2);
+        let cmd = json!({"op":"input","seq":1,"dx":0,"dy":0,"angle":0,"cursor":200,
+                       "fire":true,"reload":false});
+        g.command(1, g.session, serde_json::from_value(cmd).unwrap())
+            .unwrap();
+        g.step();
+        assert_eq!(g.bullets.len(), 3);
+        let ys = g
+            .bullets
+            .iter()
+            .map(|b| b.y + (2000. - b.x) * b.vy / b.vx)
+            .collect::<Vec<_>>();
+        if enabled {
+            assert!(ys.iter().all(|y| (*y - 2050.).abs() < 0.001));
+        } else {
+            assert!(ys[0] < 2040. && ys[2] > 2060.);
+        }
+        let ids = g.bullets.iter().map(|b| b.id).collect::<Vec<_>>();
+        input(&mut g, 2, false, false);
+        while g.tick < 20 {
+            g.step();
+        }
+        assert!(g.bullets.iter().all(|b| b.x > 2000.));
+        assert_eq!(g.bullets.iter().map(|b| b.id).collect::<Vec<_>>(), ids);
+        rows.push(json!({"legendary":enabled,"crossing_y_at_cursor_x":ys,
+                           "same_three_ids_past_cursor":true}));
+    }
+    evidence("spammer-legendary-convergence.json", json!(rows));
+}

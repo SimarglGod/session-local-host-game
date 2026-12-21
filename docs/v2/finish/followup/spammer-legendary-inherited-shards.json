@@ -1,0 +1,12 @@
+[
+  {
+    "body_loss": 2.5,
+    "legendary": false,
+    "total_shards": 2
+  },
+  {
+    "body_loss": 3.125,
+    "legendary": true,
+    "total_shards": 2
+  }
+]

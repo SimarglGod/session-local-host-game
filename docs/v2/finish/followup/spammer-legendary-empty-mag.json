@@ -1,0 +1,16 @@
+[
+  {
+    "all_created_at_tick": 1,
+    "extra_normal_bullets": 0,
+    "legendary": false,
+    "paid_shots": 1,
+    "same_bullet_count_after_40_ticks": true
+  },
+  {
+    "all_created_at_tick": 1,
+    "extra_normal_bullets": 12,
+    "legendary": true,
+    "paid_shots": 1,
+    "same_bullet_count_after_40_ticks": true
+  }
+]

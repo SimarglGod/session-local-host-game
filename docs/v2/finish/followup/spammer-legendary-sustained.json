@@ -1,0 +1,17 @@
+{
+  "rounds_after_resuming": 24,
+  "shots_by_second": [
+    8,
+    10,
+    12,
+    14,
+    16,
+    18,
+    20,
+    22,
+    24,
+    26,
+    28
+  ],
+  "streak_ticks_after_one_second_idle": 512
+}

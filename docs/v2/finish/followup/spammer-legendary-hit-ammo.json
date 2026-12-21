@@ -1,0 +1,84 @@
+[
+  {
+    "hits": [
+      {
+        "ammo": 9,
+        "hit": 1,
+        "refund_total": 0,
+        "tick": 6
+      },
+      {
+        "ammo": 8,
+        "hit": 2,
+        "refund_total": 0,
+        "tick": 14
+      },
+      {
+        "ammo": 7,
+        "hit": 3,
+        "refund_total": 0,
+        "tick": 22
+      },
+      {
+        "ammo": 6,
+        "hit": 4,
+        "refund_total": 0,
+        "tick": 30
+      },
+      {
+        "ammo": 5,
+        "hit": 5,
+        "refund_total": 0,
+        "tick": 38
+      },
+      {
+        "ammo": 4,
+        "hit": 6,
+        "refund_total": 0,
+        "tick": 46
+      }
+    ],
+    "legendary": false
+  },
+  {
+    "hits": [
+      {
+        "ammo": 9,
+        "hit": 1,
+        "refund_total": 0,
+        "tick": 6
+      },
+      {
+        "ammo": 8,
+        "hit": 2,
+        "refund_total": 0,
+        "tick": 14
+      },
+      {
+        "ammo": 8,
+        "hit": 3,
+        "refund_total": 1,
+        "tick": 22
+      },
+      {
+        "ammo": 7,
+        "hit": 4,
+        "refund_total": 1,
+        "tick": 30
+      },
+      {
+        "ammo": 6,
+        "hit": 5,
+        "refund_total": 1,
+        "tick": 38
+      },
+      {
+        "ammo": 6,
+        "hit": 6,
+        "refund_total": 2,
+        "tick": 46
+      }
+    ],
+    "legendary": true
+  }
+]

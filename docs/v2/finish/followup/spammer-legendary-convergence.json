@@ -1,0 +1,20 @@
+[
+  {
+    "crossing_y_at_cursor_x": [
+      2028.9658203125,
+      2050.0,
+      2071.0341796875
+    ],
+    "legendary": false,
+    "same_three_ids_past_cursor": true
+  },
+  {
+    "crossing_y_at_cursor_x": [
+      2050.0,
+      2050.0,
+      2050.0
+    ],
+    "legendary": true,
+    "same_three_ids_past_cursor": true
+  }
+]

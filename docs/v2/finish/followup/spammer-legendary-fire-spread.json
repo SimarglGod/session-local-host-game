@@ -1,0 +1,16 @@
+[
+  {
+    "legendary": false,
+    "near_and_far_losses": [
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "legendary": true,
+    "near_and_far_losses": [
+      15.0,
+      0.0
+    ]
+  }
+]

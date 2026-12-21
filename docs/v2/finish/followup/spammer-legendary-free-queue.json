@@ -1,0 +1,7 @@
+{
+  "free_due": 8,
+  "free_rounds": 10,
+  "magazine_reload_stayed_active": true,
+  "shot_count_by_rng_threshold_matches": true,
+  "trials": 48
+}
