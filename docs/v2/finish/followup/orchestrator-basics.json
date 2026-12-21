@@ -1,0 +1,367 @@
+[
+  {
+    "name": "assault",
+    "cards": [],
+    "profile": 0,
+    "spentAll": 3,
+    "stock": 3,
+    "spent": 1,
+    "units": [
+      {
+        "profile": 0,
+        "hp": 100
+      }
+    ],
+    "volley": [
+      12
+    ]
+  },
+  {
+    "name": "heavy",
+    "cards": [
+      [
+        1,
+        1
+      ]
+    ],
+    "profile": 1,
+    "stock": 3,
+    "spent": 1,
+    "units": [
+      {
+        "profile": 1,
+        "hp": 300
+      }
+    ],
+    "volley": [
+      45
+    ]
+  },
+  {
+    "name": "sniper",
+    "cards": [
+      [
+        2,
+        1
+      ]
+    ],
+    "profile": 2,
+    "stock": 3,
+    "spent": 1,
+    "units": [
+      {
+        "profile": 2,
+        "hp": 60
+      }
+    ],
+    "volley": [
+      120
+    ]
+  },
+  {
+    "name": "saboteur",
+    "cards": [
+      [
+        3,
+        1
+      ]
+    ],
+    "profile": 3,
+    "stock": 3,
+    "spent": 1,
+    "units": [
+      {
+        "profile": 3,
+        "hp": 90
+      }
+    ],
+    "volley": [
+      15
+    ]
+  },
+  {
+    "name": "reserve",
+    "cards": [
+      [
+        4,
+        2
+      ]
+    ],
+    "profile": 0,
+    "spentAll": 5,
+    "stock": 5,
+    "spent": 1,
+    "units": [
+      {
+        "profile": 0,
+        "hp": 100
+      }
+    ],
+    "volley": [
+      12
+    ]
+  },
+  {
+    "name": "double-create",
+    "cards": [
+      [
+        7,
+        1
+      ]
+    ],
+    "profile": 0,
+    "stock": 3,
+    "spent": 1,
+    "units": [
+      {
+        "profile": 0,
+        "hp": 100
+      },
+      {
+        "profile": 0,
+        "hp": 100
+      }
+    ],
+    "volley": [
+      12,
+      12
+    ]
+  },
+  {
+    "name": "mass-create",
+    "cards": [
+      [
+        8,
+        1
+      ]
+    ],
+    "profile": 0,
+    "stock": 3,
+    "spent": 1,
+    "units": [
+      {
+        "profile": 0,
+        "hp": 100
+      },
+      {
+        "profile": 0,
+        "hp": 100
+      },
+      {
+        "profile": 0,
+        "hp": 100
+      }
+    ],
+    "volley": [
+      12,
+      12,
+      12
+    ]
+  },
+  {
+    "name": "both-create",
+    "cards": [
+      [
+        7,
+        1
+      ],
+      [
+        8,
+        1
+      ]
+    ],
+    "profile": 0,
+    "stock": 3,
+    "spent": 1,
+    "units": [
+      {
+        "profile": 0,
+        "hp": 100
+      },
+      {
+        "profile": 0,
+        "hp": 100
+      },
+      {
+        "profile": 0,
+        "hp": 100
+      },
+      {
+        "profile": 0,
+        "hp": 100
+      }
+    ],
+    "volley": [
+      12,
+      12,
+      12,
+      12
+    ]
+  },
+  {
+    "name": "barrel",
+    "cards": [
+      [
+        13,
+        1
+      ]
+    ],
+    "profile": 0,
+    "stock": 3,
+    "spent": 1,
+    "units": [
+      {
+        "profile": 0,
+        "hp": 100
+      }
+    ],
+    "volley": [
+      12,
+      12
+    ]
+  },
+  {
+    "name": "barrels-seven",
+    "cards": [
+      [
+        13,
+        7
+      ]
+    ],
+    "profile": 0,
+    "stock": 3,
+    "spent": 1,
+    "units": [
+      {
+        "profile": 0,
+        "hp": 100
+      }
+    ],
+    "volley": [
+      12,
+      12,
+      12,
+      12,
+      12,
+      12,
+      12,
+      12
+    ]
+  },
+  {
+    "name": "double-volley",
+    "cards": [
+      [
+        20,
+        1
+      ]
+    ],
+    "profile": 0,
+    "stock": 3,
+    "spent": 1,
+    "units": [
+      {
+        "profile": 0,
+        "hp": 100
+      }
+    ],
+    "volley": [
+      12,
+      12
+    ]
+  },
+  {
+    "name": "assault-volley",
+    "cards": [
+      [
+        41,
+        1
+      ]
+    ],
+    "profile": 0,
+    "stock": 3,
+    "spent": 1,
+    "units": [
+      {
+        "profile": 0,
+        "hp": 100
+      }
+    ],
+    "volley": [
+      12,
+      12,
+      12
+    ]
+  },
+  {
+    "name": "heavy-volley-control",
+    "cards": [
+      [
+        1,
+        1
+      ],
+      [
+        41,
+        1
+      ]
+    ],
+    "profile": 1,
+    "stock": 3,
+    "spent": 1,
+    "units": [
+      {
+        "profile": 1,
+        "hp": 300
+      }
+    ],
+    "volley": [
+      45
+    ]
+  },
+  {
+    "name": "stacked-volley",
+    "cards": [
+      [
+        13,
+        2
+      ],
+      [
+        20,
+        1
+      ],
+      [
+        41,
+        1
+      ]
+    ],
+    "profile": 0,
+    "stock": 3,
+    "spent": 1,
+    "units": [
+      {
+        "profile": 0,
+        "hp": 100
+      }
+    ],
+    "volley": [
+      12,
+      12,
+      12,
+      12,
+      12,
+      12,
+      12,
+      12,
+      12,
+      12,
+      12,
+      12,
+      12,
+      12,
+      12,
+      12,
+      12,
+      12
+    ]
+  }
+]
