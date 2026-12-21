@@ -1,0 +1,130 @@
+{
+  "hz": 64,
+  "party_order": [
+    "context",
+    "spammer",
+    "compiler",
+    "autocomplete",
+    "orchestrator",
+    "deployer",
+    "pusher",
+    "patcher"
+  ],
+  "policy": "baseline",
+  "runs": [
+    {
+      "choices": 0,
+      "compiler_infinite": {
+        "chosen": 0,
+        "offered": 0
+      },
+      "diagnostics": {
+        "all_players_zero": true,
+        "critical_zero": false,
+        "exam": null
+      },
+      "difficulty": 3,
+      "kills": [
+        23,
+        20,
+        25,
+        39,
+        25,
+        39,
+        34,
+        3
+      ],
+      "map": "campus",
+      "objective_hp": [
+        148.4599
+      ],
+      "phase": "lost",
+      "projects": [],
+      "purchases": 0,
+      "size": 8,
+      "tick": 3688,
+      "votes": 0,
+      "wave": 1,
+      "wave_ticks": []
+    },
+    {
+      "choices": 0,
+      "compiler_infinite": {
+        "chosen": 0,
+        "offered": 0
+      },
+      "diagnostics": {
+        "all_players_zero": true,
+        "critical_zero": false,
+        "exam": null
+      },
+      "difficulty": 3,
+      "kills": [
+        26,
+        13,
+        25,
+        36,
+        47,
+        27,
+        28,
+        6
+      ],
+      "map": "complex",
+      "objective_hp": [
+        161.93643
+      ],
+      "phase": "lost",
+      "projects": [],
+      "purchases": 0,
+      "size": 8,
+      "tick": 3699,
+      "votes": 0,
+      "wave": 1,
+      "wave_ticks": []
+    },
+    {
+      "choices": 56,
+      "compiler_infinite": {
+        "chosen": 1,
+        "offered": 1
+      },
+      "diagnostics": {
+        "all_players_zero": false,
+        "critical_zero": false,
+        "exam": null
+      },
+      "difficulty": 3,
+      "kills": [
+        86,
+        61,
+        141,
+        201,
+        336,
+        250,
+        103,
+        9
+      ],
+      "map": "twin",
+      "objective_hp": [
+        51.814682,
+        478.12997
+      ],
+      "phase": "practice",
+      "projects": [
+        1
+      ],
+      "purchases": 24,
+      "size": 8,
+      "tick": 45297,
+      "votes": 8,
+      "wave": 5,
+      "wave_ticks": [
+        8864,
+        10705,
+        14382,
+        2646
+      ]
+    }
+  ],
+  "seed": 419
+}
