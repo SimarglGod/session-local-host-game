@@ -1,0 +1,456 @@
+{
+  "hz": 64,
+  "party_order": [
+    "context",
+    "spammer",
+    "compiler",
+    "autocomplete",
+    "orchestrator",
+    "deployer",
+    "pusher",
+    "patcher"
+  ],
+  "policy": "baseline",
+  "runs": [
+    {
+      "choices": 560,
+      "compiler_infinite": {
+        "chosen": 1,
+        "offered": 1
+      },
+      "diagnostics": {
+        "all_players_zero": false,
+        "critical_zero": false,
+        "exam": {
+          "boss": 486621,
+          "by_owner": [
+            {
+              "actor": 1,
+              "class": "context",
+              "credited_damage": 24565.176074000025,
+              "damage_per_second": 4822.611253791416,
+              "first_3s": 15602.558460000011
+            },
+            {
+              "actor": 2,
+              "class": "spammer",
+              "credited_damage": 125663.10252699944,
+              "damage_per_second": 24670.05693781584,
+              "first_3s": 76090.85127699972
+            },
+            {
+              "actor": 3,
+              "class": "compiler",
+              "credited_damage": 600609.648899999,
+              "damage_per_second": 117911.09671656422,
+              "first_3s": 229717.4715999999
+            },
+            {
+              "actor": 4,
+              "class": "autocomplete",
+              "credited_damage": 24308.165225,
+              "damage_per_second": 4772.155136196319,
+              "first_3s": 12221.271584999997
+            },
+            {
+              "actor": 5,
+              "class": "orchestrator",
+              "credited_damage": 1944081.5579860187,
+              "damage_per_second": 381660.1831628994,
+              "first_3s": 872346.0370680047
+            },
+            {
+              "actor": 6,
+              "class": "deployer",
+              "credited_damage": 257970.55949000106,
+              "damage_per_second": 50644.52701644193,
+              "first_3s": 152698.25861000028
+            },
+            {
+              "actor": 7,
+              "class": "pusher",
+              "credited_damage": 42937.8069550619,
+              "damage_per_second": 8429.508113877182,
+              "first_3s": 22927.730827799984
+            },
+            {
+              "actor": 8,
+              "class": "patcher",
+              "credited_damage": 21847.733900000036,
+              "damage_per_second": 4289.125673619639,
+              "first_3s": 11574.081939999998
+            }
+          ],
+          "first_seen": 188848,
+          "killed_at": 189174,
+          "last_seen": 189174,
+          "seconds_from_first_seen": 5.09375
+        }
+      },
+      "difficulty": 2,
+      "kills": [
+        2190,
+        745,
+        938,
+        895,
+        2307,
+        11344,
+        1730,
+        95
+      ],
+      "map": "campus",
+      "objective_hp": [
+        700.0
+      ],
+      "phase": "won",
+      "projects": [
+        6,
+        10,
+        2,
+        11,
+        7,
+        13,
+        14,
+        1,
+        0
+      ],
+      "purchases": 272,
+      "size": 8,
+      "tick": 189174,
+      "votes": 72,
+      "wave": 36,
+      "wave_ticks": [
+        3177,
+        4029,
+        5350,
+        2389,
+        5479,
+        6908,
+        8266,
+        2179,
+        6553,
+        8642,
+        10714,
+        1966,
+        6367,
+        8163,
+        10704,
+        1594,
+        4584,
+        6284,
+        8073,
+        1242,
+        4929,
+        6121,
+        7562,
+        979,
+        4425,
+        5725,
+        7233,
+        803,
+        4878,
+        6337,
+        8010,
+        703,
+        4620,
+        6104,
+        7750,
+        332
+      ]
+    },
+    {
+      "choices": 568,
+      "compiler_infinite": {
+        "chosen": 0,
+        "offered": 2
+      },
+      "diagnostics": {
+        "all_players_zero": false,
+        "critical_zero": false,
+        "exam": {
+          "boss": 2373446,
+          "by_owner": [
+            {
+              "actor": 1,
+              "class": "context",
+              "credited_damage": 16471.697822999977,
+              "damage_per_second": 2944.661063329605,
+              "first_3s": 7095.882861999995
+            },
+            {
+              "actor": 2,
+              "class": "spammer",
+              "credited_damage": 688535.0059430049,
+              "damage_per_second": 123090.0569283584,
+              "first_3s": 203639.44728900085
+            },
+            {
+              "actor": 3,
+              "class": "compiler",
+              "credited_damage": 427438.2007400002,
+              "damage_per_second": 76413.5330931844,
+              "first_3s": 91574.6595199999
+            },
+            {
+              "actor": 4,
+              "class": "autocomplete",
+              "credited_damage": 92416.46451400011,
+              "damage_per_second": 16521.37913099443,
+              "first_3s": 28518.805754000037
+            },
+            {
+              "actor": 5,
+              "class": "orchestrator",
+              "credited_damage": 1642501.1862640742,
+              "damage_per_second": 293631.49698575627,
+              "first_3s": 653080.5222640197
+            },
+            {
+              "actor": 6,
+              "class": "deployer",
+              "credited_damage": 51327.025447000044,
+              "damage_per_second": 9175.781085497214,
+              "first_3s": 17349.817464000018
+            },
+            {
+              "actor": 7,
+              "class": "pusher",
+              "credited_damage": 106067.52179349994,
+              "damage_per_second": 18961.79160554189,
+              "first_3s": 21361.840909000002
+            },
+            {
+              "actor": 8,
+              "class": "patcher",
+              "credited_damage": 17221.014351499998,
+              "damage_per_second": 3078.6170907709493,
+              "first_3s": 6803.731409000001
+            }
+          ],
+          "first_seen": 185824,
+          "killed_at": 186182,
+          "last_seen": 186182,
+          "seconds_from_first_seen": 5.59375
+        }
+      },
+      "difficulty": 2,
+      "kills": [
+        1291,
+        1157,
+        1393,
+        2370,
+        4121,
+        6375,
+        3529,
+        186
+      ],
+      "map": "complex",
+      "objective_hp": [
+        700.0
+      ],
+      "phase": "won",
+      "projects": [
+        10,
+        2,
+        6,
+        1,
+        11,
+        7,
+        0,
+        14,
+        12
+      ],
+      "purchases": 280,
+      "size": 8,
+      "tick": 186182,
+      "votes": 72,
+      "wave": 36,
+      "wave_ticks": [
+        3136,
+        4160,
+        5419,
+        2958,
+        5482,
+        6929,
+        8252,
+        1598,
+        6537,
+        8608,
+        10743,
+        976,
+        6413,
+        8160,
+        10723,
+        677,
+        4595,
+        6335,
+        8044,
+        598,
+        4946,
+        6130,
+        7556,
+        441,
+        4427,
+        5707,
+        7299,
+        515,
+        4905,
+        6365,
+        8058,
+        607,
+        4634,
+        6108,
+        7779,
+        362
+      ]
+    },
+    {
+      "choices": 544,
+      "compiler_infinite": {
+        "chosen": 0,
+        "offered": 3
+      },
+      "diagnostics": {
+        "all_players_zero": false,
+        "critical_zero": false,
+        "exam": {
+          "boss": 411766,
+          "by_owner": [
+            {
+              "actor": 1,
+              "class": "context",
+              "credited_damage": 201901.1679199994,
+              "damage_per_second": 12870.193970995977,
+              "first_3s": 0.0
+            },
+            {
+              "actor": 2,
+              "class": "spammer",
+              "credited_damage": 219023.4918710014,
+              "damage_per_second": 13961.65685233475,
+              "first_3s": 9413.954529999997
+            },
+            {
+              "actor": 3,
+              "class": "compiler",
+              "credited_damage": 412843.7254160006,
+              "damage_per_second": 26316.73150062155,
+              "first_3s": 27898.782666
+            },
+            {
+              "actor": 4,
+              "class": "autocomplete",
+              "credited_damage": 165321.7270999999,
+              "damage_per_second": 10538.43678725099,
+              "first_3s": 0.0
+            },
+            {
+              "actor": 5,
+              "class": "orchestrator",
+              "credited_damage": 1590563.819599997,
+              "damage_per_second": 101390.52236494004,
+              "first_3s": 0.0
+            },
+            {
+              "actor": 6,
+              "class": "deployer",
+              "credited_damage": 13192.834398999994,
+              "damage_per_second": 840.9774915697208,
+              "first_3s": 0.0
+            },
+            {
+              "actor": 7,
+              "class": "pusher",
+              "credited_damage": 423842.07602020627,
+              "damage_per_second": 27017.82157897729,
+              "first_3s": 0.0
+            },
+            {
+              "actor": 8,
+              "class": "patcher",
+              "credited_damage": 15272.44843299997,
+              "damage_per_second": 973.5425295936236,
+              "first_3s": 0.0
+            }
+          ],
+          "first_seen": 287080,
+          "killed_at": 288084,
+          "last_seen": 288084,
+          "seconds_from_first_seen": 15.6875
+        }
+      },
+      "difficulty": 2,
+      "kills": [
+        2925,
+        1232,
+        1134,
+        5566,
+        1691,
+        2743,
+        5613,
+        216
+      ],
+      "map": "twin",
+      "objective_hp": [
+        700.0,
+        700.0
+      ],
+      "phase": "won",
+      "projects": [
+        13,
+        1,
+        6,
+        7,
+        11,
+        2,
+        3,
+        10,
+        12
+      ],
+      "purchases": 256,
+      "size": 8,
+      "tick": 288084,
+      "votes": 72,
+      "wave": 36,
+      "wave_ticks": [
+        6981,
+        8584,
+        11029,
+        2717,
+        12701,
+        14283,
+        17546,
+        1999,
+        13505,
+        17731,
+        22036,
+        2705,
+        10034,
+        12318,
+        16240,
+        2391,
+        5891,
+        7859,
+        10106,
+        1929,
+        5810,
+        7192,
+        9093,
+        1630,
+        5067,
+        6536,
+        8190,
+        1481,
+        5391,
+        7111,
+        8825,
+        1937,
+        5064,
+        6760,
+        8404,
+        1008
+      ]
+    }
+  ],
+  "seed": 419
+}
