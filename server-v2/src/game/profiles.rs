@@ -1229,7 +1229,9 @@ impl Game {
                         _ => (n, 0.30, aim, speed, 0.55, 2.8, t.n("cd", 1.6)),
                     };
                     b.fired = true;
-                    b.cast = now + e.status.attack_interval(e.condition.interval(now, ticks(cd)));
+                    b.cast = now
+                        + e.status
+                            .attack_interval(e.condition.interval(now, ticks(cd)));
                     for j in 0..count {
                         let angle = heading
                             + if mode == 2 {
