@@ -805,6 +805,129 @@ fn integral_charges_before_releasing_a_ring_and_a_following_single_strike() {
 }
 
 #[test]
+fn much_dough_pulses_on_player_and_agent_then_survives_its_source() {
+    let mut g = allies_with_project(3, 5);
+    g.enemies.clear();
+    g.threats.clear();
+    g.map.rects.clear();
+    let index = campaign::roster()
+        .iter()
+        .position(|t| t.key == "much")
+        .unwrap();
+    g.spawn_profile(index, [1600., 1900.]);
+    g.enemies[0].speed = 0.;
+    g.players.get_mut(&1).unwrap().spawn([1710., 1900.]);
+    (g.field.units[0].x, g.field.units[0].y) = (1650., 1900.);
+    let mut created = None;
+    for tick in 1..=140 {
+        g.tick = tick;
+        g.act_mobs();
+        if !g.field.dough.is_empty() {
+            created = Some(tick);
+            break;
+        }
+    }
+    let created = created.unwrap();
+    assert_eq!(created, 136);
+    assert_eq!(g.field.dough.len(), 1);
+    let hp = g.players[&1].hp;
+    let base = g.players[&1].speed(g.tick);
+    for tick in created + 1..created + 26 {
+        g.tick = tick;
+        g.apply_dough();
+        assert_eq!(g.field.units[0].dough_until, 0);
+    }
+    g.players.get_mut(&1).unwrap().x = 1650.;
+    g.tick = created + 26;
+    g.apply_dough();
+    assert!((g.players[&1].speed(g.tick) / base - 0.66).abs() < 0.0001);
+    assert_eq!(g.players[&1].hp, hp);
+    assert_eq!(g.field.units[0].dough_until, g.tick + 58);
+    g.enemies[0].hp = 0.;
+    g.split_mobs();
+    assert_eq!(g.field.dough.len(), 4);
+    g.enemies.clear();
+    g.players.get_mut(&1).unwrap().x = 1900.;
+    g.field.units[0].x = 1900.;
+    for tick in g.tick + 1..=created + 7 * HZ {
+        g.tick = tick;
+        g.apply_dough();
+    }
+    assert_eq!(g.field.dough.len(), 3);
+    assert!((g.players[&1].speed(g.tick) - base).abs() < 0.0001);
+    g.tick = created + 26 + 7 * HZ;
+    g.apply_dough();
+    assert!(g.field.dough.is_empty());
+    evidence(
+        "much-dough.json",
+        json!({"creation":created,"first_pulse":created+26,"expiry":created+7*HZ,
+        "duration":7*HZ,"death_patches":3,"speed_factor":0.66,"agent_slow_ticks":58}),
+    );
+}
+
+#[test]
+fn much_does_not_spend_its_stomp_outside_reach_or_through_a_wall() {
+    let mut g = lab("much");
+    g.map.rects.clear();
+    g.enemies[0].x = 1600.;
+    g.enemies[0].y = 1900.;
+    g.enemies[0].speed = 0.;
+    let source = g.enemies[0].id;
+    g.players.get_mut(&1).unwrap().spawn([1999., 1900.]);
+    for tick in 1..=230 {
+        g.tick = tick;
+        g.act_mobs();
+        assert!(
+            g.threats.iter().all(|z| z.source != source),
+            "outside reach at {tick}"
+        );
+    }
+    g.players.get_mut(&1).unwrap().spawn([1820., 1900.]);
+    let c = g.map.cell;
+    g.map.rects.push([1700. / c, 1800. / c, 20. / c, 200. / c]);
+    for tick in 231..=260 {
+        g.tick = tick;
+        g.act_mobs();
+        assert!(
+            g.threats.iter().all(|z| z.source != source),
+            "through wall at {tick}"
+        );
+    }
+    g.map.rects.clear();
+    g.players.get_mut(&1).unwrap().walk_velocity = [80., 0.];
+    g.tick = 261;
+    g.act_mobs();
+    let z = g
+        .threats
+        .iter()
+        .find(|z| z.source == source)
+        .expect("a clear target in reach must allow a stomp");
+    assert_eq!((z.x, z.y, z.r, z.active), (1840., 1900., 130., 261 + HZ));
+    assert!((z.damage - 28.8).abs() < 0.001);
+    let hp = g.players[&1].hp;
+    (g.objectives[0].x, g.objectives[0].y) = (1840., 1900.);
+    let objective = g.objectives[0].hp;
+    for _ in 0..HZ {
+        g.step();
+    }
+    let lost = hp - g.players[&1].hp;
+    assert_eq!(
+        g.objectives[0].hp, objective,
+        "the original stomp targets units, not developers"
+    );
+
+    assert!(lost > 0. && g.players[&1].stats.slow_until > g.tick);
+    let after = g.players[&1].hp;
+    g.step();
+    assert_eq!(g.players[&1].hp, after, "a stomp is a single strike");
+    evidence(
+        "much-stomp.json",
+        json!({"not_beyond_reach":true,"not_behind_wall":true,"warn":261,
+        "active":261+HZ,"lead_center":[1840,1900],"base_damage":28.8,"actual_hp_lost":lost,"objective_hp_unchanged":true}),
+    );
+}
+
+#[test]
 fn ramus_only_pairs_with_its_own_type_and_respects_the_local_duplicate_limit() {
     let mut g = lab("ramus");
     g.map.rects.clear();

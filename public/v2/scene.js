@@ -210,6 +210,11 @@ const Scene = (() => {
     }else rings(f,me,reach);
     for(const echo of f.echoes)if(Math.hypot(me.x-echo.pos[0],me.y-echo.pos[1])+reach>=echo.r*0.83)sprite('ring',...echo.pos,echo.r*2.08,'#a18df4',0.32);
     for(const c of f.clouds||[])sprite('ring',...c.pos,c.radius*2,'#65ffc4',0.32);
+    for(const patch of f.dough||[]){
+      sprite('disc',...patch.pos,patch.r*2,'#c38d51',0.22);
+      sprite('ring',...patch.pos,patch.r*128/61,'#edc28b',0.53);
+    }
+
     for(const zone of f.electric)sprite('ring',...zone.pos,140,'#80dfff',0.4);
     for(const fire of f.flames){
       sprite('disc',fire.x,fire.y,fire.r*2,'#ff7b32',0.16);

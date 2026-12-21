@@ -253,6 +253,8 @@ pub struct Player {
     #[serde(skip)]
     dir: [f32; 2],
     #[serde(skip)]
+    walk_velocity: [f32; 2],
+    #[serde(skip)]
     fire: bool,
     #[serde(skip)]
     shot: u32,
@@ -446,6 +448,10 @@ struct Threat {
     damage: f32,
     #[serde(skip)]
     follow_source: bool,
+    #[serde(skip)]
+    player_slow: u32,
+    #[serde(skip)]
+    hits_objectives: bool,
     source: u32,
     id: u32,
     x: f32,
@@ -908,6 +914,8 @@ impl Game {
         self.threats.push(Threat {
             damage: 24.,
             follow_source: false,
+            player_slow: 0,
+            hits_objectives: true,
             id: self.next,
             x,
             y,
@@ -1008,6 +1016,9 @@ impl Game {
         if self.mode.campaign() || self.scenario.as_ref().is_some_and(|s| !s.stationary) {
             self.campaign_attacks();
         }
+        if !self.field.dough.is_empty() {
+            self.apply_dough();
+        }
         if self.scenario.is_none()
             && !self.mode.campaign()
             && boss
@@ -1061,10 +1072,14 @@ impl Game {
                 for u in &mut self.field.units {
                     if (u.x - t.x).hypot(u.y - t.y) <= t.r + 16. {
                         u.hit(t.damage * intensity, self.tick, t.id, &mut self.journal);
+                        if t.player_slow > 0 && !u.turret && u.hp > 0. {
+                            u.stomp_until = u.stomp_until.max(self.tick + t.player_slow);
+                        }
                     }
                 }
                 for o in &mut self.objectives {
-                    if (o.x - t.x).hypot(o.y - t.y) <= t.r + o.r
+                    if t.hits_objectives
+                        && (o.x - t.x).hypot(o.y - t.y) <= t.r + o.r
                         && (!self.mode.campaign() || struck.insert((o.id, t.source)))
                     {
                         let amount = o.damage(self.tick, t.damage * intensity);
@@ -1083,6 +1098,12 @@ impl Game {
                 if !t.hit.contains(&p.id) && (p.x - t.x).hypot(p.y - t.y) <= t.r + R {
                     t.hit.push(p.id);
                     let amount = p.hit(self.tick, t.damage * intensity);
+                    if t.player_slow > 0 && p.hp > 0. {
+                        p.stats.slow_until = p
+                            .stats
+                            .slow_until
+                            .max(self.tick + p.slow_duration(self.tick, t.player_slow));
+                    }
                     if amount > 0. {
                         self.journal.record(
                             self.tick,

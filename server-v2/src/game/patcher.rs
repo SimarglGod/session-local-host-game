@@ -845,8 +845,9 @@ impl Player {
     }
     fn medicate(&mut self, now: u32, f: Formula) -> f32 {
         let mut purge = 0.;
-        if f.cleanse && self.stats.slow_until > now {
+        if f.cleanse && (self.stats.slow_until > now || self.stats.dough_until > now) {
             self.stats.slow_until = 0;
+            self.stats.dough_until = 0;
             if f.purge > 0. && self.clinic.purge_ready <= now {
                 purge = f.purge * (self.max_hp as f32 - self.hp).max(0.);
                 self.clinic.purge_ready = now + 2 * HZ;
@@ -908,6 +909,7 @@ impl Player {
         self.hp = (self.hp + restore).min(self.max_hp as f32);
         if self.skill(90) > 0 {
             self.stats.slow_until = 0;
+            self.stats.dough_until = 0;
         }
         if let Some(&(then, ammo, tonic)) = self.clinic.snapshots.front().filter(|s| s.0 == stamp) {
             if full || self.skill(93) > 0 {

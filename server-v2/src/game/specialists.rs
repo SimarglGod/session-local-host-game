@@ -78,6 +78,8 @@ pub(super) struct Field {
     #[serde(skip)]
     pub echoes: Vec<context::Echo>,
     pub electric: Vec<network::Field>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub dough: Vec<profiles::Dough>,
     pub controlled: BTreeMap<u32, u32>,
     pub flames: Vec<spam::Flame>,
     #[serde(skip)]

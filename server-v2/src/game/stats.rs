@@ -72,6 +72,8 @@ pub(super) struct Stats {
     pub projects: Vec<u8>,
     pub completed: u32,
     pub slow_until: u32,
+    #[serde(skip)]
+    pub dough_until: u32,
     pub adrenaline: u32,
     pub last_chance: bool,
     #[serde(skip)]
@@ -214,7 +216,13 @@ impl Player {
         (1. + 2. * b / (2. + b))
             * (1. - 0.15 * self.w(12))
             * (1. - 0.25 * self.w(20))
-            * if now < self.stats.slow_until { 0.7 } else { 1. }
+            * if now < self.stats.dough_until {
+                0.66
+            } else if now < self.stats.slow_until {
+                0.7
+            } else {
+                1.
+            }
     }
     pub(super) fn recovery(&self) -> f32 {
         (REGEN[self.class.unwrap()]

@@ -85,6 +85,7 @@ pub(super) struct Brain {
     mate_at: u32,
     intercept: u32,
     grown: f32,
+    dough_at: u32,
     steer_at: u32,
     steer_angle: f32,
     velocity: [f32; 2],
@@ -114,6 +115,24 @@ pub(super) struct EnemyLink {
     width: f32,
     damage: f32,
     started: bool,
+}
+#[derive(Serialize)]
+pub(super) struct Dough {
+    pos: [f32; 2],
+    r: f32,
+    until: u32,
+    #[serde(skip)]
+    next: f64,
+}
+impl Dough {
+    fn new(pos: [f32; 2], r: f32, now: u32) -> Self {
+        Self {
+            pos,
+            r,
+            until: now + 7 * HZ,
+            next: f64::from(now) + 0.4 * f64::from(HZ),
+        }
+    }
 }
 struct HomeworkBuff {
     source: u32,
@@ -355,6 +374,18 @@ impl Game {
             if gone.contains(&e.id) {
                 continue;
             }
+            if e.art == "much" {
+                let r = profiles()["much"].n("dough_r", 78.);
+                let offset = e.id as f32 * 0.618;
+                for sector in 0..3 {
+                    let a = offset + sector as f32 * TAU / 3.;
+                    self.field.dough.push(Dough::new(
+                        [e.x + 34. * a.cos(), e.y + 34. * a.sin()],
+                        r,
+                        self.tick,
+                    ));
+                }
+            }
             let (key, n) = match e.art {
                 "spacejunk" => ("debris", 3),
                 "many" => ("many_little", 4),
@@ -557,11 +588,41 @@ impl Game {
         });
     }
 
+    pub(super) fn apply_dough(&mut self) {
+        let now = self.tick;
+        self.field.dough.retain_mut(|a| {
+            if now >= a.until {
+                return false;
+            }
+            if f64::from(now) < a.next {
+                return true;
+            }
+            a.next += 0.4 * f64::from(HZ);
+            let inside =
+                |x: f32, y: f32| (x - a.pos[0]).powi(2) + (y - a.pos[1]).powi(2) < a.r * a.r;
+            for p in self.players.values_mut() {
+                if p.hp > 0. && p.online && inside(p.x, p.y) {
+                    p.stats.dough_until = p
+                        .stats
+                        .dough_until
+                        .max(now + p.slow_duration(now, ticks(0.9)));
+                }
+            }
+            for u in &mut self.field.units {
+                if u.hp > 0. && !u.turret && inside(u.x, u.y) {
+                    u.dough_until = u.dough_until.max(now + ticks(0.9));
+                }
+            }
+            true
+        });
+    }
+
     pub(super) fn act_mobs(&mut self) {
         let now = self.tick;
         let scale = self.intensity();
         let mut zones = vec![];
         let mut following_zones = vec![];
+        let mut stomps = vec![];
         let mut calls = vec![];
         let mut divisions = vec![];
         let mut small_many = vec![];
@@ -624,6 +685,9 @@ impl Game {
                 continue;
             }
             let age = now - b.born;
+            if e.art == "much" && b.dough_at == 0 {
+                b.dough_at = now + ticks(t.n("dough_cd", 2.1));
+            }
             if e.art == "resistor" {
                 let (cap, regen, _) = resistor();
                 if e.protection.shield < cap {
@@ -632,6 +696,12 @@ impl Game {
             }
             if now < e.signal.until || now < e.status.stun {
                 continue;
+            }
+            if e.art == "much" && now >= b.dough_at {
+                self.field
+                    .dough
+                    .push(Dough::new(pos, t.n("dough_r", 78.), now));
+                b.dough_at = now + ticks(t.n("dough_cd", 2.1));
             }
             let distance = |x: f32, y: f32| (x - e.x).hypot(y - e.y);
             let nearest = self
@@ -660,6 +730,8 @@ impl Game {
             });
             b.intercept = focus.map_or(0, |p| p.id);
             let (x, y, r) = focus.map_or((o.x, o.y, o.r), |p| (p.x, p.y, R));
+            let much_velocity =
+                (e.art == "much").then(|| focus.map(|p| p.walk_velocity).unwrap_or_default());
             let d = distance(x, y);
             let gap = d - r - e.r;
             let aim = (y - e.y).atan2(x - e.x);
@@ -1005,6 +1077,7 @@ impl Game {
                     }
                     "homework" => now + ticks(t.n("cd", 2.)),
                     "dbfkey" | "ramus" | "ramus_pair" => now + ticks(t.n("cd", 3.)),
+                    "much" => now + ticks(t.n("cd", 3.4)),
                     "many" => now + ticks(t.n("cd", 4.2)),
                     // Legacy starts after 0.5–1s, then uses the full period.
                     "series" | "series2" => now + HZ / 2 + e.id.wrapping_mul(13) % (HZ / 2),
@@ -1035,6 +1108,9 @@ impl Game {
                 && (b.pulse != 0
                     || now >= b.cast
                         && (!forced || !b.fired)
+                        && (e.art != "much"
+                            || d <= t.n("reach", 265.)
+                                && self.map.beam_length(pos, aim, d, 1.) >= d)
                         && (!(infinite || matrix) || self.map.beam_length(pos, aim, d, 2.) >= d)
                         && (d < 760.
                             || forced
@@ -1064,7 +1140,12 @@ impl Game {
                     b.phase = 0.;
                     b.cast = now + e.condition.interval(now, ticks(t.n("charge_t", 3.4)));
                 } else {
-                    b.cast = now + e.condition.interval(now, ticks(cd));
+                    let stagger = if e.art == "much" {
+                        (e.id % 7) as f32 * 0.12
+                    } else {
+                        0.
+                    };
+                    b.cast = now + e.condition.interval(now, ticks(cd + stagger));
                 }
                 if b.pulse != 0 {
                     b.pulse = 0;
@@ -1312,9 +1393,25 @@ impl Game {
                             zone(x + a.cos() * 150., y + a.sin() * 150.);
                         }
                     }
-                    "dbelephant" | "much" | "ancient" | "syserror" | "dblock" | "singularity" => {
-                        zone(x, y)
+                    "much" => {
+                        let mut at = [x, y];
+                        if let Some([vx, vy]) = much_velocity {
+                            let [px, py] = [x + vx * 0.25, y + vy * 0.25];
+                            let range = distance(px, py);
+                            let heading = (py - e.y).atan2(px - e.x);
+                            if self.map.beam_length(pos, heading, range, 1.) >= range {
+                                at = [px, py];
+                            }
+                        }
+                        stomps.push((
+                            e.id,
+                            at,
+                            t.n("rad", 130.),
+                            ticks(t.n("tele", 1.)),
+                            t.dmg * 1.2,
+                        ));
                     }
+                    "dbelephant" | "ancient" | "syserror" | "dblock" | "singularity" => zone(x, y),
                     "observer" => {
                         zone(x, y);
                         volley(1, 0., 300., 0.);
@@ -1504,6 +1601,16 @@ impl Game {
             zone.damage = damage;
             // Keep the afterglow without allowing a late entry to take the strike.
             zone.fade = zone.active + 1;
+        }
+        for (id, [x, y], r, delay, damage) in stomps {
+            self.warn_from(id, x, y, r, delay);
+            let area = self.threats.last_mut().unwrap();
+            area.damage = damage;
+            area.player_slow = ticks(1.2);
+            // The original enemy zone targets players and units; only
+            // expressly siege-tagged zones may also strike a developer.
+            area.hits_objectives = false;
+            area.fade = area.active + 1;
         }
         self.children(calls);
         self.children_scaled(divisions);

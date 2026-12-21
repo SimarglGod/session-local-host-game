@@ -1,0 +1,13 @@
+{
+  "active": 325,
+  "actual_hp_lost": 26.18181610107422,
+  "base_damage": 28.8,
+  "lead_center": [
+    1840,
+    1900
+  ],
+  "not_behind_wall": true,
+  "not_beyond_reach": true,
+  "objective_hp_unchanged": true,
+  "warn": 261
+}

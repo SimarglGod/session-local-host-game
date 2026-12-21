@@ -1,0 +1,9 @@
+{
+  "agent_slow_ticks": 58,
+  "creation": 136,
+  "death_patches": 3,
+  "duration": 448,
+  "expiry": 584,
+  "first_pulse": 162,
+  "speed_factor": 0.66
+}

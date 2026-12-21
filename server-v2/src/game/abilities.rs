@@ -160,6 +160,7 @@ impl Enemy {
 }
 impl Player {
     fn travel(&mut self, map: &Map, tick: u32) {
+        let origin = [self.x, self.y];
         let class = self.class.unwrap();
         if self.shift && tick >= self.shift_until {
             let len = self.dir[0].hypot(self.dir[1]);
@@ -217,6 +218,7 @@ impl Player {
                     self.replenish(Source::Shift, 30. * self.skill(74) as f32 * self.shield());
                     if self.skill(76) > 0 {
                         self.stats.slow_until = 0;
+                        self.stats.dough_until = 0;
                     }
                     let heal = self.max_hp as f32 * 0.1 * self.skill(75) as f32 * self.healing();
                     self.restore(heal);
@@ -260,6 +262,10 @@ impl Player {
                 self.y += vy / steps;
             }
         }
+        self.walk_velocity = [
+            (self.x - origin[0]) * HZ as f32,
+            (self.y - origin[1]) * HZ as f32,
+        ];
     }
 }
 impl Game {

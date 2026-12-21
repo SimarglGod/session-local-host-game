@@ -981,6 +981,35 @@ async function seriesDivisionCue(url){
       }
       console.log('PASS '+profile.enemy+' warning precedes hostile link drawing in WebGL');
     }
+    if(process.env.SESSION_MUCH_CUE==='1'){
+      const from=await page.evaluate(()=>{
+        const before=state.session,render=G.render, spr=render.spr, ring=G.atlas.sprites.ring;
+        const tint=render.col('#edc28b');
+        window.doughCueSeen=[];
+        render.spr=function(tile,x,y,w,h,angle,color,alpha,...rest){
+          if(state.session>before&&tile===ring&&tint===color&&alpha>0.4&&window.doughCueSeen.length<60){
+            window.doughCueSeen.push({x,y,w,alpha,tick:state.tick});
+          }
+          return spr.call(this,tile,x,y,w,h,angle,color,alpha,...rest);
+        };
+        command('scenario',{case:{map:'campus',count:1,enemy:'much',wave:1,seed:211,difficulty:1}});
+        return before;
+      });
+      const witness=await page.waitForFunction(from=>{
+        if(state.session<=from)return false;
+        const patch=state.field.dough?.find(d=>d.r===78);
+        const painted=window.doughCueSeen.find(s=>patch&&s.x===patch.pos[0]&&s.y===patch.pos[1]);
+        return painted&&{patch,painted,tick:state.tick};
+      },from);
+      const proof=await witness.jsonValue();
+      await witness.dispose();
+      assert.equal(await page.evaluate(()=>G.render.mode),'webgl2');
+      assert.ok(proof.patch.until>proof.tick);
+      assert.deepEqual(errors,[]);
+      fs.writeFileSync(join(out,'much-dough-visual.json'),JSON.stringify(proof,null,2)+'\n');
+      if(process.env.SESSION_CAPTURE_LINKS==='1')await page.screenshot({path:join(out,'much-dough.png')});
+      console.log('PASS Much dough radius and visual cue in WebGL');
+    }
     if(process.env.SESSION_RANDOM_CUE==='1'){
       const from=await page.evaluate(()=>{
         const render=G.render, draw=render.number, marker=render.col('#ff8b79');

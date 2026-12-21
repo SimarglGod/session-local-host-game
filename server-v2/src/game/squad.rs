@@ -100,6 +100,10 @@ pub(super) struct Unit {
     #[serde(skip_serializing_if = "Barriers::empty")]
     pub barriers: Barriers,
     pub hp: f32,
+    #[serde(skip)]
+    pub(super) dough_until: u32,
+    #[serde(skip)]
+    pub(super) stomp_until: u32,
     pub max_hp: f32,
     pub turret: bool,
     pub until: u32,
@@ -133,6 +137,8 @@ impl Unit {
             x,
             y,
             hp,
+            dough_until: 0,
+            stomp_until: 0,
             shield: 0.,
             barriers: Default::default(),
             aura: Default::default(),
@@ -387,6 +393,13 @@ impl Game {
                         1.
                     }
                     * if d < 30. { -180. } else { 260. }
+                    * if now < u.dough_until {
+                        0.66
+                    } else if now < u.stomp_until {
+                        0.7
+                    } else {
+                        1.
+                    }
                     / HZ as f32;
                 let (x, y) = (u.x + a.cos() * stride, u.y + a.sin() * stride);
                 if owner.skill(12) > 0 || self.map.free(x, u.y, 14.) {
