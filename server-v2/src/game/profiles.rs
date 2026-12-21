@@ -333,9 +333,12 @@ impl Game {
             let damage = (t.dmg + b.grown) * power;
             let row = series(e.art);
             let variable = e.art == "randomvar";
+            let infinite = e.art == "infinity";
             let keep = t.n("keep", 0.);
-            let (near, far) = if row || variable {
-                (keep - 80., keep + 80.)
+            let hold = row || variable || infinite;
+            let (near, far) = if hold {
+                let tolerance = if infinite { 70. } else { 80. };
+                (keep - tolerance, keep + tolerance)
             } else {
                 (t.n("rmin", keep * 0.78), t.n("rmax", keep * 1.12))
             };
@@ -350,7 +353,7 @@ impl Game {
             let mut stride =
                 e.speed * e.status.speed(now) * e.condition.mobility(now) * (1. + haste);
             let side = if e.id % 2 == 0 { 1. } else { -1. };
-            if row || variable {
+            if hold {
                 if d < near {
                     angle += TAU / 2.;
                 } else if d <= far && !b.detour {
@@ -414,13 +417,14 @@ impl Game {
                     _ => (age as f32 / 17.).sin() * 0.65,
                 };
             }
-            if e.art == "infinity" && age % HZ == 0 {
+            if infinite {
                 combat::heal(
                     &mut e.hp,
                     e.max_hp,
-                    e.max_hp * t.n("regen", 0.035) * e.condition.healing(now),
+                    e.max_hp * t.n("regen", 0.035) * e.condition.healing(now) / HZ as f32,
                 );
-                b.grown = (b.grown + t.dmg * 0.25).min(t.dmg * 0.7);
+                b.grown = (b.grown + t.n("dmg_gain", 0.25) / HZ as f32)
+                    .min(t.dmg * (t.n("dmg_max", 1.7) - 1.));
             }
             if e.art == "memleak" && age % ticks(3.) == 0 && e.r < 34. {
                 if self.map.free(e.x, e.y, e.r + 1.5) {
@@ -623,6 +627,7 @@ impl Game {
                 && (b.pulse != 0
                     || now >= b.cast
                         && (!forced || !b.fired)
+                        && (!infinite || self.map.beam_length(pos, aim, d, 2.) >= d)
                         && (d < 760.
                             || forced
                             || ghost
@@ -654,6 +659,7 @@ impl Game {
                         calls.push((key, e.id, pos, n.min(cap - kids)));
                     }
                 };
+                let first_shot = self.bullets.len();
                 let mut volley = |n: usize, arc: f32, speed: f32, offset: f32| {
                     for j in 0..n {
                         let a = aim
@@ -866,6 +872,11 @@ impl Game {
                         t.n("pspd", 300.),
                         rand::Rng::random_range(&mut self.rng, 0.0..TAU),
                     ),
+                    "infinity" => {
+                        let speed = t.n("pspd", 260.);
+                        volley(3, 0.14, speed, 0.);
+                        volley(6, 0.2, speed * 0.8, std::f32::consts::PI);
+                    }
                     "integral" => {
                         zone(e.x, e.y);
                         volley(t.n("n", 14.) as usize, TAU, t.n("pspd", 270.), 0.);
@@ -916,6 +927,13 @@ impl Game {
                         },
                     ),
                 }
+                if infinite {
+                    for (i, shot) in self.bullets[first_shot..].iter_mut().enumerate() {
+                        let (damage, life) = if i < 3 { (0.6, 3.) } else { (0.4, 3.4) };
+                        shot.flight.power *= damage;
+                        shot.expires = now + ticks(life);
+                    }
+                }
             }
             if now < b.dash {
                 if now < (b.rush[1] as u32) {
@@ -936,7 +954,7 @@ impl Game {
             }
             let step = stride / HZ as f32;
             let mut delta = [step * angle.cos(), step * angle.sin()];
-            if row || variable || e.art == "discharge" {
+            if hold || e.art == "discharge" {
                 let factor = if e.art == "discharge" {
                     0.45
                 } else if step == 0. {

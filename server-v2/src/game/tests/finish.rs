@@ -712,6 +712,101 @@ fn many_divides_on_its_own_clock_and_preserves_a_mass_floor() {
 }
 
 #[test]
+fn infinity_regenerates_smoothly_and_fires_two_fans_with_bounded_growth() {
+    let mut g = lab("infinity");
+    g.map.rects.clear();
+    g.enemies[0].x = 1600.;
+    g.enemies[0].y = 1900.;
+    g.enemies[0].speed = 0.;
+    g.players.get_mut(&1).unwrap().spawn([1930., 1900.]);
+    let max = g.enemies[0].max_hp;
+    g.enemies[0].hp = max / 2.;
+    let mut shots = vec![];
+    let mut regen = Vec::new();
+    for tick in 1..=64 * HZ {
+        g.tick = tick;
+        g.bullets.clear();
+        g.act_mobs();
+        if [1, HZ / 2, HZ, 4 * HZ].contains(&tick) {
+            let ratio = g.enemies[0].hp / max;
+            let expected = 0.5 + 0.035 * tick as f32 / HZ as f32;
+            assert!(
+                (ratio - expected).abs() < 0.00005,
+                "tick={tick}, hp ratio={ratio}"
+            );
+            regen.push([tick as f32, ratio]);
+        }
+        if g.bullets.is_empty() {
+            continue;
+        }
+        assert_eq!(g.bullets.len(), 9);
+        let damage = (18. + 0.25 * tick as f32 / HZ as f32).min(18. * 1.7);
+        let fronts = &g.bullets[..3];
+        let rears = &g.bullets[3..];
+        for b in fronts {
+            assert!(b.vx > 0. && (b.vx.hypot(b.vy) - 260.).abs() < 0.001);
+            assert!((b.flight.power - 0.6 * damage).abs() < 0.001);
+            assert_eq!(b.expires - tick, 192);
+        }
+        for b in rears {
+            assert!(b.vx < 0. && (b.vx.hypot(b.vy) - 208.).abs() < 0.001);
+            assert!((b.flight.power - 0.4 * damage).abs() < 0.001);
+            assert_eq!(b.expires - tick, 218);
+        }
+        assert!((fronts[0].vy.atan2(fronts[0].vx) + 0.14).abs() < 0.001);
+        assert!((rears[0].vy.atan2(rears[0].vx) - (std::f32::consts::PI - 0.5)).abs() < 0.001);
+        shots.push([tick as f32, fronts[0].flight.power, rears[0].flight.power]);
+    }
+    assert!(shots.len() > 25);
+    assert!((shots.last().unwrap()[1] - 18. * 1.7 * 0.6).abs() < 0.001);
+    assert_eq!(g.enemies[0].hp, max);
+    assert!(g.threats.is_empty());
+    evidence(
+        "infinity-growth.json",
+        json!({"regen":regen,"volleys":shots}),
+    );
+}
+
+#[test]
+fn infinity_holds_its_range_and_does_not_cast_through_a_wall() {
+    fn init(distance: f32) -> Game {
+        let mut g = lab("infinity");
+        g.map.rects.clear();
+        g.enemies[0].x = 1600.;
+        g.enemies[0].y = 1900.;
+        g.players
+            .get_mut(&1)
+            .unwrap()
+            .spawn([1600. + distance, 1900.]);
+        g
+    }
+    let offsets = [200., 330., 450.].map(|distance| {
+        let mut g = init(distance);
+        for tick in 1..=16 {
+            g.tick = tick;
+            g.act_mobs();
+        }
+        let e = &g.enemies[0];
+        assert!((e.y - 1900.).abs() < 0.001);
+        e.x - 1600.
+    });
+    assert!(offsets[0] < -8. && offsets[1] == 0. && offsets[2] > 8.);
+    let mut g = init(330.);
+    let c = g.map.cell;
+    g.map.rects.push([1740. / c, 1700. / c, 40. / c, 400. / c]);
+    g.enemies[0].speed = 0.;
+    for tick in 1..=100 {
+        g.tick = tick;
+        g.act_mobs();
+    }
+    assert!(g.bullets.is_empty());
+    g.map.rects.clear();
+    g.tick += 1;
+    g.act_mobs();
+    assert_eq!(g.bullets.len(), 9);
+}
+
+#[test]
 fn random_variable_warns_and_cycles_through_four_independent_shot_patterns() {
     let mut g = lab("randomvar");
     g.map.rects.clear();
