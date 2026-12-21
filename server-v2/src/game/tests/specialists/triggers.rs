@@ -537,6 +537,68 @@ fn deployer_tradeoffs_change_real_turret_damage_cadence_and_structure_hp() {
 }
 
 #[test]
+fn deployer_capacity_and_recharge_tradeoffs_change_real_placements_and_resources() {
+    fn slots(card: u32, limit: usize, capacity: usize, hp: f32, damage: f32) -> Value {
+        let mut g = fixture(5);
+        g.map.rects.clear();
+        give(&mut g, &format!("deployer.wave.{card:03}"), 1);
+        enemy(&mut g, 2250.);
+        g.players.get_mut(&1).unwrap().angle = 0.;
+        place(&mut g, 0, 300.);
+        assert!((10000. - g.enemies[0].hp - damage).abs() < 0.003);
+        assert!((g.field.units[0].max_hp - hp).abs() < 0.001);
+        assert_eq!(g.players[&1].kit.stock, capacity - 1);
+        let oldest = g.field.units[0].id;
+        for i in 1..=limit {
+            g.tick += 20 * HZ;
+            g.players.get_mut(&1).unwrap().angle = i as f32 * std::f32::consts::TAU / 16.;
+            place(&mut g, 0, 300.);
+            assert_eq!(g.field.units.len(), (i + 1).min(limit));
+        }
+        assert!(g.field.units.iter().all(|u| u.id != oldest));
+        json!({"talent":card,"real_units":g.field.units.len(),"replaced_oldest":true,
+            "initial_charges":capacity,"building_hp":hp,"actual_hp_lost":damage})
+    }
+    let placements = [slots(100, 11, 4, 150., 9.6), slots(104, 14, 3, 105., 8.4)];
+    let mut charges = vec![];
+    for (card, capacity, ready, structure_hp) in [
+        (0, 3, 1281, 150.),
+        (101, 6, 1708, 150.),
+        (106, 3, 428, 105.),
+    ] {
+        let mut g = fixture(5);
+        if card > 0 {
+            give(&mut g, &format!("deployer.wave.{card:03}"), 1);
+        }
+        place(&mut g, 0, 100.);
+        assert!((g.field.units[0].max_hp - structure_hp).abs() < 0.001);
+        assert_eq!(g.players[&1].kit.stock, capacity - 1);
+        assert_eq!(g.players[&1].charges, [ready]);
+        g.tick = ready - 1;
+        g.specialists();
+        assert_eq!(g.players[&1].kit.stock, capacity - 1);
+        g.tick = ready;
+        g.specialists();
+        assert_eq!(g.players[&1].kit.stock, capacity);
+        charges.push(
+            json!({"talent":card,"initial_charges":capacity,"first_restored_tick":ready,
+            "building_hp":structure_hp}),
+        );
+    }
+    if let Some(dir) = std::env::var_os("FINISH_EVIDENCE") {
+        std::fs::write(
+            std::path::PathBuf::from(dir).join("deployer-capacity-and-recharge.json"),
+            serde_json::to_string_pretty(
+                &json!({"actual_placements":placements,"recharge":charges}),
+            )
+            .unwrap()
+                + "\n",
+        )
+        .unwrap();
+    }
+}
+
+#[test]
 fn deployer_service_tradeoff_and_shift_charge_are_independent_of_network_outage() {
     let mut support_rows = vec![];
     for service in [false, true] {

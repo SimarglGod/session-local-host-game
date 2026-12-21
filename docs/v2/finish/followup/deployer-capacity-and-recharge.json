@@ -1,0 +1,40 @@
+{
+  "actual_placements": [
+    {
+      "actual_hp_lost": 9.600000381469727,
+      "building_hp": 150.0,
+      "initial_charges": 4,
+      "real_units": 11,
+      "replaced_oldest": true,
+      "talent": 100
+    },
+    {
+      "actual_hp_lost": 8.399999618530273,
+      "building_hp": 105.0,
+      "initial_charges": 3,
+      "real_units": 14,
+      "replaced_oldest": true,
+      "talent": 104
+    }
+  ],
+  "recharge": [
+    {
+      "building_hp": 150.0,
+      "first_restored_tick": 1281,
+      "initial_charges": 3,
+      "talent": 0
+    },
+    {
+      "building_hp": 150.0,
+      "first_restored_tick": 1708,
+      "initial_charges": 6,
+      "talent": 101
+    },
+    {
+      "building_hp": 105.0,
+      "first_restored_tick": 428,
+      "initial_charges": 3,
+      "talent": 106
+    }
+  ]
+}
