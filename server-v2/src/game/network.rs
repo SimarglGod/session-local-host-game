@@ -288,9 +288,24 @@ impl Electricity<'_> {
         }
     }
     pub fn arc(&mut self, p: &Player, start: [f32; 2], seed: Option<usize>, damage: f32) {
+        self.arc_excluding(p, start, seed, damage, &[]);
+    }
+    fn arc_excluding(
+        &mut self,
+        p: &Player,
+        start: [f32; 2],
+        seed: Option<usize>,
+        damage: f32,
+        allies: &[usize],
+    ) {
         let mut queue = vec![(start, seed, true); 1 + p.skill(66) as usize];
         while let Some((mut from, root, primary)) = queue.pop() {
-            let mut visited: Vec<_> = root.into_iter().collect();
+            let mut visited = allies.to_vec();
+            if let Some(root) = root
+                && !visited.contains(&root)
+            {
+                visited.push(root);
+            }
             for _ in 0..3 + p.skill(60) + 2 * p.skill(61) {
                 let Some(j) = arsenal::nearest(self.enemies, from, 190., &visited) else {
                     break;
@@ -414,7 +429,7 @@ impl Game {
         if p.hp > 0. && hit > 0 && hit <= now && hit >= p.computer.retaliate {
             p.computer.retaliate = hit + HZ;
             if p.skill(58) > 0 {
-                chains.push((origin, None));
+                chains.push((origin, None, false));
             }
             for j in 0..2 * p.skill(18) {
                 missile(
@@ -471,7 +486,7 @@ impl Game {
                     if e.hp > 0. {
                         team.push(i)
                     } else if p.legend(14) > 0 {
-                        chains.push(([e.x, e.y], Some(i)));
+                        chains.push(([e.x, e.y], Some(i), false));
                     }
                 }
             }
@@ -485,7 +500,7 @@ impl Game {
                 links.push(pos);
             }
             if now % (2 * HZ) == 0 && p.skill(68) > 0 {
-                chains.push((pos, Some(i)));
+                chains.push((pos, Some(i), true));
             }
             if e.signal.next > now {
                 continue;
@@ -590,7 +605,7 @@ impl Game {
                 }
             }
         }
-        for (point, seed) in chains {
+        for (point, seed, from_ally) in chains {
             Electricity {
                 now,
                 enemies: &mut self.enemies,
@@ -599,7 +614,7 @@ impl Game {
                 fields: &mut f.electric,
                 rng: &mut self.rng,
             }
-            .arc(p, point, seed, 42.);
+            .arc_excluding(p, point, seed, 42., if from_ally { &team } else { &[] });
         }
     }
 }
