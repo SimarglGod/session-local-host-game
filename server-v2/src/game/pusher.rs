@@ -593,19 +593,6 @@ impl Game {
         fronts.reserve(f.fronts.len());
         let range = 430. * (1. + p.bonus("pusher.range"));
         let width_factor = 1. + p.bonus("pusher.width");
-        // Card levels cannot change during front resolution. Take a single
-        // tick-local reading; leave arithmetic order and contact order intact.
-        let width_tradeoff = 1. - 0.4 * p.skill(70) as f32;
-        let width_specialisation = 1. + p.skill(71) as f32;
-        let amplified = 1. + p.legend(11) as f32;
-        let kick_on_rift = p.legend(9) > 0 && p.boost_until > now;
-        let echo = p.skill(7) + p.legend(4) > 0;
-        let echo_on_bounce = p.skill(14) > 0;
-        let bounce_limit = p.skill(10) + p.skill(11);
-        let splitting = p.legend(2) > 0;
-        let damage_per_contact = p.legend(14) as f32;
-        let returning = p.skill(12) > 0;
-        let aftershock = p.skill(13) > 0;
         let reflect = p.boost_until > now && (p.skill(61) + p.legend(13) > 0);
         let intercept = reflect || p.skill(66) + p.legend(15) > 0;
         let alive: Vec<usize> = self
@@ -659,20 +646,20 @@ impl Game {
                         .as_ref()
                         .is_some_and(|q| (q.x - x).hypot(q.y - y) <= q.r))
             {
-                if kick_on_rift && rift {
+                if p.legend(9) > 0 && p.boost_until > now && rift {
                     if !recoil {
                         p.control.kick = p.control.kick.map(|v| (v * 2.).clamp(-1000., 1000.));
                         recoil = true;
                     }
                 }
                 w.boost = true;
-                w.power *= amplified;
+                w.power *= 1. + p.legend(11) as f32;
             }
             w.width = (58. + w.d * 0.16)
                 * width_factor
-                * width_tradeoff
-                * width_specialisation
-                * if w.boost { amplified } else { 1. };
+                * (1. - 0.4 * p.skill(70) as f32)
+                * (1. + p.skill(71) as f32)
+                * (1. + if w.boost { p.legend(11) as f32 } else { 0. });
             if !w.circle && (last == 0. || w.clear_range > 0. && range > w.clear_range) {
                 w.clear_range = if w.open_path(&self.map, range, sin, cos) {
                     range
@@ -680,12 +667,12 @@ impl Game {
                     0.
                 };
             }
-            if !w.echo && !w.scheduled && echo {
+            if !w.echo && !w.scheduled && p.skill(7) + p.legend(4) > 0 {
                 w.scheduled = true;
                 f.pending_echoes += w.schedule_echoes(p, now, &mut fronts);
             }
             if !w.circle && w.clear_range < range && !free(x, y) {
-                if w.bounces < bounce_limit {
+                if w.bounces < p.skill(10) + p.skill(11) {
                     let prev = [w.origin[0] + cos * last, w.origin[1] + sin * last];
                     w.angle = if free(x, prev[1]) {
                         -w.angle
@@ -696,7 +683,7 @@ impl Game {
                     w.d = 0.;
                     w.power *= 0.7;
                     w.bounces += 1;
-                    if echo_on_bounce && !w.echo {
+                    if p.skill(14) > 0 && !w.echo {
                         // Each echo has its own contacts. Avoid copying the
                         // primary's hit lists into every delayed front.
                         let contacts = w.contacts.take();
@@ -710,7 +697,7 @@ impl Game {
                 }
                 continue;
             }
-            if splitting && !w.split && last < range / 2. && w.d >= range / 2. {
+            if p.legend(2) > 0 && !w.split && last < range / 2. && w.d >= range / 2. {
                 w.split = true;
                 w.power *= 0.5;
                 for sign in [-1., 1.] {
@@ -730,7 +717,7 @@ impl Game {
                     continue;
                 }
                 let hits = &mut w.contacts.get_or_insert_with(Default::default).hits;
-                let damage = w.power * (1. + 0.1 * hits.len().min(10) as f32 * damage_per_contact);
+                let damage = w.power * (1. + 0.1 * hits.len().min(10) as f32 * p.legend(14) as f32);
                 hits.push(e.id);
                 e.impact(now, w.owner, damage, &mut self.journal);
                 marks.push_back((e.id, w.id));
@@ -808,7 +795,7 @@ impl Game {
             }
             if w.d < range {
                 fronts.push(w);
-            } else if returning && !w.returned && !w.circle {
+            } else if p.skill(12) > 0 && !w.returned && !w.circle {
                 w.returned = true;
                 w.origin = [x, y];
                 w.angle = (p.y - y).atan2(p.x - x);
@@ -817,7 +804,7 @@ impl Game {
                     c.hits.clear();
                 }
                 fronts.push(w);
-            } else if aftershock {
+            } else if p.skill(13) > 0 {
                 f.aftershocks.push_back(Aftershock {
                     source: w.id,
                     pos: [x, y],

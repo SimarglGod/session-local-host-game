@@ -55,6 +55,7 @@ jobs:
       - run: python tools/v2_coverage.py
       - run: python tools/verify_revision.py
       - run: cargo fmt --manifest-path server-v2/Cargo.toml --check
+      - run: New-Item -ItemType Directory -Force tests/_browser/finish-rust
       - run: cargo test --manifest-path server-v2/Cargo.toml --release --locked --target x86_64-pc-windows-msvc
         env:
           FINISH_EVIDENCE: ${{ github.workspace }}/tests/_browser/finish-rust
