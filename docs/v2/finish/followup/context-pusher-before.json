@@ -1,0 +1,44 @@
+[
+  {
+    "push": false,
+    "aura": false,
+    "shotTicks": [
+      71,
+      225,
+      379,
+      533
+    ],
+    "frontHit": [
+      41,
+      40
+    ]
+  },
+  {
+    "push": true,
+    "aura": false,
+    "shotTicks": [
+      71,
+      225,
+      379,
+      533
+    ],
+    "frontHit": [
+      41,
+      40
+    ]
+  },
+  {
+    "push": true,
+    "aura": true,
+    "shotTicks": [
+      71,
+      225,
+      379,
+      533
+    ],
+    "frontHit": [
+      41,
+      40
+    ]
+  }
+]

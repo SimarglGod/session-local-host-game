@@ -704,7 +704,7 @@ impl Game {
             if p.skill(9) > 0
                 && let Some(c) = p.charges.first_mut()
             {
-                *c = c.saturating_sub(2 * HZ);
+                *c = c.saturating_sub(2 * HZ * p.skill(9));
             }
         }
     }

@@ -1,0 +1,282 @@
+[
+  {
+    "name": "loss",
+    "index": 9,
+    "level": 0,
+    "placed": 1,
+    "deadline": 1281,
+    "units": 0,
+    "unitHits": [
+      [
+        1,
+        100
+      ]
+    ],
+    "hits": [
+      [
+        1,
+        12,
+        0,
+        106
+      ]
+    ]
+  },
+  {
+    "name": "loss",
+    "index": 9,
+    "level": 1,
+    "placed": 1,
+    "deadline": 1153,
+    "units": 0,
+    "unitHits": [
+      [
+        1,
+        100
+      ]
+    ],
+    "hits": [
+      [
+        1,
+        12,
+        0,
+        106
+      ]
+    ]
+  },
+  {
+    "name": "loss",
+    "index": 9,
+    "level": 5,
+    "placed": 1,
+    "deadline": 1153,
+    "units": 0,
+    "unitHits": [
+      [
+        1,
+        100
+      ]
+    ],
+    "hits": [
+      [
+        1,
+        12,
+        0,
+        106
+      ]
+    ]
+  },
+  {
+    "name": "removal",
+    "index": 9,
+    "level": 1,
+    "manual": true,
+    "placed": 1,
+    "deadline": 1281,
+    "units": 0,
+    "unitHits": [],
+    "hits": []
+  },
+  {
+    "name": "pierce",
+    "index": 14,
+    "level": 0,
+    "placed": 1,
+    "deadline": 1281,
+    "units": 1,
+    "unitHits": [],
+    "hits": [
+      [
+        9,
+        12,
+        0,
+        107
+      ]
+    ]
+  },
+  {
+    "name": "pierce",
+    "index": 14,
+    "level": 1,
+    "placed": 2,
+    "deadline": 1282,
+    "units": 1,
+    "unitHits": [],
+    "hits": [
+      [
+        10,
+        12,
+        0,
+        107
+      ],
+      [
+        12,
+        12,
+        0,
+        106
+      ]
+    ]
+  },
+  {
+    "name": "pierce",
+    "index": 14,
+    "level": 5,
+    "placed": 1,
+    "deadline": 1281,
+    "units": 1,
+    "unitHits": [],
+    "hits": [
+      [
+        9,
+        12,
+        0,
+        107
+      ],
+      [
+        11,
+        12,
+        0,
+        106
+      ]
+    ]
+  },
+  {
+    "name": "armor",
+    "index": 15,
+    "level": 0,
+    "placed": 1,
+    "deadline": 1281,
+    "units": 1,
+    "unitHits": [],
+    "hits": [
+      [
+        3,
+        6,
+        0,
+        106
+      ]
+    ]
+  },
+  {
+    "name": "armor",
+    "index": 15,
+    "level": 1,
+    "placed": 1,
+    "deadline": 1281,
+    "units": 1,
+    "unitHits": [],
+    "hits": [
+      [
+        3,
+        6.66650390625,
+        0,
+        106
+      ]
+    ]
+  },
+  {
+    "name": "armor",
+    "index": 15,
+    "level": 3,
+    "placed": 1,
+    "deadline": 1281,
+    "units": 1,
+    "unitHits": [],
+    "hits": [
+      [
+        3,
+        8.5712890625,
+        0,
+        106
+      ]
+    ]
+  },
+  {
+    "name": "armor",
+    "index": 15,
+    "level": 5,
+    "placed": 1,
+    "deadline": 1281,
+    "units": 1,
+    "unitHits": [],
+    "hits": [
+      [
+        3,
+        12,
+        0,
+        106
+      ]
+    ]
+  },
+  {
+    "name": "shield",
+    "index": 15,
+    "level": 0,
+    "shield": 100,
+    "placed": 1,
+    "deadline": 1281,
+    "units": 1,
+    "unitHits": [],
+    "hits": [
+      [
+        3,
+        0,
+        6,
+        106
+      ]
+    ]
+  },
+  {
+    "name": "shield",
+    "index": 15,
+    "level": 1,
+    "shield": 100,
+    "placed": 1,
+    "deadline": 1281,
+    "units": 1,
+    "unitHits": [],
+    "hits": [
+      [
+        3,
+        0,
+        8.333335876464844,
+        106
+      ]
+    ]
+  },
+  {
+    "name": "shield",
+    "index": 15,
+    "level": 3,
+    "shield": 100,
+    "placed": 1,
+    "deadline": 1281,
+    "units": 1,
+    "unitHits": [],
+    "hits": [
+      [
+        3,
+        0,
+        15,
+        106
+      ]
+    ]
+  },
+  {
+    "name": "shield",
+    "index": 15,
+    "level": 5,
+    "shield": 100,
+    "placed": 1,
+    "deadline": 1281,
+    "units": 1,
+    "unitHits": [],
+    "hits": [
+      [
+        3,
+        0,
+        27,
+        106
+      ]
+    ]
+  }
+]
