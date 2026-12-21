@@ -1,0 +1,50 @@
+[
+  {
+    "actual_successes": 0,
+    "every_roll_matches_threshold": true,
+    "id": 11,
+    "level": 0,
+    "nominal_expected": 0,
+    "samples": 200
+  },
+  {
+    "actual_successes": 10,
+    "every_roll_matches_threshold": true,
+    "id": 11,
+    "level": 1,
+    "nominal_expected": 20,
+    "samples": 200
+  },
+  {
+    "actual_successes": 88,
+    "every_roll_matches_threshold": true,
+    "id": 11,
+    "level": 5,
+    "nominal_expected": 100,
+    "samples": 200
+  },
+  {
+    "actual_successes": 0,
+    "every_roll_matches_threshold": true,
+    "id": 12,
+    "level": 0,
+    "nominal_expected": 0,
+    "samples": 200
+  },
+  {
+    "actual_successes": 17,
+    "every_roll_matches_threshold": true,
+    "id": 12,
+    "level": 1,
+    "nominal_expected": 30,
+    "samples": 200
+  },
+  {
+    "actual_successes": 146,
+    "every_roll_matches_threshold": true,
+    "id": 12,
+    "level": 5,
+    "nominal_expected": 150,
+    "samples": 200
+  }
+]

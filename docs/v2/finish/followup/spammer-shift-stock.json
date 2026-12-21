@@ -1,0 +1,58 @@
+{
+  "ammo": [
+    {
+      "after": 10,
+      "before_ready_no_ammo_gain": true,
+      "level": 0,
+      "prior_ammo": 10
+    },
+    {
+      "after": 16,
+      "before_ready_no_ammo_gain": true,
+      "level": 1,
+      "prior_ammo": 10
+    },
+    {
+      "after": 31,
+      "before_ready_no_ammo_gain": true,
+      "level": 5,
+      "prior_ammo": 1
+    },
+    {
+      "after": 40,
+      "before_ready_no_ammo_gain": true,
+      "level": 5,
+      "prior_ammo": 39
+    }
+  ],
+  "reserve": [
+    {
+      "first_reuse_tick": 257,
+      "level": 0,
+      "per_charge_deadline": [
+        513
+      ],
+      "uses_before_recharge": 1
+    },
+    {
+      "first_reuse_tick": 257,
+      "level": 1,
+      "per_charge_deadline": [
+        258,
+        513
+      ],
+      "uses_before_recharge": 2
+    },
+    {
+      "first_reuse_tick": 257,
+      "level": 3,
+      "per_charge_deadline": [
+        258,
+        259,
+        260,
+        513
+      ],
+      "uses_before_recharge": 4
+    }
+  ]
+}

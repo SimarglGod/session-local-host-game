@@ -1,0 +1,64 @@
+[
+  {
+    "bullet_radius": 3.0,
+    "first_hit_loss": 10.0,
+    "id": 0,
+    "initial_stock": 40,
+    "lifetime_ticks": 97,
+    "shot_ticks": [
+      1,
+      9
+    ],
+    "speed": 760.0
+  },
+  {
+    "bullet_radius": 3.0,
+    "first_hit_loss": 8.0,
+    "id": 36,
+    "initial_stock": 40,
+    "lifetime_ticks": 97,
+    "shot_ticks": [
+      1,
+      6,
+      11,
+      16
+    ],
+    "speed": 760.0
+  },
+  {
+    "bullet_radius": 3.9000000953674316,
+    "first_hit_loss": 16.0,
+    "id": 37,
+    "initial_stock": 40,
+    "lifetime_ticks": 97,
+    "shot_ticks": [
+      1,
+      12
+    ],
+    "speed": 760.0
+  },
+  {
+    "bullet_radius": 3.0,
+    "first_hit_loss": 10.0,
+    "id": 39,
+    "initial_stock": 40,
+    "lifetime_ticks": 73,
+    "shot_ticks": [
+      1,
+      9
+    ],
+    "speed": 1520.0
+  },
+  {
+    "bullet_radius": 5.25,
+    "first_hit_loss": 25.0,
+    "id": 41,
+    "initial_stock": 20,
+    "lifetime_ticks": 97,
+    "shot_ticks": [
+      1,
+      9
+    ],
+    "speed": 760.0
+  }
+]

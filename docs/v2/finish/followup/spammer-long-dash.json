@@ -1,0 +1,17 @@
+[
+  {
+    "distance": 219.9990234375,
+    "level": 0,
+    "samples_end": 16
+  },
+  {
+    "distance": 275.0009765625,
+    "level": 1,
+    "samples_end": 16
+  },
+  {
+    "distance": 495.0,
+    "level": 5,
+    "samples_end": 16
+  }
+]

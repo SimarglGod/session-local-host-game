@@ -1,0 +1,20 @@
+[
+  {
+    "after_kill_ammo": 18,
+    "level": 0,
+    "nonlethal_ammo": 19,
+    "real_refund": 0
+  },
+  {
+    "after_kill_ammo": 20,
+    "level": 1,
+    "nonlethal_ammo": 19,
+    "real_refund": 2
+  },
+  {
+    "after_kill_ammo": 28,
+    "level": 5,
+    "nonlethal_ammo": 19,
+    "real_refund": 10
+  }
+]

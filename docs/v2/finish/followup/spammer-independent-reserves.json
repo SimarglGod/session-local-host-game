@@ -1,0 +1,57 @@
+[
+  {
+    "ammo_after_returned_round": 39,
+    "first_return_fired_at": 97,
+    "level": 1,
+    "reload_samples_tick_ammo_remaining_and_other_ready": [
+      [
+        1,
+        40,
+        0,
+        97
+      ],
+      [
+        11,
+        0,
+        86,
+        107
+      ]
+    ]
+  },
+  {
+    "ammo_after_returned_round": 39,
+    "first_return_fired_at": 97,
+    "level": 3,
+    "reload_samples_tick_ammo_remaining_and_other_ready": [
+      [
+        1,
+        40,
+        0,
+        97
+      ],
+      [
+        11,
+        40,
+        0,
+        97,
+        107
+      ],
+      [
+        21,
+        40,
+        0,
+        97,
+        107,
+        117
+      ],
+      [
+        31,
+        0,
+        66,
+        107,
+        117,
+        127
+      ]
+    ]
+  }
+]

@@ -1,0 +1,38 @@
+[
+  {
+    "automatic": false,
+    "first_tick_shards": 0,
+    "holding_reload_did_not_spawn_again": true,
+    "level": 0
+  },
+  {
+    "automatic": true,
+    "first_tick_shards": 0,
+    "holding_reload_did_not_spawn_again": true,
+    "level": 0
+  },
+  {
+    "automatic": false,
+    "first_tick_shards": 4,
+    "holding_reload_did_not_spawn_again": true,
+    "level": 1
+  },
+  {
+    "automatic": true,
+    "first_tick_shards": 4,
+    "holding_reload_did_not_spawn_again": true,
+    "level": 1
+  },
+  {
+    "automatic": false,
+    "first_tick_shards": 20,
+    "holding_reload_did_not_spawn_again": true,
+    "level": 5
+  },
+  {
+    "automatic": true,
+    "first_tick_shards": 20,
+    "holding_reload_did_not_spawn_again": true,
+    "level": 5
+  }
+]
