@@ -262,7 +262,9 @@ async function network(url){
 }
 async function eightPages(url,separate=false,shaped=null){
   const density=shaped?Number(process.env.SESSION_SHAPED_TARGETS||0):0;
+  const active=!!shaped&&process.env.SESSION_SHAPED_ACTIVE==='1';
   assert.ok(Number.isInteger(density)&&density>=0&&density<=1000);
+  assert.ok(!active||density>0,'active shaped test needs targets');
   const browsers=[];
   let closing=false;
   const launch=async()=>{
@@ -325,15 +327,65 @@ async function eightPages(url,separate=false,shaped=null){
     }));
     let liveSession=await host.evaluate(()=>state.session);
     if(density){
-      await host.evaluate(count=>command('scenario',{case:{
-        map:'campus',seed:211,count,wave:20,difficulty:1,enemy:'reptiloid',hp:10000,
-        stationary:true,
-      }}),density);
+      await host.evaluate(([count,active])=>command('scenario',{case:{
+        map:'campus',seed:211,count,wave:active?34:20,difficulty:active?0:1,enemy:active?'acsource':'reptiloid',
+        ...(active&&{point:[1840,1510]}),hp:10000,stationary:!active,
+      }}),[density,active]);
       const old=liveSession;
       await Promise.all(pages.map(page=>page.waitForFunction(([session,expected])=>
         state?.session!==session&&state?.phase==='practice'&&state.enemies.length===expected,
       [old,density],ready)));
       liveSession=await host.evaluate(()=>state.session);
+    }
+    let battle=null;
+    if(active){
+      // Keep the fight alive for measurements. These are existing sandbox
+      // tools, not changes to game balance or production network behavior.
+      await host.evaluate(()=>{
+        const sustain=()=>{
+          command('sandbox',{action:'heal'});
+          command('sandbox',{action:'barrier'});
+        };
+        sustain();
+        window.sustainBattle=setInterval(sustain,650);
+      });
+      // Use normal input streams, not a series of lab damage commands.
+      const presses=await Promise.all(pages.map(page=>page.evaluate(()=>{
+        // Snap aim at the actual test formation so the normal fire path has a target.
+        const target=state.enemies[0];
+        angle=Math.atan2(target.y-me.y,target.x-me.x);
+        fire=true;
+        input();
+        return seq;
+      })));
+      battle=await Promise.all(pages.map(async(page,i)=>{
+        const inspect=([session,press])=>{
+          if(state.session!==session||state.paused||state.phase!=='practice')return false;
+          const hostile=state.bullets.filter(b=>b.kind==='hostile').length;
+          const friendly=state.bullets.length-hostile;
+          if(hostile<8||me.ack<press)return false;
+          return {tick:state.tick,hostile,friendly,ack:me.ack,alive:state.players.filter(p=>p.hp>0).length,
+            enemy:state.enemies.slice(0,8).map(e=>[e.id,e.x,e.y])};
+        };
+        let witness;
+        try{
+          witness=await page.waitForFunction(inspect,[liveSession,presses[i]],ready);
+        }catch(error){
+          console.error('active witness missing',i,await page.evaluate(()=>({
+            tick:state?.tick,phase:state?.phase,hp:me?.hp,ack:me?.ack,seq,paused:state?.paused,
+            bullets:state?.bullets.slice(0,8).map(b=>b.kind),
+            enemies:state?.enemies.length,diagnostics:state?.diagnostics
+          })));
+          throw error;
+        }
+        const first=await witness.jsonValue();
+        await witness.dispose();
+        const moved=await page.waitForFunction(({first,liveSession})=>state.session===liveSession&&
+          state.enemies.some(e=>first.enemy.some(([id,x,y])=>e.id===id&&Math.hypot(e.x-x,e.y-y)>4)),
+        {first,liveSession},ready);
+        await moved.dispose();
+        return first;
+      }));
     }
     if(separate || process.env.SESSION_ECO_CLIENTS==='1'){
       await Promise.all(pages.map(async page=>{
@@ -343,12 +395,14 @@ async function eightPages(url,separate=false,shaped=null){
       await host.waitForTimeout(5000);
       // Capture the active slot and its session history atomically.
       const clients=await Promise.all(pages.map(async(p,i)=>{
-        const sample=await p.waitForFunction(([role,session,expected])=>{
+        const sample=await p.waitForFunction(([role,session,expected,start])=>{
           if(me?.class!==role||!me.online||state?.session!==session||ws.readyState!==WebSocket.OPEN)return false;
-          const samples=historySeconds.filter(row=>row.server&&row.enemies>=expected);
-          return samples.some(s=>s.packed&&s.fps>0&&s.players===8)
+          if(start>0&&state.phase!=='practice')throw new Error('active sandbox ended before reconnect');
+          const samples=historySeconds.filter(row=>row.server&&row.enemies>=expected&&row.tick>=start&&
+            (!start||row.phase==='practice'&&row.bullets>=8));
+          return samples.length>=(start?3:1)&&samples.some(s=>s.packed&&s.fps>0&&s.players===8)
             ? {role:me.class,mode:G.render.mode,resumes,samples}:false;
-        },[i,liveSession,density],ready);
+        },[i,liveSession,active?Math.floor(density*0.8):density,battle?.[i].tick??0],ready);
         try{return await sample.jsonValue();}finally{await sample.dispose();}
       }));
       for(const client of clients){
@@ -356,7 +410,8 @@ async function eightPages(url,separate=false,shaped=null){
       }
       fs.writeFileSync(join(out,separate?'eight-processes.json':'eight-contexts.json'),JSON.stringify({
         chromium:browsers[0].version(),processes:browsers.length,software:true,
-        eco:process.env.SESSION_ECO_CLIENTS==='1',viewport,deviceScaleFactor,disconnectsBeforeRestart:dropped,clients},null,2)+'\n');
+        eco:process.env.SESSION_ECO_CLIENTS==='1',viewport,deviceScaleFactor,disconnectsBeforeRestart:dropped,clients,
+        ...(battle&&{battle:{enemy:'acsource',wave:34,difficulty:0,density,healAndBarrierEveryMs:650,witnesses:battle}})},null,2)+'\n');
     }
     if(shaped){
       const ids=await Promise.all(pages.map(page=>page.evaluate(()=>({
@@ -383,6 +438,7 @@ async function eightPages(url,separate=false,shaped=null){
     }
     await host.waitForFunction(session=>me && state?.session===session && me.id===state.host &&
       state.players.length===8 && state.players.every(p=>p.online),liveSession,ready);
+    if(active)await host.evaluate(()=>clearInterval(window.sustainBattle));
     host.on('dialog',d=>d.accept());
     await host.click('#restart');
     await Promise.all(pages.map((page,i)=>page.waitForFunction(([role,session])=>state?.session===session &&
@@ -870,7 +926,7 @@ async function visual(url){
       await eightPages(link.url,true,link);
       fs.writeFileSync(join(out,'shaped-link.json'),JSON.stringify({
         conditions:link.conditions,traffic:link.stats,
-        sandboxTargets:Number(process.env.SESSION_SHAPED_TARGETS||0)
+        sandboxTargets:Number(process.env.SESSION_SHAPED_TARGETS||0),active:process.env.SESSION_SHAPED_ACTIVE==='1'
       },null,2)+'\n');
     } finally {await link.close();}
   }]:process.env.SESSION_CONTEXT_DELTAS==='1'?[contextDeltas,deltas,mixedFrontFormats]:process.env.SESSION_EIGHT_PROCESSES==='1'?[url=>eightPages(url,true)]:process.env.SESSION_SERIES_CUE==='1'?[seriesDivisionCue]:[network,deltas,contextDeltas,mixedFrontFormats,mixedSession,specialists,mapsAndModes,visual,seriesDivisionCue,url=>eightPages(url,process.env.SESSION_ISOLATE_CLIENTS==='1')];
