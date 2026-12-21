@@ -85,6 +85,18 @@
     "shots": 9
   },
   {
+    "name": "haste-no",
+    "card": 0,
+    "kind": "haste",
+    "delay": 256
+  },
+  {
+    "name": "haste",
+    "card": 52,
+    "kind": "haste",
+    "delay": 223
+  },
+  {
     "name": "resist-no",
     "card": 0,
     "kind": "resist",
