@@ -224,6 +224,22 @@ impl Player {
         }
     }
 }
+// Damage resolves through armored_hit, which applies the current owner's
+// factor. Cancel that exact factor and keep only Command Inheritance's share.
+pub(super) fn controlled_damage(log: &Journal, p: &Player, target: &Enemy, damage: f32) -> f32 {
+    let full = log.power.get(&p.id).map_or(1., |offense| {
+        if target.boss {
+            offense.boss
+        } else if target.elite {
+            offense.elite
+        } else {
+            offense.ordinary
+        }
+    });
+    let share = 0.5 * p.skill(52) as f32;
+    damage * (1. + share * (full - 1.)) / full.max(0.01)
+}
+
 fn take(e: &mut Enemy, p: &Player, now: u32) {
     e.signal.until = now + (3 + p.skill(46)) * HZ / if e.elite { 2 } else { 1 };
 }
@@ -499,14 +515,15 @@ impl Game {
                 shot.ignore = Some(source);
                 shot.flight.controlled_missile = true;
             } else {
-                let multiplier = if t.boss {
-                    p.offense(false).boss
-                } else {
-                    p.offense(false).ordinary
-                };
-                let damage = power * (1. + 0.5 * p.skill(52) as f32 * (multiplier - 1.))
-                    / multiplier.max(0.01);
-                t.impact(now, p.id, damage, &mut self.journal);
+                let damage = controlled_damage(&self.journal, p, t, power);
+                t.armored_hit(
+                    now,
+                    p.id,
+                    damage,
+                    0.,
+                    (0., "controlled", source),
+                    &mut self.journal,
+                );
                 f.lines.push(Line {
                     source: None,
                     start: pos,

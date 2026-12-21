@@ -1175,6 +1175,7 @@ async function visual(url){
   const cursorDash=url=>require('./finish-cursor.cjs').cursorDash(url,join(out,'cursor-dash.json'));
   const observerHud=url=>require('./finish-hud-observer.cjs').observerHud(url,join(out,'observer-hud.json'));
   const controlMissiles=url=>require('./finish-autocomplete-control.cjs').controlMissiles(url,join(out,'control-missiles.json'));
+  const controlSources=url=>require('./finish-autocomplete-controlled.cjs').controlSources(url,join(out,'control-sources.json'));
   const scenarios=process.env.SESSION_SHAPED_LINK==='1'?[async url=>{
     const link=await require('./finish-shaped-link.cjs').shapedLink(url);
     try {
@@ -1184,7 +1185,7 @@ async function visual(url){
         sandboxTargets:Number(process.env.SESSION_SHAPED_TARGETS||0),active:process.env.SESSION_SHAPED_ACTIVE==='1'
       },null,2)+'\n');
     } finally {await link.close();}
-  }]:process.env.SESSION_CONTEXT_DELTAS==='1'?[contextDeltas,deltas,mixedFrontFormats]:process.env.SESSION_EIGHT_PROCESSES==='1'?[cursorDash,observerHud,controlMissiles,url=>eightPages(url,true)]:process.env.SESSION_EIGHT_CONTEXTS==='1'?[url=>eightPages(url)]:process.env.SESSION_SPECIALISTS==='1'?[specialists]:process.env.SESSION_MAPS_MODES==='1'?[mapsAndModes]:process.env.SESSION_SERIES_CUE==='1'?[seriesDivisionCue]:[cursorDash,observerHud,controlMissiles,network,deltas,contextDeltas,mixedFrontFormats,mixedSession,specialists,mapsAndModes,visual,seriesDivisionCue,url=>eightPages(url,process.env.SESSION_ISOLATE_CLIENTS==='1')];
+  }]:process.env.SESSION_CONTEXT_DELTAS==='1'?[contextDeltas,deltas,mixedFrontFormats]:process.env.SESSION_EIGHT_PROCESSES==='1'?[cursorDash,observerHud,controlMissiles,controlSources,url=>eightPages(url,true)]:process.env.SESSION_EIGHT_CONTEXTS==='1'?[url=>eightPages(url)]:process.env.SESSION_SPECIALISTS==='1'?[specialists]:process.env.SESSION_MAPS_MODES==='1'?[mapsAndModes]:process.env.SESSION_SERIES_CUE==='1'?[seriesDivisionCue]:[cursorDash,observerHud,controlMissiles,controlSources,network,deltas,contextDeltas,mixedFrontFormats,mixedSession,specialists,mapsAndModes,visual,seriesDivisionCue,url=>eightPages(url,process.env.SESSION_ISOLATE_CLIENTS==='1')];
   for(const test of scenarios){
     const [server,url]=await boot();
     try {await test(url);} finally {server.kill();}

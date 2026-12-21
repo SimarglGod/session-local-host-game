@@ -1,0 +1,112 @@
+[
+  {
+    "name": "boss-control",
+    "cards": [
+      [
+        "autocomplete.wave.043",
+        1
+      ]
+    ],
+    "enemy": "shizik",
+    "initialTick": 0,
+    "control": {
+      "106": 195,
+      "107": 195
+    },
+    "positions": [
+      {
+        "id": 106,
+        "x": 2296.4934,
+        "y": 2159.4111
+      },
+      {
+        "id": 107,
+        "x": 2319.7554,
+        "y": 2137.5728
+      }
+    ],
+    "finalHp": [
+      {
+        "id": 106,
+        "hp": 4952
+      },
+      {
+        "id": 107,
+        "hp": 40
+      }
+    ],
+    "impacts": [
+      {
+        "tick": 3,
+        "attack": "impact",
+        "executor": 1,
+        "target": 106,
+        "hp": 24
+      },
+      {
+        "tick": 67,
+        "attack": "impact",
+        "executor": 1,
+        "target": 106,
+        "hp": 24
+      }
+    ]
+  },
+  {
+    "name": "boss-target",
+    "cards": [
+      [
+        "autocomplete.wave.043",
+        1
+      ],
+      [
+        "autocomplete.wave.050",
+        1
+      ]
+    ],
+    "enemy": "shizik",
+    "initialTick": 1,
+    "control": {
+      "106": 195,
+      "107": 195
+    },
+    "positions": [
+      {
+        "id": 106,
+        "x": 2296.4934,
+        "y": 2159.4111
+      },
+      {
+        "id": 107,
+        "x": 2319.7554,
+        "y": 2137.5728
+      }
+    ],
+    "finalHp": [
+      {
+        "id": 106,
+        "hp": 4904
+      },
+      {
+        "id": 107,
+        "hp": 40
+      }
+    ],
+    "impacts": [
+      {
+        "tick": 3,
+        "attack": "impact",
+        "executor": 1,
+        "target": 106,
+        "hp": 48
+      },
+      {
+        "tick": 67,
+        "attack": "impact",
+        "executor": 1,
+        "target": 106,
+        "hp": 48
+      }
+    ]
+  }
+]

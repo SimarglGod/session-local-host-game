@@ -270,17 +270,7 @@ impl Impacts<'_> {
         // keeps its compatible missile effects, but the controlled attacker
         // gets only the share granted by Command Inheritance, even on retarget.
         let direct_damage = if b.flight.controlled_missile {
-            let full = self.log.power.get(&p.id).map_or(1., |offense| {
-                if target.boss {
-                    offense.boss
-                } else if target.elite {
-                    offense.elite
-                } else {
-                    offense.ordinary
-                }
-            });
-            let share = 0.5 * p.skill(52) as f32;
-            damage * (1. + share * (full - 1.)) / full.max(0.01)
+            network::controlled_damage(self.log, p, target, damage)
         } else {
             damage
         };

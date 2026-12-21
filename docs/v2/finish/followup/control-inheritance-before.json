@@ -1,0 +1,1090 @@
+[
+  {
+    "name": "no-skip-card",
+    "cards": [],
+    "enemy": "reptiloid",
+    "initialTick": 0,
+    "control": {},
+    "positions": [
+      {
+        "id": 106,
+        "x": 2300,
+        "y": 2160
+      },
+      {
+        "id": 107,
+        "x": 2283.7778,
+        "y": 2174.8608
+      },
+      {
+        "id": 108,
+        "x": 2302.72,
+        "y": 2129.0063
+      },
+      {
+        "id": 109,
+        "x": 2323.1846,
+        "y": 2190.2402
+      }
+    ],
+    "finalHp": [
+      {
+        "id": 106,
+        "hp": 1000
+      },
+      {
+        "id": 107,
+        "hp": 1000
+      },
+      {
+        "id": 108,
+        "hp": 1000
+      },
+      {
+        "id": 109,
+        "hp": 1000
+      }
+    ],
+    "impacts": []
+  },
+  {
+    "name": "ordinary",
+    "cards": [
+      [
+        "autocomplete.wave.043",
+        1
+      ]
+    ],
+    "enemy": "reptiloid",
+    "initialTick": 1,
+    "control": {
+      "106": 194,
+      "107": 194,
+      "108": 194
+    },
+    "positions": [
+      {
+        "id": 106,
+        "x": 2300,
+        "y": 2160
+      },
+      {
+        "id": 107,
+        "x": 2283.7778,
+        "y": 2174.8608
+      },
+      {
+        "id": 108,
+        "x": 2302.72,
+        "y": 2129.0063
+      },
+      {
+        "id": 109,
+        "x": 2323.1846,
+        "y": 2190.2402
+      }
+    ],
+    "finalHp": [
+      {
+        "id": 106,
+        "hp": 1000
+      },
+      {
+        "id": 107,
+        "hp": 1000
+      },
+      {
+        "id": 108,
+        "hp": 1000
+      },
+      {
+        "id": 109,
+        "hp": 856
+      }
+    ],
+    "impacts": [
+      {
+        "tick": 2,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 24
+      },
+      {
+        "tick": 2,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 24
+      },
+      {
+        "tick": 2,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 24
+      },
+      {
+        "tick": 66,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 24
+      },
+      {
+        "tick": 66,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 24
+      },
+      {
+        "tick": 66,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 24
+      }
+    ]
+  },
+  {
+    "name": "time",
+    "cards": [
+      [
+        "autocomplete.wave.043",
+        1
+      ],
+      [
+        "autocomplete.wave.046",
+        2
+      ]
+    ],
+    "enemy": "reptiloid",
+    "initialTick": 0,
+    "control": {
+      "106": 321,
+      "107": 321,
+      "108": 321
+    },
+    "positions": [
+      {
+        "id": 106,
+        "x": 2300,
+        "y": 2160
+      },
+      {
+        "id": 107,
+        "x": 2283.7778,
+        "y": 2174.8608
+      },
+      {
+        "id": 108,
+        "x": 2302.72,
+        "y": 2129.0063
+      },
+      {
+        "id": 109,
+        "x": 2323.1846,
+        "y": 2190.2402
+      }
+    ],
+    "finalHp": [
+      {
+        "id": 106,
+        "hp": 1000
+      },
+      {
+        "id": 107,
+        "hp": 1000
+      },
+      {
+        "id": 108,
+        "hp": 1000
+      },
+      {
+        "id": 109,
+        "hp": 856
+      }
+    ],
+    "impacts": [
+      {
+        "tick": 1,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 24
+      },
+      {
+        "tick": 1,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 24
+      },
+      {
+        "tick": 1,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 24
+      },
+      {
+        "tick": 65,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 24
+      },
+      {
+        "tick": 65,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 24
+      },
+      {
+        "tick": 65,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 24
+      }
+    ]
+  },
+  {
+    "name": "power",
+    "cards": [
+      [
+        "autocomplete.wave.043",
+        1
+      ],
+      [
+        "autocomplete.wave.048",
+        1
+      ]
+    ],
+    "enemy": "reptiloid",
+    "initialTick": 0,
+    "control": {
+      "106": 193,
+      "107": 193,
+      "108": 193
+    },
+    "positions": [
+      {
+        "id": 106,
+        "x": 2300,
+        "y": 2160
+      },
+      {
+        "id": 107,
+        "x": 2283.7778,
+        "y": 2174.8608
+      },
+      {
+        "id": 108,
+        "x": 2302.72,
+        "y": 2129.0063
+      },
+      {
+        "id": 109,
+        "x": 2323.1846,
+        "y": 2190.2402
+      }
+    ],
+    "finalHp": [
+      {
+        "id": 106,
+        "hp": 1000
+      },
+      {
+        "id": 107,
+        "hp": 1000
+      },
+      {
+        "id": 108,
+        "hp": 1000
+      },
+      {
+        "id": 109,
+        "hp": 812.7999
+      }
+    ],
+    "impacts": [
+      {
+        "tick": 1,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 31.20001220703125
+      },
+      {
+        "tick": 1,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 31.20001220703125
+      },
+      {
+        "tick": 1,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 31.20001220703125
+      },
+      {
+        "tick": 65,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 31.20001220703125
+      },
+      {
+        "tick": 65,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 31.20001220703125
+      },
+      {
+        "tick": 65,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 31.20001220703125
+      }
+    ]
+  },
+  {
+    "name": "frequency",
+    "cards": [
+      [
+        "autocomplete.wave.043",
+        1
+      ],
+      [
+        "autocomplete.wave.049",
+        1
+      ]
+    ],
+    "enemy": "reptiloid",
+    "initialTick": 0,
+    "control": {
+      "106": 193,
+      "107": 193,
+      "108": 193
+    },
+    "positions": [
+      {
+        "id": 106,
+        "x": 2300,
+        "y": 2160
+      },
+      {
+        "id": 107,
+        "x": 2283.7778,
+        "y": 2174.8608
+      },
+      {
+        "id": 108,
+        "x": 2302.72,
+        "y": 2129.0063
+      },
+      {
+        "id": 109,
+        "x": 2323.1846,
+        "y": 2190.2402
+      }
+    ],
+    "finalHp": [
+      {
+        "id": 106,
+        "hp": 1000
+      },
+      {
+        "id": 107,
+        "hp": 1000
+      },
+      {
+        "id": 108,
+        "hp": 1000
+      },
+      {
+        "id": 109,
+        "hp": 856
+      }
+    ],
+    "impacts": [
+      {
+        "tick": 1,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 24
+      },
+      {
+        "tick": 1,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 24
+      },
+      {
+        "tick": 1,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 24
+      },
+      {
+        "tick": 53,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 24
+      },
+      {
+        "tick": 53,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 24
+      },
+      {
+        "tick": 53,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 24
+      }
+    ]
+  },
+  {
+    "name": "distributed",
+    "cards": [
+      [
+        "autocomplete.wave.043",
+        1
+      ],
+      [
+        "autocomplete.wave.051",
+        1
+      ]
+    ],
+    "enemy": "reptiloid",
+    "initialTick": 0,
+    "control": {
+      "106": 193,
+      "107": 193,
+      "108": 193
+    },
+    "positions": [
+      {
+        "id": 106,
+        "x": 2300,
+        "y": 2160
+      },
+      {
+        "id": 107,
+        "x": 2283.7778,
+        "y": 2174.8608
+      },
+      {
+        "id": 108,
+        "x": 2302.72,
+        "y": 2129.0063
+      },
+      {
+        "id": 109,
+        "x": 2323.1846,
+        "y": 2190.2402
+      }
+    ],
+    "finalHp": [
+      {
+        "id": 106,
+        "hp": 1000
+      },
+      {
+        "id": 107,
+        "hp": 1000
+      },
+      {
+        "id": 108,
+        "hp": 1000
+      },
+      {
+        "id": 109,
+        "hp": 841.59985
+      }
+    ],
+    "impacts": [
+      {
+        "tick": 1,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 26.4000244140625
+      },
+      {
+        "tick": 1,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 26.4000244140625
+      },
+      {
+        "tick": 1,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 26.4000244140625
+      },
+      {
+        "tick": 65,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 26.4000244140625
+      },
+      {
+        "tick": 65,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 26.4000244140625
+      },
+      {
+        "tick": 65,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 26.4000244140625
+      }
+    ]
+  },
+  {
+    "name": "elite",
+    "cards": [
+      [
+        "autocomplete.wave.043",
+        1
+      ]
+    ],
+    "enemy": "much",
+    "initialTick": 0,
+    "control": {
+      "106": 97,
+      "107": 97,
+      "108": 97
+    },
+    "positions": [
+      {
+        "id": 106,
+        "x": 2300,
+        "y": 2160
+      },
+      {
+        "id": 107,
+        "x": 2255.7578,
+        "y": 2200.5295
+      },
+      {
+        "id": 108,
+        "x": 2307.4182,
+        "y": 2075.4722
+      },
+      {
+        "id": 109,
+        "x": 2363.231,
+        "y": 2242.4734
+      }
+    ],
+    "finalHp": [
+      {
+        "id": 106,
+        "hp": 1000
+      },
+      {
+        "id": 107,
+        "hp": 1000
+      },
+      {
+        "id": 108,
+        "hp": 1000
+      },
+      {
+        "id": 109,
+        "hp": 856
+      }
+    ],
+    "impacts": [
+      {
+        "tick": 1,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 24
+      },
+      {
+        "tick": 1,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 24
+      },
+      {
+        "tick": 1,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 24
+      },
+      {
+        "tick": 65,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 24
+      },
+      {
+        "tick": 65,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 24
+      },
+      {
+        "tick": 65,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 24
+      }
+    ]
+  },
+  {
+    "name": "elite-full-leak",
+    "cards": [
+      [
+        "autocomplete.wave.043",
+        1
+      ],
+      [
+        "common.wave.004",
+        5
+      ]
+    ],
+    "enemy": "much",
+    "initialTick": 0,
+    "control": {
+      "106": 97,
+      "107": 97,
+      "108": 97
+    },
+    "positions": [
+      {
+        "id": 106,
+        "x": 2300,
+        "y": 2160
+      },
+      {
+        "id": 107,
+        "x": 2255.7578,
+        "y": 2200.5295
+      },
+      {
+        "id": 108,
+        "x": 2307.4182,
+        "y": 2075.4722
+      },
+      {
+        "id": 109,
+        "x": 2363.231,
+        "y": 2242.4734
+      }
+    ],
+    "finalHp": [
+      {
+        "id": 106,
+        "hp": 1000
+      },
+      {
+        "id": 107,
+        "hp": 1000
+      },
+      {
+        "id": 108,
+        "hp": 1000
+      },
+      {
+        "id": 109,
+        "hp": 712
+      }
+    ],
+    "impacts": [
+      {
+        "tick": 1,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 48
+      },
+      {
+        "tick": 1,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 48
+      },
+      {
+        "tick": 1,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 48
+      },
+      {
+        "tick": 65,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 48
+      },
+      {
+        "tick": 65,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 48
+      },
+      {
+        "tick": 65,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 48
+      }
+    ]
+  },
+  {
+    "name": "elite-half-inheritance",
+    "cards": [
+      [
+        "autocomplete.wave.043",
+        1
+      ],
+      [
+        "common.wave.004",
+        5
+      ],
+      [
+        "autocomplete.wave.052",
+        1
+      ]
+    ],
+    "enemy": "much",
+    "initialTick": 0,
+    "control": {
+      "106": 97,
+      "107": 97,
+      "108": 97
+    },
+    "positions": [
+      {
+        "id": 106,
+        "x": 2300,
+        "y": 2160
+      },
+      {
+        "id": 107,
+        "x": 2255.7578,
+        "y": 2200.5295
+      },
+      {
+        "id": 108,
+        "x": 2307.4182,
+        "y": 2075.4722
+      },
+      {
+        "id": 109,
+        "x": 2363.231,
+        "y": 2242.4734
+      }
+    ],
+    "finalHp": [
+      {
+        "id": 106,
+        "hp": 1000
+      },
+      {
+        "id": 107,
+        "hp": 1000
+      },
+      {
+        "id": 108,
+        "hp": 1000
+      },
+      {
+        "id": 109,
+        "hp": 712
+      }
+    ],
+    "impacts": [
+      {
+        "tick": 1,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 48
+      },
+      {
+        "tick": 1,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 48
+      },
+      {
+        "tick": 1,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 48
+      },
+      {
+        "tick": 65,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 48
+      },
+      {
+        "tick": 65,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 48
+      },
+      {
+        "tick": 65,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 48
+      }
+    ]
+  },
+  {
+    "name": "opening-leak",
+    "cards": [
+      [
+        "autocomplete.wave.043",
+        1
+      ],
+      [
+        "common.wave.006",
+        4
+      ]
+    ],
+    "enemy": "reptiloid",
+    "initialTick": 0,
+    "control": {
+      "106": 193,
+      "107": 193,
+      "108": 193
+    },
+    "positions": [
+      {
+        "id": 106,
+        "x": 2300,
+        "y": 2160
+      },
+      {
+        "id": 107,
+        "x": 2283.7778,
+        "y": 2174.8608
+      },
+      {
+        "id": 108,
+        "x": 2302.72,
+        "y": 2129.0063
+      },
+      {
+        "id": 109,
+        "x": 2323.1846,
+        "y": 2190.2402
+      }
+    ],
+    "finalHp": [
+      {
+        "id": 106,
+        "hp": 1000
+      },
+      {
+        "id": 107,
+        "hp": 1000
+      },
+      {
+        "id": 108,
+        "hp": 1000
+      },
+      {
+        "id": 109,
+        "hp": 712
+      }
+    ],
+    "impacts": [
+      {
+        "tick": 1,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 48
+      },
+      {
+        "tick": 1,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 48
+      },
+      {
+        "tick": 1,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 48
+      },
+      {
+        "tick": 65,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 48
+      },
+      {
+        "tick": 65,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 48
+      },
+      {
+        "tick": 65,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 48
+      }
+    ]
+  },
+  {
+    "name": "opening-half-inheritance",
+    "cards": [
+      [
+        "autocomplete.wave.043",
+        1
+      ],
+      [
+        "common.wave.006",
+        4
+      ],
+      [
+        "autocomplete.wave.052",
+        1
+      ]
+    ],
+    "enemy": "reptiloid",
+    "initialTick": 0,
+    "control": {
+      "106": 193,
+      "107": 193,
+      "108": 193
+    },
+    "positions": [
+      {
+        "id": 106,
+        "x": 2300,
+        "y": 2160
+      },
+      {
+        "id": 107,
+        "x": 2283.7778,
+        "y": 2174.8608
+      },
+      {
+        "id": 108,
+        "x": 2302.72,
+        "y": 2129.0063
+      },
+      {
+        "id": 109,
+        "x": 2323.1846,
+        "y": 2190.2402
+      }
+    ],
+    "finalHp": [
+      {
+        "id": 106,
+        "hp": 1000
+      },
+      {
+        "id": 107,
+        "hp": 1000
+      },
+      {
+        "id": 108,
+        "hp": 1000
+      },
+      {
+        "id": 109,
+        "hp": 712
+      }
+    ],
+    "impacts": [
+      {
+        "tick": 1,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 48
+      },
+      {
+        "tick": 1,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 48
+      },
+      {
+        "tick": 1,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 48
+      },
+      {
+        "tick": 65,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 48
+      },
+      {
+        "tick": 65,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 48
+      },
+      {
+        "tick": 65,
+        "attack": "impact",
+        "executor": 1,
+        "target": 109,
+        "hp": 48
+      }
+    ]
+  }
+]
