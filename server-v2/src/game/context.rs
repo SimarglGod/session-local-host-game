@@ -729,7 +729,6 @@ impl Player {
         for e in enemies.iter_mut().filter(|e| e.hp > 0.) {
             e.status.exposed = 0.;
             e.status.suppressed = 0.;
-            e.status.interval = 0;
             let d = (e.x - self.x).hypot(e.y - self.y);
             if shrink && d <= peak + e.r && (self.legend(3) + self.skill(60) > 0) {
                 e.impact(
@@ -744,7 +743,7 @@ impl Player {
             }
             e.status.exposed = 0.15 * self.skill(43) as f32;
             e.status.suppressed = (0.08 * self.skill(42) as f32).min(0.8);
-            e.status.interval = (3 * self.skill(45)).min(9);
+            e.status.aura_interval = ((3 * self.skill(45)).min(9), now + 1);
             if self.skill(41) > 0 {
                 e.status.slow_until = now + 2;
                 e.status.slow = 0.1 * self.skill(41) as f32;

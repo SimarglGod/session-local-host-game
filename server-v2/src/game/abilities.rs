@@ -388,7 +388,7 @@ impl Game {
                     && e.hp > 0.
                     && now >= e.status.stun
                     && now >= e.signal.until
-                    && (e.status.interval == 0 || now / 128 % 10 >= e.status.interval)
+                    && now / 128 % 10 >= e.status.attack_penalty(now)
             }) {
                 if let Some(p) = self
                     .players

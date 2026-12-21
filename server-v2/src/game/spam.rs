@@ -39,19 +39,32 @@ pub(super) struct Status {
     pub resonance: f32,
     pub suppressed: f32,
     pub interval: u32,
+    pub aura_interval: (u32, u32),
     pub slow_until: u32,
     pub slow: f32,
     pub burning: u32,
     pub source: u32,
 }
 impl Status {
-    pub fn attack_interval(&self, base: u32) -> u32 {
-        if self.interval == 0 {
+    pub fn attack_penalty(&self, now: u32) -> u32 {
+        let local = if now < self.aura_interval.1 {
+            self.aura_interval.0
+        } else {
+            0
+        };
+        // One attack-rate condition. Preserve the stronger effect without
+        // erasing the lasting front mark when the enemy leaves an aura.
+        self.interval.max(local)
+    }
+
+    pub fn attack_interval(&self, now: u32, base: u32) -> u32 {
+        let penalty = self.attack_penalty(now);
+        if penalty == 0 {
             return base;
         }
         // Each stored point removes a tenth of attack frequency, not of delay.
         (base as u64 * 10)
-            .div_ceil((10 - self.interval.min(9)) as u64)
+            .div_ceil((10 - penalty.min(9)) as u64)
             .min(u32::MAX as u64) as u32
     }
 

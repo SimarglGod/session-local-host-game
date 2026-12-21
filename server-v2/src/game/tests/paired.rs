@@ -630,7 +630,7 @@ fn projection(g: &Game) -> Value {
         row["healing_factor"] = json!(e.condition.healing(g.tick));
         row["armor_factor"] = json!(e.condition.armor(g.tick));
         row["attack_ticks"] = json!(e.condition.interval(g.tick, HZ));
-        row["interval_penalty"] = json!(e.status.interval);
+        row["interval_penalty"] = json!(e.status.attack_penalty(g.tick));
     }
     // Exclude the grant and raw shop modifiers themselves. The computed
     // characteristics, cooldowns, objects, hit events and scores remain.
