@@ -1,0 +1,226 @@
+[
+  {
+    "before": {
+      "session": 8,
+      "tick": 384,
+      "wave": 1,
+      "phase": "shop",
+      "id": 1,
+      "role": 2,
+      "wallet": 0,
+      "choice": {
+        "id": 120,
+        "choices": [
+          "common.shop.001",
+          "common.shop.025",
+          "common.shop.021"
+        ],
+        "preview": {
+          "common.shop.001": [
+            [
+              "Обычные ×",
+              1,
+              1.06
+            ],
+            [
+              "Элита ×",
+              1,
+              1.06
+            ],
+            [
+              "Боссы ×",
+              1,
+              1.06
+            ]
+          ],
+          "common.shop.021": [
+            [
+              "Темп ×",
+              1,
+              1.08
+            ]
+          ],
+          "common.shop.025": [
+            [
+              "ПКМ, с",
+              12,
+              10.921875
+            ]
+          ]
+        }
+      },
+      "vote": null,
+      "ballot": [],
+      "projects": [],
+      "levels": {
+        "context.wave.001": 1
+      },
+      "secondary": 833,
+      "boss": null,
+      "resumes": 0
+    },
+    "after": {
+      "session": 8,
+      "tick": 384,
+      "wave": 1,
+      "phase": "shop",
+      "id": 1,
+      "role": 2,
+      "wallet": 0,
+      "choice": {
+        "id": 120,
+        "choices": [
+          "common.shop.001",
+          "common.shop.025",
+          "common.shop.021"
+        ],
+        "preview": {
+          "common.shop.001": [
+            [
+              "Обычные ×",
+              1,
+              1.06
+            ],
+            [
+              "Элита ×",
+              1,
+              1.06
+            ],
+            [
+              "Боссы ×",
+              1,
+              1.06
+            ]
+          ],
+          "common.shop.021": [
+            [
+              "Темп ×",
+              1,
+              1.08
+            ]
+          ],
+          "common.shop.025": [
+            [
+              "ПКМ, с",
+              12,
+              10.921875
+            ]
+          ]
+        }
+      },
+      "vote": null,
+      "ballot": [],
+      "projects": [],
+      "levels": {
+        "context.wave.001": 1
+      },
+      "secondary": 833,
+      "boss": null,
+      "resumes": 1
+    }
+  },
+  {
+    "before": {
+      "session": 8,
+      "tick": 1696,
+      "wave": 3,
+      "phase": "vote",
+      "id": 1,
+      "role": 2,
+      "wallet": 350,
+      "choice": null,
+      "vote": null,
+      "ballot": [
+        14,
+        2,
+        12
+      ],
+      "projects": [],
+      "levels": {
+        "common.shop.025": 1,
+        "context.wave.001": 1,
+        "context.wave.047": 1,
+        "context.wave.054": 1
+      },
+      "secondary": 2298,
+      "boss": null,
+      "resumes": 0
+    },
+    "after": {
+      "session": 8,
+      "tick": 1696,
+      "wave": 3,
+      "phase": "vote",
+      "id": 1,
+      "role": 2,
+      "wallet": 350,
+      "choice": null,
+      "vote": null,
+      "ballot": [
+        14,
+        2,
+        12
+      ],
+      "projects": [],
+      "levels": {
+        "common.shop.025": 1,
+        "context.wave.001": 1,
+        "context.wave.047": 1,
+        "context.wave.054": 1
+      },
+      "secondary": 2298,
+      "boss": null,
+      "resumes": 1
+    }
+  },
+  {
+    "before": {
+      "session": 8,
+      "tick": 1828,
+      "wave": 4,
+      "phase": "practice",
+      "id": 1,
+      "role": 2,
+      "wallet": 350,
+      "choice": null,
+      "vote": 14,
+      "ballot": [],
+      "projects": [
+        14
+      ],
+      "levels": {
+        "common.shop.025": 1,
+        "context.wave.001": 1,
+        "context.wave.047": 1,
+        "context.wave.054": 1
+      },
+      "secondary": 2298,
+      "boss": 266,
+      "resumes": 1
+    },
+    "after": {
+      "session": 8,
+      "tick": 1836,
+      "wave": 4,
+      "phase": "practice",
+      "id": 1,
+      "role": 2,
+      "wallet": 350,
+      "choice": null,
+      "vote": 14,
+      "ballot": [],
+      "projects": [
+        14
+      ],
+      "levels": {
+        "common.shop.025": 1,
+        "context.wave.001": 1,
+        "context.wave.047": 1,
+        "context.wave.054": 1
+      },
+      "secondary": 2298,
+      "boss": 266,
+      "resumes": 2
+    }
+  }
+]
