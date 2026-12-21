@@ -285,6 +285,69 @@ fn dose_twelve_heals_once_damage_and_mutations_stay_single() {
     assert_eq!(g.players[&1].kit.hits, 1);
 }
 #[test]
+fn patcher_dose_cards_only_scale_the_single_shot_treatment() {
+    let extra = "patcher.wave.049";
+    let concentrate = "patcher.wave.050";
+    let perfect = "patcher.boss.003";
+    let cases: [(&[(&str, u32)], u32); 5] = [
+        (&[], 1),
+        (&[(extra, 5)], 2),
+        (&[(concentrate, 1)], 2),
+        (&[(perfect, 1)], 3),
+        (&[(extra, 5), (concentrate, 1), (perfect, 1)], 12),
+    ];
+    let run = |levels: &[(&str, u32)], seed| {
+        let mut g = fixture(7);
+        g.rng = StdRng::seed_from_u64(seed);
+        for &(id, level) in levels {
+            give(&mut g, id, level);
+        }
+        let mut ally = Player {
+            id: 2,
+            class: Some(0),
+            online: true,
+            ..Default::default()
+        };
+        ally.spawn([1860., 2050.]);
+        ally.hp = 15.;
+        g.players.insert(2, ally);
+        enemy(&mut g, 1980.);
+        let p = g.players.get_mut(&1).unwrap();
+        p.secondary = true;
+        p.control.press = true;
+        for _ in 0..20 {
+            g.tick += 1;
+            g.specialists();
+        }
+        let p = &g.players[&1];
+        assert_eq!(
+            (p.ammo, p.kit.hits, g.players[&2].kit.mutations),
+            (29, 1, 1)
+        );
+        assert_eq!(10_000. - g.enemies[0].hp, 9.);
+        g.players[&2].hp - 15.
+    };
+    let mut rows = vec![];
+    for (levels, dose) in cases {
+        let heal = run(levels, 211);
+        assert_eq!(heal, 4. * dose as f32);
+        rows.push(json!({"levels":levels,"dose":dose,"healed_once":heal,"damage":9,"ammo_spent":1,"mutations":1}));
+    }
+    let draws: Vec<_> = (1..=16).map(|seed| run(&[(extra, 1)], seed)).collect();
+    assert!(draws.iter().all(|h| matches!(*h, 4. | 8.)));
+    assert!(draws.contains(&4.) && draws.contains(&8.));
+    if let Some(dir) = std::env::var_os("FINISH_EVIDENCE") {
+        std::fs::write(
+            std::path::PathBuf::from(dir).join("patcher-dose-cards.json"),
+            serde_json::to_string_pretty(&json!({"paired":rows,"level_one_seeds_1_to_16":draws}))
+                .unwrap()
+                + "\n",
+        )
+        .unwrap();
+    }
+}
+
+#[test]
 fn rewind_requires_history_and_preserves_resources() {
     let mut g = fixture(7);
     g.players.get_mut(&1).unwrap().shift = true;

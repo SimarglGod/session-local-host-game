@@ -1,0 +1,90 @@
+{
+  "level_one_seeds_1_to_16": [
+    4.0,
+    4.0,
+    8.0,
+    4.0,
+    4.0,
+    4.0,
+    8.0,
+    4.0,
+    4.0,
+    8.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0
+  ],
+  "paired": [
+    {
+      "ammo_spent": 1,
+      "damage": 9,
+      "dose": 1,
+      "healed_once": 4.0,
+      "levels": [],
+      "mutations": 1
+    },
+    {
+      "ammo_spent": 1,
+      "damage": 9,
+      "dose": 2,
+      "healed_once": 8.0,
+      "levels": [
+        [
+          "patcher.wave.049",
+          5
+        ]
+      ],
+      "mutations": 1
+    },
+    {
+      "ammo_spent": 1,
+      "damage": 9,
+      "dose": 2,
+      "healed_once": 8.0,
+      "levels": [
+        [
+          "patcher.wave.050",
+          1
+        ]
+      ],
+      "mutations": 1
+    },
+    {
+      "ammo_spent": 1,
+      "damage": 9,
+      "dose": 3,
+      "healed_once": 12.0,
+      "levels": [
+        [
+          "patcher.boss.003",
+          1
+        ]
+      ],
+      "mutations": 1
+    },
+    {
+      "ammo_spent": 1,
+      "damage": 9,
+      "dose": 12,
+      "healed_once": 48.0,
+      "levels": [
+        [
+          "patcher.wave.049",
+          5
+        ],
+        [
+          "patcher.wave.050",
+          1
+        ],
+        [
+          "patcher.boss.003",
+          1
+        ]
+      ],
+      "mutations": 1
+    }
+  ]
+}
