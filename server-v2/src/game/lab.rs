@@ -22,6 +22,31 @@ pub struct Scenario {
     pub stationary: bool,
 }
 impl Game {
+    /// Engine-only diagnostics for the offline campaign example; not a network command.
+    pub fn start_offline_combat_trace(&mut self) {
+        self.journal.trace = Some(Default::default());
+        self.journal.dropped = 0;
+    }
+
+    /// Drain the private trace without changing snapshots, RNG, or combat state.
+    pub fn drain_offline_combat_trace(&mut self) -> (u64, Vec<Value>) {
+        let dropped = std::mem::take(&mut self.journal.dropped);
+        let rows = self
+            .journal
+            .trace
+            .as_mut()
+            .map_or_else(Vec::new, |rows| rows.drain(..).collect());
+        (dropped, rows)
+    }
+
+    pub fn offline_talent_levels(&self) -> Value {
+        json!(
+            self.players
+                .values()
+                .map(|p| json!({"id":p.id,"levels":p.levels}))
+                .collect::<Vec<_>>()
+        )
+    }
     pub(super) fn check_lab(&self, id: u32) -> Result<()> {
         if id != self.host {
             return Err("host_only");

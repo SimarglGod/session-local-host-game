@@ -293,15 +293,12 @@ impl Game {
             }
             agents::orders(units, p, &team, now, &mut self.next, &self.map, capacity);
         }
-        let army = units
-            .iter()
-            .filter(|u| !u.turret && u.until == 0 && u.hp > 0.)
-            .count();
+        let army = units.iter().filter(|u| u.regular() && u.hp > 0.).count();
         for u in units.iter_mut().filter(|u| !u.turret) {
             let owner = &self.players[&u.owner];
             let formation = 1.
                 + 0.10
-                    * army.saturating_sub(usize::from(u.until == 0)) as f32
+                    * army.saturating_sub(usize::from(u.regular())) as f32
                     * owner.level("orchestrator.boss.002") as f32
                 + 0.50
                     * owner.kit.slots.saturating_sub(army).min(4) as f32
@@ -415,21 +412,26 @@ impl Game {
             {
                 continue;
             }
-            u.cooldown += 1.;
+            // Retain every due volley at high frequencies. Only the current
+            // tick's progress can be due when the target re-enters range.
+            let volleys = (-u.cooldown).ceil().max(1.) as u32;
+            u.cooldown += volleys as f32;
             let damage = damage * (1. + u.aura.damage) / (1. + owner.stats.aura.damage)
                 * formation
                 * (1. + 0.2 * owner.project(5));
-            agents::attack(
-                u,
-                owner,
-                e,
-                &mut self.field.agent_shots,
-                now,
-                damage,
-                range,
-                &mut self.rng,
-                &mut self.next,
-            );
+            for _ in 0..volleys {
+                agents::attack(
+                    u,
+                    owner,
+                    e,
+                    &mut self.field.agent_shots,
+                    now,
+                    damage,
+                    range,
+                    &mut self.rng,
+                    &mut self.next,
+                );
+            }
         }
         self.agent_shots();
     }

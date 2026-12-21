@@ -851,6 +851,127 @@ fn piercing_contacts_are_ordered_once_per_target_and_independent_of_the_shooter(
 }
 
 #[test]
+fn formation_bonuses_count_only_regular_places_for_health_and_fire() {
+    for (talent, multiplier) in [
+        ("orchestrator.boss.002", 1.10f32),
+        ("orchestrator.boss.006", 2.50f32),
+    ] {
+        for specials in [false, true] {
+            let mut g = fixture(3);
+            give(&mut g, talent, 1);
+            place(&mut g, 0, 100.);
+            g.tick += 1;
+            place(&mut g, 0, 125.);
+            let standard: Vec<_> = g.field.units.iter().map(|u| u.id).collect();
+            assert_eq!(standard.len(), 2);
+            if specials {
+                give(&mut g, "orchestrator.boss.010", 1);
+                give(&mut g, "orchestrator.boss.011", 1);
+            }
+            enemy(&mut g, 2190.);
+            g.players.get_mut(&1).unwrap().control.press = false;
+            g.tick += 1;
+            g.specialists();
+            assert_eq!(g.field.units.len(), if specials { 5 } else { 2 });
+            for u in g.field.units.iter().filter(|u| standard.contains(&u.id)) {
+                assert!(
+                    (u.max_hp - 100. * multiplier).abs() < 0.001,
+                    "{talent}, specials={specials}, HP {}",
+                    u.max_hp
+                );
+                let shot = g
+                    .field
+                    .agent_shots
+                    .iter()
+                    .find(|s| serde_json::to_value(s).unwrap()["agent"] == u.id)
+                    .unwrap();
+                assert!(
+                    (shot.damage() - 12. * multiplier).abs() < 0.001,
+                    "{talent}, specials={specials}, raw damage {}",
+                    shot.damage()
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn agent_cadence_keeps_multiple_volleys_per_tick_without_banking() {
+    for (tonic, expected) in [(0., 2), (63., 96), (127., 192)] {
+        let mut g = fixture(3);
+        g.players.get_mut(&1).unwrap().stats.tonic.rate = tonic;
+        place(&mut g, 0, 100.);
+        g.players.get_mut(&1).unwrap().control.press = false;
+        // A missing target must not bank the time of multiple seconds.
+        for _ in 0..2 * HZ {
+            g.tick += 1;
+            g.specialists();
+        }
+        enemy(&mut g, 2120.);
+        let first = g.next;
+        for _ in 0..HZ {
+            g.tick += 1;
+            g.specialists();
+        }
+        assert_eq!(g.next - first, expected, "tonic={tonic}");
+    }
+}
+
+#[test]
+fn plasma_transfer_obeys_the_recipient_cap_without_copying() {
+    for (transfer, saturation, unlimited, expected) in [
+        (false, 0, 0, 45),
+        (true, 0, 0, 50),
+        (true, 1, 0, 100),
+        (true, 1, 1, 125),
+    ] {
+        let mut g = fixture(3);
+        give(&mut g, "orchestrator.wave.050", 1);
+        if transfer {
+            give(&mut g, "orchestrator.wave.060", 1);
+        }
+        if saturation > 0 {
+            give(&mut g, "orchestrator.wave.051", saturation);
+        }
+        if unlimited > 0 {
+            give(&mut g, "orchestrator.wave.053", unlimited);
+        }
+        for x in [1990., 2010., 2050., 2250.] {
+            enemy(&mut g, x);
+        }
+        let targets: Vec<_> = g.enemies.iter().map(|e| e.id).collect();
+        for (i, stacks) in [40, 40, 45].into_iter().enumerate() {
+            g.field.plasma.insert(targets[i], stacks);
+        }
+        for donor in &mut g.enemies[..2] {
+            donor.hp = 0.;
+        }
+        g.tick = 1;
+        g.plasma();
+        assert_eq!(
+            g.field.plasma,
+            [(targets[2], expected)].into_iter().collect(),
+            "saturation={saturation}, unlimited={unlimited}"
+        );
+        g.tick = 2;
+        g.plasma();
+        assert_eq!(
+            g.field.plasma,
+            [(targets[2], expected)].into_iter().collect()
+        );
+        g.enemies[2].hp = 0.;
+        g.tick = 3;
+        g.plasma();
+        let expected = if transfer {
+            [(targets[3], expected)].into_iter().collect()
+        } else {
+            BTreeMap::new()
+        };
+        assert_eq!(g.field.plasma, expected);
+    }
+}
+
+#[test]
 fn fifth_shot_has_its_own_plasma_and_direct_damage() {
     let mut g = fixture(3);
     give(&mut g, "orchestrator.wave.013", 4);

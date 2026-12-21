@@ -64,7 +64,7 @@ impl Unit {
     fn frenzy_active(&self, t: u32) -> bool {
         self.agent.frenzy > t
     }
-    fn regular(&self) -> bool {
+    pub(super) fn regular(&self) -> bool {
         !self.turret && self.until == 0 && self.agent.special == 0
     }
 }
@@ -233,21 +233,23 @@ pub(super) fn orders(
         p.army.shift = t + p.ability_ticks(true)
     }
 }
+fn plasma_cap(p: &Player) -> u32 {
+    if p.skill(53) > 0 {
+        u32::MAX
+    } else {
+        50u32.saturating_add(50u32.saturating_mul(p.skill(51)))
+    }
+}
 fn plasma(p: &Player, id: u32, stacks: &mut BTreeMap<u32, u32>, layers: u32) {
     if layers == 0 {
         return;
     }
     let count = stacks.entry(id).or_default();
-    let cap = if p.skill(53) > 0 {
-        u32::MAX
-    } else {
-        50 + 50 * p.skill(51)
-    };
     *count = count
         .saturating_add(
             layers + p.skill(52) + 3 * p.skill(88) + if *count > 0 { p.skill(62) } else { 0 },
         )
-        .min(cap);
+        .min(plasma_cap(p));
 }
 #[derive(Serialize)]
 pub(in crate::game) struct AgentShot {
@@ -740,7 +742,7 @@ impl Game {
                 })
             {
                 let dest = self.field.plasma.entry(e.id).or_default();
-                *dest = dest.saturating_add(n);
+                *dest = dest.saturating_add(n).min(plasma_cap(p));
             }
         }
     }

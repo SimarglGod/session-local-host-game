@@ -1,7 +1,7 @@
 //! Executable campaign survey uses only real commands and intermission choices.
 use serde_json::{Value, json};
 use session_server::game::{Command, Game, HZ};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 const PARTY: [&str; 8] = [
     "context",
     "spammer",
@@ -93,6 +93,118 @@ impl ExamAudit {
     }
 }
 
+#[derive(Default)]
+struct SourceDamage {
+    hits: u64,
+    lost_hp: f64,
+    absorbed: f64,
+    largest_raw: f64,
+    largest_hp: f64,
+    executors: BTreeSet<u64>,
+}
+
+#[derive(Default)]
+struct ExamTrace {
+    boss: Option<u64>,
+    opening_hp: Option<f64>,
+    drops: u64,
+    damage: BTreeMap<(u64, String), SourceDamage>,
+    levels: Option<Value>,
+}
+
+impl ExamTrace {
+    fn start(&mut self, g: &mut Game, view: &Value) {
+        if self.boss.is_some() {
+            return;
+        }
+        let Some(boss) = view["enemies"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|e| e["art"] == "chistoe_zlo")
+        else {
+            return;
+        };
+        self.boss = boss["id"].as_u64();
+        self.opening_hp = boss["hp"].as_f64();
+        self.levels = Some(g.offline_talent_levels());
+        g.start_offline_combat_trace();
+    }
+
+    fn collect(&mut self, dropped: u64, rows: Vec<Value>) {
+        self.drops += dropped;
+        let Some(boss) = self.boss else { return };
+        for row in rows {
+            if row["kind"] != "impact" || row["target"].as_u64() != Some(boss) {
+                continue;
+            }
+            let hp = row["hp"].as_f64().unwrap();
+            let shield = row["shield"].as_f64().unwrap();
+            if hp + shield <= 0. {
+                continue;
+            }
+            let key = (
+                row["owner"].as_u64().unwrap(),
+                row["attack"].as_str().unwrap().to_owned(),
+            );
+            let stat = self.damage.entry(key).or_default();
+            stat.hits += 1;
+            stat.lost_hp += hp;
+            stat.absorbed += shield;
+            stat.largest_raw = stat.largest_raw.max(row["raw"].as_f64().unwrap());
+            stat.largest_hp = stat.largest_hp.max(hp);
+            stat.executors.insert(row["executor"].as_u64().unwrap());
+        }
+    }
+
+    fn result(&self) -> Option<Value> {
+        let boss = self.boss?;
+        let damage: Vec<_> = self.damage.iter().map(|((owner,attack), d)| json!({
+            "owner":owner,"attack":attack,"hits":d.hits,"lost_hp":d.lost_hp,
+            "absorbed_shield":d.absorbed,"largest_raw":d.largest_raw,"largest_hp":d.largest_hp,
+            "executor_ids":d.executors.len(),
+        })).collect();
+        Some(json!({"boss":boss,"opening_sample_hp":self.opening_hp,
+            "dropped_rows":self.drops,"talents":self.levels,"by_attack":damage}))
+    }
+}
+
+#[test]
+fn exam_trace_separates_agent_and_plasma_and_counts_only_actual_losses() {
+    let mut trace = ExamTrace {
+        boss: Some(98),
+        ..Default::default()
+    };
+    let impact = |kind, target, hp, shield, executor| {
+        json!({"kind":"impact","owner":5,
+        "attack":kind,"target":target,"hp":hp,"shield":shield,"raw":500., "executor":executor})
+    };
+    trace.collect(
+        0,
+        vec![
+            impact("agent", 98, 55., 10., 11),
+            impact("plasma", 98, 4., 0., 5),
+            impact("agent", 97, 10., 0., 11),
+            impact("agent", 98, 0., 0., 12),
+        ],
+    );
+    trace.collect(
+        0,
+        vec![
+            impact("agent", 98, 7., 0., 11),
+            impact("agent", 98, 6., 0., 12),
+        ],
+    );
+    let result = trace.result().unwrap();
+    let rows = result["by_attack"].as_array().unwrap();
+    assert_eq!(rows.len(), 2);
+    assert_eq!(rows[0]["lost_hp"], 68.);
+    assert_eq!(rows[0]["absorbed_shield"], 10.);
+    assert_eq!(rows[0]["executor_ids"], 2);
+    assert_eq!(rows[0]["hits"], 3);
+    assert_eq!(rows[1]["lost_hp"], 4.);
+}
+
 #[test]
 fn exam_audit_counts_overlapping_snapshots_once() {
     let mut audit = ExamAudit::default();
@@ -114,7 +226,7 @@ fn exam_audit_counts_overlapping_snapshots_once() {
     assert_eq!(result["by_owner"][1]["credited_damage"].as_f64(), Some(7.));
 }
 
-fn campaign(map: &str, party: &[&str], difficulty: u8, diagnostics: bool) -> Value {
+fn campaign(map: &str, party: &[&str], difficulty: u8, diagnostics: bool, detailed: bool) -> Value {
     let size = party.len();
     let mut g = Game::default();
     for id in 1..=size as u32 {
@@ -142,6 +254,7 @@ fn campaign(map: &str, party: &[&str], difficulty: u8, diagnostics: bool) -> Val
     let mut choices = 0;
     let mut side = 0;
     let mut exam = ExamAudit::default();
+    let mut trace = ExamTrace::default();
 
     let mut kills = vec![];
     let priority = |k: &str, hp: u64| {
@@ -173,6 +286,10 @@ fn campaign(map: &str, party: &[&str], difficulty: u8, diagnostics: bool) -> Val
             last_wave = wave;
             start = g.tick;
             assert_eq!(g.run.projects.len() as u32, wave / 4);
+            if detailed && wave == 36 {
+                let view = g.snapshot();
+                trace.start(&mut g, &view);
+            }
         }
         if g.phase == "reward" && waves.len() < wave as usize {
             assert_eq!(g.run.remaining, 0);
@@ -308,6 +425,10 @@ fn campaign(map: &str, party: &[&str], difficulty: u8, diagnostics: bool) -> Val
             }
         }
         g.step();
+        if trace.boss.is_some() {
+            let (dropped, rows) = g.drain_offline_combat_trace();
+            trace.collect(dropped, rows);
+        }
     }
 
     {
@@ -367,6 +488,9 @@ fn campaign(map: &str, party: &[&str], difficulty: u8, diagnostics: bool) -> Val
             result["diagnostics"] = json!({"critical_zero":critical_zero,
                 "all_players_zero":all_players_zero,"exam":exam.result(party)});
         }
+        if let Some(data) = trace.result() {
+            result["exam_trace"] = data;
+        }
         result
     }
 }
@@ -374,6 +498,7 @@ fn campaign(map: &str, party: &[&str], difficulty: u8, diagnostics: bool) -> Val
 fn main() {
     let path = std::env::args().nth(1).expect("output JSON");
     let diagnostics = std::env::var_os("SESSION_AUDIT_DIAGNOSTICS").is_some();
+    let detailed = std::env::var_os("SESSION_AUDIT_EXAM_TRACE").is_some();
     let map_filter = std::env::var("SESSION_AUDIT_MAP").ok();
     let size_filter = std::env::var("SESSION_AUDIT_PARTY")
         .ok()
@@ -398,7 +523,9 @@ fn main() {
     for chunk in rows.chunks(4) {
         let jobs: Vec<_> = chunk
             .iter()
-            .map(|&(d, m, n)| std::thread::spawn(move || campaign(m, &PARTY[..n], d, diagnostics)))
+            .map(|&(d, m, n)| {
+                std::thread::spawn(move || campaign(m, &PARTY[..n], d, diagnostics, detailed))
+            })
             .collect();
         for j in jobs {
             output.push(j.join().unwrap());
