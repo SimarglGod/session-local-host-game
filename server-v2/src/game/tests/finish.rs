@@ -3750,6 +3750,103 @@ fn common_boss_kill_bonus_expires_separately_for_each_kill() {
 }
 
 #[test]
+fn common_boss_crit_rolls_once_for_each_independent_hit() {
+    fn trial(enabled: bool) -> (u32, u32, Vec<u32>) {
+        let mut g = lab("reptiloid");
+        if enabled {
+            common_boss_grant(&mut g, 6);
+        }
+        g.tick = 1;
+        g.before_combat();
+        let mut critical = Vec::new();
+        let (mut regular, mut hits) = (0, 0);
+        for shot in 0..1000 {
+            let e = &mut g.enemies[0];
+            e.hp = 1000.;
+            let last = g.journal.events.back().map(|event| event.id);
+            e.impact(1, 1, 20., &mut g.journal);
+            let d = 1000. - e.hp;
+            match d {
+                20. => regular += 1,
+                60. => critical.push(shot),
+                _ => panic!("invalid damage on hit {shot}: {d}"),
+            }
+            let event = g.journal.events.back().unwrap();
+            assert_eq!(event.kind, "enemy_hit");
+            if let Some(last) = last {
+                assert_eq!(event.id, last + 1);
+            }
+            hits += 1;
+        }
+        (hits, regular, critical)
+    }
+    let control = trial(false);
+    assert_eq!(control, (1000, 1000, vec![]));
+    let observed = trial(true);
+    assert_eq!(trial(true), observed);
+    assert!((70..=130).contains(&observed.2.len()));
+    assert_eq!(observed.1 as usize + observed.2.len(), 1000);
+    evidence(
+        "common-boss-critical.json",
+        json!({
+            "seeded_repeat":true,"hits_per_case":1000,"control_critical":0,
+            "normal_hit_damage":20,"critical_hit_damage":60,
+            "applied_critical":observed.2.len(),"normal_hits":observed.1,
+            "first_critical_hit_indexes":observed.2.into_iter().take(12).collect::<Vec<_>>(),
+            "one_damage_event_per_hit":true
+        }),
+    );
+}
+
+#[test]
+fn common_boss_resilience_shortens_live_suppression_and_dough() {
+    let mut rows = Vec::new();
+    for (enabled, suppressed, dough) in [(false, 205, 58), (true, 51, 14)] {
+        let run = |kind: &str, x: f32| {
+            let mut g = lab(kind);
+            g.scenario.as_mut().unwrap().attack = Some(0);
+            g.map.rects.clear();
+            (g.enemies[0].x, g.enemies[0].y, g.enemies[0].speed) = (1600., 1900., 0.);
+            g.players.get_mut(&1).unwrap().spawn([x, 1900.]);
+            if enabled {
+                common_boss_grant(&mut g, 12);
+            }
+            g
+        };
+        let mut error = run("syserror", 1940.);
+        while error.tick < 97 {
+            error.step();
+        }
+        assert_eq!(error.players[&1].stats.suppressed_until, 97 + suppressed);
+        let mut much = run("much", 1650.);
+        while much.tick < 162 {
+            much.step();
+        }
+        assert_eq!(much.players[&1].stats.dough_until, 162 + dough);
+        // Keep the remaining debuff, but exit the source before its next pulse.
+        much.players.get_mut(&1).unwrap().x = 1900.;
+        let mut stride = Vec::new();
+        for tick in [163, 162 + dough - 1, 162 + dough] {
+            much.tick = tick - 1;
+            let x = much.players[&1].x;
+            let cmd = json!({"op":"input","seq":tick,"dx":1,"dy":0,"angle":0,"fire":false,"reload":false});
+            much.command(1, much.session, serde_json::from_value(cmd).unwrap())
+                .unwrap();
+            much.step();
+            let moved = much.players[&1].x - x;
+            let expected = if tick < 162 + dough { 2.475 } else { 3.75 };
+            assert!((moved - expected).abs() < 0.001);
+            stride.push([tick as f32, moved]);
+        }
+        rows.push(
+            json!({"resilience":enabled,"suppression_hit":97,"suppression_duration":suppressed,
+                         "dough_pulse":162,"dough_duration":dough,"walk_outside_source":stride}),
+        );
+    }
+    evidence("common-boss-resilience-zones.json", json!(rows));
+}
+
+#[test]
 fn common_shop_series() {
     // Values transcribed from the design, independent of the loaded effects map.
     let values = [

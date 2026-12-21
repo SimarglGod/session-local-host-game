@@ -1,0 +1,44 @@
+[
+  {
+    "dough_duration": 58,
+    "dough_pulse": 162,
+    "resilience": false,
+    "suppression_duration": 205,
+    "suppression_hit": 97,
+    "walk_outside_source": [
+      [
+        163.0,
+        2.4749755859375
+      ],
+      [
+        219.0,
+        2.4749755859375
+      ],
+      [
+        220.0,
+        3.75
+      ]
+    ]
+  },
+  {
+    "dough_duration": 14,
+    "dough_pulse": 162,
+    "resilience": true,
+    "suppression_duration": 51,
+    "suppression_hit": 97,
+    "walk_outside_source": [
+      [
+        163.0,
+        2.4749755859375
+      ],
+      [
+        175.0,
+        2.4749755859375
+      ],
+      [
+        176.0,
+        3.75
+      ]
+    ]
+  }
+]
