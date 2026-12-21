@@ -78,6 +78,62 @@ fn teacher_formations_and_cleanup() {
     assert!(g.threats.iter().any(|a| a.source == other));
 }
 #[test]
+fn teacher_eight_ram_cannot_hit_through_a_wall_or_repeat_on_one_player() {
+    fn scene(wall: bool) -> (f32, f32, f32, usize) {
+        let mut g = lab("samorodok");
+        g.scenario.as_mut().unwrap().attack = Some(0);
+        g.wave_start = 0;
+        g.map.rects.clear();
+        let [x, y] = [1800., 2050.];
+        let r = g.enemies[0].r;
+        let px = x + r + R + 3.;
+        if wall {
+            let c = g.map.cell;
+            g.map
+                .rects
+                .push([(x + r + 1.) / c, (y - 100.) / c, 1. / c, 200. / c]);
+        }
+        assert!(g.map.free(x, y, r) && g.map.free(px, y, R));
+        g.enemies[0].x = x;
+        g.enemies[0].y = y;
+        let p = g.players.get_mut(&1).unwrap();
+        p.spawn([px, y]);
+        let hp = p.hp;
+        g.tick = 1;
+        g.campaign_attacks();
+        let telegraph = g.field.lines.iter().find(|l| l.kind == "roll").unwrap();
+        let warning = telegraph.end[0] - x;
+        g.tick = 81;
+        g.campaign_attacks();
+        let after = g.players[&1].hp;
+        let pushed = g.players[&1].x - px;
+        g.players.get_mut(&1).unwrap().x = px;
+        g.tick += 1;
+        g.campaign_attacks();
+        assert_eq!(g.players[&1].hp, after, "hit twice in a single ram");
+        let hits = g.lab_report(1, g.session).unwrap()["events"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|e| e["kind"] == "player_hit")
+            .count();
+        (hp - after, pushed, warning, hits)
+    }
+    let open = scene(false);
+    let blocked = scene(true);
+    assert!(
+        open.0 > 0. && open.1 > 0. && open.2 > 300. && open.3 == 1,
+        "{open:?}"
+    );
+    assert_eq!(blocked, (0., 0., 0., 0));
+    evidence(
+        "teacher-viii-wall-ram.json",
+        json!({"fields":["hp","push","warning","hits"],
+        "open":open,"blocked":blocked}),
+    );
+}
+
+#[test]
 fn natural_teacher_cycles_keep_distinct_formations_and_exam_schedule() {
     let mut rows = Vec::new();
     for (profile, key) in [

@@ -492,37 +492,6 @@ impl Game {
                         *v *= 0.945;
                     }
                 }
-                if (80..145).contains(&phase) {
-                    for p in self.players.values_mut().filter(|p| p.hp > 0.) {
-                        if contact(
-                            [e.x, e.y],
-                            [
-                                e.x + e.motion.velocity[0] / HZ as f32,
-                                e.y + e.motion.velocity[1] / HZ as f32,
-                            ],
-                            [p.x, p.y],
-                            e.r + R,
-                        )
-                        .is_some()
-                            && !e.motion.contacts.contains(&p.id)
-                        {
-                            e.motion.contacts.push(p.id);
-                            let amount = p.hit(self.tick, 32. * intensity);
-                            let a = e.motion.velocity[1].atan2(e.motion.velocity[0]);
-                            let d = self.map.distance([p.x, p.y], a, 92., R);
-                            p.x += a.cos() * d;
-                            p.y += a.sin() * d;
-                            self.journal.record(
-                                self.tick,
-                                "player_hit",
-                                e.id,
-                                p.id,
-                                [p.x, p.y],
-                                amount,
-                            );
-                        }
-                    }
-                }
             } else if i == 7 {
                 e.motion.velocity = [0., 0.];
             } else if i == 8 {
@@ -578,6 +547,7 @@ impl Game {
                 ];
             }
             let [vx, vy] = e.motion.velocity;
+            let start = [e.x, e.y];
             let (nx, ny) = (e.x + vx / HZ as f32, e.y + vy / HZ as f32);
             if self.map.free(nx, e.y, e.r) {
                 e.x = nx
@@ -588,6 +558,34 @@ impl Game {
                 e.y = ny
             } else {
                 e.motion.velocity[1] = 0.;
+            }
+            let end = [e.x, e.y];
+            if i == 7 && (80..145).contains(&phase) && start != end {
+                // Use the step the teacher actually made. A warning that ends
+                // at a wall must not turn into damage on the other side.
+                let [dx, dy] = [end[0] - start[0], end[1] - start[1]];
+                let heading = dy.atan2(dx);
+                for p in self.players.values_mut().filter(|p| p.online && p.hp > 0.) {
+                    if e.motion.contacts.contains(&p.id) {
+                        continue;
+                    }
+                    let Some(t) = contact(start, end, [p.x, p.y], e.r + R) else {
+                        continue;
+                    };
+                    let at = [start[0] + t * dx, start[1] + t * dy];
+                    let (px, py) = (p.x - at[0], p.y - at[1]);
+                    let range = px.hypot(py);
+                    if self.map.beam_length(at, py.atan2(px), range, 2.) < range {
+                        continue;
+                    }
+                    e.motion.contacts.push(p.id);
+                    let amount = p.hit(self.tick, 32. * intensity);
+                    let d = self.map.distance([p.x, p.y], heading, 92., R);
+                    p.x += heading.cos() * d;
+                    p.y += heading.sin() * d;
+                    self.journal
+                        .record(self.tick, "player_hit", e.id, p.id, [p.x, p.y], amount);
+                }
             }
             if i == 8 {
                 continue;
