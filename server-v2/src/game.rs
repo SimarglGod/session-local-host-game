@@ -918,6 +918,12 @@ impl Game {
         if start {
             self.setup_objectives();
             self.spawn_wave();
+            // The first practice snapshot is published before the first step.
+            for player in self.players.values_mut() {
+                if player.class.is_some() {
+                    player.read_gauges(self.tick);
+                }
+            }
         }
     }
     fn warn_circle(&mut self, x: f32, y: f32) {

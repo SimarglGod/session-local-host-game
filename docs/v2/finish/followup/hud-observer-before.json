@@ -1,0 +1,60 @@
+{
+  "charging": {
+    "tick": 2,
+    "bar": [
+      1,
+      385
+    ],
+    "hidden": false,
+    "labels": [
+      "ПКМ",
+      "✓ Готово",
+      "Shift",
+      "✓ Готово",
+      "6.0 с",
+      "◆",
+      "◆",
+      "Ракетные ячейки",
+      "2 / 3",
+      "↗ 1   •   Дроны 0   •   6.0 с"
+    ]
+  },
+  "observing": {
+    "tick": 62,
+    "phase": "practice",
+    "hp": 0,
+    "peerHp": 100,
+    "serverBars": [
+      [
+        1,
+        385
+      ]
+    ],
+    "hidden": true,
+    "labels": []
+  },
+  "lobby": {
+    "session": 4,
+    "hidden": true,
+    "labels": []
+  },
+  "newClass": {
+    "session": 5,
+    "tick": 0,
+    "class": 7,
+    "hp": 118,
+    "ammo": 30,
+    "cap": 0,
+    "bars": [],
+    "hidden": false,
+    "labels": [
+      "ПКМ",
+      "✓ Готово",
+      "Shift",
+      "✓ Готово",
+      "R   •   Ампула",
+      "30 / 0",
+      "Q · Доза ×1   •   Лечение 0/5   •   Стандарт"
+    ]
+  }
+}
