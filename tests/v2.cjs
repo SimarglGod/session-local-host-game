@@ -260,11 +260,12 @@ async function network(url){
   for(const c of [...team,resumed])c.ws.close();
   console.log('PASS 8 peers, unique classes, host permissions, resume, stale session, restart and lobby');
 }
-async function eightPages(url,separate=false){
+async function eightPages(url,separate=false,shaped=null){
   const browsers=[];
   let closing=false;
   const launch=async()=>{
-    const b=await chromium.launch({headless:true,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+    const b=await chromium.launch({headless:true,executablePath:process.env.SESSION_CHROMIUM||undefined,
+      args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
     browsers.push(b);
     return b;
   };
@@ -338,6 +339,27 @@ async function eightPages(url,separate=false){
       fs.writeFileSync(join(out,separate?'eight-processes.json':'eight-contexts.json'),JSON.stringify({
         chromium:browsers[0].version(),processes:browsers.length,software:true,
         eco:process.env.SESSION_ECO_CLIENTS==='1',viewport,deviceScaleFactor,disconnectsBeforeRestart:dropped,clients},null,2)+'\n');
+    }
+    if(shaped){
+      const ids=await Promise.all(pages.map(page=>page.evaluate(()=>({id:me.id,role:me.class,tick:state.tick,resumes}))));
+      assert.equal(new Set(ids.map(p=>p.id)).size,8);
+      const baseline=dropped.slice();
+      const cut=shaped.disconnect();
+      assert.ok(cut>=8);
+      const started=performance.now();
+      const recovered=await Promise.all(pages.map(async(page,i)=>{
+        const handle=await page.waitForFunction(before=>me?.id===before.id &&
+          me.class===before.role&&resumes>before.resumes&&ws.readyState===WebSocket.OPEN&&
+          state?.session===2&&state.phase==='practice'&&
+          state.tick>before.tick&&state.players.length===8&&state.players.every(p=>p.online),
+        ids[i],ready);
+        await handle.dispose();
+        assert.equal(dropped[i],baseline[i]+1);
+        return {id:ids[i].id,role:i,elapsedMs:Math.round(performance.now()-started)};
+      }));
+      fs.writeFileSync(join(out,'shaped-resume.json'),JSON.stringify({
+        closedConnections:cut,recovered,disconnectsBeforeCut:baseline,disconnectsAfterCut:dropped
+      },null,2)+'\n');
     }
     await host.waitForFunction(()=>me && state?.session===2 && me.id===state.host &&
       state.players.length===8 && state.players.every(p=>p.online),null,ready);
@@ -782,7 +804,15 @@ async function visual(url){
   } finally {await browser.close();}
 }
 (async()=>{
-  const scenarios=process.env.SESSION_CONTEXT_DELTAS==='1'?[contextDeltas,deltas,mixedFrontFormats]:process.env.SESSION_EIGHT_PROCESSES==='1'?[url=>eightPages(url,true)]:[network,deltas,contextDeltas,mixedFrontFormats,mixedSession,specialists,mapsAndModes,visual,url=>eightPages(url,process.env.SESSION_ISOLATE_CLIENTS==='1')];
+  const scenarios=process.env.SESSION_SHAPED_LINK==='1'?[async url=>{
+    const link=await require('./finish-shaped-link.cjs').shapedLink(url);
+    try {
+      await eightPages(link.url,true,link);
+      fs.writeFileSync(join(out,'shaped-link.json'),JSON.stringify({
+        conditions:link.conditions,traffic:link.stats
+      },null,2)+'\n');
+    } finally {await link.close();}
+  }]:process.env.SESSION_CONTEXT_DELTAS==='1'?[contextDeltas,deltas,mixedFrontFormats]:process.env.SESSION_EIGHT_PROCESSES==='1'?[url=>eightPages(url,true)]:[network,deltas,contextDeltas,mixedFrontFormats,mixedSession,specialists,mapsAndModes,visual,url=>eightPages(url,process.env.SESSION_ISOLATE_CLIENTS==='1')];
   for(const test of scenarios){
     const [server,url]=await boot();
     try {await test(url);} finally {server.kill();}

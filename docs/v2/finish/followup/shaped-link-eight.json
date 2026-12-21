@@ -1,0 +1,274 @@
+{
+  "chromium": "159.0.8154.6",
+  "processes": 8,
+  "software": true,
+  "eco": true,
+  "viewport": {
+    "width": 960,
+    "height": 620
+  },
+  "deviceScaleFactor": 0.75,
+  "disconnectsBeforeRestart": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "conditions": {
+    "downBytesPerSecond": 512000,
+    "upBytesPerSecond": 64000,
+    "oneWayMs": 35
+  },
+  "traffic": {
+    "connections": 64,
+    "down": {
+      "forwarded": 13909342,
+      "peakPending": 155985
+    },
+    "up": {
+      "forwarded": 1088530,
+      "peakPending": 864
+    }
+  },
+  "clients": [
+    {
+      "role": 0,
+      "mode": "webgl2",
+      "samples": 6,
+      "received": [
+        31,
+        33
+      ],
+      "bytes_per_s": [
+        80643,
+        87719
+      ],
+      "fps": [
+        1,
+        9
+      ],
+      "gap_p95_ms": [
+        66.3,
+        85.5
+      ]
+    },
+    {
+      "role": 1,
+      "mode": "webgl2",
+      "samples": 6,
+      "received": [
+        30,
+        36
+      ],
+      "bytes_per_s": [
+        81805,
+        87402
+      ],
+      "fps": [
+        2,
+        9
+      ],
+      "gap_p95_ms": [
+        47.3,
+        113.2
+      ]
+    },
+    {
+      "role": 2,
+      "mode": "webgl2",
+      "samples": 6,
+      "received": [
+        30,
+        34
+      ],
+      "bytes_per_s": [
+        79546,
+        91918
+      ],
+      "fps": [
+        1,
+        9
+      ],
+      "gap_p95_ms": [
+        53.9,
+        141.5
+      ]
+    },
+    {
+      "role": 3,
+      "mode": "webgl2",
+      "samples": 6,
+      "received": [
+        30,
+        33
+      ],
+      "bytes_per_s": [
+        81277,
+        89460
+      ],
+      "fps": [
+        0,
+        10
+      ],
+      "gap_p95_ms": [
+        52.4,
+        85.7
+      ]
+    },
+    {
+      "role": 4,
+      "mode": "webgl2",
+      "samples": 6,
+      "received": [
+        30,
+        33
+      ],
+      "bytes_per_s": [
+        80022,
+        86400
+      ],
+      "fps": [
+        0,
+        10
+      ],
+      "gap_p95_ms": [
+        51.5,
+        96.8
+      ]
+    },
+    {
+      "role": 5,
+      "mode": "webgl2",
+      "samples": 6,
+      "received": [
+        30,
+        33
+      ],
+      "bytes_per_s": [
+        79153,
+        94029
+      ],
+      "fps": [
+        0,
+        10
+      ],
+      "gap_p95_ms": [
+        54,
+        123.6
+      ]
+    },
+    {
+      "role": 6,
+      "mode": "webgl2",
+      "samples": 6,
+      "received": [
+        31,
+        33
+      ],
+      "bytes_per_s": [
+        80920,
+        87421
+      ],
+      "fps": [
+        0,
+        10
+      ],
+      "gap_p95_ms": [
+        52.8,
+        109.3
+      ]
+    },
+    {
+      "role": 7,
+      "mode": "webgl2",
+      "samples": 6,
+      "received": [
+        30,
+        33
+      ],
+      "bytes_per_s": [
+        80705,
+        89489
+      ],
+      "fps": [
+        0,
+        10
+      ],
+      "gap_p95_ms": [
+        58.1,
+        92.3
+      ]
+    }
+  ],
+  "reconnect": {
+    "closedConnections": 56,
+    "recovered": [
+      {
+        "id": 1,
+        "role": 0,
+        "elapsedMs": 2156
+      },
+      {
+        "id": 2,
+        "role": 1,
+        "elapsedMs": 2125
+      },
+      {
+        "id": 3,
+        "role": 2,
+        "elapsedMs": 2089
+      },
+      {
+        "id": 4,
+        "role": 3,
+        "elapsedMs": 2149
+      },
+      {
+        "id": 5,
+        "role": 4,
+        "elapsedMs": 2103
+      },
+      {
+        "id": 6,
+        "role": 5,
+        "elapsedMs": 2138
+      },
+      {
+        "id": 7,
+        "role": 6,
+        "elapsedMs": 2101
+      },
+      {
+        "id": 8,
+        "role": 7,
+        "elapsedMs": 1981
+      }
+    ],
+    "disconnectsBeforeCut": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "disconnectsAfterCut": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  "restartPassed": true,
+  "game_sha": "d79888a15bca5276768971250f7cb26f8933db24"
+}
