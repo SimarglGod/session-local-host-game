@@ -1988,3 +1988,60 @@ fn army_mobility_and_ability_haste_affect_allied_stride_and_real_cast() {
         assert_eq!(duration, expected);
     }
 }
+
+#[test]
+fn engineering_agents_restore_real_structures_and_only_below_limit_double() {
+    for (enabled, emergency, critical, start, gain) in [
+        (false, false, false, 300., 0.),
+        (false, true, false, 300., 0.),
+        (true, false, false, 300., 20.),
+        (true, true, false, 300., 40.),
+        (true, true, false, 400., 20.),
+        (true, true, true, 300., 0.),
+    ] {
+        let mut g = army_module_fixture("orchestrator.wave.039", u32::from(enabled));
+        if emergency {
+            give(&mut g, "orchestrator.wave.040", 1);
+        }
+        let helper = g.players.get_mut(&2).unwrap();
+        helper.class = Some(5);
+        helper.spawn([1800., 2120.]);
+        helper.control.cursor = 100.;
+        helper.control.press = true;
+        g.tick = 2;
+        g.specialists();
+        let turret = g.field.units.iter_mut().find(|u| u.turret).unwrap();
+        let max_hp = turret.max_hp;
+        let hp = max_hp * (start / 1000.);
+        turret.hp = hp;
+        let o = &mut g.objectives[0];
+        [o.x, o.y] = [1900., 2200.];
+        o.max_hp = 1000.;
+        o.hp = start;
+        o.critical = critical;
+        g.tick = HZ - 1;
+        g.army_support();
+        assert_eq!(g.objectives[0].hp, start);
+        assert_eq!(g.field.units.iter().find(|u| u.turret).unwrap().hp, hp);
+        g.tick = HZ;
+        g.army_support();
+        assert_eq!(g.objectives[0].hp, start + gain);
+        let unit_gain = if !enabled {
+            0.
+        } else if emergency && start < 400. {
+            0.04 * max_hp
+        } else {
+            0.02 * max_hp
+        };
+        let turret = g.field.units.iter_mut().find(|u| u.turret).unwrap();
+        assert!((turret.hp - hp - unit_gain).abs() < 0.001);
+        let old_hp = turret.hp;
+        turret.x += 620.;
+        let old_objective_hp = g.objectives[0].hp;
+        g.objectives[0].x += 620.;
+        g.tick = 2 * HZ;
+        g.army_support();
+        assert_eq!(g.objectives[0].hp, old_objective_hp);
+        assert_eq!(g.field.units.iter().find(|u| u.turret).unwrap().hp, old_hp);
+    }
+}
