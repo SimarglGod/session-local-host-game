@@ -1,0 +1,2 @@
+Ready: 8 processes, eight clients with WebGL2
+PASS 8 pages in 8 headless Chromium processes, all classes, mixed presets, restart

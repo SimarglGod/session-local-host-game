@@ -1,0 +1,185 @@
+{
+  "id": 1,
+  "frames": [
+    {
+      "label": "base",
+      "tick": 34,
+      "hud": "Ракеты 3   /   ПКМ ✓   /   Shift ✓   /   Tab",
+      "gauges": {
+        "bars": [],
+        "cap": 0,
+        "slots": 0,
+        "aux": 0,
+        "channel": 0,
+        "limit": 0,
+        "alt": [
+          0,
+          0
+        ],
+        "shift": [
+          0,
+          0
+        ],
+        "primary": [
+          0,
+          0
+        ]
+      },
+      "ammo": 0,
+      "levels": {}
+    },
+    {
+      "label": "used",
+      "tick": 124,
+      "hud": "Ракеты 0   /   ПКМ ✓   /   Shift ✓   /   Tab",
+      "gauges": {
+        "bars": [
+          [
+            37,
+            421
+          ],
+          [
+            69,
+            453
+          ],
+          [
+            101,
+            485
+          ]
+        ],
+        "cap": 0,
+        "slots": 0,
+        "aux": 0,
+        "channel": 0,
+        "limit": 0,
+        "alt": [
+          0,
+          0
+        ],
+        "shift": [
+          0,
+          0
+        ],
+        "primary": [
+          0,
+          0
+        ]
+      },
+      "ammo": 0,
+      "levels": {}
+    },
+    {
+      "label": "advanced",
+      "tick": 150,
+      "hud": "Ракеты 0   /   ПКМ ✓   /   Shift ✓   /   Tab",
+      "gauges": {
+        "bars": [
+          [
+            37,
+            421
+          ],
+          [
+            69,
+            453
+          ],
+          [
+            101,
+            485
+          ]
+        ],
+        "cap": 0,
+        "slots": 0,
+        "aux": 449,
+        "channel": 0,
+        "limit": 0,
+        "alt": [
+          0,
+          0
+        ],
+        "shift": [
+          0,
+          0
+        ],
+        "primary": [
+          0,
+          0
+        ]
+      },
+      "ammo": 0,
+      "levels": {
+        "autocomplete.wave.009": 1
+      }
+    },
+    {
+      "label": "abilities",
+      "tick": 172,
+      "hud": "Ракеты 0   /   ПКМ 12   /   Shift 5   /   Tab",
+      "gauges": {
+        "bars": [
+          [
+            37,
+            421
+          ],
+          [
+            69,
+            453
+          ],
+          [
+            101,
+            485
+          ]
+        ],
+        "cap": 0,
+        "slots": 0,
+        "aux": 449,
+        "channel": 0,
+        "limit": 0,
+        "alt": [
+          156,
+          924
+        ],
+        "shift": [
+          156,
+          476
+        ],
+        "primary": [
+          0,
+          0
+        ]
+      },
+      "ammo": 0,
+      "levels": {
+        "autocomplete.wave.009": 1
+      }
+    },
+    {
+      "label": "recovered",
+      "tick": 498,
+      "hud": "Ракеты 3   /   ПКМ 7   /   Shift ✓   /   Tab",
+      "gauges": {
+        "bars": [],
+        "cap": 0,
+        "slots": 0,
+        "aux": 449,
+        "channel": 0,
+        "limit": 0,
+        "alt": [
+          156,
+          924
+        ],
+        "shift": [
+          0,
+          0
+        ],
+        "primary": [
+          0,
+          0
+        ]
+      },
+      "ammo": 0,
+      "levels": {
+        "autocomplete.wave.009": 1
+      }
+    }
+  ]
+}

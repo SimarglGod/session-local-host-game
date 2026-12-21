@@ -1,0 +1,1778 @@
+{
+  "patcher.boss.001": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.boss.002": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.boss.003": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.boss.004": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.boss.005": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.boss.006": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.boss.007": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.boss.008": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.boss.009": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.boss.010": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.boss.011": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.boss.012": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.boss.013": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.boss.014": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.boss.015": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.shop.001": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "patcher.shop.002": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "patcher.shop.003": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "patcher.shop.004": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "patcher.shop.005": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "patcher.shop.006": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "patcher.shop.007": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "patcher.shop.008": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "patcher.shop.009": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "patcher.shop.010": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "patcher.shop.011": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "patcher.shop.012": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "patcher.shop.013": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "patcher.shop.014": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "patcher.shop.015": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "patcher.shop.016": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "patcher.shop.017": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "patcher.shop.018": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "patcher.shop.019": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "patcher.shop.020": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "patcher.shop.021": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "patcher.shop.022": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "patcher.shop.023": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "patcher.shop.024": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 1000,
+      "shown": "Ур. 1000",
+      "valid": true
+    }
+  ],
+  "patcher.wave.001": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 7,
+      "shown": "Ур. 7",
+      "valid": true
+    }
+  ],
+  "patcher.wave.002": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 7,
+      "shown": "Ур. 7",
+      "valid": true
+    }
+  ],
+  "patcher.wave.003": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 7,
+      "shown": "Ур. 7",
+      "valid": true
+    }
+  ],
+  "patcher.wave.004": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "patcher.wave.005": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.wave.006": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "patcher.wave.007": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "patcher.wave.008": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.wave.009": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "patcher.wave.010": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "patcher.wave.011": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "patcher.wave.012": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.wave.013": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 3",
+      "valid": true
+    },
+    {
+      "level": 3,
+      "shown": "Ур. 3 / 3",
+      "valid": true
+    }
+  ],
+  "patcher.wave.014": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.wave.015": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.wave.016": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.wave.017": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "patcher.wave.018": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "patcher.wave.019": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "patcher.wave.020": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "patcher.wave.021": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "patcher.wave.022": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.wave.023": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.wave.024": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "patcher.wave.025": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "patcher.wave.026": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "patcher.wave.027": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "patcher.wave.028": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "patcher.wave.029": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "patcher.wave.030": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "patcher.wave.031": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "patcher.wave.032": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.wave.033": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.wave.034": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.wave.035": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.wave.036": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.wave.037": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.wave.038": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.wave.039": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.wave.040": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.wave.041": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 7,
+      "shown": "Ур. 7",
+      "valid": true
+    }
+  ],
+  "patcher.wave.042": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 7,
+      "shown": "Ур. 7",
+      "valid": true
+    }
+  ],
+  "patcher.wave.043": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.wave.044": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "patcher.wave.045": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "patcher.wave.046": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.wave.047": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.wave.048": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 7,
+      "shown": "Ур. 7",
+      "valid": true
+    }
+  ],
+  "patcher.wave.049": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "patcher.wave.050": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.wave.051": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "patcher.wave.052": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.wave.053": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.wave.054": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.wave.055": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.wave.056": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.wave.057": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 7,
+      "shown": "Ур. 7",
+      "valid": true
+    }
+  ],
+  "patcher.wave.058": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 7,
+      "shown": "Ур. 7",
+      "valid": true
+    }
+  ],
+  "patcher.wave.059": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 7,
+      "shown": "Ур. 7",
+      "valid": true
+    }
+  ],
+  "patcher.wave.060": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "patcher.wave.061": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "patcher.wave.062": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 7,
+      "shown": "Ур. 7",
+      "valid": true
+    }
+  ],
+  "patcher.wave.063": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.wave.064": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.wave.065": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.wave.066": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.wave.067": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.wave.068": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.wave.069": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.wave.070": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.wave.071": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.wave.072": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.wave.073": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.wave.074": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.wave.075": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.wave.076": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "patcher.wave.077": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 7,
+      "shown": "Ур. 7",
+      "valid": true
+    }
+  ],
+  "patcher.wave.078": [
+    {
+      "level": 1,
+      "shown": "Ур. 1",
+      "valid": true
+    },
+    {
+      "level": 7,
+      "shown": "Ур. 7",
+      "valid": true
+    }
+  ],
+  "patcher.wave.079": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "patcher.wave.080": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "patcher.wave.081": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "patcher.wave.082": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 3",
+      "valid": true
+    },
+    {
+      "level": 3,
+      "shown": "Ур. 3 / 3",
+      "valid": true
+    }
+  ],
+  "patcher.wave.083": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.wave.084": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.wave.085": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.wave.086": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.wave.087": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.wave.088": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 4",
+      "valid": true
+    },
+    {
+      "level": 4,
+      "shown": "Ур. 4 / 4",
+      "valid": true
+    }
+  ],
+  "patcher.wave.089": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 5",
+      "valid": true
+    },
+    {
+      "level": 5,
+      "shown": "Ур. 5 / 5",
+      "valid": true
+    }
+  ],
+  "patcher.wave.090": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.wave.091": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.wave.092": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 3",
+      "valid": true
+    },
+    {
+      "level": 3,
+      "shown": "Ур. 3 / 3",
+      "valid": true
+    }
+  ],
+  "patcher.wave.093": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.wave.094": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.wave.095": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.wave.096": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.wave.097": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.wave.098": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.wave.099": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.wave.100": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.wave.101": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.wave.102": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.wave.103": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.wave.104": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.wave.105": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.wave.106": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.wave.107": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.wave.108": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ],
+  "patcher.wave.109": [
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    },
+    {
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "valid": true
+    }
+  ]
+}

@@ -1,0 +1,509 @@
+{
+  "scenario": {
+    "map": "campus",
+    "enemy": "samorodok",
+    "count": 1,
+    "wave": 32,
+    "difficulty": 0,
+    "seed": 211,
+    "trace": true
+  },
+  "samples": [
+    {
+      "tick": 32,
+      "player": [
+        100,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "samorodok",
+        "x": 1840,
+        "y": 1976,
+        "r": 128,
+        "hp": 125999.99,
+        "max_hp": 125999.99
+      },
+      "zones": [
+        {
+          "source": 106,
+          "id": 107,
+          "x": 2020,
+          "y": 2160,
+          "r": 85,
+          "active": 81,
+          "fade": 97,
+          "end": 121
+        }
+      ],
+      "shots": 0
+    },
+    {
+      "tick": 64,
+      "player": [
+        100,
+        2020,
+        2160
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "samorodok",
+        "x": 1840,
+        "y": 1976,
+        "r": 128,
+        "hp": 125999.99,
+        "max_hp": 125999.99
+      },
+      "zones": [
+        {
+          "source": 106,
+          "id": 107,
+          "x": 2020,
+          "y": 2160,
+          "r": 85,
+          "active": 81,
+          "fade": 97,
+          "end": 121
+        }
+      ],
+      "shots": 0
+    },
+    {
+      "tick": 96,
+      "player": [
+        68.30909,
+        2084.335,
+        2225.7646
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "samorodok",
+        "x": 1944.8945,
+        "y": 2083.2253,
+        "r": 128,
+        "hp": 125999.99,
+        "max_hp": 125999.99
+      },
+      "zones": [
+        {
+          "source": 106,
+          "id": 107,
+          "x": 2020,
+          "y": 2160,
+          "r": 85,
+          "active": 81,
+          "fade": 97,
+          "end": 121
+        }
+      ],
+      "shots": 18
+    },
+    {
+      "tick": 130,
+      "player": [
+        68.80909,
+        2084.335,
+        2225.7646
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "samorodok",
+        "x": 2141.2202,
+        "y": 2283.9158,
+        "r": 128,
+        "hp": 125999.99,
+        "max_hp": 125999.99
+      },
+      "zones": [],
+      "shots": 17
+    },
+    {
+      "tick": 162,
+      "player": [
+        68.80909,
+        2084.335,
+        2225.7646
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "samorodok",
+        "x": 2186.3767,
+        "y": 2330.076,
+        "r": 128,
+        "hp": 125999.99,
+        "max_hp": 125999.99
+      },
+      "zones": [],
+      "shots": 35
+    },
+    {
+      "tick": 198,
+      "player": [
+        62.51818,
+        2084.335,
+        2225.7646
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "samorodok",
+        "x": 2193.5918,
+        "y": 2337.4514,
+        "r": 128,
+        "hp": 125999.99,
+        "max_hp": 125999.99
+      },
+      "zones": [
+        {
+          "source": 106,
+          "id": 146,
+          "x": 2084.335,
+          "y": 2225.7646,
+          "r": 85,
+          "active": 273,
+          "fade": 289,
+          "end": 313
+        }
+      ],
+      "shots": 28
+    },
+    {
+      "tick": 230,
+      "player": [
+        62.51818,
+        2084.335,
+        2225.7646
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "samorodok",
+        "x": 2193.5918,
+        "y": 2337.4514,
+        "r": 128,
+        "hp": 125999.99,
+        "max_hp": 125999.99
+      },
+      "zones": [
+        {
+          "source": 106,
+          "id": 146,
+          "x": 2084.335,
+          "y": 2225.7646,
+          "r": 85,
+          "active": 273,
+          "fade": 289,
+          "end": 313
+        }
+      ],
+      "shots": 37
+    },
+    {
+      "tick": 262,
+      "player": [
+        56.227272,
+        2084.335,
+        2225.7646
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 26,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "samorodok",
+        "x": 2193.5918,
+        "y": 2337.4514,
+        "r": 128,
+        "hp": 125999.99,
+        "max_hp": 125999.99
+      },
+      "zones": [
+        {
+          "source": 106,
+          "id": 146,
+          "x": 2084.335,
+          "y": 2225.7646,
+          "r": 85,
+          "active": 273,
+          "fade": 289,
+          "end": 313
+        }
+      ],
+      "shots": 26
+    },
+    {
+      "tick": 294,
+      "player": [
+        24.536364,
+        2020.0005,
+        2159.9993
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 26,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "samorodok",
+        "x": 2049.3618,
+        "y": 2190.015,
+        "r": 128,
+        "hp": 125999.99,
+        "max_hp": 125999.99
+      },
+      "zones": [
+        {
+          "source": 106,
+          "id": 146,
+          "x": 2084.335,
+          "y": 2225.7646,
+          "r": 85,
+          "active": 273,
+          "fade": 289,
+          "end": 313
+        }
+      ],
+      "shots": 34
+    },
+    {
+      "tick": 328,
+      "player": [
+        18.245455,
+        2020.0005,
+        2159.9993
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 26,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "samorodok",
+        "x": 1876.8346,
+        "y": 2013.6497,
+        "r": 128,
+        "hp": 125999.99,
+        "max_hp": 125999.99
+      },
+      "zones": [],
+      "shots": 30
+    },
+    {
+      "tick": 360,
+      "player": [
+        14.85,
+        2020.0005,
+        2159.9993
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 26,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "samorodok",
+        "x": 1844.6754,
+        "y": 1980.7754,
+        "r": 128,
+        "hp": 125999.99,
+        "max_hp": 125999.99
+      },
+      "zones": [],
+      "shots": 42
+    },
+    {
+      "tick": 394,
+      "player": [
+        15.35,
+        2020.0005,
+        2159.9993
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 26,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "samorodok",
+        "x": 1840.0026,
+        "y": 1975.9985,
+        "r": 128,
+        "hp": 125999.99,
+        "max_hp": 125999.99
+      },
+      "zones": [
+        {
+          "source": 106,
+          "id": 210,
+          "x": 2020.0005,
+          "y": 2159.9993,
+          "r": 85,
+          "active": 465,
+          "fade": 481,
+          "end": 505
+        }
+      ],
+      "shots": 42
+    },
+    {
+      "tick": 426,
+      "player": [
+        11.954546,
+        2020.0005,
+        2159.9993
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 26,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "samorodok",
+        "x": 1840.0026,
+        "y": 1975.9985,
+        "r": 128,
+        "hp": 125999.99,
+        "max_hp": 125999.99
+      },
+      "zones": [
+        {
+          "source": 106,
+          "id": 210,
+          "x": 2020.0005,
+          "y": 2159.9993,
+          "r": 85,
+          "active": 465,
+          "fade": 481,
+          "end": 505
+        }
+      ],
+      "shots": 35
+    },
+    {
+      "tick": 460,
+      "player": [
+        9.059092,
+        2020.0005,
+        2159.9993
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 26,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "samorodok",
+        "x": 1840.0026,
+        "y": 1975.9985,
+        "r": 128,
+        "hp": 125999.99,
+        "max_hp": 125999.99
+      },
+      "zones": [
+        {
+          "source": 106,
+          "id": 210,
+          "x": 2020.0005,
+          "y": 2159.9993,
+          "r": 85,
+          "active": 465,
+          "fade": 481,
+          "end": 505
+        }
+      ],
+      "shots": 45
+    },
+    {
+      "tick": 465,
+      "player": [
+        0,
+        2020.0005,
+        2159.9993
+      ],
+      "enemy": {
+        "id": 106,
+        "protection": {
+          "shield": 26,
+          "immune_until": 0
+        },
+        "boss": true,
+        "elite": false,
+        "art": "samorodok",
+        "x": 1846.5583,
+        "y": 1982.7002,
+        "r": 128,
+        "hp": 125999.99,
+        "max_hp": 125999.99
+      },
+      "zones": [
+        {
+          "source": 106,
+          "id": 210,
+          "x": 2020.0005,
+          "y": 2159.9993,
+          "r": 85,
+          "active": 465,
+          "fade": 481,
+          "end": 505
+        }
+      ],
+      "shots": 45
+    }
+  ]
+}

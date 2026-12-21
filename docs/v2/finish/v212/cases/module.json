@@ -1,0 +1,736 @@
+{
+  "build": "2.1.2 • Практикум",
+  "dropped": 0,
+  "events": [
+    {
+      "actor": 106,
+      "amount": 10.75200080871582,
+      "kind": "objective_hit",
+      "point": [
+        380,
+        1720
+      ],
+      "target": 2,
+      "tick": 1
+    },
+    {
+      "actor": 107,
+      "amount": 10.75200080871582,
+      "kind": "objective_hit",
+      "point": [
+        380,
+        1720
+      ],
+      "target": 2,
+      "tick": 1
+    },
+    {
+      "actor": 108,
+      "amount": 10.75200080871582,
+      "kind": "objective_hit",
+      "point": [
+        380,
+        1720
+      ],
+      "target": 2,
+      "tick": 1
+    },
+    {
+      "actor": 109,
+      "amount": 10.75200080871582,
+      "kind": "objective_hit",
+      "point": [
+        380,
+        1720
+      ],
+      "target": 2,
+      "tick": 6
+    },
+    {
+      "actor": 110,
+      "amount": 10.75200080871582,
+      "kind": "objective_hit",
+      "point": [
+        380,
+        1720
+      ],
+      "target": 2,
+      "tick": 12
+    },
+    {
+      "actor": 111,
+      "amount": 10.75200080871582,
+      "kind": "objective_hit",
+      "point": [
+        380,
+        1720
+      ],
+      "target": 2,
+      "tick": 17
+    },
+    {
+      "actor": 112,
+      "amount": 10.75200080871582,
+      "kind": "objective_hit",
+      "point": [
+        380,
+        1720
+      ],
+      "target": 2,
+      "tick": 21
+    },
+    {
+      "actor": 113,
+      "amount": 10.75200080871582,
+      "kind": "objective_hit",
+      "point": [
+        380,
+        1720
+      ],
+      "target": 2,
+      "tick": 26
+    },
+    {
+      "actor": 114,
+      "amount": 10.75200080871582,
+      "kind": "objective_hit",
+      "point": [
+        380,
+        1720
+      ],
+      "target": 2,
+      "tick": 29
+    },
+    {
+      "actor": 115,
+      "amount": 10.75200080871582,
+      "kind": "objective_hit",
+      "point": [
+        380,
+        1720
+      ],
+      "target": 2,
+      "tick": 33
+    },
+    {
+      "actor": 116,
+      "amount": 10.75200080871582,
+      "kind": "objective_hit",
+      "point": [
+        380,
+        1720
+      ],
+      "target": 2,
+      "tick": 37
+    },
+    {
+      "actor": 117,
+      "amount": 10.75200080871582,
+      "kind": "objective_hit",
+      "point": [
+        380,
+        1720
+      ],
+      "target": 2,
+      "tick": 40
+    },
+    {
+      "actor": 118,
+      "amount": 10.75200080871582,
+      "kind": "objective_hit",
+      "point": [
+        380,
+        1720
+      ],
+      "target": 2,
+      "tick": 46
+    },
+    {
+      "actor": 119,
+      "amount": 10.75200080871582,
+      "kind": "objective_hit",
+      "point": [
+        380,
+        1720
+      ],
+      "target": 2,
+      "tick": 46
+    },
+    {
+      "actor": 120,
+      "amount": 10.75200080871582,
+      "kind": "objective_hit",
+      "point": [
+        380,
+        1720
+      ],
+      "target": 2,
+      "tick": 46
+    },
+    {
+      "actor": 121,
+      "amount": 10.75200080871582,
+      "kind": "objective_hit",
+      "point": [
+        380,
+        1720
+      ],
+      "target": 2,
+      "tick": 46
+    },
+    {
+      "actor": 122,
+      "amount": 10.75200080871582,
+      "kind": "objective_hit",
+      "point": [
+        380,
+        1720
+      ],
+      "target": 2,
+      "tick": 46
+    },
+    {
+      "actor": 123,
+      "amount": 10.75200080871582,
+      "kind": "objective_hit",
+      "point": [
+        380,
+        1720
+      ],
+      "target": 2,
+      "tick": 46
+    },
+    {
+      "actor": 124,
+      "amount": 10.75200080871582,
+      "kind": "objective_hit",
+      "point": [
+        380,
+        1720
+      ],
+      "target": 2,
+      "tick": 46
+    },
+    {
+      "actor": 125,
+      "amount": 10.75200080871582,
+      "kind": "objective_hit",
+      "point": [
+        380,
+        1720
+      ],
+      "target": 2,
+      "tick": 46
+    },
+    {
+      "actor": 126,
+      "amount": 10.75200080871582,
+      "kind": "objective_hit",
+      "point": [
+        380,
+        1720
+      ],
+      "target": 2,
+      "tick": 48
+    },
+    {
+      "actor": 127,
+      "amount": 10.75200080871582,
+      "kind": "objective_hit",
+      "point": [
+        380,
+        1720
+      ],
+      "target": 2,
+      "tick": 48
+    },
+    {
+      "actor": 128,
+      "amount": 10.75200080871582,
+      "kind": "objective_hit",
+      "point": [
+        380,
+        1720
+      ],
+      "target": 2,
+      "tick": 48
+    },
+    {
+      "actor": 129,
+      "amount": 2.704019546508789,
+      "kind": "objective_hit",
+      "point": [
+        380,
+        1720
+      ],
+      "target": 2,
+      "tick": 48
+    }
+  ],
+  "host": 1,
+  "hz": 64,
+  "incomplete": false,
+  "inputs": [
+    {
+      "command": {
+        "action": null,
+        "angle": 0,
+        "cursor": 330.3782653808594,
+        "dx": 0,
+        "dy": 0,
+        "fire": false,
+        "interact": false,
+        "op": "input",
+        "reload": false,
+        "secondary": false,
+        "seq": 1,
+        "shift": false
+      },
+      "player": 1,
+      "tick": 0
+    },
+    {
+      "command": {
+        "action": null,
+        "angle": 0,
+        "cursor": 330.3782653808594,
+        "dx": 0,
+        "dy": 0,
+        "fire": false,
+        "interact": false,
+        "op": "input",
+        "reload": false,
+        "secondary": false,
+        "seq": 2,
+        "shift": false
+      },
+      "player": 1,
+      "tick": 2
+    },
+    {
+      "command": {
+        "action": null,
+        "angle": 0,
+        "cursor": 330.3782653808594,
+        "dx": 0,
+        "dy": 0,
+        "fire": false,
+        "interact": false,
+        "op": "input",
+        "reload": false,
+        "secondary": false,
+        "seq": 3,
+        "shift": false
+      },
+      "player": 1,
+      "tick": 4
+    },
+    {
+      "command": {
+        "action": null,
+        "angle": 0,
+        "cursor": 330.3782653808594,
+        "dx": 0,
+        "dy": 0,
+        "fire": false,
+        "interact": false,
+        "op": "input",
+        "reload": false,
+        "secondary": false,
+        "seq": 4,
+        "shift": false
+      },
+      "player": 1,
+      "tick": 6
+    },
+    {
+      "command": {
+        "action": null,
+        "angle": 0,
+        "cursor": 330.3782653808594,
+        "dx": 0,
+        "dy": 0,
+        "fire": false,
+        "interact": false,
+        "op": "input",
+        "reload": false,
+        "secondary": false,
+        "seq": 5,
+        "shift": false
+      },
+      "player": 1,
+      "tick": 9
+    },
+    {
+      "command": {
+        "action": null,
+        "angle": 0,
+        "cursor": 330.3782653808594,
+        "dx": 0,
+        "dy": 0,
+        "fire": false,
+        "interact": false,
+        "op": "input",
+        "reload": false,
+        "secondary": false,
+        "seq": 6,
+        "shift": false
+      },
+      "player": 1,
+      "tick": 11
+    },
+    {
+      "command": {
+        "action": null,
+        "angle": 0,
+        "cursor": 330.3782653808594,
+        "dx": 0,
+        "dy": 0,
+        "fire": false,
+        "interact": false,
+        "op": "input",
+        "reload": false,
+        "secondary": false,
+        "seq": 7,
+        "shift": false
+      },
+      "player": 1,
+      "tick": 13
+    },
+    {
+      "command": {
+        "action": null,
+        "angle": 0,
+        "cursor": 330.3782653808594,
+        "dx": 0,
+        "dy": 0,
+        "fire": false,
+        "interact": false,
+        "op": "input",
+        "reload": false,
+        "secondary": false,
+        "seq": 8,
+        "shift": false
+      },
+      "player": 1,
+      "tick": 15
+    },
+    {
+      "command": {
+        "action": null,
+        "angle": 0,
+        "cursor": 330.3782653808594,
+        "dx": 0,
+        "dy": 0,
+        "fire": false,
+        "interact": false,
+        "op": "input",
+        "reload": false,
+        "secondary": false,
+        "seq": 9,
+        "shift": false
+      },
+      "player": 1,
+      "tick": 17
+    },
+    {
+      "command": {
+        "action": null,
+        "angle": 0,
+        "cursor": 330.3782653808594,
+        "dx": 0,
+        "dy": 0,
+        "fire": false,
+        "interact": false,
+        "op": "input",
+        "reload": false,
+        "secondary": false,
+        "seq": 10,
+        "shift": false
+      },
+      "player": 1,
+      "tick": 19
+    },
+    {
+      "command": {
+        "action": null,
+        "angle": 0,
+        "cursor": 330.3782653808594,
+        "dx": 0,
+        "dy": 0,
+        "fire": false,
+        "interact": false,
+        "op": "input",
+        "reload": false,
+        "secondary": false,
+        "seq": 11,
+        "shift": false
+      },
+      "player": 1,
+      "tick": 21
+    },
+    {
+      "command": {
+        "action": null,
+        "angle": 0,
+        "cursor": 330.3782653808594,
+        "dx": 0,
+        "dy": 0,
+        "fire": false,
+        "interact": false,
+        "op": "input",
+        "reload": false,
+        "secondary": false,
+        "seq": 12,
+        "shift": false
+      },
+      "player": 1,
+      "tick": 23
+    },
+    {
+      "command": {
+        "action": null,
+        "angle": 0,
+        "cursor": 330.3782653808594,
+        "dx": 0,
+        "dy": 0,
+        "fire": false,
+        "interact": false,
+        "op": "input",
+        "reload": false,
+        "secondary": false,
+        "seq": 13,
+        "shift": false
+      },
+      "player": 1,
+      "tick": 25
+    },
+    {
+      "command": {
+        "action": null,
+        "angle": 0,
+        "cursor": 330.3782653808594,
+        "dx": 0,
+        "dy": 0,
+        "fire": false,
+        "interact": false,
+        "op": "input",
+        "reload": false,
+        "secondary": false,
+        "seq": 14,
+        "shift": false
+      },
+      "player": 1,
+      "tick": 27
+    },
+    {
+      "command": {
+        "action": null,
+        "angle": 0,
+        "cursor": 330.3782653808594,
+        "dx": 0,
+        "dy": 0,
+        "fire": false,
+        "interact": false,
+        "op": "input",
+        "reload": false,
+        "secondary": false,
+        "seq": 15,
+        "shift": false
+      },
+      "player": 1,
+      "tick": 29
+    },
+    {
+      "command": {
+        "action": null,
+        "angle": 0,
+        "cursor": 330.3782653808594,
+        "dx": 0,
+        "dy": 0,
+        "fire": false,
+        "interact": false,
+        "op": "input",
+        "reload": false,
+        "secondary": false,
+        "seq": 16,
+        "shift": false
+      },
+      "player": 1,
+      "tick": 31
+    },
+    {
+      "command": {
+        "action": null,
+        "angle": 0,
+        "cursor": 330.3782653808594,
+        "dx": 0,
+        "dy": 0,
+        "fire": false,
+        "interact": false,
+        "op": "input",
+        "reload": false,
+        "secondary": false,
+        "seq": 17,
+        "shift": false
+      },
+      "player": 1,
+      "tick": 33
+    },
+    {
+      "command": {
+        "action": null,
+        "angle": 0,
+        "cursor": 330.3782653808594,
+        "dx": 0,
+        "dy": 0,
+        "fire": false,
+        "interact": false,
+        "op": "input",
+        "reload": false,
+        "secondary": false,
+        "seq": 18,
+        "shift": false
+      },
+      "player": 1,
+      "tick": 35
+    },
+    {
+      "command": {
+        "action": null,
+        "angle": 0,
+        "cursor": 330.3782653808594,
+        "dx": 0,
+        "dy": 0,
+        "fire": false,
+        "interact": false,
+        "op": "input",
+        "reload": false,
+        "secondary": false,
+        "seq": 19,
+        "shift": false
+      },
+      "player": 1,
+      "tick": 37
+    },
+    {
+      "command": {
+        "action": null,
+        "angle": 0,
+        "cursor": 330.3782653808594,
+        "dx": 0,
+        "dy": 0,
+        "fire": false,
+        "interact": false,
+        "op": "input",
+        "reload": false,
+        "secondary": false,
+        "seq": 20,
+        "shift": false
+      },
+      "player": 1,
+      "tick": 39
+    },
+    {
+      "command": {
+        "action": null,
+        "angle": 0,
+        "cursor": 330.3782653808594,
+        "dx": 0,
+        "dy": 0,
+        "fire": false,
+        "interact": false,
+        "op": "input",
+        "reload": false,
+        "secondary": false,
+        "seq": 21,
+        "shift": false
+      },
+      "player": 1,
+      "tick": 41
+    },
+    {
+      "command": {
+        "action": null,
+        "angle": 0,
+        "cursor": 330.3782653808594,
+        "dx": 0,
+        "dy": 0,
+        "fire": false,
+        "interact": false,
+        "op": "input",
+        "reload": false,
+        "secondary": false,
+        "seq": 22,
+        "shift": false
+      },
+      "player": 1,
+      "tick": 43
+    },
+    {
+      "command": {
+        "action": null,
+        "angle": 0,
+        "cursor": 330.3782653808594,
+        "dx": 0,
+        "dy": 0,
+        "fire": false,
+        "interact": false,
+        "op": "input",
+        "reload": false,
+        "secondary": false,
+        "seq": 23,
+        "shift": false
+      },
+      "player": 1,
+      "tick": 45
+    },
+    {
+      "command": {
+        "action": null,
+        "angle": 0,
+        "cursor": 330.3782653808594,
+        "dx": 0,
+        "dy": 0,
+        "fire": false,
+        "interact": false,
+        "op": "input",
+        "reload": false,
+        "secondary": false,
+        "seq": 24,
+        "shift": false
+      },
+      "player": 1,
+      "tick": 48
+    }
+  ],
+  "levels": [
+    {
+      "class": 0,
+      "id": 1,
+      "levels": {}
+    }
+  ],
+  "op": "lab_report",
+  "scenario": {
+    "armor": null,
+    "attack": null,
+    "count": 12,
+    "difficulty": 1,
+    "enemy": "techz",
+    "hp": null,
+    "map": "complex",
+    "phase": 0,
+    "point": [
+      380,
+      1720
+    ],
+    "seed": 211,
+    "shield": null,
+    "stationary": false,
+    "trace": true,
+    "wave": 36
+  },
+  "session": 6,
+  "tick": 49
+}

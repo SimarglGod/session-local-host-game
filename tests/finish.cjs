@@ -140,6 +140,12 @@ async function capture(browser,i){
 }
 (async()=>{
  const browser=await chromium.launch();
- try{for(let i=Number(process.argv[4]||0);i<Number(process.argv[5]||8);i++)await capture(browser,i);}
+ try{
+  if(process.env.SESSION_TEACHERS){
+    await capture(browser,0);
+    delete process.env.SESSION_TEACHERS;
+  }
+  for(let i=Number(process.argv[4]||0);i<Number(process.argv[5]||8);i++)await capture(browser,i);
+ }
  finally{await browser.close();}
 })().catch(err=>{console.error(err);process.exitCode=1;});

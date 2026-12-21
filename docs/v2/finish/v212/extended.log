@@ -1,0 +1,13 @@
+Finished `release` profile [optimized] target(s) in 0.08s
+
+running 8 tests
+test game::tests::load::engine_series ... ok
+test game::tests::load::pressure_matrix ... ok
+test game::tests::load::prism_replay ... ok
+test game::tests::load::profile_stages ... ok
+test game::tests::load::projectile_census ... ok
+test game::tests::load::stacked_smoke ... ok
+test game::tests::paired::paired_talent_probe ... ok
+test game::tests::playthrough::campaign_matrix ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 136 filtered out; finished in 280.04s

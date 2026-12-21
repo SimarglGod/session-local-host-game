@@ -1,0 +1,1259 @@
+{
+  "acsource": {
+    "before_kill": 384,
+    "children_after": 0,
+    "events": {
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "impact": 1,
+      "objective_hit": 15,
+      "player_hit": 1
+    },
+    "max_distance": 248.40013122558594,
+    "peak_bullets": 8,
+    "peak_children": 0,
+    "peak_zones": 0,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "admin": {
+    "before_kill": 384,
+    "children_after": 1,
+    "events": {
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "impact": 1,
+      "player_hit": 1,
+      "summon": 1
+    },
+    "max_distance": 127.10032653808594,
+    "peak_bullets": 0,
+    "peak_children": 1,
+    "peak_zones": 0,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "amplifier": {
+    "before_kill": 384,
+    "children_after": 0,
+    "events": {
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "impact": 1
+    },
+    "max_distance": 167.33139038085938,
+    "peak_bullets": 0,
+    "peak_children": 0,
+    "peak_zones": 0,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "ancient": {
+    "before_kill": 384,
+    "children_after": 0,
+    "events": {
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "impact": 1,
+      "player_hit": 3,
+      "telegraph": 1
+    },
+    "max_distance": 214.58145141601562,
+    "peak_bullets": 0,
+    "peak_children": 0,
+    "peak_zones": 1,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "antilev": {
+    "before_kill": 384,
+    "children_after": 0,
+    "events": {
+      "cancel": 1,
+      "objective_hit": 1,
+      "player_hit": 1,
+      "telegraph": 1
+    },
+    "max_distance": 200.43728637695312,
+    "peak_bullets": 0,
+    "peak_children": 0,
+    "peak_zones": 1,
+    "self_destruct": true,
+    "source_gone": true
+  },
+  "badlaunch": {
+    "before_kill": 384,
+    "children_after": 0,
+    "events": {
+      "cancel": 1,
+      "objective_hit": 1,
+      "telegraph": 1
+    },
+    "max_distance": 170.66650390625,
+    "peak_bullets": 0,
+    "peak_children": 0,
+    "peak_zones": 1,
+    "self_destruct": true,
+    "source_gone": true
+  },
+  "bezumets": {
+    "before_kill": 384,
+    "children_after": 0,
+    "events": {
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "formation": 1,
+      "impact": 1,
+      "objective_hit": 12,
+      "player_hit": 10,
+      "summon": 1,
+      "telegraph": 13
+    },
+    "max_distance": 191.71580505371094,
+    "peak_bullets": 38,
+    "peak_children": 1,
+    "peak_zones": 8,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "bug": {
+    "before_kill": 384,
+    "children_after": 0,
+    "events": {
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "impact": 1,
+      "player_hit": 5
+    },
+    "max_distance": 234.5287322998047,
+    "peak_bullets": 0,
+    "peak_children": 0,
+    "peak_zones": 0,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "capacitor": {
+    "before_kill": 384,
+    "children_after": 0,
+    "events": {
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "impact": 1,
+      "objective_hit": 3,
+      "player_hit": 1,
+      "telegraph": 1
+    },
+    "max_distance": 207.15574645996094,
+    "peak_bullets": 18,
+    "peak_children": 0,
+    "peak_zones": 1,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "chistoe_zlo": {
+    "before_kill": 384,
+    "children_after": 0,
+    "events": {
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "exam_cast": 5,
+      "impact": 1,
+      "objective_hit": 3,
+      "player_hit": 5
+    },
+    "max_distance": 214.81573486328125,
+    "peak_bullets": 42,
+    "peak_children": 0,
+    "peak_zones": 0,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "cursor": {
+    "before_kill": 384,
+    "children_after": 0,
+    "events": {
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "impact": 1,
+      "player_hit": 3
+    },
+    "max_distance": 403.0018005371094,
+    "peak_bullets": 0,
+    "peak_children": 0,
+    "peak_zones": 0,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "dbadmin": {
+    "before_kill": 384,
+    "children_after": 0,
+    "events": {
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "impact": 1,
+      "objective_hit": 6,
+      "player_hit": 8,
+      "telegraph": 8
+    },
+    "max_distance": 230.0359649658203,
+    "peak_bullets": 0,
+    "peak_children": 0,
+    "peak_zones": 4,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "dbduplicate": {
+    "before_kill": 384,
+    "children_after": 1,
+    "events": {
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "impact": 1,
+      "player_hit": 8,
+      "summon": 1
+    },
+    "max_distance": 225.81341552734375,
+    "peak_bullets": 0,
+    "peak_children": 1,
+    "peak_zones": 0,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "dbelephant": {
+    "before_kill": 384,
+    "children_after": 0,
+    "events": {
+      "cancel": 1,
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "impact": 1,
+      "objective_hit": 3,
+      "telegraph": 2
+    },
+    "max_distance": 154.299560546875,
+    "peak_bullets": 0,
+    "peak_children": 0,
+    "peak_zones": 1,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "dbfkey": {
+    "before_kill": 384,
+    "children_after": 0,
+    "events": {
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "impact": 1,
+      "player_hit": 2
+    },
+    "max_distance": 196.30184936523438,
+    "peak_bullets": 1,
+    "peak_children": 0,
+    "peak_zones": 0,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "dbindex": {
+    "before_kill": 384,
+    "children_after": 0,
+    "events": {
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "impact": 1,
+      "objective_hit": 1,
+      "player_hit": 1
+    },
+    "max_distance": 248.40013122558594,
+    "peak_bullets": 1,
+    "peak_children": 0,
+    "peak_zones": 0,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "dblock": {
+    "before_kill": 384,
+    "children_after": 0,
+    "events": {
+      "cancel": 1,
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "impact": 1,
+      "player_hit": 1,
+      "telegraph": 2
+    },
+    "max_distance": 187.40489196777344,
+    "peak_bullets": 0,
+    "peak_children": 0,
+    "peak_zones": 1,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "dbrat": {
+    "before_kill": 384,
+    "children_after": 0,
+    "events": {
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "impact": 1,
+      "objective_hit": 4
+    },
+    "max_distance": 242.894287109375,
+    "peak_bullets": 0,
+    "peak_children": 0,
+    "peak_zones": 0,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "dbrow": {
+    "before_kill": 384,
+    "children_after": 0,
+    "events": {
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "impact": 1,
+      "player_hit": 5
+    },
+    "max_distance": 235.2949676513672,
+    "peak_bullets": 0,
+    "peak_children": 0,
+    "peak_zones": 0,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "dbtwins": {
+    "before_kill": 384,
+    "children_after": 1,
+    "events": {
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "impact": 1,
+      "objective_hit": 4,
+      "player_hit": 4,
+      "summon": 1
+    },
+    "max_distance": 283.89593505859375,
+    "peak_bullets": 10,
+    "peak_children": 1,
+    "peak_zones": 0,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "demon": {
+    "before_kill": 384,
+    "children_after": 0,
+    "events": {
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "formation": 1,
+      "impact": 1,
+      "objective_hit": 12,
+      "player_hit": 4,
+      "summon": 3,
+      "telegraph": 12
+    },
+    "max_distance": 243.23989868164062,
+    "peak_bullets": 55,
+    "peak_children": 3,
+    "peak_zones": 6,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "discharge": {
+    "before_kill": 384,
+    "children_after": 0,
+    "events": {
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "impact": 1,
+      "player_hit": 7
+    },
+    "max_distance": 238.2469940185547,
+    "peak_bullets": 4,
+    "peak_children": 0,
+    "peak_zones": 0,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "distribution": {
+    "before_kill": 384,
+    "children_after": 0,
+    "events": {
+      "cancel": 4,
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "impact": 1,
+      "objective_hit": 1,
+      "telegraph": 8
+    },
+    "max_distance": 168.548583984375,
+    "peak_bullets": 0,
+    "peak_children": 0,
+    "peak_zones": 4,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "elecnode": {
+    "before_kill": 384,
+    "children_after": 0,
+    "events": {
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "impact": 1,
+      "player_hit": 2
+    },
+    "max_distance": 230.0359649658203,
+    "peak_bullets": 1,
+    "peak_children": 0,
+    "peak_zones": 0,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "filter": {
+    "before_kill": 384,
+    "children_after": 0,
+    "events": {
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "impact": 1,
+      "player_hit": 2
+    },
+    "max_distance": 172.7183380126953,
+    "peak_bullets": 1,
+    "peak_children": 0,
+    "peak_zones": 0,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "function": {
+    "before_kill": 384,
+    "children_after": 0,
+    "events": {
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "impact": 1,
+      "objective_hit": 1,
+      "player_hit": 6
+    },
+    "max_distance": 242.80838012695312,
+    "peak_bullets": 1,
+    "peak_children": 0,
+    "peak_zones": 0,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "ginger": {
+    "before_kill": 384,
+    "children_after": 0,
+    "events": {
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "impact": 1,
+      "player_hit": 5
+    },
+    "max_distance": 385.5616760253906,
+    "peak_bullets": 0,
+    "peak_children": 0,
+    "peak_zones": 0,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "graph": {
+    "before_kill": 384,
+    "children_after": 2,
+    "events": {
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "impact": 1,
+      "player_hit": 3,
+      "summon": 2
+    },
+    "max_distance": 181.6505126953125,
+    "peak_bullets": 1,
+    "peak_children": 2,
+    "peak_zones": 0,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "harmonic": {
+    "before_kill": 384,
+    "children_after": 0,
+    "events": {
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "impact": 1,
+      "objective_hit": 2,
+      "player_hit": 2
+    },
+    "max_distance": 238.28732299804688,
+    "peak_bullets": 7,
+    "peak_children": 0,
+    "peak_zones": 0,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "homework": {
+    "before_kill": 384,
+    "children_after": 0,
+    "events": {
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "impact": 1,
+      "player_hit": 4
+    },
+    "max_distance": 224.64332580566406,
+    "peak_bullets": 0,
+    "peak_children": 0,
+    "peak_zones": 0,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "imaginary": {
+    "before_kill": 384,
+    "children_after": 0,
+    "events": {
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "impact": 1,
+      "player_hit": 9
+    },
+    "max_distance": 228.71408081054688,
+    "peak_bullets": 1,
+    "peak_children": 0,
+    "peak_zones": 0,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "impulse": {
+    "before_kill": 384,
+    "children_after": 0,
+    "events": {
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "impact": 1,
+      "objective_hit": 3,
+      "player_hit": 9
+    },
+    "max_distance": 380.3181457519531,
+    "peak_bullets": 3,
+    "peak_children": 0,
+    "peak_zones": 0,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "inductor": {
+    "before_kill": 384,
+    "children_after": 0,
+    "events": {
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "impact": 1
+    },
+    "max_distance": 211.29930114746094,
+    "peak_bullets": 0,
+    "peak_children": 0,
+    "peak_zones": 0,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "infinity": {
+    "before_kill": 384,
+    "children_after": 0,
+    "events": {
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "impact": 1,
+      "player_hit": 2
+    },
+    "max_distance": 172.83572387695312,
+    "peak_bullets": 1,
+    "peak_children": 0,
+    "peak_zones": 0,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "integral": {
+    "before_kill": 384,
+    "children_after": 0,
+    "events": {
+      "cancel": 3,
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "impact": 1,
+      "objective_hit": 6,
+      "player_hit": 14,
+      "telegraph": 5
+    },
+    "max_distance": 224.58978271484375,
+    "peak_bullets": 33,
+    "peak_children": 0,
+    "peak_zones": 4,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "many": {
+    "before_kill": 384,
+    "children_after": 5,
+    "events": {
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "impact": 1,
+      "player_hit": 10,
+      "summon": 5
+    },
+    "max_distance": 218.6698455810547,
+    "peak_bullets": 0,
+    "peak_children": 1,
+    "peak_zones": 0,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "matrix": {
+    "before_kill": 384,
+    "children_after": 4,
+    "events": {
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "impact": 1,
+      "player_hit": 9,
+      "summon": 4
+    },
+    "max_distance": 105.66300964355469,
+    "peak_bullets": 7,
+    "peak_children": 4,
+    "peak_zones": 0,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "memleak": {
+    "before_kill": 384,
+    "children_after": 0,
+    "events": {
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "impact": 1,
+      "player_hit": 3
+    },
+    "max_distance": 222.9703369140625,
+    "peak_bullets": 0,
+    "peak_children": 0,
+    "peak_zones": 0,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "much": {
+    "before_kill": 384,
+    "children_after": 0,
+    "events": {
+      "cancel": 1,
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "impact": 1,
+      "player_hit": 4,
+      "telegraph": 2
+    },
+    "max_distance": 210.76161193847656,
+    "peak_bullets": 0,
+    "peak_children": 0,
+    "peak_zones": 1,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "nadoeda": {
+    "before_kill": 384,
+    "children_after": 0,
+    "events": {
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "formation": 1,
+      "impact": 1,
+      "objective_hit": 5,
+      "player_hit": 7,
+      "summon": 2,
+      "telegraph": 9
+    },
+    "max_distance": 193.94395446777344,
+    "peak_bullets": 12,
+    "peak_children": 2,
+    "peak_zones": 5,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "ndhcp": {
+    "before_kill": 384,
+    "children_after": 0,
+    "events": {
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "impact": 1
+    },
+    "max_distance": 183.064208984375,
+    "peak_bullets": 0,
+    "peak_children": 0,
+    "peak_zones": 0,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "nfirewall": {
+    "before_kill": 384,
+    "children_after": 0,
+    "events": {
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "impact": 1,
+      "player_hit": 2
+    },
+    "max_distance": 0.0,
+    "peak_bullets": 4,
+    "peak_children": 0,
+    "peak_zones": 0,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "nping": {
+    "before_kill": 384,
+    "children_after": 0,
+    "events": {
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "impact": 1,
+      "objective_hit": 1,
+      "player_hit": 1
+    },
+    "max_distance": 279.9826354980469,
+    "peak_bullets": 1,
+    "peak_children": 0,
+    "peak_zones": 0,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "nrouter": {
+    "before_kill": 384,
+    "children_after": 0,
+    "events": {
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "impact": 1,
+      "player_hit": 2
+    },
+    "max_distance": 193.37557983398438,
+    "peak_bullets": 1,
+    "peak_children": 0,
+    "peak_zones": 0,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "nswitch": {
+    "before_kill": 384,
+    "children_after": 0,
+    "events": {
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "impact": 1,
+      "objective_hit": 1
+    },
+    "max_distance": 248.40013122558594,
+    "peak_bullets": 6,
+    "peak_children": 0,
+    "peak_zones": 0,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "ntcp": {
+    "before_kill": 384,
+    "children_after": 0,
+    "events": {
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "impact": 1
+    },
+    "max_distance": 204.1844024658203,
+    "peak_bullets": 4,
+    "peak_children": 0,
+    "peak_zones": 0,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "nudp": {
+    "before_kill": 384,
+    "children_after": 0,
+    "events": {
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "impact": 1,
+      "objective_hit": 6,
+      "player_hit": 2
+    },
+    "max_distance": 305.10235595703125,
+    "peak_bullets": 5,
+    "peak_children": 0,
+    "peak_zones": 0,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "nworm": {
+    "before_kill": 384,
+    "children_after": 0,
+    "events": {
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "impact": 1,
+      "objective_hit": 3
+    },
+    "max_distance": 167.258056640625,
+    "peak_bullets": 0,
+    "peak_children": 0,
+    "peak_zones": 0,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "observer": {
+    "before_kill": 384,
+    "children_after": 0,
+    "events": {
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "impact": 1,
+      "player_hit": 4,
+      "telegraph": 2
+    },
+    "max_distance": 177.4414825439453,
+    "peak_bullets": 1,
+    "peak_children": 0,
+    "peak_zones": 1,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "parasite": {
+    "before_kill": 384,
+    "children_after": 0,
+    "events": {
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "impact": 1,
+      "objective_hit": 1,
+      "player_hit": 2
+    },
+    "max_distance": 329.6712646484375,
+    "peak_bullets": 1,
+    "peak_children": 0,
+    "peak_zones": 0,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "phantom": {
+    "before_kill": 384,
+    "children_after": 0,
+    "events": {
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "impact": 1,
+      "objective_hit": 1,
+      "player_hit": 2
+    },
+    "max_distance": 356.74444580078125,
+    "peak_bullets": 1,
+    "peak_children": 0,
+    "peak_zones": 0,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "pointer": {
+    "before_kill": 384,
+    "children_after": 0,
+    "events": {
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "impact": 1,
+      "player_hit": 4
+    },
+    "max_distance": 351.2618713378906,
+    "peak_bullets": 0,
+    "peak_children": 0,
+    "peak_zones": 0,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "process": {
+    "before_kill": 384,
+    "children_after": 0,
+    "events": {
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "impact": 1,
+      "player_hit": 12
+    },
+    "max_distance": 227.19593811035156,
+    "peak_bullets": 2,
+    "peak_children": 0,
+    "peak_zones": 0,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "pryanik": {
+    "before_kill": 384,
+    "children_after": 0,
+    "events": {
+      "cancel": 1,
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "formation": 1,
+      "impact": 1,
+      "objective_hit": 4,
+      "player_hit": 6,
+      "summon": 3,
+      "telegraph": 7
+    },
+    "max_distance": 185.91249084472656,
+    "peak_bullets": 22,
+    "peak_children": 3,
+    "peak_zones": 4,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "ramus": {
+    "before_kill": 384,
+    "children_after": 2,
+    "events": {
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "impact": 1,
+      "player_hit": 12,
+      "summon": 2
+    },
+    "max_distance": 220.47499084472656,
+    "peak_bullets": 1,
+    "peak_children": 2,
+    "peak_zones": 0,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "randomvar": {
+    "before_kill": 384,
+    "children_after": 0,
+    "events": {
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "impact": 1,
+      "objective_hit": 8,
+      "player_hit": 3
+    },
+    "max_distance": 288.2098388671875,
+    "peak_bullets": 12,
+    "peak_children": 0,
+    "peak_zones": 0,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "recursion": {
+    "before_kill": 384,
+    "children_after": 2,
+    "events": {
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "impact": 1,
+      "player_hit": 13,
+      "summon": 2
+    },
+    "max_distance": 226.1289825439453,
+    "peak_bullets": 1,
+    "peak_children": 2,
+    "peak_zones": 0,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "relay": {
+    "before_kill": 384,
+    "children_after": 0,
+    "events": {
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "impact": 1
+    },
+    "max_distance": 228.76287841796875,
+    "peak_bullets": 2,
+    "peak_children": 0,
+    "peak_zones": 0,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "reptiloid": {
+    "before_kill": 384,
+    "children_after": 0,
+    "events": {
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "impact": 1,
+      "player_hit": 5
+    },
+    "max_distance": 229.5017852783203,
+    "peak_bullets": 0,
+    "peak_children": 0,
+    "peak_zones": 0,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "resistor": {
+    "before_kill": 384,
+    "children_after": 0,
+    "events": {
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "impact": 1,
+      "player_hit": 2
+    },
+    "max_distance": 224.15525817871094,
+    "peak_bullets": 0,
+    "peak_children": 0,
+    "peak_zones": 0,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "samorodok": {
+    "before_kill": 384,
+    "children_after": 0,
+    "events": {
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "formation": 1,
+      "impact": 1,
+      "objective_hit": 3,
+      "player_hit": 8,
+      "summon": 3,
+      "telegraph": 2
+    },
+    "max_distance": 505.6424560546875,
+    "peak_bullets": 45,
+    "peak_children": 3,
+    "peak_zones": 1,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "scheduler": {
+    "before_kill": 384,
+    "children_after": 0,
+    "events": {
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "impact": 1
+    },
+    "max_distance": 171.24208068847656,
+    "peak_bullets": 0,
+    "peak_children": 0,
+    "peak_zones": 0,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "series": {
+    "before_kill": 384,
+    "children_after": 5,
+    "events": {
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "impact": 1,
+      "objective_hit": 1,
+      "summon": 5
+    },
+    "max_distance": 275.18603515625,
+    "peak_bullets": 0,
+    "peak_children": 3,
+    "peak_zones": 0,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "shizik": {
+    "before_kill": 384,
+    "children_after": 0,
+    "events": {
+      "cancel": 1,
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "formation": 1,
+      "impact": 1,
+      "objective_hit": 3,
+      "player_hit": 3,
+      "summon": 1,
+      "telegraph": 3
+    },
+    "max_distance": 265.389892578125,
+    "peak_bullets": 15,
+    "peak_children": 1,
+    "peak_zones": 2,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "singularity": {
+    "before_kill": 384,
+    "children_after": 0,
+    "events": {
+      "cancel": 1,
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "impact": 1,
+      "objective_hit": 1,
+      "player_hit": 5,
+      "telegraph": 2
+    },
+    "max_distance": 223.4732208251953,
+    "peak_bullets": 0,
+    "peak_children": 0,
+    "peak_zones": 1,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "spacejunk": {
+    "before_kill": 384,
+    "children_after": 5,
+    "events": {
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "impact": 1,
+      "player_hit": 7,
+      "summon": 5
+    },
+    "max_distance": 250.20225524902344,
+    "peak_bullets": 0,
+    "peak_children": 2,
+    "peak_zones": 0,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "starets": {
+    "before_kill": 384,
+    "children_after": 0,
+    "events": {
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "formation": 1,
+      "impact": 1,
+      "objective_hit": 2,
+      "player_hit": 8,
+      "summon": 2,
+      "telegraph": 2
+    },
+    "max_distance": 121.63191223144531,
+    "peak_bullets": 28,
+    "peak_children": 2,
+    "peak_zones": 1,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "svinomatka": {
+    "before_kill": 384,
+    "children_after": 0,
+    "events": {
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "formation": 1,
+      "impact": 1,
+      "objective_hit": 22,
+      "player_hit": 11,
+      "summon": 4,
+      "telegraph": 4
+    },
+    "max_distance": 224.58255004882812,
+    "peak_bullets": 40,
+    "peak_children": 4,
+    "peak_zones": 2,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "syserror": {
+    "before_kill": 384,
+    "children_after": 0,
+    "events": {
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "impact": 1,
+      "player_hit": 1,
+      "telegraph": 1
+    },
+    "max_distance": 271.3880310058594,
+    "peak_bullets": 0,
+    "peak_children": 0,
+    "peak_zones": 1,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "techz": {
+    "before_kill": 384,
+    "children_after": 0,
+    "events": {
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "impact": 1,
+      "objective_hit": 20
+    },
+    "max_distance": 166.326171875,
+    "peak_bullets": 4,
+    "peak_children": 0,
+    "peak_zones": 0,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "textbook": {
+    "before_kill": 384,
+    "children_after": 0,
+    "events": {
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "impact": 1,
+      "player_hit": 3
+    },
+    "max_distance": 224.99838256835938,
+    "peak_bullets": 1,
+    "peak_children": 0,
+    "peak_zones": 0,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "tracemode": {
+    "before_kill": 384,
+    "children_after": 1,
+    "events": {
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "impact": 1,
+      "player_hit": 5,
+      "summon": 1
+    },
+    "max_distance": 218.49586486816406,
+    "peak_bullets": 1,
+    "peak_children": 1,
+    "peak_zones": 0,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "ufo": {
+    "before_kill": 384,
+    "children_after": 0,
+    "events": {
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "impact": 1,
+      "player_hit": 2
+    },
+    "max_distance": 275.18603515625,
+    "peak_bullets": 5,
+    "peak_children": 0,
+    "peak_zones": 0,
+    "self_destruct": false,
+    "source_gone": true
+  },
+  "whitenoise": {
+    "before_kill": 384,
+    "children_after": 0,
+    "events": {
+      "enemy_defeated": 1,
+      "enemy_hit": 1,
+      "impact": 1,
+      "objective_hit": 3,
+      "player_hit": 11
+    },
+    "max_distance": 227.01025390625,
+    "peak_bullets": 12,
+    "peak_children": 0,
+    "peak_zones": 0,
+    "self_destruct": false,
+    "source_gone": true
+  }
+}
