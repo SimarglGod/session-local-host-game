@@ -14,6 +14,29 @@
     "aura": 17.60009765625
   },
   {
+    "name": "amplified",
+    "card": 56,
+    "kind": "combat",
+    "bullet": 11.39990234375,
+    "aura": 18.240234375
+  },
+  {
+    "name": "linger-no",
+    "card": 47,
+    "kind": "linger",
+    "outside": 34,
+    "early": 10,
+    "late": 10
+  },
+  {
+    "name": "linger",
+    "card": 57,
+    "kind": "linger",
+    "outside": 34,
+    "early": 11,
+    "late": 10
+  },
+  {
     "name": "move-no",
     "card": 0,
     "kind": "move",
@@ -62,16 +85,50 @@
     "shots": 9
   },
   {
-    "name": "haste-no",
+    "name": "resist-no",
     "card": 0,
-    "kind": "haste",
-    "delay": 256
+    "kind": "resist",
+    "from": 366,
+    "until": 571,
+    "clean": 572
   },
   {
-    "name": "haste",
-    "card": 52,
-    "kind": "haste",
-    "delay": 223
+    "name": "resist",
+    "card": 54,
+    "kind": "resist",
+    "from": 366,
+    "until": 530,
+    "clean": 530
+  },
+  {
+    "name": "resist-mid",
+    "card": 54,
+    "level": 2,
+    "kind": "resist",
+    "from": 366,
+    "until": 489,
+    "clean": 490
+  },
+  {
+    "name": "resist-max",
+    "card": 54,
+    "level": 4,
+    "kind": "resist",
+    "from": 366,
+    "until": 406,
+    "clean": 406
+  },
+  {
+    "name": "projectile-no",
+    "card": 0,
+    "kind": "projectile",
+    "received": 8.181818008422852
+  },
+  {
+    "name": "projectile",
+    "card": 55,
+    "kind": "projectile",
+    "received": 6.136363506317139
   },
   {
     "name": "shield-no",

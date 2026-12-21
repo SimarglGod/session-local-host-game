@@ -1,0 +1,84 @@
+[
+  {
+    "name": "cadence-control",
+    "card": 0,
+    "level": 0,
+    "speed": -0.4895395437262359,
+    "extent": 359.24756851520937,
+    "firstHit": {
+      "actor": 108,
+      "amount": 7.8947367668151855,
+      "kind": "player_hit",
+      "point": [
+        2020,
+        2160
+      ],
+      "target": 1,
+      "tick": 130
+    },
+    "firstAura": {
+      "armor": 0,
+      "attack": "aura",
+      "executor": 1,
+      "hp": 16,
+      "kind": "impact",
+      "modified": 16,
+      "owner": 1,
+      "penetration": 0,
+      "raw": 16,
+      "resistance": 0,
+      "shield": 0,
+      "shield_before": 0,
+      "shield_bonus": 1,
+      "target": 106,
+      "tick": 32
+    },
+    "shotTicks": [
+      72,
+      226,
+      380
+    ],
+    "rounds": 9
+  },
+  {
+    "name": "cadence",
+    "card": 45,
+    "level": 1,
+    "speed": -0.4895395437262359,
+    "extent": 359.24756851520937,
+    "firstHit": {
+      "actor": 108,
+      "amount": 7.8947367668151855,
+      "kind": "player_hit",
+      "point": [
+        2020,
+        2160
+      ],
+      "target": 1,
+      "tick": 130
+    },
+    "firstAura": {
+      "armor": 0,
+      "attack": "aura",
+      "executor": 1,
+      "hp": 16,
+      "kind": "impact",
+      "modified": 16,
+      "owner": 1,
+      "penetration": 0,
+      "raw": 16,
+      "resistance": 0,
+      "shield": 0,
+      "shield_before": 0,
+      "shield_bonus": 1,
+      "target": 106,
+      "tick": 32
+    },
+    "shotTicks": [
+      72,
+      292,
+      512
+    ],
+    "rounds": 9
+  }
+]
