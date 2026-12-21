@@ -1,0 +1,148 @@
+[
+  {
+    "name": "absolute",
+    "card": 15,
+    "x": 2100,
+    "prereq": [
+      "context.wave.070"
+    ],
+    "input": "overload",
+    "horizon": 162,
+    "enabled": false,
+    "maxRadius": 540,
+    "lastRadius": 540,
+    "peakShield": 0,
+    "hp": 140,
+    "hits": [
+      [
+        32,
+        "aura",
+        16,
+        16,
+        106
+      ],
+      [
+        64,
+        "aura",
+        16,
+        16,
+        106
+      ],
+      [
+        78,
+        "impact",
+        25,
+        25,
+        106
+      ],
+      [
+        96,
+        "aura",
+        16,
+        16,
+        106
+      ],
+      [
+        128,
+        "aura",
+        16,
+        16,
+        106
+      ],
+      [
+        142,
+        "impact",
+        25,
+        25,
+        106
+      ],
+      [
+        160,
+        "aura",
+        16,
+        16,
+        106
+      ]
+    ],
+    "incoming": [],
+    "deaths": [],
+    "ringStarts": [
+      64,
+      128
+    ],
+    "peakEchoes": 0
+  },
+  {
+    "name": "absolute",
+    "card": 15,
+    "x": 2100,
+    "prereq": [
+      "context.wave.070"
+    ],
+    "input": "overload",
+    "horizon": 162,
+    "enabled": true,
+    "maxRadius": 540,
+    "lastRadius": 540,
+    "peakShield": 0,
+    "hp": 140,
+    "hits": [
+      [
+        32,
+        "aura",
+        32,
+        32,
+        106
+      ],
+      [
+        64,
+        "aura",
+        32,
+        32,
+        106
+      ],
+      [
+        78,
+        "impact",
+        25,
+        25,
+        106
+      ],
+      [
+        96,
+        "aura",
+        32,
+        32,
+        106
+      ],
+      [
+        128,
+        "aura",
+        32,
+        32,
+        106
+      ],
+      [
+        142,
+        "impact",
+        25,
+        25,
+        106
+      ],
+      [
+        160,
+        "aura",
+        32,
+        32,
+        106
+      ]
+    ],
+    "incoming": [],
+    "deaths": [],
+    "ringStarts": [
+      64,
+      128
+    ],
+    "peakEchoes": 0
+  }
+]

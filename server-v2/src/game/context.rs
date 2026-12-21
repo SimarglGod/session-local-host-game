@@ -864,7 +864,12 @@ impl Player {
             }
         }
         self.aura_state.pairs = pairs;
-        let dmg = 25. * (1. + 0.2 * self.skill(35) as f32);
+        let overload = if now < self.overload_until {
+            1. + self.legend(15) as f32
+        } else {
+            1.
+        };
+        let dmg = 25. * (1. + 0.2 * self.skill(35) as f32) * overload;
         let returning = self.skill(38) > 0;
         let mut order = vec![];
         // Earlier abilities can leave only dead targets in the arena until
