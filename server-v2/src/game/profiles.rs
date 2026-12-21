@@ -1393,7 +1393,8 @@ impl Game {
             if b.pulse > now && !pgadmin {
                 continue;
             }
-            let twin_beat = !twin || forced || age.saturating_sub(1) % ticks(t.n("period", 2.8)) == 0;
+            let twin_beat =
+                !twin || forced || age.saturating_sub(1) % ticks(t.n("period", 2.8)) == 0;
             if !variable
                 && !element
                 && twin_beat

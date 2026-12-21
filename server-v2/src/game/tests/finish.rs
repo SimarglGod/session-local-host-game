@@ -2349,9 +2349,11 @@ fn database_twins_spawn_once_and_shoot_mirrored_five_rounds_on_the_same_tick() {
         }
         assert_eq!([slopes[0].len(), slopes[1].len()], [5, 5]);
         for (angles, sign) in slopes.iter().zip([1., -1.]) {
-            assert!(angles.windows(2).all(|p| {
-                ((p[1] - p[0]).sin() - (sign * 0.17_f32).sin()).abs() < 0.001
-            }));
+            assert!(
+                angles
+                    .windows(2)
+                    .all(|p| { ((p[1] - p[0]).sin() - (sign * 0.17_f32).sin()).abs() < 0.001 })
+            );
         }
         casts.push(t);
     }
