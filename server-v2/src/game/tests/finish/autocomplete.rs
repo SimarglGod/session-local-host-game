@@ -379,3 +379,48 @@ fn retaliation_uses_real_hp_damage_and_a_one_second_cooldown() {
     }
     evidence("autocomplete-retaliation.json", json!(rows));
 }
+
+#[test]
+fn controlled_network_hits_the_hostile_crossing_but_not_its_allied_endpoints() {
+    let mut rows = vec![];
+    for level in [0, 1] {
+        let mut g = fixture();
+        grant(&mut g, 43, 1);
+        if level > 0 {
+            grant(&mut g, 69, level);
+        }
+        let profile = campaign::roster()
+            .iter()
+            .position(|t| t.key == "reptiloid")
+            .unwrap();
+        (g.enemies[0].x, g.enemies[0].y) = (1950., 2040.);
+        g.spawn_profile(profile, [1950., 2160.]);
+        g.spawn_profile(profile, [1950., 2100.]);
+        for e in &mut g.enemies {
+            e.hp = 1000.;
+            e.max_hp = 1000.;
+            e.motion.armor = Some(0.);
+        }
+        for i in [0, 1] {
+            network::control(&mut g.enemies, i, &g.players[&2], 0);
+        }
+        for _ in 0..15 {
+            g.step();
+        }
+        let before = g.enemies[2].hp;
+        assert_eq!(before, 952.);
+        g.step();
+        let damage = before - g.enemies[2].hp;
+        assert_eq!(damage, 9. * level as f32);
+        assert!(g.enemies[..2].iter().all(|e| e.hp == 1000.));
+        let links = g
+            .field
+            .lines
+            .iter()
+            .filter(|l| l.start == [1950., 2040.] && l.end == [1950., 2160.])
+            .count();
+        assert_eq!(links, level as usize);
+        rows.push(json!([level, before, damage, links]));
+    }
+    evidence("autocomplete-network-crossing.json", json!(rows));
+}
