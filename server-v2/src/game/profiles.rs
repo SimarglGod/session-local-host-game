@@ -1419,7 +1419,10 @@ impl Game {
                 }
                 if b.pulse != 0 {
                     b.pulse = 0;
-                    b.cast = now + ticks(cd + t.n("charge_t", 3.) - t.n("tele", 0.85));
+                    let notice = ticks(t.n("tele", 0.85));
+                    let rest = ticks(cd + t.n("charge_t", 3.) - t.n("tele", 0.85));
+                    // Delay the next charge without lengthening an armed warning.
+                    b.cast = now + (e.status.attack_interval(rest + notice) - notice);
                 }
                 let kids = counts.get(&e.id).copied().unwrap_or(0);
                 let mut summon = |key, cap: usize, n: usize| {
