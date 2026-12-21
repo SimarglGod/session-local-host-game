@@ -8,9 +8,9 @@ const {snapshotBytes,decodeSnapshot}=require('../public/v2/snapshot.js');
 const wsConnect=async url=>{
   const ws=new WebSocket(new URL('/ws',url).href.replace('http:','ws:'));
   ws.binaryType='arraybuffer';
-  const queue=[];
+  const queue=[],frames=[];
   const write=o=>ws.send(Buffer.from(JSON.stringify(o)));
-  ws.onmessage=e=>{const s=decodeSnapshot(snapshotBytes(e.data),new TextDecoder());queue.push(s);};
+  ws.onmessage=e=>{const s=decodeSnapshot(snapshotBytes(e.data),new TextDecoder());queue.push(s);frames.push(s);};
   await once(ws,'open');write({v:8});
   const read=async match=>{
     const end=Date.now()+12000;
@@ -21,7 +21,7 @@ const wsConnect=async url=>{
     }
     throw new Error(JSON.stringify(queue.slice(-5).map(s=>[s.op,s.code,s.tick,s.session,s.players?.map(p=>p.hp),s.phase,s.enemies?.length])));
   };
-  return {ws,send:(session,op,extra={})=>write({session,command:{op,...extra}}),read,hello:await read(s=>s.id)};
+  return {ws,frames,send:(session,op,extra={})=>write({session,command:{op,...extra}}),read,hello:await read(s=>s.id)};
 };
 const cases=[
   {name:'combat-no',card:0,kind:'combat'},{name:'combat',card:47,kind:'combat'},
@@ -53,7 +53,8 @@ async function supportAuras(url,output=process.env.SESSION_SUPPORT_OUTPUT||'test
     const self=s=>s.players?.find(p=>p.id===a.hello.id);
     const peer=s=>s.players?.find(p=>p.id===b.hello.id);
     const selected=process.env.SESSION_SUPPORT_ONLY==='defense'?cases.filter(c=>['resist','projectile'].includes(c.kind))
-      :process.env.SESSION_SUPPORT_ONLY==='tradeoff'?cases.filter(c=>['combat','support-tradeoff'].includes(c.name)):cases;
+      :process.env.SESSION_SUPPORT_ONLY==='tradeoff'?cases.filter(c=>['combat','support-tradeoff'].includes(c.name))
+      :process.env.SESSION_SUPPORT_ONLY==='rate'?cases.filter(c=>c.kind==='rate'):cases;
     for(const [i,c] of selected.entries()){
       const session=base.session+i+1;
       const combat=c.kind==='combat';
@@ -126,13 +127,26 @@ async function supportAuras(url,output=process.env.SESSION_SUPPORT_OUTPUT||'test
         const shot={...opts,fire:true};
         let seq=1;
         b.send(session,'input',{...shot,seq});
-        for(let i=1;i<=16;i++){
+        for(let i=1;i<=27;i++){
           await a.read(s=>s.session===session&&s.tick>=ready.tick+i*4&&peer(s));
           b.send(session,'input',{...shot,seq:++seq});
         }
         b.send(session,'input',{...opts,seq:++seq});
-        const end=await a.read(s=>s.session===session&&s.tick>=ready.tick+66&&peer(s));
+        const end=await a.read(s=>s.session===session&&s.tick>=ready.tick+110&&peer(s));
         row.shots=40-peer(end).ammo;
+        const expiry=new Map();
+        for(const frame of a.frames){
+          if(frame.session!==session||frame.tick>end.tick)continue;
+          for(const z of frame.bullets??[]){
+            if(z.owner===b.hello.id&&z.kind==='bullet')expiry.set(z.id,z.expires);
+          }
+        }
+        const ticks=[...new Set(expiry.values())].sort((a,b)=>a-b);
+        assert.ok(ticks.length>=12,JSON.stringify({name:c.name,ticks}));
+        // Same projectile lifetime for every shot: expiration gaps equal creation
+        // gaps even if the host misses a snapshot or input lands a tick later.
+        row.gaps=ticks.slice(1,12).map((tick,i)=>tick-ticks[i]);
+        row.interval=(ticks[11]-ticks[0])/11;
       }
       if(c.kind==='haste'){
         b.send(session,'input',{...opts,shift:true});
@@ -176,6 +190,10 @@ async function supportAuras(url,output=process.env.SESSION_SUPPORT_OUTPUT||'test
       near((r['resist-max'].until-r['resist-max'].from)/normalDuration,.2,.02);
       near(r.projectile.received/r['projectile-no'].received,.75);
     }
+    if(r.rate){
+      near(r['rate-no'].interval,8,.01);
+      near(r['rate-no'].interval/r.rate.interval,1.12,.025);
+    }
     if(selected===cases){
       assert.equal(r['combat-no'].bullet,10);
       assert.equal(r.combat.bullet,11);
@@ -189,7 +207,6 @@ async function supportAuras(url,output=process.env.SESSION_SUPPORT_OUTPUT||'test
       near(r['armor-no'].hostile,8/1.1);
       near(r.armor.hostile,8/1.15);
       near(r.regen.healed-r['regen-no'].healed,1);
-      assert.ok(r.rate.shots>r['rate-no'].shots);
       assert.equal(r['haste-no'].delay,256);
       assert.equal(r.haste.delay,223);
       assert.equal(r['shield-no'].allyShield,0);
@@ -246,6 +263,6 @@ if(require.main===module){
   }
   (async()=>{
     if(process.env.SESSION_SUPPORT_ONLY!=='solo')await live(supportAuras);
-    if(!['pair','defense','tradeoff'].includes(process.env.SESSION_SUPPORT_ONLY))await live(soloAura);
+    if(!['pair','defense','tradeoff','rate'].includes(process.env.SESSION_SUPPORT_ONLY))await live(soloAura);
   })().catch(err=>{console.error(err);process.exitCode=1;});
 }
