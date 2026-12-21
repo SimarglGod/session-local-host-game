@@ -624,6 +624,7 @@ impl Game {
         let mut following_zones = vec![];
         let mut stomps = vec![];
         let mut suppression_zones = vec![];
+        let mut ancient_zones = vec![];
         let mut calls = vec![];
         let mut divisions = vec![];
         let mut small_many = vec![];
@@ -694,6 +695,58 @@ impl Game {
                 if e.protection.shield < cap {
                     e.protection.shield = (e.protection.shield + regen / HZ as f32).min(cap);
                 }
+            }
+            // The armed charge and its warning share one release tick. Control
+            // prevents starting a fresh charge; destroying the caster cancels both.
+            if e.art == "ancient" && b.pulse != 0 {
+                if now >= b.pulse {
+                    b.pulse = 0;
+                    b.cast = now + e.condition.interval(now, ticks(t.n("cd", 5.)));
+                    for (ring, count, speed) in [(0, 8, 205.), (1, 9, 285.)] {
+                        let phase = (e.id % 1009) as f32 * 2.399963
+                            + (now % 1601) as f32 * 0.041
+                            + ring as f32 * 0.35;
+                        for j in 0..count {
+                            let a = phase + TAU * j as f32 / count as f32;
+                            let (dy, dx) = a.sin_cos();
+                            let [x, y] = [e.x + dx * e.r, e.y + dy * e.r];
+                            if !self.map.free(x, y, 7.) {
+                                continue;
+                            }
+                            self.next += 1;
+                            self.bullets.push(Bullet {
+                                id: self.next,
+                                owner: e.id,
+                                kind: "hostile",
+                                r: 7.,
+                                x,
+                                y,
+                                vx: dx * speed,
+                                vy: dy * speed,
+                                expires: now + 3 * HZ,
+                                ignore: None,
+                                flight: spam::Flight {
+                                    power: t.dmg * 0.8,
+                                    start: now,
+                                    ..Default::default()
+                                },
+                            });
+                        }
+                    }
+                } else {
+                    let pulse = ((now - b.steer_at) * 3 / HZ) as f32;
+                    if pulse > b.phase {
+                        b.phase = pulse;
+                        self.field.lines.push(specialists::Line {
+                            start: pos,
+                            end: pos,
+                            width: e.r * 3.2,
+                            kind: "ancient_charge",
+                            until: now + HZ / 4,
+                        });
+                    }
+                }
+                continue;
             }
             if now < e.signal.until || now < e.status.stun {
                 continue;
@@ -1081,6 +1134,7 @@ impl Game {
                     "dbfkey" | "ramus" | "ramus_pair" => now + ticks(t.n("cd", 3.)),
                     "much" => now + ticks(t.n("cd", 3.4)),
                     "syserror" => now + ticks(t.n("cd", 4.2)),
+                    "ancient" => now + ticks(t.n("cd", 5.)),
                     "many" => now + ticks(t.n("cd", 4.2)),
                     // Legacy starts after 0.5–1s, then uses the full period.
                     "series" | "series2" => now + HZ / 2 + e.id.wrapping_mul(13) % (HZ / 2),
@@ -1102,12 +1156,44 @@ impl Game {
                     });
                 }
             }
+            if e.art == "ancient"
+                && now >= b.cast
+                && (!forced || !b.fired)
+                && d <= 760.
+                && self.map.beam_length(pos, aim, d, 1.) >= d
+            {
+                b.steer_at = now;
+                b.phase = 0.;
+                b.fired = true;
+                let delay = ticks(t.n("charge_t", 2.3));
+                b.pulse = now + delay;
+                let [vx, vy] = player_velocity.unwrap_or_default();
+                let lead = [x + vx * 0.3, y + vy * 0.3];
+                let lead_distance = distance(lead[0], lead[1]);
+                let lead_heading = (lead[1] - e.y).atan2(lead[0] - e.x);
+                let at = if self.map.free(lead[0], lead[1], 1.)
+                    && self.map.beam_length(pos, lead_heading, lead_distance, 1.) >= lead_distance
+                {
+                    lead
+                } else {
+                    [x, y]
+                };
+                ancient_zones.push((e.id, at, t.n("rad", 120.), delay, t.dmg));
+                self.field.lines.push(specialists::Line {
+                    start: pos,
+                    end: pos,
+                    width: e.r * 3.2,
+                    kind: "ancient_charge",
+                    until: now + HZ / 4,
+                });
+                continue;
+            }
             if b.pulse > now {
                 continue;
             }
             if !variable
                 && !element
-                && e.art != "inductor"
+                && !matches!(e.art, "inductor" | "ancient")
                 && (b.pulse != 0
                     || now >= b.cast
                         && (!forced || !b.fired)
@@ -1432,7 +1518,7 @@ impl Game {
                             ticks(t.n("sup_dur", 3.2)),
                         ));
                     }
-                    "dbelephant" | "ancient" | "dblock" | "singularity" => zone(x, y),
+                    "dbelephant" | "dblock" | "singularity" => zone(x, y),
                     "observer" => {
                         zone(x, y);
                         volley(1, 0., 300., 0.);
@@ -1614,6 +1700,13 @@ impl Game {
         for (id, x, y, r, delay, damage) in zones {
             self.warn_from(id, x, y, r, delay);
             self.threats.last_mut().unwrap().damage = damage;
+        }
+        for (id, [x, y], r, delay, damage) in ancient_zones {
+            self.warn_from(id, x, y, r, delay);
+            let area = self.threats.last_mut().unwrap();
+            area.damage = damage;
+            area.hits_objectives = false;
+            area.fade = area.active + 1;
         }
         for (id, [x, y], r, delay, damage, duration) in suppression_zones {
             self.warn_from(id, x, y, r, delay);

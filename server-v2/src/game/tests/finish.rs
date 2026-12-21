@@ -1012,6 +1012,135 @@ fn much_does_not_spend_its_stomp_outside_reach_or_through_a_wall() {
 }
 
 #[test]
+fn ancient_charges_then_fires_two_distinct_rings_without_sieging_with_its_marker() {
+    fn scene(kill: bool) -> Value {
+        let mut g = lab("ancient");
+        g.scenario.as_mut().unwrap().attack = Some(0);
+        g.map.rects.clear();
+        let [x, y] = [1600., 1900.];
+        let target = [x + 700., y];
+        g.enemies[0].x = x;
+        g.enemies[0].y = y;
+        let source = g.enemies[0].id;
+        g.players.get_mut(&1).unwrap().spawn(target);
+        (g.objectives[0].x, g.objectives[0].y) = (target[0], target[1]);
+        let base = g.objectives[0].hp;
+        let hp = g.players[&1].hp;
+        g.step();
+        let zone = g.threats.iter().find(|t| t.source == source).unwrap();
+        let active = zone.active;
+        assert_eq!(
+            (zone.x, zone.y, zone.r, active),
+            (target[0], target[1], 120., 149)
+        );
+        let mut pulses = 0;
+        while g.tick < active - 1 {
+            g.step();
+            assert_eq!(
+                [g.enemies[0].x, g.enemies[0].y],
+                [x, y],
+                "charge must be stationary"
+            );
+            assert!(g.bullets.iter().all(|b| b.owner != source));
+            assert_eq!(g.players[&1].hp, hp);
+            pulses += g
+                .field
+                .lines
+                .iter()
+                .filter(|l| l.kind == "ancient_charge" && l.until == g.tick + 16)
+                .count();
+        }
+        if kill {
+            g.enemies[0].hp = 0.;
+        }
+        g.step();
+        assert_eq!(
+            g.objectives[0].hp, base,
+            "a circular warning is not an objective strike"
+        );
+        let (mut slow, mut fast) = (0, 0);
+        for b in g.bullets.iter().filter(|b| b.owner == source) {
+            assert!((b.flight.power - 16.).abs() < 0.0001);
+            let speed = b.vx.hypot(b.vy);
+            if (speed - 205.).abs() < 0.01 {
+                slow += 1;
+            } else if (speed - 285.).abs() < 0.01 {
+                fast += 1;
+            } else {
+                panic!("unexpected salvo speed {speed}");
+            }
+        }
+        let hp_lost = hp - g.players[&1].hp;
+        if kill {
+            assert_eq!((slow, fast, hp_lost), (0, 0, 0.));
+            assert!(g.threats.iter().all(|t| t.source != source));
+        } else {
+            assert_eq!((slow, fast), (8, 9));
+            assert!((hp_lost - 20. / 1.1).abs() < 0.001);
+        }
+        assert!(pulses >= 6, "{pulses}");
+        json!({"warn_tick":1,"hit_tick":active,"charge_pulses":pulses,
+            "projectile_speeds":[205,285],"projectile_counts":[slow,fast],
+            "player_hp_lost":hp_lost,"base_hp":base})
+    }
+    evidence(
+        "ancient-salvo.json",
+        json!({"intact":scene(false),"cancelled":scene(true)}),
+    );
+}
+
+#[test]
+fn ancient_requires_sight_and_threatens_the_base_with_real_projectiles() {
+    let mut g = lab("ancient");
+    let [x, y] = [1600., 1900.];
+    g.enemies[0].x = x;
+    g.enemies[0].y = y;
+    g.enemies[0].speed = 0.;
+    let source = g.enemies[0].id;
+    g.players.get_mut(&1).unwrap().spawn([x + 900., y]);
+    (g.objectives[0].x, g.objectives[0].y) = (x + 135., y);
+    let hp = g.objectives[0].hp;
+    g.map.rects.clear();
+    let cell = g.map.cell;
+    g.map
+        .rects
+        .push([(x + 66.) / cell, (y - 100.) / cell, 10. / cell, 200. / cell]);
+    for tick in 1..=330 {
+        g.tick = tick;
+        g.act_mobs();
+        assert!(g.threats.iter().all(|t| t.source != source));
+    }
+    g.map.rects.clear();
+    g.step();
+    let z = g.threats.iter().find(|t| t.source == source).unwrap();
+    let active = z.active;
+    assert_eq!((z.x, z.y, active), (x + 135., y, 331 + 148));
+    while g.tick < active {
+        g.step();
+    }
+    assert_eq!(
+        g.objectives[0].hp, hp,
+        "only travelling bullets are siege-capable"
+    );
+    while g.tick < active + HZ && g.objectives[0].hp == hp {
+        g.step();
+    }
+    assert!(
+        g.objectives[0].hp < hp,
+        "the ancient can threaten a base by projectile"
+    );
+    let lost = hp - g.objectives[0].hp;
+    assert!((lost - 9.6).abs() < 0.001, "{lost}");
+    evidence(
+        "ancient-siege.json",
+        json!({
+            "wall_prevented_warning":true,"warn":331,"salvo":active,
+            "first_projectile_hitting_base":g.tick,"base_hp_lost":lost
+        }),
+    );
+}
+
+#[test]
 fn syserror_circle_is_a_player_debuff_not_an_objective_attack() {
     let mut g = lab("syserror");
     g.scenario.as_mut().unwrap().attack = Some(0);

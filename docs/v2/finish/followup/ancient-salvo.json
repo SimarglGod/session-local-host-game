@@ -1,0 +1,32 @@
+{
+  "cancelled": {
+    "base_hp": 500.0,
+    "charge_pulses": 6,
+    "hit_tick": 149,
+    "player_hp_lost": 0.0,
+    "projectile_counts": [
+      0,
+      0
+    ],
+    "projectile_speeds": [
+      205,
+      285
+    ],
+    "warn_tick": 1
+  },
+  "intact": {
+    "base_hp": 500.0,
+    "charge_pulses": 6,
+    "hit_tick": 149,
+    "player_hp_lost": 18.18181610107422,
+    "projectile_counts": [
+      8,
+      9
+    ],
+    "projectile_speeds": [
+      205,
+      285
+    ],
+    "warn_tick": 1
+  }
+}
