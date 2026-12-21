@@ -1,0 +1,105 @@
+[
+  {
+    "name": "charged-control",
+    "card": 0,
+    "level": 0,
+    "speed": -0.2532684782608696,
+    "extent": 454.0295517611381,
+    "firstHit": {
+      "actor": 111,
+      "amount": 7.017543792724609,
+      "kind": "player_hit",
+      "point": [
+        2020,
+        2160
+      ],
+      "target": 1,
+      "tick": 299
+    },
+    "firstAura": {
+      "armor": 0,
+      "attack": "aura",
+      "executor": 1,
+      "hp": 9.60009765625,
+      "kind": "impact",
+      "modified": 9.600000381469727,
+      "owner": 1,
+      "penetration": 0,
+      "raw": 9.600000381469727,
+      "resistance": 0,
+      "shield": 0,
+      "shield_before": 0,
+      "shield_bonus": 1,
+      "target": 106,
+      "tick": 32
+    },
+    "shotTicks": [
+      248,
+      735,
+      1222
+    ],
+    "firstSeen": [
+      248,
+      736,
+      1222
+    ],
+    "rounds": 54,
+    "warnings": [
+      193,
+      680,
+      1167,
+      1654
+    ]
+  },
+  {
+    "name": "charged",
+    "card": 45,
+    "level": 1,
+    "speed": -0.251319504830918,
+    "extent": 452.2877968618654,
+    "firstHit": {
+      "actor": 111,
+      "amount": 7.017543792724609,
+      "kind": "player_hit",
+      "point": [
+        2020,
+        2160
+      ],
+      "target": 1,
+      "tick": 299
+    },
+    "firstAura": {
+      "armor": 0,
+      "attack": "aura",
+      "executor": 1,
+      "hp": 9.60009765625,
+      "kind": "impact",
+      "modified": 9.600000381469727,
+      "owner": 1,
+      "penetration": 0,
+      "raw": 9.600000381469727,
+      "resistance": 0,
+      "shield": 0,
+      "shield_before": 0,
+      "shield_bonus": 1,
+      "target": 106,
+      "tick": 32
+    },
+    "shotTicks": [
+      248,
+      944,
+      1640
+    ],
+    "firstSeen": [
+      248,
+      944,
+      1640
+    ],
+    "rounds": 54,
+    "warnings": [
+      193,
+      889,
+      1585
+    ]
+  }
+]
