@@ -658,6 +658,71 @@ fn simultaneous_teacher_warnings_keep_their_source_and_snapshot_target() {
 }
 
 #[test]
+fn all_teacher_projectile_families_hit_in_open_space_but_stop_on_a_wall() {
+    fn scene(profile: &str, final_exam: bool, wall: bool) -> (f32, u32, usize) {
+        let mut g = room("campus", Mode::Sandbox, 1);
+        let cmd = json!({
+            "op":"scenario","case":{"map":"campus","count":1,"wave":36,
+                "difficulty":1,"enemy":profile,"trace":true,"seed":211,
+                "phase":0,"attack":if final_exam { 0 } else { 1 }}
+        });
+        g.command(1, g.session, serde_json::from_value(cmd).unwrap())
+            .unwrap();
+        g.map.rects.clear();
+        let point = [1800., 2050.];
+        [g.enemies[0].x, g.enemies[0].y] = point;
+        g.players.get_mut(&1).unwrap().spawn([1950., 2050.]);
+        let source = g.enemies[0].id;
+        g.tick = 1;
+        g.campaign_attacks();
+        let family_size = g.bullets.iter().filter(|b| b.owner == source).count();
+        let first = g
+            .bullets
+            .iter()
+            .find(|b| b.owner == source && b.kind == "hostile")
+            .unwrap();
+        let speed = first.vx.hypot(first.vy);
+        let heading = [first.vx / speed, first.vy / speed];
+        let origin = [first.x, first.y];
+        let round = first.id;
+        let point_on_ray = |d: f32| [origin[0] + heading[0] * d, origin[1] + heading[1] * d];
+        g.players.get_mut(&1).unwrap().spawn(point_on_ray(140.));
+        // Keep only this real round so the observation describes the same shot.
+        g.bullets.retain(|b| b.id == round);
+        if wall {
+            let [x, y] = point_on_ray(70.);
+            let c = g.map.cell;
+            g.map
+                .rects
+                .push([(x - 16.) / c, (y - 16.) / c, 32. / c, 32. / c]);
+        }
+        let hp = g.players[&1].hp;
+        while g.tick < 120 && !g.bullets.is_empty() {
+            g.tick += 1;
+            g.projectiles();
+        }
+        assert!(g.bullets.is_empty(), "{profile}, cover {wall}");
+        (hp - g.players[&1].hp, g.tick, family_size)
+    }
+
+    let mut rows = Vec::new();
+    for (i, profile) in campaign::roster().iter().take(9).enumerate() {
+        let clear = scene(profile.key, i == 8, false);
+        let covered = scene(profile.key, i == 8, true);
+        assert!(clear.0 > 0., "{}", profile.key);
+        assert_eq!(covered.0, 0., "{}", profile.key);
+        assert!(covered.1 < clear.1, "{}", profile.key);
+        assert_eq!(clear.2, covered.2, "{}", profile.key);
+        rows.push(json!({
+            "teacher":profile.key, "rounds_in_authored_volley":clear.2,
+            "clear_hit_tick":clear.1, "clear_hp_loss":clear.0,
+            "wall_stopped_tick":covered.1, "wall_hp_loss":covered.0
+        }));
+    }
+    evidence("teacher-projectile-cover.json", json!(rows));
+}
+
+#[test]
 fn exam_cross_allows_each_class_to_escape_along_real_map_walls() {
     fn scene(map: &str, player: u32, evade: bool) -> Value {
         let mut g = room(map, Mode::Sandbox, 8);
