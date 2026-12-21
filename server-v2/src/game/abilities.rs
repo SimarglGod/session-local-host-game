@@ -455,6 +455,7 @@ impl Game {
                         let exit = heading + std::f32::consts::FRAC_PI_2;
                         let lane = self.map.distance(corner, exit, 72., b.r);
                         self.field.lines.push(specialists::Line {
+                            source: None,
                             start,
                             end: corner,
                             width: 3.,
@@ -462,6 +463,7 @@ impl Game {
                             until: now + 1,
                         });
                         self.field.lines.push(specialists::Line {
+                            source: None,
                             start: corner,
                             end: [corner[0] + lane * exit.cos(), corner[1] + lane * exit.sin()],
                             width: 5.,

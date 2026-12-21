@@ -65,6 +65,8 @@ pub(super) struct Kit {
 }
 #[derive(Serialize)]
 pub(super) struct Line {
+    #[serde(skip)]
+    pub source: Option<u32>,
     pub start: [f32; 2],
     pub end: [f32; 2],
     pub width: f32,
@@ -203,6 +205,10 @@ impl Field {
         };
     }
     pub fn cleanup(&mut self, enemies: &[Enemy]) {
+        self.lines.retain(|line| {
+            line.source
+                .is_none_or(|id| enemies.binary_search_by_key(&id, |enemy| enemy.id).is_ok())
+        });
         if self.heat.is_empty() && self.weakened.is_empty() && self.resonance.is_empty() {
             return;
         }

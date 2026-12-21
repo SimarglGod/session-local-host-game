@@ -301,6 +301,7 @@ impl Electricity<'_> {
                     });
                 }
                 self.lines.push(Line {
+                    source: None,
                     width: 3.,
                     start: from,
                     end: to,
@@ -377,6 +378,7 @@ impl Game {
             }
             if p.skill(40) > 0 {
                 f.lines.push(Line {
+                    source: None,
                     width: 6.,
                     start: point,
                     end: origin,
@@ -503,6 +505,7 @@ impl Game {
                     / multiplier.max(0.01);
                 t.impact(now, p.id, damage, &mut self.journal);
                 f.lines.push(Line {
+                    source: None,
                     start: pos,
                     end: [t.x, t.y],
                     width: 3.,
@@ -539,6 +542,7 @@ impl Game {
             for group in groups {
                 for pair in group.windows(2) {
                     electricity.lines.push(Line {
+                        source: None,
                         start: pair[0],
                         end: pair[1],
                         width: 3.,

@@ -847,6 +847,7 @@ impl Player {
                 }
                 for end in ends {
                     f.lines.push(specialists::Line {
+                        source: None,
                         start: s.a,
                         end,
                         kind: "arc",

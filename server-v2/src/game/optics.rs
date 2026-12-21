@@ -491,6 +491,7 @@ impl Game {
                 || drawn.insert((kind, ray.origin.map(f32::to_bits), end.map(f32::to_bits)))
             {
                 f.lines.push(Line {
+                    source: None,
                     start: ray.origin,
                     end,
                     width,
@@ -688,6 +689,7 @@ impl Game {
         for r in &p.optics.lingering {
             let l = r.line;
             f.lines.push(Line {
+                source: None,
                 start: l.start,
                 end: l.end,
                 width: l.width,

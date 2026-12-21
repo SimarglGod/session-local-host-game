@@ -417,6 +417,7 @@ impl Game {
                     }
                 }
                 self.field.lines.push(Line {
+                    source: None,
                     start,
                     end: center,
                     until: t + 5,

@@ -1,0 +1,617 @@
+[
+  {
+    "name": "stay",
+    "warningObserved": 76,
+    "dashStart": 108,
+    "peakSpeed": 760.005618572917,
+    "death": null,
+    "hit": {
+      "tick": 116,
+      "cursor": [
+        2013.863,
+        2153.7273
+      ],
+      "player": [
+        2020,
+        2160
+      ],
+      "hp": 88.181816,
+      "warning": false
+    },
+    "warningAfterDeath": false,
+    "samplesAroundKeyFrames": [
+      {
+        "tick": 0,
+        "cursor": [
+          1840,
+          1976
+        ],
+        "player": [
+          2020,
+          2160
+        ],
+        "hp": 100,
+        "warning": false
+      },
+      {
+        "tick": 74,
+        "cursor": [
+          1937.8025,
+          2075.9795
+        ],
+        "player": [
+          2020,
+          2160
+        ],
+        "hp": 100,
+        "warning": false
+      },
+      {
+        "tick": 76,
+        "cursor": [
+          1939.1241,
+          2077.3306
+        ],
+        "player": [
+          2020,
+          2160
+        ],
+        "hp": 100,
+        "warning": true
+      },
+      {
+        "tick": 80,
+        "cursor": [
+          1939.1241,
+          2077.3306
+        ],
+        "player": [
+          2020,
+          2160
+        ],
+        "hp": 100,
+        "warning": true
+      },
+      {
+        "tick": 84,
+        "cursor": [
+          1939.1241,
+          2077.3306
+        ],
+        "player": [
+          2020,
+          2160
+        ],
+        "hp": 100,
+        "warning": true
+      },
+      {
+        "tick": 86,
+        "cursor": [
+          1939.1241,
+          2077.3306
+        ],
+        "player": [
+          2020,
+          2160
+        ],
+        "hp": 100,
+        "warning": true
+      },
+      {
+        "tick": 88,
+        "cursor": [
+          1939.1241,
+          2077.3306
+        ],
+        "player": [
+          2020,
+          2160
+        ],
+        "hp": 100,
+        "warning": true
+      },
+      {
+        "tick": 96,
+        "cursor": [
+          1939.1241,
+          2077.3306
+        ],
+        "player": [
+          2020,
+          2160
+        ],
+        "hp": 100,
+        "warning": true
+      },
+      {
+        "tick": 106,
+        "cursor": [
+          1939.1241,
+          2077.3306
+        ],
+        "player": [
+          2020,
+          2160
+        ],
+        "hp": 100,
+        "warning": true
+      },
+      {
+        "tick": 108,
+        "cursor": [
+          1947.4285,
+          2085.819
+        ],
+        "player": [
+          2020,
+          2160
+        ],
+        "hp": 100,
+        "warning": false
+      },
+      {
+        "tick": 110,
+        "cursor": [
+          1964.0371,
+          2102.7961
+        ],
+        "player": [
+          2020,
+          2160
+        ],
+        "hp": 100,
+        "warning": false
+      },
+      {
+        "tick": 114,
+        "cursor": [
+          1997.2544,
+          2136.7502
+        ],
+        "player": [
+          2020,
+          2160
+        ],
+        "hp": 100,
+        "warning": false
+      },
+      {
+        "tick": 116,
+        "cursor": [
+          2013.863,
+          2153.7273
+        ],
+        "player": [
+          2020,
+          2160
+        ],
+        "hp": 88.181816,
+        "warning": false
+      },
+      {
+        "tick": 128,
+        "cursor": [
+          2113.514,
+          2255.5896
+        ],
+        "player": [
+          2020,
+          2160
+        ],
+        "hp": 88.681816,
+        "warning": false
+      },
+      {
+        "tick": 132,
+        "cursor": [
+          2117.8528,
+          2260.025
+        ],
+        "player": [
+          2020,
+          2160
+        ],
+        "hp": 88.681816,
+        "warning": false
+      }
+    ],
+    "warningStillPresent": []
+  },
+  {
+    "name": "dodge",
+    "warningObserved": 76,
+    "dashStart": 108,
+    "peakSpeed": 760.005618572917,
+    "death": null,
+    "hit": null,
+    "warningAfterDeath": false,
+    "samplesAroundKeyFrames": [
+      {
+        "tick": 0,
+        "cursor": [
+          1840,
+          1976
+        ],
+        "player": [
+          2020,
+          2160
+        ],
+        "hp": 100,
+        "warning": false
+      },
+      {
+        "tick": 74,
+        "cursor": [
+          1937.8025,
+          2075.9795
+        ],
+        "player": [
+          2020,
+          2160
+        ],
+        "hp": 100,
+        "warning": false
+      },
+      {
+        "tick": 76,
+        "cursor": [
+          1939.1241,
+          2077.3306
+        ],
+        "player": [
+          2020,
+          2160
+        ],
+        "hp": 100,
+        "warning": true
+      },
+      {
+        "tick": 80,
+        "cursor": [
+          1939.1241,
+          2077.3306
+        ],
+        "player": [
+          2030.6064,
+          2149.3936
+        ],
+        "hp": 100,
+        "warning": true
+      },
+      {
+        "tick": 84,
+        "cursor": [
+          1939.1241,
+          2077.3306
+        ],
+        "player": [
+          2041.2129,
+          2138.787
+        ],
+        "hp": 100,
+        "warning": true
+      },
+      {
+        "tick": 86,
+        "cursor": [
+          1939.1241,
+          2077.3306
+        ],
+        "player": [
+          2046.5161,
+          2133.484
+        ],
+        "hp": 100,
+        "warning": true
+      },
+      {
+        "tick": 88,
+        "cursor": [
+          1939.1241,
+          2077.3306
+        ],
+        "player": [
+          2051.8193,
+          2128.1807
+        ],
+        "hp": 100,
+        "warning": true
+      },
+      {
+        "tick": 96,
+        "cursor": [
+          1939.1241,
+          2077.3306
+        ],
+        "player": [
+          2073.0322,
+          2106.9678
+        ],
+        "hp": 100,
+        "warning": true
+      },
+      {
+        "tick": 106,
+        "cursor": [
+          1939.1241,
+          2077.3306
+        ],
+        "player": [
+          2099.5483,
+          2080.4517
+        ],
+        "hp": 100,
+        "warning": true
+      },
+      {
+        "tick": 108,
+        "cursor": [
+          1947.4285,
+          2085.819
+        ],
+        "player": [
+          2104.8516,
+          2075.1484
+        ],
+        "hp": 100,
+        "warning": false
+      },
+      {
+        "tick": 110,
+        "cursor": [
+          1964.0371,
+          2102.7961
+        ],
+        "player": [
+          2104.8516,
+          2075.1484
+        ],
+        "hp": 100,
+        "warning": false
+      },
+      {
+        "tick": 114,
+        "cursor": [
+          1997.2544,
+          2136.7502
+        ],
+        "player": [
+          2104.8516,
+          2075.1484
+        ],
+        "hp": 100,
+        "warning": false
+      },
+      {
+        "tick": 116,
+        "cursor": [
+          2013.863,
+          2153.7273
+        ],
+        "player": [
+          2104.8516,
+          2075.1484
+        ],
+        "hp": 100,
+        "warning": false
+      },
+      {
+        "tick": 128,
+        "cursor": [
+          2113.514,
+          2255.5896
+        ],
+        "player": [
+          2104.8516,
+          2075.1484
+        ],
+        "hp": 100,
+        "warning": false
+      },
+      {
+        "tick": 132,
+        "cursor": [
+          2121.3113,
+          2258.4312
+        ],
+        "player": [
+          2104.8516,
+          2075.1484
+        ],
+        "hp": 100,
+        "warning": false
+      }
+    ],
+    "warningStillPresent": []
+  },
+  {
+    "name": "interrupt",
+    "warningObserved": 76,
+    "dashStart": 108,
+    "peakSpeed": 120.96443759055522,
+    "death": 86,
+    "hit": null,
+    "warningAfterDeath": true,
+    "samplesAroundKeyFrames": [
+      {
+        "tick": 0,
+        "cursor": [
+          1840,
+          1976
+        ],
+        "player": [
+          2020,
+          2160
+        ],
+        "hp": 100,
+        "warning": false
+      },
+      {
+        "tick": 74,
+        "cursor": [
+          1937.8025,
+          2075.9795
+        ],
+        "player": [
+          2020,
+          2160
+        ],
+        "hp": 100,
+        "warning": false
+      },
+      {
+        "tick": 76,
+        "cursor": [
+          1939.1241,
+          2077.3306
+        ],
+        "player": [
+          2020,
+          2160
+        ],
+        "hp": 100,
+        "warning": true
+      },
+      {
+        "tick": 80,
+        "cursor": [
+          1939.1241,
+          2077.3306
+        ],
+        "player": [
+          2020,
+          2160
+        ],
+        "hp": 100,
+        "warning": true
+      },
+      {
+        "tick": 84,
+        "cursor": [
+          1939.1241,
+          2077.3306
+        ],
+        "player": [
+          2020,
+          2160
+        ],
+        "hp": 100,
+        "warning": true
+      },
+      {
+        "tick": 86,
+        "cursor": null,
+        "player": [
+          2020,
+          2160
+        ],
+        "hp": 100,
+        "warning": true
+      },
+      {
+        "tick": 88,
+        "cursor": null,
+        "player": [
+          2020,
+          2160
+        ],
+        "hp": 100,
+        "warning": true
+      },
+      {
+        "tick": 96,
+        "cursor": null,
+        "player": [
+          2020,
+          2160
+        ],
+        "hp": 100,
+        "warning": true
+      },
+      {
+        "tick": 106,
+        "cursor": null,
+        "player": [
+          2020,
+          2160
+        ],
+        "hp": 100,
+        "warning": true
+      },
+      {
+        "tick": 108,
+        "cursor": null,
+        "player": [
+          2020,
+          2160
+        ],
+        "hp": 100,
+        "warning": false
+      },
+      {
+        "tick": 110,
+        "cursor": null,
+        "player": [
+          2020,
+          2160
+        ],
+        "hp": 100,
+        "warning": false
+      },
+      {
+        "tick": 114,
+        "cursor": null,
+        "player": [
+          2020,
+          2160
+        ],
+        "hp": 100,
+        "warning": false
+      },
+      {
+        "tick": 116,
+        "cursor": null,
+        "player": [
+          2020,
+          2160
+        ],
+        "hp": 100,
+        "warning": false
+      },
+      {
+        "tick": 128,
+        "cursor": null,
+        "player": [
+          2020,
+          2160
+        ],
+        "hp": 100,
+        "warning": false
+      },
+      {
+        "tick": 132,
+        "cursor": null,
+        "player": [
+          2020,
+          2160
+        ],
+        "hp": 100,
+        "warning": false
+      }
+    ],
+    "warningStillPresent": [
+      86,
+      88,
+      90,
+      92,
+      94,
+      96,
+      98,
+      100,
+      102,
+      104,
+      106
+    ]
+  }
+]

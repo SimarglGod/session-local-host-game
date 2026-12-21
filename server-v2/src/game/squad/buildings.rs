@@ -371,6 +371,7 @@ fn graph(units: &mut [Unit], p: &Player, t: u32, lines: &mut Vec<Line>, cache: &
         }
     }
     lines.extend(cache.edges.iter().map(|&(start, end)| Line {
+        source: None,
         start,
         end,
         width: 1.5,
@@ -780,6 +781,7 @@ impl Game {
                 let d = u.length / 2.;
                 let (sin, cos) = u.angle.sin_cos();
                 self.field.lines.push(Line {
+                    source: None,
                     start: [u.x - d * sin, u.y + d * cos],
                     end: [u.x + d * sin, u.y - d * cos],
                     width: 24.,
@@ -800,6 +802,7 @@ impl Game {
                     continue;
                 };
                 self.field.lines.push(Line {
+                    source: None,
                     start: [u.x, u.y],
                     end: [v.x, v.y],
                     width: if kind == "wall" { 24. } else { 4. },
@@ -1098,6 +1101,7 @@ fn shoot_volley(
                 (j as f32 - (n - 1) as f32 * 0.5) * 4.
             };
             lines.push(Line {
+                source: None,
                 start: [u.x - sin * off, u.y + cos * off],
                 end,
                 width: 3.,

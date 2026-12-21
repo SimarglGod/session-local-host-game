@@ -480,6 +480,7 @@ impl Game {
                     let a = (y - e.y).atan2(x - e.x);
                     let d = self.map.distance([e.x, e.y], a, 350., e.r);
                     self.field.lines.push(specialists::Line {
+                        source: Some(e.id),
                         start: [e.x, e.y],
                         end: [e.x + d * a.cos(), e.y + d * a.sin()],
                         width: e.r * 2.,

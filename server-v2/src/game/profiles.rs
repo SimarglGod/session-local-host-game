@@ -553,6 +553,7 @@ impl Game {
             };
             let due = l.next <= f64::from(now);
             self.field.lines.push(specialists::Line {
+                source: None,
                 start: a,
                 end: b,
                 width: l.width,
@@ -707,6 +708,7 @@ impl Game {
             if e.art == "matrix" && b.matrix_links > 0 {
                 // An outline marks resistance, not an extra pool of shield HP.
                 self.field.lines.push(specialists::Line {
+                    source: None,
                     start: pos,
                     end: pos,
                     width: e.r * 1.65,
@@ -770,6 +772,7 @@ impl Game {
                     if pulse > b.phase {
                         b.phase = pulse;
                         self.field.lines.push(specialists::Line {
+                            source: None,
                             start: pos,
                             end: pos,
                             width: e.r * 3.2,
@@ -825,6 +828,7 @@ impl Game {
                     }
                 } else {
                     self.field.lines.push(specialists::Line {
+                        source: None,
                         start: center,
                         end: [center[0] + ux * n as f32, center[1] + uy * n as f32],
                         width: spacing,
@@ -1166,6 +1170,7 @@ impl Game {
                         b.cast = now;
                     }
                     self.field.lines.push(specialists::Line {
+                        source: None,
                         start: pos,
                         end: pos,
                         width: e.r * 3.2,
@@ -1282,6 +1287,7 @@ impl Game {
                 if quarter > b.phase {
                     b.phase = quarter;
                     self.field.lines.push(specialists::Line {
+                        source: None,
                         start: pos,
                         end: pos,
                         width: e.r * 3.,
@@ -1314,6 +1320,7 @@ impl Game {
                 };
                 ancient_zones.push((e.id, at, t.n("rad", 120.), delay, t.dmg));
                 self.field.lines.push(specialists::Line {
+                    source: None,
                     start: pos,
                     end: pos,
                     width: e.r * 3.2,
@@ -1347,6 +1354,7 @@ impl Game {
                 let (uy, ux) = b.steer_angle.sin_cos();
                 let n = t.n("n", 4.);
                 self.field.lines.push(specialists::Line {
+                    source: None,
                     start: center,
                     end: [center[0] + ux * n, center[1] + uy * n],
                     width: t.n("step", 66.),
@@ -1477,6 +1485,7 @@ impl Game {
                             b.rush = [aim, (now + delay) as f32];
                             if delay > 1 {
                                 self.field.lines.push(specialists::Line {
+                                    source: Some(e.id),
                                     start: pos,
                                     end: [x, y],
                                     width: e.r * 2.,
@@ -1559,6 +1568,7 @@ impl Game {
                             divisions.push(((key, e.id, pos, 1), t.n("hp_mul", 0.6), radius));
                             // Visual-only division cue: do not add a threat zone.
                             self.field.lines.push(specialists::Line {
+                                source: None,
                                 start: pos,
                                 end: pos,
                                 width: e.r * 2.4,
