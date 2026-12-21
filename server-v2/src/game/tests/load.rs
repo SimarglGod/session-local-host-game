@@ -305,6 +305,7 @@ fn profile_stages() {
     assert!(!cfg!(debug_assertions));
     let mut stages: [Vec<f64>; 8] = Default::default();
     let mut points = vec![];
+    let mut front_runs = vec![];
     let mut pusher_stages: [Vec<f64>; 6] = Default::default();
     let seconds = std::env::var("PROFILE_SECONDS").map_or(16, |v| v.parse().unwrap());
     let mut digest = 0u64;
@@ -341,6 +342,25 @@ fn profile_stages() {
             }
         }
         if g.tick % HZ == 0 {
+            if g.bench_pusher.is_some() {
+                let (mut delayed, mut groups, mut max_group, mut streak) = (0, 0, 0, 0);
+                for front in &g.field.fronts {
+                    if front.start > g.tick {
+                        if streak == 0 {
+                            groups += 1;
+                        }
+                        delayed += 1;
+                        streak += 1;
+                        max_group = max_group.max(streak);
+                    } else {
+                        streak = 0;
+                    }
+                }
+                front_runs.push(
+                    json!({"tick":g.tick,"records":g.field.fronts.len(),"delayed":delayed,
+                                       "delayed_groups":groups,"longest_delayed_group":max_group}),
+                );
+            }
             points.push(json!({"tick":g.tick,"events":g.journal.seq,"digest":digest,"bullets":g.bullets.len(),"fronts":g.field.front_count(),"hp":g.enemies.iter().map(|e|e.hp).sum::<f32>(),"ammo":g.players[&1].ammo}));
         }
     });
@@ -374,7 +394,7 @@ fn profile_stages() {
         std::fs::write(
             path,
             serde_json::to_string_pretty(
-                &json!({"seed":211,"report":report,"stages_us":times,"points":points,"pusher_stages_us":pusher}),
+                &json!({"seed":211,"report":report,"stages_us":times,"points":points,"pusher_stages_us":pusher,"front_runs":front_runs}),
             )
             .unwrap()
                 + "\n",

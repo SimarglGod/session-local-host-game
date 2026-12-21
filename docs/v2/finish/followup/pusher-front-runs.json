@@ -1,0 +1,426 @@
+{
+  "reference": "stacked-eight-pusher.json",
+  "point_history_exact": true,
+  "front_runs": [
+    {
+      "delayed": 214,
+      "delayed_groups": 30,
+      "longest_delayed_group": 17,
+      "records": 277,
+      "tick": 64
+    },
+    {
+      "delayed": 962,
+      "delayed_groups": 182,
+      "longest_delayed_group": 17,
+      "records": 1476,
+      "tick": 128
+    },
+    {
+      "delayed": 1424,
+      "delayed_groups": 442,
+      "longest_delayed_group": 12,
+      "records": 3198,
+      "tick": 192
+    },
+    {
+      "delayed": 1440,
+      "delayed_groups": 773,
+      "longest_delayed_group": 6,
+      "records": 5317,
+      "tick": 256
+    },
+    {
+      "delayed": 5300,
+      "delayed_groups": 1524,
+      "longest_delayed_group": 20,
+      "records": 12771,
+      "tick": 320
+    },
+    {
+      "delayed": 12219,
+      "delayed_groups": 3092,
+      "longest_delayed_group": 18,
+      "records": 26835,
+      "tick": 384
+    },
+    {
+      "delayed": 19280,
+      "delayed_groups": 6284,
+      "longest_delayed_group": 23,
+      "records": 48550,
+      "tick": 448
+    },
+    {
+      "delayed": 24035,
+      "delayed_groups": 10591,
+      "longest_delayed_group": 26,
+      "records": 77107,
+      "tick": 512
+    },
+    {
+      "delayed": 27711,
+      "delayed_groups": 13888,
+      "longest_delayed_group": 28,
+      "records": 108646,
+      "tick": 576
+    },
+    {
+      "delayed": 28043,
+      "delayed_groups": 14963,
+      "longest_delayed_group": 23,
+      "records": 128344,
+      "tick": 640
+    },
+    {
+      "delayed": 25886,
+      "delayed_groups": 14131,
+      "longest_delayed_group": 19,
+      "records": 131288,
+      "tick": 704
+    },
+    {
+      "delayed": 23629,
+      "delayed_groups": 12908,
+      "longest_delayed_group": 23,
+      "records": 126170,
+      "tick": 768
+    },
+    {
+      "delayed": 23313,
+      "delayed_groups": 11609,
+      "longest_delayed_group": 28,
+      "records": 118394,
+      "tick": 832
+    },
+    {
+      "delayed": 24267,
+      "delayed_groups": 10668,
+      "longest_delayed_group": 28,
+      "records": 111720,
+      "tick": 896
+    },
+    {
+      "delayed": 24575,
+      "delayed_groups": 11161,
+      "longest_delayed_group": 23,
+      "records": 107345,
+      "tick": 960
+    },
+    {
+      "delayed": 23935,
+      "delayed_groups": 12269,
+      "longest_delayed_group": 18,
+      "records": 109384,
+      "tick": 1024
+    },
+    {
+      "delayed": 23030,
+      "delayed_groups": 12409,
+      "longest_delayed_group": 23,
+      "records": 114365,
+      "tick": 1088
+    },
+    {
+      "delayed": 22116,
+      "delayed_groups": 11314,
+      "longest_delayed_group": 28,
+      "records": 113854,
+      "tick": 1152
+    },
+    {
+      "delayed": 19519,
+      "delayed_groups": 9927,
+      "longest_delayed_group": 28,
+      "records": 104332,
+      "tick": 1216
+    },
+    {
+      "delayed": 15085,
+      "delayed_groups": 8858,
+      "longest_delayed_group": 18,
+      "records": 90243,
+      "tick": 1280
+    },
+    {
+      "delayed": 10293,
+      "delayed_groups": 7406,
+      "longest_delayed_group": 15,
+      "records": 75580,
+      "tick": 1344
+    },
+    {
+      "delayed": 6277,
+      "delayed_groups": 4997,
+      "longest_delayed_group": 23,
+      "records": 58513,
+      "tick": 1408
+    },
+    {
+      "delayed": 4570,
+      "delayed_groups": 2590,
+      "longest_delayed_group": 28,
+      "records": 39437,
+      "tick": 1472
+    },
+    {
+      "delayed": 4328,
+      "delayed_groups": 1582,
+      "longest_delayed_group": 18,
+      "records": 24073,
+      "tick": 1536
+    },
+    {
+      "delayed": 3947,
+      "delayed_groups": 1936,
+      "longest_delayed_group": 18,
+      "records": 17356,
+      "tick": 1600
+    },
+    {
+      "delayed": 3451,
+      "delayed_groups": 2381,
+      "longest_delayed_group": 18,
+      "records": 18515,
+      "tick": 1664
+    },
+    {
+      "delayed": 3678,
+      "delayed_groups": 2203,
+      "longest_delayed_group": 24,
+      "records": 21344,
+      "tick": 1728
+    },
+    {
+      "delayed": 5149,
+      "delayed_groups": 1799,
+      "longest_delayed_group": 29,
+      "records": 20596,
+      "tick": 1792
+    },
+    {
+      "delayed": 7398,
+      "delayed_groups": 2248,
+      "longest_delayed_group": 29,
+      "records": 22601,
+      "tick": 1856
+    },
+    {
+      "delayed": 11081,
+      "delayed_groups": 3800,
+      "longest_delayed_group": 30,
+      "records": 29464,
+      "tick": 1920
+    },
+    {
+      "delayed": 15176,
+      "delayed_groups": 6034,
+      "longest_delayed_group": 24,
+      "records": 44474,
+      "tick": 1984
+    },
+    {
+      "delayed": 17883,
+      "delayed_groups": 8145,
+      "longest_delayed_group": 24,
+      "records": 63432,
+      "tick": 2048
+    },
+    {
+      "delayed": 21828,
+      "delayed_groups": 9770,
+      "longest_delayed_group": 25,
+      "records": 80572,
+      "tick": 2112
+    },
+    {
+      "delayed": 25638,
+      "delayed_groups": 11243,
+      "longest_delayed_group": 29,
+      "records": 96492,
+      "tick": 2176
+    },
+    {
+      "delayed": 27670,
+      "delayed_groups": 12924,
+      "longest_delayed_group": 27,
+      "records": 106476,
+      "tick": 2240
+    },
+    {
+      "delayed": 28022,
+      "delayed_groups": 14530,
+      "longest_delayed_group": 24,
+      "records": 117337,
+      "tick": 2304
+    },
+    {
+      "delayed": 26338,
+      "delayed_groups": 14820,
+      "longest_delayed_group": 24,
+      "records": 132334,
+      "tick": 2368
+    },
+    {
+      "delayed": 26578,
+      "delayed_groups": 13826,
+      "longest_delayed_group": 23,
+      "records": 129955,
+      "tick": 2432
+    },
+    {
+      "delayed": 27095,
+      "delayed_groups": 12860,
+      "longest_delayed_group": 29,
+      "records": 130189,
+      "tick": 2496
+    },
+    {
+      "delayed": 27829,
+      "delayed_groups": 13327,
+      "longest_delayed_group": 26,
+      "records": 120499,
+      "tick": 2560
+    },
+    {
+      "delayed": 26523,
+      "delayed_groups": 14342,
+      "longest_delayed_group": 24,
+      "records": 120534,
+      "tick": 2624
+    },
+    {
+      "delayed": 21504,
+      "delayed_groups": 13868,
+      "longest_delayed_group": 24,
+      "records": 126509,
+      "tick": 2688
+    },
+    {
+      "delayed": 15043,
+      "delayed_groups": 11219,
+      "longest_delayed_group": 17,
+      "records": 109568,
+      "tick": 2752
+    },
+    {
+      "delayed": 8812,
+      "delayed_groups": 7129,
+      "longest_delayed_group": 26,
+      "records": 84471,
+      "tick": 2816
+    },
+    {
+      "delayed": 5281,
+      "delayed_groups": 3632,
+      "longest_delayed_group": 26,
+      "records": 52886,
+      "tick": 2880
+    },
+    {
+      "delayed": 4200,
+      "delayed_groups": 1794,
+      "longest_delayed_group": 18,
+      "records": 27981,
+      "tick": 2944
+    },
+    {
+      "delayed": 3785,
+      "delayed_groups": 1415,
+      "longest_delayed_group": 17,
+      "records": 15202,
+      "tick": 3008
+    },
+    {
+      "delayed": 3634,
+      "delayed_groups": 1655,
+      "longest_delayed_group": 26,
+      "records": 12752,
+      "tick": 3072
+    },
+    {
+      "delayed": 3499,
+      "delayed_groups": 1660,
+      "longest_delayed_group": 25,
+      "records": 14111,
+      "tick": 3136
+    },
+    {
+      "delayed": 3473,
+      "delayed_groups": 1459,
+      "longest_delayed_group": 18,
+      "records": 14301,
+      "tick": 3200
+    },
+    {
+      "delayed": 3031,
+      "delayed_groups": 1315,
+      "longest_delayed_group": 18,
+      "records": 12698,
+      "tick": 3264
+    },
+    {
+      "delayed": 2446,
+      "delayed_groups": 1272,
+      "longest_delayed_group": 23,
+      "records": 11273,
+      "tick": 3328
+    },
+    {
+      "delayed": 2451,
+      "delayed_groups": 1136,
+      "longest_delayed_group": 31,
+      "records": 11005,
+      "tick": 3392
+    },
+    {
+      "delayed": 2876,
+      "delayed_groups": 1018,
+      "longest_delayed_group": 24,
+      "records": 11126,
+      "tick": 3456
+    },
+    {
+      "delayed": 2864,
+      "delayed_groups": 1136,
+      "longest_delayed_group": 17,
+      "records": 10958,
+      "tick": 3520
+    },
+    {
+      "delayed": 2432,
+      "delayed_groups": 1419,
+      "longest_delayed_group": 15,
+      "records": 11678,
+      "tick": 3584
+    },
+    {
+      "delayed": 2741,
+      "delayed_groups": 1509,
+      "longest_delayed_group": 23,
+      "records": 13714,
+      "tick": 3648
+    },
+    {
+      "delayed": 4138,
+      "delayed_groups": 1467,
+      "longest_delayed_group": 28,
+      "records": 15918,
+      "tick": 3712
+    },
+    {
+      "delayed": 4653,
+      "delayed_groups": 1779,
+      "longest_delayed_group": 18,
+      "records": 16763,
+      "tick": 3776
+    },
+    {
+      "delayed": 4259,
+      "delayed_groups": 2361,
+      "longest_delayed_group": 15,
+      "records": 18519,
+      "tick": 3840
+    }
+  ]
+}

@@ -6,11 +6,13 @@ const {join,resolve}=require('node:path');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const out=process.env.SESSION_QA_OUTPUT||'tests/_browser/sheet';
+const pusher=process.env.SESSION_PUSHER_SHEET==='1';
+const slot=pusher?6:5;
 fs.mkdirSync(out,{recursive:true});
 (async()=>{
  const server=spawn(resolve(process.argv[2]),['127.0.0.1:0'],{windowsHide:true,cwd:process.argv[3]||process.cwd()});
  const address=(await once(server.stdout,'data'))[0].toString().trim().split(' ').pop();
- const browser=await chromium.launch();
+ const browser=await chromium.launch({executablePath:process.env.SESSION_CHROMIUM});
  try{
   const page=await browser.newPage({viewport:{width:1280,height:720}});
   const errors=[];
@@ -18,12 +20,12 @@ fs.mkdirSync(out,{recursive:true});
   await page.goto(address+'?canvas&bench');
   await page.selectOption('#modeChoice','sandbox');
   await page.waitForFunction(()=>state?.mode==='sandbox');
-  await page.locator('.slot').nth(5).click();
+  await page.locator('.slot').nth(slot).click();
   await page.click('#ready');
   await page.click('#start');
   await page.waitForFunction(()=>state.phase==='practice'&&state.tick>1);
-  const keys=Array.from({length:44},(_,i)=>'common.shop.'+String(i+1).padStart(3,'0'));
-  assert.equal(await page.evaluate(()=>me.class),5);
+  const keys=Array.from({length:pusher?3:44},(_,i)=>(pusher?'pusher.wave.':'common.shop.')+String(i+1).padStart(3,'0'));
+  assert.equal(await page.evaluate(()=>me.class),slot);
   for(const level of [1,7,1000]){
     for(let i=0;i<keys.length;i+=4){
       const ids=keys.slice(i,i+4);
@@ -48,10 +50,10 @@ fs.mkdirSync(out,{recursive:true});
       panel.scrollTop=0;
       return {guide:panel.querySelector('.sheetNotice').textContent,rows};
     });
-    assert.match(data.guide,/Q · Турель\s+V · Перенести\s+X · Демонтаж/);
+    assert.match(data.guide,pusher?/До разрыва · 8 попаданий/:/Q · Турель\s+V · Перенести\s+X · Демонтаж/);
     assert.deepEqual(data.rows.map(r=>r.id).sort(),keys);
     for(const row of data.rows){
-      assert.ok(row.visible&&row.matches&&row.title.includes('Магазин · '+row.id)&&row.title.includes(row.effect),JSON.stringify(row));
+      assert.ok(row.visible&&row.matches&&row.title.includes((pusher?'За волны':'Магазин')+' · '+row.id)&&row.title.includes(row.effect),JSON.stringify(row));
       assert.equal(row.level,level);
       assert.equal(row.shown,'Ур. '+level);
     }
@@ -60,6 +62,7 @@ fs.mkdirSync(out,{recursive:true});
     await page.keyboard.up('Tab');
     console.log('PASS',data.rows.length,'rows at level',level);
   }
+  if(pusher){assert.deepEqual(errors,[]);return;}
   await page.evaluate(()=>{
     const keys=['W','A','S','D','E','R','Q','V','X','H','C'];
     localStorage.setItem('v2.bindings',JSON.stringify(Object.fromEntries(keys.map(k=>['Key'+k,'Key'+({Q:'Z',V:'Y'}[k]||k)]))));

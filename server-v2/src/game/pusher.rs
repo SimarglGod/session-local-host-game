@@ -1153,6 +1153,76 @@ mod tests {
     }
 
     #[test]
+    fn pusher_wave_cards_schedule_each_extra_front_for_one_charge() {
+        let cases = [
+            ("pusher.wave.001", 1),
+            ("pusher.wave.002", 2),
+            ("pusher.wave.003", 3),
+        ];
+        let owner = 7;
+        let mut rows = vec![];
+        for (card, extra) in cases {
+            for level in [0, 1, 7, 1000] {
+                let mut g = crate::game::tests::room("campus", Mode::Sandbox, owner as usize);
+                g.enemies.clear();
+                g.map.rects.clear();
+                if level > 0 {
+                    g.lab_level(1, owner, card, level, true).unwrap();
+                }
+                let p = g.players.get_mut(&owner).unwrap();
+                p.control.press = true;
+                p.angle = 0.41;
+                p.wave_input(1, &mut g.field, &mut g.next, &mut g.rng);
+                assert_eq!(p.charges.len(), 1);
+                assert_eq!(p.kit.stock, 3);
+                let n = 1 + extra * level;
+                let fronts = &g.field.fronts;
+                assert_eq!(fronts.len(), n as usize, "{card} at {level}");
+                assert!(fronts.iter().all(|w| !w.circle
+                    && w.angle == 0.41
+                    && w.power == 40.
+                    && w.id == fronts[0].id));
+                assert!(
+                    fronts
+                        .iter()
+                        .enumerate()
+                        .all(|(i, w)| w.start == 1 + 8 * i as u32)
+                );
+                let last = fronts.last().unwrap().start;
+                p.control.press = false;
+                let [x, y] = [p.x + 190., p.y + 82.];
+                let battle = if level <= 7 {
+                    g.spawn("reptiloid", [x, y]).unwrap();
+                    g.enemies[0].hp = 100_000.;
+                    g.enemies[0].max_hp = 100_000.;
+                    for tick in 1..=last + 54 {
+                        g.tick = tick;
+                        g.pusher();
+                    }
+                    let lost = 100_000. - g.enemies[0].hp;
+                    let units = g.field.resonance.get(&g.enemies[0].id).unwrap().0;
+                    assert_eq!(lost, n as f32 * 40.);
+                    assert_eq!(
+                        units, 1,
+                        "all waves from one charge share one resonance mark"
+                    );
+                    Some(json!({"actual_hp_lost":lost,"resonance":units}))
+                } else {
+                    None
+                };
+                rows.push(json!({"id":card,"level":level,"charge_spent":1,"fronts":n,"last_start":last,"battle":battle}));
+            }
+        }
+        if let Some(dir) = std::env::var_os("FINISH_EVIDENCE") {
+            std::fs::write(
+                std::path::PathBuf::from(dir).join("pusher-sequential-cards.json"),
+                serde_json::to_string_pretty(&rows).unwrap() + "\n",
+            )
+            .unwrap();
+        }
+    }
+
+    #[test]
     fn rift_thresholds_spare_allies_until_critical_and_only_hit_critical_objectives() {
         for radius in [599., 600., 799., 800., 801.] {
             let mut g = crate::game::tests::room("complex", Mode::Sandbox, 7);

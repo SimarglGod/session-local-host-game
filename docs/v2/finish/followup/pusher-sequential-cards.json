@@ -1,0 +1,125 @@
+[
+  {
+    "battle": {
+      "actual_hp_lost": 40.0,
+      "resonance": 1
+    },
+    "charge_spent": 1,
+    "fronts": 1,
+    "id": "pusher.wave.001",
+    "last_start": 1,
+    "level": 0
+  },
+  {
+    "battle": {
+      "actual_hp_lost": 80.0,
+      "resonance": 1
+    },
+    "charge_spent": 1,
+    "fronts": 2,
+    "id": "pusher.wave.001",
+    "last_start": 9,
+    "level": 1
+  },
+  {
+    "battle": {
+      "actual_hp_lost": 320.0,
+      "resonance": 1
+    },
+    "charge_spent": 1,
+    "fronts": 8,
+    "id": "pusher.wave.001",
+    "last_start": 57,
+    "level": 7
+  },
+  {
+    "battle": null,
+    "charge_spent": 1,
+    "fronts": 1001,
+    "id": "pusher.wave.001",
+    "last_start": 8001,
+    "level": 1000
+  },
+  {
+    "battle": {
+      "actual_hp_lost": 40.0,
+      "resonance": 1
+    },
+    "charge_spent": 1,
+    "fronts": 1,
+    "id": "pusher.wave.002",
+    "last_start": 1,
+    "level": 0
+  },
+  {
+    "battle": {
+      "actual_hp_lost": 120.0,
+      "resonance": 1
+    },
+    "charge_spent": 1,
+    "fronts": 3,
+    "id": "pusher.wave.002",
+    "last_start": 17,
+    "level": 1
+  },
+  {
+    "battle": {
+      "actual_hp_lost": 600.0,
+      "resonance": 1
+    },
+    "charge_spent": 1,
+    "fronts": 15,
+    "id": "pusher.wave.002",
+    "last_start": 113,
+    "level": 7
+  },
+  {
+    "battle": null,
+    "charge_spent": 1,
+    "fronts": 2001,
+    "id": "pusher.wave.002",
+    "last_start": 16001,
+    "level": 1000
+  },
+  {
+    "battle": {
+      "actual_hp_lost": 40.0,
+      "resonance": 1
+    },
+    "charge_spent": 1,
+    "fronts": 1,
+    "id": "pusher.wave.003",
+    "last_start": 1,
+    "level": 0
+  },
+  {
+    "battle": {
+      "actual_hp_lost": 160.0,
+      "resonance": 1
+    },
+    "charge_spent": 1,
+    "fronts": 4,
+    "id": "pusher.wave.003",
+    "last_start": 25,
+    "level": 1
+  },
+  {
+    "battle": {
+      "actual_hp_lost": 880.0,
+      "resonance": 1
+    },
+    "charge_spent": 1,
+    "fronts": 22,
+    "id": "pusher.wave.003",
+    "last_start": 169,
+    "level": 7
+  },
+  {
+    "battle": null,
+    "charge_spent": 1,
+    "fronts": 3001,
+    "id": "pusher.wave.003",
+    "last_start": 24001,
+    "level": 1000
+  }
+]

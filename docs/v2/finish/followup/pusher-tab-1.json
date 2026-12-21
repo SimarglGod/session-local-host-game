@@ -1,0 +1,35 @@
+{
+  "guide": "До разрыва · 8 попаданий",
+  "rows": [
+    {
+      "id": "pusher.wave.001",
+      "title": "За волны · pusher.wave.001\n+1 последовательная волна за заряд",
+      "name": "Повторная волна",
+      "level": 1,
+      "shown": "Ур. 1",
+      "effect": "+1 последовательная волна за заряд",
+      "matches": true,
+      "visible": true
+    },
+    {
+      "id": "pusher.wave.002",
+      "title": "За волны · pusher.wave.002\n+2 последовательные волны за заряд",
+      "name": "Множественная волна",
+      "level": 1,
+      "shown": "Ур. 1",
+      "effect": "+2 последовательные волны за заряд",
+      "matches": true,
+      "visible": true
+    },
+    {
+      "id": "pusher.wave.003",
+      "title": "За волны · pusher.wave.003\n+3 последовательные волны за заряд",
+      "name": "Волновой шквал",
+      "level": 1,
+      "shown": "Ур. 1",
+      "effect": "+3 последовательные волны за заряд",
+      "matches": true,
+      "visible": true
+    }
+  ]
+}
