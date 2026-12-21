@@ -641,6 +641,95 @@ fn simultaneous_teacher_warnings_keep_their_source_and_snapshot_target() {
 }
 
 #[test]
+fn exam_cross_allows_each_class_to_escape_along_real_map_walls() {
+    fn scene(map: &str, player: u32, evade: bool) -> Value {
+        let mut g = room(map, Mode::Sandbox, 8);
+        let cmd = json!({
+            "op":"scenario","case":{"map":map,"count":1,"wave":36,
+                "difficulty":1,"enemy":"chistoe_zlo","trace":true,"seed":211,
+                "phase":0,"attack":9}
+        });
+        g.command(1, g.session, serde_json::from_value(cmd).unwrap())
+            .unwrap();
+        let range = g.enemies[0].r;
+        let (point, boss, dx) = (400..g.map.w as u32 - 400)
+            .step_by(24)
+            .find_map(|x| {
+                (400..g.map.h as u32 - 400).step_by(24).find_map(|y| {
+                    let (x, y) = (x as f32, y as f32);
+                    [-1., 1.].into_iter().find_map(|sign| {
+                        let free = |d: f32| g.map.free(x + sign * d, y, R);
+                        if free(-40.) || !(0..=140).step_by(4).all(|d| free(d as f32)) {
+                            return None;
+                        }
+                        [-200., 200.]
+                            .into_iter()
+                            .find(|by| g.map.free(x, y + by, range))
+                            .map(|by| ([x, y], [x, y + by], sign))
+                    })
+                })
+            })
+            .expect("a room-side escape corridor");
+        [g.enemies[0].x, g.enemies[0].y] = boss;
+        for p in g.players.values_mut() {
+            if p.id == player {
+                p.spawn(point);
+            } else {
+                p.hp = 0.;
+                p.online = false;
+            }
+        }
+        let source = g.enemies[0].id;
+        let hp = g.players[&player].hp;
+        let mut samples = Vec::new();
+        g.step();
+        let center_warning = g
+            .threats
+            .iter()
+            .find(|t| t.source == source && [t.x, t.y] == point)
+            .unwrap();
+        let active = center_warning.active;
+        let fade = center_warning.fade;
+        for tick in 2..fade {
+            if evade {
+                let x = g.players[&player].x;
+                let travel = (x - point[0]).abs();
+                let cmd = json!({
+                    "op":"input","seq":tick,"dx":if travel < 126. { dx } else { 0. },
+                    "dy":0,"angle":0,"fire":false,"reload":false
+                });
+                g.command(player, g.session, serde_json::from_value(cmd).unwrap())
+                    .unwrap();
+            }
+            g.step();
+            let p = &g.players[&player];
+            assert!(g.map.free(p.x, p.y, R));
+            if [2, 20, 40, active - 1, active, fade - 1].contains(&tick) {
+                samples.push([tick as f32, p.x, p.y]);
+            }
+        }
+        let loss = hp - g.players[&player].hp;
+        if evade {
+            assert_eq!(loss, 0., "{map} {}", CLASSES[player as usize - 1]);
+            assert!((g.players[&player].x - point[0]).abs() > 85. + R);
+        } else {
+            assert!(loss > 0., "{map} {}", CLASSES[player as usize - 1]);
+        }
+        json!({"point":point,"boss":boss,"direction":dx,"first_damage_tick":active,
+            "fade_tick":fade,"loss":loss,"samples":samples})
+    }
+    let mut cases = Vec::new();
+    for map in ["campus", "twin", "complex"] {
+        for (i, class) in CLASSES.iter().enumerate() {
+            let id = (i + 1) as u32;
+            cases.push(json!({"map":map,"class":class,"attack":9,
+                "stay":scene(map,id,false),"move":scene(map,id,true)}));
+        }
+    }
+    evidence("exam-cross-wall-routes.json", json!(cases));
+}
+
+#[test]
 fn sandbox_replays_accepted_inputs() {
     let mut g = lab("resistor");
     g.command(
