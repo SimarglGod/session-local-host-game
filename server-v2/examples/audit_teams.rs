@@ -914,6 +914,36 @@ fn campaign(
     }
 }
 
+fn scenario_difficulties(value: Option<&str>, normal_only: bool) -> Vec<u8> {
+    let difficulty = match value {
+        Some("easy") => Some(0),
+        Some("normal") => Some(1),
+        Some("hard") => Some(2),
+        Some("nightmare") => Some(3),
+        None => None,
+        Some(_) => panic!("SESSION_AUDIT_DIFFICULTY must be easy, normal, hard, or nightmare"),
+    };
+    assert!(
+        !normal_only || difficulty.is_none_or(|d| d == 1),
+        "NORMAL_ONLY is incompatible with a different difficulty"
+    );
+    difficulty.map_or_else(
+        || if normal_only { vec![1] } else { vec![0, 1] },
+        |d| vec![d],
+    )
+}
+
+#[test]
+fn difficulty_filter_preserves_the_original_scenario_matrix() {
+    assert_eq!(scenario_difficulties(None, false), [0, 1]);
+    assert_eq!(scenario_difficulties(None, true), [1]);
+    for (i, label) in ["easy", "normal", "hard", "nightmare"].iter().enumerate() {
+        assert_eq!(scenario_difficulties(Some(label), false), [i as u8]);
+    }
+    assert!(std::panic::catch_unwind(|| scenario_difficulties(Some("hard"), true)).is_err());
+    assert!(std::panic::catch_unwind(|| scenario_difficulties(Some("typo"), false)).is_err());
+}
+
 fn main() {
     let path = std::env::args().nth(1).expect("output JSON");
     let diagnostics = std::env::var_os("SESSION_AUDIT_DIAGNOSTICS").is_some();
@@ -941,7 +971,11 @@ fn main() {
         },
     );
     let mut rows = vec![];
-    for d in 0..=1 {
+    let difficulty_filter = std::env::var("SESSION_AUDIT_DIFFICULTY").ok();
+    for d in scenario_difficulties(
+        difficulty_filter.as_deref(),
+        std::env::var_os("NORMAL_ONLY").is_some(),
+    ) {
         for m in ["campus", "complex", "twin"] {
             for n in 1..=8 {
                 if map_filter.as_deref().is_some_and(|x| x != m)
@@ -949,9 +983,7 @@ fn main() {
                 {
                     continue;
                 }
-                if std::env::var_os("NORMAL_ONLY").is_none() || d == 1 {
-                    rows.push((d, m, n));
-                }
+                rows.push((d, m, n));
             }
         }
     }
