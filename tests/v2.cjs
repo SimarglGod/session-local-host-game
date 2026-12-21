@@ -514,7 +514,7 @@ async function mixedSession(url){
   }finally{for(const peer of team)peer.ws.close();}
 }
 async function specialists(url){
-  const browser=await chromium.launch({headless:true,args:['--enable-unsafe-swiftshader']});
+  const browser=await chromium.launch({executablePath:process.env.SESSION_CHROMIUM,headless:true,args:['--enable-unsafe-swiftshader']});
   const errors=[];
   try {
     const page=await browser.newPage({viewport:{width:1366,height:768}});
@@ -537,6 +537,10 @@ async function specialists(url){
       await page.selectOption('#talent',wanted);
       await page.click('#give');
       await page.waitForFunction(id=>me.levels[id]===1,wanted);
+      if(i===4){
+        await page.selectOption('#talent','compiler.wave.051');
+        assert.match(await page.textContent('#talentInfo'),/При бесконечной компиляции добавляет одну базовую единицу/);
+      }
       if(i===3){
         await page.keyboard.press('KeyV');
         await page.waitForFunction(()=>me.kit.profile===1);
@@ -624,10 +628,17 @@ async function specialists(url){
       await page.keyboard.up('Tab');
       if(i===7){
         await page.waitForSelector('#controls',{state:'hidden'});
-        // The second warning overlaps the first available four-second anchor.
-        // Its 24 damage can consume the whole 15 HP reserve between snapshots.
-        // Inspect the fresh dose in the gap between strikes.
-        await page.waitForFunction(()=>me.kit.anchor && me.hp>0 && state.threats.length===0);
+        // A live strike can spend the 15 HP between reading the snapshot and
+        // opening Tab. The combat path was exercised above; now reproduce
+        // the self-dose and its exact display in a threat-free sandbox.
+        const old=await page.evaluate(()=>{
+          command('scenario',{case:{map:'campus',count:0,enemy:'reptiloid',wave:1,seed:211,difficulty:1}});
+          return state.session;
+        });
+        await page.waitForFunction(session=>state.session>session&&me.class===7,old);
+        const therapy=['patcher.boss.003','patcher.wave.009','patcher.wave.010','patcher.wave.011','patcher.wave.094'];
+        await page.evaluate(therapy=>therapy.forEach(talent=>command('grant',{player:me.id,talent})),therapy);
+        await page.waitForFunction(therapy=>therapy.every(id=>me.levels[id]===1)&&me.kit.anchor,therapy);
         await page.keyboard.press('Shift');
         await page.waitForFunction(()=>me.stats.tonic.armor===6 && me.barriers?.injection===15);
         await page.keyboard.down('KeyQ');
@@ -970,7 +981,7 @@ async function visual(url){
         sandboxTargets:Number(process.env.SESSION_SHAPED_TARGETS||0),active:process.env.SESSION_SHAPED_ACTIVE==='1'
       },null,2)+'\n');
     } finally {await link.close();}
-  }]:process.env.SESSION_CONTEXT_DELTAS==='1'?[contextDeltas,deltas,mixedFrontFormats]:process.env.SESSION_EIGHT_PROCESSES==='1'?[url=>eightPages(url,true)]:process.env.SESSION_EIGHT_CONTEXTS==='1'?[url=>eightPages(url)]:process.env.SESSION_SERIES_CUE==='1'?[seriesDivisionCue]:[network,deltas,contextDeltas,mixedFrontFormats,mixedSession,specialists,mapsAndModes,visual,seriesDivisionCue,url=>eightPages(url,process.env.SESSION_ISOLATE_CLIENTS==='1')];
+  }]:process.env.SESSION_CONTEXT_DELTAS==='1'?[contextDeltas,deltas,mixedFrontFormats]:process.env.SESSION_EIGHT_PROCESSES==='1'?[url=>eightPages(url,true)]:process.env.SESSION_EIGHT_CONTEXTS==='1'?[url=>eightPages(url)]:process.env.SESSION_SPECIALISTS==='1'?[specialists]:process.env.SESSION_SERIES_CUE==='1'?[seriesDivisionCue]:[network,deltas,contextDeltas,mixedFrontFormats,mixedSession,specialists,mapsAndModes,visual,seriesDivisionCue,url=>eightPages(url,process.env.SESSION_ISOLATE_CLIENTS==='1')];
   for(const test of scenarios){
     const [server,url]=await boot();
     try {await test(url);} finally {server.kill();}

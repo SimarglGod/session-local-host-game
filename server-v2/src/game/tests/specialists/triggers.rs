@@ -1089,12 +1089,12 @@ fn compiler_damage_records_start_ramp_and_secondary_tick_rate() {
 }
 
 #[test]
-fn compiler_refill_respects_a_finite_cap_and_does_not_invent_an_unlimited_source() {
+fn compiler_refill_uses_finite_capacity_or_adds_exactly_one_base_unit() {
     for (unlimited, refill, expected) in [
         (false, false, 0.375),
         (false, true, 1.5),
         (true, false, 0.375),
-        (true, true, 0.375),
+        (true, true, 1.375),
     ] {
         let mut g = fixture(4);
         enemy(&mut g, 2010.);

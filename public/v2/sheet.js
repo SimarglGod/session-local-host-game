@@ -114,10 +114,10 @@ const sheets=(()=>{
           const row=el('div','sheetRow');
           const line=el('div','');
           const label=el('b','',t.name);row.dataset.talent=t.id;
-          row.title=[title+' · '+t.id,t.effect,t.requires?'Требуется '+t.requires:''].filter(Boolean).join('\n');
+          row.title=[title+' · '+t.id,talentEffect(t),t.requires?'Требуется '+t.requires:''].filter(Boolean).join('\n');
           label.title=row.title;
           line.append(label,el('span','','Ур. '+me.levels[t.id]+(t.max?' / '+t.max:'')));
-          row.append(line,el('div',t.id==='patcher.wave.103'?'sheetRisk':'',t.effect));
+          row.append(line,el('div',t.id==='patcher.wave.103'?'sheetRisk':'',talentEffect(t)));
           list.append(row);
         }
       }

@@ -233,11 +233,13 @@ impl Player {
                 }
                 if self.skill(51) > 0 {
                     let cap = self.capacity();
-                    // Refill targets a finite cap; removing it does not add a
-                    // new source of energy or change the secondary attack.
-                    if cap.is_finite() {
-                        self.kit.power = cap;
-                    }
+                    // v2.1 balance decisions (spec 05): with an infinite cap,
+                    // refill adds one base unit, never an infinite value.
+                    self.kit.power = if cap.is_finite() {
+                        cap
+                    } else {
+                        self.kit.power + 1.
+                    };
                 }
             }
         }

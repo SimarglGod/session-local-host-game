@@ -162,12 +162,28 @@ fn trial(
 fn pressure_matrix() {
     assert!(!cfg!(debug_assertions));
     let mut rows = vec![];
-    for (n, e, b) in [
+    let cases = [
         (1, 100, 500),
         (4, 300, 2000),
         (8, 500, 5000),
         (8, 1000, 10000),
-    ] {
+    ];
+    // Select one full-duration cell while investigating a specific bottleneck.
+    // The default still runs all 12 one-minute measurements.
+    let selected = std::env::var("SESSION_PRESSURE_CASE").ok().map(|value| {
+        let parts: Vec<_> = value
+            .split('/')
+            .map(|s| s.parse::<usize>().unwrap())
+            .collect();
+        let [n, e, b]: [usize; 3] = parts.try_into().expect("expected players/enemies/bullets");
+        let case = (n, e, b);
+        assert!(cases.contains(&case), "unknown pressure cell");
+        case
+    });
+    for (n, e, b) in cases
+        .into_iter()
+        .filter(|case| selected.is_none_or(|pick| pick == *case))
+    {
         trial(n, e, b, 2, false, |_, _| {});
         for _ in 0..3 {
             let row = trial(n, e, b, 60, false, |_, _| {});

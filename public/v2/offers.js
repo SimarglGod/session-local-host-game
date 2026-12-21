@@ -1,4 +1,10 @@
 'use strict';
+// The frozen catalog is intentionally short. Expose the specific v2.1
+// balance-rule exception anywhere this card is shown without rewriting it.
+const talentEffect = card => card.id==='compiler.wave.051'
+  ? card.effect+'. При бесконечной компиляции добавляет одну базовую единицу энергии.'
+  : card.effect;
+
 // A replay-only inspector. Never issues a gameplay command.
 (() => {
   const panel=document.querySelector('#offers'), tabs=document.querySelector('#sources');
@@ -18,13 +24,13 @@
       button.innerHTML='<small></small><strong></strong><span></span><b></b>';
       button.firstChild.textContent=(i+1)+'   /   '+(rarity[item.rarity]||'Технология');
       button.querySelector('strong').textContent=item.name;
-      button.querySelector('span').textContent=item.effect;
+      button.querySelector('span').textContent=talentEffect(item);
       button.lastChild.textContent=source==='project'?'Голосов • '+item.votes:
         item.before+' → '+item.after+unit[item.unit];
-      button.title=item.effect;
+      button.title=talentEffect(item);
       button.onclick=()=>{
         for(const other of options.children)other.setAttribute('aria-pressed',String(button===other));
-        detail.textContent=item.id+'   /   '+item.name+' — '+item.effect;
+        detail.textContent=item.id+'   /   '+item.name+' — '+talentEffect(item);
       };
       return button;
     }));

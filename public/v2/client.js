@@ -306,7 +306,7 @@ function syncGrants(){
   }
   const current=cards.find(t=>t.id===talent.value);
   const full=!current || (current.max!=null && recipient.levels[current.id]>=current.max);
-  $('talentInfo').textContent=current?current.effect+(current.requires?' · Требуется «'+current.requires+'»':''):'Нет доступных талантов';
+  $('talentInfo').textContent=current?talentEffect(current)+(current.requires?' · Требуется «'+current.requires+'»':''):'Нет доступных талантов';
   $('give').disabled=full;
   $('give').textContent=full?'Максимальный уровень':'Добавить уровень';
 }
