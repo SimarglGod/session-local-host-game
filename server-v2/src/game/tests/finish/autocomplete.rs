@@ -325,3 +325,55 @@ fn fifth_manual_launch_restores_exactly_one_charge() {
     }
     evidence("autocomplete-fifth-launch.json", json!(rows));
 }
+
+fn enemy_shot(g: &mut Game) {
+    g.next += 1;
+    g.bullets.push(Bullet {
+        flight: Default::default(),
+        ignore: None,
+        owner: g.enemies[0].id,
+        id: g.next,
+        kind: "hostile",
+        r: 3.,
+        x: 1779.,
+        y: 2050.,
+        vx: 640.,
+        vy: 0.,
+        expires: g.tick + 5,
+    });
+}
+
+#[test]
+fn retaliation_uses_real_hp_damage_and_a_one_second_cooldown() {
+    let mut rows = vec![];
+    for level in [0, 1, 3] {
+        let mut g = fixture();
+        if level > 0 {
+            grant(&mut g, 18, level);
+        }
+        let mut rockets = vec![];
+        let mut losses = vec![];
+        for hit_at in [1, 2, 64, 65] {
+            while g.tick + 1 < hit_at {
+                g.step();
+            }
+            enemy_shot(&mut g);
+            let before = g.players[&2].hp;
+            g.step();
+            let loss = before - g.players[&2].hp;
+            assert!(loss > 0., "incoming projectile must hit");
+            losses.push(loss);
+            rockets.push(
+                g.bullets
+                    .iter()
+                    .filter(|b| b.owner == 2 && b.kind == "missile" && b.flight.start == hit_at)
+                    .count(),
+            );
+        }
+        assert_eq!(rockets, vec![2 * level as usize, 0, 0, 2 * level as usize]);
+        assert_eq!(g.players[&2].missiles, 3);
+        rows.push(json!({"level":level,"hits_at":[1,2,64,65],"hp_losses":losses,
+                         "retaliation_rockets":rockets,"charges_spent":0}));
+    }
+    evidence("autocomplete-retaliation.json", json!(rows));
+}

@@ -1,0 +1,96 @@
+[
+  {
+    "name": "drone-no-charm",
+    "cards": [
+      [
+        19,
+        1
+      ],
+      [
+        22,
+        20
+      ],
+      [
+        24,
+        1
+      ]
+    ],
+    "hitCount": 40,
+    "charmedCount": 0,
+    "charmedSeeds": []
+  },
+  {
+    "name": "drone-charm",
+    "cards": [
+      [
+        19,
+        1
+      ],
+      [
+        22,
+        20
+      ],
+      [
+        24,
+        1
+      ],
+      [
+        42,
+        1
+      ]
+    ],
+    "hitCount": 40,
+    "charmedCount": 4,
+    "charmedSeeds": [
+      2,
+      6,
+      23,
+      37
+    ]
+  },
+  {
+    "name": "auto-no-charm",
+    "cards": [
+      [
+        14,
+        1
+      ],
+      [
+        15,
+        10
+      ]
+    ],
+    "hitCount": 40,
+    "charmedCount": 0,
+    "charmedSeeds": []
+  },
+  {
+    "name": "auto-charm",
+    "cards": [
+      [
+        14,
+        1
+      ],
+      [
+        15,
+        10
+      ],
+      [
+        44,
+        1
+      ]
+    ],
+    "hitCount": 40,
+    "charmedCount": 8,
+    "charmedSeeds": [
+      2,
+      5,
+      6,
+      11,
+      23,
+      26,
+      31,
+      37
+    ]
+  }
+]

@@ -1,0 +1,153 @@
+[
+  {
+    "name": "stay",
+    "warningObserved": 2,
+    "hazard": {
+      "source": 106,
+      "id": 107,
+      "x": 2073.562,
+      "y": 2140.523,
+      "r": 120,
+      "active": 63,
+      "fade": 79,
+      "end": 103
+    },
+    "warningStationary": true,
+    "hit": {
+      "t": 64,
+      "enemy": [
+        2073.562,
+        2140.523
+      ],
+      "hp": 76.86363,
+      "player": [
+        2020,
+        2160
+      ],
+      "warning": true
+    },
+    "death": 66,
+    "warningAfterDeath": false,
+    "finalBase": [
+      500
+    ],
+    "lastPlayer": {
+      "t": 82,
+      "enemy": null,
+      "hp": 76.86363,
+      "player": [
+        2020,
+        2160
+      ],
+      "warning": false
+    },
+    "events": [
+      [
+        "telegraph",
+        2
+      ],
+      [
+        "player_hit",
+        63
+      ],
+      [
+        "cancel",
+        65
+      ]
+    ]
+  },
+  {
+    "name": "dodge",
+    "warningObserved": 2,
+    "hazard": {
+      "source": 106,
+      "id": 107,
+      "x": 2073.562,
+      "y": 2140.523,
+      "r": 120,
+      "active": 63,
+      "fade": 79,
+      "end": 103
+    },
+    "warningStationary": true,
+    "hit": null,
+    "death": 66,
+    "warningAfterDeath": false,
+    "finalBase": [
+      500
+    ],
+    "lastPlayer": {
+      "t": 82,
+      "enemy": null,
+      "hp": 100,
+      "player": [
+        1900,
+        2160
+      ],
+      "warning": false
+    },
+    "events": [
+      [
+        "telegraph",
+        2
+      ],
+      [
+        "cancel",
+        65
+      ]
+    ]
+  },
+  {
+    "name": "interrupt",
+    "warningObserved": 2,
+    "hazard": {
+      "source": 106,
+      "id": 107,
+      "x": 2073.562,
+      "y": 2140.523,
+      "r": 120,
+      "active": 63,
+      "fade": 79,
+      "end": 103
+    },
+    "warningStationary": true,
+    "hit": null,
+    "death": 8,
+    "warningAfterDeath": false,
+    "finalBase": [
+      500
+    ],
+    "lastPlayer": {
+      "t": 82,
+      "enemy": null,
+      "hp": 100,
+      "player": [
+        2020,
+        2160
+      ],
+      "warning": false
+    },
+    "events": [
+      [
+        "telegraph",
+        2
+      ],
+      [
+        "impact",
+        7
+      ],
+      [
+        "enemy_hit",
+        7
+      ],
+      [
+        "enemy_defeated",
+        7
+      ],
+      [
+        "cancel",
+        7
+      ]
+    ]
+  }
+]

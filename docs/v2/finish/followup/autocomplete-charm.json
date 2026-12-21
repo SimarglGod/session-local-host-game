@@ -1,0 +1,164 @@
+[
+  {
+    "name": "manual-control",
+    "cards": [],
+    "hitCount": 64,
+    "charmedCount": 0,
+    "charmedSeeds": []
+  },
+  {
+    "name": "manual-25",
+    "cards": [
+      [
+        41,
+        1
+      ]
+    ],
+    "hitCount": 64,
+    "charmedCount": 13,
+    "charmedSeeds": [
+      2,
+      5,
+      6,
+      11,
+      23,
+      31,
+      37,
+      42,
+      49,
+      52,
+      55,
+      58,
+      59
+    ]
+  },
+  {
+    "name": "manual-35",
+    "cards": [
+      [
+        41,
+        1
+      ],
+      [
+        47,
+        1
+      ]
+    ],
+    "hitCount": 64,
+    "charmedCount": 16,
+    "charmedSeeds": [
+      2,
+      5,
+      6,
+      11,
+      18,
+      23,
+      26,
+      31,
+      37,
+      41,
+      42,
+      49,
+      52,
+      55,
+      58,
+      59
+    ]
+  },
+  {
+    "name": "manual-75",
+    "cards": [
+      [
+        41,
+        1
+      ],
+      [
+        47,
+        5
+      ]
+    ],
+    "hitCount": 64,
+    "charmedCount": 47,
+    "charmedSeeds": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      17,
+      18,
+      20,
+      23,
+      24,
+      25,
+      26,
+      28,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      41,
+      42,
+      44,
+      45,
+      48,
+      49,
+      50,
+      52,
+      53,
+      54,
+      55,
+      57,
+      58,
+      59,
+      60,
+      61,
+      63
+    ]
+  },
+  {
+    "name": "right-control",
+    "cards": [],
+    "hitCount": 12,
+    "charmedCount": 0,
+    "charmedSeeds": []
+  },
+  {
+    "name": "right-guaranteed",
+    "cards": [
+      [
+        45,
+        1
+      ]
+    ],
+    "hitCount": 12,
+    "charmedCount": 12,
+    "charmedSeeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ]
+  }
+]
