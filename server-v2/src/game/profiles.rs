@@ -81,6 +81,13 @@ pub(super) struct Brain {
     steer_angle: f32,
     velocity: [f32; 2],
     born: u32,
+    variance: Variance,
+}
+#[derive(Default)]
+struct Variance {
+    start: Option<u32>,
+    cycle: u32,
+    in_burst: u32,
 }
 struct HomeworkBuff {
     source: u32,
@@ -325,8 +332,9 @@ impl Game {
                 * (1. + bonus);
             let damage = (t.dmg + b.grown) * power;
             let row = series(e.art);
+            let variable = e.art == "randomvar";
             let keep = t.n("keep", 0.);
-            let (near, far) = if row {
+            let (near, far) = if row || variable {
                 (keep - 80., keep + 80.)
             } else {
                 (t.n("rmin", keep * 0.78), t.n("rmax", keep * 1.12))
@@ -342,7 +350,7 @@ impl Game {
             let mut stride =
                 e.speed * e.status.speed(now) * e.condition.mobility(now) * (1. + haste);
             let side = if e.id % 2 == 0 { 1. } else { -1. };
-            if row {
+            if row || variable {
                 if d < near {
                     angle += TAU / 2.;
                 } else if d <= far && !b.detour {
@@ -496,6 +504,105 @@ impl Game {
                 }
                 b.fired = true;
             }
+            if variable {
+                let elapsed = now - *b.variance.start.get_or_insert(now);
+                let notice = ticks(t.n("tele", 0.9));
+                let cycle = (elapsed + notice) / ticks(t.n("period", 3.4));
+                let mode = cycle % 4;
+                if cycle > b.variance.cycle {
+                    b.variance.cycle = cycle;
+                    b.variance.in_burst = 0;
+                    if mode == 3 {
+                        b.cast = now;
+                    }
+                    self.field.lines.push(specialists::Line {
+                        start: pos,
+                        end: pos,
+                        width: e.r * 3.2,
+                        kind: [
+                            "random_spread",
+                            "random_aimed",
+                            "random_ring",
+                            "random_burst",
+                        ][mode as usize],
+                        until: now + notice,
+                    });
+                }
+                if b.cast == 0 {
+                    b.cast = if forced {
+                        now
+                    } else {
+                        now + HZ / 2 + e.id.wrapping_mul(13) % (HZ / 2)
+                    };
+                }
+                if now >= b.cast
+                    && (!forced || !b.fired)
+                    && d < 760.
+                    && self.map.beam_length(pos, aim, d, 2.) >= d
+                {
+                    let speed = t.n("pspd", 250.);
+                    let n = t.n("n", 7.) as usize;
+                    let (count, arc, heading, speed, damage, life, cd) = match mode {
+                        1 => (3, 0.08, aim, speed * 1.15, 0.8, 2.6, t.n("cd", 1.6)),
+                        2 => (
+                            n + 4,
+                            TAU,
+                            rand::Rng::random_range(&mut self.rng, 0.0..TAU),
+                            speed * 0.9,
+                            0.5,
+                            3.,
+                            t.n("cd", 1.6),
+                        ),
+                        3 => {
+                            b.variance.in_burst += 1;
+                            let cd = if b.variance.in_burst >= t.n("burst_n", 4.) as u32 {
+                                b.variance.in_burst = 0;
+                                t.n("burst_rest", 1.5)
+                            } else {
+                                t.n("burst_gap", 0.13)
+                            };
+                            (
+                                1,
+                                0.,
+                                aim + rand::Rng::random_range(&mut self.rng, -0.12..=0.12),
+                                speed * 1.2,
+                                0.6,
+                                2.2,
+                                cd,
+                            )
+                        }
+                        _ => (n, 0.30, aim, speed, 0.55, 2.8, t.n("cd", 1.6)),
+                    };
+                    b.fired = true;
+                    b.cast = now + e.condition.interval(now, ticks(cd));
+                    for j in 0..count {
+                        let angle = heading
+                            + if mode == 2 {
+                                TAU * j as f32 / count as f32
+                            } else {
+                                arc * (j as f32 - (count - 1) as f32 / 2.)
+                            };
+                        self.next += 1;
+                        self.bullets.push(Bullet {
+                            id: self.next,
+                            owner: e.id,
+                            kind: "hostile",
+                            r: 5.,
+                            x: e.x,
+                            y: e.y,
+                            vx: speed * angle.cos(),
+                            vy: speed * angle.sin(),
+                            expires: now + ticks(life),
+                            ignore: None,
+                            flight: spam::Flight {
+                                power: (t.dmg + b.grown) * damage,
+                                start: now,
+                                ..Default::default()
+                            },
+                        });
+                    }
+                }
+            }
             if b.cast == 0 {
                 b.cast = match e.art {
                     _ if forced => now,
@@ -511,7 +618,8 @@ impl Game {
             if b.pulse > now {
                 continue;
             }
-            if e.art != "inductor"
+            if !variable
+                && e.art != "inductor"
                 && (b.pulse != 0
                     || now >= b.cast
                         && (!forced || !b.fired)
@@ -789,12 +897,6 @@ impl Game {
                         t.n("pspd", 230.),
                         0.,
                     ),
-                    "randomvar" => volley(
-                        if now / HZ % 2 == 0 { 7 } else { 4 },
-                        if now / HZ % 2 == 0 { TAU } else { 0.12 },
-                        250.,
-                        0.,
-                    ),
                     "process" if age % ticks(3.9) > ticks(2.4) => {}
                     "reptiloid" | "badlaunch" | "antilev" | "resistor" | "debris"
                     | "many_little" | "memleak" | "dbrow" | "bug" | "dbdup_copy" | "nworm"
@@ -834,7 +936,7 @@ impl Game {
             }
             let step = stride / HZ as f32;
             let mut delta = [step * angle.cos(), step * angle.sin()];
-            if row || e.art == "discharge" {
+            if row || variable || e.art == "discharge" {
                 let factor = if e.art == "discharge" {
                     0.45
                 } else if step == 0. {

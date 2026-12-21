@@ -1,0 +1,82 @@
+{
+  "hz": 64,
+  "party_order": [
+    "context",
+    "spammer",
+    "compiler",
+    "autocomplete",
+    "orchestrator",
+    "deployer",
+    "pusher",
+    "patcher"
+  ],
+  "policy": "baseline",
+  "runs": [
+    {
+      "choices": 44,
+      "compiler_infinite": {
+        "chosen": 1,
+        "offered": 1
+      },
+      "diagnostics": {
+        "all_players_zero": false,
+        "critical_zero": false,
+        "exam": null
+      },
+      "difficulty": 1,
+      "kills": [
+        92,
+        187,
+        311,
+        636
+      ],
+      "map": "complex",
+      "objective_hp": [
+        500.0
+      ],
+      "phase": "practice",
+      "projects": [
+        7
+      ],
+      "purchases": 20,
+      "size": 4,
+      "tick": 44969,
+      "votes": 4,
+      "wave": 7,
+      "wave_census": {
+        "active": 1,
+        "enemies": [
+          {
+            "art": "textbook",
+            "boss": false,
+            "elite": false,
+            "hp": 163.0048,
+            "id": 14497,
+            "max_hp": 173.0048,
+            "protection": {
+              "immune_until": 0,
+              "shield": 0.0
+            },
+            "r": 17.0,
+            "x": 3494.6392,
+            "y": 3272.7556
+          }
+        ],
+        "first_gap": null,
+        "horizon_seconds": 720,
+        "pending": 197,
+        "remaining": 198,
+        "wave_started": 43844
+      },
+      "wave_ticks": [
+        5107,
+        6878,
+        8949,
+        2467,
+        8940,
+        11503
+      ]
+    }
+  ],
+  "seed": 419
+}

@@ -712,6 +712,124 @@ fn many_divides_on_its_own_clock_and_preserves_a_mass_floor() {
 }
 
 #[test]
+fn random_variable_warns_and_cycles_through_four_independent_shot_patterns() {
+    let mut g = lab("randomvar");
+    g.map.rects.clear();
+    g.enemies[0].x = 1600.;
+    g.enemies[0].y = 1900.;
+    g.enemies[0].speed = 0.;
+    g.players.get_mut(&1).unwrap().spawn([1920., 1900.]);
+    let mut warning = Vec::new();
+    let mut volleys = Vec::new();
+    for tick in 1..=4 * 218 {
+        g.tick = tick;
+        g.field.lines.retain(|l| l.until > tick);
+        let before = g.bullets.len();
+        g.act_mobs();
+        let rounds = &g.bullets[before..];
+        if let Some(first) = rounds.first() {
+            let speed = first.vx.hypot(first.vy);
+            volleys.push((
+                tick,
+                rounds.len(),
+                speed.round() as u32,
+                first.expires - tick,
+            ));
+        }
+        if let Some(line) = g
+            .field
+            .lines
+            .iter()
+            .find(|l| l.kind.starts_with("random_") && l.until == tick + 58)
+        {
+            warning.push((tick, line.kind));
+        }
+    }
+    assert_eq!(
+        warning,
+        [
+            (161, "random_aimed"),
+            (379, "random_ring"),
+            (597, "random_burst"),
+            (815, "random_spread")
+        ]
+    );
+    let pattern = |start, stop| {
+        volleys
+            .iter()
+            .filter(|v| (start..stop).contains(&v.0))
+            .copied()
+            .collect::<Vec<_>>()
+    };
+    assert!(
+        pattern(1, 161)
+            .iter()
+            .all(|v| (v.1, v.2, v.3) == (7, 250, 180))
+            && !pattern(1, 161).is_empty()
+    );
+    assert!(
+        pattern(161, 379)
+            .iter()
+            .all(|v| (v.1, v.2, v.3) == (3, 288, 167))
+            && !pattern(161, 379).is_empty()
+    );
+    assert!(
+        pattern(379, 597)
+            .iter()
+            .all(|v| (v.1, v.2, v.3) == (11, 225, 192))
+            && !pattern(379, 597).is_empty()
+    );
+    let burst = pattern(597, 815);
+    assert_eq!(
+        &burst[..4],
+        &[
+            (597, 1, 300, 141),
+            (606, 1, 300, 141),
+            (615, 1, 300, 141),
+            (624, 1, 300, 141)
+        ]
+    );
+    assert_eq!(burst[4].0 - burst[3].0, 96);
+    assert!(
+        pattern(815, 873)
+            .iter()
+            .any(|v| (v.1, v.2, v.3) == (7, 250, 180))
+    );
+    assert!(g.threats.is_empty(), "warning is not a damaging area");
+    evidence(
+        "random-variable-patterns.json",
+        json!({"warning":warning,"shots":volleys}),
+    );
+}
+
+#[test]
+fn random_variable_does_not_spend_its_cast_against_a_blocking_wall() {
+    let mut g = lab("randomvar");
+    g.map.rects.clear();
+    let c = g.map.cell;
+    g.map.rects.push([1740. / c, 1700. / c, 40. / c, 400. / c]);
+    g.enemies[0].x = 1600.;
+    g.enemies[0].y = 1900.;
+    g.enemies[0].speed = 0.;
+    g.players.get_mut(&1).unwrap().spawn([1920., 1900.]);
+    for tick in 1..=170 {
+        g.tick = tick;
+        g.act_mobs();
+    }
+    assert!(g.field.lines.iter().any(|l| l.kind == "random_aimed"));
+    assert!(g.bullets.is_empty());
+    g.map.rects.clear();
+    g.tick += 1;
+    g.act_mobs();
+    assert_eq!(g.bullets.len(), 3);
+    assert!(
+        g.bullets
+            .iter()
+            .all(|b| (b.flight.power - 9.6).abs() < 0.001)
+    );
+}
+
+#[test]
 fn series_retreats_settles_and_approaches_at_distinct_ranges() {
     fn walk(distance: f32) -> f32 {
         let mut g = lab("series");

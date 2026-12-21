@@ -1,0 +1,156 @@
+{
+  "hz": 64,
+  "party_order": [
+    "context",
+    "spammer",
+    "compiler",
+    "autocomplete",
+    "orchestrator",
+    "deployer",
+    "pusher",
+    "patcher"
+  ],
+  "policy": "without-infinite-compiler",
+  "runs": [
+    {
+      "choices": 36,
+      "compiler_infinite": {
+        "chosen": 0,
+        "offered": 1
+      },
+      "diagnostics": {
+        "all_players_zero": false,
+        "critical_zero": true,
+        "exam": null
+      },
+      "difficulty": 1,
+      "kills": [
+        111,
+        186,
+        260,
+        422
+      ],
+      "map": "complex",
+      "objective_hp": [
+        0.0
+      ],
+      "phase": "lost",
+      "projects": [
+        7
+      ],
+      "purchases": 16,
+      "size": 4,
+      "tick": 36567,
+      "votes": 4,
+      "wave": 6,
+      "wave_census": {
+        "active": 15,
+        "enemies": [
+          {
+            "art": "homework",
+            "boss": false,
+            "elite": false,
+            "hp": 200.9088,
+            "id": 10006,
+            "max_hp": 200.9088,
+            "protection": {
+              "immune_until": 0,
+              "shield": 0.0
+            },
+            "r": 16.0,
+            "x": 3213.327,
+            "y": 3213.8062
+          },
+          {
+            "art": "much",
+            "boss": false,
+            "elite": true,
+            "hp": 299.45602,
+            "id": 10127,
+            "max_hp": 739.456,
+            "protection": {
+              "immune_until": 0,
+              "shield": 0.0
+            },
+            "r": 30.0,
+            "x": 3560.1304,
+            "y": 2818.8477
+          },
+          {
+            "art": "spacejunk",
+            "boss": false,
+            "elite": true,
+            "hp": 15.088043,
+            "id": 10173,
+            "max_hp": 265.088,
+            "protection": {
+              "immune_until": 0,
+              "shield": 0.0
+            },
+            "r": 24.0,
+            "x": 3776.9993,
+            "y": 2881.076
+          },
+          {
+            "art": "much",
+            "boss": false,
+            "elite": true,
+            "hp": 312.1516,
+            "id": 10221,
+            "max_hp": 739.456,
+            "protection": {
+              "immune_until": 0,
+              "shield": 0.0
+            },
+            "r": 30.0,
+            "x": 3466.503,
+            "y": 2931.5798
+          },
+          {
+            "art": "textbook",
+            "boss": false,
+            "elite": false,
+            "hp": 53.004807,
+            "id": 10239,
+            "max_hp": 173.0048,
+            "protection": {
+              "immune_until": 0,
+              "shield": 0.0
+            },
+            "r": 17.0,
+            "x": 3742.182,
+            "y": 3172.656
+          },
+          {
+            "art": "spacejunk",
+            "boss": false,
+            "elite": true,
+            "hp": 210.13208,
+            "id": 10255,
+            "max_hp": 265.088,
+            "protection": {
+              "immune_until": 0,
+              "shield": 0.0
+            },
+            "r": 24.0,
+            "x": 3265.3157,
+            "y": 2923.6843
+          }
+        ],
+        "first_gap": null,
+        "horizon_seconds": 5400,
+        "pending": 113,
+        "remaining": 128,
+        "wave_started": 32320
+      },
+      "wave_ticks": [
+        5107,
+        6878,
+        8949,
+        2467,
+        8919
+      ]
+    }
+  ],
+  "seed": 419
+}

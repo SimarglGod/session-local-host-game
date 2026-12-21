@@ -13,6 +13,71 @@ const PARTY: [&str; 8] = [
     "patcher",
 ];
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Policy {
+    Baseline,
+    TwinLane,
+    WithoutInfiniteCompiler,
+}
+impl Policy {
+    fn parse(name: &str) -> Self {
+        match name {
+            "baseline" => Self::Baseline,
+            "twin-lane" => Self::TwinLane,
+            "without-infinite-compiler" => Self::WithoutInfiniteCompiler,
+            _ => panic!("unknown audit policy: {name}"),
+        }
+    }
+
+    fn avoids(self, key: &str) -> bool {
+        self == Self::WithoutInfiniteCompiler && key == "compiler.boss.001"
+    }
+}
+
+fn choose<'a>(cards: &'a [Value], policy: Policy, score: impl Fn(&str) -> u32) -> &'a str {
+    let ids = || cards.iter().map(|k| k.as_str().unwrap());
+    ids()
+        .filter(|&key| !policy.avoids(key))
+        .max_by_key(|key| score(key))
+        // No artificial grant or skipped reward: use a real offer if all
+        // permitted options were excluded (and record that outcome).
+        .or_else(|| ids().max_by_key(|key| score(key)))
+        .unwrap()
+}
+
+fn lane_target(foes: &[Value], goal: (f32, f32), midpoint: f32) -> Option<(f32, f32)> {
+    let (x, y) = goal;
+    foes.iter()
+        .map(point)
+        .filter(|&(e, _)| (e < midpoint) == (x < midpoint))
+        .min_by(|a, b| {
+            (a.0 - x)
+                .hypot(a.1 - y)
+                .total_cmp(&(b.0 - x).hypot(b.1 - y))
+        })
+}
+
+#[test]
+fn audit_policies_change_only_the_declared_choices() {
+    let cards = json!(["compiler.wave.001", "compiler.boss.001"]);
+    let score = |k: &str| if k == "compiler.boss.001" { 100 } else { 1 };
+    let list = cards.as_array().unwrap();
+    assert_eq!(choose(list, Policy::Baseline, score), "compiler.boss.001");
+    assert_eq!(choose(list, Policy::TwinLane, score), "compiler.boss.001");
+    assert_eq!(
+        choose(list, Policy::WithoutInfiniteCompiler, score),
+        "compiler.wave.001"
+    );
+    assert_eq!(
+        choose(&list[1..], Policy::WithoutInfiniteCompiler, score),
+        "compiler.boss.001"
+    );
+    let foes = json!([{"x":175,"y":0},{"x":302,"y":1},{"x":90,"y":0}]);
+    let foes = foes.as_array().unwrap();
+    assert_eq!(lane_target(foes, (100., 0.), 200.), Some((90., 0.)));
+    assert_eq!(lane_target(foes, (300., 0.), 200.), Some((302., 1.)));
+}
+
 fn point(e: &Value) -> (f32, f32) {
     (
         e["x"].as_f64().unwrap() as f32,
@@ -233,6 +298,7 @@ fn campaign(
     diagnostics: bool,
     detailed: bool,
     seed: u64,
+    policy: Policy,
 ) -> Value {
     let size = party.len();
     let mut g = Game::default();
@@ -260,6 +326,8 @@ fn campaign(
     let mut purchases = 0;
     let mut votes = 0;
     let mut choices = 0;
+    let mut infinite_offers = 0;
+    let mut infinite_choices = 0;
     let mut side = 0;
     let mut exam = ExamAudit::default();
     let mut trace = ExamTrace::default();
@@ -322,11 +390,9 @@ fn campaign(
                 let id = row["id"].as_u64().unwrap() as u32;
                 let hp = row["max_hp"].as_u64().unwrap();
                 let cmd = if let Some(cards) = row["offer"]["choices"].as_array() {
-                    let best = cards
-                        .iter()
-                        .map(|k| k.as_str().unwrap())
-                        .max_by_key(|k| priority(k, hp))
-                        .unwrap();
+                    let best = choose(cards, policy, |k| priority(k, hp));
+                    infinite_offers += cards.iter().any(|k| k == "compiler.boss.001") as u32;
+                    infinite_choices += (best == "compiler.boss.001") as u32;
                     choices += 1;
                     Command::Choose {
                         offer: row["offer"]["id"].as_u64().unwrap() as u32,
@@ -403,9 +469,18 @@ fn campaign(
                         .hypot(a.1 - y)
                         .total_cmp(&(b.0 - x).hypot(b.1 - y))
                 });
-                let (tx, ty) = nearest.unwrap_or((ox, oy));
+                let lane = if policy == Policy::TwinLane && goals.len() == 2 && size > 1 {
+                    lane_target(foes, (ox, oy), (goals[0].0 + goals[1].0) / 2.)
+                } else {
+                    None
+                };
+                let (tx, ty) = lane.or(nearest).unwrap_or((ox, oy));
                 let a = g.tick as f32 * 0.038 + i as f32 * 2.4;
-                let (cx, cy) = if patrol
+                let (cx, cy) = if let Some((tx, ty)) = lane {
+                    let dist = (tx - ox).hypot(ty - oy).max(1.);
+                    let reach = dist.min(340.);
+                    (ox + (tx - ox) * reach / dist, oy + (ty - oy) * reach / dist)
+                } else if patrol
                     && (ox - x).abs() < 450.
                     && (tx - ox).abs() < 650.
                     && nearest.is_some()
@@ -503,6 +578,7 @@ fn campaign(
         );
         let mut result = json!({"map":map,"difficulty":difficulty,"size":size,"phase":g.phase,"wave":g.wave,"tick":g.tick,"kills":kills,"wave_ticks":waves,
         "projects":g.run.projects,"votes":votes,"purchases":purchases,"choices":choices,"objective_hp":goals});
+        result["compiler_infinite"] = json!({"offered":infinite_offers,"chosen":infinite_choices});
         if diagnostics {
             if g.wave == 36 {
                 exam.sample(&final_state);
@@ -539,6 +615,22 @@ fn main() {
     let size_filter = std::env::var("SESSION_AUDIT_PARTY")
         .ok()
         .map(|v| v.parse::<usize>().expect("party size"));
+    let policy_name = std::env::var("SESSION_AUDIT_POLICY").unwrap_or_else(|_| "baseline".into());
+    let policy = Policy::parse(&policy_name);
+    let order = std::env::var("SESSION_AUDIT_PARTY_ORDER").ok();
+    let party = order.as_ref().map_or_else(
+        || PARTY.to_vec(),
+        |value| {
+            let party: Vec<_> = value.split(',').collect();
+            assert!(
+                party.len() == PARTY.len()
+                    && party.iter().all(|role| PARTY.contains(role))
+                    && party.iter().collect::<BTreeSet<_>>().len() == PARTY.len(),
+                "party order must list every class exactly once"
+            );
+            party
+        },
+    );
     let mut rows = vec![];
     for d in 0..=1 {
         for m in ["campus", "complex", "twin"] {
@@ -557,17 +649,20 @@ fn main() {
     assert!(!rows.is_empty(), "no audit scenarios matched the filters");
     let mut output = vec![];
     for chunk in rows.chunks(4) {
-        let jobs: Vec<_> = chunk
-            .iter()
-            .map(|&(d, m, n)| {
-                std::thread::spawn(move || campaign(m, &PARTY[..n], d, diagnostics, detailed, seed))
-            })
-            .collect();
-        for j in jobs {
-            output.push(j.join().unwrap());
-        }
+        std::thread::scope(|scope| {
+            let jobs: Vec<_> = chunk
+                .iter()
+                .map(|&(d, m, n)| {
+                    let group = &party[..n];
+                    scope.spawn(move || campaign(m, group, d, diagnostics, detailed, seed, policy))
+                })
+                .collect();
+            for j in jobs {
+                output.push(j.join().unwrap());
+            }
+        });
     }
     let rows = output;
-    let report = json!({"seed":seed,"party_order":PARTY,"hz":HZ,"runs":rows});
+    let report = json!({"seed":seed,"policy":policy_name,"party_order":party,"hz":HZ,"runs":rows});
     std::fs::write(path, serde_json::to_string_pretty(&report).unwrap() + "\n").unwrap();
 }

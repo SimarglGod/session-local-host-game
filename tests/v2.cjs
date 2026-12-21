@@ -441,9 +441,24 @@ async function eightPages(url,separate=false,shaped=null){
     if(active)await host.evaluate(()=>clearInterval(window.sustainBattle));
     host.on('dialog',d=>d.accept());
     await host.click('#restart');
-    await Promise.all(pages.map((page,i)=>page.waitForFunction(([role,session])=>state?.session===session &&
-      state.phase==='practice' && me?.class===role && state.players.length===8 &&
-      state.players.every(p=>p.online),[i,liveSession+1],ready)));
+    try{
+      await Promise.all(pages.map((page,i)=>page.waitForFunction(([role,session])=>state?.session===session &&
+        state.phase==='practice' && me?.class===role && state.players.length===8 &&
+        state.players.every(p=>p.online),[i,liveSession+1],ready)));
+    }catch(error){
+      // A software renderer stall, a rejected restart and a reconnect
+      // failure look alike without a snapshot from each independent client.
+      const reports=await Promise.allSettled(pages.map(page=>page.evaluate(()=>({
+        session:state?.session,phase:state?.phase,tick:state?.tick,role:me?.class,id:me?.id,
+        host:state?.host,online:state?.players.map(p=>[p.id,p.online]),
+        readyState:ws?.readyState,resumes,status:document.querySelector('#status').textContent,
+        recent:historySeconds.slice(-2).map(s=>({tick:s.tick,fps:s.fps,queue:s.queue,gap:s.activeGapMs})),
+      }))));
+      const details={expected:liveSession+1,dropped,reports};
+      fs.writeFileSync(join(out,'eight-restart-failure.json'),JSON.stringify(details,null,2)+'\n');
+      console.error('Eight-client restart state:',JSON.stringify(details));
+      throw error;
+    }
     assert.deepEqual(errors,[]);
     console.log('PASS 8 pages in',browsers.length,'headless Chromium processes, all classes, mixed presets, restart');
   }finally{closing=true;await Promise.all(browsers.map(b=>b.close()));}
@@ -831,6 +846,32 @@ async function seriesDivisionCue(url){
     assert.deepEqual(errors,[]);
     fs.writeFileSync(join(out,'series-division-cue.json'),JSON.stringify(data,null,2)+'\n');
     console.log('PASS Series division ring rendered in WebGL and expired on schedule');
+    if(process.env.SESSION_RANDOM_CUE==='1'){
+      const from=await page.evaluate(()=>{
+        const render=G.render, draw=render.number, marker=render.col('#ff8b79');
+        window.randomCueMode=[];
+        render.number=function(value,x,y,size,color,alpha,...rest){
+          if(value==='2'&&color===marker&&window.randomCueMode.length<20){
+            window.randomCueMode.push({x,y,alpha});
+          }
+          return draw.call(this,value,x,y,size,color,alpha,...rest);
+        };
+        command('scenario',{case:{map:'campus',count:1,enemy:'randomvar',wave:1,seed:211,difficulty:1}});
+        return state.session;
+      });
+      const witness=await page.waitForFunction(from=>{
+        if(state.session<=from)return false;
+        const cue=state.field.lines.find(l=>l.kind==='random_aimed');
+        const rendered=window.randomCueMode.find(s=>cue&&s.x===cue.start[0]&&s.alpha>0);
+        return rendered&&{cue,rendered,tick:state.tick};
+      },from);
+      const observed=await witness.jsonValue();
+      await witness.dispose();
+      assert.equal(await page.evaluate(()=>G.render.mode),'webgl2');
+      assert.deepEqual(errors,[]);
+      fs.writeFileSync(join(out,'random-variable-cue.json'),JSON.stringify(observed,null,2)+'\n');
+      console.log('PASS Random Variable mode marker rendered in WebGL');
+    }
   } finally {await browser.close();}
 }
 async function visual(url){
@@ -929,7 +970,7 @@ async function visual(url){
         sandboxTargets:Number(process.env.SESSION_SHAPED_TARGETS||0),active:process.env.SESSION_SHAPED_ACTIVE==='1'
       },null,2)+'\n');
     } finally {await link.close();}
-  }]:process.env.SESSION_CONTEXT_DELTAS==='1'?[contextDeltas,deltas,mixedFrontFormats]:process.env.SESSION_EIGHT_PROCESSES==='1'?[url=>eightPages(url,true)]:process.env.SESSION_SERIES_CUE==='1'?[seriesDivisionCue]:[network,deltas,contextDeltas,mixedFrontFormats,mixedSession,specialists,mapsAndModes,visual,seriesDivisionCue,url=>eightPages(url,process.env.SESSION_ISOLATE_CLIENTS==='1')];
+  }]:process.env.SESSION_CONTEXT_DELTAS==='1'?[contextDeltas,deltas,mixedFrontFormats]:process.env.SESSION_EIGHT_PROCESSES==='1'?[url=>eightPages(url,true)]:process.env.SESSION_EIGHT_CONTEXTS==='1'?[url=>eightPages(url)]:process.env.SESSION_SERIES_CUE==='1'?[seriesDivisionCue]:[network,deltas,contextDeltas,mixedFrontFormats,mixedSession,specialists,mapsAndModes,visual,seriesDivisionCue,url=>eightPages(url,process.env.SESSION_ISOLATE_CLIENTS==='1')];
   for(const test of scenarios){
     const [server,url]=await boot();
     try {await test(url);} finally {server.kill();}

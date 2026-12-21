@@ -4,6 +4,8 @@ const Scene = (() => {
   const colors = ['#fa6469','#5c9aff','#c490fe','#f8db62','#ff934b','#ff88be','#52dbc7','#66df8d'];
   const names = ['Спамер','Автокомплит','Контекст','Оркестратор','Компилятор','Деплойер','Пушер','Патчер'];
   const monsters = [];
+  const randomCues={random_spread:['#ffd17f',1],random_aimed:['#ff8b79',2],
+    random_ring:['#cab1ff',3],random_burst:['#ff9cde',4]};
   const regalia=['#7bdfdc','#ffba7d','#93b3ff','#ce9dfa','#f7e15e','#ff8aaf','#51deff','#ff934b','#f4e3ca'];
   const quality = document.querySelector('#quality');
   const sceneScale = document.querySelector('#sceneScale');
@@ -219,6 +221,14 @@ const Scene = (() => {
     // Normalize the alpha of dense fans, keeping every visible segment.
     const arcs=f.lines.length>128?f.lines.reduce((n,l)=>n+(l.kind==='arc'),0):0;
     for(const l of f.lines){
+      const cue=randomCues[l.kind];
+      if(cue){
+        const [x,y]=l.start;
+        const alpha=0.35+0.5*Math.min(1,Math.max(0,(l.until-s.tick)/(hz*.9)));
+        sprite('ring',x,y,l.width*128/61,cue[0],alpha);
+        R.number(String(cue[1]),x,y-l.width*.62,18,R.col(cue[0]),alpha);
+        continue;
+      }
       if(l.kind==='series_division'){
         const elapsed=Math.max(0,Math.min(1,1-(l.until-s.tick)/(hz/2)));
         if(elapsed<1)sprite('ring',...l.start,l.width*(0.6+0.4*elapsed)*128/61,'#bf9afa',0.85*(1-elapsed));
