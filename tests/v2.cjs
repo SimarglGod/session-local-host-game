@@ -963,6 +963,9 @@ async function seriesDivisionCue(url){
       assert.ok(observed.warning.tick<observed.active.tick);
       assert.deepEqual(errors,[]);
       fs.writeFileSync(join(out,profile.file),JSON.stringify(observed,null,2)+'\n');
+      if(process.env.SESSION_CAPTURE_LINKS==='1'){
+        await page.screenshot({path:join(out,profile.enemy+'-link.png')});
+      }
       console.log('PASS '+profile.enemy+' warning precedes hostile link drawing in WebGL');
     }
     if(process.env.SESSION_RANDOM_CUE==='1'){

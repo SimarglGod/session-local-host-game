@@ -1,0 +1,122 @@
+[
+  {
+    "charge_spent": 1,
+    "damage": [
+      40.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "id": null,
+    "resonance": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "shapes": [
+      {
+        "angle": 0.0,
+        "circle": false,
+        "power": 40.0
+      }
+    ]
+  },
+  {
+    "charge_spent": 1,
+    "damage": [
+      40.0,
+      40.0,
+      40.0,
+      0.0,
+      0.0
+    ],
+    "id": "pusher.wave.004",
+    "resonance": [
+      1,
+      1,
+      1,
+      0,
+      0
+    ],
+    "shapes": [
+      {
+        "angle": 0.0,
+        "circle": false,
+        "power": 40.0
+      },
+      {
+        "angle": -0.5235987901687622,
+        "circle": false,
+        "power": 40.0
+      },
+      {
+        "angle": 0.5235987901687622,
+        "circle": false,
+        "power": 40.0
+      }
+    ]
+  },
+  {
+    "charge_spent": 1,
+    "damage": [
+      40.0,
+      0.0,
+      0.0,
+      40.0,
+      0.0
+    ],
+    "id": "pusher.wave.005",
+    "resonance": [
+      1,
+      0,
+      0,
+      1,
+      0
+    ],
+    "shapes": [
+      {
+        "angle": 0.0,
+        "circle": false,
+        "power": 40.0
+      },
+      {
+        "angle": 3.1415927410125732,
+        "circle": false,
+        "power": 40.0
+      }
+    ]
+  },
+  {
+    "charge_spent": 1,
+    "damage": [
+      56.0,
+      16.0,
+      16.0,
+      16.0,
+      16.0
+    ],
+    "id": "pusher.wave.006",
+    "resonance": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "shapes": [
+      {
+        "angle": 0.0,
+        "circle": false,
+        "power": 40.0
+      },
+      {
+        "angle": 0.0,
+        "circle": true,
+        "power": 16.0
+      }
+    ]
+  }
+]

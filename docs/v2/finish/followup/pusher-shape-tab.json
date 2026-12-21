@@ -1,0 +1,35 @@
+{
+  "guide": "До разрыва · 8 попаданий",
+  "rows": [
+    {
+      "id": "pusher.wave.004",
+      "title": "За волны · pusher.wave.004\nДве дополнительные волны на ±30°",
+      "name": "Боковые волны",
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "effect": "Две дополнительные волны на ±30°",
+      "matches": true,
+      "visible": true
+    },
+    {
+      "id": "pusher.wave.005",
+      "title": "За волны · pusher.wave.005\nДополнительная волна назад",
+      "name": "Обратная волна",
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "effect": "Дополнительная волна назад",
+      "matches": true,
+      "visible": true
+    },
+    {
+      "id": "pusher.wave.006",
+      "title": "За волны · pusher.wave.006\nДополнительная круговая волна с 40% урона",
+      "name": "Круговой фронт",
+      "level": 1,
+      "shown": "Ур. 1 / 1",
+      "effect": "Дополнительная круговая волна с 40% урона",
+      "matches": true,
+      "visible": true
+    }
+  ]
+}

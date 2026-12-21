@@ -1223,6 +1223,76 @@ mod tests {
     }
 
     #[test]
+    fn pusher_wave_shape_talents_hit_only_their_actual_directions() {
+        let cases = [
+            (None, 1, [40., 0., 0., 0., 0.]),
+            (Some("pusher.wave.004"), 3, [40., 40., 40., 0., 0.]),
+            (Some("pusher.wave.005"), 2, [40., 0., 0., 40., 0.]),
+            (Some("pusher.wave.006"), 2, [56., 16., 16., 16., 16.]),
+        ];
+        let owner = 7;
+        let mut rows = vec![];
+        for (card, count, expected) in cases {
+            let mut g = crate::game::tests::room("campus", Mode::Sandbox, owner as usize);
+            g.enemies.clear();
+            g.map.rects.clear();
+            if let Some(key) = card {
+                g.lab_level(1, owner, key, 1, true).unwrap();
+            }
+            let p = g.players.get_mut(&owner).unwrap();
+            p.control.press = true;
+            p.angle = 0.;
+            let origin = [p.x, p.y];
+            p.wave_input(1, &mut g.field, &mut g.next, &mut g.rng);
+            p.control.press = false;
+            assert_eq!(p.charges.len(), 1);
+            assert_eq!(p.kit.stock, 3);
+            assert_eq!(g.field.fronts.len(), count);
+            let shapes: Vec<_> = g
+                .field
+                .fronts
+                .iter()
+                .map(|w| json!({"angle":w.angle,"power":w.power,"circle":w.circle}))
+                .collect();
+            for a in [0., -PI / 6., PI / 6., PI, PI / 2.] {
+                g.spawn(
+                    "reptiloid",
+                    [origin[0] + 350. * a.cos(), origin[1] + 350. * a.sin()],
+                )
+                .unwrap();
+                let e = g.enemies.last_mut().unwrap();
+                e.hp = 100_000.;
+                e.max_hp = 100_000.;
+            }
+            for tick in 1..=64 {
+                g.tick = tick;
+                g.pusher();
+            }
+            let damage: Vec<_> = g.enemies.iter().map(|e| 100_000. - e.hp).collect();
+            assert_eq!(damage, expected, "{card:?}");
+            let resonance: Vec<_> = g
+                .enemies
+                .iter()
+                .map(|e| g.field.resonance.get(&e.id).map_or(0, |v| v.0))
+                .collect();
+            assert!(
+                resonance
+                    .iter()
+                    .zip(&damage)
+                    .all(|(&m, &h)| m == u32::from(h > 0.))
+            );
+            rows.push(json!({"id":card,"damage":damage,"resonance":resonance,"shapes":shapes,"charge_spent":1}));
+        }
+        if let Some(dir) = std::env::var_os("FINISH_EVIDENCE") {
+            std::fs::write(
+                std::path::PathBuf::from(dir).join("pusher-shape-cards.json"),
+                serde_json::to_string_pretty(&rows).unwrap() + "\n",
+            )
+            .unwrap();
+        }
+    }
+
+    #[test]
     fn rift_thresholds_spare_allies_until_critical_and_only_hit_critical_objectives() {
         for radius in [599., 600., 799., 800., 801.] {
             let mut g = crate::game::tests::room("complex", Mode::Sandbox, 7);
