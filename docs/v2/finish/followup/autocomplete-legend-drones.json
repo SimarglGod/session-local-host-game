@@ -1,0 +1,463 @@
+[
+  {
+    "name": "ordinary",
+    "cards": [
+      [
+        "autocomplete.wave.019",
+        1
+      ]
+    ],
+    "initialTick": 0,
+    "stock": 3,
+    "drones": 2,
+    "projectiles": [
+      {
+        "kind": "drone",
+        "id": 107,
+        "launchTick": 43
+      },
+      {
+        "kind": "drone",
+        "id": 108,
+        "launchTick": 43
+      }
+    ],
+    "impacts": [
+      {
+        "tick": 51,
+        "attack": "drone",
+        "executor": 107,
+        "target": 106,
+        "hp": 13,
+        "raw": 13
+      },
+      {
+        "tick": 65,
+        "attack": "drone",
+        "executor": 108,
+        "target": 106,
+        "hp": 13,
+        "raw": 13
+      }
+    ]
+  },
+  {
+    "name": "army-two",
+    "cards": [
+      [
+        "autocomplete.boss.002",
+        1
+      ]
+    ],
+    "initialTick": 0,
+    "stock": 3,
+    "drones": 2,
+    "projectiles": [
+      {
+        "kind": "drone",
+        "id": 107,
+        "launchTick": 41
+      },
+      {
+        "kind": "drone",
+        "id": 108,
+        "launchTick": 41
+      }
+    ],
+    "impacts": [
+      {
+        "tick": 50,
+        "attack": "drone",
+        "executor": 107,
+        "target": 106,
+        "hp": 14.2998046875,
+        "raw": 14.300000190734863
+      },
+      {
+        "tick": 63,
+        "attack": "drone",
+        "executor": 108,
+        "target": 106,
+        "hp": 14.2998046875,
+        "raw": 14.300000190734863
+      }
+    ]
+  },
+  {
+    "name": "army-three",
+    "cards": [
+      [
+        "autocomplete.boss.002",
+        1
+      ],
+      [
+        "autocomplete.wave.020",
+        1
+      ]
+    ],
+    "initialTick": 0,
+    "stock": 3,
+    "drones": 3,
+    "projectiles": [
+      {
+        "kind": "drone",
+        "id": 107,
+        "launchTick": 39
+      },
+      {
+        "kind": "drone",
+        "id": 108,
+        "launchTick": 39
+      },
+      {
+        "kind": "drone",
+        "id": 109,
+        "launchTick": 39
+      }
+    ],
+    "impacts": [
+      {
+        "tick": 48,
+        "attack": "drone",
+        "executor": 107,
+        "target": 106,
+        "hp": 15.60009765625,
+        "raw": 15.600000381469727
+      },
+      {
+        "tick": 55,
+        "attack": "drone",
+        "executor": 108,
+        "target": 106,
+        "hp": 15.60009765625,
+        "raw": 15.600000381469727
+      },
+      {
+        "tick": 61,
+        "attack": "drone",
+        "executor": 109,
+        "target": 106,
+        "hp": 15.60009765625,
+        "raw": 15.600000381469727
+      }
+    ]
+  },
+  {
+    "name": "rockets",
+    "cards": [
+      [
+        "autocomplete.boss.003",
+        1
+      ]
+    ],
+    "initialTick": 0,
+    "stock": 3,
+    "drones": 2,
+    "projectiles": [
+      {
+        "kind": "drone",
+        "id": 107,
+        "launchTick": 43
+      },
+      {
+        "kind": "drone",
+        "id": 108,
+        "launchTick": 43
+      },
+      {
+        "kind": "drone",
+        "id": 109,
+        "launchTick": 86
+      },
+      {
+        "kind": "drone",
+        "id": 110,
+        "launchTick": 86
+      },
+      {
+        "kind": "missile",
+        "id": 111,
+        "launchTick": 96
+      },
+      {
+        "kind": "missile",
+        "id": 112,
+        "launchTick": 96
+      },
+      {
+        "kind": "drone",
+        "id": 113,
+        "launchTick": 128
+      },
+      {
+        "kind": "drone",
+        "id": 114,
+        "launchTick": 128
+      },
+      {
+        "kind": "drone",
+        "id": 115,
+        "launchTick": 171
+      },
+      {
+        "kind": "drone",
+        "id": 116,
+        "launchTick": 171
+      },
+      {
+        "kind": "missile",
+        "id": 117,
+        "launchTick": 192
+      },
+      {
+        "kind": "missile",
+        "id": 118,
+        "launchTick": 192
+      },
+      {
+        "kind": "drone",
+        "id": 119,
+        "launchTick": 214
+      },
+      {
+        "kind": "drone",
+        "id": 120,
+        "launchTick": 214
+      }
+    ],
+    "impacts": [
+      {
+        "tick": 51,
+        "attack": "drone",
+        "executor": 107,
+        "target": 106,
+        "hp": 13,
+        "raw": 13
+      },
+      {
+        "tick": 65,
+        "attack": "drone",
+        "executor": 108,
+        "target": 106,
+        "hp": 13,
+        "raw": 13
+      },
+      {
+        "tick": 95,
+        "attack": "drone",
+        "executor": 109,
+        "target": 106,
+        "hp": 13,
+        "raw": 13
+      },
+      {
+        "tick": 108,
+        "attack": "drone",
+        "executor": 110,
+        "target": 106,
+        "hp": 13,
+        "raw": 13
+      },
+      {
+        "tick": 110,
+        "attack": "missile",
+        "executor": 111,
+        "target": 106,
+        "hp": 120,
+        "raw": 120
+      },
+      {
+        "tick": 126,
+        "attack": "missile",
+        "executor": 112,
+        "target": 106,
+        "hp": 120,
+        "raw": 120
+      },
+      {
+        "tick": 144,
+        "attack": "drone",
+        "executor": 113,
+        "target": 106,
+        "hp": 13,
+        "raw": 13
+      },
+      {
+        "tick": 144,
+        "attack": "drone",
+        "executor": 114,
+        "target": 106,
+        "hp": 13,
+        "raw": 13
+      },
+      {
+        "tick": 179,
+        "attack": "drone",
+        "executor": 116,
+        "target": 106,
+        "hp": 13,
+        "raw": 13
+      },
+      {
+        "tick": 193,
+        "attack": "drone",
+        "executor": 115,
+        "target": 106,
+        "hp": 13,
+        "raw": 13
+      },
+      {
+        "tick": 201,
+        "attack": "missile",
+        "executor": 118,
+        "target": 106,
+        "hp": 120,
+        "raw": 120
+      },
+      {
+        "tick": 223,
+        "attack": "drone",
+        "executor": 120,
+        "target": 106,
+        "hp": 13,
+        "raw": 13
+      },
+      {
+        "tick": 224,
+        "attack": "missile",
+        "executor": 117,
+        "target": 106,
+        "hp": 120,
+        "raw": 120
+      }
+    ]
+  },
+  {
+    "name": "merged-two",
+    "cards": [
+      [
+        "autocomplete.boss.011",
+        1
+      ]
+    ],
+    "initialTick": 0,
+    "stock": 3,
+    "drones": 1,
+    "projectiles": [
+      {
+        "kind": "drone",
+        "id": 107,
+        "launchTick": 43
+      }
+    ],
+    "impacts": [
+      {
+        "tick": 51,
+        "attack": "drone",
+        "executor": 107,
+        "target": 106,
+        "hp": 78,
+        "raw": 78
+      }
+    ]
+  },
+  {
+    "name": "merged-three",
+    "cards": [
+      [
+        "autocomplete.boss.011",
+        1
+      ],
+      [
+        "autocomplete.wave.020",
+        1
+      ]
+    ],
+    "initialTick": 0,
+    "stock": 3,
+    "drones": 1,
+    "projectiles": [
+      {
+        "kind": "drone",
+        "id": 107,
+        "launchTick": 43
+      }
+    ],
+    "impacts": [
+      {
+        "tick": 51,
+        "attack": "drone",
+        "executor": 107,
+        "target": 106,
+        "hp": 117,
+        "raw": 117
+      }
+    ]
+  },
+  {
+    "name": "laser",
+    "cards": [
+      [
+        "autocomplete.boss.012",
+        1
+      ]
+    ],
+    "initialTick": 0,
+    "stock": 3,
+    "drones": 2,
+    "projectiles": [
+      {
+        "kind": "drone",
+        "id": 112,
+        "launchTick": 43
+      },
+      {
+        "kind": "drone",
+        "id": 113,
+        "launchTick": 43
+      }
+    ],
+    "impacts": [
+      {
+        "tick": 43,
+        "attack": "impact",
+        "executor": 1,
+        "target": 111,
+        "hp": 13,
+        "raw": 13
+      },
+      {
+        "tick": 43,
+        "attack": "impact",
+        "executor": 1,
+        "target": 108,
+        "hp": 13,
+        "raw": 13
+      },
+      {
+        "tick": 43,
+        "attack": "impact",
+        "executor": 1,
+        "target": 106,
+        "hp": 13,
+        "raw": 13
+      },
+      {
+        "tick": 48,
+        "attack": "drone",
+        "executor": 112,
+        "target": 111,
+        "hp": 13,
+        "raw": 13
+      },
+      {
+        "tick": 62,
+        "attack": "drone",
+        "executor": 113,
+        "target": 108,
+        "hp": 13,
+        "raw": 13
+      }
+    ]
+  }
+]

@@ -1,0 +1,187 @@
+[
+  {
+    "name": "kill-control",
+    "card": 0,
+    "mode": "kill",
+    "initialTick": 0,
+    "stock": 2,
+    "bars": [
+      [
+        1,
+        385
+      ]
+    ],
+    "projectiles": [
+      {
+        "kind": "missile",
+        "id": 110,
+        "launchTick": 1
+      }
+    ],
+    "impacts": [
+      {
+        "tick": 16,
+        "attack": "missile",
+        "executor": 110,
+        "target": 107,
+        "hp": 10,
+        "raw": 120
+      }
+    ]
+  },
+  {
+    "name": "reaction",
+    "card": 1,
+    "mode": "kill",
+    "initialTick": 0,
+    "stock": 2,
+    "bars": [
+      [
+        1,
+        385
+      ]
+    ],
+    "projectiles": [
+      {
+        "kind": "missile",
+        "id": 110,
+        "launchTick": 1
+      },
+      {
+        "kind": "echo_missile",
+        "id": 111,
+        "launchTick": 16
+      },
+      {
+        "kind": "echo_missile",
+        "id": 112,
+        "launchTick": 16
+      }
+    ],
+    "impacts": [
+      {
+        "tick": 16,
+        "attack": "missile",
+        "executor": 110,
+        "target": 107,
+        "hp": 10,
+        "raw": 120
+      },
+      {
+        "tick": 17,
+        "attack": "echo_missile",
+        "executor": 111,
+        "target": 106,
+        "hp": 10,
+        "raw": 66
+      },
+      {
+        "tick": 65,
+        "attack": "echo_missile",
+        "executor": 112,
+        "target": 109,
+        "hp": 10,
+        "raw": 66
+      }
+    ]
+  },
+  {
+    "name": "full-control",
+    "card": 0,
+    "mode": "quiet",
+    "initialTick": 1,
+    "stock": 3,
+    "bars": [],
+    "projectiles": [],
+    "impacts": []
+  },
+  {
+    "name": "free-overflow",
+    "card": 6,
+    "mode": "quiet",
+    "initialTick": 0,
+    "stock": 3,
+    "bars": [],
+    "projectiles": [
+      {
+        "kind": "missile",
+        "id": 106,
+        "launchTick": 385
+      },
+      {
+        "kind": "missile",
+        "id": 107,
+        "launchTick": 770
+      }
+    ],
+    "impacts": []
+  },
+  {
+    "name": "near",
+    "card": 7,
+    "mode": "flight",
+    "point": [
+      2085,
+      2160
+    ],
+    "initialTick": 0,
+    "stock": 2,
+    "bars": [
+      [
+        1,
+        385
+      ]
+    ],
+    "projectiles": [
+      {
+        "kind": "missile",
+        "id": 107,
+        "launchTick": 1
+      }
+    ],
+    "impacts": [
+      {
+        "tick": 7,
+        "attack": "missile",
+        "executor": 107,
+        "target": 106,
+        "hp": 122.8125,
+        "raw": 122.8125
+      }
+    ]
+  },
+  {
+    "name": "far",
+    "card": 7,
+    "mode": "flight",
+    "point": [
+      2635,
+      2160
+    ],
+    "initialTick": 0,
+    "stock": 2,
+    "bars": [
+      [
+        1,
+        385
+      ]
+    ],
+    "projectiles": [
+      {
+        "kind": "missile",
+        "id": 107,
+        "launchTick": 1
+      }
+    ],
+    "impacts": [
+      {
+        "tick": 89,
+        "attack": "missile",
+        "executor": 107,
+        "target": 106,
+        "hp": 161.25,
+        "raw": 161.25
+      }
+    ]
+  }
+]

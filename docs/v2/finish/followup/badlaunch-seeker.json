@@ -1,0 +1,310 @@
+[
+  {
+    "name": "baseline",
+    "first": 0,
+    "start": [
+      1840,
+      1976
+    ],
+    "hit": {
+      "actor": 107,
+      "amount": 30,
+      "kind": "objective_hit",
+      "point": [
+        1840,
+        2200
+      ],
+      "target": 1,
+      "tick": 84
+    },
+    "killed": null,
+    "finalBase": 470,
+    "finalPlayer": 100,
+    "lastSeen": {
+      "t": 84,
+      "enemy": 1840,
+      "enemyY": 2146.6665,
+      "hp": 100,
+      "base": 470,
+      "hazard": 1
+    },
+    "events": [
+      {
+        "actor": 107,
+        "amount": 0,
+        "kind": "telegraph",
+        "point": [
+          1840,
+          2146.66650390625
+        ],
+        "target": 0,
+        "tick": 83
+      },
+      {
+        "actor": 107,
+        "amount": 30,
+        "kind": "objective_hit",
+        "point": [
+          1840,
+          2200
+        ],
+        "target": 1,
+        "tick": 84
+      },
+      {
+        "actor": 107,
+        "amount": 0,
+        "kind": "cancel",
+        "point": [
+          1840,
+          2146.66650390625
+        ],
+        "target": 0,
+        "tick": 86
+      }
+    ],
+    "trajectory": [
+      {
+        "t": 0,
+        "enemy": 1840,
+        "enemyY": 1976,
+        "hp": 100,
+        "base": 500,
+        "hazard": 0
+      },
+      {
+        "t": 16,
+        "enemy": 1840,
+        "enemyY": 2009.3008,
+        "hp": 100,
+        "base": 500,
+        "hazard": 0
+      },
+      {
+        "t": 32,
+        "enemy": 1840,
+        "enemyY": 2042.6016,
+        "hp": 100,
+        "base": 500,
+        "hazard": 0
+      },
+      {
+        "t": 48,
+        "enemy": 1840,
+        "enemyY": 2075.9023,
+        "hp": 100,
+        "base": 500,
+        "hazard": 0
+      },
+      {
+        "t": 64,
+        "enemy": 1840,
+        "enemyY": 2109.2031,
+        "hp": 100,
+        "base": 500,
+        "hazard": 0
+      },
+      {
+        "t": 80,
+        "enemy": 1840,
+        "enemyY": 2142.504,
+        "hp": 100,
+        "base": 500,
+        "hazard": 0
+      },
+      {
+        "t": 84,
+        "enemy": 1840,
+        "enemyY": 2146.6665,
+        "hp": 100,
+        "base": 470,
+        "hazard": 1
+      },
+      {
+        "t": 96,
+        "enemy": null,
+        "enemyY": null,
+        "hp": 100,
+        "base": 470,
+        "hazard": 0
+      },
+      {
+        "t": 112,
+        "enemy": null,
+        "enemyY": null,
+        "hp": 100,
+        "base": 470,
+        "hazard": 0
+      },
+      {
+        "t": 128,
+        "enemy": null,
+        "enemyY": null,
+        "hp": 100,
+        "base": 470,
+        "hazard": 0
+      },
+      {
+        "t": 144,
+        "enemy": null,
+        "enemyY": null,
+        "hp": 100,
+        "base": 470,
+        "hazard": 0
+      }
+    ]
+  },
+  {
+    "name": "intercept",
+    "first": 0,
+    "start": [
+      1840,
+      1976
+    ],
+    "hit": null,
+    "killed": {
+      "actor": 1,
+      "amount": 0,
+      "kind": "enemy_defeated",
+      "point": [
+        1840,
+        2038.43896484375
+      ],
+      "target": 106,
+      "tick": 31
+    },
+    "finalBase": 500,
+    "finalPlayer": 100,
+    "lastSeen": {
+      "t": 30,
+      "enemy": 1840,
+      "enemyY": 2038.439,
+      "hp": 100,
+      "base": 500,
+      "hazard": 0
+    },
+    "events": [
+      {
+        "armor": 0,
+        "attack": "missile",
+        "executor": 107,
+        "hp": 1,
+        "kind": "impact",
+        "modified": 120,
+        "owner": 1,
+        "penetration": 0,
+        "raw": 120,
+        "resistance": 0,
+        "shield": 0,
+        "shield_before": 0,
+        "shield_bonus": 1,
+        "target": 106,
+        "tick": 31
+      },
+      {
+        "actor": 1,
+        "amount": 1,
+        "kind": "enemy_hit",
+        "point": [
+          1840,
+          2038.43896484375
+        ],
+        "target": 106,
+        "tick": 31
+      },
+      {
+        "actor": 1,
+        "amount": 0,
+        "kind": "enemy_defeated",
+        "point": [
+          1840,
+          2038.43896484375
+        ],
+        "target": 106,
+        "tick": 31
+      }
+    ],
+    "trajectory": [
+      {
+        "t": 0,
+        "enemy": 1840,
+        "enemyY": 1976,
+        "hp": 100,
+        "base": 500,
+        "hazard": 0
+      },
+      {
+        "t": 16,
+        "enemy": 1840,
+        "enemyY": 2009.3008,
+        "hp": 100,
+        "base": 500,
+        "hazard": 0
+      },
+      {
+        "t": 32,
+        "enemy": null,
+        "enemyY": null,
+        "hp": 100,
+        "base": 500,
+        "hazard": 0
+      },
+      {
+        "t": 48,
+        "enemy": null,
+        "enemyY": null,
+        "hp": 100,
+        "base": 500,
+        "hazard": 0
+      },
+      {
+        "t": 64,
+        "enemy": null,
+        "enemyY": null,
+        "hp": 100,
+        "base": 500,
+        "hazard": 0
+      },
+      {
+        "t": 80,
+        "enemy": null,
+        "enemyY": null,
+        "hp": 100,
+        "base": 500,
+        "hazard": 0
+      },
+      {
+        "t": 96,
+        "enemy": null,
+        "enemyY": null,
+        "hp": 100,
+        "base": 500,
+        "hazard": 0
+      },
+      {
+        "t": 112,
+        "enemy": null,
+        "enemyY": null,
+        "hp": 100,
+        "base": 500,
+        "hazard": 0
+      },
+      {
+        "t": 128,
+        "enemy": null,
+        "enemyY": null,
+        "hp": 100,
+        "base": 500,
+        "hazard": 0
+      },
+      {
+        "t": 144,
+        "enemy": null,
+        "enemyY": null,
+        "hp": 100,
+        "base": 500,
+        "hazard": 0
+      }
+    ]
+  }
+]
