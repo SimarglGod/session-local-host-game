@@ -5,13 +5,13 @@ const {resolve,dirname}=require('node:path');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const {snapshotBytes,decodeSnapshot}=require('../public/v2/snapshot.js');
-const cases=[['none',[]],['base',[19]],['reserve',[19,20]],['power',[19,21]],['cadence',[19,22]],['multi',[19,23]],['fused',[19,24]],['odd',[19,20,24]],['right-no',[19]],['right',[19,25]]];
+const cases=[['none',[]],['base',[19]],['reserve',[19,20]],['power',[19,21]],['cadence',[19,22]],['multi',[19,23]],['fused',[19,24]],['odd',[19,20,24]],['right-no',[19]],['right',[19,25]],['swarm',[19,72]]];
 const exec=resolve(process.argv[2]);
 const output=process.env.SESSION_DRONE_OUTPUT||'tests/_browser/autocomplete/drones.json';
 const expected={
   none:[0,0,null,0], base:[2,2,43,26], reserve:[3,3,43,39], power:[2,2,43,31.2],
   cadence:[2,2,38,26], multi:[2,4,43,52], fused:[1,1,43,65], odd:[2,2,43,78],
-  'right-no':[2,0,null,0], right:[2,2,1,26],
+  'right-no':[2,0,null,0], right:[2,2,1,26], swarm:[6,6,43,58.5],
 };
 (async()=>{
   const server=spawn(exec,['127.0.0.1:0'],{cwd:process.argv[3]||process.cwd(),windowsHide:true});

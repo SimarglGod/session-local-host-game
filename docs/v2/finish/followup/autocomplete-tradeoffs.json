@@ -1,0 +1,89 @@
+[
+  {
+    "name": "normal",
+    "card": 0,
+    "cap": 3,
+    "hit": 120,
+    "delay": 384,
+    "r": 7,
+    "launchTick": 1,
+    "loss": 120,
+    "radius": 7,
+    "remaining": 2,
+    "timers": [
+      384
+    ]
+  },
+  {
+    "name": "power",
+    "card": 70,
+    "cap": 3,
+    "hit": 192,
+    "delay": 512,
+    "r": 7,
+    "launchTick": 1,
+    "loss": 192,
+    "radius": 7,
+    "remaining": 2,
+    "timers": [
+      512
+    ]
+  },
+  {
+    "name": "autonomous-manual",
+    "card": 71,
+    "cap": 3,
+    "hit": 90,
+    "delay": 384,
+    "r": 7,
+    "launchTick": 1,
+    "loss": 90,
+    "radius": 7,
+    "remaining": 2,
+    "timers": [
+      384
+    ]
+  },
+  {
+    "name": "large-reserve",
+    "card": 73,
+    "cap": 6,
+    "hit": 120,
+    "delay": 512,
+    "r": 7,
+    "launchTick": 1,
+    "loss": 120,
+    "radius": 7,
+    "remaining": 5,
+    "timers": [
+      512
+    ]
+  },
+  {
+    "name": "mega-rocket",
+    "card": 74,
+    "cap": 3,
+    "hit": 300,
+    "delay": 768,
+    "r": 12.25,
+    "launchTick": 1,
+    "loss": 300,
+    "radius": 12.25,
+    "remaining": 2,
+    "timers": [
+      768
+    ]
+  },
+  {
+    "name": "autonomous-auto",
+    "card": 71,
+    "cap": 3,
+    "hit": 48,
+    "r": 7,
+    "launchTick": 59,
+    "loss": 48,
+    "radius": 7,
+    "remaining": 3,
+    "timers": []
+  }
+]
