@@ -1,0 +1,137 @@
+[
+  {
+    "enemy": "ginger",
+    "horizon": 290,
+    "pos": [
+      2335,
+      2160
+    ],
+    "barrier": true,
+    "target": 106,
+    "hp": 24,
+    "range": [
+      8.010700000000043,
+      315
+    ],
+    "maxStep": 8.125,
+    "timings": [],
+    "children": [],
+    "sideExcursion": 0,
+    "devHp": [
+      500,
+      500
+    ],
+    "shots": {},
+    "speeds": [],
+    "hits": [
+      [
+        94,
+        6.363636493682861
+      ],
+      [
+        146,
+        6.363636493682861
+      ],
+      [
+        198,
+        6.363636493682861
+      ],
+      [
+        290,
+        6.363636493682861
+      ]
+    ],
+    "defeated": [
+      308
+    ],
+    "devHits": [],
+    "lastEnemyCount": 0
+  },
+  {
+    "enemy": "pointer",
+    "horizon": 300,
+    "pos": [
+      2355,
+      2160
+    ],
+    "barrier": true,
+    "target": 106,
+    "hp": 30,
+    "range": [
+      1.5486000000000786,
+      335
+    ],
+    "maxStep": 4.51360000000011,
+    "timings": [
+      81,
+      273
+    ],
+    "children": [],
+    "sideExcursion": 0,
+    "devHp": [
+      500,
+      500
+    ],
+    "shots": {},
+    "speeds": [],
+    "hits": [
+      [
+        203,
+        12.727272987365723
+      ],
+      [
+        255,
+        12.727272987365723
+      ]
+    ],
+    "defeated": [
+      321
+    ],
+    "devHits": [],
+    "lastEnemyCount": 0
+  },
+  {
+    "enemy": "dbrat",
+    "horizon": 310,
+    "pos": [
+      2180,
+      2326
+    ],
+    "barrier": true,
+    "target": 106,
+    "hp": 36,
+    "range": [
+      100.08627688149868,
+      262.7649241123327
+    ],
+    "maxStep": 5.38201981090752,
+    "timings": [],
+    "children": [],
+    "sideExcursion": 156.60739999999987,
+    "devHp": [
+      500,
+      489.19998
+    ],
+    "shots": {},
+    "speeds": [],
+    "hits": [],
+    "defeated": [
+      353
+    ],
+    "devHits": [
+      [
+        101,
+        3.5999999046325684
+      ],
+      [
+        204,
+        3.5999999046325684
+      ],
+      [
+        318,
+        3.5999999046325684
+      ]
+    ],
+    "lastEnemyCount": 0
+  }
+]
