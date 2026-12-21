@@ -211,3 +211,117 @@ fn automatic_rockets_change_cadence_count_and_actual_damage_without_charge() {
     }
     evidence("autocomplete-automatic-rockets.json", json!(rows));
 }
+
+#[test]
+fn kill_shortens_recovering_charge_only_on_fatal_hit() {
+    let mut rows = vec![];
+    for (level, damageable_hp, expected_due) in [(0, 100., 385), (1, 100., 353), (1, 300., 385)] {
+        let mut g = fixture();
+        if level > 0 {
+            grant(&mut g, 7, level);
+        }
+        let victim = g.enemies[0].id;
+        g.enemies[0].hp = damageable_hp;
+        input(&mut g, 1, true);
+        g.step();
+        input(&mut g, 2, false);
+        let mut kill_tick = None;
+        for _ in 2..=30 {
+            g.step();
+            if g.enemies.is_empty() && kill_tick.is_none() {
+                kill_tick = Some(g.tick);
+            }
+        }
+        assert_eq!(
+            g.enemies.iter().any(|e| e.id == victim),
+            damageable_hp > 120.
+        );
+        assert_eq!(g.players[&2].charges, vec![expected_due]);
+        while g.tick < expected_due - 1 {
+            g.step();
+        }
+        assert_eq!(g.players[&2].missiles, 2);
+        g.step();
+        assert_eq!(g.players[&2].missiles, 3);
+        rows.push(
+            json!({"level":level,"target_hp_before_hit":damageable_hp,"kill_tick":kill_tick,
+                         "charge_ready_tick":expected_due}),
+        );
+    }
+    evidence("autocomplete-refund-kill.json", json!(rows));
+}
+
+#[test]
+fn backup_launch_works_with_empty_stock_and_waits_five_seconds() {
+    let mut rows = vec![];
+    for level in [0, 1, 3] {
+        let mut g = fixture();
+        g.enemies.clear();
+        if level > 0 {
+            grant(&mut g, 9, level);
+        }
+        g.players.get_mut(&2).unwrap().charges = vec![700, 701, 702];
+        input(&mut g, 1, true);
+        let mut starts = BTreeMap::<u32, u32>::new();
+        for tick in 1..=321 {
+            if tick > 1 {
+                input(&mut g, tick, true);
+            }
+            g.step();
+            for _ in g.bullets.iter().filter(|b| b.flight.start == tick) {
+                *starts.entry(tick).or_default() += 1;
+            }
+            assert_eq!(g.players[&2].missiles, 0);
+        }
+        let expected = if level == 0 {
+            BTreeMap::new()
+        } else {
+            BTreeMap::from([(1, level), (321, level)])
+        };
+        assert_eq!(starts, expected);
+        assert_eq!(g.players[&2].charges, vec![700, 701, 702]);
+        rows.push(
+            json!({"level":level,"rockets_by_tick":starts,"charges_recovering_at":[700,701,702]}),
+        );
+    }
+    evidence("autocomplete-emergency-launch.json", json!(rows));
+}
+
+#[test]
+fn fifth_manual_launch_restores_exactly_one_charge() {
+    let mut rows = vec![];
+    for level in [0, 1] {
+        let mut g = fixture();
+        g.enemies.clear();
+        if level > 0 {
+            grant(&mut g, 10, level);
+        }
+        let mut starts = vec![];
+        let mut stocks = vec![];
+        let mut deadlines = vec![];
+        for tick in 1..=424 {
+            input(&mut g, tick, true);
+            g.step();
+            if g.bullets.iter().any(|b| b.flight.start == tick) {
+                starts.push(tick);
+                stocks.push(g.players[&2].missiles);
+                deadlines.push(g.players[&2].charges.clone());
+            }
+        }
+        assert_eq!(starts, vec![1, 33, 65, 385, 417]);
+        assert_eq!(stocks, vec![2, 1, 0, 0, level as usize]);
+        assert_eq!(
+            deadlines[4],
+            if level == 0 {
+                vec![449, 769, 801]
+            } else {
+                vec![769, 801]
+            }
+        );
+        rows.push(
+            json!({"level":level,"manual_launch_ticks":starts,"stock_after_launches":stocks,
+                         "recovering_by_launch":deadlines}),
+        );
+    }
+    evidence("autocomplete-fifth-launch.json", json!(rows));
+}
