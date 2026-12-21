@@ -712,6 +712,99 @@ fn many_divides_on_its_own_clock_and_preserves_a_mass_floor() {
 }
 
 #[test]
+fn integral_charges_before_releasing_a_ring_and_a_following_single_strike() {
+    let mut g = room("campus", Mode::Sandbox, 2);
+    g.command(1, g.session, case("integral")).unwrap();
+    g.map.rects.clear();
+    g.enemies[0].x = 1600.;
+    g.enemies[0].y = 1900.;
+    g.enemies[0].speed = 0.;
+    let source = g.enemies[0].id;
+    let mut cues = vec![];
+    for tick in 1..=219 {
+        g.tick = tick;
+        g.field.lines.clear();
+        g.act_mobs();
+        if g.field.lines.iter().any(|l| l.kind == "integral_charge") {
+            cues.push(tick);
+        }
+        if tick < 219 {
+            assert!(
+                g.bullets.is_empty() && g.threats.is_empty(),
+                "released early at {tick}"
+            );
+        }
+    }
+    assert_eq!(cues, [56, 110, 165, 219]);
+    assert_eq!(g.bullets.len(), 14);
+    for b in &g.bullets {
+        assert_eq!(b.owner, source);
+        assert!((b.vx.hypot(b.vy) - 270.).abs() < 0.001);
+        assert!((b.flight.power - 8.4).abs() < 0.001);
+        assert_eq!(b.expires - g.tick, 205);
+    }
+    assert_eq!(g.threats.len(), 1);
+    let z = &g.threats[0];
+    assert_eq!((z.source, z.r, z.active, z.fade), (source, 130., 274, 275));
+    assert!((z.damage - 10.8).abs() < 0.001);
+    let id = z.id;
+    g.bullets.clear();
+    // The source crosses 200 units between warning and strike (a shove
+    // can do this in play). The old center must no longer deal damage.
+    g.enemies[0].x = 1800.;
+    g.players.get_mut(&1).unwrap().spawn([1840., 1900.]);
+    g.players.get_mut(&2).unwrap().spawn([1600., 1900.]);
+    let hp = [g.players[&1].hp, g.players[&2].hp];
+    g.step();
+    assert_eq!((g.threats[0].x, g.threats[0].y), (1800., 1900.));
+    assert_eq!(g.players[&1].hp, hp[0]);
+    while g.tick < 274 {
+        g.step();
+    }
+    let lost = hp[0] - g.players[&1].hp;
+    assert!(
+        lost > 0.
+            && g.journal
+                .events
+                .iter()
+                .any(|e| e.kind == "player_hit" && e.actor == id && e.target == 1)
+    );
+    assert_eq!(g.players[&2].hp, hp[1], "the abandoned position is safe");
+    g.players.get_mut(&2).unwrap().x = 1840.;
+    g.step();
+    assert_eq!(
+        g.players[&2].hp, hp[1],
+        "visual fade must not apply a second late strike"
+    );
+    g.enemies[0].hp = 0.;
+    g.step();
+    assert!(g.threats.is_empty());
+    assert!(
+        g.journal
+            .events
+            .iter()
+            .any(|e| e.kind == "cancel" && e.actor == id)
+    );
+    let mut next = lab("integral");
+    let mut releases = vec![];
+    for tick in 1..=437 {
+        next.tick = tick;
+        next.bullets.clear();
+        next.threats.clear();
+        next.act_mobs();
+        if !next.bullets.is_empty() {
+            releases.push(tick);
+        }
+    }
+    assert_eq!(releases, [219, 437]);
+    evidence(
+        "integral-charge.json",
+        json!({"warnings":cues,"release":219,"followed_to":[1800,1900],
+        "bullets":14,"zone_radius":130,"active":274,"fade":275,"actual_hp_lost":lost}),
+    );
+}
+
+#[test]
 fn matrix_elements_orbit_absorb_damage_and_do_not_respawn() {
     let mut g = lab("matrix");
     let source = g.enemies[0].id;

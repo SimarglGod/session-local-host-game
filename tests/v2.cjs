@@ -884,6 +884,32 @@ async function seriesDivisionCue(url){
       fs.writeFileSync(join(out,'matrix-shell.json'),JSON.stringify(observed,null,2)+'\n');
       console.log('PASS Matrix resistance ring and four elements rendered in WebGL');
     }
+    if(process.env.SESSION_INTEGRAL_CUE==='1'){
+      const from=await page.evaluate(()=>{
+        const render=G.render, spr=render.spr, marker=render.col('#ffd18d');
+        window.integralCueSeen=[];
+        render.spr=function(tile,x,y,w,h,angle,tint,alpha,...rest){
+          if(tile===G.atlas.sprites.ring&&tint===marker&&window.integralCueSeen.length<20){
+            window.integralCueSeen.push({x,y,w,alpha});
+          }
+          return spr.call(this,tile,x,y,w,h,angle,tint,alpha,...rest);
+        };
+        command('scenario',{case:{map:'campus',count:1,enemy:'integral',wave:1,seed:211,difficulty:1}});
+        return state.session;
+      });
+      const witness=await page.waitForFunction(from=>{
+        if(state.session<=from)return false;
+        const cue=state.field.lines.find(l=>l.kind==='integral_charge');
+        const sprite=window.integralCueSeen.find(d=>cue&&d.x===cue.start[0]&&d.y===cue.start[1]);
+        return sprite&&state.bullets.length===0&&state.threats.length===0&&{cue,sprite,tick:state.tick};
+      },from);
+      const observed=await witness.jsonValue();
+      await witness.dispose();
+      assert.equal(await page.evaluate(()=>G.render.mode),'webgl2');
+      assert.deepEqual(errors,[]);
+      fs.writeFileSync(join(out,'integral-charge-cue.json'),JSON.stringify(observed,null,2)+'\n');
+      console.log('PASS Integral charge ring rendered in WebGL before the attack');
+    }
     if(process.env.SESSION_RANDOM_CUE==='1'){
       const from=await page.evaluate(()=>{
         const render=G.render, draw=render.number, marker=render.col('#ff8b79');

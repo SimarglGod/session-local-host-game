@@ -1,0 +1,18 @@
+{
+  "active": 274,
+  "actual_hp_lost": 9.818183898925781,
+  "bullets": 14,
+  "fade": 275,
+  "followed_to": [
+    1800,
+    1900
+  ],
+  "release": 219,
+  "warnings": [
+    56,
+    110,
+    165,
+    219
+  ],
+  "zone_radius": 130
+}

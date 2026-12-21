@@ -327,6 +327,7 @@ impl Game {
         let now = self.tick;
         let scale = self.intensity();
         let mut zones = vec![];
+        let mut following_zones = vec![];
         let mut calls = vec![];
         let mut divisions = vec![];
         let mut small_many = vec![];
@@ -446,6 +447,7 @@ impl Game {
             let row = series(e.art);
             let variable = e.art == "randomvar";
             let infinite = e.art == "infinity";
+            let integral = e.art == "integral";
             let matrix = e.art == "matrix";
             let element = e.art == "matrixelem";
             let keep = t.n("keep", 0.);
@@ -472,6 +474,9 @@ impl Game {
             }
             let mut stride =
                 e.speed * e.status.speed(now) * e.condition.mobility(now) * (1. + haste);
+            if integral {
+                stride *= 0.75;
+            }
             let side = if e.id % 2 == 0 { 1. } else { -1. };
             if hold {
                 if d < near {
@@ -747,6 +752,10 @@ impl Game {
                 b.cast = match e.art {
                     _ if forced => now,
                     "capacitor" => now + ticks(t.n("charge_t", 3.)),
+                    "integral" => {
+                        b.steer_at = now;
+                        now + e.condition.interval(now, ticks(t.n("charge_t", 3.4)))
+                    }
                     "homework" => now + ticks(t.n("cd", 2.)),
                     "many" => now + ticks(t.n("cd", 4.2)),
                     // Legacy starts after 0.5–1s, then uses the full period.
@@ -754,6 +763,20 @@ impl Game {
                     "acsource" | "discharge" => now,
                     _ => now + ticks(t.n("cd", 1.5) * 0.45),
                 };
+            }
+            if integral && !forced {
+                let duration = (b.cast - b.steer_at).max(1);
+                let quarter = (4 * (now - b.steer_at).min(duration) / duration) as f32;
+                if quarter > b.phase {
+                    b.phase = quarter;
+                    self.field.lines.push(specialists::Line {
+                        start: pos,
+                        end: pos,
+                        width: e.r * 3.,
+                        kind: "integral_charge",
+                        until: now + HZ / 4,
+                    });
+                }
             }
             if b.pulse > now {
                 continue;
@@ -769,6 +792,7 @@ impl Game {
                             || forced
                             || ghost
                             || matches!(e.art, "homework" | "many")
+                            || integral
                             || row))
             {
                 if e.art == "capacitor" && b.pulse == 0 {
@@ -785,7 +809,13 @@ impl Game {
                         t.n("hop_cd", t.n("dash_cd", t.n("shot_cd", t.n("cycle", 3.)))),
                     ),
                 );
-                b.cast = now + e.condition.interval(now, ticks(cd));
+                if integral {
+                    b.steer_at = now;
+                    b.phase = 0.;
+                    b.cast = now + e.condition.interval(now, ticks(t.n("charge_t", 3.4)));
+                } else {
+                    b.cast = now + e.condition.interval(now, ticks(cd));
+                }
                 if b.pulse != 0 {
                     b.pulse = 0;
                     b.cast = now + ticks(cd + t.n("charge_t", 3.) - t.n("tele", 0.85));
@@ -1011,10 +1041,12 @@ impl Game {
                         volley(3, 0.14, speed, 0.);
                         volley(6, 0.2, speed * 0.8, std::f32::consts::PI);
                     }
-                    "integral" => {
-                        zone(e.x, e.y);
-                        volley(t.n("n", 14.) as usize, TAU, t.n("pspd", 270.), 0.);
-                    }
+                    "integral" => volley(
+                        t.n("n", 14.) as usize,
+                        TAU,
+                        t.n("pspd", 270.),
+                        rand::Rng::random_range(&mut self.rng, 0.0..TAU),
+                    ),
                     "dbadmin" => {
                         for k in 0..4 {
                             zone(
@@ -1060,6 +1092,20 @@ impl Game {
                             0.
                         },
                     ),
+                }
+                if integral {
+                    for shot in &mut self.bullets[first_shot..] {
+                        shot.flight.power *= 0.7;
+                        shot.expires = now + ticks(3.2);
+                    }
+                    following_zones.push((
+                        e.id,
+                        e.x,
+                        e.y,
+                        t.n("rad", 130.),
+                        ticks(0.85),
+                        t.dmg * 0.9,
+                    ));
                 }
                 if matrix {
                     for shot in &mut self.bullets[first_shot..] {
@@ -1199,6 +1245,14 @@ impl Game {
         for (id, x, y, r, delay, damage) in zones {
             self.warn_from(id, x, y, r, delay);
             self.threats.last_mut().unwrap().damage = damage;
+        }
+        for (id, x, y, r, delay, damage) in following_zones {
+            self.warn_from(id, x, y, r, delay);
+            let zone = self.threats.last_mut().unwrap();
+            zone.follow_source = true;
+            zone.damage = damage;
+            // Keep the afterglow without allowing a late entry to take the strike.
+            zone.fade = zone.active + 1;
         }
         self.children(calls);
         self.children_scaled(divisions);

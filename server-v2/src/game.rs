@@ -444,6 +444,8 @@ struct Bullet {
 struct Threat {
     #[serde(skip)]
     damage: f32,
+    #[serde(skip)]
+    follow_source: bool,
     source: u32,
     id: u32,
     x: f32,
@@ -901,6 +903,7 @@ impl Game {
             .record(self.tick, "telegraph", self.next, 0, [x, y], 0.);
         self.threats.push(Threat {
             damage: 24.,
+            follow_source: false,
             id: self.next,
             x,
             y,
@@ -1021,6 +1024,16 @@ impl Game {
             }
         }
         self.threats.retain(|t| self.tick < t.end);
+        for t in self
+            .threats
+            .iter_mut()
+            .filter(|t| t.follow_source && self.tick <= t.active)
+        {
+            if let Ok(i) = self.enemies.binary_search_by_key(&t.source, |e| e.id) {
+                let source = &self.enemies[i];
+                (t.x, t.y) = (source.x, source.y);
+            }
+        }
         let mut struck = std::collections::BTreeSet::new();
         for t in self
             .threats

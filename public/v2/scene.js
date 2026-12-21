@@ -235,9 +235,10 @@ const Scene = (() => {
         R.number(String(cue[1]),x,y-l.width*.62,18,R.col(cue[0]),alpha);
         continue;
       }
-      if(l.kind==='series_division'){
-        const elapsed=Math.max(0,Math.min(1,1-(l.until-s.tick)/(hz/2)));
-        if(elapsed<1)sprite('ring',...l.start,l.width*(0.6+0.4*elapsed)*128/61,'#bf9afa',0.85*(1-elapsed));
+      if(l.kind==='series_division'||l.kind==='integral_charge'){
+        const charge=l.kind==='integral_charge';
+        const elapsed=Math.max(0,Math.min(1,1-(l.until-s.tick)/(hz/(charge?4:2))));
+        if(elapsed<1)sprite('ring',...l.start,l.width*(0.6+0.4*elapsed)*128/61,charge?'#ffd18d':'#bf9afa',0.85*(1-elapsed));
         continue;
       }
       if(l.kind==='arc'&&arcs>128){
