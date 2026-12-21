@@ -1,0 +1,101 @@
+[
+  {
+    "active_tick": 81,
+    "cancelled_count": 1,
+    "cancelled_source": 106,
+    "far_marked": false,
+    "far_player_distance": 950,
+    "far_player_hp_loss": 0.0,
+    "remaining_count": 1,
+    "remaining_source": 107,
+    "teacher": "shizik"
+  },
+  {
+    "active_tick": 81,
+    "cancelled_count": 3,
+    "cancelled_source": 106,
+    "far_marked": false,
+    "far_player_distance": 950,
+    "far_player_hp_loss": 0.0,
+    "remaining_count": 3,
+    "remaining_source": 107,
+    "teacher": "pryanik"
+  },
+  {
+    "active_tick": 81,
+    "cancelled_count": 4,
+    "cancelled_source": 106,
+    "far_marked": false,
+    "far_player_distance": 950,
+    "far_player_hp_loss": 0.0,
+    "remaining_count": 4,
+    "remaining_source": 107,
+    "teacher": "nadoeda"
+  },
+  {
+    "active_tick": 81,
+    "cancelled_count": 2,
+    "cancelled_source": 106,
+    "far_marked": true,
+    "far_player_distance": 950,
+    "far_player_hp_loss": 28.444442749023438,
+    "remaining_count": 2,
+    "remaining_source": 107,
+    "teacher": "starets"
+  },
+  {
+    "active_tick": 81,
+    "cancelled_count": 5,
+    "cancelled_source": 106,
+    "far_marked": false,
+    "far_player_distance": 950,
+    "far_player_hp_loss": 0.0,
+    "remaining_count": 5,
+    "remaining_source": 107,
+    "teacher": "bezumets"
+  },
+  {
+    "active_tick": 81,
+    "cancelled_count": 2,
+    "cancelled_source": 106,
+    "far_marked": false,
+    "far_player_distance": 950,
+    "far_player_hp_loss": 0.0,
+    "remaining_count": 2,
+    "remaining_source": 107,
+    "teacher": "svinomatka"
+  },
+  {
+    "active_tick": 81,
+    "cancelled_count": 6,
+    "cancelled_source": 106,
+    "far_marked": false,
+    "far_player_distance": 950,
+    "far_player_hp_loss": 0.0,
+    "remaining_count": 6,
+    "remaining_source": 107,
+    "teacher": "demon"
+  },
+  {
+    "active_tick": 81,
+    "cancelled_count": 1,
+    "cancelled_source": 106,
+    "far_marked": false,
+    "far_player_distance": 950,
+    "far_player_hp_loss": 0.0,
+    "remaining_count": 1,
+    "remaining_source": 107,
+    "teacher": "samorodok"
+  },
+  {
+    "active_tick": 81,
+    "cancelled_count": 5,
+    "cancelled_source": 106,
+    "far_marked": false,
+    "far_player_distance": 950,
+    "far_player_hp_loss": 0.0,
+    "remaining_count": 5,
+    "remaining_source": 107,
+    "teacher": "chistoe_zlo"
+  }
+]

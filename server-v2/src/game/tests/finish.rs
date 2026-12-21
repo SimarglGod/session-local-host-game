@@ -580,6 +580,67 @@ fn sandbox_replays_every_final_exam_attack_and_phase() {
 }
 
 #[test]
+fn simultaneous_teacher_warnings_keep_their_source_and_snapshot_target() {
+    let mut cases = Vec::new();
+    for (i, profile) in campaign::roster().iter().take(9).enumerate() {
+        let mut g = room("campus", Mode::Sandbox, 2);
+        let cmd = json!({
+            "op":"scenario","case":{"map":"campus","count":1,"wave":36,
+                "difficulty":1,"enemy":profile.key,"trace":true,"seed":211,
+                "phase":0,"attack":if i == 8 {9} else {0}}
+        });
+        g.command(1, g.session, serde_json::from_value(cmd).unwrap())
+            .unwrap();
+        g.map.rects.clear();
+        let point = [1800., 2050.];
+        let near = [1950., 2050.];
+        g.enemies[0].x = point[0];
+        g.enemies[0].y = point[1];
+        g.spawn_profile(i, point);
+        let ids = [g.enemies[0].id, g.enemies[1].id];
+        g.players.get_mut(&1).unwrap().spawn(near);
+        g.players.get_mut(&2).unwrap().spawn([2750., 2050.]);
+        g.step();
+        let warnings = |game: &Game, source| {
+            game.threats
+                .iter()
+                .filter(|t| t.source == source)
+                .map(|t| (t.id, t.x, t.y, t.active))
+                .collect::<Vec<_>>()
+        };
+        let first = warnings(&g, ids[0]);
+        let second = warnings(&g, ids[1]);
+        assert!(!first.is_empty() && !second.is_empty(), "{}", profile.key);
+        assert!(second.iter().any(|t| [t.1, t.2] == near), "{}", profile.key);
+        let far_marked = second.iter().any(|t| [t.1, t.2] == [2750., 2050.]);
+        // Starets's secondary personal markers reach the whole arena, as in
+        // the original Python if/else ability. Primary aim is still nearby.
+        assert_eq!(far_marked, i == 3, "{}", profile.key);
+        let far_hp = g.players[&2].hp;
+        g.players.get_mut(&1).unwrap().hp = 0.;
+        g.enemies.iter_mut().find(|e| e.id == ids[0]).unwrap().hp = 0.;
+        g.step();
+        assert!(warnings(&g, ids[0]).is_empty(), "{}", profile.key);
+        assert_eq!(warnings(&g, ids[1]), second, "{}", profile.key);
+        let until = second.iter().map(|t| t.3).max().unwrap();
+        while g.tick < until {
+            g.step();
+        }
+        let far_loss = far_hp - g.players[&2].hp;
+        if far_marked {
+            assert!(far_loss > 0., "{}", profile.key);
+        } else {
+            assert_eq!(far_loss, 0., "{}", profile.key);
+        }
+        cases.push(json!({"teacher":profile.key,"cancelled_source":ids[0],
+            "remaining_source":ids[1],"cancelled_count":first.len(),
+            "remaining_count":second.len(),"active_tick":until,"far_player_distance":950,
+            "far_marked":far_marked,"far_player_hp_loss":far_loss}));
+    }
+    evidence("simultaneous-teacher-warnings.json", json!(cases));
+}
+
+#[test]
 fn sandbox_replays_accepted_inputs() {
     let mut g = lab("resistor");
     g.command(
