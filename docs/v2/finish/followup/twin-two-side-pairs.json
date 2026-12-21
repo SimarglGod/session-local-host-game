@@ -1,0 +1,530 @@
+[
+  {
+    "label": "211-hard-context-left",
+    "seed": 211,
+    "policy": "baseline",
+    "difficulty": 2,
+    "team": [
+      "context",
+      "spammer"
+    ],
+    "wave": 1,
+    "tick": 3283,
+    "phase": "lost",
+    "objective_hp": [
+      271.1501,
+      0.0
+    ],
+    "all_players_down": false,
+    "critical_zero": true,
+    "kills": [
+      40,
+      17
+    ],
+    "raw_sha256": "f9361f73fab247fcfdd73def376143927d00d4ec43abf173f2d80cda1a1673ce"
+  },
+  {
+    "label": "211-hard-spammer-left",
+    "seed": 211,
+    "policy": "baseline",
+    "difficulty": 2,
+    "team": [
+      "spammer",
+      "context"
+    ],
+    "wave": 1,
+    "tick": 3374,
+    "phase": "lost",
+    "objective_hp": [
+      0.0,
+      348.19998
+    ],
+    "all_players_down": false,
+    "critical_zero": true,
+    "kills": [
+      30,
+      36
+    ],
+    "raw_sha256": "5ce97e942e93e8b1bc3c5c026d93e37a9aca178b575442b868faadc817835742"
+  },
+  {
+    "label": "211-normal-context-left",
+    "seed": 211,
+    "policy": "baseline",
+    "difficulty": 1,
+    "team": [
+      "context",
+      "spammer"
+    ],
+    "wave": 1,
+    "tick": 3973,
+    "phase": "lost",
+    "objective_hp": [
+      379.20007,
+      0.0
+    ],
+    "all_players_down": false,
+    "critical_zero": true,
+    "kills": [
+      34,
+      46
+    ],
+    "raw_sha256": "585643a82ad603a6996e725aef6c55f3a4d73ba426d3f4d93f7c0fd4747abe9c"
+  },
+  {
+    "label": "211-normal-spammer-left",
+    "seed": 211,
+    "policy": "baseline",
+    "difficulty": 1,
+    "team": [
+      "spammer",
+      "context"
+    ],
+    "wave": 2,
+    "tick": 10461,
+    "phase": "lost",
+    "objective_hp": [
+      0.0,
+      85.40024
+    ],
+    "all_players_down": false,
+    "critical_zero": true,
+    "kills": [
+      107,
+      163
+    ],
+    "raw_sha256": "7a17b9f3c485e877e0ca28a3367b0c5df58908aa64c3c7a06c4001a9e5642e80"
+  },
+  {
+    "label": "741-hard-context-left",
+    "seed": 741,
+    "policy": "baseline",
+    "difficulty": 2,
+    "team": [
+      "context",
+      "spammer"
+    ],
+    "wave": 1,
+    "tick": 4309,
+    "phase": "lost",
+    "objective_hp": [
+      0.0,
+      388.22015
+    ],
+    "all_players_down": false,
+    "critical_zero": true,
+    "kills": [
+      22,
+      32
+    ],
+    "raw_sha256": "701cf4f1bbaa8eadd495abbc618c1fdbb2e9c1d4556a0d90efa5668b784f242f"
+  },
+  {
+    "label": "741-hard-spammer-left",
+    "seed": 741,
+    "policy": "baseline",
+    "difficulty": 2,
+    "team": [
+      "spammer",
+      "context"
+    ],
+    "wave": 1,
+    "tick": 4550,
+    "phase": "lost",
+    "objective_hp": [
+      0.0,
+      395.35004
+    ],
+    "all_players_down": false,
+    "critical_zero": true,
+    "kills": [
+      27,
+      32
+    ],
+    "raw_sha256": "91d550f3aae412f5e2e09b48a2ed66b15b23f00b647b5cd9ba1d6d446a74c541"
+  },
+  {
+    "label": "741-normal-context-left",
+    "seed": 741,
+    "policy": "baseline",
+    "difficulty": 1,
+    "team": [
+      "context",
+      "spammer"
+    ],
+    "wave": 1,
+    "tick": 5022,
+    "phase": "lost",
+    "objective_hp": [
+      342.8001,
+      0.0
+    ],
+    "all_players_down": false,
+    "critical_zero": true,
+    "kills": [
+      38,
+      43
+    ],
+    "raw_sha256": "3e8ef6d68aefe638283c493f66eee169ef070231db6151d9903a079ba2b254b2"
+  },
+  {
+    "label": "741-normal-spammer-left",
+    "seed": 741,
+    "policy": "baseline",
+    "difficulty": 1,
+    "team": [
+      "spammer",
+      "context"
+    ],
+    "wave": 2,
+    "tick": 11213,
+    "phase": "lost",
+    "objective_hp": [
+      0.0,
+      317.20013
+    ],
+    "all_players_down": false,
+    "critical_zero": true,
+    "kills": [
+      106,
+      181
+    ],
+    "raw_sha256": "3d9b42718308fb61a07d7d0909bef8b799a365822053c3bf1a5fb59558da7599"
+  },
+  {
+    "label": "hard-context-left",
+    "seed": 419,
+    "policy": "baseline",
+    "difficulty": 2,
+    "team": [
+      "context",
+      "spammer"
+    ],
+    "wave": 1,
+    "tick": 3727,
+    "phase": "lost",
+    "objective_hp": [
+      0.0,
+      389.37012
+    ],
+    "all_players_down": false,
+    "critical_zero": true,
+    "kills": [
+      70,
+      23
+    ],
+    "raw_sha256": "2b707a64b30b13ba438d026f7865ca956d8862e667b6103bada227be1ac045b5"
+  },
+  {
+    "label": "hard-spammer-left",
+    "seed": 419,
+    "policy": "baseline",
+    "difficulty": 2,
+    "team": [
+      "spammer",
+      "context"
+    ],
+    "wave": 1,
+    "tick": 2478,
+    "phase": "lost",
+    "objective_hp": [
+      0.0,
+      418.58002
+    ],
+    "all_players_down": false,
+    "critical_zero": true,
+    "kills": [
+      22,
+      12
+    ],
+    "raw_sha256": "cb7cc123dd006c20e077b86227ac87f9e05a292e013ea0bade3d294458d5f882"
+  },
+  {
+    "label": "lane-hard-context-left",
+    "seed": 419,
+    "policy": "twin-lane",
+    "difficulty": 2,
+    "team": [
+      "context",
+      "spammer"
+    ],
+    "wave": 1,
+    "tick": 4161,
+    "phase": "lost",
+    "objective_hp": [
+      219.16995,
+      481.37003
+    ],
+    "all_players_down": true,
+    "critical_zero": false,
+    "kills": [
+      73,
+      32
+    ],
+    "raw_sha256": "3ad7cb0125d12bf4f2ea928ece42b2a43f62d8a1d381156af723f9330ab36fc8"
+  },
+  {
+    "label": "lane-hard-spammer-left",
+    "seed": 419,
+    "policy": "twin-lane",
+    "difficulty": 2,
+    "team": [
+      "spammer",
+      "context"
+    ],
+    "wave": 1,
+    "tick": 2852,
+    "phase": "lost",
+    "objective_hp": [
+      0.0,
+      396.5
+    ],
+    "all_players_down": false,
+    "critical_zero": true,
+    "kills": [
+      33,
+      13
+    ],
+    "raw_sha256": "de57b6275d7af64ec3ae601e96471679647ae82f66fc99998770116f19f6a842"
+  },
+  {
+    "label": "lane-normal-context-left",
+    "seed": 419,
+    "policy": "twin-lane",
+    "difficulty": 1,
+    "team": [
+      "context",
+      "spammer"
+    ],
+    "wave": 1,
+    "tick": 3057,
+    "phase": "lost",
+    "objective_hp": [
+      500.0,
+      0.0
+    ],
+    "all_players_down": false,
+    "critical_zero": true,
+    "kills": [
+      15,
+      23
+    ],
+    "raw_sha256": "2bfd6027bb5940bb5b62c932be46c638bdd9c07e0e8e85d0b93b1b2940c5316e"
+  },
+  {
+    "label": "lane-normal-spammer-left",
+    "seed": 419,
+    "policy": "twin-lane",
+    "difficulty": 1,
+    "team": [
+      "spammer",
+      "context"
+    ],
+    "wave": 1,
+    "tick": 6319,
+    "phase": "lost",
+    "objective_hp": [
+      0.0,
+      420.00006
+    ],
+    "all_players_down": false,
+    "critical_zero": true,
+    "kills": [
+      34,
+      104
+    ],
+    "raw_sha256": "9bfe673873047df8f74d51d4bae579968f5e2c6ba62c1dbf4860ad21c9e572a1"
+  },
+  {
+    "label": "normal-context-left",
+    "seed": 419,
+    "policy": "baseline",
+    "difficulty": 1,
+    "team": [
+      "context",
+      "spammer"
+    ],
+    "wave": 1,
+    "tick": 3439,
+    "phase": "lost",
+    "objective_hp": [
+      500.0,
+      0.0
+    ],
+    "all_players_down": false,
+    "critical_zero": true,
+    "kills": [
+      17,
+      33
+    ],
+    "raw_sha256": "bdd11ce16a4a29d0e355e80da185edb5bdb818e558fb0b4b8ec673232bab6441"
+  },
+  {
+    "label": "normal-spammer-left",
+    "seed": 419,
+    "policy": "baseline",
+    "difficulty": 1,
+    "team": [
+      "spammer",
+      "context"
+    ],
+    "wave": 1,
+    "tick": 6495,
+    "phase": "lost",
+    "objective_hp": [
+      0.0,
+      366.40015
+    ],
+    "all_players_down": false,
+    "critical_zero": true,
+    "kills": [
+      44,
+      112
+    ],
+    "raw_sha256": "6f6ff570a639984e076acdb5a2eb7979a1d0c9449a177517bf63a8602e9839a3"
+  },
+  {
+    "label": "compiler-context",
+    "seed": 419,
+    "policy": "baseline",
+    "difficulty": 2,
+    "team": [
+      "compiler",
+      "context"
+    ],
+    "wave": 1,
+    "tick": 2414,
+    "phase": "lost",
+    "objective_hp": [
+      0.0,
+      412.37003
+    ],
+    "all_players_down": false,
+    "critical_zero": true,
+    "kills": [
+      17,
+      11
+    ],
+    "raw_sha256": "20e66ae3226099cb5f6513d04346d2860d5b3cceadb6b2f32fa2b1002bd84d71"
+  },
+  {
+    "label": "compiler-deployer",
+    "seed": 419,
+    "policy": "baseline",
+    "difficulty": 2,
+    "team": [
+      "compiler",
+      "deployer"
+    ],
+    "wave": 1,
+    "tick": 2225,
+    "phase": "lost",
+    "objective_hp": [
+      0.0,
+      419.49994
+    ],
+    "all_players_down": false,
+    "critical_zero": true,
+    "kills": [
+      7,
+      25
+    ],
+    "raw_sha256": "9f601ea7d54c34c2ad7894dd862a65764e868e57c10de3ca7c6b6ab9f67a727a"
+  },
+  {
+    "label": "compiler-orchestrator",
+    "seed": 419,
+    "policy": "baseline",
+    "difficulty": 2,
+    "team": [
+      "compiler",
+      "orchestrator"
+    ],
+    "wave": 1,
+    "tick": 3628,
+    "phase": "lost",
+    "objective_hp": [
+      37.699883,
+      359.24005
+    ],
+    "all_players_down": true,
+    "critical_zero": false,
+    "kills": [
+      29,
+      37
+    ],
+    "raw_sha256": "4d9c01364cb0475555e14606ec47cde7e3b2e419f98c48a8a5b446b9167f7fff"
+  },
+  {
+    "label": "deployer-compiler",
+    "seed": 419,
+    "policy": "baseline",
+    "difficulty": 2,
+    "team": [
+      "deployer",
+      "compiler"
+    ],
+    "wave": 1,
+    "tick": 3541,
+    "phase": "lost",
+    "objective_hp": [
+      405.01007,
+      0.0
+    ],
+    "all_players_down": false,
+    "critical_zero": true,
+    "kills": [
+      41,
+      28
+    ],
+    "raw_sha256": "16a02a1f082b8a3791177b0122aea67227abbb8191aff8c1eeb335ecbe2f6488"
+  },
+  {
+    "label": "pusher-context",
+    "seed": 419,
+    "policy": "baseline",
+    "difficulty": 2,
+    "team": [
+      "pusher",
+      "context"
+    ],
+    "wave": 1,
+    "tick": 3002,
+    "phase": "lost",
+    "objective_hp": [
+      308.41003,
+      343.37003
+    ],
+    "all_players_down": true,
+    "critical_zero": false,
+    "kills": [
+      56,
+      13
+    ],
+    "raw_sha256": "2dfe1848f3e8e2095c6500340cf59cb5bcd265f82fcef37660f7bcb9168e3234"
+  },
+  {
+    "label": "pusher-deployer",
+    "seed": 419,
+    "policy": "baseline",
+    "difficulty": 2,
+    "team": [
+      "pusher",
+      "deployer"
+    ],
+    "wave": 3,
+    "tick": 20220,
+    "phase": "lost",
+    "objective_hp": [
+      0.0,
+      363.83997
+    ],
+    "all_players_down": false,
+    "critical_zero": true,
+    "kills": [
+      250,
+      293
+    ],
+    "raw_sha256": "9df922e16a6570f401d4b026fba9725dc214522a12a7de25ea200ee5def3cd0b"
+  }
+]
