@@ -1,0 +1,320 @@
+[
+  {
+    "name": "normal",
+    "cards": [],
+    "initialTick": 0,
+    "stockBefore": 3,
+    "stockAfter": 3,
+    "moves": [
+      {
+        "from": [
+          2020,
+          2160
+        ],
+        "to": [
+          2300,
+          2160
+        ],
+        "at": 4,
+        "shiftUntil": 321
+      },
+      {
+        "from": [
+          2300,
+          2160
+        ],
+        "to": [
+          2300,
+          2160
+        ],
+        "at": 8,
+        "shiftUntil": 321
+      },
+      {
+        "from": [
+          2300,
+          2160
+        ],
+        "to": [
+          2300,
+          2160
+        ],
+        "at": 12,
+        "shiftUntil": 321
+      },
+      {
+        "from": [
+          2300,
+          2160
+        ],
+        "to": [
+          2300,
+          2160
+        ],
+        "at": 16,
+        "shiftUntil": 321
+      }
+    ],
+    "playerShield": 0,
+    "enemyHP": null,
+    "missiles": 0,
+    "arc": null
+  },
+  {
+    "name": "reserve",
+    "cards": [
+      [
+        36,
+        2
+      ]
+    ],
+    "initialTick": 0,
+    "stockBefore": 3,
+    "stockAfter": 3,
+    "moves": [
+      {
+        "from": [
+          2020,
+          2160
+        ],
+        "to": [
+          2300,
+          2160
+        ],
+        "at": 4,
+        "shiftUntil": 2
+      },
+      {
+        "from": [
+          2300,
+          2160
+        ],
+        "to": [
+          2020,
+          2160
+        ],
+        "at": 8,
+        "shiftUntil": 6
+      },
+      {
+        "from": [
+          2020,
+          2160
+        ],
+        "to": [
+          2300,
+          2160
+        ],
+        "at": 12,
+        "shiftUntil": 321
+      },
+      {
+        "from": [
+          2300,
+          2160
+        ],
+        "to": [
+          2300,
+          2160
+        ],
+        "at": 16,
+        "shiftUntil": 321
+      }
+    ],
+    "playerShield": 0,
+    "enemyHP": null,
+    "missiles": 0,
+    "arc": null
+  },
+  {
+    "name": "resource-control",
+    "cards": [],
+    "initialTick": 0,
+    "stockBefore": 1,
+    "stockAfter": 1,
+    "moves": [
+      {
+        "from": [
+          2020,
+          2160
+        ],
+        "to": [
+          2300,
+          2160
+        ],
+        "at": 46,
+        "shiftUntil": 363
+      }
+    ],
+    "playerShield": 0,
+    "enemyHP": null,
+    "missiles": 2,
+    "arc": null
+  },
+  {
+    "name": "resource",
+    "cards": [
+      [
+        37,
+        2
+      ]
+    ],
+    "initialTick": 0,
+    "stockBefore": 1,
+    "stockAfter": 3,
+    "moves": [
+      {
+        "from": [
+          2020,
+          2160
+        ],
+        "to": [
+          2300,
+          2160
+        ],
+        "at": 46,
+        "shiftUntil": 363
+      }
+    ],
+    "playerShield": 0,
+    "enemyHP": null,
+    "missiles": 2,
+    "arc": null
+  },
+  {
+    "name": "shield",
+    "cards": [
+      [
+        38,
+        2
+      ]
+    ],
+    "initialTick": 0,
+    "stockBefore": 3,
+    "stockAfter": 3,
+    "moves": [
+      {
+        "from": [
+          2020,
+          2160
+        ],
+        "to": [
+          2300,
+          2160
+        ],
+        "at": 4,
+        "shiftUntil": 321
+      }
+    ],
+    "playerShield": 40,
+    "enemyHP": null,
+    "missiles": 0,
+    "arc": null
+  },
+  {
+    "name": "rocket",
+    "cards": [
+      [
+        39,
+        1
+      ]
+    ],
+    "initialTick": 0,
+    "stockBefore": 3,
+    "stockAfter": 3,
+    "moves": [
+      {
+        "from": [
+          2020,
+          2160
+        ],
+        "to": [
+          2300,
+          2160
+        ],
+        "at": 4,
+        "shiftUntil": 321
+      }
+    ],
+    "playerShield": 0,
+    "enemyHP": null,
+    "missiles": 1,
+    "arc": null
+  },
+  {
+    "name": "arc-control",
+    "cards": [
+      [
+        53,
+        1
+      ]
+    ],
+    "initialTick": 0,
+    "stockBefore": 3,
+    "stockAfter": 3,
+    "moves": [
+      {
+        "from": [
+          2020,
+          2160
+        ],
+        "to": [
+          2300,
+          2160
+        ],
+        "at": 4,
+        "shiftUntil": 321
+      }
+    ],
+    "playerShield": 0,
+    "enemyHP": 1000,
+    "missiles": 0,
+    "arc": null
+  },
+  {
+    "name": "arc",
+    "cards": [
+      [
+        53,
+        1
+      ],
+      [
+        40,
+        1
+      ]
+    ],
+    "initialTick": 0,
+    "stockBefore": 3,
+    "stockAfter": 3,
+    "moves": [
+      {
+        "from": [
+          2020,
+          2160
+        ],
+        "to": [
+          2300,
+          2160
+        ],
+        "at": 4,
+        "shiftUntil": 321
+      }
+    ],
+    "playerShield": 0,
+    "enemyHP": 958,
+    "missiles": 0,
+    "arc": {
+      "start": [
+        2020,
+        2160
+      ],
+      "end": [
+        2300,
+        2160
+      ],
+      "width": 6,
+      "kind": "arc",
+      "until": 33
+    }
+  }
+]
