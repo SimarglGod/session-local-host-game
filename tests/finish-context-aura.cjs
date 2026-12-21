@@ -62,7 +62,9 @@ async function contextAura(url,output=process.env.SESSION_AURA_OUTPUT||'tests/_b
       const shots=new Map();
       for(const row of all.filter(s=>s.session===session&&s.bullets&&s.tick<=end.tick&&!s.paused)){
         for(const z of row.bullets.filter(b=>b.kind==='hostile') ){
-          if(!shots.has(z.id))shots.set(z.id,{born:z.expires-167,seen:row.tick});
+          // Profile UFO bullets live exactly 6 s. Use the server deadline,
+          // not the first received snapshot; Windows can skip busy frames.
+          if(!shots.has(z.id))shots.set(z.id,{born:z.expires-6*64,seen:row.tick});
         }
       }
       const movement=all.filter(s=>s.session===session&&!s.paused&&s.tick>=ready.tick+4&&s.tick<=end.tick&&s.enemies);
@@ -71,7 +73,8 @@ async function contextAura(url,output=process.env.SESSION_AURA_OUTPUT||'tests/_b
       report.push({name:c.name,card:c.card,level:c.level,speed,extent:Math.hypot(end.enemies[0].x-c.point[0],end.enemies[0].y-c.point[1]),
         firstHit:trace.events.find(e=>e.kind==='player_hit')??null,
         firstAura:trace.events.find(e=>e.kind==='impact'&&e.attack==='aura')??null,
-        shotTicks:[...new Set([...shots.values()].map(q=>q.seen))],rounds:shots.size});
+        shotTicks:[...new Set([...shots.values()].map(q=>q.born))].sort((a,b)=>a-b),
+        firstSeen:[...new Set([...shots.values()].map(q=>q.seen))],rounds:shots.size});
       console.log(JSON.stringify(report.at(-1)));
     }
     fs.mkdirSync(dirname(output),{recursive:true});
@@ -90,9 +93,9 @@ async function contextAura(url,output=process.env.SESSION_AURA_OUTPUT||'tests/_b
     const natural=rows['cadence-control'].shotTicks;
     const suppressed=rows.cadence.shotTicks;
     assert.ok(natural.length>=3&&suppressed.length>=2);
-    near(natural[0],suppressed[0],2);
-    near(natural[1]-natural[0],154,2);
-    near(suppressed[1]-suppressed[0],220,2);
+    assert.equal(natural[0],suppressed[0]);
+    assert.deepEqual(natural.slice(1).map((tick,i)=>tick-natural[i]),[154,154]);
+    assert.deepEqual(suppressed.slice(1).map((tick,i)=>tick-suppressed[i]),[220,220]);
     console.log('PASS Context aura slow, outgoing damage, exposure, knockback and the actual enemy firing interval');
     
   } finally {ws.close();}
