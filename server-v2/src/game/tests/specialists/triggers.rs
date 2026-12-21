@@ -59,17 +59,66 @@ fn controlled_attack_gets_half_offense_bonus() {
     }
 }
 #[test]
+fn flow_refund_matches_all_levels_and_requires_a_kill() {
+    for (level, ticks) in [(0, 0), (1, 6), (2, 13), (3, 19)] {
+        let mut g = fixture(0);
+        give(&mut g, "common.wave.008", level);
+        let p = g.players.get_mut(&1).unwrap();
+        p.shift_until = 8;
+        p.secondary_until = 100;
+        enemy(&mut g, 1850.);
+        g.enemies[0].impact(1, 1, 1., &mut g.journal);
+        g.after_combat();
+        assert_eq!(
+            (g.players[&1].shift_until, g.players[&1].secondary_until),
+            (8, 100)
+        );
+        g.tick = 2;
+        assert!(g.enemies[0].hp > 0.);
+        g.enemies[0].impact(2, 1, 10000., &mut g.journal);
+        g.after_combat();
+        assert_eq!(
+            g.players[&1].shift_until,
+            8u32.saturating_sub(ticks),
+            "level {level}"
+        );
+        assert_eq!(g.players[&1].secondary_until, 100 - ticks, "level {level}");
+    }
+}
+
+#[test]
 fn moving_pulse_comes_after_one_and_a_half_seconds() {
-    for moving in [false, true] {
+    for (impulse, learned, moving, expected) in [
+        (false, false, false, vec![]),
+        (false, true, true, vec![]),
+        (true, false, false, vec![192, 384]),
+        (true, false, true, vec![192, 384]),
+        (true, true, false, vec![192, 384]),
+        (true, true, true, vec![96, 192, 288, 384]),
+    ] {
         let mut g = fixture(2);
-        give(&mut g, "context.wave.032", 1);
-        give(&mut g, "context.wave.040", 1);
+        if impulse {
+            give(&mut g, "context.wave.032", 1);
+        }
+        if learned {
+            if impulse {
+                give(&mut g, "context.wave.040", 1);
+            } else {
+                // Force the invalid combination to verify the runtime guard as well.
+                g.players
+                    .get_mut(&1)
+                    .unwrap()
+                    .levels
+                    .insert("context.wave.040".into(), 1);
+            }
+        }
         enemy(&mut g, 1850.);
         let p = g.players.get_mut(&1).unwrap();
         if moving {
             p.dir = [1., 0.];
         }
-        for t in 1..=3 * HZ / 2 {
+        g.journal.trace = Some(Default::default());
+        for t in 1..=6 * HZ {
             p.pulse(
                 &g.map,
                 t,
@@ -79,9 +128,22 @@ fn moving_pulse_comes_after_one_and_a_half_seconds() {
                 &mut g.journal,
             );
         }
+        let enhanced: Vec<_> = g
+            .journal
+            .trace
+            .as_ref()
+            .unwrap()
+            .iter()
+            .filter(|e| e["attack"] == "impact" && e["raw"].as_f64() == Some(25.))
+            .map(|e| e["tick"].as_u64().unwrap())
+            .collect();
+        assert_eq!(
+            enhanced, expected,
+            "impulse={impulse} learned={learned} moving={moving}"
+        );
         assert_eq!(
             10000. - g.enemies[0].hp,
-            48. + if moving { 25. } else { 0. }
+            12. * 16. + 25. * enhanced.len() as f32
         );
     }
 }
