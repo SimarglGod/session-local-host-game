@@ -392,8 +392,11 @@ impl Game {
                 }
             }
         }
-        if p.hp > 0. && p.computer.hit == now && now >= p.computer.retaliate {
-            p.computer.retaliate = now + HZ;
+        // Some enemy hazards deal damage after this pass. Consume that hit
+        // on the next step, keeping the cooldown based on the actual impact.
+        let hit = std::mem::take(&mut p.computer.hit);
+        if p.hp > 0. && hit > 0 && hit <= now && hit >= p.computer.retaliate {
+            p.computer.retaliate = hit + HZ;
             if p.skill(58) > 0 {
                 chains.push((origin, None));
             }

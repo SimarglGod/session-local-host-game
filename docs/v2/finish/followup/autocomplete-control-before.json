@@ -1,0 +1,360 @@
+[
+  {
+    "name": "split-control",
+    "id": 11,
+    "level": 0,
+    "initialTick": 0,
+    "targets": [
+      {
+        "hp": 880,
+        "shield": 0
+      },
+      {
+        "hp": 1000,
+        "shield": 0
+      }
+    ],
+    "launches": [
+      1
+    ],
+    "stock": 2,
+    "hits": [
+      {
+        "armor": 0,
+        "attack": "missile",
+        "executor": 108,
+        "hp": 120,
+        "kind": "impact",
+        "modified": 120,
+        "owner": 1,
+        "penetration": 0,
+        "raw": 120,
+        "resistance": 0,
+        "shield": 0,
+        "shield_before": 0,
+        "shield_bonus": 1,
+        "target": 106,
+        "tick": 25
+      }
+    ],
+    "delta": {
+      "from": 28,
+      "to": 42,
+      "perTick": 0
+    },
+    "firstPlayerDamage": null
+  },
+  {
+    "name": "split",
+    "id": 11,
+    "level": 1,
+    "initialTick": 0,
+    "targets": [
+      {
+        "hp": 880,
+        "shield": 0
+      },
+      {
+        "hp": 880,
+        "shield": 0
+      }
+    ],
+    "launches": [
+      1,
+      1
+    ],
+    "stock": 2,
+    "hits": [
+      {
+        "armor": 0,
+        "attack": "missile",
+        "executor": 108,
+        "hp": 120,
+        "kind": "impact",
+        "modified": 120,
+        "owner": 1,
+        "penetration": 0,
+        "raw": 120,
+        "resistance": 0,
+        "shield": 0,
+        "shield_before": 0,
+        "shield_bonus": 1,
+        "target": 106,
+        "tick": 25
+      },
+      {
+        "armor": 0,
+        "attack": "missile",
+        "executor": 109,
+        "hp": 120,
+        "kind": "impact",
+        "modified": 120,
+        "owner": 1,
+        "penetration": 0,
+        "raw": 120,
+        "resistance": 0,
+        "shield": 0,
+        "shield_before": 0,
+        "shield_bonus": 1,
+        "target": 107,
+        "tick": 26
+      }
+    ],
+    "delta": {
+      "from": 28,
+      "to": 42,
+      "perTick": 0
+    },
+    "firstPlayerDamage": null
+  },
+  {
+    "name": "slow-control",
+    "id": 12,
+    "level": 0,
+    "initialTick": 0,
+    "targets": [
+      {
+        "hp": 880,
+        "shield": 0
+      }
+    ],
+    "launches": [
+      1
+    ],
+    "stock": 2,
+    "hits": [
+      {
+        "armor": 0,
+        "attack": "missile",
+        "executor": 107,
+        "hp": 120,
+        "kind": "impact",
+        "modified": 120,
+        "owner": 1,
+        "penetration": 0,
+        "raw": 120,
+        "resistance": 0,
+        "shield": 0,
+        "shield_before": 0,
+        "shield_bonus": 1,
+        "target": 106,
+        "tick": 32
+      }
+    ],
+    "delta": {
+      "from": 34,
+      "to": 50,
+      "perTick": 1.6875
+    },
+    "firstPlayerDamage": null
+  },
+  {
+    "name": "slow-one",
+    "id": 12,
+    "level": 1,
+    "initialTick": 0,
+    "targets": [
+      {
+        "hp": 880,
+        "shield": 0
+      }
+    ],
+    "launches": [
+      1
+    ],
+    "stock": 2,
+    "hits": [
+      {
+        "armor": 0,
+        "attack": "missile",
+        "executor": 107,
+        "hp": 120,
+        "kind": "impact",
+        "modified": 120,
+        "owner": 1,
+        "penetration": 0,
+        "raw": 120,
+        "resistance": 0,
+        "shield": 0,
+        "shield_before": 0,
+        "shield_bonus": 1,
+        "target": 106,
+        "tick": 32
+      }
+    ],
+    "delta": {
+      "from": 34,
+      "to": 50,
+      "perTick": 1.5187937499999862
+    },
+    "firstPlayerDamage": null
+  },
+  {
+    "name": "slow-five",
+    "id": 12,
+    "level": 5,
+    "initialTick": 0,
+    "targets": [
+      {
+        "hp": 880,
+        "shield": 0
+      }
+    ],
+    "launches": [
+      1
+    ],
+    "stock": 2,
+    "hits": [
+      {
+        "armor": 0,
+        "attack": "missile",
+        "executor": 107,
+        "hp": 120,
+        "kind": "impact",
+        "modified": 120,
+        "owner": 1,
+        "penetration": 0,
+        "raw": 120,
+        "resistance": 0,
+        "shield": 0,
+        "shield_before": 0,
+        "shield_bonus": 1,
+        "target": 106,
+        "tick": 32
+      }
+    ],
+    "delta": {
+      "from": 34,
+      "to": 50,
+      "perTick": 0.84375
+    },
+    "firstPlayerDamage": null
+  },
+  {
+    "name": "shield-control",
+    "id": 13,
+    "level": 0,
+    "initialTick": 0,
+    "targets": [
+      {
+        "hp": 1000,
+        "shield": 380
+      }
+    ],
+    "launches": [
+      1
+    ],
+    "stock": 2,
+    "hits": [
+      {
+        "armor": 0,
+        "attack": "missile",
+        "executor": 107,
+        "hp": 0,
+        "kind": "impact",
+        "modified": 120,
+        "owner": 1,
+        "penetration": 0,
+        "raw": 120,
+        "resistance": 0,
+        "shield": 120,
+        "shield_before": 500,
+        "shield_bonus": 1,
+        "target": 106,
+        "tick": 22
+      }
+    ],
+    "delta": {
+      "from": 24,
+      "to": 40,
+      "perTick": 0
+    },
+    "firstPlayerDamage": null
+  },
+  {
+    "name": "shield",
+    "id": 13,
+    "level": 1,
+    "initialTick": 0,
+    "targets": [
+      {
+        "hp": 1000,
+        "shield": 320
+      }
+    ],
+    "launches": [
+      1
+    ],
+    "stock": 2,
+    "hits": [
+      {
+        "armor": 0,
+        "attack": "missile",
+        "executor": 107,
+        "hp": 0,
+        "kind": "impact",
+        "modified": 120,
+        "owner": 1,
+        "penetration": 0,
+        "raw": 120,
+        "resistance": 0,
+        "shield": 180,
+        "shield_before": 500,
+        "shield_bonus": 1.5,
+        "target": 106,
+        "tick": 22
+      }
+    ],
+    "delta": {
+      "from": 24,
+      "to": 40,
+      "perTick": 0
+    },
+    "firstPlayerDamage": null
+  },
+  {
+    "name": "retaliation-control",
+    "id": 18,
+    "level": 0,
+    "initialTick": 0,
+    "targets": [],
+    "launches": [],
+    "stock": 3,
+    "hits": [],
+    "delta": null,
+    "firstPlayerDamage": {
+      "at": 64,
+      "hp": 76.525925
+    }
+  },
+  {
+    "name": "retaliation-one",
+    "id": 18,
+    "level": 1,
+    "initialTick": 0,
+    "targets": [],
+    "launches": [],
+    "stock": 3,
+    "hits": [],
+    "delta": null,
+    "firstPlayerDamage": {
+      "at": 64,
+      "hp": 76.525925
+    }
+  },
+  {
+    "name": "retaliation-three",
+    "id": 18,
+    "level": 3,
+    "initialTick": 0,
+    "targets": [],
+    "launches": [],
+    "stock": 3,
+    "hits": [],
+    "delta": null,
+    "firstPlayerDamage": {
+      "at": 64,
+      "hp": 76.525925
+    }
+  }
+]
