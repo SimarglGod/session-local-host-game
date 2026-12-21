@@ -39,11 +39,12 @@ async function distinctEnemyProfiles(url,output=process.env.SESSION_DISTINCT_ENE
       {enemy:'tracemode',horizon:1240,pos:[2270,2160],barrier:true,ranged:true,children:true},
     ];
     const rows=[];
+    const killParent=process.env.SESSION_TRACE_KILL==='1';
     const selected=process.env.SESSION_TRACE_ONLY==='1'?cases.filter(c=>c.children):cases.filter(c=>!c.children);
     for(const [i,c] of selected.entries()){
       const session=base.session+i+1;
       send(session-1,'scenario',{case:{map:'campus',count:1,wave:1,difficulty:1,enemy:c.enemy,
-        trace:true,seed:211,point:c.pos}});
+        trace:true,seed:211,point:c.pos,...(killParent&&c.children?{hp:90}:{})}});
       const own=s=>s.session===session&&s.players?.length===1&&s.enemies;
       const start=await read(s=>own(s)&&s.enemies.length===1);
       const target=start.enemies[0].id;
@@ -59,7 +60,29 @@ async function distinctEnemyProfiles(url,output=process.env.SESSION_DISTINCT_ENE
       const frames=all.filter(s=>own(s)&&s.tick<=observation.tick&&s.enemies.some(e=>e.id===target));
       const active=observation.players[0];
       if(!c.children)assert.ok(active.hp>0,JSON.stringify({enemy:c.enemy,hp:active.hp}));
-      let state=observation,dead=null;
+      let state=observation,dead=null,afterParent=[];
+      if(killParent&&c.children){
+        for(let j=1;j<=90;j++){
+          const player=state.players[0], e=state.enemies.find(e=>e.id===target);
+          if(!e){dead=state;break;}
+          if(j%6===1){
+            send(session,'sandbox',{action:'heal'});
+            send(session,'sandbox',{action:'barrier'});
+          }
+          const a=Math.atan2(e.y-player.y,e.x-player.x);
+          send(session,'input',{seq:j,dx:Math.cos(a+Math.PI/2),dy:Math.sin(a+Math.PI/2),
+            angle:a,fire:true,reload:false});
+          state=await read(s=>own(s)&&(s.tick>=state.tick+7||!s.enemies.some(e=>e.id===target)));
+        }
+        assert.ok(dead,JSON.stringify({enemy:c.enemy,tick:state.tick,hp:state.enemies.find(e=>e.id===target)?.hp}));
+        send(session,'input',{seq:1000,dx:0,dy:0,angle:0,fire:false,reload:false});
+        for(let t=dead.tick+32;t<=dead.tick+288;t+=32){
+          const s=await read(s=>own(s)&&s.tick>=t);
+          afterParent.push([s.tick,s.enemies.filter(e=>e.art==='trace_inst').map(e=>[e.id,e.x,e.y,e.hp])]);
+          send(session,'sandbox',{action:'heal'});
+          send(session,'sandbox',{action:'barrier'});
+        }
+      }
       for(let j=1;!c.children&&j<=18;j++){
         const player=state.players[0], e=state.enemies[0];
         if(!e){dead=state;break;}
@@ -69,8 +92,8 @@ async function distinctEnemyProfiles(url,output=process.env.SESSION_DISTINCT_ENE
       }
       if(!c.children)assert.ok(dead,JSON.stringify({enemy:c.enemy,hp:state.enemies[0]?.hp}));
       dead??=observation;
-      send(session,'input',{seq:17,dx:0,dy:0,angle:0,fire:false,reload:false});
-      await read(s=>own(s)&&s.tick>=dead.tick+24);
+      if(!afterParent.length)send(session,'input',{seq:19,dx:0,dy:0,angle:0,fire:false,reload:false});
+      if(!afterParent.length)await read(s=>own(s)&&s.tick>=dead.tick+24);
       send(session,'pause',{value:true});
       await read(s=>s.session===session&&s.paused);
       send(session,'report');
@@ -97,7 +120,10 @@ async function distinctEnemyProfiles(url,output=process.env.SESSION_DISTINCT_ENE
         hits:report.events.filter(e=>e.kind==='player_hit'&&e.tick<=observation.tick).map(e=>[e.tick,e.amount]),
         defeated:report.events.filter(e=>e.kind==='enemy_defeated'&&e.target===target).map(e=>e.tick),
         devHits:report.events.filter(e=>e.kind==='objective_hit').map(e=>[e.tick,e.amount]),
-        lastEnemyCount:state.enemies.length};
+        lastEnemyCount:state.enemies.length,...(killParent?{
+          parentDeathObserved:dead.tick,remaining:afterParent,
+          postDeathHits:report.events.filter(e=>e.kind==='player_hit'&&e.tick>dead.tick).map(e=>[e.tick,e.actor,e.amount]),
+        }:{})};
       if(!c.children)assert.equal(row.defeated.length,1);
       if(!c.children)assert.equal(row.lastEnemyCount,0);
       if(row.devHp[1]<row.devHp[0])assert.ok(row.devHits.length>0);
@@ -105,6 +131,18 @@ async function distinctEnemyProfiles(url,output=process.env.SESSION_DISTINCT_ENE
     }
     if(selected[0].children){
       assert.ok(rows[0].children.length>=2&&rows[0].children.length<=3);
+      if(killParent){
+        const trace=rows[0];
+        assert.equal(trace.defeated.length,1);
+        assert.equal(trace.lastEnemyCount,3);
+        assert.equal(trace.remaining.length,9);
+        for(const [,children] of trace.remaining){
+          assert.deepEqual(children.map(([id])=>id).sort(),[...trace.children].sort());
+        }
+        assert.ok(trace.postDeathHits.length>=5);
+        assert.ok(trace.postDeathHits.every(([, ,hp])=>Math.abs(hp-9.090909)<.003));
+        assert.deepEqual(trace.speeds,[]);
+      }
     }else{
       const [ginger,pointer,rat]=rows;
       assert.ok(Math.abs(ginger.maxStep-8.125)<.01&&ginger.hits.length>=3&&!ginger.timings.length);

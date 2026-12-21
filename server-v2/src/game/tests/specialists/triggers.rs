@@ -1821,7 +1821,7 @@ fn army_interception_removes_only_real_nearby_hostile_rounds_on_cadence() {
 #[test]
 fn army_barriers_absorb_actual_hits_and_refresh_without_stacking() {
     for (level, boosted, shield) in [
-        (0, false, 0.),
+        (0, false, 0_f32),
         (1, false, 20.),
         (3, false, 60.),
         (5, false, 100.),
@@ -1894,5 +1894,93 @@ fn army_escort_armour_and_bodyguard_change_actual_damage() {
         assert!((hp - ally.hp - expected).abs() < 0.001);
         g.unit_deaths();
         assert_eq!(g.field.units[0].hp, if guard { 90. } else { 100. });
+    }
+}
+
+fn army_module_fixture(key: &str, level: u32) -> Game {
+    let mut g = room("campus", Mode::Sandbox, 2);
+    let owner = g.players.get_mut(&1).unwrap();
+    owner.class = Some(3);
+    owner.spawn([1800., 2050.]);
+    let ally = g.players.get_mut(&2).unwrap();
+    ally.class = Some(0);
+    ally.spawn([1925., 2050.]);
+    g.enemies.clear();
+    g.tick = 1;
+    give(&mut g, key, level);
+    place(&mut g, 0, 100.);
+    assert_eq!(g.field.units.len(), 1);
+    g
+}
+
+#[test]
+fn army_offensive_modules_change_an_allied_projectile_and_shot_frequency() {
+    let mut damages = vec![];
+    for level in [0, 1, 3, 5] {
+        let mut g = army_module_fixture("orchestrator.wave.034", level);
+        enemy(&mut g, 2015.);
+        g.spatial.rebuild(&g.enemies);
+        g.players.get_mut(&2).unwrap().fire = true;
+        g.tick = 2;
+        g.army_support();
+        g.abilities();
+        assert_eq!(g.bullets.iter().filter(|b| b.owner == 2).count(), 1);
+        g.players.get_mut(&2).unwrap().fire = false;
+        for t in 2..18 {
+            g.tick = t;
+            g.projectiles();
+        }
+        let damage = 10000. - g.enemies[0].hp;
+        assert!(damage > 0.);
+        damages.push(damage);
+    }
+    for (level, damage) in [0, 1, 3, 5].into_iter().zip(&damages) {
+        let expected = damages[0] * (1. + 0.1 * level as f32);
+        assert!((damage - expected).abs() < 0.005);
+    }
+    let mut counts = vec![];
+    for level in [0, 1, 3, 5] {
+        let mut g = army_module_fixture("orchestrator.wave.035", level);
+        g.players.get_mut(&2).unwrap().fire = true;
+        for t in 2..2 + HZ {
+            g.tick = t;
+            g.army_support();
+            g.abilities();
+        }
+        counts.push(g.bullets.iter().filter(|b| b.owner == 2).count());
+    }
+    assert_eq!(counts[0], 8);
+    assert!(counts[1] >= 8 && counts[2] > counts[1] && counts[3] > counts[2]);
+    assert!((11..=13).contains(&counts[3]));
+}
+
+#[test]
+fn army_mobility_and_ability_haste_affect_allied_stride_and_real_cast() {
+    for level in [0, 1, 3, 5] {
+        let mut g = army_module_fixture("orchestrator.wave.036", level);
+        let x = g.players[&2].x;
+        g.players.get_mut(&2).unwrap().dir = [1., 0.];
+        g.tick = 2;
+        g.army_support();
+        g.abilities();
+        let bonus = 0.08 * level as f32;
+        let expected = SPEED[0] / HZ as f32 * (1. + 2. * bonus / (2. + bonus));
+        assert!((g.players[&2].x - x - expected).abs() < 0.001);
+    }
+    let mut base = 0;
+    for level in [0, 1, 3, 5] {
+        let mut g = army_module_fixture("orchestrator.wave.037", level);
+        g.tick = 2;
+        g.army_support();
+        g.players.get_mut(&2).unwrap().secondary = true;
+        g.abilities();
+        assert_eq!(g.sweeps.len(), 1);
+        let duration = g.players[&2].secondary_until - g.tick;
+        if level == 0 {
+            assert!(duration > HZ);
+            base = duration;
+        }
+        let expected = (base as f32 / (1. + 0.15 * level as f32)).ceil() as u32;
+        assert_eq!(duration, expected);
     }
 }
