@@ -701,10 +701,11 @@ impl Game {
             if u.agent.special == 1 {
                 p.army.respawn = self.tick + 5 * HZ;
             }
-            if p.skill(9) > 0
+            let refund = 2 * HZ * p.skill(9);
+            if refund > 0
                 && let Some(c) = p.charges.first_mut()
             {
-                *c = c.saturating_sub(2 * HZ * p.skill(9));
+                *c = c.saturating_sub(refund);
             }
         }
     }

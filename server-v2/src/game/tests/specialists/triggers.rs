@@ -1585,3 +1585,108 @@ fn army_experience_grows_real_damage_and_health_only_at_each_thirtieth_kill() {
         }
     }
 }
+
+#[test]
+fn agent_echo_probability_counts_only_real_bolts_without_recursive_echoes() {
+    for learned in [false, true] {
+        let mut echoes = 0;
+        for seed in 22000..22512 {
+            let mut g = fixture(3);
+            if learned {
+                give(&mut g, "orchestrator.wave.021", 1);
+            }
+            g.rng = StdRng::seed_from_u64(seed);
+            enemy(&mut g, 1960.);
+            g.enemies[0].hp = 100.;
+            place(&mut g, 0, 100.);
+            for t in 2..16 {
+                g.tick = t;
+                g.specialists();
+            }
+            match 100. - g.enemies[0].hp {
+                12. => {}
+                24. => echoes += 1,
+                n => panic!("unexpected number of effective bolts: {n} damage"),
+            }
+        }
+        if learned {
+            assert!((57..=97).contains(&echoes), "echoes={echoes}");
+        } else {
+            assert_eq!(echoes, 0);
+        }
+        println!("ORCHESTRATOR_ECHO learned={learned} trials=512 extra={echoes}");
+    }
+}
+
+#[test]
+fn wounds_only_accelerate_agent_fire_below_thirty_percent() {
+    for (learned, hp, gap_min, gap_max) in [
+        (false, 29., 42, 43),
+        (true, 30., 42, 43),
+        (true, 29., 21, 22),
+    ] {
+        let mut g = fixture(3);
+        if learned {
+            give(&mut g, "orchestrator.wave.016", 1);
+        }
+        place(&mut g, 0, 100.);
+        g.field.units[0].hp = hp;
+        enemy(&mut g, 1960.);
+        let mut ticks = vec![];
+        for t in 2..161 {
+            g.tick = t;
+            let before = g.enemies[0].hp;
+            g.specialists();
+            if g.enemies[0].hp < before {
+                assert_eq!(before - g.enemies[0].hp, 12.);
+                ticks.push(t);
+            }
+        }
+        assert!(ticks.len() >= 3);
+        let stable = ticks
+            .windows(2)
+            .all(|p| (gap_min..=gap_max).contains(&(p[1] - p[0])));
+        assert!(stable);
+        println!("ORCHESTRATOR_WOUNDS learned={learned} hp={hp} hits={ticks:?}");
+    }
+}
+
+#[test]
+fn autonomous_agent_repair_and_fatal_hit_heal_have_separate_triggers() {
+    for level in [0, 1, 3, 5] {
+        let mut g = fixture(3);
+        if level > 0 {
+            give(&mut g, "orchestrator.wave.017", level);
+        }
+        place(&mut g, 0, 100.);
+        g.field.units[0].hp = 50.;
+        g.tick = HZ - 1;
+        g.specialists();
+        assert_eq!(g.field.units[0].hp, 50.);
+        g.tick = HZ;
+        g.specialists();
+        assert!((g.field.units[0].hp - (50. + 2. * level as f32)).abs() < 0.001);
+        g.tick = 2 * HZ;
+        g.specialists();
+        assert!((g.field.units[0].hp - (50. + 4. * level as f32)).abs() < 0.001);
+    }
+    for level in [0, 1, 2, 3] {
+        for fatal in [false, true] {
+            let mut g = fixture(3);
+            if level > 0 {
+                give(&mut g, "orchestrator.wave.018", level);
+            }
+            place(&mut g, 0, 100.);
+            g.field.units[0].hp = 30.;
+            enemy(&mut g, 1960.);
+            g.enemies[0].hp = if fatal { 1. } else { 100. };
+            for t in 2..16 {
+                g.tick = t;
+                g.specialists();
+            }
+            assert_eq!(g.enemies[0].hp, if fatal { 0. } else { 88. });
+            let expected = 30. + if fatal { 20. * level as f32 } else { 0. };
+            assert!((g.field.units[0].hp - expected).abs() < 0.001);
+        }
+    }
+}
