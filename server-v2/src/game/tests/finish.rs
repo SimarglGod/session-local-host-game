@@ -1262,6 +1262,51 @@ fn postgres_elephant_retains_deliberate_siege_with_its_own_damage_scale() {
 }
 
 #[test]
+fn database_lock_approaches_holds_and_retreats_before_its_natural_cast() {
+    let mut g = lab("dblock");
+    g.map.rects.clear();
+    let [x, y] = [1600., 1900.];
+    let actor = g.enemies[0].id;
+    let sample = |g: &mut Game, tick, distance| {
+        g.tick = tick;
+        g.enemies[0].x = x;
+        g.enemies[0].y = y;
+        g.players.get_mut(&1).unwrap().spawn([x + distance, y]);
+        g.act_mobs();
+        [g.enemies[0].x - x, g.enemies[0].y - y]
+    };
+    let mut after = |start, end, range| {
+        (start..=end)
+            .map(|tick| sample(&mut g, tick, range))
+            .last()
+            .unwrap()
+    };
+    let pursuit = after(1, 25, 560.);
+    let holding = after(26, 50, 340.);
+    let retreat = after(51, 75, 180.);
+    assert!(pursuit[0] > 0.7 && pursuit[1].abs() < 0.01, "{pursuit:?}");
+    assert!(
+        holding[0].abs() < 0.08 && holding[1].abs() < 0.01,
+        "{holding:?}"
+    );
+    assert!(retreat[0] < -0.7 && retreat[1].abs() < 0.01, "{retreat:?}");
+    assert!(g.threats.iter().all(|z| z.source != actor));
+    sample(&mut g, 256, 340.);
+    g.players.get_mut(&1).unwrap().walk_velocity = [100., 0.];
+    g.tick = 257;
+    g.act_mobs();
+    let zone = g.threats.iter().find(|z| z.source == actor).unwrap();
+    assert_eq!((zone.x, zone.y, zone.active), (x + 375., y, 344));
+    evidence(
+        "database-root-movement.json",
+        json!({
+            "approach":pursuit,"hold":holding,"retreat":retreat,
+            "forecast":[zone.x,zone.y],"cast":257,"active":zone.active
+        }),
+    );
+}
+
+#[test]
 fn database_lock_holds_walking_without_damaging_the_base_or_disabling_fire() {
     let mut g = lab("dblock");
     g.scenario.as_mut().unwrap().attack = Some(0);

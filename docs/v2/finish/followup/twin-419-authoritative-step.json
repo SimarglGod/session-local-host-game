@@ -1,0 +1,504 @@
+{
+  "hz": 64,
+  "party_order": [
+    "context",
+    "spammer",
+    "compiler",
+    "autocomplete",
+    "orchestrator",
+    "deployer",
+    "pusher",
+    "patcher"
+  ],
+  "policy": "baseline",
+  "runs": [
+    {
+      "authoritative_step": {
+        "network_and_browser_included": false,
+        "only_game_step": true,
+        "summary": {
+          "max_us": 34152.925,
+          "over_64hz_budget": 11,
+          "p50_us": 235.97,
+          "p95_us": 778.81,
+          "p99_us": 1229.541,
+          "ticks": 248846
+        },
+        "waves": [
+          {
+            "max_us": 12188.624,
+            "over_64hz_budget": 0,
+            "p50_us": 98.124,
+            "p95_us": 307.124,
+            "p99_us": 518.56,
+            "ticks": 5728,
+            "wave": 1
+          },
+          {
+            "max_us": 2309.277,
+            "over_64hz_budget": 0,
+            "p50_us": 91.822,
+            "p95_us": 268.662,
+            "p99_us": 363.049,
+            "ticks": 7456,
+            "wave": 2
+          },
+          {
+            "max_us": 15704.134,
+            "over_64hz_budget": 1,
+            "p50_us": 116.716,
+            "p95_us": 396.711,
+            "p99_us": 693.857,
+            "ticks": 9854,
+            "wave": 3
+          },
+          {
+            "max_us": 1291.889,
+            "over_64hz_budget": 0,
+            "p50_us": 33.522,
+            "p95_us": 187.457,
+            "p99_us": 245.234,
+            "ticks": 2355,
+            "wave": 4
+          },
+          {
+            "max_us": 16962.767,
+            "over_64hz_budget": 1,
+            "p50_us": 138.356,
+            "p95_us": 350.869,
+            "p99_us": 809.386,
+            "ticks": 10671,
+            "wave": 5
+          },
+          {
+            "max_us": 19103.403,
+            "over_64hz_budget": 2,
+            "p50_us": 150.1,
+            "p95_us": 407.481,
+            "p99_us": 624.126,
+            "ticks": 11849,
+            "wave": 6
+          },
+          {
+            "max_us": 16772.67,
+            "over_64hz_budget": 2,
+            "p50_us": 155.149,
+            "p95_us": 440.973,
+            "p99_us": 743.046,
+            "ticks": 14921,
+            "wave": 7
+          },
+          {
+            "max_us": 2770.94,
+            "over_64hz_budget": 0,
+            "p50_us": 45.575,
+            "p95_us": 109.164,
+            "p99_us": 202.017,
+            "ticks": 2169,
+            "wave": 8
+          },
+          {
+            "max_us": 14943.59,
+            "over_64hz_budget": 0,
+            "p50_us": 169.516,
+            "p95_us": 403.713,
+            "p99_us": 834.037,
+            "ticks": 11209,
+            "wave": 9
+          },
+          {
+            "max_us": 12070.751,
+            "over_64hz_budget": 0,
+            "p50_us": 166.84,
+            "p95_us": 480.957,
+            "p99_us": 866.776,
+            "ticks": 15191,
+            "wave": 10
+          },
+          {
+            "max_us": 11294.074,
+            "over_64hz_budget": 0,
+            "p50_us": 198.559,
+            "p95_us": 436.765,
+            "p99_us": 801.094,
+            "ticks": 19126,
+            "wave": 11
+          },
+          {
+            "max_us": 4957.102,
+            "over_64hz_budget": 0,
+            "p50_us": 62.367,
+            "p95_us": 182.31,
+            "p99_us": 333.281,
+            "ticks": 1661,
+            "wave": 12
+          },
+          {
+            "max_us": 6965.976,
+            "over_64hz_budget": 0,
+            "p50_us": 173.754,
+            "p95_us": 403.522,
+            "p99_us": 520.319,
+            "ticks": 9043,
+            "wave": 13
+          },
+          {
+            "max_us": 5246.231,
+            "over_64hz_budget": 0,
+            "p50_us": 225.831,
+            "p95_us": 427.176,
+            "p99_us": 597.332,
+            "ticks": 11732,
+            "wave": 14
+          },
+          {
+            "max_us": 12678.467,
+            "over_64hz_budget": 0,
+            "p50_us": 233.766,
+            "p95_us": 555.997,
+            "p99_us": 953.697,
+            "ticks": 14438,
+            "wave": 15
+          },
+          {
+            "max_us": 5802.014,
+            "over_64hz_budget": 0,
+            "p50_us": 96.359,
+            "p95_us": 243.122,
+            "p99_us": 476.226,
+            "ticks": 1830,
+            "wave": 16
+          },
+          {
+            "max_us": 34152.925,
+            "over_64hz_budget": 4,
+            "p50_us": 281.615,
+            "p95_us": 624.244,
+            "p99_us": 1020.99,
+            "ticks": 5119,
+            "wave": 17
+          },
+          {
+            "max_us": 8924.19,
+            "over_64hz_budget": 0,
+            "p50_us": 272.758,
+            "p95_us": 643.7,
+            "p99_us": 1019.15,
+            "ticks": 7623,
+            "wave": 18
+          },
+          {
+            "max_us": 5384.988,
+            "over_64hz_budget": 0,
+            "p50_us": 266.065,
+            "p95_us": 556.206,
+            "p99_us": 765.536,
+            "ticks": 9823,
+            "wave": 19
+          },
+          {
+            "max_us": 3568.681,
+            "over_64hz_budget": 0,
+            "p50_us": 176.239,
+            "p95_us": 348.479,
+            "p99_us": 555.616,
+            "ticks": 1199,
+            "wave": 20
+          },
+          {
+            "max_us": 4689.039,
+            "over_64hz_budget": 0,
+            "p50_us": 346.836,
+            "p95_us": 643.119,
+            "p99_us": 951.413,
+            "ticks": 5315,
+            "wave": 21
+          },
+          {
+            "max_us": 4590.816,
+            "over_64hz_budget": 0,
+            "p50_us": 347.226,
+            "p95_us": 683.794,
+            "p99_us": 976.659,
+            "ticks": 6250,
+            "wave": 22
+          },
+          {
+            "max_us": 7586.811,
+            "over_64hz_budget": 0,
+            "p50_us": 373.215,
+            "p95_us": 658.738,
+            "p99_us": 837.71,
+            "ticks": 7704,
+            "wave": 23
+          },
+          {
+            "max_us": 4838.526,
+            "over_64hz_budget": 0,
+            "p50_us": 322.03,
+            "p95_us": 583.577,
+            "p99_us": 886.922,
+            "ticks": 1058,
+            "wave": 24
+          },
+          {
+            "max_us": 4254.814,
+            "over_64hz_budget": 0,
+            "p50_us": 402.94,
+            "p95_us": 777.658,
+            "p99_us": 1146.816,
+            "ticks": 4417,
+            "wave": 25
+          },
+          {
+            "max_us": 3027.938,
+            "over_64hz_budget": 0,
+            "p50_us": 411.787,
+            "p95_us": 760.066,
+            "p99_us": 981.628,
+            "ticks": 5699,
+            "wave": 26
+          },
+          {
+            "max_us": 4290.354,
+            "over_64hz_budget": 0,
+            "p50_us": 448.125,
+            "p95_us": 824.116,
+            "p99_us": 1331.571,
+            "ticks": 6936,
+            "wave": 27
+          },
+          {
+            "max_us": 14288.152,
+            "over_64hz_budget": 0,
+            "p50_us": 404.474,
+            "p95_us": 800.983,
+            "p99_us": 1072.93,
+            "ticks": 831,
+            "wave": 28
+          },
+          {
+            "max_us": 6754.347,
+            "over_64hz_budget": 0,
+            "p50_us": 506.534,
+            "p95_us": 964.617,
+            "p99_us": 1270.888,
+            "ticks": 4868,
+            "wave": 29
+          },
+          {
+            "max_us": 22368.859,
+            "over_64hz_budget": 1,
+            "p50_us": 513.257,
+            "p95_us": 942.957,
+            "p99_us": 1541.935,
+            "ticks": 6132,
+            "wave": 30
+          },
+          {
+            "max_us": 6139.089,
+            "over_64hz_budget": 0,
+            "p50_us": 483.09,
+            "p95_us": 949.48,
+            "p99_us": 1474.238,
+            "ticks": 7438,
+            "wave": 31
+          },
+          {
+            "max_us": 4132.562,
+            "over_64hz_budget": 0,
+            "p50_us": 712.438,
+            "p95_us": 1297.899,
+            "p99_us": 2132.133,
+            "ticks": 973,
+            "wave": 32
+          },
+          {
+            "max_us": 4643.234,
+            "over_64hz_budget": 0,
+            "p50_us": 637.438,
+            "p95_us": 1356.068,
+            "p99_us": 1948.812,
+            "ticks": 4514,
+            "wave": 33
+          },
+          {
+            "max_us": 7340.658,
+            "over_64hz_budget": 0,
+            "p50_us": 692.762,
+            "p95_us": 1357.74,
+            "p99_us": 2225.43,
+            "ticks": 6005,
+            "wave": 34
+          },
+          {
+            "max_us": 4950.716,
+            "over_64hz_budget": 0,
+            "p50_us": 698.361,
+            "p95_us": 1244.569,
+            "p99_us": 1570.717,
+            "ticks": 7367,
+            "wave": 35
+          },
+          {
+            "max_us": 2257.056,
+            "over_64hz_budget": 0,
+            "p50_us": 334.734,
+            "p95_us": 775.776,
+            "p99_us": 1208.322,
+            "ticks": 342,
+            "wave": 36
+          }
+        ]
+      },
+      "choices": 560,
+      "compiler_infinite": {
+        "chosen": 1,
+        "offered": 1
+      },
+      "diagnostics": {
+        "all_players_zero": false,
+        "critical_zero": false,
+        "exam": {
+          "boss": 440009,
+          "by_owner": [
+            {
+              "actor": 1,
+              "class": "context",
+              "credited_damage": 7647.741032000006,
+              "damage_per_second": 1431.156216514621,
+              "first_3s": 1622.880166
+            },
+            {
+              "actor": 2,
+              "class": "spammer",
+              "credited_damage": 71514.44206500017,
+              "damage_per_second": 13382.81956771933,
+              "first_3s": 22219.804127999985
+            },
+            {
+              "actor": 4,
+              "class": "autocomplete",
+              "credited_damage": 85505.63318999993,
+              "damage_per_second": 16001.054164210515,
+              "first_3s": 16022.355470000006
+            },
+            {
+              "actor": 5,
+              "class": "orchestrator",
+              "credited_damage": 2101884.117519988,
+              "damage_per_second": 393335.03953590424,
+              "first_3s": 184075.73130000028
+            },
+            {
+              "actor": 6,
+              "class": "deployer",
+              "credited_damage": 53888.69214000038,
+              "damage_per_second": 10084.433616842176,
+              "first_3s": 16980.329249999904
+            },
+            {
+              "actor": 7,
+              "class": "pusher",
+              "credited_damage": 5861.6399,
+              "damage_per_second": 1096.915069005848,
+              "first_3s": 0.0
+            },
+            {
+              "actor": 8,
+              "class": "patcher",
+              "credited_damage": 13676.475384199966,
+              "damage_per_second": 2559.3404227742626,
+              "first_3s": 0.0
+            }
+          ],
+          "first_seen": 248504,
+          "killed_at": 248846,
+          "last_seen": 248846,
+          "seconds_from_first_seen": 5.34375
+        }
+      },
+      "difficulty": 1,
+      "kills": [
+        4256,
+        221,
+        641,
+        3971,
+        3232,
+        3781,
+        1221,
+        355
+      ],
+      "map": "twin",
+      "objective_hp": [
+        680.8002,
+        700.0
+      ],
+      "phase": "won",
+      "projects": [
+        6,
+        10,
+        11,
+        13,
+        2,
+        1,
+        12,
+        0,
+        7
+      ],
+      "purchases": 272,
+      "size": 8,
+      "tick": 248846,
+      "votes": 72,
+      "wave": 36,
+      "wave_census": {
+        "active": 0,
+        "enemies": [],
+        "first_gap": null,
+        "horizon_seconds": 7200,
+        "pending": 0,
+        "remaining": 0,
+        "wave_started": 248504
+      },
+      "wave_ticks": [
+        5728,
+        7456,
+        9854,
+        2355,
+        10671,
+        11849,
+        14921,
+        2169,
+        11209,
+        15191,
+        19126,
+        1661,
+        9043,
+        11732,
+        14438,
+        1830,
+        5119,
+        7623,
+        9823,
+        1199,
+        5315,
+        6250,
+        7704,
+        1058,
+        4417,
+        5699,
+        6936,
+        831,
+        4868,
+        6132,
+        7438,
+        973,
+        4514,
+        6005,
+        7367,
+        342
+      ]
+    }
+  ],
+  "seed": 419
+}
