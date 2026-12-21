@@ -1,0 +1,50 @@
+{
+  "comparison": "one instrumented baseline and candidate; no improvement certification",
+  "point_history_exact": true,
+  "front_runs_exact": true,
+  "events": 3825311,
+  "frames": 960,
+  "peaks": {
+    "aftershocks": 221972,
+    "bullets": 167108,
+    "echoes": 96083,
+    "fronts": 205021
+  },
+  "bytes_per_second_per_client": 7809241,
+  "before": {
+    "fronts": {
+      "max": 53934.035,
+      "mean": 1627.518840885417,
+      "over_budget": 6,
+      "p50": 1192.722,
+      "p95": 3741.381,
+      "p99": 4940.295
+    },
+    "pusher_total": {
+      "max": 55502.869,
+      "mean": 1852.2995247395836,
+      "over_budget": 11,
+      "p50": 1417.47,
+      "p95": 3953.197,
+      "p99": 5858.364
+    }
+  },
+  "after": {
+    "fronts": {
+      "max": 35001.792,
+      "mean": 1632.2105197916644,
+      "over_budget": 3,
+      "p50": 1195.976,
+      "p95": 3765.179,
+      "p99": 5513.309
+    },
+    "pusher_total": {
+      "max": 62745.774,
+      "mean": 1847.5235888020807,
+      "over_budget": 5,
+      "p50": 1392.669,
+      "p95": 3967.886,
+      "p99": 6034.999
+    }
+  }
+}
