@@ -48,7 +48,7 @@ pub(super) fn vitality(u: &Unit, p: &Player) -> f32 {
 pub(super) fn speed(u: &Unit, p: &Player, t: u32) -> f32 {
     (1. - 0.25 * p.skill(80) as f32)
         * (1. - 0.4 * p.skill(87) as f32)
-        * if u.hp < u.max_hp * 0.3 {
+        * if u.hp * 10. < u.max_hp * 3. {
             1. + p.skill(16) as f32
         } else {
             1.

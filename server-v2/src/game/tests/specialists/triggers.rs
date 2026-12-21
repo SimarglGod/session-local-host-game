@@ -1646,7 +1646,7 @@ fn wounds_only_accelerate_agent_fire_below_thirty_percent() {
         let stable = ticks
             .windows(2)
             .all(|p| (gap_min..=gap_max).contains(&(p[1] - p[0])));
-        assert!(stable);
+        assert!(stable, "learned={learned} hp={hp} hits={ticks:?}");
         println!("ORCHESTRATOR_WOUNDS learned={learned} hp={hp} hits={ticks:?}");
     }
 }
