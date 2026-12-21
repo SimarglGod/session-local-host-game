@@ -56,6 +56,8 @@ jobs:
       - run: python tools/verify_revision.py
       - run: cargo fmt --manifest-path server-v2/Cargo.toml --check
       - run: cargo test --manifest-path server-v2/Cargo.toml --release --locked --target x86_64-pc-windows-msvc
+        env:
+          FINISH_EVIDENCE: ${{ github.workspace }}/tests/_browser/finish-rust
       - run: cargo test --manifest-path server-v2/Cargo.toml --release --locked --target x86_64-pc-windows-msvc --lib paired_talent_probe -- --ignored --nocapture
         env:
           SESSION_PAIRED_REPORT: ../paired-talents.json
@@ -105,6 +107,8 @@ jobs:
             tests/_browser/imaginary/solid.png
             tests/_browser/homework/pulse.png
             tests/_browser/homework/homework-webgl.json
+            tests/_browser/finish-rust/teacher-projectile-cover.json
+            tests/_browser/finish-rust/homework-pulse.json
             tests/_browser/rescue-hud/rescue-hud.json
             tests/_browser/rescue-hud/rescue-half.png
             paired-talents.json

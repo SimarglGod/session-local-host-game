@@ -1914,7 +1914,7 @@ fn army_module_fixture(key: &str, level: u32) -> Game {
 }
 
 #[test]
-fn army_offensive_modules_change_an_allied_projectile_and_shot_frequency() {
+fn army_damage_module_changes_an_allied_projectile() {
     let mut damages = vec![];
     for level in [0, 1, 3, 5] {
         let mut g = army_module_fixture("orchestrator.wave.034", level);
@@ -1942,20 +1942,24 @@ fn army_offensive_modules_change_an_allied_projectile_and_shot_frequency() {
             "rank {level}: {damage} HP, expected {expected}"
         );
     }
+}
+
+#[test]
+fn army_cadence_module_changes_held_allied_fire_at_each_rank() {
     let mut counts = vec![];
     for level in [0, 1, 3, 5] {
         let mut g = army_module_fixture("orchestrator.wave.035", level);
         g.players.get_mut(&2).unwrap().fire = true;
         for t in 2..2 + HZ {
             g.tick = t;
+            // Keep the command alive as a real client would while holding fire.
+            g.players.get_mut(&2).unwrap().last_input = t;
             g.army_support();
             g.abilities();
         }
         counts.push(g.bullets.iter().filter(|b| b.owner == 2).count());
     }
-    assert_eq!(counts[0], 8);
-    assert!(counts[1] >= 8 && counts[2] > counts[1] && counts[3] > counts[2]);
-    assert!((11..=13).contains(&counts[3]));
+    assert_eq!(counts, [8, 9, 11, 12]);
 }
 
 #[test]
@@ -2000,8 +2004,20 @@ fn engineering_agents_restore_real_structures_and_only_below_limit_double() {
         (true, true, true, 300., 0.),
     ] {
         let mut g = army_module_fixture("orchestrator.wave.039", u32::from(enabled));
-        if emergency {
+        if emergency && enabled {
             give(&mut g, "orchestrator.wave.040", 1);
+        } else if emergency {
+            assert_eq!(
+                g.command(
+                    1,
+                    g.session,
+                    Grant {
+                        player: 1,
+                        talent: "orchestrator.wave.040".into(),
+                    },
+                ),
+                Err("ineligible")
+            );
         }
         let helper = g.players.get_mut(&2).unwrap();
         helper.class = Some(5);
