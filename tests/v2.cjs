@@ -937,7 +937,8 @@ async function seriesDivisionCue(url){
     for(const profile of [
       {flag:'SESSION_GRAPH_CUE',enemy:'graph',count:1,required:'graphnode',link:'graph_link',warningKind:'graph_warning',warningColor:'#ffb275',activeColor:'#ff536e',file:'graph-danger-visual.json'},
       {flag:'SESSION_ELECTRIC_LINK_CUE',enemy:'elecnode',count:2,required:'elecnode',link:'electric_link',warningKind:'electric_link_warning',warningColor:'#c3a6ff',activeColor:'#ff8bdf',file:'electrical-node-visual.json'},
-      {flag:'SESSION_FOREIGN_KEY_CUE',enemy:'dbfkey',count:3,required:'dbfkey',link:'foreign_key_link',warningKind:'foreign_key_warning',warningColor:'#ecca87',activeColor:'#ff785f',file:'foreign-key-visual.json'}
+      {flag:'SESSION_FOREIGN_KEY_CUE',enemy:'dbfkey',count:3,required:'dbfkey',link:'foreign_key_link',warningKind:'foreign_key_warning',warningColor:'#ecca87',activeColor:'#ff785f',file:'foreign-key-visual.json'},
+      {flag:'SESSION_RAMUS_CUE',enemy:'ramus',count:1,required:'ramus_pair',link:'ramus_link',warningKind:'ramus_warning',warningColor:'#ecca87',activeColor:'#ff785f',file:'ramus-visual.json'}
     ].filter(x=>process.env[x.flag]==='1')){
       const from=await page.evaluate(({warningColor,activeColor,enemy,count,warningKind,link})=>{
         const before=state.session;

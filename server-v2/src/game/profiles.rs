@@ -102,6 +102,7 @@ enum LinkKind {
     Graph,
     Electric,
     ForeignKey,
+    Ramus,
 }
 pub(super) struct EnemyLink {
     kind: LinkKind,
@@ -175,9 +176,23 @@ impl Game {
                     } else {
                         child_position(&self.map, [x, y], r, parent, count, j)
                     }
-                } else if art == "graphnode" {
-                    let a = rand::Rng::random_range(&mut self.rng, 0.0..TAU);
-                    let [nx, ny] = [x + a.cos() * 150., y + a.sin() * 150.];
+                } else if matches!(art, "graphnode" | "ramus_pair") {
+                    let a = if art == "graphnode" {
+                        rand::Rng::random_range(&mut self.rng, 0.0..TAU)
+                    } else {
+                        // A new placement must not consume the campaign's
+                        // existing random draws for offers and other profiles.
+                        let seed = self
+                            .scenario
+                            .as_ref()
+                            .map_or(self.offline_seed, |s| u64::from(s.seed));
+                        let mut rng = StdRng::seed_from_u64(
+                            seed ^ ((parent as u64) << 32) ^ u64::from(self.tick),
+                        );
+                        rand::Rng::random_range(&mut rng, 0.0..TAU)
+                    };
+                    let distance = if art == "graphnode" { 150. } else { 110. };
+                    let [nx, ny] = [x + a.cos() * distance, y + a.sin() * distance];
                     let mut at = self.map.free(nx, ny, r).then_some([nx, ny]);
                     for distance in [12., 24., 36., 48., 60., 72.] {
                         if at.is_some() {
@@ -202,7 +217,7 @@ impl Game {
                 motion.brain.born = self.tick;
                 if art == "matrixelem" {
                     motion.brain.phase = angle;
-                } else if !series(art) && art != "graphnode" {
+                } else if !series(art) && !matches!(art, "graphnode" | "ramus_pair") {
                     motion.brain.expire = self.tick + ticks(t.n("life", 30.));
                 }
                 self.enemies.push(Enemy {
@@ -364,13 +379,16 @@ impl Game {
         let kind = match e.art {
             "elecnode" => LinkKind::Electric,
             "dbfkey" => LinkKind::ForeignKey,
+            "ramus" | "ramus_pair" => LinkKind::Ramus,
             _ => LinkKind::Graph,
         };
-        let can_spawn = e.art == "graph";
+        let graph_root = e.art == "graph";
+        let may_duplicate = kind == LinkKind::Ramus && t.n("dup", 0.) > 0.;
         let radius = match kind {
-            LinkKind::Graph => t.n("rad", if can_spawn { 420. } else { 380. }),
+            LinkKind::Graph => t.n("rad", if graph_root { 420. } else { 380. }),
             LinkKind::Electric => t.n("link_r", 520.),
             LinkKind::ForeignKey => t.n("rad", 520.),
+            LinkKind::Ramus => t.n("rad", 340.),
         };
         let available = self.enemies.iter().filter_map(|o| {
             let d2 = (o.x - origin[0]).powi(2) + (o.y - origin[1]).powi(2);
@@ -379,8 +397,9 @@ impl Game {
                 && o.signal.until <= self.tick
                 && !self.field.controlled.contains_key(&o.id)
                 && d2 <= radius * radius
-                && (kind != LinkKind::ForeignKey || !o.boss))
-                .then_some((o.id, d2))
+                && (kind != LinkKind::ForeignKey || !o.boss)
+                && (kind != LinkKind::Ramus || matches!(o.art, "ramus" | "ramus_pair")))
+            .then_some((o.id, d2))
         });
         let mut targets: Vec<_> = if kind == LinkKind::Electric {
             available
@@ -406,14 +425,39 @@ impl Game {
                 .map(|(id, _)| id)
                 .collect()
         };
-        if targets.is_empty() && can_spawn {
-            let count = self.enemies.len();
-            self.children(vec![("graphnode", source, origin, 1)]);
-            if self.enemies.len() > count {
-                targets.push(self.enemies.last().unwrap().id);
+        if targets.is_empty() {
+            let child = if graph_root {
+                Some("graphnode")
+            } else if may_duplicate {
+                let local = self
+                    .enemies
+                    .iter()
+                    .filter(|o| {
+                        o.art == "ramus_pair"
+                            && o.hp > 0.
+                            && (o.x - origin[0]).powi(2) + (o.y - origin[1]).powi(2)
+                                <= 700_f32.powi(2)
+                    })
+                    .count();
+                (local < t.n("max_dup", 3.) as usize).then_some("ramus_pair")
+            } else {
+                None
+            };
+            if let Some(art) = child {
+                let count = self.enemies.len();
+                self.children(vec![(art, source, origin, 1)]);
+                if self.enemies.len() > count {
+                    targets.push(self.enemies.last().unwrap().id);
+                }
             }
         }
         let (interval, life, width, multiplier) = match kind {
+            LinkKind::Ramus => (
+                t.n("iv", 0.4),
+                t.n("life", 7.),
+                t.n("w", 15.),
+                t.n("power", 0.5),
+            ),
             LinkKind::Electric => (0.35, t.n("link_life", 2.6), t.n("link_w", 9.), 0.7),
             LinkKind::Graph | LinkKind::ForeignKey => (
                 t.n("iv", 0.4),
@@ -472,6 +516,8 @@ impl Game {
                     (LinkKind::Graph, true) => "graph_link",
                     (LinkKind::ForeignKey, false) => "foreign_key_warning",
                     (LinkKind::ForeignKey, true) => "foreign_key_link",
+                    (LinkKind::Ramus, false) => "ramus_warning",
+                    (LinkKind::Ramus, true) => "ramus_link",
                 },
                 until: now + 1,
             });
@@ -958,7 +1004,7 @@ impl Game {
                         now + e.condition.interval(now, ticks(t.n("charge_t", 3.4)))
                     }
                     "homework" => now + ticks(t.n("cd", 2.)),
-                    "dbfkey" => now + ticks(t.n("cd", 3.)),
+                    "dbfkey" | "ramus" | "ramus_pair" => now + ticks(t.n("cd", 3.)),
                     "many" => now + ticks(t.n("cd", 4.2)),
                     // Legacy starts after 0.5–1s, then uses the full period.
                     "series" | "series2" => now + HZ / 2 + e.id.wrapping_mul(13) % (HZ / 2),
@@ -996,7 +1042,7 @@ impl Game {
                             || matches!(e.art, "homework" | "many")
                             || integral
                             || graph
-                            || matches!(e.art, "elecnode" | "dbfkey")
+                            || matches!(e.art, "elecnode" | "dbfkey" | "ramus" | "ramus_pair")
                             || row))
             {
                 if e.art == "capacitor" && b.pulse == 0 {
@@ -1123,7 +1169,6 @@ impl Game {
                             }
                         }
                     }
-                    "ramus" => summon("ramus_pair", 3, 1),
                     "tracemode" => summon("trace_inst", 3, 1),
                     "dbduplicate" => summon("dbdup_copy", 3, 1),
                     "dbtwins" => {
@@ -1192,7 +1237,7 @@ impl Game {
                         3,
                         1,
                     ),
-                    "graph" | "graphnode" | "elecnode" | "dbfkey" => {
+                    "graph" | "graphnode" | "elecnode" | "dbfkey" | "ramus" | "ramus_pair" => {
                         link_casts.push((e.id, damage))
                     }
                     "matrix" => volley(t.n("n", 5.) as usize, 0.22, t.n("pspd", 250.), 0.),

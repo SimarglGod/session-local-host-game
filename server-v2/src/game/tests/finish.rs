@@ -805,6 +805,125 @@ fn integral_charges_before_releasing_a_ring_and_a_following_single_strike() {
 }
 
 #[test]
+fn ramus_only_pairs_with_its_own_type_and_respects_the_local_duplicate_limit() {
+    let mut g = lab("ramus");
+    g.map.rects.clear();
+    g.enemies[0].x = 1600.;
+    g.enemies[0].y = 1900.;
+    g.enemies[0].speed = 0.;
+    let root = g.enemies[0].id;
+    g.spawn("reptiloid", [1610., 1870.]).unwrap();
+    let mut first = None;
+    for tick in 1..=170 {
+        g.tick = tick;
+        g.field.lines.clear();
+        g.act_mobs();
+        if let Some(line) = g.field.lines.iter().find(|l| l.kind == "ramus_warning") {
+            let pair = g.enemies.iter().find(|e| e.art == "ramus_pair").unwrap();
+            assert_ne!(line.end, [1610., 1870.]);
+            assert_eq!(line.end, [pair.x, pair.y]);
+            assert_eq!(line.width, 15.);
+            assert!(((pair.x - 1600.).hypot(pair.y - 1900.) - 110.).abs() < 0.001);
+            assert_eq!(
+                g.enemies.iter().filter(|e| e.art == "ramus_pair").count(),
+                1
+            );
+            first = Some((tick, pair.id));
+            break;
+        }
+    }
+    let (tick, pair) = first.expect("Ramus must set an isolated duplicate and the warning link");
+    assert_eq!(tick, 168);
+    assert!(g.bullets.iter().all(|b| b.owner != root));
+    let copy = g.enemies.iter_mut().find(|e| e.id == pair).unwrap();
+    let endpoint = [copy.x, copy.y];
+    copy.speed = 0.;
+    let other = g.enemies.iter_mut().find(|e| e.art == "reptiloid").unwrap();
+    (other.x, other.y) = (2050., 2200.);
+    g.players
+        .get_mut(&1)
+        .unwrap()
+        .spawn([(1600. + endpoint[0]) / 2., (1900. + endpoint[1]) / 2.]);
+    let hp = g.players[&1].hp;
+    for dt in 1..=26 {
+        g.step();
+        if dt < 26 {
+            assert_eq!(g.players[&1].hp, hp);
+        }
+    }
+    let lost = hp - g.players[&1].hp;
+    let expected = 700. / (100. + g.players[&1].armor());
+    assert!((lost - expected).abs() < 0.001);
+
+    g.enemies.iter_mut().find(|e| e.id == pair).unwrap().hp = 0.;
+    g.field.lines.clear();
+    g.step();
+    assert!(
+        g.field
+            .lines
+            .iter()
+            .all(|l| !matches!(l.kind, "ramus_warning" | "ramus_link"))
+    );
+
+    let mut cap = lab("ramus");
+    cap.map.rects.clear();
+    cap.enemies[0].x = 1600.;
+    cap.enemies[0].y = 1900.;
+    cap.enemies[0].speed = 0.;
+    let source = cap.enemies[0].id;
+    cap.children(vec![("ramus_pair", source, [1600., 1900.], 3)]);
+    let pos = [[1100., 1900.], [1180., 2000.], [2210., 1900.]];
+    for (copy, [x, y]) in cap.enemies.iter_mut().skip(1).zip(pos) {
+        (copy.x, copy.y, copy.speed) = (x, y, 0.);
+    }
+    for tick in 1..=170 {
+        cap.tick = tick;
+        cap.field.lines.clear();
+        cap.act_mobs();
+    }
+    assert_eq!(
+        cap.enemies.len(),
+        4,
+        "three local duplicates block another even outside link range"
+    );
+    assert!(cap.field.lines.iter().all(|l| l.kind != "ramus_warning"));
+    let mut peers = lab("ramus");
+    peers.map.rects.clear();
+    peers.enemies[0].x = 1600.;
+    peers.enemies[0].y = 1900.;
+    peers.enemies[0].speed = 0.;
+    let index = campaign::roster()
+        .iter()
+        .position(|t| t.key == "ramus")
+        .unwrap();
+    peers.spawn_profile(index, [1790., 1900.]);
+    peers.enemies[1].speed = 0.;
+    peers.enemies[1].status.stun = 400;
+    for tick in 1..=168 {
+        peers.tick = tick;
+        peers.field.lines.clear();
+        peers.act_mobs();
+    }
+    assert_eq!(
+        peers.enemies.len(),
+        2,
+        "link a live Ramus before spawning its duplicate"
+    );
+    let existing = peers
+        .field
+        .lines
+        .iter()
+        .find(|l| l.kind == "ramus_warning")
+        .unwrap();
+    assert_eq!(existing.end, [1790., 1900.]);
+    evidence(
+        "ramus-link.json",
+        json!({"warning":tick,"hit_tick":tick+26,"endpoint":endpoint,
+        "hp_lost":lost,"local_duplicate_limit":3,"only_ramus_endpoint":true,"cancelled_on_death":true,"existing_ramus_endpoint":existing.end}),
+    );
+}
+
+#[test]
 fn foreign_key_connects_two_distinct_non_boss_endpoints_per_cast() {
     let mut g = lab("dbfkey");
     g.map.rects.clear();
