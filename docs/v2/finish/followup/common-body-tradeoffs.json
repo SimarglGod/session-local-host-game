@@ -1,0 +1,37 @@
+{
+  "common.wave.010": {
+    "control_movement_per_tick": 3.75,
+    "damage_received_raw_55": 50.0,
+    "max_hp": 100,
+    "movement_per_tick": 4.5833740234375,
+    "restored_hp_at_first_second": 0.5
+  },
+  "common.wave.012": {
+    "control_movement_per_tick": 3.75,
+    "damage_received_raw_55": 36.66666793823242,
+    "max_hp": 100,
+    "movement_per_tick": 3.1875,
+    "restored_hp_at_first_second": 0.5
+  },
+  "common.wave.013": {
+    "control_movement_per_tick": 3.75,
+    "damage_received_raw_55": 50.0,
+    "max_hp": 80,
+    "movement_per_tick": 3.75,
+    "restored_hp_at_first_second": 1.0
+  },
+  "common.wave.014": {
+    "control_movement_per_tick": 3.75,
+    "damage_received_raw_55": 50.0,
+    "max_hp": 200,
+    "movement_per_tick": 3.75,
+    "restored_hp_at_first_second": 0.35000038146972656
+  },
+  "common.wave.020": {
+    "control_movement_per_tick": 3.75,
+    "damage_received_raw_55": 50.0,
+    "max_hp": 300,
+    "movement_per_tick": 2.8125,
+    "restored_hp_at_first_second": 0.5
+  }
+}

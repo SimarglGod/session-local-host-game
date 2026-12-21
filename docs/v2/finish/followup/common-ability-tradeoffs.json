@@ -1,0 +1,53 @@
+[
+  {
+    "actual_reuse": [
+      {
+        "first_ready": 257,
+        "second_ready": 513,
+        "shift": true
+      },
+      {
+        "first_ready": 641,
+        "second_ready": 1281,
+        "shift": false
+      }
+    ],
+    "id": 0,
+    "initial_secondary_ticks": 640,
+    "initial_shift_ticks": 256
+  },
+  {
+    "actual_reuse": [
+      {
+        "first_ready": 321,
+        "second_ready": 641,
+        "shift": false
+      },
+      {
+        "first_ready": 343,
+        "second_ready": 685,
+        "shift": true
+      }
+    ],
+    "id": 15,
+    "initial_secondary_ticks": 320,
+    "initial_shift_ticks": 342
+  },
+  {
+    "actual_reuse": [
+      {
+        "first_ready": 129,
+        "second_ready": 257,
+        "shift": true
+      },
+      {
+        "first_ready": 855,
+        "second_ready": 1709,
+        "shift": false
+      }
+    ],
+    "id": 16,
+    "initial_secondary_ticks": 854,
+    "initial_shift_ticks": 128
+  }
+]

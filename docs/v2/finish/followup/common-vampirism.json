@@ -1,0 +1,30 @@
+[
+  {
+    "actual_loss": 10.0,
+    "level": 0,
+    "nominal_attack": 1000,
+    "restored_hp": 0.0,
+    "starting_player_hp": 20.0
+  },
+  {
+    "actual_loss": 10.0,
+    "level": 1,
+    "nominal_attack": 1000,
+    "restored_hp": 0.10000038146972656,
+    "starting_player_hp": 20.0
+  },
+  {
+    "actual_loss": 10.0,
+    "level": 10,
+    "nominal_attack": 1000,
+    "restored_hp": 1.0,
+    "starting_player_hp": 20.0
+  },
+  {
+    "actual_loss": 100.0,
+    "level": 10,
+    "nominal_attack": 1000,
+    "restored_hp": 0.1999969482421875,
+    "starting_player_hp": 99.80000305175781
+  }
+]

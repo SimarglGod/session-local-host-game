@@ -1,0 +1,122 @@
+{
+  "adaptive_armor": [
+    {
+      "cap": 5,
+      "expiry_tick_and_armor": [
+        [
+          356.0,
+          30.0
+        ],
+        [
+          357.0,
+          26.0
+        ],
+        [
+          358.0,
+          22.0
+        ],
+        [
+          361.0,
+          10.0
+        ]
+      ],
+      "level": 1
+    },
+    {
+      "cap": 25,
+      "expiry_tick_and_armor": [
+        [
+          356.0,
+          110.0
+        ],
+        [
+          357.0,
+          106.0
+        ],
+        [
+          358.0,
+          102.0
+        ],
+        [
+          381.0,
+          10.0
+        ]
+      ],
+      "level": 5
+    }
+  ],
+  "adrenaline": [
+    {
+      "expected_fast": false,
+      "hit": false,
+      "tick": 1,
+      "walk_distance": 3.75
+    },
+    {
+      "expected_fast": true,
+      "hit": true,
+      "tick": 2,
+      "walk_distance": 4.728271484375
+    },
+    {
+      "expected_fast": true,
+      "hit": true,
+      "tick": 100,
+      "walk_distance": 4.728271484375
+    },
+    {
+      "expected_fast": true,
+      "hit": false,
+      "tick": 129,
+      "walk_distance": 4.728271484375
+    },
+    {
+      "expected_fast": true,
+      "hit": false,
+      "tick": 227,
+      "walk_distance": 4.728271484375
+    },
+    {
+      "expected_fast": false,
+      "hit": false,
+      "tick": 228,
+      "walk_distance": 3.75
+    }
+  ],
+  "early": [
+    {
+      "elapsed_ticks_and_damage": [
+        [
+          1.0,
+          125.0
+        ],
+        [
+          960.0,
+          125.0
+        ],
+        [
+          961.0,
+          100.0
+        ]
+      ],
+      "level": 1
+    },
+    {
+      "elapsed_ticks_and_damage": [
+        [
+          1.0,
+          225.0
+        ],
+        [
+          960.0,
+          225.0
+        ],
+        [
+          961.0,
+          100.0
+        ]
+      ],
+      "level": 5
+    }
+  ]
+}

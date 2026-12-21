@@ -1,0 +1,14 @@
+{
+  "base": {
+    "barrier": 25.0,
+    "hp_loss": 20.833328247070312,
+    "max_hp": 140,
+    "remaining_barrier": 0.0
+  },
+  "enhanced": {
+    "barrier": 75.0,
+    "hp_loss": 0.0,
+    "max_hp": 84,
+    "remaining_barrier": 29.166667938232422
+  }
+}

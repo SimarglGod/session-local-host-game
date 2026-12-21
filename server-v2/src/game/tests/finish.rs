@@ -2948,6 +2948,505 @@ fn additive_fire_rate_with_tonic_and_streak() {
     assert!((p.spam_rate() - (1. + 2. + 0.6 + 1.) * 0.7).abs() < 0.0001);
 }
 #[test]
+fn common_combat_tradeoffs_apply_to_actual_health_and_target_types() {
+    // The ratios below come from the talent catalogue, not the live Offense snapshot.
+    let cases = [
+        (3, 1, [1.15, 1., 1.], 100, 1.),
+        (3, 7, [2.05, 1., 1.], 100, 1.),
+        (3, 1000, [151., 1., 1.], 100, 1.),
+        (4, 1, [1., 1.2, 1.2], 100, 1.),
+        (4, 7, [1., 2.4, 2.4], 100, 1.),
+        (4, 1000, [1., 201., 201.], 100, 1.),
+        (10, 1, [0.95, 0.95, 0.95], 100, 1.),
+        (11, 1, [1.75, 1.75, 1.75], 70, 1.),
+        (17, 1, [0.75, 1., 2.25], 100, 1.),
+        (18, 1, [1.75, 1., 0.75], 100, 1.),
+        (21, 1, [3., 3., 3.], 100, 1.5),
+    ];
+    let mut report = BTreeMap::<String, Vec<Value>>::new();
+    for (n, level, factors, expected_max, risk) in cases {
+        let key = format!("common.wave.{n:03}");
+        let scene = |treatment: u32| {
+            let mut g = lab("reptiloid");
+            if treatment > 0 {
+                g.command(
+                    1,
+                    g.session,
+                    Level {
+                        player: 1,
+                        talent: key.clone(),
+                        level: treatment,
+                        prepare: false,
+                    },
+                )
+                .unwrap();
+            }
+            g.before_combat();
+            let e = &mut g.enemies[0];
+            e.motion.armor = Some(0.);
+            let mut losses = [0.; 3];
+            for (i, (elite, boss)) in [(false, false), (true, false), (false, true)]
+                .into_iter()
+                .enumerate()
+            {
+                e.elite = elite;
+                e.boss = boss;
+                e.hp = 10000.;
+                e.max_hp = 10000.;
+                e.protection = Protection::default();
+                e.impact(1, 1, 40., &mut g.journal);
+                losses[i] = 10000. - e.hp;
+            }
+            let p = g.players.get_mut(&1).unwrap();
+            let max = p.max_hp;
+            let lost = p.hit(1, 22.);
+            (losses, max, lost)
+        };
+        let (control, base_max, base_received) = scene(0);
+        let (applied, max, received) = scene(level);
+        assert!(control.iter().all(|&x| x == 40.) && base_max == 100);
+        for (i, factor) in factors.into_iter().enumerate() {
+            assert!(
+                (applied[i] - control[i] * factor).abs() < 0.001,
+                "{key} at {level}: {applied:?}"
+            );
+        }
+        assert_eq!(max, expected_max, "{key}");
+        assert!(
+            (received - base_received * risk).abs() < 0.001,
+            "{key}: {received} vs {base_received}"
+        );
+        report.entry(key).or_default().push(json!({
+            "level":level,"target_types":["ordinary","elite","boss"],
+            "control_damage":control,"applied_damage":applied,"control_hp":base_max,
+            "applied_hp":max,"control_received":base_received,"applied_received":received
+        }));
+    }
+    evidence("common-combat-tradeoffs.json", json!(report));
+}
+
+#[test]
+fn common_body_tradeoffs_apply_during_walk_healing_and_damage() {
+    // Movement bonuses use the approved passive asymptote; explicit penalties
+    // are separate multipliers (spec 05). Regeneration is measured at its 1s tick.
+    let cases = [
+        (10, 100, 1. + 2. * 0.25 / 2.25, 0.5, 50.),
+        (12, 100, 0.85, 0.5, 5500. / 150.),
+        (13, 80, 1., 1., 50.),
+        (14, 200, 1., 0.35, 50.),
+        (20, 300, 0.75, 0.5, 50.),
+    ];
+    let sample = |talent: Option<&str>| {
+        let mut g = lab("reptiloid");
+        g.enemies.clear();
+        g.map.rects.clear();
+        let [x, y] = [1800., 2050.];
+        g.players.get_mut(&1).unwrap().spawn([x, y]);
+        if let Some(key) = talent {
+            g.command(
+                1,
+                g.session,
+                Level {
+                    player: 1,
+                    talent: key.into(),
+                    level: 1,
+                    prepare: false,
+                },
+            )
+            .unwrap();
+        }
+        let p = g.players.get_mut(&1).unwrap();
+        let max = p.max_hp;
+        let hurt = p.hit(1, 55.);
+        p.hp = 20.;
+        let input = |seq, dx| {
+            serde_json::from_value(json!({
+                "op":"input","seq":seq,"dx":dx,"dy":0,"angle":0,"fire":false,"reload":false
+            }))
+            .unwrap()
+        };
+        g.command(1, g.session, input(1, 1)).unwrap();
+        g.step();
+        let walked = g.players[&1].x - x;
+        g.command(1, g.session, input(2, 0)).unwrap();
+        while g.tick < HZ - 1 {
+            g.step();
+        }
+        assert_eq!(g.players[&1].hp, 20.);
+        g.step();
+        let healed = g.players[&1].hp - 20.;
+        (max, walked, hurt, healed)
+    };
+    let (control_max, stride, control_hurt, control_regen) = sample(None);
+    assert_eq!((control_max, control_hurt, control_regen), (100, 50., 0.5));
+    assert!((stride - 240. / HZ as f32).abs() < 0.001);
+    let mut report = BTreeMap::new();
+    for (n, max, speed, regen, hurt) in cases {
+        let key = format!("common.wave.{n:03}");
+        let (actual_max, walked, lost, healed) = sample(Some(&key));
+        assert_eq!(actual_max, max, "{key}");
+        assert!(
+            (walked - stride * speed).abs() < 0.001,
+            "{key}: {walked} vs {stride}"
+        );
+        assert!((lost - hurt).abs() < 0.001, "{key}: {lost} vs {hurt}");
+        assert!((healed - regen).abs() < 0.001, "{key}: {healed} vs {regen}");
+        report.insert(
+            key,
+            json!({"max_hp":actual_max,"movement_per_tick":walked,
+            "control_movement_per_tick":stride,"damage_received_raw_55":lost,
+            "restored_hp_at_first_second":healed}),
+        );
+    }
+    evidence("common-body-tradeoffs.json", json!(report));
+}
+
+#[test]
+fn common_vampirism_uses_actual_hp_damage_without_overkill() {
+    let mut report = Vec::new();
+    for (level, enemy_hp, player_hp, expected) in [
+        (0, 10., 20., 0.),
+        (1, 10., 20., 0.1),
+        (10, 10., 20., 1.),
+        (10, 100., 99.8, 0.2),
+    ] {
+        let mut g = lab("reptiloid");
+        if level > 0 {
+            g.command(
+                1,
+                g.session,
+                Level {
+                    player: 1,
+                    talent: "common.wave.001".into(),
+                    level,
+                    prepare: false,
+                },
+            )
+            .unwrap();
+        }
+        let p = g.players.get_mut(&1).unwrap();
+        p.hp = player_hp;
+        g.tick = 1;
+        g.before_combat();
+        let e = &mut g.enemies[0];
+        e.hp = enemy_hp;
+        e.impact(1, 1, 1000., &mut g.journal);
+        assert_eq!(e.hp, 0.);
+        g.after_combat();
+        let restored = g.players[&1].hp - player_hp;
+        assert!(
+            (restored - expected).abs() < 0.001,
+            "level {level}: {restored} vs {expected}"
+        );
+        report.push(
+            json!({"level":level,"nominal_attack":1000,"actual_loss":enemy_hp,
+            "starting_player_hp":player_hp,"restored_hp":restored}),
+        );
+    }
+    evidence("common-vampirism.json", json!(report));
+}
+
+#[test]
+fn common_combat_windows_respect_exact_expiry_and_independent_stacks() {
+    fn grant(g: &mut Game, n: u32, level: u32) {
+        g.command(
+            1,
+            g.session,
+            Level {
+                player: 1,
+                talent: format!("common.wave.{n:03}"),
+                level,
+                prepare: false,
+            },
+        )
+        .unwrap();
+    }
+    let mut early = Vec::new();
+    for level in [1, 5] {
+        let mut g = lab("reptiloid");
+        grant(&mut g, 6, level);
+        g.wave_start = 100;
+        let mut record = Vec::new();
+        for elapsed in [1, 15 * HZ, 15 * HZ + 1] {
+            g.tick = g.wave_start + elapsed;
+            g.before_combat();
+            let e = &mut g.enemies[0];
+            e.hp = 1000.;
+            e.impact(g.tick, 1, 100., &mut g.journal);
+            let lost = 1000. - e.hp;
+            assert_eq!(
+                lost,
+                if elapsed <= 15 * HZ {
+                    100. + 25. * level as f32
+                } else {
+                    100.
+                }
+            );
+            record.push([elapsed as f32, lost]);
+        }
+        early.push(json!({"level":level,"elapsed_ticks_and_damage":record}));
+    }
+
+    let mut armor = Vec::new();
+    for level in [1, 5] {
+        let mut g = lab("reptiloid");
+        grant(&mut g, 5, level);
+        let limit = 5 * level;
+        let start = 100;
+        for i in 0..=limit {
+            g.tick = start + i;
+            g.before_combat();
+            let p = g.players.get_mut(&1).unwrap();
+            let lost = p.hit(g.tick, 1.);
+            assert!((lost - 100. / (110. + 4. * i as f32)).abs() < 0.00001);
+            assert_eq!(p.stats.armor_buffs.len(), (i + 1).min(limit) as usize);
+        }
+        let mut expiry = Vec::new();
+        for (elapsed, expected) in [(0, limit), (1, limit - 1), (2, limit - 2), (limit, 0)] {
+            g.tick = start + 4 * HZ + elapsed;
+            g.before_combat();
+            let p = g.players.get_mut(&1).unwrap();
+            assert_eq!(p.stats.armor_buffs.len(), expected as usize);
+            let armor = p.armor();
+            assert_eq!(armor, 10. + 4. * expected as f32);
+            expiry.push([g.tick as f32, armor]);
+        }
+        armor.push(json!({"level":level,"cap":limit,"expiry_tick_and_armor":expiry}));
+    }
+
+    let mut g = lab("reptiloid");
+    grant(&mut g, 7, 1);
+    g.enemies.clear();
+    g.map.rects.clear();
+    g.players.get_mut(&1).unwrap().x = 1800.;
+    g.players.get_mut(&1).unwrap().y = 1900.;
+    let mut adrenaline = Vec::new();
+    for (tick, hit, fast) in [
+        (1, false, false),
+        (2, true, true),
+        (100, true, true),
+        (129, false, true),
+        (227, false, true),
+        (228, false, false),
+    ] {
+        g.tick = tick - 1;
+        let cmd =
+            json!({"op":"input","seq":tick,"dx":1,"dy":0,"angle":0,"fire":false,"reload":false});
+        g.command(1, g.session, serde_json::from_value(cmd).unwrap())
+            .unwrap();
+        let p = g.players.get_mut(&1).unwrap();
+        let x = p.x;
+        if hit {
+            assert!(p.hit(tick, 10.) > 0.);
+        }
+        g.step();
+        let moved = g.players[&1].x - x;
+        let expected = 240. / HZ as f32 * if fast { 1. + 2. * 0.3 / 2.3 } else { 1. };
+        assert!(
+            (moved - expected).abs() < 0.001,
+            "tick {tick}: {moved} vs {expected}"
+        );
+        adrenaline.push(json!({"tick":tick,"hit":hit,"expected_fast":fast,"walk_distance":moved}));
+    }
+    evidence(
+        "common-combat-windows.json",
+        json!({"early":early,"adaptive_armor":armor,"adrenaline":adrenaline}),
+    );
+}
+
+#[test]
+fn common_ability_tradeoffs_change_both_actual_reuse_timers() {
+    fn input(g: &mut Game, seq: u32, shift: bool, secondary: bool) {
+        let cmd = json!({"op":"input","seq":seq,"dx":0,"dy":0,"angle":0,"fire":false,
+                        "reload":false,"shift":shift,"secondary":secondary});
+        g.command(1, g.session, serde_json::from_value(cmd).unwrap())
+            .unwrap();
+    }
+    let mut rows = Vec::new();
+    for (n, shift_ticks, secondary_ticks) in [(0, 256, 640), (15, 342, 320), (16, 128, 854)] {
+        let mut g = lab("reptiloid");
+        g.enemies.clear();
+        g.map.rects.clear();
+        if n > 0 {
+            g.command(
+                1,
+                g.session,
+                Level {
+                    player: 1,
+                    talent: format!("common.wave.{n:03}"),
+                    level: 1,
+                    prepare: false,
+                },
+            )
+            .unwrap();
+        }
+        input(&mut g, 1, true, true);
+        g.step();
+        assert_eq!(g.sweeps.len(), 1);
+        assert!(g.players[&1].dash_ticks > 0);
+        let mut timers = [(1 + shift_ticks, true), (1 + secondary_ticks, false)];
+        timers.sort_unstable();
+        let mut checked = Vec::new();
+        let mut seq = 2;
+        for (until, shift) in timers {
+            let at = |g: &Game| {
+                let p = &g.players[&1];
+                if shift {
+                    p.shift_until
+                } else {
+                    p.secondary_until
+                }
+            };
+            assert_eq!(at(&g), until);
+            g.tick = until - 2;
+            input(&mut g, seq, shift, !shift);
+            g.step();
+            assert_eq!(at(&g), until);
+            input(&mut g, seq + 1, shift, !shift);
+            g.step();
+            let next = until + if shift { shift_ticks } else { secondary_ticks };
+            assert_eq!(at(&g), next);
+            checked.push(json!({"shift":shift,"first_ready":until,"second_ready":next}));
+            seq += 2;
+        }
+        rows.push(json!({"id":n,"initial_shift_ticks":shift_ticks,"initial_secondary_ticks":secondary_ticks,
+            "actual_reuse":checked}));
+    }
+    evidence("common-ability-tradeoffs.json", json!(rows));
+}
+
+#[test]
+fn common_extra_choice_only_expands_wave_rewards_not_boss_or_shop() {
+    let count = |enhanced: bool, wave: u32, shop: bool| {
+        let mut g = room("campus", Mode::Campaign, 1);
+        if enhanced {
+            g.apply_card(1, "common.wave.009".into()).unwrap();
+        }
+        g.wave = wave;
+        if shop {
+            g.phase = "shop";
+            g.players.get_mut(&1).unwrap().wallet = 500;
+            g.command(
+                1,
+                g.session,
+                Buy {
+                    wave,
+                    tx: 1,
+                    price: 150,
+                    focus: "any".into(),
+                },
+            )
+            .unwrap();
+            assert_eq!(g.players[&1].wallet, 350);
+        } else {
+            g.rewards();
+            assert_eq!(g.phase, "reward");
+        }
+        let offer = g.players[&1].offer.as_ref().unwrap();
+        let distinct = offer
+            .choices
+            .iter()
+            .collect::<std::collections::BTreeSet<_>>();
+        assert_eq!(distinct.len(), offer.choices.len());
+        distinct.len()
+    };
+    let samples = [
+        [count(false, 1, false), count(true, 1, false)],
+        [count(false, 4, false), count(true, 4, false)],
+        [count(false, 4, true), count(true, 4, true)],
+    ];
+    assert_eq!(samples, [[3, 4], [5, 5], [3, 3]]);
+    evidence(
+        "common-extra-choice.json",
+        json!({"wave":samples[0],"boss":samples[1],"shop":samples[2]}),
+    );
+}
+
+#[test]
+fn common_fast_rescue_reduces_actual_cooperative_downed_time() {
+    let mut solo = lab("reptiloid");
+    assert_eq!(
+        solo.lab_level(1, 1, "common.wave.002", 1, false),
+        Err("ineligible")
+    );
+    let mut rows = Vec::new();
+    for (level, expected_ticks) in [(0, 160), (1, 124), (5, 64)] {
+        let mut g = room("campus", Mode::Sandbox, 2);
+        g.command(1, g.session, case("reptiloid")).unwrap();
+        g.enemies.clear();
+        g.map.rects.clear();
+        g.players.get_mut(&1).unwrap().spawn([1800., 2050.]);
+        g.players.get_mut(&2).unwrap().spawn([1840., 2050.]);
+        if level > 0 {
+            g.lab_level(1, 1, "common.wave.002", level, false).unwrap();
+        }
+        let p = g.players.get_mut(&2).unwrap();
+        assert!(p.hit(0, 10000.) > 0.);
+        assert_eq!(p.hp, 0.);
+        for seq in 1..=expected_ticks {
+            let cmd = json!({"op":"input","seq":seq,"dx":0,"dy":0,"angle":0,"fire":false,
+                        "reload":false,"interact":true});
+            g.command(1, g.session, serde_json::from_value(cmd).unwrap())
+                .unwrap();
+            g.step();
+            assert_eq!(
+                g.players[&2].hp > 0.,
+                seq == expected_ticks,
+                "level {level}, tick {seq}"
+            );
+        }
+        let p = &g.players[&2];
+        assert!((p.hp - p.max_hp as f32 * 0.4).abs() < 0.001);
+        assert!(
+            g.journal
+                .events
+                .iter()
+                .any(|e| e.kind == "revived" && e.actor == 1 && e.target == 2)
+        );
+        rows.push(json!({"level":level,"revived_at":g.tick,"returned_hp":p.hp}));
+    }
+    evidence("common-fast-rescue.json", json!(rows));
+}
+
+#[test]
+fn common_protective_shell_triples_an_actual_shift_barrier_and_costs_health() {
+    let run = |enhanced: bool| {
+        let mut g = room("campus", Mode::Sandbox, 6);
+        g.command(1, g.session, case("reptiloid")).unwrap();
+        g.enemies.clear();
+        g.map.rects.clear();
+        assert_eq!(
+            g.lab_level(1, 1, "common.wave.019", 1, false),
+            Err("ineligible")
+        );
+        if enhanced {
+            g.lab_level(1, 6, "common.wave.019", 1, false).unwrap();
+        }
+        let cmd = json!({"op":"input","seq":1,"dx":0,"dy":0,"angle":0,"fire":false,"reload":false,"shift":true});
+        g.command(6, g.session, serde_json::from_value(cmd).unwrap())
+            .unwrap();
+        g.step();
+        let p = g.players.get_mut(&6).unwrap();
+        let (max, barrier, hp) = (p.max_hp, p.protection.shield, p.hp);
+        assert!(p.hit(g.tick, 55.) > 0.);
+        (max, barrier, hp - p.hp, p.protection.shield)
+    };
+    let (base, shield, loss, reserve) = run(false);
+    let (enhanced, multiplied, saved, remaining) = run(true);
+    assert_eq!(shield, 25.);
+    assert_eq!(multiplied, 75.);
+    assert_eq!(enhanced, (base as f32 * 0.6).round() as u32);
+    assert!(loss > 0. && saved == 0. && reserve == 0. && remaining > 0.);
+    evidence(
+        "common-protective-shell.json",
+        json!({
+            "base":{"max_hp":base,"barrier":shield,"hp_loss":loss,"remaining_barrier":reserve},
+            "enhanced":{"max_hp":enhanced,"barrier":multiplied,"hp_loss":saved,"remaining_barrier":remaining}
+        }),
+    );
+}
+
+#[test]
 fn common_shop_series() {
     // Values transcribed from the design, independent of the loaded effects map.
     let values = [

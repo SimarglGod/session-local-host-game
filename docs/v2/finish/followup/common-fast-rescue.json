@@ -1,0 +1,17 @@
+[
+  {
+    "level": 0,
+    "returned_hp": 40.0,
+    "revived_at": 160
+  },
+  {
+    "level": 1,
+    "returned_hp": 40.0,
+    "revived_at": 124
+  },
+  {
+    "level": 5,
+    "returned_hp": 40.0,
+    "revived_at": 64
+  }
+]

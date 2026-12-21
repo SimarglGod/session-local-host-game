@@ -1,0 +1,258 @@
+{
+  "common.wave.003": [
+    {
+      "applied_damage": [
+        46.0,
+        40.0,
+        40.0
+      ],
+      "applied_hp": 100,
+      "applied_received": 20.0,
+      "control_damage": [
+        40.0,
+        40.0,
+        40.0
+      ],
+      "control_hp": 100,
+      "control_received": 20.0,
+      "level": 1,
+      "target_types": [
+        "ordinary",
+        "elite",
+        "boss"
+      ]
+    },
+    {
+      "applied_damage": [
+        82.0,
+        40.0,
+        40.0
+      ],
+      "applied_hp": 100,
+      "applied_received": 20.0,
+      "control_damage": [
+        40.0,
+        40.0,
+        40.0
+      ],
+      "control_hp": 100,
+      "control_received": 20.0,
+      "level": 7,
+      "target_types": [
+        "ordinary",
+        "elite",
+        "boss"
+      ]
+    },
+    {
+      "applied_damage": [
+        6040.0,
+        40.0,
+        40.0
+      ],
+      "applied_hp": 100,
+      "applied_received": 20.0,
+      "control_damage": [
+        40.0,
+        40.0,
+        40.0
+      ],
+      "control_hp": 100,
+      "control_received": 20.0,
+      "level": 1000,
+      "target_types": [
+        "ordinary",
+        "elite",
+        "boss"
+      ]
+    }
+  ],
+  "common.wave.004": [
+    {
+      "applied_damage": [
+        40.0,
+        48.0,
+        48.0
+      ],
+      "applied_hp": 100,
+      "applied_received": 20.0,
+      "control_damage": [
+        40.0,
+        40.0,
+        40.0
+      ],
+      "control_hp": 100,
+      "control_received": 20.0,
+      "level": 1,
+      "target_types": [
+        "ordinary",
+        "elite",
+        "boss"
+      ]
+    },
+    {
+      "applied_damage": [
+        40.0,
+        96.0,
+        96.0
+      ],
+      "applied_hp": 100,
+      "applied_received": 20.0,
+      "control_damage": [
+        40.0,
+        40.0,
+        40.0
+      ],
+      "control_hp": 100,
+      "control_received": 20.0,
+      "level": 7,
+      "target_types": [
+        "ordinary",
+        "elite",
+        "boss"
+      ]
+    },
+    {
+      "applied_damage": [
+        40.0,
+        8040.0,
+        8040.0
+      ],
+      "applied_hp": 100,
+      "applied_received": 20.0,
+      "control_damage": [
+        40.0,
+        40.0,
+        40.0
+      ],
+      "control_hp": 100,
+      "control_received": 20.0,
+      "level": 1000,
+      "target_types": [
+        "ordinary",
+        "elite",
+        "boss"
+      ]
+    }
+  ],
+  "common.wave.010": [
+    {
+      "applied_damage": [
+        38.0,
+        38.0,
+        38.0
+      ],
+      "applied_hp": 100,
+      "applied_received": 20.0,
+      "control_damage": [
+        40.0,
+        40.0,
+        40.0
+      ],
+      "control_hp": 100,
+      "control_received": 20.0,
+      "level": 1,
+      "target_types": [
+        "ordinary",
+        "elite",
+        "boss"
+      ]
+    }
+  ],
+  "common.wave.011": [
+    {
+      "applied_damage": [
+        70.0,
+        70.0,
+        70.0
+      ],
+      "applied_hp": 70,
+      "applied_received": 20.0,
+      "control_damage": [
+        40.0,
+        40.0,
+        40.0
+      ],
+      "control_hp": 100,
+      "control_received": 20.0,
+      "level": 1,
+      "target_types": [
+        "ordinary",
+        "elite",
+        "boss"
+      ]
+    }
+  ],
+  "common.wave.017": [
+    {
+      "applied_damage": [
+        30.0,
+        40.0,
+        90.0
+      ],
+      "applied_hp": 100,
+      "applied_received": 20.0,
+      "control_damage": [
+        40.0,
+        40.0,
+        40.0
+      ],
+      "control_hp": 100,
+      "control_received": 20.0,
+      "level": 1,
+      "target_types": [
+        "ordinary",
+        "elite",
+        "boss"
+      ]
+    }
+  ],
+  "common.wave.018": [
+    {
+      "applied_damage": [
+        70.0,
+        40.0,
+        30.0
+      ],
+      "applied_hp": 100,
+      "applied_received": 20.0,
+      "control_damage": [
+        40.0,
+        40.0,
+        40.0
+      ],
+      "control_hp": 100,
+      "control_received": 20.0,
+      "level": 1,
+      "target_types": [
+        "ordinary",
+        "elite",
+        "boss"
+      ]
+    }
+  ],
+  "common.wave.021": [
+    {
+      "applied_damage": [
+        120.0,
+        120.0,
+        120.0
+      ],
+      "applied_hp": 100,
+      "applied_received": 30.0,
+      "control_damage": [
+        40.0,
+        40.0,
+        40.0
+      ],
+      "control_hp": 100,
+      "control_received": 20.0,
+      "level": 1,
+      "target_types": [
+        "ordinary",
+        "elite",
+        "boss"
+      ]
+    }
+  ]
+}
