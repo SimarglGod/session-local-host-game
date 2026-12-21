@@ -92,7 +92,19 @@ impl Enemy {
         owner: u32,
         damage: f32,
         penetration: f32,
+        origin: (f32, &str, u32),
+        log: &mut Journal,
+    ) {
+        self.armored_hit_shared(now, owner, damage, penetration, origin, 1., log);
+    }
+    pub(super) fn armored_hit_shared(
+        &mut self,
+        now: u32,
+        owner: u32,
+        damage: f32,
+        penetration: f32,
         (shield_factor, attack, executor): (f32, &str, u32),
+        inherited_offense: f32,
         log: &mut Journal,
     ) {
         let armor = if self.elite {
@@ -118,7 +130,14 @@ impl Enemy {
                         .get_or_insert_with(|| StdRng::seed_from_u64(912)),
                     0.1,
                 );
-            damage * mult * if crit { 3. } else { 1. }
+            let critical = if crit { 3. } else { 1. };
+            if inherited_offense == 1. {
+                damage * mult * critical
+            } else {
+                // Inherit only the allowed share of the actual attack bonus.
+                // Keep the same critical roll stream as a normal impact.
+                damage * (1. + inherited_offense * (mult * critical - 1.))
+            }
         } else {
             damage
         };

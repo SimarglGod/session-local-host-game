@@ -1,0 +1,306 @@
+[
+  {
+    "name": "electric-return",
+    "id": 58,
+    "level": 0,
+    "initialTick": 0,
+    "targets": [],
+    "launches": [],
+    "stock": 3,
+    "hits": [
+      {
+        "actor": 110,
+        "amount": 0,
+        "kind": "telegraph",
+        "point": [
+          2065.828369140625,
+          2177.562744140625
+        ],
+        "target": 0,
+        "tick": 1
+      },
+      {
+        "actor": 111,
+        "amount": 0,
+        "kind": "telegraph",
+        "point": [
+          2075.81982421875,
+          2160
+        ],
+        "target": 0,
+        "tick": 7
+      },
+      {
+        "actor": 112,
+        "amount": 0,
+        "kind": "telegraph",
+        "point": [
+          2069.343994140625,
+          2133.505615234375
+        ],
+        "target": 0,
+        "tick": 15
+      },
+      {
+        "actor": 113,
+        "amount": 0,
+        "kind": "telegraph",
+        "point": [
+          2072.444091796875,
+          2180.282470703125
+        ],
+        "target": 0,
+        "tick": 29
+      },
+      {
+        "actor": 110,
+        "amount": 24.074073791503906,
+        "kind": "player_hit",
+        "point": [
+          2020,
+          2160
+        ],
+        "target": 1,
+        "tick": 62
+      },
+      {
+        "actor": 110,
+        "amount": 0,
+        "kind": "cancel",
+        "point": [
+          2065.828369140625,
+          2177.562744140625
+        ],
+        "target": 0,
+        "tick": 64
+      },
+      {
+        "actor": 111,
+        "amount": 24.074073791503906,
+        "kind": "player_hit",
+        "point": [
+          2020,
+          2160
+        ],
+        "target": 1,
+        "tick": 68
+      },
+      {
+        "actor": 111,
+        "amount": 0,
+        "kind": "cancel",
+        "point": [
+          2075.81982421875,
+          2160
+        ],
+        "target": 0,
+        "tick": 70
+      },
+      {
+        "actor": 112,
+        "amount": 24.074073791503906,
+        "kind": "player_hit",
+        "point": [
+          2020,
+          2160
+        ],
+        "target": 1,
+        "tick": 76
+      },
+      {
+        "actor": 112,
+        "amount": 0,
+        "kind": "cancel",
+        "point": [
+          2069.343994140625,
+          2133.505615234375
+        ],
+        "target": 0,
+        "tick": 78
+      },
+      {
+        "actor": 113,
+        "amount": 24.074073791503906,
+        "kind": "player_hit",
+        "point": [
+          2020,
+          2160
+        ],
+        "target": 1,
+        "tick": 90
+      },
+      {
+        "actor": 113,
+        "amount": 0,
+        "kind": "cancel",
+        "point": [
+          2072.444091796875,
+          2180.282470703125
+        ],
+        "target": 0,
+        "tick": 92
+      }
+    ],
+    "delta": {
+      "from": 4,
+      "to": 18,
+      "perTick": 0.2185857142857068
+    },
+    "firstPlayerDamage": {
+      "at": 62,
+      "hp": 75.92593
+    }
+  },
+  {
+    "name": "electric-return",
+    "id": 58,
+    "level": 1,
+    "initialTick": 1,
+    "targets": [],
+    "launches": [],
+    "stock": 3,
+    "hits": [
+      {
+        "actor": 110,
+        "amount": 0,
+        "kind": "telegraph",
+        "point": [
+          2065.828369140625,
+          2177.562744140625
+        ],
+        "target": 0,
+        "tick": 1
+      },
+      {
+        "actor": 111,
+        "amount": 0,
+        "kind": "telegraph",
+        "point": [
+          2075.81982421875,
+          2160
+        ],
+        "target": 0,
+        "tick": 7
+      },
+      {
+        "actor": 112,
+        "amount": 0,
+        "kind": "telegraph",
+        "point": [
+          2069.343994140625,
+          2133.505615234375
+        ],
+        "target": 0,
+        "tick": 15
+      },
+      {
+        "actor": 113,
+        "amount": 0,
+        "kind": "telegraph",
+        "point": [
+          2072.444091796875,
+          2180.282470703125
+        ],
+        "target": 0,
+        "tick": 29
+      },
+      {
+        "actor": 110,
+        "amount": 24.074073791503906,
+        "kind": "player_hit",
+        "point": [
+          2020,
+          2160
+        ],
+        "target": 1,
+        "tick": 62
+      },
+      {
+        "actor": 110,
+        "amount": 0,
+        "kind": "cancel",
+        "point": [
+          2065.828369140625,
+          2177.562744140625
+        ],
+        "target": 0,
+        "tick": 64
+      },
+      {
+        "actor": 111,
+        "amount": 24.074073791503906,
+        "kind": "player_hit",
+        "point": [
+          2020,
+          2160
+        ],
+        "target": 1,
+        "tick": 68
+      },
+      {
+        "actor": 111,
+        "amount": 0,
+        "kind": "cancel",
+        "point": [
+          2075.81982421875,
+          2160
+        ],
+        "target": 0,
+        "tick": 70
+      },
+      {
+        "actor": 112,
+        "amount": 24.074073791503906,
+        "kind": "player_hit",
+        "point": [
+          2020,
+          2160
+        ],
+        "target": 1,
+        "tick": 76
+      },
+      {
+        "actor": 112,
+        "amount": 0,
+        "kind": "cancel",
+        "point": [
+          2069.343994140625,
+          2133.505615234375
+        ],
+        "target": 0,
+        "tick": 78
+      },
+      {
+        "actor": 113,
+        "amount": 24.074073791503906,
+        "kind": "player_hit",
+        "point": [
+          2020,
+          2160
+        ],
+        "target": 1,
+        "tick": 90
+      },
+      {
+        "actor": 113,
+        "amount": 0,
+        "kind": "cancel",
+        "point": [
+          2072.444091796875,
+          2180.282470703125
+        ],
+        "target": 0,
+        "tick": 92
+      }
+    ],
+    "delta": {
+      "from": 4,
+      "to": 18,
+      "perTick": 0.2185857142857068
+    },
+    "firstPlayerDamage": {
+      "at": 62,
+      "hp": 75.92593
+    }
+  }
+]
