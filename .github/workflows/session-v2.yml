@@ -59,6 +59,8 @@ jobs:
       - run: node tests/node_modules/playwright/cli.js install chromium --only-shell
       - run: Expand-Archive -LiteralPath Session-v2-win64.zip -DestinationPath 'Проверка сборки'
       - run: node tests/finish-sheet.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+      - run: node tests/finish-patcher-dose.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+      - run: node tests/finish-patcher-magazines.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - run: node tests/v2.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - run: Get-FileHash -Algorithm SHA256 Session-v2-win64.zip
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
@@ -72,6 +74,8 @@ jobs:
           name: Session-v2-Windows-telemetry
           path: |
             tests/_browser/v2/eight-contexts.json
+            tests/_browser/patcher-dose/dose-q.json
+            tests/_browser/patcher-magazines/reload-hud.json
             paired-talents.json
           if-no-files-found: error
 
