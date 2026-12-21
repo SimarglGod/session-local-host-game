@@ -1,0 +1,552 @@
+[
+  {
+    "name": "none",
+    "cards": [],
+    "initialTick": 0,
+    "firstShot": [],
+    "drones": 0,
+    "orbitRadius": [],
+    "orbitMoved": [],
+    "shotCount": 0,
+    "loss": 0,
+    "missiles": 3,
+    "damage": 0,
+    "droneHits": []
+  },
+  {
+    "name": "base",
+    "cards": [
+      19
+    ],
+    "initialTick": 1,
+    "firstShot": [
+      44
+    ],
+    "drones": 2,
+    "orbitRadius": [
+      78.00008725854084,
+      77.99998774006306
+    ],
+    "orbitMoved": [
+      118.12469183625413,
+      118.12461007774802
+    ],
+    "shotCount": 2,
+    "loss": 26,
+    "missiles": 3,
+    "damage": 26,
+    "droneHits": [
+      {
+        "armor": 0,
+        "attack": "drone",
+        "executor": 107,
+        "hp": 13,
+        "kind": "impact",
+        "modified": 13,
+        "owner": 1,
+        "penetration": 0,
+        "raw": 13,
+        "resistance": 0,
+        "shield": 0,
+        "shield_before": 0,
+        "shield_bonus": 1,
+        "target": 106,
+        "tick": 52
+      },
+      {
+        "armor": 0,
+        "attack": "drone",
+        "executor": 108,
+        "hp": 13,
+        "kind": "impact",
+        "modified": 13,
+        "owner": 1,
+        "penetration": 0,
+        "raw": 13,
+        "resistance": 0,
+        "shield": 0,
+        "shield_before": 0,
+        "shield_bonus": 1,
+        "target": 106,
+        "tick": 66
+      }
+    ]
+  },
+  {
+    "name": "reserve",
+    "cards": [
+      19,
+      20
+    ],
+    "initialTick": 0,
+    "firstShot": [
+      43
+    ],
+    "drones": 3,
+    "orbitRadius": [
+      77.99996042793863,
+      78.0000515048546,
+      77.99999428108974
+    ],
+    "orbitMoved": [
+      120.58953622620005,
+      120.58971521257507,
+      120.58968524152473
+    ],
+    "shotCount": 3,
+    "loss": 39,
+    "missiles": 3,
+    "damage": 39,
+    "droneHits": [
+      {
+        "armor": 0,
+        "attack": "drone",
+        "executor": 107,
+        "hp": 13,
+        "kind": "impact",
+        "modified": 13,
+        "owner": 1,
+        "penetration": 0,
+        "raw": 13,
+        "resistance": 0,
+        "shield": 0,
+        "shield_before": 0,
+        "shield_bonus": 1,
+        "target": 106,
+        "tick": 51
+      },
+      {
+        "armor": 0,
+        "attack": "drone",
+        "executor": 108,
+        "hp": 13,
+        "kind": "impact",
+        "modified": 13,
+        "owner": 1,
+        "penetration": 0,
+        "raw": 13,
+        "resistance": 0,
+        "shield": 0,
+        "shield_before": 0,
+        "shield_bonus": 1,
+        "target": 106,
+        "tick": 59
+      },
+      {
+        "armor": 0,
+        "attack": "drone",
+        "executor": 109,
+        "hp": 13,
+        "kind": "impact",
+        "modified": 13,
+        "owner": 1,
+        "penetration": 0,
+        "raw": 13,
+        "resistance": 0,
+        "shield": 0,
+        "shield_before": 0,
+        "shield_bonus": 1,
+        "target": 106,
+        "tick": 65
+      }
+    ]
+  },
+  {
+    "name": "power",
+    "cards": [
+      19,
+      21
+    ],
+    "initialTick": 0,
+    "firstShot": [
+      43
+    ],
+    "drones": 2,
+    "orbitRadius": [
+      77.99996042793863,
+      77.99996042793863
+    ],
+    "orbitMoved": [
+      120.58953622620005,
+      120.58953622620005
+    ],
+    "shotCount": 2,
+    "loss": 31.199949999999944,
+    "missiles": 3,
+    "damage": 31.199951171875,
+    "droneHits": [
+      {
+        "armor": 0,
+        "attack": "drone",
+        "executor": 107,
+        "hp": 15.5999755859375,
+        "kind": "impact",
+        "modified": 15.600000381469727,
+        "owner": 1,
+        "penetration": 0,
+        "raw": 15.600000381469727,
+        "resistance": 0,
+        "shield": 0,
+        "shield_before": 0,
+        "shield_bonus": 1,
+        "target": 106,
+        "tick": 51
+      },
+      {
+        "armor": 0,
+        "attack": "drone",
+        "executor": 108,
+        "hp": 15.5999755859375,
+        "kind": "impact",
+        "modified": 15.600000381469727,
+        "owner": 1,
+        "penetration": 0,
+        "raw": 15.600000381469727,
+        "resistance": 0,
+        "shield": 0,
+        "shield_before": 0,
+        "shield_bonus": 1,
+        "target": 106,
+        "tick": 65
+      }
+    ]
+  },
+  {
+    "name": "cadence",
+    "cards": [
+      19,
+      22
+    ],
+    "initialTick": 0,
+    "firstShot": [
+      38
+    ],
+    "drones": 2,
+    "orbitRadius": [
+      77.99996042793863,
+      77.99996042793863
+    ],
+    "orbitMoved": [
+      120.58953622620005,
+      120.58953622620005
+    ],
+    "shotCount": 2,
+    "loss": 26,
+    "missiles": 3,
+    "damage": 26,
+    "droneHits": [
+      {
+        "armor": 0,
+        "attack": "drone",
+        "executor": 107,
+        "hp": 13,
+        "kind": "impact",
+        "modified": 13,
+        "owner": 1,
+        "penetration": 0,
+        "raw": 13,
+        "resistance": 0,
+        "shield": 0,
+        "shield_before": 0,
+        "shield_bonus": 1,
+        "target": 106,
+        "tick": 47
+      },
+      {
+        "armor": 0,
+        "attack": "drone",
+        "executor": 108,
+        "hp": 13,
+        "kind": "impact",
+        "modified": 13,
+        "owner": 1,
+        "penetration": 0,
+        "raw": 13,
+        "resistance": 0,
+        "shield": 0,
+        "shield_before": 0,
+        "shield_bonus": 1,
+        "target": 106,
+        "tick": 60
+      }
+    ]
+  },
+  {
+    "name": "multi",
+    "cards": [
+      19,
+      23
+    ],
+    "initialTick": 0,
+    "firstShot": [
+      43
+    ],
+    "drones": 2,
+    "orbitRadius": [
+      77.99996042793863,
+      77.99996042793863
+    ],
+    "orbitMoved": [
+      120.58953622620005,
+      120.58953622620005
+    ],
+    "shotCount": 4,
+    "loss": 52,
+    "missiles": 3,
+    "damage": 52,
+    "droneHits": [
+      {
+        "armor": 0,
+        "attack": "drone",
+        "executor": 107,
+        "hp": 13,
+        "kind": "impact",
+        "modified": 13,
+        "owner": 1,
+        "penetration": 0,
+        "raw": 13,
+        "resistance": 0,
+        "shield": 0,
+        "shield_before": 0,
+        "shield_bonus": 1,
+        "target": 106,
+        "tick": 51
+      },
+      {
+        "armor": 0,
+        "attack": "drone",
+        "executor": 108,
+        "hp": 13,
+        "kind": "impact",
+        "modified": 13,
+        "owner": 1,
+        "penetration": 0,
+        "raw": 13,
+        "resistance": 0,
+        "shield": 0,
+        "shield_before": 0,
+        "shield_bonus": 1,
+        "target": 106,
+        "tick": 51
+      },
+      {
+        "armor": 0,
+        "attack": "drone",
+        "executor": 109,
+        "hp": 13,
+        "kind": "impact",
+        "modified": 13,
+        "owner": 1,
+        "penetration": 0,
+        "raw": 13,
+        "resistance": 0,
+        "shield": 0,
+        "shield_before": 0,
+        "shield_bonus": 1,
+        "target": 106,
+        "tick": 65
+      },
+      {
+        "armor": 0,
+        "attack": "drone",
+        "executor": 110,
+        "hp": 13,
+        "kind": "impact",
+        "modified": 13,
+        "owner": 1,
+        "penetration": 0,
+        "raw": 13,
+        "resistance": 0,
+        "shield": 0,
+        "shield_before": 0,
+        "shield_bonus": 1,
+        "target": 106,
+        "tick": 65
+      }
+    ]
+  },
+  {
+    "name": "fused",
+    "cards": [
+      19,
+      24
+    ],
+    "initialTick": 0,
+    "firstShot": [
+      43
+    ],
+    "drones": 1,
+    "orbitRadius": [
+      77.99996042793863
+    ],
+    "orbitMoved": [
+      120.58953622620005
+    ],
+    "shotCount": 1,
+    "loss": 65,
+    "missiles": 3,
+    "damage": 65,
+    "droneHits": [
+      {
+        "armor": 0,
+        "attack": "drone",
+        "executor": 107,
+        "hp": 65,
+        "kind": "impact",
+        "modified": 65,
+        "owner": 1,
+        "penetration": 0,
+        "raw": 65,
+        "resistance": 0,
+        "shield": 0,
+        "shield_before": 0,
+        "shield_bonus": 1,
+        "target": 106,
+        "tick": 51
+      }
+    ]
+  },
+  {
+    "name": "odd",
+    "cards": [
+      19,
+      20,
+      24
+    ],
+    "initialTick": 1,
+    "firstShot": [
+      44
+    ],
+    "drones": 2,
+    "orbitRadius": [
+      78.00008725854084,
+      77.99998774006306
+    ],
+    "orbitMoved": [
+      118.12469183625413,
+      118.12461007774802
+    ],
+    "shotCount": 2,
+    "loss": 78,
+    "missiles": 3,
+    "damage": 78,
+    "droneHits": [
+      {
+        "armor": 0,
+        "attack": "drone",
+        "executor": 107,
+        "hp": 65,
+        "kind": "impact",
+        "modified": 65,
+        "owner": 1,
+        "penetration": 0,
+        "raw": 65,
+        "resistance": 0,
+        "shield": 0,
+        "shield_before": 0,
+        "shield_bonus": 1,
+        "target": 106,
+        "tick": 52
+      },
+      {
+        "armor": 0,
+        "attack": "drone",
+        "executor": 108,
+        "hp": 13,
+        "kind": "impact",
+        "modified": 13,
+        "owner": 1,
+        "penetration": 0,
+        "raw": 13,
+        "resistance": 0,
+        "shield": 0,
+        "shield_before": 0,
+        "shield_bonus": 1,
+        "target": 106,
+        "tick": 66
+      }
+    ]
+  },
+  {
+    "name": "right-no",
+    "cards": [
+      19
+    ],
+    "initialTick": 1,
+    "firstShot": [],
+    "drones": 2,
+    "orbitRadius": [
+      78.00008725854084,
+      77.99998774006306
+    ],
+    "orbitMoved": [
+      41.60733959111031,
+      41.60730360141077
+    ],
+    "shotCount": 0,
+    "loss": 480,
+    "missiles": 3,
+    "damage": 0,
+    "droneHits": []
+  },
+  {
+    "name": "right",
+    "cards": [
+      19,
+      25
+    ],
+    "initialTick": 0,
+    "firstShot": [
+      1
+    ],
+    "drones": 2,
+    "orbitRadius": [
+      77.99996042793863,
+      77.99996042793863
+    ],
+    "orbitMoved": [
+      45.2843605304301,
+      45.28436053043002
+    ],
+    "shotCount": 2,
+    "loss": 506,
+    "missiles": 3,
+    "damage": 26,
+    "droneHits": [
+      {
+        "armor": 0,
+        "attack": "drone",
+        "executor": 117,
+        "hp": 13,
+        "kind": "impact",
+        "modified": 13,
+        "owner": 1,
+        "penetration": 0,
+        "raw": 13,
+        "resistance": 0,
+        "shield": 0,
+        "shield_before": 0,
+        "shield_bonus": 1,
+        "target": 106,
+        "tick": 17
+      },
+      {
+        "armor": 0,
+        "attack": "drone",
+        "executor": 118,
+        "hp": 13,
+        "kind": "impact",
+        "modified": 13,
+        "owner": 1,
+        "penetration": 0,
+        "raw": 13,
+        "resistance": 0,
+        "shield": 0,
+        "shield_before": 0,
+        "shield_bonus": 1,
+        "target": 106,
+        "tick": 18
+      }
+    ]
+  }
+]
