@@ -1,0 +1,939 @@
+[
+  {
+    "name": "orbit",
+    "card": 68,
+    "enabled": false,
+    "from": 3,
+    "castSeen": 4,
+    "until": 169,
+    "hpBefore": 140,
+    "hpAfter": 140,
+    "roots": [
+      0,
+      0
+    ],
+    "shield": 0,
+    "orbs": 1,
+    "tailShield": 0,
+    "tailHp": 140,
+    "ringStarts": [],
+    "received": [],
+    "impacts": [
+      [
+        32,
+        "aura",
+        16
+      ]
+    ]
+  },
+  {
+    "name": "orbit",
+    "card": 68,
+    "enabled": true,
+    "from": 2,
+    "castSeen": 2,
+    "until": 168,
+    "hpBefore": 140,
+    "hpAfter": 140,
+    "roots": [
+      0,
+      0
+    ],
+    "shield": 0,
+    "orbs": 2,
+    "tailShield": 0,
+    "tailHp": 140,
+    "ringStarts": [],
+    "received": [],
+    "impacts": [
+      [
+        2,
+        "orb",
+        20
+      ],
+      [
+        32,
+        "aura",
+        16
+      ]
+    ]
+  },
+  {
+    "name": "overload-reserve",
+    "card": 69,
+    "enabled": false,
+    "from": 1,
+    "castSeen": 2,
+    "until": 167,
+    "hpBefore": 140,
+    "hpAfter": 140,
+    "roots": [
+      0,
+      0
+    ],
+    "shield": 0,
+    "orbs": 0,
+    "second": false,
+    "third": false,
+    "tailShield": 0,
+    "tailHp": 140,
+    "ringStarts": [],
+    "received": [],
+    "impacts": []
+  },
+  {
+    "name": "overload-reserve",
+    "card": 69,
+    "enabled": true,
+    "from": 2,
+    "castSeen": 2,
+    "until": 168,
+    "hpBefore": 140,
+    "hpAfter": 140,
+    "roots": [
+      0,
+      0
+    ],
+    "shield": 0,
+    "orbs": 0,
+    "second": true,
+    "third": false,
+    "tailShield": 0,
+    "tailHp": 140,
+    "ringStarts": [],
+    "received": [],
+    "impacts": []
+  },
+  {
+    "name": "overload-ring",
+    "card": 70,
+    "enabled": false,
+    "from": 2,
+    "castSeen": 2,
+    "until": 168,
+    "hpBefore": 140,
+    "hpAfter": 140,
+    "roots": [
+      0,
+      0
+    ],
+    "shield": 0,
+    "orbs": 0,
+    "tailShield": 0,
+    "tailHp": 140,
+    "ringStarts": [],
+    "received": [],
+    "impacts": [
+      [
+        32,
+        "aura",
+        16
+      ],
+      [
+        64,
+        "aura",
+        16
+      ],
+      [
+        96,
+        "aura",
+        16
+      ],
+      [
+        128,
+        "aura",
+        16
+      ],
+      [
+        160,
+        "aura",
+        16
+      ]
+    ]
+  },
+  {
+    "name": "overload-ring",
+    "card": 70,
+    "enabled": true,
+    "from": 1,
+    "castSeen": 2,
+    "until": 167,
+    "hpBefore": 140,
+    "hpAfter": 140,
+    "roots": [
+      0,
+      0
+    ],
+    "shield": 0,
+    "orbs": 0,
+    "tailShield": 0,
+    "tailHp": 140,
+    "ringStarts": [
+      64,
+      128
+    ],
+    "received": [],
+    "impacts": [
+      [
+        32,
+        "aura",
+        16
+      ],
+      [
+        64,
+        "aura",
+        16
+      ],
+      [
+        73,
+        "impact",
+        25
+      ],
+      [
+        96,
+        "aura",
+        16
+      ],
+      [
+        128,
+        "aura",
+        16
+      ],
+      [
+        137,
+        "impact",
+        25
+      ],
+      [
+        160,
+        "aura",
+        16
+      ]
+    ]
+  },
+  {
+    "name": "overload-guard",
+    "card": 71,
+    "enabled": false,
+    "from": 1,
+    "castSeen": 2,
+    "until": 167,
+    "hpBefore": 140,
+    "hpAfter": 140,
+    "roots": [
+      0,
+      0
+    ],
+    "shield": 0,
+    "orbs": 0,
+    "tailShield": 0,
+    "tailHp": 115.5298,
+    "ringStarts": [],
+    "received": [
+      [
+        20,
+        7.017543792724609
+      ],
+      [
+        72,
+        7.017543792724609
+      ],
+      [
+        124,
+        7.017543792724609
+      ],
+      [
+        176,
+        7.017543792724609
+      ]
+    ],
+    "impacts": [
+      [
+        32,
+        "aura",
+        16
+      ],
+      [
+        64,
+        "aura",
+        16
+      ],
+      [
+        96,
+        "aura",
+        16
+      ],
+      [
+        128,
+        "aura",
+        16
+      ],
+      [
+        160,
+        "aura",
+        16
+      ],
+      [
+        192,
+        "aura",
+        16
+      ]
+    ]
+  },
+  {
+    "name": "overload-guard",
+    "card": 71,
+    "enabled": true,
+    "from": 3,
+    "castSeen": 4,
+    "until": 169,
+    "hpBefore": 140,
+    "hpAfter": 140,
+    "roots": [
+      0,
+      0
+    ],
+    "shield": 0,
+    "orbs": 0,
+    "tailShield": 0,
+    "tailHp": 126.05612,
+    "ringStarts": [],
+    "received": [
+      [
+        20,
+        3.5087718963623047
+      ],
+      [
+        72,
+        3.5087718963623047
+      ],
+      [
+        124,
+        3.5087718963623047
+      ],
+      [
+        176,
+        7.017543792724609
+      ]
+    ],
+    "impacts": [
+      [
+        32,
+        "aura",
+        16
+      ],
+      [
+        64,
+        "aura",
+        16
+      ],
+      [
+        96,
+        "aura",
+        16
+      ],
+      [
+        128,
+        "aura",
+        16
+      ],
+      [
+        160,
+        "aura",
+        16
+      ],
+      [
+        192,
+        "aura",
+        16
+      ]
+    ]
+  },
+  {
+    "name": "duration",
+    "card": 72,
+    "enabled": false,
+    "from": 2,
+    "castSeen": 2,
+    "until": 130,
+    "hpBefore": 140,
+    "hpAfter": 140,
+    "roots": [
+      0,
+      0
+    ],
+    "shield": 0,
+    "orbs": 0,
+    "tailShield": 0,
+    "tailHp": 140,
+    "ringStarts": [],
+    "received": [],
+    "impacts": []
+  },
+  {
+    "name": "duration",
+    "card": 72,
+    "enabled": true,
+    "from": 1,
+    "castSeen": 2,
+    "until": 161,
+    "hpBefore": 140,
+    "hpAfter": 140,
+    "roots": [
+      0,
+      0
+    ],
+    "shield": 0,
+    "orbs": 0,
+    "tailShield": 0,
+    "tailHp": 140,
+    "ringStarts": [],
+    "received": [],
+    "impacts": []
+  },
+  {
+    "name": "speed",
+    "card": 73,
+    "enabled": false,
+    "from": 2,
+    "castSeen": 2,
+    "until": 130,
+    "hpBefore": 140,
+    "hpAfter": 140,
+    "roots": [
+      0,
+      0
+    ],
+    "shield": 0,
+    "orbs": 0,
+    "dx": 311.8511000000001,
+    "speed": 7.087525000000002,
+    "tailShield": 0,
+    "tailHp": 140,
+    "ringStarts": [],
+    "received": [],
+    "impacts": []
+  },
+  {
+    "name": "speed",
+    "card": 73,
+    "enabled": true,
+    "from": 2,
+    "castSeen": 2,
+    "until": 130,
+    "hpBefore": 140,
+    "hpAfter": 140,
+    "roots": [
+      0,
+      0
+    ],
+    "shield": 0,
+    "orbs": 0,
+    "dx": 346.5,
+    "speed": 7.875,
+    "tailShield": 0,
+    "tailHp": 140,
+    "ringStarts": [],
+    "received": [],
+    "impacts": []
+  },
+  {
+    "name": "shift-shield",
+    "card": 74,
+    "enabled": false,
+    "from": 1,
+    "castSeen": 2,
+    "until": 129,
+    "hpBefore": 140,
+    "hpAfter": 140,
+    "roots": [
+      0,
+      0
+    ],
+    "shield": 0,
+    "orbs": 0,
+    "tailShield": 0,
+    "tailHp": 132.98245,
+    "ringStarts": [],
+    "received": [
+      [
+        20,
+        7.017543792724609
+      ]
+    ],
+    "impacts": [
+      [
+        32,
+        "aura",
+        16
+      ]
+    ]
+  },
+  {
+    "name": "shift-shield",
+    "card": 74,
+    "enabled": true,
+    "from": 1,
+    "castSeen": 2,
+    "until": 129,
+    "hpBefore": 140,
+    "hpAfter": 140,
+    "roots": [
+      0,
+      0
+    ],
+    "shield": 30,
+    "orbs": 0,
+    "tailShield": 22.982456,
+    "tailHp": 140,
+    "ringStarts": [],
+    "received": [
+      [
+        20,
+        7.017543792724609
+      ]
+    ],
+    "impacts": [
+      [
+        32,
+        "aura",
+        16
+      ]
+    ]
+  },
+  {
+    "name": "heal",
+    "card": 75,
+    "enabled": false,
+    "from": 125,
+    "castSeen": 126,
+    "until": 253,
+    "hpBefore": 120.147354,
+    "hpAfter": 120.147354,
+    "roots": [
+      0,
+      0
+    ],
+    "shield": 0,
+    "orbs": 0,
+    "tailShield": 0,
+    "tailHp": 114.3298,
+    "ringStarts": [],
+    "received": [
+      [
+        20,
+        7.017543792724609
+      ],
+      [
+        72,
+        7.017543792724609
+      ],
+      [
+        124,
+        7.017543792724609
+      ],
+      [
+        176,
+        7.017543792724609
+      ]
+    ],
+    "impacts": [
+      [
+        32,
+        "aura",
+        16
+      ],
+      [
+        64,
+        "aura",
+        16
+      ],
+      [
+        96,
+        "aura",
+        16
+      ],
+      [
+        128,
+        "aura",
+        16
+      ],
+      [
+        160,
+        "aura",
+        16
+      ]
+    ]
+  },
+  {
+    "name": "heal",
+    "card": 75,
+    "enabled": true,
+    "from": 125,
+    "castSeen": 126,
+    "until": 253,
+    "hpBefore": 120.147354,
+    "hpAfter": 134.14735,
+    "roots": [
+      0,
+      0
+    ],
+    "shield": 0,
+    "orbs": 0,
+    "tailShield": 0,
+    "tailHp": 128.3298,
+    "ringStarts": [],
+    "received": [
+      [
+        20,
+        7.017543792724609
+      ],
+      [
+        72,
+        7.017543792724609
+      ],
+      [
+        124,
+        7.017543792724609
+      ],
+      [
+        176,
+        7.017543792724609
+      ]
+    ],
+    "impacts": [
+      [
+        32,
+        "aura",
+        16
+      ],
+      [
+        64,
+        "aura",
+        16
+      ],
+      [
+        96,
+        "aura",
+        16
+      ],
+      [
+        128,
+        "aura",
+        16
+      ],
+      [
+        160,
+        "aura",
+        16
+      ]
+    ]
+  },
+  {
+    "name": "cleanse",
+    "card": 76,
+    "enabled": false,
+    "from": 89,
+    "castSeen": 90,
+    "until": 217,
+    "hpBefore": 132.63158,
+    "hpAfter": 132.63158,
+    "roots": [
+      162,
+      162
+    ],
+    "shield": 0,
+    "orbs": 0,
+    "dx": 0,
+    "speed": 0,
+    "tailShield": 0,
+    "tailHp": 133.83157,
+    "ringStarts": [],
+    "received": [
+      [
+        88,
+        7.368420600891113
+      ]
+    ],
+    "impacts": []
+  },
+  {
+    "name": "cleanse",
+    "card": 76,
+    "enabled": true,
+    "from": 89,
+    "castSeen": 90,
+    "until": 217,
+    "hpBefore": 132.63158,
+    "hpAfter": 132.63158,
+    "roots": [
+      162,
+      0
+    ],
+    "shield": 0,
+    "orbs": 0,
+    "dx": 311.85109999999986,
+    "speed": 7.087524999999997,
+    "tailShield": 0,
+    "tailHp": 133.83157,
+    "ringStarts": [],
+    "received": [
+      [
+        88,
+        7.368420600891113
+      ]
+    ],
+    "impacts": []
+  },
+  {
+    "name": "echo",
+    "card": 77,
+    "enabled": false,
+    "from": 2,
+    "castSeen": 2,
+    "until": 130,
+    "hpBefore": 140,
+    "hpAfter": 140,
+    "roots": [
+      0,
+      0
+    ],
+    "shield": 0,
+    "orbs": 0,
+    "dx": 311.8511000000001,
+    "speed": 7.087525000000002,
+    "tailShield": 0,
+    "tailHp": 140,
+    "ringStarts": [],
+    "received": [],
+    "impacts": []
+  },
+  {
+    "name": "echo",
+    "card": 77,
+    "enabled": true,
+    "from": 2,
+    "castSeen": 2,
+    "until": 130,
+    "hpBefore": 140,
+    "hpAfter": 140,
+    "roots": [
+      0,
+      0
+    ],
+    "shield": 0,
+    "orbs": 0,
+    "dx": 311.8511000000001,
+    "speed": 7.087525000000002,
+    "tailShield": 0,
+    "tailHp": 140,
+    "ringStarts": [],
+    "received": [],
+    "impacts": [
+      [
+        32,
+        "impact",
+        8
+      ],
+      [
+        64,
+        "impact",
+        8
+      ],
+      [
+        96,
+        "impact",
+        8
+      ],
+      [
+        128,
+        "impact",
+        8
+      ]
+    ]
+  },
+  {
+    "name": "shift-reserve",
+    "card": 78,
+    "enabled": false,
+    "from": 1,
+    "castSeen": 2,
+    "until": 129,
+    "hpBefore": 140,
+    "hpAfter": 140,
+    "roots": [
+      0,
+      0
+    ],
+    "shield": 0,
+    "orbs": 0,
+    "second": false,
+    "third": false,
+    "tailShield": 0,
+    "tailHp": 140,
+    "ringStarts": [],
+    "received": [],
+    "impacts": []
+  },
+  {
+    "name": "shift-reserve",
+    "card": 78,
+    "enabled": true,
+    "from": 2,
+    "castSeen": 2,
+    "until": 130,
+    "hpBefore": 140,
+    "hpAfter": 140,
+    "roots": [
+      0,
+      0
+    ],
+    "shield": 0,
+    "orbs": 0,
+    "second": true,
+    "third": false,
+    "tailShield": 0,
+    "tailHp": 140,
+    "ringStarts": [],
+    "received": [],
+    "impacts": []
+  },
+  {
+    "name": "shift-guard",
+    "card": 79,
+    "enabled": false,
+    "from": 3,
+    "castSeen": 4,
+    "until": 131,
+    "hpBefore": 140,
+    "hpAfter": 140,
+    "roots": [
+      0,
+      0
+    ],
+    "shield": 0,
+    "orbs": 0,
+    "tailShield": 0,
+    "tailHp": 115.5298,
+    "ringStarts": [],
+    "received": [
+      [
+        20,
+        7.017543792724609
+      ],
+      [
+        72,
+        7.017543792724609
+      ],
+      [
+        124,
+        7.017543792724609
+      ],
+      [
+        176,
+        7.017543792724609
+      ]
+    ],
+    "impacts": [
+      [
+        32,
+        "aura",
+        16
+      ],
+      [
+        64,
+        "aura",
+        16
+      ],
+      [
+        96,
+        "aura",
+        16
+      ],
+      [
+        128,
+        "aura",
+        16
+      ],
+      [
+        160,
+        "aura",
+        16
+      ],
+      [
+        192,
+        "aura",
+        16
+      ]
+    ]
+  },
+  {
+    "name": "shift-guard",
+    "card": 79,
+    "enabled": true,
+    "from": 2,
+    "castSeen": 2,
+    "until": 130,
+    "hpBefore": 140,
+    "hpAfter": 140,
+    "roots": [
+      0,
+      0
+    ],
+    "shield": 0,
+    "orbs": 0,
+    "tailShield": 0,
+    "tailHp": 126.05612,
+    "ringStarts": [],
+    "received": [
+      [
+        20,
+        3.5087718963623047
+      ],
+      [
+        72,
+        3.5087718963623047
+      ],
+      [
+        124,
+        3.5087718963623047
+      ],
+      [
+        176,
+        7.017543792724609
+      ]
+    ],
+    "impacts": [
+      [
+        32,
+        "aura",
+        16
+      ],
+      [
+        64,
+        "aura",
+        16
+      ],
+      [
+        96,
+        "aura",
+        16
+      ],
+      [
+        128,
+        "aura",
+        16
+      ],
+      [
+        160,
+        "aura",
+        16
+      ],
+      [
+        192,
+        "aura",
+        16
+      ]
+    ]
+  }
+]
