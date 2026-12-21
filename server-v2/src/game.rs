@@ -519,6 +519,8 @@ pub struct Diagnostics {
 pub struct Game {
     #[cfg(test)]
     stage_times: [u64; 8],
+    #[cfg(test)]
+    bench_pusher: Option<[u64; 6]>,
     messages: Vec<Value>,
     message_id: u64,
     scenario: Option<lab::Scenario>,
@@ -559,6 +561,8 @@ impl Default for Game {
             map,
             #[cfg(test)]
             stage_times: [0; 8],
+            #[cfg(test)]
+            bench_pusher: None,
             scenario: None,
             messages: vec![],
             message_id: 0,

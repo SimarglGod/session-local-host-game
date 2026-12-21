@@ -33,6 +33,9 @@ fn trial(
     mut observe: impl FnMut(&mut Game, f64),
 ) -> Value {
     let mut g = room("campus", Mode::Sandbox, players);
+    if std::env::var_os("PROFILE_PUSHER").is_some() {
+        g.bench_pusher = Some([0; 6]);
+    }
     if !stacked {
         let case=serde_json::from_value(json!({"map":"campus","count":0,"wave":20,"difficulty":1,"seed":211,"enemy":"reptiloid"})).unwrap();
         g.experiment(1, case).unwrap();
@@ -302,6 +305,7 @@ fn profile_stages() {
     assert!(!cfg!(debug_assertions));
     let mut stages: [Vec<f64>; 8] = Default::default();
     let mut points = vec![];
+    let mut pusher_stages: [Vec<f64>; 6] = Default::default();
     let seconds = std::env::var("PROFILE_SECONDS").map_or(16, |v| v.parse().unwrap());
     let mut digest = 0u64;
     let report = run_observed(8, 500, 5000, seconds, |g, us| {
@@ -312,6 +316,11 @@ fn profile_stages() {
             sum += v;
         }
         stages[7].push((us - sum).max(0.));
+        if let Some(times) = g.bench_pusher {
+            for (bucket, ns) in pusher_stages.iter_mut().zip(times) {
+                bucket.push(ns as f64 / 1000.);
+            }
+        }
         // Compare every newly recorded event, in order, independently of timing.
         for e in g
             .journal
@@ -346,12 +355,26 @@ fn profile_stages() {
         "other",
     ];
     let times: BTreeMap<_, _> = names.into_iter().zip(stages.map(stats)).collect();
+    let names = [
+        "setup_and_pull",
+        "fronts",
+        "aftershocks",
+        "impulses",
+        "marks",
+        "rifts_and_cleanup",
+    ];
+    let pusher: BTreeMap<_, _> = names
+        .into_iter()
+        .zip(pusher_stages)
+        .filter(|(_, times)| !times.is_empty())
+        .map(|(name, times)| (name, stats(times)))
+        .collect();
     if let Some(dir) = std::env::var_os("FINISH_EVIDENCE") {
         let path = std::path::PathBuf::from(dir).join("stages.json");
         std::fs::write(
             path,
             serde_json::to_string_pretty(
-                &json!({"seed":211,"report":report,"stages_us":times,"points":points}),
+                &json!({"seed":211,"report":report,"stages_us":times,"points":points,"pusher_stages_us":pusher}),
             )
             .unwrap()
                 + "\n",

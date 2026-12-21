@@ -531,6 +531,18 @@ fn pusher_hostile(e: &Enemy, now: u32) -> bool {
 
 impl Game {
     pub(super) fn pusher(&mut self) {
+        #[cfg(test)]
+        let mut phase = self.bench_pusher.is_some().then(std::time::Instant::now);
+        #[cfg(test)]
+        macro_rules! checkpoint {
+            ($index:expr) => {
+                if let (Some(at), Some(times)) = (phase.as_mut(), self.bench_pusher.as_mut()) {
+                    let end = std::time::Instant::now();
+                    times[$index] = end.duration_since(*at).as_nanos() as u64;
+                    *at = end;
+                }
+            };
+        }
         let now = self.tick;
         let f = &mut self.field;
         let Some(p) = self.players.values_mut().find(|p| p.class == Some(6)) else {
@@ -606,6 +618,8 @@ impl Game {
             mask.as_ref()
                 .map_or_else(|| self.map.free(x, y, 2.), |m| m.free(&self.map, x, y, 2.))
         };
+        #[cfg(test)]
+        checkpoint!(0);
         for mut w in f.fronts.drain(..) {
             if w.start > now {
                 fronts.push(w);
@@ -801,6 +815,8 @@ impl Game {
                 fronts.push(tail);
             }
         }
+        #[cfg(test)]
+        checkpoint!(1);
         if canceled {
             self.bullets.retain(|b| b.expires != 0);
         }
@@ -822,6 +838,8 @@ impl Game {
                 });
             }
         }
+        #[cfg(test)]
+        checkpoint!(2);
         for (id, mut force) in std::mem::take(&mut p.physics.forces) {
             if force.end <= now {
                 continue;
@@ -914,6 +932,8 @@ impl Game {
                 p.physics.forces.insert(id, force);
             }
         }
+        #[cfg(test)]
+        checkpoint!(3);
         p.physics.scratch = std::mem::replace(&mut f.fronts, fronts);
         marks.extend(std::mem::take(&mut p.physics.reflected));
         while let Some((id, source)) = marks.pop_front() {
@@ -975,6 +995,8 @@ impl Game {
                 }
             }
         }
+        #[cfg(test)]
+        checkpoint!(4);
         if now % HZ == 0 && p.legend(5) > 0 {
             for old in std::mem::take(&mut f.rifts) {
                 for mut disk in old.parts {
@@ -1071,6 +1093,8 @@ impl Game {
             }
         }
         self.spatial.rebuild(&self.enemies);
+        #[cfg(test)]
+        checkpoint!(5);
     }
 }
 #[cfg(test)]
