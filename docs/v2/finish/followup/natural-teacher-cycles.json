@@ -1,0 +1,268 @@
+{
+  "cycles": [
+    {
+      "exam_casts": [],
+      "formations": [
+        193,
+        961
+      ],
+      "peak_owned_shots": 17,
+      "peak_owned_zones": 1,
+      "teacher": "shizik",
+      "ticks": 1024
+    },
+    {
+      "exam_casts": [],
+      "formations": [
+        193,
+        961
+      ],
+      "peak_owned_shots": 25,
+      "peak_owned_zones": 3,
+      "teacher": "pryanik",
+      "ticks": 1024
+    },
+    {
+      "exam_casts": [],
+      "formations": [
+        193,
+        961
+      ],
+      "peak_owned_shots": 12,
+      "peak_owned_zones": 5,
+      "teacher": "nadoeda",
+      "ticks": 1024
+    },
+    {
+      "exam_casts": [],
+      "formations": [
+        193,
+        961
+      ],
+      "peak_owned_shots": 31,
+      "peak_owned_zones": 1,
+      "teacher": "starets",
+      "ticks": 1024
+    },
+    {
+      "exam_casts": [],
+      "formations": [
+        193,
+        961
+      ],
+      "peak_owned_shots": 45,
+      "peak_owned_zones": 8,
+      "teacher": "bezumets",
+      "ticks": 1024
+    },
+    {
+      "exam_casts": [],
+      "formations": [
+        193,
+        961
+      ],
+      "peak_owned_shots": 33,
+      "peak_owned_zones": 2,
+      "teacher": "svinomatka",
+      "ticks": 1024
+    },
+    {
+      "exam_casts": [],
+      "formations": [
+        193,
+        961
+      ],
+      "peak_owned_shots": 54,
+      "peak_owned_zones": 6,
+      "teacher": "demon",
+      "ticks": 1024
+    },
+    {
+      "exam_casts": [],
+      "formations": [
+        193,
+        961
+      ],
+      "peak_owned_shots": 54,
+      "peak_owned_zones": 1,
+      "teacher": "samorodok",
+      "ticks": 1024
+    },
+    {
+      "exam_casts": [
+        [
+          1,
+          0
+        ],
+        [
+          65,
+          7
+        ],
+        [
+          129,
+          14
+        ],
+        [
+          193,
+          1
+        ],
+        [
+          257,
+          8
+        ],
+        [
+          449,
+          3
+        ],
+        [
+          513,
+          10
+        ],
+        [
+          577,
+          17
+        ],
+        [
+          641,
+          4
+        ],
+        [
+          705,
+          11
+        ],
+        [
+          769,
+          18
+        ],
+        [
+          897,
+          6
+        ],
+        [
+          961,
+          13
+        ],
+        [
+          1025,
+          0
+        ],
+        [
+          1089,
+          7
+        ],
+        [
+          1153,
+          14
+        ],
+        [
+          1217,
+          1
+        ],
+        [
+          1281,
+          8
+        ],
+        [
+          1345,
+          9
+        ],
+        [
+          1409,
+          16
+        ],
+        [
+          1473,
+          3
+        ],
+        [
+          1537,
+          10
+        ],
+        [
+          1601,
+          17
+        ],
+        [
+          1793,
+          12
+        ],
+        [
+          1857,
+          19
+        ],
+        [
+          1921,
+          6
+        ],
+        [
+          1985,
+          13
+        ],
+        [
+          2049,
+          0
+        ],
+        [
+          2113,
+          7
+        ],
+        [
+          2241,
+          15
+        ],
+        [
+          2305,
+          2
+        ],
+        [
+          2369,
+          9
+        ],
+        [
+          2433,
+          16
+        ],
+        [
+          2497,
+          3
+        ],
+        [
+          2561,
+          10
+        ],
+        [
+          2625,
+          17
+        ],
+        [
+          2689,
+          18
+        ],
+        [
+          2753,
+          5
+        ],
+        [
+          2817,
+          12
+        ],
+        [
+          2881,
+          19
+        ],
+        [
+          2945,
+          6
+        ]
+      ],
+      "formations": [],
+      "peak_owned_shots": 40,
+      "peak_owned_zones": 12,
+      "teacher": "chistoe_zlo",
+      "ticks": 3136
+    }
+  ],
+  "hz": 64,
+  "map": "campus",
+  "seed": 211
+}

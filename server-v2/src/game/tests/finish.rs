@@ -78,6 +78,96 @@ fn teacher_formations_and_cleanup() {
     assert!(g.threats.iter().any(|a| a.source == other));
 }
 #[test]
+fn natural_teacher_cycles_keep_distinct_formations_and_exam_schedule() {
+    let mut rows = Vec::new();
+    for (profile, key) in [
+        ("shizik", "antilev"),
+        ("pryanik", "much"),
+        ("nadoeda", "tracemode"),
+        ("starets", "recursion"),
+        ("bezumets", "elecnode"),
+        ("svinomatka", "dbduplicate"),
+        ("demon", "nnet"),
+        ("samorodok", "admin"),
+        ("chistoe_zlo", ""),
+    ] {
+        let mut g = lab(profile);
+        let source = g.enemies[0].id;
+        let p = g.players.get_mut(&1).unwrap();
+        p.spawn([1800., 2050.]);
+        p.max_hp = 10_000;
+        p.hp = 10_000.;
+        for o in &mut g.objectives {
+            o.max_hp = 100_000.;
+            o.hp = o.max_hp;
+        }
+        let mut max_shots = 0;
+        let mut max_zones = 0;
+        let mut formation = false;
+        let ticks = if key.is_empty() { 49 * HZ } else { 16 * HZ };
+        for _ in 0..ticks {
+            g.step();
+            max_shots = max_shots.max(g.bullets.iter().filter(|b| b.owner == source).count());
+            max_zones = max_zones.max(g.threats.iter().filter(|t| t.source == source).count());
+            formation |= g.enemies.iter().any(|e| e.art == key && e.weight == 0);
+        }
+        assert_eq!(g.tick, ticks);
+        assert!(max_shots > 0 && max_zones > 0, "{profile}");
+        let report = g.lab_report(1, g.session).unwrap();
+        let events = report["events"].as_array().unwrap();
+        let tick = |e: &Value| e["tick"].as_u64().unwrap() as u32;
+        let formations: Vec<_> = events
+            .iter()
+            .filter(|e| e["kind"] == "formation")
+            .map(tick)
+            .collect();
+        let casts: Vec<_> = events
+            .iter()
+            .filter(|e| e["kind"] == "exam_cast")
+            .map(|e| [tick(e), e["target"].as_u64().unwrap() as u32])
+            .collect();
+        if key.is_empty() {
+            assert!(formations.is_empty());
+            let mut cursor = 0;
+            for (group, size) in [5, 6, 7, 5, 6, 7, 5].into_iter().enumerate() {
+                let pattern = &casts[cursor..cursor + size];
+                for (offset, cast) in pattern.iter().enumerate() {
+                    assert_eq!(cast[0], (group as u32 * 7 + offset as u32) * HZ + 1);
+                }
+                cursor += size;
+            }
+            assert_eq!(casts.len(), cursor);
+            let kinds: std::collections::BTreeSet<_> = casts.iter().map(|c| c[1]).collect();
+            assert_eq!(
+                kinds.into_iter().collect::<Vec<_>>(),
+                (0..20).collect::<Vec<_>>()
+            );
+        } else {
+            assert_eq!(formations, [3 * HZ + 1, 15 * HZ + 1], "{profile}");
+            assert!(formation, "{profile} did not produce {key}");
+            assert!(casts.is_empty());
+        }
+        g.enemies.iter_mut().find(|e| e.id == source).unwrap().hp = 0.;
+        g.step();
+        assert!(
+            g.enemies
+                .iter()
+                .all(|e| e.id != source && e.motion.brain.teacher != source)
+        );
+        assert!(g.threats.iter().all(|t| t.source != source));
+        assert!(g.bullets.iter().all(|b| b.owner != source));
+        rows.push(
+            json!({"teacher":profile,"ticks":ticks,"peak_owned_shots":max_shots,
+            "peak_owned_zones":max_zones,"formations":formations,"exam_casts":casts}),
+        );
+    }
+    evidence(
+        "natural-teacher-cycles.json",
+        json!({"hz":HZ,"seed":211,"map":"campus","cycles":rows}),
+    );
+}
+
+#[test]
 fn homework_pulse_tracks_its_source_and_does_not_stack() {
     fn setup(second: bool) -> Game {
         let mut g = lab("homework");
