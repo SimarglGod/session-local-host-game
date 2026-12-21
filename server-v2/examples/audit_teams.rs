@@ -19,6 +19,7 @@ enum Policy {
     TwinLane,
     TwinCleanup,
     WithoutInfiniteCompiler,
+    WithoutArmyVolley,
 }
 impl Policy {
     fn parse(name: &str) -> Self {
@@ -27,6 +28,7 @@ impl Policy {
             "twin-lane" => Self::TwinLane,
             "twin-cleanup" => Self::TwinCleanup,
             "without-infinite-compiler" => Self::WithoutInfiniteCompiler,
+            "without-army-volley" => Self::WithoutArmyVolley,
             _ => panic!("unknown audit policy: {name}"),
         }
     }
@@ -47,7 +49,36 @@ impl Policy {
 
     fn avoids(self, key: &str) -> bool {
         self == Self::WithoutInfiniteCompiler && key == "compiler.boss.001"
+            || self == Self::WithoutArmyVolley && army_volley(key)
     }
+}
+
+fn army_volley(key: &str) -> bool {
+    matches!(
+        key,
+        "orchestrator.wave.013" | "orchestrator.wave.020" | "orchestrator.wave.041"
+    )
+}
+
+#[test]
+fn denying_army_volley_cards_uses_other_real_offers_when_available() {
+    let list = [
+        json!("orchestrator.wave.013"),
+        json!("orchestrator.wave.020"),
+        json!("orchestrator.wave.041"),
+        json!("orchestrator.wave.080"),
+    ];
+    let score = |key: &str| if army_volley(key) { 2 } else { 1 };
+    assert!(army_volley(choose(&list, Policy::Baseline, score)));
+    assert_eq!(
+        choose(&list, Policy::WithoutArmyVolley, score),
+        "orchestrator.wave.080"
+    );
+    assert!(army_volley(choose(
+        &list[..3],
+        Policy::WithoutArmyVolley,
+        score
+    )));
 }
 
 fn choose<'a>(cards: &'a [Value], policy: Policy, score: impl Fn(&str) -> u32) -> &'a str {
@@ -409,6 +440,29 @@ fn exam_audit_counts_overlapping_snapshots_once() {
     assert_eq!(result["by_owner"][1]["credited_damage"].as_f64(), Some(7.));
 }
 
+// A wall-clock sample of the authoritative step alone. The real audit still
+// takes its usual snapshots and uses exactly the same commands and seeds.
+fn step_distribution(mut nanos: Vec<u64>) -> Value {
+    nanos.sort_unstable();
+    let percentile =
+        |p: usize| nanos[(nanos.len() * p).div_ceil(100).saturating_sub(1)] as f64 / 1000.;
+    json!({
+        "ticks":nanos.len(),
+        "p50_us":percentile(50), "p95_us":percentile(95), "p99_us":percentile(99),
+        "max_us":percentile(100),
+        "over_64hz_budget":nanos.iter().filter(|&&n| n > 1_000_000_000 / HZ as u64).count(),
+    })
+}
+
+#[test]
+fn authoritative_profile_uses_nearest_rank_and_the_unrounded_tick_budget() {
+    let v = step_distribution(vec![16_000_000, 15_625_001, 15_625_000, 1_000]);
+    assert_eq!(v["ticks"], 4);
+    assert_eq!(v["p50_us"], 15625.);
+    assert_eq!(v["p95_us"], 16000.);
+    assert_eq!(v["over_64hz_budget"], 2);
+}
+
 fn campaign(
     map: &str,
     party: &[&str],
@@ -445,6 +499,11 @@ fn campaign(
     let mut votes = 0;
     let mut choices = 0;
     let mut infinite_offers = 0;
+    let (mut volley_offers, mut volley_choices) = (0, 0);
+    let mut measured_steps: Option<BTreeMap<u32, Vec<u64>>> =
+        std::env::var_os("SESSION_AUDIT_STEP_PROFILE")
+            .is_some()
+            .then(BTreeMap::new);
     let mut infinite_choices = 0;
     let mut side = 0;
     let mut exam = ExamAudit::default();
@@ -518,6 +577,9 @@ fn campaign(
                     let best = choose(cards, policy, |k| priority(k, hp));
                     infinite_offers += cards.iter().any(|k| k == "compiler.boss.001") as u32;
                     infinite_choices += (best == "compiler.boss.001") as u32;
+                    volley_offers +=
+                        cards.iter().any(|k| k.as_str().is_some_and(army_volley)) as u32;
+                    volley_choices += army_volley(best) as u32;
                     choices += 1;
                     Command::Choose {
                         offer: row["offer"]["id"].as_u64().unwrap() as u32,
@@ -646,7 +708,14 @@ fn campaign(
                 g.command(id, g.session, input).unwrap();
             }
         }
-        g.step();
+        if let Some(steps) = measured_steps.as_mut().filter(|_| g.phase == "practice") {
+            let at = std::time::Instant::now();
+            g.step();
+            let elapsed = at.elapsed().as_nanos() as u64;
+            steps.entry(wave).or_default().push(elapsed);
+        } else {
+            g.step();
+        }
         if inspect && g.phase == "practice" {
             let (active, pending, remaining) = g.offline_enemy_census();
             if census_gap.is_none() && active + pending != remaining as usize {
@@ -712,6 +781,20 @@ fn campaign(
         let mut result = json!({"map":map,"difficulty":difficulty,"size":size,"phase":g.phase,"wave":g.wave,"tick":g.tick,"kills":kills,"wave_ticks":waves,
         "projects":g.run.projects,"votes":votes,"purchases":purchases,"choices":choices,"objective_hp":goals});
         result["compiler_infinite"] = json!({"offered":infinite_offers,"chosen":infinite_choices});
+        if std::env::var_os("SESSION_AUDIT_VOLLEY_SUMMARY").is_some() {
+            let cards: serde_json::Map<String, Value> = final_state["players"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .flat_map(|p| p["levels"].as_object().into_iter().flatten())
+                .filter(|(key, _)| army_volley(key))
+                .map(|(key, value)| (key.clone(), value.clone()))
+                .collect();
+            result["army_volley"] = json!({
+                "offered":volley_offers,"chosen":volley_choices,"final_levels":cards,
+            });
+        }
+
         if diagnostics {
             if g.wave == 36 {
                 exam.sample(&final_state);
@@ -739,6 +822,23 @@ fn campaign(
                     json!({"wave_at_sample":wave,"player":id,"source":source,"hits":hits,"hp_lost":lost})).collect();
                 result["player_trace"] = json!({"damage":damage,"downs":steps.downs});
             }
+        }
+        if let Some(steps) = measured_steps {
+            let total = steps
+                .values()
+                .flat_map(|samples| samples.iter().copied())
+                .collect::<Vec<_>>();
+            let summary = (!total.is_empty()).then(|| step_distribution(total));
+            let per_wave = steps
+                .into_iter()
+                .map(|(wave, nanos)| {
+                    let mut row = step_distribution(nanos);
+                    row["wave"] = json!(wave);
+                    row
+                })
+                .collect::<Vec<_>>();
+            result["authoritative_step"] = json!({"summary":summary,"waves":per_wave,
+                "only_game_step":true,"network_and_browser_included":false});
         }
         if let Some(data) = trace.result() {
             result["exam_trace"] = data;
