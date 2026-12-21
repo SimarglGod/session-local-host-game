@@ -86,7 +86,7 @@ pub(super) struct Field {
     pub drones: Vec<arsenal::Drone>,
     pub lines: Vec<Line>,
     #[serde(skip)]
-    pub graph_links: Vec<profiles::GraphLink>,
+    pub enemy_links: Vec<profiles::EnemyLink>,
     pub blueprints: Vec<(f32, f32, u32, u32)>,
     pub strikes: Vec<squad::Strike>,
     pub plasma: BTreeMap<u32, u32>,

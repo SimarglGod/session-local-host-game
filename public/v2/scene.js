@@ -221,6 +221,12 @@ const Scene = (() => {
     // Normalize the alpha of dense fans, keeping every visible segment.
     const arcs=f.lines.length>128?f.lines.reduce((n,l)=>n+(l.kind==='arc'),0):0;
     for(const l of f.lines){
+      if(l.kind==='electric_link_warning'||l.kind==='electric_link'){
+        const active=l.kind==='electric_link',ink=active?'#ff8bdf':'#c3a6ff';
+        segment(...l.start,...l.end,2*l.width,ink,active?0.31:0.18);
+        segment(...l.start,...l.end,active?3:2,ink,active?0.92:0.65);
+        continue;
+      }
       if(l.kind==='graph_warning'||l.kind==='graph_link'){
         const active=l.kind==='graph_link',ink=active?'#ff536e':'#ffb275';
         segment(...l.start,...l.end,2*l.width,ink,active?0.28:0.18);

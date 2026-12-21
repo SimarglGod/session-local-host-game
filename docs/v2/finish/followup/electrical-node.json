@@ -1,0 +1,14 @@
+{
+  "first_endpoint": [
+    1780,
+    1900
+  ],
+  "hit_tick": 99,
+  "hp_lost": 6.363639831542969,
+  "second_endpoint": [
+    1920.0,
+    1900.0
+  ],
+  "second_warning": 243,
+  "warning": 76
+}

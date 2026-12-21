@@ -910,10 +910,13 @@ async function seriesDivisionCue(url){
       fs.writeFileSync(join(out,'integral-charge-cue.json'),JSON.stringify(observed,null,2)+'\n');
       console.log('PASS Integral charge ring rendered in WebGL before the attack');
     }
-    if(process.env.SESSION_GRAPH_CUE==='1'){
-      const from=await page.evaluate(()=>{
+    for(const profile of [
+      {flag:'SESSION_GRAPH_CUE',enemy:'graph',count:1,required:'graphnode',link:'graph_link',warningColor:'#ffb275',activeColor:'#ff536e',file:'graph-danger-visual.json'},
+      {flag:'SESSION_ELECTRIC_LINK_CUE',enemy:'elecnode',count:2,required:'elecnode',link:'electric_link',warningColor:'#c3a6ff',activeColor:'#ff8bdf',file:'electrical-node-visual.json'}
+    ].filter(x=>process.env[x.flag]==='1')){
+      const from=await page.evaluate(({warningColor,activeColor,enemy,count})=>{
         const render=G.render, spr=render.spr;
-        const colors=new Map([[render.col('#ffb275'),'warning'],[render.col('#ff536e'),'active']]);
+        const colors=new Map([[render.col(warningColor),'warning'],[render.col(activeColor),'active']]);
         window.graphCueSeen={};
         render.spr=function(tile,x,y,w,h,angle,tint,alpha,...rest){
           const kind=colors.get(tint);
@@ -922,22 +925,22 @@ async function seriesDivisionCue(url){
           }
           return spr.call(this,tile,x,y,w,h,angle,tint,alpha,...rest);
         };
-        command('scenario',{case:{map:'campus',count:1,enemy:'graph',wave:1,seed:211,difficulty:1}});
+        command('scenario',{case:{map:'campus',count,enemy,wave:1,seed:211,difficulty:1}});
         return state.session;
-      });
-      const witness=await page.waitForFunction(from=>{
+      },profile);
+      const witness=await page.waitForFunction(({from,link,required})=>{
         if(state.session<=from)return false;
-        const cue=state.field.lines.find(l=>l.kind==='graph_link');
+        const cue=state.field.lines.find(l=>l.kind===link);
         const {warning,active}=window.graphCueSeen;
-        return cue&&warning&&active&&state.enemies.some(e=>e.art==='graphnode')&&{cue,warning,active};
-      },from);
+        return cue&&warning&&active&&state.enemies.some(e=>e.art===required)&&{cue,warning,active};
+      },{from,...profile});
       const observed=await witness.jsonValue();
       await witness.dispose();
       assert.equal(await page.evaluate(()=>G.render.mode),'webgl2');
       assert.ok(observed.warning.tick<observed.active.tick);
       assert.deepEqual(errors,[]);
-      fs.writeFileSync(join(out,'graph-danger-visual.json'),JSON.stringify(observed,null,2)+'\n');
-      console.log('PASS Graph warning precedes hostile link drawing in WebGL');
+      fs.writeFileSync(join(out,profile.file),JSON.stringify(observed,null,2)+'\n');
+      console.log('PASS '+profile.enemy+' warning precedes hostile link drawing in WebGL');
     }
     if(process.env.SESSION_RANDOM_CUE==='1'){
       const from=await page.evaluate(()=>{

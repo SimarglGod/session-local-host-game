@@ -805,6 +805,75 @@ fn integral_charges_before_releasing_a_ring_and_a_following_single_strike() {
 }
 
 #[test]
+fn electrical_node_uses_nearest_live_endpoint_and_no_projectiles() {
+    let mut g = lab("elecnode");
+    g.map.rects.clear();
+    g.enemies[0].x = 1600.;
+    g.enemies[0].y = 1900.;
+    g.enemies[0].speed = 0.;
+    let source = g.enemies[0].id;
+    g.spawn("reptiloid", [1920., 1900.]).unwrap();
+    g.spawn("reptiloid", [1780., 1900.]).unwrap();
+    g.players.get_mut(&1).unwrap().spawn([1690., 1900.]);
+    let warn = (1..=200)
+        .find(|_| {
+            g.step();
+            g.field
+                .lines
+                .iter()
+                .any(|l| l.kind == "electric_link_warning")
+        })
+        .expect("electrical node must warn for its nearest link");
+    let l = g
+        .field
+        .lines
+        .iter()
+        .find(|l| l.kind == "electric_link_warning")
+        .unwrap();
+    assert_eq!(
+        (l.start, l.end, l.width),
+        ([1600., 1900.], [1780., 1900.], 9.)
+    );
+    let hp = g.players[&1].hp;
+    for dt in 1..=23 {
+        g.step();
+        assert!(g.bullets.iter().all(|b| b.owner != source));
+        if dt < 23 {
+            assert_eq!(g.players[&1].hp, hp);
+        }
+    }
+    let lost = hp - g.players[&1].hp;
+    let expected = 700. / (100. + g.players[&1].armor());
+    assert!(
+        (lost - expected).abs() < 0.001,
+        "lost {lost}, expected {expected}"
+    );
+    let far = g.enemies.iter().find(|e| e.x == 1920.).unwrap().id;
+    g.enemies.iter_mut().find(|e| e.x == 1780.).unwrap().hp = 0.;
+    g.step();
+    assert!(g.field.lines.iter().all(|l| l.kind != "electric_link"));
+    let recast = (0..205)
+        .find_map(|_| {
+            g.step();
+            g.field
+                .lines
+                .iter()
+                .find(|l| l.kind == "electric_link_warning")
+                .map(|l| (g.tick, l.end))
+        })
+        .expect("the next cycle chooses the remaining endpoint");
+    assert_eq!(recast.1, [1920., 1900.]);
+    assert!(g.enemies.iter().any(|e| e.id == far));
+    evidence(
+        "electrical-node.json",
+        json!({
+            "warning":warn, "hit_tick":warn+23, "hp_lost":lost, "first_endpoint":[1780,1900],
+            "second_endpoint":recast.1, "second_warning":recast.0
+        }),
+    );
+}
+
+#[test]
 fn graph_connects_existing_neighbour_follows_and_releases_a_dangerous_link() {
     let mut g = room("campus", Mode::Sandbox, 2);
     g.command(1, g.session, case("graph")).unwrap();
