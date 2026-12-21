@@ -1,0 +1,37 @@
+[
+  {
+    "level": 0,
+    "spawned": 9,
+    "removedByAlly": [],
+    "hostHp": 100,
+    "allyHp": 75.95455,
+    "hostStock": 3
+  },
+  {
+    "level": 1,
+    "spawned": 9,
+    "removedByAlly": [
+      {
+        "id": 109,
+        "tick": 114,
+        "ownerDistance": 211.11128591645695,
+        "allyDistance": 117.0692003649551
+      },
+      {
+        "id": 110,
+        "tick": 130,
+        "ownerDistance": 170.74058312003618,
+        "allyDistance": 49.71387060871423
+      },
+      {
+        "id": 111,
+        "tick": 146,
+        "ownerDistance": 173.3806958614772,
+        "allyDistance": 46.34021400662722
+      }
+    ],
+    "hostHp": 100,
+    "allyHp": 84.13637,
+    "hostStock": 3
+  }
+]
