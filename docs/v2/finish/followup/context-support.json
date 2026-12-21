@@ -1,0 +1,90 @@
+[
+  {
+    "name": "combat-no",
+    "card": 0,
+    "kind": "combat",
+    "bullet": 10,
+    "aura": 16
+  },
+  {
+    "name": "combat",
+    "card": 47,
+    "kind": "combat",
+    "bullet": 11,
+    "aura": 17.60009765625
+  },
+  {
+    "name": "move-no",
+    "card": 0,
+    "kind": "move",
+    "speed": 3.75
+  },
+  {
+    "name": "move",
+    "card": 48,
+    "kind": "move",
+    "speed": 4.038449999999993
+  },
+  {
+    "name": "armor-no",
+    "card": 0,
+    "kind": "armor",
+    "hostile": 7.2727274894714355
+  },
+  {
+    "name": "armor",
+    "card": 49,
+    "kind": "armor",
+    "hostile": 6.956521511077881
+  },
+  {
+    "name": "regen-no",
+    "card": 0,
+    "kind": "regen",
+    "healed": 0.5
+  },
+  {
+    "name": "regen",
+    "card": 50,
+    "kind": "regen",
+    "healed": 1.5
+  },
+  {
+    "name": "rate-no",
+    "card": 0,
+    "kind": "rate",
+    "shots": 8
+  },
+  {
+    "name": "rate",
+    "card": 51,
+    "kind": "rate",
+    "shots": 9
+  },
+  {
+    "name": "haste-no",
+    "card": 0,
+    "kind": "haste",
+    "delay": 256
+  },
+  {
+    "name": "haste",
+    "card": 52,
+    "kind": "haste",
+    "delay": 223
+  },
+  {
+    "name": "shield-no",
+    "card": 0,
+    "kind": "shield",
+    "allyShield": 0,
+    "ownShield": 0
+  },
+  {
+    "name": "shield",
+    "card": 53,
+    "kind": "shield",
+    "allyShield": 20,
+    "ownShield": 20
+  }
+]
