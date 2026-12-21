@@ -1,0 +1,1212 @@
+{
+  "commit": "e0abd8fdbe26895ea4bba4c1de55a30be95b3e12",
+  "workflow": 50925028546,
+  "artifact": 17492075955,
+  "artifact_sha256": "9659a4047d3b203a4898108e33b4eea5da0284e6ac9f11c05e6cd1f3e1d8c7a7",
+  "map": "twin",
+  "difficulty": "normal",
+  "party": 8,
+  "seed": 419,
+  "control": {
+    "choices": 552,
+    "purchases": 264,
+    "votes": 72,
+    "projects": [
+      6,
+      1,
+      4,
+      7,
+      10,
+      11,
+      2,
+      0,
+      8
+    ],
+    "wave_ticks": [
+      5728,
+      7456,
+      9854,
+      2222,
+      9767,
+      12596,
+      15493,
+      1473,
+      11716,
+      15023,
+      17921,
+      1631,
+      8441,
+      10429,
+      13893,
+      1374,
+      4938,
+      6835,
+      8596,
+      1250,
+      4869,
+      6132,
+      7544,
+      1932,
+      4344,
+      5392,
+      6800,
+      2195,
+      4996,
+      6196,
+      7677,
+      1855,
+      4583,
+      6108,
+      7727,
+      1318
+    ],
+    "compiler_infinite": {
+      "chosen": 0,
+      "offered": 2
+    },
+    "objective_hp": [
+      700.0,
+      700.0
+    ],
+    "phase": "won",
+    "army_experience": {
+      "active_level": 0,
+      "experience_level": 0,
+      "kills_at_opening": 2567,
+      "mode": "natural",
+      "player": 5,
+      "strength_multiplier": 1.0
+    },
+    "opening_tick": 244986,
+    "opening_sample_hp": 2340000.0,
+    "dropped_rows": 0,
+    "by_attack": [
+      {
+        "absorbed_shield": 0.0,
+        "attack": "aura",
+        "executor_ids": 1,
+        "hits": 270,
+        "largest_hp": 466.140625,
+        "largest_raw": 116.64000701904297,
+        "lost_hp": 36663.90234375,
+        "owner": 1
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "impact",
+        "executor_ids": 1,
+        "hits": 47,
+        "largest_hp": 179.875,
+        "largest_raw": 45.0,
+        "lost_hp": 3681.14453125,
+        "owner": 1
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "bullet",
+        "executor_ids": 1118,
+        "hits": 1118,
+        "largest_hp": 152.375,
+        "largest_raw": 36.79999923706055,
+        "lost_hp": 83361.1328125,
+        "owner": 2
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "impact",
+        "executor_ids": 1,
+        "hits": 1200,
+        "largest_hp": 190.375,
+        "largest_raw": 40.0,
+        "lost_hp": 31586.05859375,
+        "owner": 2
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "beam",
+        "executor_ids": 1,
+        "hits": 245,
+        "largest_hp": 2112.125,
+        "largest_raw": 641.25,
+        "lost_hp": 301391.0,
+        "owner": 3
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "impact",
+        "executor_ids": 1,
+        "hits": 101,
+        "largest_hp": 10612.5,
+        "largest_raw": 3369.056396484375,
+        "lost_hp": 290162.9521484375,
+        "owner": 3
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "auto_missile",
+        "executor_ids": 38,
+        "hits": 38,
+        "largest_hp": 434.375,
+        "largest_raw": 48.0,
+        "lost_hp": 15977.77734375,
+        "owner": 4
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "barrage",
+        "executor_ids": 26,
+        "hits": 26,
+        "largest_hp": 1085.875,
+        "largest_raw": 120.0,
+        "lost_hp": 28232.75,
+        "owner": 4
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "drone",
+        "executor_ids": 58,
+        "hits": 58,
+        "largest_hp": 117.75,
+        "largest_raw": 13.0,
+        "lost_hp": 6571.5625,
+        "owner": 4
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "missile",
+        "executor_ids": 112,
+        "hits": 112,
+        "largest_hp": 2171.8125,
+        "largest_raw": 240.0,
+        "lost_hp": 126274.90625,
+        "owner": 4
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "agent",
+        "executor_ids": 34,
+        "hits": 1300,
+        "largest_hp": 4119.34375,
+        "largest_raw": 1181.25,
+        "lost_hp": 1041733.1240234375,
+        "owner": 5
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "plasma",
+        "executor_ids": 1,
+        "hits": 19,
+        "largest_hp": 426.875,
+        "largest_raw": 122.4000015258789,
+        "lost_hp": 7151.9375,
+        "owner": 5
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "building",
+        "executor_ids": 45,
+        "hits": 1933,
+        "largest_hp": 172.0,
+        "largest_raw": 24.67919921875,
+        "lost_hp": 245534.734375,
+        "owner": 6
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "impact",
+        "executor_ids": 1,
+        "hits": 643,
+        "largest_hp": 412.0,
+        "largest_raw": 78.75,
+        "lost_hp": 70268.94140625,
+        "owner": 7
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "rift",
+        "executor_ids": 1,
+        "hits": 351,
+        "largest_hp": 84.125,
+        "largest_raw": 14.62018871307373,
+        "lost_hp": 26993.6875,
+        "owner": 7
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "impact",
+        "executor_ids": 1,
+        "hits": 1246,
+        "largest_hp": 39.53125,
+        "largest_raw": 9.0,
+        "lost_hp": 24414.388671875,
+        "owner": 8
+      }
+    ],
+    "cast_events": [
+      {
+        "actor": 296765,
+        "amount": 0.0,
+        "kind": "exam_cast",
+        "point": [
+          2287.69970703125,
+          1532.993408203125
+        ],
+        "target": 0,
+        "tick": 244987
+      },
+      {
+        "actor": 296765,
+        "amount": 0.0,
+        "kind": "exam_cast",
+        "point": [
+          2197.30615234375,
+          1338.2047119140625
+        ],
+        "target": 7,
+        "tick": 245051
+      },
+      {
+        "actor": 296765,
+        "amount": 0.0,
+        "kind": "exam_cast",
+        "point": [
+          2268.837646484375,
+          1337.0107421875
+        ],
+        "target": 14,
+        "tick": 245115
+      },
+      {
+        "actor": 296765,
+        "amount": 0.0,
+        "kind": "exam_cast",
+        "point": [
+          2278.801025390625,
+          1493.8162841796875
+        ],
+        "target": 1,
+        "tick": 245179
+      },
+      {
+        "actor": 296765,
+        "amount": 0.0,
+        "kind": "exam_cast",
+        "point": [
+          2322.283203125,
+          1337.3514404296875
+        ],
+        "target": 8,
+        "tick": 245243
+      },
+      {
+        "actor": 296765,
+        "amount": 1.0,
+        "kind": "exam_cast",
+        "point": [
+          3032.4794921875,
+          1694.2166748046875
+        ],
+        "target": 3,
+        "tick": 245435
+      },
+      {
+        "actor": 296765,
+        "amount": 1.0,
+        "kind": "exam_cast",
+        "point": [
+          3310.66748046875,
+          1798.192626953125
+        ],
+        "target": 10,
+        "tick": 245499
+      },
+      {
+        "actor": 296765,
+        "amount": 1.0,
+        "kind": "exam_cast",
+        "point": [
+          3469.56982421875,
+          1787.53369140625
+        ],
+        "target": 17,
+        "tick": 245563
+      },
+      {
+        "actor": 296765,
+        "amount": 1.0,
+        "kind": "exam_cast",
+        "point": [
+          3763.76708984375,
+          1771.0765380859375
+        ],
+        "target": 4,
+        "tick": 245627
+      },
+      {
+        "actor": 296765,
+        "amount": 1.0,
+        "kind": "exam_cast",
+        "point": [
+          4036.271240234375,
+          1740.2271728515625
+        ],
+        "target": 11,
+        "tick": 245691
+      },
+      {
+        "actor": 296765,
+        "amount": 1.0,
+        "kind": "exam_cast",
+        "point": [
+          4260.26220703125,
+          1697.750244140625
+        ],
+        "target": 18,
+        "tick": 245755
+      },
+      {
+        "actor": 296765,
+        "amount": 2.0,
+        "kind": "exam_cast",
+        "point": [
+          4381.17529296875,
+          1667.7371826171875
+        ],
+        "target": 6,
+        "tick": 245883
+      },
+      {
+        "actor": 296765,
+        "amount": 2.0,
+        "kind": "exam_cast",
+        "point": [
+          4356.67431640625,
+          1646.1934814453125
+        ],
+        "target": 13,
+        "tick": 245947
+      },
+      {
+        "actor": 296765,
+        "amount": 2.0,
+        "kind": "exam_cast",
+        "point": [
+          4348.291015625,
+          1584.0054931640625
+        ],
+        "target": 0,
+        "tick": 246011
+      },
+      {
+        "actor": 296765,
+        "amount": 2.0,
+        "kind": "exam_cast",
+        "point": [
+          4146.69384765625,
+          1524.413818359375
+        ],
+        "target": 7,
+        "tick": 246075
+      },
+      {
+        "actor": 296765,
+        "amount": 2.0,
+        "kind": "exam_cast",
+        "point": [
+          4054.13916015625,
+          1441.437744140625
+        ],
+        "target": 14,
+        "tick": 246139
+      },
+      {
+        "actor": 296765,
+        "amount": 2.0,
+        "kind": "exam_cast",
+        "point": [
+          4057.099365234375,
+          1411.1407470703125
+        ],
+        "target": 1,
+        "tick": 246203
+      },
+      {
+        "actor": 296765,
+        "amount": 2.0,
+        "kind": "exam_cast",
+        "point": [
+          4071.0380859375,
+          1337.3858642578125
+        ],
+        "target": 8,
+        "tick": 246267
+      }
+    ],
+    "first_seen": 244992,
+    "killed_at": 246304,
+    "seconds_from_first_seen": 20.5,
+    "raw_file": "exam-without-infinite.json",
+    "agent_per_second": [
+      {
+        "absorbed_shield": 0.0,
+        "armor_sum": 90.0,
+        "attack": "agent",
+        "executors": 2,
+        "hits": 9,
+        "lost_hp": 7735.0,
+        "modified_sum": 8508.727600097656,
+        "owner": 5,
+        "raw_sum": 2218.125,
+        "second": 1
+      },
+      {
+        "absorbed_shield": 0.0,
+        "armor_sum": 300.0,
+        "attack": "agent",
+        "executors": 4,
+        "hits": 30,
+        "lost_hp": 21930.0,
+        "modified_sum": 24123.64581298828,
+        "owner": 5,
+        "raw_sum": 7507.5,
+        "second": 2
+      },
+      {
+        "absorbed_shield": 0.0,
+        "armor_sum": 330.0,
+        "attack": "agent",
+        "executors": 5,
+        "hits": 33,
+        "lost_hp": 23927.5,
+        "modified_sum": 26320.954650878906,
+        "owner": 5,
+        "raw_sum": 7336.875,
+        "second": 3
+      },
+      {
+        "absorbed_shield": 0.0,
+        "armor_sum": 120.0,
+        "attack": "agent",
+        "executors": 3,
+        "hits": 12,
+        "lost_hp": 9108.25,
+        "modified_sum": 10019.152618408203,
+        "owner": 5,
+        "raw_sum": 2611.875,
+        "second": 4
+      },
+      {
+        "absorbed_shield": 0.0,
+        "armor_sum": 30.0,
+        "attack": "agent",
+        "executors": 1,
+        "hits": 3,
+        "lost_hp": 2975.0,
+        "modified_sum": 3272.5875244140625,
+        "owner": 5,
+        "raw_sum": 853.125,
+        "second": 5
+      },
+      {
+        "absorbed_shield": 0.0,
+        "armor_sum": 120.0,
+        "attack": "agent",
+        "executors": 2,
+        "hits": 12,
+        "lost_hp": 8189.5,
+        "modified_sum": 9008.606689453125,
+        "owner": 5,
+        "raw_sum": 2756.25,
+        "second": 6
+      },
+      {
+        "absorbed_shield": 0.0,
+        "armor_sum": 330.0,
+        "attack": "agent",
+        "executors": 9,
+        "hits": 33,
+        "lost_hp": 21632.5,
+        "modified_sum": 23796.386840820312,
+        "owner": 5,
+        "raw_sum": 6313.125,
+        "second": 7
+      },
+      {
+        "absorbed_shield": 0.0,
+        "armor_sum": 300.0,
+        "attack": "agent",
+        "executors": 7,
+        "hits": 30,
+        "lost_hp": 23388.25,
+        "modified_sum": 25727.572845458984,
+        "owner": 5,
+        "raw_sum": 6706.875,
+        "second": 8
+      },
+      {
+        "absorbed_shield": 0.0,
+        "armor_sum": 90.0,
+        "attack": "agent",
+        "executors": 3,
+        "hits": 9,
+        "lost_hp": 6636.875,
+        "modified_sum": 7300.387481689453,
+        "owner": 5,
+        "raw_sum": 1903.125,
+        "second": 9
+      },
+      {
+        "absorbed_shield": 0.0,
+        "armor_sum": 60.0,
+        "attack": "agent",
+        "executors": 2,
+        "hits": 6,
+        "lost_hp": 4675.0,
+        "modified_sum": 5142.637939453125,
+        "owner": 5,
+        "raw_sum": 1706.25,
+        "second": 10
+      },
+      {
+        "absorbed_shield": 0.0,
+        "armor_sum": 330.0,
+        "attack": "agent",
+        "executors": 8,
+        "hits": 33,
+        "lost_hp": 26477.5,
+        "modified_sum": 29126.029296875,
+        "owner": 5,
+        "raw_sum": 8019.375,
+        "second": 12
+      },
+      {
+        "absorbed_shield": 0.0,
+        "armor_sum": 1290.0,
+        "attack": "agent",
+        "executors": 16,
+        "hits": 129,
+        "lost_hp": 101746.0,
+        "modified_sum": 111922.49365234375,
+        "owner": 5,
+        "raw_sum": 29176.875,
+        "second": 13
+      },
+      {
+        "absorbed_shield": 0.0,
+        "armor_sum": 1170.0,
+        "attack": "agent",
+        "executors": 16,
+        "hits": 117,
+        "lost_hp": 95567.0,
+        "modified_sum": 105125.58108520508,
+        "owner": 5,
+        "raw_sum": 27405.0,
+        "second": 14
+      },
+      {
+        "absorbed_shield": 0.0,
+        "armor_sum": 1200.0,
+        "attack": "agent",
+        "executors": 16,
+        "hits": 120,
+        "lost_hp": 98679.125,
+        "modified_sum": 108549.21109008789,
+        "owner": 5,
+        "raw_sum": 28297.5,
+        "second": 15
+      },
+      {
+        "absorbed_shield": 0.0,
+        "armor_sum": 1140.0,
+        "attack": "agent",
+        "executors": 22,
+        "hits": 114,
+        "lost_hp": 94926.75,
+        "modified_sum": 104420.71542358398,
+        "owner": 5,
+        "raw_sum": 27221.25,
+        "second": 16
+      },
+      {
+        "absorbed_shield": 0.0,
+        "armor_sum": 1450.0,
+        "attack": "agent",
+        "executors": 18,
+        "hits": 145,
+        "lost_hp": 118315.3125,
+        "modified_sum": 130148.28698730469,
+        "owner": 5,
+        "raw_sum": 33928.125,
+        "second": 17
+      },
+      {
+        "absorbed_shield": 0.0,
+        "armor_sum": 1680.0,
+        "attack": "agent",
+        "executors": 24,
+        "hits": 168,
+        "lost_hp": 135481.5625,
+        "modified_sum": 149028.60052490234,
+        "owner": 5,
+        "raw_sum": 38850.0,
+        "second": 18
+      },
+      {
+        "absorbed_shield": 0.0,
+        "armor_sum": 1950.0,
+        "attack": "agent",
+        "executors": 32,
+        "hits": 195,
+        "lost_hp": 161067.59375,
+        "modified_sum": 177172.8528137207,
+        "owner": 5,
+        "raw_sum": 46186.875,
+        "second": 19
+      },
+      {
+        "absorbed_shield": 0.0,
+        "armor_sum": 1020.0,
+        "attack": "agent",
+        "executors": 22,
+        "hits": 102,
+        "lost_hp": 79274.4052734375,
+        "modified_sum": 87201.87020874023,
+        "owner": 5,
+        "raw_sum": 22732.5,
+        "second": 20
+      }
+    ]
+  },
+  "intervention": {
+    "choices": 552,
+    "purchases": 264,
+    "votes": 72,
+    "projects": [
+      6,
+      1,
+      4,
+      7,
+      10,
+      11,
+      2,
+      0,
+      8
+    ],
+    "wave_ticks": [
+      5728,
+      7456,
+      9854,
+      2222,
+      9767,
+      12596,
+      15493,
+      1473,
+      11716,
+      15023,
+      17921,
+      1631,
+      8441,
+      10429,
+      13893,
+      1374,
+      4938,
+      6835,
+      8596,
+      1250,
+      4869,
+      6132,
+      7544,
+      1932,
+      4344,
+      5392,
+      6800,
+      2195,
+      4996,
+      6196,
+      7677,
+      1855,
+      4583,
+      6108,
+      7727,
+      934
+    ],
+    "compiler_infinite": {
+      "chosen": 0,
+      "offered": 3
+    },
+    "objective_hp": [
+      700.0,
+      700.0
+    ],
+    "phase": "won",
+    "army_experience": {
+      "active_level": 1,
+      "experience_level": 0,
+      "kills_at_opening": 2567,
+      "mode": "injected",
+      "player": 5,
+      "strength_multiplier": 5.25
+    },
+    "opening_tick": 244986,
+    "opening_sample_hp": 2340000.0,
+    "dropped_rows": 0,
+    "by_attack": [
+      {
+        "absorbed_shield": 0.0,
+        "attack": "aura",
+        "executor_ids": 1,
+        "hits": 180,
+        "largest_hp": 259.0,
+        "largest_raw": 64.80000305175781,
+        "lost_hp": 15670.12890625,
+        "owner": 1
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "impact",
+        "executor_ids": 1,
+        "hits": 31,
+        "largest_hp": 179.875,
+        "largest_raw": 45.0,
+        "lost_hp": 2004.00439453125,
+        "owner": 1
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "bullet",
+        "executor_ids": 829,
+        "hits": 829,
+        "largest_hp": 152.375,
+        "largest_raw": 36.79999923706055,
+        "lost_hp": 61030.375,
+        "owner": 2
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "impact",
+        "executor_ids": 1,
+        "hits": 887,
+        "largest_hp": 190.40625,
+        "largest_raw": 40.0,
+        "lost_hp": 23196.921875,
+        "owner": 2
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "beam",
+        "executor_ids": 1,
+        "hits": 149,
+        "largest_hp": 2053.4375,
+        "largest_raw": 623.4375610351562,
+        "lost_hp": 162118.484375,
+        "owner": 3
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "impact",
+        "executor_ids": 1,
+        "hits": 57,
+        "largest_hp": 4575.03125,
+        "largest_raw": 1452.390625,
+        "lost_hp": 62751.703125,
+        "owner": 3
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "auto_missile",
+        "executor_ids": 27,
+        "hits": 27,
+        "largest_hp": 434.375,
+        "largest_raw": 48.0,
+        "lost_hp": 11200.203125,
+        "owner": 4
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "barrage",
+        "executor_ids": 13,
+        "hits": 13,
+        "largest_hp": 1085.875,
+        "largest_raw": 120.0,
+        "lost_hp": 14116.375,
+        "owner": 4
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "drone",
+        "executor_ids": 40,
+        "hits": 40,
+        "largest_hp": 117.75,
+        "largest_raw": 13.0,
+        "lost_hp": 4453.53125,
+        "owner": 4
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "missile",
+        "executor_ids": 80,
+        "hits": 80,
+        "largest_hp": 2171.78125,
+        "largest_raw": 240.0,
+        "lost_hp": 87182.046875,
+        "owner": 4
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "agent",
+        "executor_ids": 18,
+        "hits": 408,
+        "largest_hp": 9371.5009765625,
+        "largest_raw": 2687.34375,
+        "lost_hp": 1666856.7026367188,
+        "owner": 5
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "plasma",
+        "executor_ids": 1,
+        "hits": 13,
+        "largest_hp": 426.875,
+        "largest_raw": 122.4000015258789,
+        "lost_hp": 4590.90625,
+        "owner": 5
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "building",
+        "executor_ids": 42,
+        "hits": 1396,
+        "largest_hp": 172.0,
+        "largest_raw": 24.67919921875,
+        "lost_hp": 166844.4375,
+        "owner": 6
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "impact",
+        "executor_ids": 1,
+        "hits": 195,
+        "largest_hp": 411.875,
+        "largest_raw": 78.75,
+        "lost_hp": 28137.37890625,
+        "owner": 7
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "rift",
+        "executor_ids": 1,
+        "hits": 168,
+        "largest_hp": 83.0029296875,
+        "largest_raw": 14.42526626586914,
+        "lost_hp": 13175.46484375,
+        "owner": 7
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "impact",
+        "executor_ids": 1,
+        "hits": 863,
+        "largest_hp": 39.53125,
+        "largest_raw": 9.0,
+        "lost_hp": 16671.3359375,
+        "owner": 8
+      }
+    ],
+    "cast_events": [
+      {
+        "actor": 296765,
+        "amount": 0.0,
+        "kind": "exam_cast",
+        "point": [
+          2287.69970703125,
+          1532.993408203125
+        ],
+        "target": 0,
+        "tick": 244987
+      },
+      {
+        "actor": 296765,
+        "amount": 0.0,
+        "kind": "exam_cast",
+        "point": [
+          2197.30615234375,
+          1338.2047119140625
+        ],
+        "target": 7,
+        "tick": 245051
+      },
+      {
+        "actor": 296765,
+        "amount": 0.0,
+        "kind": "exam_cast",
+        "point": [
+          2268.837646484375,
+          1337.0107421875
+        ],
+        "target": 14,
+        "tick": 245115
+      },
+      {
+        "actor": 296765,
+        "amount": 0.0,
+        "kind": "exam_cast",
+        "point": [
+          2278.801025390625,
+          1493.8162841796875
+        ],
+        "target": 1,
+        "tick": 245179
+      },
+      {
+        "actor": 296765,
+        "amount": 0.0,
+        "kind": "exam_cast",
+        "point": [
+          2322.283203125,
+          1337.3514404296875
+        ],
+        "target": 8,
+        "tick": 245243
+      },
+      {
+        "actor": 296765,
+        "amount": 1.0,
+        "kind": "exam_cast",
+        "point": [
+          3032.4794921875,
+          1694.2166748046875
+        ],
+        "target": 3,
+        "tick": 245435
+      },
+      {
+        "actor": 296765,
+        "amount": 1.0,
+        "kind": "exam_cast",
+        "point": [
+          3310.66748046875,
+          1798.192626953125
+        ],
+        "target": 10,
+        "tick": 245499
+      },
+      {
+        "actor": 296765,
+        "amount": 1.0,
+        "kind": "exam_cast",
+        "point": [
+          3469.56982421875,
+          1787.53369140625
+        ],
+        "target": 17,
+        "tick": 245563
+      },
+      {
+        "actor": 296765,
+        "amount": 1.0,
+        "kind": "exam_cast",
+        "point": [
+          3763.76708984375,
+          1771.0765380859375
+        ],
+        "target": 4,
+        "tick": 245627
+      },
+      {
+        "actor": 296765,
+        "amount": 1.0,
+        "kind": "exam_cast",
+        "point": [
+          4036.271240234375,
+          1740.2271728515625
+        ],
+        "target": 11,
+        "tick": 245691
+      },
+      {
+        "actor": 296765,
+        "amount": 1.0,
+        "kind": "exam_cast",
+        "point": [
+          4260.26220703125,
+          1697.750244140625
+        ],
+        "target": 18,
+        "tick": 245755
+      },
+      {
+        "actor": 296765,
+        "amount": 2.0,
+        "kind": "exam_cast",
+        "point": [
+          4381.17529296875,
+          1667.7371826171875
+        ],
+        "target": 6,
+        "tick": 245883
+      }
+    ],
+    "first_seen": 244992,
+    "killed_at": 245920,
+    "seconds_from_first_seen": 14.5,
+    "raw_file": "exam-injected-army-experience.json",
+    "agent_per_second": [
+      {
+        "absorbed_shield": 0.0,
+        "armor_sum": 90.0,
+        "attack": "agent",
+        "executors": 2,
+        "hits": 9,
+        "lost_hp": 40609.25,
+        "modified_sum": 44670.818359375,
+        "owner": 5,
+        "raw_sum": 11645.15625,
+        "second": 1
+      },
+      {
+        "absorbed_shield": 0.0,
+        "armor_sum": 300.0,
+        "attack": "agent",
+        "executors": 4,
+        "hits": 30,
+        "lost_hp": 115135.25,
+        "modified_sum": 126649.13647460938,
+        "owner": 5,
+        "raw_sum": 39414.375,
+        "second": 2
+      },
+      {
+        "absorbed_shield": 0.0,
+        "armor_sum": 330.0,
+        "attack": "agent",
+        "executors": 5,
+        "hits": 33,
+        "lost_hp": 125624.125,
+        "modified_sum": 138185.005859375,
+        "owner": 5,
+        "raw_sum": 38518.59375,
+        "second": 3
+      },
+      {
+        "absorbed_shield": 0.0,
+        "armor_sum": 120.0,
+        "attack": "agent",
+        "executors": 3,
+        "hits": 12,
+        "lost_hp": 47819.125,
+        "modified_sum": 52600.54931640625,
+        "owner": 5,
+        "raw_sum": 13712.34375,
+        "second": 4
+      },
+      {
+        "absorbed_shield": 0.0,
+        "armor_sum": 30.0,
+        "attack": "agent",
+        "executors": 1,
+        "hits": 3,
+        "lost_hp": 15619.25,
+        "modified_sum": 17181.083984375,
+        "owner": 5,
+        "raw_sum": 4478.90625,
+        "second": 5
+      },
+      {
+        "absorbed_shield": 0.0,
+        "armor_sum": 120.0,
+        "attack": "agent",
+        "executors": 2,
+        "hits": 12,
+        "lost_hp": 42995.75,
+        "modified_sum": 47295.18359375,
+        "owner": 5,
+        "raw_sum": 14470.3125,
+        "second": 6
+      },
+      {
+        "absorbed_shield": 0.0,
+        "armor_sum": 330.0,
+        "attack": "agent",
+        "executors": 9,
+        "hits": 33,
+        "lost_hp": 113575.0,
+        "modified_sum": 124931.025390625,
+        "owner": 5,
+        "raw_sum": 33143.90625,
+        "second": 7
+      },
+      {
+        "absorbed_shield": 0.0,
+        "armor_sum": 300.0,
+        "attack": "agent",
+        "executors": 7,
+        "hits": 30,
+        "lost_hp": 122791.75,
+        "modified_sum": 135069.75244140625,
+        "owner": 5,
+        "raw_sum": 35211.09375,
+        "second": 8
+      },
+      {
+        "absorbed_shield": 0.0,
+        "armor_sum": 90.0,
+        "attack": "agent",
+        "executors": 3,
+        "hits": 9,
+        "lost_hp": 34843.125,
+        "modified_sum": 38327.033203125,
+        "owner": 5,
+        "raw_sum": 9991.40625,
+        "second": 9
+      },
+      {
+        "absorbed_shield": 0.0,
+        "armor_sum": 60.0,
+        "attack": "agent",
+        "executors": 2,
+        "hits": 6,
+        "lost_hp": 24544.75,
+        "modified_sum": 26998.84765625,
+        "owner": 5,
+        "raw_sum": 8957.8125,
+        "second": 10
+      },
+      {
+        "absorbed_shield": 0.0,
+        "armor_sum": 330.0,
+        "attack": "agent",
+        "executors": 8,
+        "hits": 33,
+        "lost_hp": 139010.8125,
+        "modified_sum": 152911.6484375,
+        "owner": 5,
+        "raw_sum": 42101.71875,
+        "second": 12
+      },
+      {
+        "absorbed_shield": 0.0,
+        "armor_sum": 1290.0,
+        "attack": "agent",
+        "executors": 16,
+        "hits": 129,
+        "lost_hp": 534174.3125,
+        "modified_sum": 587593.0712890625,
+        "owner": 5,
+        "raw_sum": 153178.59375,
+        "second": 13
+      },
+      {
+        "absorbed_shield": 0.0,
+        "armor_sum": 690.0,
+        "attack": "agent",
+        "executors": 16,
+        "hits": 69,
+        "lost_hp": 310114.20263671875,
+        "modified_sum": 343621.67919921875,
+        "owner": 5,
+        "raw_sum": 89578.125,
+        "second": 14
+      }
+    ]
+  }
+}
