@@ -1,0 +1,177 @@
+[
+  {
+    "mode": "area",
+    "card": 0,
+    "p": 0,
+    "radius": 180,
+    "damage": 0
+  },
+  {
+    "mode": "area",
+    "card": 1,
+    "p": 15,
+    "radius": 193.0285,
+    "damage": 16
+  },
+  {
+    "mode": "area",
+    "card": 2,
+    "p": 30,
+    "radius": 205.23158,
+    "damage": 16
+  },
+  {
+    "mode": "area",
+    "card": 3,
+    "p": 50,
+    "radius": 220.45409,
+    "damage": 16
+  },
+  {
+    "mode": "area",
+    "card": 4,
+    "p": 85,
+    "radius": 244.82648,
+    "damage": 16
+  },
+  {
+    "mode": "expansion",
+    "card": 0,
+    "p": 0,
+    "cooldown": 205,
+    "peak": 357.18753,
+    "damage": 0
+  },
+  {
+    "mode": "expansion",
+    "card": 5,
+    "p": 20,
+    "cooldown": 205,
+    "peak": 382.90927,
+    "damage": 16
+  },
+  {
+    "mode": "expansion",
+    "card": 6,
+    "p": 35,
+    "cooldown": 205,
+    "peak": 401.1196,
+    "damage": 16
+  },
+  {
+    "mode": "expansion",
+    "card": 7,
+    "p": 55,
+    "cooldown": 205,
+    "peak": 424.1857,
+    "damage": 16
+  },
+  {
+    "mode": "expansion",
+    "card": 8,
+    "p": 90,
+    "cooldown": 205,
+    "peak": 461.78735,
+    "damage": 16
+  },
+  {
+    "mode": "haste",
+    "card": 0,
+    "p": 0,
+    "cooldown": 205,
+    "recast": 1
+  },
+  {
+    "mode": "haste",
+    "card": 9,
+    "p": 15,
+    "cooldown": 179,
+    "recast": 1
+  },
+  {
+    "mode": "haste",
+    "card": 10,
+    "p": 30,
+    "cooldown": 158,
+    "recast": 2
+  },
+  {
+    "mode": "haste",
+    "card": 11,
+    "p": 50,
+    "cooldown": 137,
+    "recast": 1
+  },
+  {
+    "mode": "haste",
+    "card": 12,
+    "p": 80,
+    "cooldown": 114,
+    "recast": 2
+  },
+  {
+    "mode": "overload-power",
+    "card": 0,
+    "p": 0,
+    "damage": 16
+  },
+  {
+    "mode": "overload-power",
+    "card": 13,
+    "p": 10,
+    "damage": 17.600000000000364
+  },
+  {
+    "mode": "overload-power",
+    "card": 14,
+    "p": 20,
+    "damage": 19.199999999999818
+  },
+  {
+    "mode": "overload-power",
+    "card": 15,
+    "p": 35,
+    "damage": 21.600000000000364
+  },
+  {
+    "mode": "overload-power",
+    "card": 16,
+    "p": 60,
+    "damage": 25.600000000000364
+  },
+  {
+    "mode": "overload-duration",
+    "card": 0,
+    "p": 0,
+    "duration": 166,
+    "reverted": 168
+  },
+  {
+    "mode": "overload-duration",
+    "card": 17,
+    "p": 0.3,
+    "duration": 186,
+    "reverted": 188
+  },
+  {
+    "mode": "overload-duration",
+    "card": 18,
+    "p": 0.6,
+    "duration": 205,
+    "reverted": 206
+  },
+  {
+    "mode": "overload-duration",
+    "card": 19,
+    "p": 1,
+    "duration": 230,
+    "reverted": 232
+  },
+  {
+    "mode": "overload-duration",
+    "card": 20,
+    "p": 1.5,
+    "duration": 262,
+    "reverted": 264
+  }
+]

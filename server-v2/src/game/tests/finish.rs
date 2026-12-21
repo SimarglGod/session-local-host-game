@@ -1,5 +1,6 @@
 use super::*;
 mod autocomplete;
+mod shop;
 mod spammer;
 fn case(key: &str) -> Command {
     serde_json::from_value(json!({"op":"scenario","case":{"map":"campus","count":1,"wave":1,"difficulty":1,"enemy":key,"trace":true,"seed":211}})).unwrap()
