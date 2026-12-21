@@ -1,0 +1,1223 @@
+[
+  {
+    "label": "one",
+    "party_order": [
+      "context",
+      "spammer",
+      "compiler",
+      "autocomplete",
+      "orchestrator",
+      "deployer",
+      "pusher",
+      "patcher"
+    ],
+    "seed": 419,
+    "policy": "baseline",
+    "full_report_sha256": "36b64825720903e6ba6c7b5afb3fc644698f82968653067d7eb55a6f1859c980",
+    "runs": [
+      {
+        "map": "campus",
+        "difficulty": 2,
+        "phase": "lost",
+        "wave": 1,
+        "tick": 2094,
+        "wave_ticks": [],
+        "objective_hp": [
+          329.80008
+        ],
+        "kills": [
+          60
+        ],
+        "size": 1,
+        "diagnostics": {
+          "all_players_zero": true,
+          "critical_zero": false,
+          "exam": null
+        },
+        "objective_damage_by_recorded_source": {
+          "debris": 4.6,
+          "projectile:ufo": 62.1,
+          "threat:badlaunch": 34.5,
+          "unknown": 69.0
+        },
+        "objective_hit_count": 14,
+        "first_and_last_objective_sample": [
+          {
+            "goals": [
+              {
+                "enemies_r300": 1,
+                "hp": 500.0,
+                "id": 1,
+                "players_r300": [
+                  1
+                ],
+                "point": [
+                  1840.0,
+                  2200.0
+                ]
+              }
+            ],
+            "phase": "practice",
+            "tick": 256,
+            "wave": 1
+          },
+          {
+            "goals": [
+              {
+                "enemies_r300": 2,
+                "hp": 329.80008,
+                "id": 1,
+                "players_r300": [],
+                "point": [
+                  1840.0,
+                  2200.0
+                ]
+              }
+            ],
+            "phase": "lost",
+            "tick": 2094,
+            "wave": 1
+          }
+        ]
+      },
+      {
+        "map": "complex",
+        "difficulty": 2,
+        "phase": "lost",
+        "wave": 1,
+        "tick": 3007,
+        "wave_ticks": [],
+        "objective_hp": [
+          313.00015
+        ],
+        "kills": [
+          92
+        ],
+        "size": 1,
+        "diagnostics": {
+          "all_players_zero": true,
+          "critical_zero": false,
+          "exam": null
+        },
+        "objective_damage_by_recorded_source": {
+          "projectile:ufo": 124.19999999999995,
+          "threat:antilev": 59.8,
+          "unknown": 69.0
+        },
+        "objective_hit_count": 24,
+        "first_and_last_objective_sample": [
+          {
+            "goals": [
+              {
+                "enemies_r300": 1,
+                "hp": 500.0,
+                "id": 1,
+                "players_r300": [
+                  1
+                ],
+                "point": [
+                  3520.0,
+                  2880.0
+                ]
+              }
+            ],
+            "phase": "practice",
+            "tick": 256,
+            "wave": 1
+          },
+          {
+            "goals": [
+              {
+                "enemies_r300": 1,
+                "hp": 313.00015,
+                "id": 1,
+                "players_r300": [],
+                "point": [
+                  3520.0,
+                  2880.0
+                ]
+              }
+            ],
+            "phase": "lost",
+            "tick": 3007,
+            "wave": 1
+          }
+        ]
+      },
+      {
+        "map": "twin",
+        "difficulty": 2,
+        "phase": "lost",
+        "wave": 1,
+        "tick": 2448,
+        "wave_ticks": [],
+        "objective_hp": [
+          391.9,
+          0.0
+        ],
+        "kills": [
+          44
+        ],
+        "size": 1,
+        "diagnostics": {
+          "all_players_zero": false,
+          "critical_zero": true,
+          "exam": null
+        },
+        "objective_damage_by_recorded_source": {
+          "debris": 4.6,
+          "projectile:ufo": 136.61999999999995,
+          "reptiloid": 234.5799412999998,
+          "threat:antilev": 59.8,
+          "threat:badlaunch": 34.5,
+          "unknown": 138.0
+        },
+        "objective_hit_count": 81,
+        "first_and_last_objective_sample": [
+          {
+            "goals": [
+              {
+                "enemies_r300": 0,
+                "hp": 465.5,
+                "id": 1,
+                "players_r300": [],
+                "point": [
+                  640.0,
+                  1620.0
+                ]
+              },
+              {
+                "enemies_r300": 0,
+                "hp": 500.0,
+                "id": 2,
+                "players_r300": [],
+                "point": [
+                  3840.0,
+                  1620.0
+                ]
+              }
+            ],
+            "phase": "practice",
+            "tick": 160,
+            "wave": 1
+          },
+          {
+            "goals": [
+              {
+                "enemies_r300": 0,
+                "hp": 391.9,
+                "id": 1,
+                "players_r300": [],
+                "point": [
+                  640.0,
+                  1620.0
+                ]
+              },
+              {
+                "enemies_r300": 7,
+                "hp": 0.0,
+                "id": 2,
+                "players_r300": [],
+                "point": [
+                  3840.0,
+                  1620.0
+                ]
+              }
+            ],
+            "phase": "lost",
+            "tick": 2448,
+            "wave": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "label": "two",
+    "party_order": [
+      "context",
+      "spammer",
+      "compiler",
+      "autocomplete",
+      "orchestrator",
+      "deployer",
+      "pusher",
+      "patcher"
+    ],
+    "seed": 419,
+    "policy": "baseline",
+    "full_report_sha256": "6046d4eee1e2f5c25d748b2a78a94723792a375f8874cec242180f0356866b11",
+    "runs": [
+      {
+        "map": "campus",
+        "difficulty": 2,
+        "phase": "lost",
+        "wave": 1,
+        "tick": 3343,
+        "wave_ticks": [],
+        "objective_hp": [
+          206.52011
+        ],
+        "kills": [
+          63,
+          32
+        ],
+        "size": 2,
+        "diagnostics": {
+          "all_players_zero": true,
+          "critical_zero": false,
+          "exam": null
+        },
+        "objective_damage_by_recorded_source": {
+          "debris": 13.799999999999999,
+          "projectile:ufo": 111.77999999999996,
+          "threat:antilev": 29.9,
+          "threat:badlaunch": 69.0,
+          "unknown": 69.0
+        },
+        "objective_hit_count": 26,
+        "first_and_last_objective_sample": [
+          {
+            "goals": [
+              {
+                "enemies_r300": 0,
+                "hp": 500.0,
+                "id": 1,
+                "players_r300": [
+                  1,
+                  2
+                ],
+                "point": [
+                  1840.0,
+                  2200.0
+                ]
+              }
+            ],
+            "phase": "practice",
+            "tick": 256,
+            "wave": 1
+          },
+          {
+            "goals": [
+              {
+                "enemies_r300": 4,
+                "hp": 206.52011,
+                "id": 1,
+                "players_r300": [],
+                "point": [
+                  1840.0,
+                  2200.0
+                ]
+              }
+            ],
+            "phase": "lost",
+            "tick": 3343,
+            "wave": 1
+          }
+        ]
+      },
+      {
+        "map": "complex",
+        "difficulty": 2,
+        "phase": "lost",
+        "wave": 1,
+        "tick": 5046,
+        "wave_ticks": [],
+        "objective_hp": [
+          279.1103
+        ],
+        "kills": [
+          88,
+          70
+        ],
+        "size": 2,
+        "diagnostics": {
+          "all_players_zero": true,
+          "critical_zero": false,
+          "exam": null
+        },
+        "objective_damage_by_recorded_source": {
+          "projectile:ufo": 242.19000000000008,
+          "threat:antilev": 89.69999999999999
+        },
+        "objective_hit_count": 42,
+        "first_and_last_objective_sample": [
+          {
+            "goals": [
+              {
+                "enemies_r300": 0,
+                "hp": 500.0,
+                "id": 1,
+                "players_r300": [
+                  1,
+                  2
+                ],
+                "point": [
+                  3520.0,
+                  2880.0
+                ]
+              }
+            ],
+            "phase": "practice",
+            "tick": 256,
+            "wave": 1
+          },
+          {
+            "goals": [
+              {
+                "enemies_r300": 5,
+                "hp": 279.1103,
+                "id": 1,
+                "players_r300": [],
+                "point": [
+                  3520.0,
+                  2880.0
+                ]
+              }
+            ],
+            "phase": "lost",
+            "tick": 5046,
+            "wave": 1
+          }
+        ]
+      },
+      {
+        "map": "twin",
+        "difficulty": 2,
+        "phase": "lost",
+        "wave": 1,
+        "tick": 3727,
+        "wave_ticks": [],
+        "objective_hp": [
+          0.0,
+          389.37012
+        ],
+        "kills": [
+          70,
+          23
+        ],
+        "size": 2,
+        "diagnostics": {
+          "all_players_zero": false,
+          "critical_zero": true,
+          "exam": null
+        },
+        "objective_damage_by_recorded_source": {
+          "debris": 277.81984419999986,
+          "projectile:ufo": 130.40999999999994,
+          "threat:antilev": 29.9,
+          "threat:badlaunch": 34.5,
+          "unknown": 138.0
+        },
+        "objective_hit_count": 88,
+        "first_and_last_objective_sample": [
+          {
+            "goals": [
+              {
+                "enemies_r300": 0,
+                "hp": 465.5,
+                "id": 1,
+                "players_r300": [],
+                "point": [
+                  640.0,
+                  1620.0
+                ]
+              },
+              {
+                "enemies_r300": 0,
+                "hp": 500.0,
+                "id": 2,
+                "players_r300": [],
+                "point": [
+                  3840.0,
+                  1620.0
+                ]
+              }
+            ],
+            "phase": "practice",
+            "tick": 160,
+            "wave": 1
+          },
+          {
+            "goals": [
+              {
+                "enemies_r300": 10,
+                "hp": 0.0,
+                "id": 1,
+                "players_r300": [],
+                "point": [
+                  640.0,
+                  1620.0
+                ]
+              },
+              {
+                "enemies_r300": 1,
+                "hp": 389.37012,
+                "id": 2,
+                "players_r300": [
+                  2
+                ],
+                "point": [
+                  3840.0,
+                  1620.0
+                ]
+              }
+            ],
+            "phase": "lost",
+            "tick": 3727,
+            "wave": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "label": "patcher-context",
+    "party_order": [
+      "patcher",
+      "context",
+      "spammer",
+      "compiler",
+      "autocomplete",
+      "orchestrator",
+      "deployer",
+      "pusher"
+    ],
+    "seed": 419,
+    "policy": "baseline",
+    "full_report_sha256": "b0f92d62a2a1a849b14ee631d4be4e03f290326035cfe0983604f3f6bce1243b",
+    "runs": [
+      {
+        "map": "campus",
+        "difficulty": 2,
+        "phase": "lost",
+        "wave": 1,
+        "tick": 1734,
+        "wave_ticks": [],
+        "objective_hp": [
+          297.27884
+        ],
+        "kills": [
+          13,
+          40
+        ],
+        "size": 2,
+        "diagnostics": {
+          "all_players_zero": true,
+          "critical_zero": false,
+          "exam": null
+        },
+        "objective_damage_by_recorded_source": {
+          "debris": 13.799999999999999,
+          "projectile:ufo": 55.52109,
+          "threat:antilev": 29.9,
+          "threat:badlaunch": 34.5,
+          "unknown": 69.0
+        },
+        "objective_hit_count": 16,
+        "first_and_last_objective_sample": [
+          {
+            "goals": [
+              {
+                "enemies_r300": 2,
+                "hp": 500.0,
+                "id": 1,
+                "players_r300": [
+                  1,
+                  2
+                ],
+                "point": [
+                  1840.0,
+                  2200.0
+                ]
+              }
+            ],
+            "phase": "practice",
+            "tick": 256,
+            "wave": 1
+          },
+          {
+            "goals": [
+              {
+                "enemies_r300": 3,
+                "hp": 297.27884,
+                "id": 1,
+                "players_r300": [],
+                "point": [
+                  1840.0,
+                  2200.0
+                ]
+              }
+            ],
+            "phase": "lost",
+            "tick": 1734,
+            "wave": 1
+          }
+        ]
+      },
+      {
+        "map": "complex",
+        "difficulty": 2,
+        "phase": "lost",
+        "wave": 1,
+        "tick": 2452,
+        "wave_ticks": [],
+        "objective_hp": [
+          336.00815
+        ],
+        "kills": [
+          14,
+          54
+        ],
+        "size": 2,
+        "diagnostics": {
+          "all_players_zero": true,
+          "critical_zero": false,
+          "exam": null
+        },
+        "objective_damage_by_recorded_source": {
+          "debris": 13.7089106,
+          "projectile:ufo": 99.35999999999997,
+          "reptiloid": 4.423077,
+          "threat:badlaunch": 34.5,
+          "unknown": 69.0
+        },
+        "objective_hit_count": 23,
+        "first_and_last_objective_sample": [
+          {
+            "goals": [
+              {
+                "enemies_r300": 0,
+                "hp": 500.0,
+                "id": 1,
+                "players_r300": [
+                  1,
+                  2
+                ],
+                "point": [
+                  3520.0,
+                  2880.0
+                ]
+              }
+            ],
+            "phase": "practice",
+            "tick": 256,
+            "wave": 1
+          },
+          {
+            "goals": [
+              {
+                "enemies_r300": 8,
+                "hp": 336.00815,
+                "id": 1,
+                "players_r300": [],
+                "point": [
+                  3520.0,
+                  2880.0
+                ]
+              }
+            ],
+            "phase": "lost",
+            "tick": 2452,
+            "wave": 1
+          }
+        ]
+      },
+      {
+        "map": "twin",
+        "difficulty": 2,
+        "phase": "lost",
+        "wave": 1,
+        "tick": 2358,
+        "wave_ticks": [],
+        "objective_hp": [
+          0.0,
+          272.06998
+        ],
+        "kills": [
+          12,
+          10
+        ],
+        "size": 2,
+        "diagnostics": {
+          "all_players_zero": false,
+          "critical_zero": true,
+          "exam": null
+        },
+        "objective_damage_by_recorded_source": {
+          "debris": 320.5684332000001,
+          "projectile:ufo": 36.7276171,
+          "reptiloid": 104.13003390000002,
+          "threat:antilev": 59.50396,
+          "threat:badlaunch": 69.0,
+          "unknown": 138.0
+        },
+        "objective_hit_count": 107,
+        "first_and_last_objective_sample": [
+          {
+            "goals": [
+              {
+                "enemies_r300": 0,
+                "hp": 465.5,
+                "id": 1,
+                "players_r300": [],
+                "point": [
+                  640.0,
+                  1620.0
+                ]
+              },
+              {
+                "enemies_r300": 0,
+                "hp": 500.0,
+                "id": 2,
+                "players_r300": [],
+                "point": [
+                  3840.0,
+                  1620.0
+                ]
+              }
+            ],
+            "phase": "practice",
+            "tick": 160,
+            "wave": 1
+          },
+          {
+            "goals": [
+              {
+                "enemies_r300": 21,
+                "hp": 0.0,
+                "id": 1,
+                "players_r300": [
+                  1
+                ],
+                "point": [
+                  640.0,
+                  1620.0
+                ]
+              },
+              {
+                "enemies_r300": 4,
+                "hp": 272.06998,
+                "id": 2,
+                "players_r300": [],
+                "point": [
+                  3840.0,
+                  1620.0
+                ]
+              }
+            ],
+            "phase": "lost",
+            "tick": 2358,
+            "wave": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "label": "deployer-compiler",
+    "party_order": [
+      "deployer",
+      "compiler",
+      "context",
+      "spammer",
+      "autocomplete",
+      "orchestrator",
+      "pusher",
+      "patcher"
+    ],
+    "seed": 419,
+    "policy": "baseline",
+    "full_report_sha256": "ef9eea3176c6d21855bad0fbc25dc4527f9b80ccf0ac4fa83f3b902c392bf5cd",
+    "runs": [
+      {
+        "map": "campus",
+        "difficulty": 2,
+        "phase": "practice",
+        "wave": 9,
+        "tick": 75234,
+        "wave_ticks": [
+          5953,
+          8043,
+          10689,
+          377,
+          10763,
+          13761,
+          16449,
+          491
+        ],
+        "objective_hp": [
+          443.83398
+        ],
+        "kills": [
+          1883,
+          106
+        ],
+        "size": 2,
+        "diagnostics": {
+          "all_players_zero": false,
+          "critical_zero": false,
+          "exam": null
+        },
+        "objective_damage_by_recorded_source": {
+          "threat:pryanik": 28.565998,
+          "threat:shizik": 27.599998
+        },
+        "objective_hit_count": 2,
+        "first_and_last_objective_sample": [
+          {
+            "goals": [
+              {
+                "enemies_r300": 0,
+                "hp": 500.0,
+                "id": 1,
+                "players_r300": [
+                  1,
+                  2
+                ],
+                "point": [
+                  1840.0,
+                  2200.0
+                ]
+              }
+            ],
+            "phase": "practice",
+            "tick": 256,
+            "wave": 1
+          },
+          {
+            "goals": [
+              {
+                "enemies_r300": 0,
+                "hp": 443.83398,
+                "id": 1,
+                "players_r300": [
+                  1,
+                  2
+                ],
+                "point": [
+                  1840.0,
+                  2200.0
+                ]
+              }
+            ],
+            "phase": "practice",
+            "tick": 75008,
+            "wave": 9
+          }
+        ]
+      },
+      {
+        "map": "complex",
+        "difficulty": 2,
+        "phase": "practice",
+        "wave": 9,
+        "tick": 75362,
+        "wave_ticks": [
+          5953,
+          8042,
+          10689,
+          1097,
+          10726,
+          13829,
+          16449,
+          825
+        ],
+        "objective_hp": [
+          500.0
+        ],
+        "kills": [
+          1840,
+          146
+        ],
+        "size": 2,
+        "diagnostics": {
+          "all_players_zero": false,
+          "critical_zero": false,
+          "exam": null
+        },
+        "objective_damage_by_recorded_source": {
+          "debris": 4.6,
+          "projectile:pryanik": 17.139598,
+          "projectile:ufo": 37.26,
+          "threat:pryanik": 28.565998,
+          "threat:shizik": 27.599998
+        },
+        "objective_hit_count": 11,
+        "first_and_last_objective_sample": [
+          {
+            "goals": [
+              {
+                "enemies_r300": 0,
+                "hp": 500.0,
+                "id": 1,
+                "players_r300": [
+                  1,
+                  2
+                ],
+                "point": [
+                  3520.0,
+                  2880.0
+                ]
+              }
+            ],
+            "phase": "practice",
+            "tick": 256,
+            "wave": 1
+          },
+          {
+            "goals": [
+              {
+                "enemies_r300": 0,
+                "hp": 500.0,
+                "id": 1,
+                "players_r300": [
+                  1,
+                  2
+                ],
+                "point": [
+                  3520.0,
+                  2880.0
+                ]
+              }
+            ],
+            "phase": "practice",
+            "tick": 75264,
+            "wave": 9
+          }
+        ]
+      },
+      {
+        "map": "twin",
+        "difficulty": 2,
+        "phase": "lost",
+        "wave": 1,
+        "tick": 3541,
+        "wave_ticks": [],
+        "objective_hp": [
+          405.01007,
+          0.0
+        ],
+        "kills": [
+          41,
+          28
+        ],
+        "size": 2,
+        "diagnostics": {
+          "all_players_zero": false,
+          "critical_zero": true,
+          "exam": null
+        },
+        "objective_damage_by_recorded_source": {
+          "debris": 149.0198728999999,
+          "projectile:ufo": 105.56999999999996,
+          "reptiloid": 69.0,
+          "threat:antilev": 89.69999999999999,
+          "unknown": 181.7
+        },
+        "objective_hit_count": 75,
+        "first_and_last_objective_sample": [
+          {
+            "goals": [
+              {
+                "enemies_r300": 0,
+                "hp": 465.5,
+                "id": 1,
+                "players_r300": [],
+                "point": [
+                  640.0,
+                  1620.0
+                ]
+              },
+              {
+                "enemies_r300": 0,
+                "hp": 500.0,
+                "id": 2,
+                "players_r300": [],
+                "point": [
+                  3840.0,
+                  1620.0
+                ]
+              }
+            ],
+            "phase": "practice",
+            "tick": 160,
+            "wave": 1
+          },
+          {
+            "goals": [
+              {
+                "enemies_r300": 0,
+                "hp": 405.01007,
+                "id": 1,
+                "players_r300": [
+                  1
+                ],
+                "point": [
+                  640.0,
+                  1620.0
+                ]
+              },
+              {
+                "enemies_r300": 12,
+                "hp": 0.0,
+                "id": 2,
+                "players_r300": [],
+                "point": [
+                  3840.0,
+                  1620.0
+                ]
+              }
+            ],
+            "phase": "lost",
+            "tick": 3541,
+            "wave": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "label": "normal-two",
+    "party_order": [
+      "context",
+      "spammer",
+      "compiler",
+      "autocomplete",
+      "orchestrator",
+      "deployer",
+      "pusher",
+      "patcher"
+    ],
+    "seed": 419,
+    "policy": "baseline",
+    "full_report_sha256": "942d85bf7225805f5278611bc5fb9026a6a37b138257485cd7e2537883f02d8b",
+    "runs": [
+      {
+        "map": "campus",
+        "difficulty": 1,
+        "phase": "lost",
+        "wave": 1,
+        "tick": 4932,
+        "wave_ticks": [],
+        "objective_hp": [
+          199.80026
+        ],
+        "kills": [
+          95,
+          44
+        ],
+        "size": 2,
+        "diagnostics": {
+          "all_players_zero": true,
+          "critical_zero": false,
+          "exam": null
+        },
+        "objective_damage_by_recorded_source": {
+          "debris": 8.0,
+          "projectile:ufo": 232.20000000000016,
+          "threat:badlaunch": 30.0,
+          "unknown": 30.0
+        },
+        "objective_hit_count": 47,
+        "first_and_last_objective_sample": [
+          {
+            "goals": [
+              {
+                "enemies_r300": 0,
+                "hp": 500.0,
+                "id": 1,
+                "players_r300": [
+                  1,
+                  2
+                ],
+                "point": [
+                  1840.0,
+                  2200.0
+                ]
+              }
+            ],
+            "phase": "practice",
+            "tick": 256,
+            "wave": 1
+          },
+          {
+            "goals": [
+              {
+                "enemies_r300": 4,
+                "hp": 199.80026,
+                "id": 1,
+                "players_r300": [],
+                "point": [
+                  1840.0,
+                  2200.0
+                ]
+              }
+            ],
+            "phase": "lost",
+            "tick": 4932,
+            "wave": 1
+          }
+        ]
+      },
+      {
+        "map": "complex",
+        "difficulty": 1,
+        "phase": "lost",
+        "wave": 3,
+        "tick": 21560,
+        "wave_ticks": [
+          5536,
+          6880
+        ],
+        "objective_hp": [
+          0.0
+        ],
+        "kills": [
+          509,
+          214
+        ],
+        "size": 2,
+        "diagnostics": {
+          "all_players_zero": false,
+          "critical_zero": true,
+          "exam": null
+        },
+        "objective_damage_by_recorded_source": {
+          "debris": 7.36,
+          "projectile:ufo": 846.6404202999973,
+          "unknown": 150.0
+        },
+        "objective_hit_count": 166,
+        "first_and_last_objective_sample": [
+          {
+            "goals": [
+              {
+                "enemies_r300": 0,
+                "hp": 500.0,
+                "id": 1,
+                "players_r300": [
+                  1,
+                  2
+                ],
+                "point": [
+                  3520.0,
+                  2880.0
+                ]
+              }
+            ],
+            "phase": "practice",
+            "tick": 256,
+            "wave": 1
+          },
+          {
+            "goals": [
+              {
+                "enemies_r300": 5,
+                "hp": 0.0,
+                "id": 1,
+                "players_r300": [
+                  1
+                ],
+                "point": [
+                  3520.0,
+                  2880.0
+                ]
+              }
+            ],
+            "phase": "lost",
+            "tick": 21560,
+            "wave": 3
+          }
+        ]
+      },
+      {
+        "map": "twin",
+        "difficulty": 1,
+        "phase": "lost",
+        "wave": 1,
+        "tick": 3439,
+        "wave_ticks": [],
+        "objective_hp": [
+          500.0,
+          0.0
+        ],
+        "kills": [
+          17,
+          33
+        ],
+        "size": 2,
+        "diagnostics": {
+          "all_players_zero": false,
+          "critical_zero": true,
+          "exam": null
+        },
+        "objective_damage_by_recorded_source": {
+          "debris": 214.2001686,
+          "projectile:ufo": 199.80000000000013,
+          "threat:antilev": 26.0,
+          "unknown": 60.0
+        },
+        "objective_hit_count": 94,
+        "first_and_last_objective_sample": [
+          {
+            "goals": [
+              {
+                "enemies_r300": 0,
+                "hp": 500.0,
+                "id": 1,
+                "players_r300": [],
+                "point": [
+                  640.0,
+                  1620.0
+                ]
+              },
+              {
+                "enemies_r300": 0,
+                "hp": 500.0,
+                "id": 2,
+                "players_r300": [],
+                "point": [
+                  3840.0,
+                  1620.0
+                ]
+              }
+            ],
+            "phase": "practice",
+            "tick": 256,
+            "wave": 1
+          },
+          {
+            "goals": [
+              {
+                "enemies_r300": 0,
+                "hp": 500.0,
+                "id": 1,
+                "players_r300": [
+                  1
+                ],
+                "point": [
+                  640.0,
+                  1620.0
+                ]
+              },
+              {
+                "enemies_r300": 18,
+                "hp": 0.0,
+                "id": 2,
+                "players_r300": [],
+                "point": [
+                  3840.0,
+                  1620.0
+                ]
+              }
+            ],
+            "phase": "lost",
+            "tick": 3439,
+            "wave": 1
+          }
+        ]
+      }
+    ]
+  }
+]
