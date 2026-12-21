@@ -1,5 +1,6 @@
 //! Campaign and F2 share profiles, hit periods, child lifetimes and targeting.
 use super::*;
+use std::collections::BTreeSet;
 use std::f32::consts::TAU;
 use std::sync::OnceLock;
 
@@ -28,6 +29,11 @@ fn profiles() -> &'static BTreeMap<String, Profile> {
     static TABLE: OnceLock<BTreeMap<String, Profile>> = OnceLock::new();
     TABLE.get_or_init(|| serde_json::from_str(include_str!("../../data/behaviors.json")).unwrap())
 }
+pub(super) fn matrix_resistance() -> f32 {
+    static DATA: OnceLock<f32> = OnceLock::new();
+    *DATA.get_or_init(|| profiles()["matrix"].n("resist", 0.5))
+}
+
 pub(super) fn resistor() -> (f32, f32, f32) {
     static DATA: OnceLock<(f32, f32, f32)> = OnceLock::new();
     *DATA.get_or_init(|| {
@@ -60,6 +66,8 @@ pub(super) struct Brain {
     detour: bool,
     parent: u32,
     pub(super) teacher: u32,
+    pub(super) matrix_links: u8,
+    pub(super) matrix_breaker: u32,
     expire: u32,
     next_hit: u32,
     cast: u32,
@@ -120,6 +128,14 @@ fn child_position(
     }
 }
 impl Game {
+    pub(super) fn init_matrix(&mut self, index: usize) {
+        let root = &self.enemies[index];
+        let count = profiles()["matrix"].n("elements", 4.) as usize;
+        let before = self.enemies.len();
+        self.children(vec![("matrixelem", root.id, [root.x, root.y], count)]);
+        self.enemies[index].motion.brain.matrix_links = (self.enemies.len() - before) as u8;
+    }
+
     pub(super) fn children(&mut self, requests: Vec<Spawn>) {
         self.children_scaled(requests.into_iter().map(|spawn| (spawn, 1., 1.)));
     }
@@ -133,16 +149,28 @@ impl Game {
                 .find(|e| e.id == parent)
                 .map_or(0, |e| if e.boss { e.id } else { e.motion.brain.teacher });
             for j in 0..count {
-                let Some([x, y]) = child_position(&self.map, [x, y], r, parent, count, j) else {
-                    continue;
+                let angle = (TAU * j as f32 / count as f32 + parent as f32).rem_euclid(TAU);
+                let at = if art == "matrixelem" {
+                    let orbit = t.n("orbit", 105.);
+                    let at = [x + orbit * angle.cos(), y + orbit * angle.sin()];
+                    if self.map.free(at[0], at[1], r) {
+                        Some(at)
+                    } else {
+                        child_position(&self.map, [x, y], r, parent, count, j)
+                    }
+                } else {
+                    child_position(&self.map, [x, y], r, parent, count, j)
                 };
+                let Some([x, y]) = at else { continue };
                 self.next += 1;
                 let hp = self.mob_hp(t.hp) * health;
                 let mut motion = campaign::Motion::default();
                 motion.brain.parent = parent;
                 motion.brain.teacher = teacher;
                 motion.brain.born = self.tick;
-                if !series(art) {
+                if art == "matrixelem" {
+                    motion.brain.phase = angle;
+                } else if !series(art) {
                     motion.brain.expire = self.tick + ticks(t.n("life", 30.));
                 }
                 self.enemies.push(Enemy {
@@ -172,7 +200,77 @@ impl Game {
             }
         }
     }
+    fn settle_matrix_links(&mut self) {
+        let mut damaged: BTreeMap<u32, Vec<(u32, u32)>> = BTreeMap::new();
+        let mut gone = BTreeSet::new();
+        for e in self.enemies.iter_mut().filter(|e| e.hp <= 0.) {
+            if e.art == "matrix" {
+                gone.insert(e.id);
+            } else if e.art == "matrixelem" {
+                let b = &mut e.motion.brain;
+                let source = std::mem::take(&mut b.parent);
+                if source != 0 {
+                    damaged
+                        .entry(source)
+                        .or_default()
+                        .push((b.matrix_breaker, e.id));
+                }
+            }
+        }
+        if damaged.is_empty() && gone.is_empty() {
+            return;
+        }
+        let watermark = self.journal.seq;
+        for matrix in self.enemies.iter_mut().filter(|e| e.art == "matrix") {
+            if let Some(children) = damaged.remove(&matrix.id) {
+                let share = profiles()["matrix"].n("elem_share", 0.18);
+                for (actor, child) in children {
+                    if matrix.hp <= 0. || matrix.motion.brain.matrix_links == 0 {
+                        break;
+                    }
+                    // Circuit feedback meets the protection that was active
+                    // while the element was attached. Break it after the hit.
+                    matrix.armored_hit(
+                        self.tick,
+                        actor,
+                        matrix.max_hp * share,
+                        0.,
+                        (0., "matrix_link", child),
+                        &mut self.journal,
+                    );
+                    matrix.motion.brain.matrix_links -= 1;
+                    if matrix.motion.brain.matrix_links == 0 && matrix.hp > 0. {
+                        matrix.armored_hit(
+                            self.tick,
+                            0,
+                            matrix.max_hp * 0.45,
+                            0.,
+                            (0., "matrix_collapse", matrix.id),
+                            &mut self.journal,
+                        );
+                    }
+                }
+            }
+            if matrix.hp <= 0. {
+                gone.insert(matrix.id);
+            }
+        }
+        if !gone.is_empty() {
+            for e in &mut self.enemies {
+                if e.art == "matrixelem" && gone.contains(&e.motion.brain.parent) {
+                    e.hp = 0.;
+                }
+            }
+        }
+        // The general post-combat pass already ran for the original hit.
+        // Apply kill/heal triggers for new feedback events only.
+        if self.journal.seq > watermark {
+            self.after_combat_since(watermark);
+        }
+    }
+
     pub(super) fn split_mobs(&mut self) {
+        self.settle_matrix_links();
         let mut births = vec![];
         // On a double exam, dismiss only the defeated teacher's formation.
         // Match descendants by root even if their direct parent died earlier.
@@ -233,9 +331,13 @@ impl Game {
         let mut divisions = vec![];
         let mut small_many = vec![];
         let mut series_members = vec![];
+        let mut matrices = BTreeMap::new();
         let mut buffs = vec![];
         let mut counts = BTreeMap::new();
         for e in &self.enemies {
+            if e.art == "matrix" && e.hp > 0. {
+                matrices.insert(e.id, [e.x, e.y]);
+            }
             if e.art == "many_little" && e.hp > 0. {
                 small_many.push([e.x, e.y]);
             }
@@ -271,6 +373,16 @@ impl Game {
             };
             let pos = [e.x, e.y];
             let b = &mut e.motion.brain;
+            if e.art == "matrix" && b.matrix_links > 0 {
+                // An outline marks resistance, not an extra pool of shield HP.
+                self.field.lines.push(specialists::Line {
+                    start: pos,
+                    end: pos,
+                    width: e.r * 1.65,
+                    kind: "matrix_shell",
+                    until: now + 1,
+                });
+            }
             if b.expire != 0 && now >= b.expire {
                 e.hp = 0.;
                 continue;
@@ -334,10 +446,18 @@ impl Game {
             let row = series(e.art);
             let variable = e.art == "randomvar";
             let infinite = e.art == "infinity";
+            let matrix = e.art == "matrix";
+            let element = e.art == "matrixelem";
             let keep = t.n("keep", 0.);
-            let hold = row || variable || infinite;
+            let hold = row || variable || infinite || matrix;
             let (near, far) = if hold {
-                let tolerance = if infinite { 70. } else { 80. };
+                let tolerance = if infinite {
+                    70.
+                } else if matrix {
+                    110.
+                } else {
+                    80.
+                };
                 (keep - tolerance, keep + tolerance)
             } else {
                 (t.n("rmin", keep * 0.78), t.n("rmax", keep * 1.12))
@@ -397,6 +517,22 @@ impl Game {
                     stride *= 0.7;
                     (aim, d)
                 }
+            } else if element {
+                let Some(&[mx, my]) = matrices.get(&b.parent) else {
+                    e.hp = 0.;
+                    continue;
+                };
+                let orbit = t.n("orbit", 105.);
+                b.phase = (b.phase + t.n("spin", 1.1) / HZ as f32).rem_euclid(TAU);
+                let delta = [
+                    mx + orbit * b.phase.cos() - e.x,
+                    my + orbit * b.phase.sin() - e.y,
+                ];
+                let range = delta[0].hypot(delta[1]);
+                angle = delta[1].atan2(delta[0]);
+                stride = stride.min(range * HZ as f32);
+                b.detour = false;
+                (angle, range)
             } else {
                 (aim, d)
             };
@@ -623,11 +759,12 @@ impl Game {
                 continue;
             }
             if !variable
+                && !element
                 && e.art != "inductor"
                 && (b.pulse != 0
                     || now >= b.cast
                         && (!forced || !b.fired)
-                        && (!infinite || self.map.beam_length(pos, aim, d, 2.) >= d)
+                        && (!(infinite || matrix) || self.map.beam_length(pos, aim, d, 2.) >= d)
                         && (d < 760.
                             || forced
                             || ghost
@@ -822,10 +959,7 @@ impl Game {
                         1,
                     ),
                     "graph" => summon("graphnode", 3, 1),
-                    "matrix" => {
-                        summon("matrixelem", 4, 4);
-                        volley(5, TAU, 250., 0.);
-                    }
+                    "matrix" => volley(t.n("n", 5.) as usize, 0.22, t.n("pspd", 250.), 0.),
                     "homework" => homework_pulses.push((
                         e.id,
                         pos,
@@ -927,6 +1061,12 @@ impl Game {
                         },
                     ),
                 }
+                if matrix {
+                    for shot in &mut self.bullets[first_shot..] {
+                        shot.flight.power *= 0.55;
+                        shot.expires = now + 3 * HZ;
+                    }
+                }
                 if infinite {
                     for (i, shot) in self.bullets[first_shot..].iter_mut().enumerate() {
                         let (damage, life) = if i < 3 { (0.6, 3.) } else { (0.4, 3.4) };
@@ -941,7 +1081,7 @@ impl Game {
                 }
                 angle = b.rush[0];
                 stride = t.n("hop_spd", t.n("dash_spd", stride * t.n("dash_mul", 2.3)));
-            } else if gap <= 1. && near == 0. && !ghost {
+            } else if gap <= 1. && near == 0. && !ghost && !element {
                 continue;
             }
             // A failed straight step must not alternate with a successful step back
@@ -968,7 +1108,14 @@ impl Game {
                 }
             }
             let (mut nx, mut ny) = (e.x + delta[0], e.y + delta[1]);
-            if !ghost && (b.detour || !self.map.free(nx, ny, e.r)) {
+            if element {
+                if !self.map.free(nx, e.y, e.r) {
+                    nx = e.x;
+                }
+                if !self.map.free(nx, ny, e.r) {
+                    ny = e.y;
+                }
+            } else if !ghost && (b.detour || !self.map.free(nx, ny, e.r)) {
                 b.detour = true;
                 if let Some((_, [a, b])) = self.flow.route(pos).or_else(|| self.flow.rejoin(pos)) {
                     let a = (b - e.y).atan2(a - e.x);

@@ -127,10 +127,10 @@ impl Enemy {
             * self.condition.armor(now);
         let before = self.protection.shield;
         let hp = self.hp;
-        let resistance = if self.art == "resistor" {
-            profiles::resistor().2
-        } else {
-            0.
+        let resistance = match self.art {
+            "resistor" => profiles::resistor().2,
+            "matrix" if self.motion.brain.matrix_links > 0 => profiles::matrix_resistance(),
+            _ => 0.,
         };
         let base = damage
             * (1. - resistance)
@@ -151,6 +151,9 @@ impl Enemy {
         }
         log.record(now, "enemy_hit", owner, self.id, [self.x, self.y], amount);
         if self.hp == 0. {
+            if self.art == "matrixelem" {
+                self.motion.brain.matrix_breaker = owner;
+            }
             log.record(now, "enemy_defeated", owner, self.id, [self.x, self.y], 0.);
         }
     }

@@ -415,12 +415,15 @@ impl Game {
         }
     }
     pub(super) fn after_combat(&mut self) {
+        self.after_combat_since(0);
+    }
+    pub(super) fn after_combat_since(&mut self, watermark: u64) {
         for ev in self
             .journal
             .events
             .iter()
             .rev()
-            .take_while(|e| e.tick == self.tick)
+            .take_while(|e| e.tick == self.tick && e.id > watermark)
         {
             let Some(p) = self.players.get_mut(&ev.actor) else {
                 continue;

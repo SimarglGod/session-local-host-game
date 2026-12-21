@@ -132,8 +132,9 @@ impl Game {
             } else {
                 [x, y]
             };
+            let root = self.enemies.len();
             self.spawn_profile(idx, pos);
-            let e = self.enemies.last_mut().unwrap();
+            let e = &mut self.enemies[root];
             if let Some(v) = case.hp {
                 e.hp = v;
                 e.max_hp = v;

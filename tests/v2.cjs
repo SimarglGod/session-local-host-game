@@ -857,6 +857,33 @@ async function seriesDivisionCue(url){
     assert.deepEqual(errors,[]);
     fs.writeFileSync(join(out,'series-division-cue.json'),JSON.stringify(data,null,2)+'\n');
     console.log('PASS Series division ring rendered in WebGL and expired on schedule');
+    if(process.env.SESSION_MATRIX_CUE==='1'){
+      const from=await page.evaluate(()=>{
+        const render=G.render, spr=render.spr, marker=render.col('#94dccc');
+        window.matrixCueSeen=[];
+        render.spr=function(tile,x,y,w,h,angle,tint,alpha,...rest){
+          if(tile===G.atlas.sprites.ring&&tint===marker&&window.matrixCueSeen.length<20){
+            window.matrixCueSeen.push({x,y,w,alpha});
+          }
+          return spr.call(this,tile,x,y,w,h,angle,tint,alpha,...rest);
+        };
+        command('scenario',{case:{map:'campus',count:1,enemy:'matrix',wave:1,seed:211,difficulty:1}});
+        return state.session;
+      });
+      const witness=await page.waitForFunction(from=>{
+        if(state.session<=from)return false;
+        const cue=state.field.lines.find(l=>l.kind==='matrix_shell');
+        const sprite=window.matrixCueSeen.find(d=>cue&&d.x===cue.start[0]&&d.y===cue.start[1]);
+        const children=state.enemies.filter(e=>e.art==='matrixelem').length;
+        return sprite&&children===4&&{cue,sprite,children,tick:state.tick};
+      },from);
+      const observed=await witness.jsonValue();
+      await witness.dispose();
+      assert.equal(await page.evaluate(()=>G.render.mode),'webgl2');
+      assert.deepEqual(errors,[]);
+      fs.writeFileSync(join(out,'matrix-shell.json'),JSON.stringify(observed,null,2)+'\n');
+      console.log('PASS Matrix resistance ring and four elements rendered in WebGL');
+    }
     if(process.env.SESSION_RANDOM_CUE==='1'){
       const from=await page.evaluate(()=>{
         const render=G.render, draw=render.number, marker=render.col('#ff8b79');

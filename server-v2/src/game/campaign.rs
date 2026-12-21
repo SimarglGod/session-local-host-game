@@ -195,6 +195,9 @@ impl Game {
                 ..Default::default()
             },
         });
+        if t.key == "matrix" {
+            self.init_matrix(self.enemies.len() - 1);
+        }
     }
     pub(super) fn campaign_attacks(&mut self) {
         let age = self.tick - self.wave_start;

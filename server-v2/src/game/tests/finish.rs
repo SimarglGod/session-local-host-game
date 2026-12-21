@@ -17,7 +17,7 @@ fn roster_in_sandbox() {
     );
     for e in campaign::roster() {
         g.command(1, g.session, case(e.key)).unwrap();
-        assert_eq!(g.enemies.len(), 1);
+        assert_eq!(g.enemies.len(), if e.key == "matrix" { 5 } else { 1 });
         assert_eq!(g.enemies[0].art, e.key);
         assert!(g.field.units.is_empty() && g.bullets.is_empty() && g.threats.is_empty());
         for _ in 0..96 {
@@ -708,6 +708,162 @@ fn many_divides_on_its_own_clock_and_preserves_a_mass_floor() {
             .all(|e| (e.max_hp / base_child - 0.5).abs() < 0.001
                 && (e.r - 4.9).abs() < 0.001
                 && e.weight == 0)
+    );
+}
+
+#[test]
+fn matrix_elements_orbit_absorb_damage_and_do_not_respawn() {
+    let mut g = lab("matrix");
+    let source = g.enemies[0].id;
+    let [x, y] = [g.enemies[0].x, g.enemies[0].y];
+    assert_eq!(
+        g.enemies.len(),
+        5,
+        "four linked elements are already present at spawn"
+    );
+    g.map.rects.clear();
+    g.enemies[0].motion.armor = Some(0.);
+    g.enemies[0].speed = 0.;
+    g.players.get_mut(&1).unwrap().spawn([x + 380., y]);
+    let hp = g.enemies[0].max_hp;
+    let children = &g.enemies[1..];
+    assert!(children.iter().all(|e| e.art == "matrixelem"
+        && e.weight == 0
+        && ((e.x - x).hypot(e.y - y) - 105.).abs() < 0.01));
+    let before = [children[0].x, children[0].y];
+    for tick in 1..=64 {
+        g.tick = tick;
+        g.act_mobs();
+    }
+    let child = &g.enemies[1];
+    let radius = (child.x - x).hypot(child.y - y);
+    let distance = (child.x - before[0]).hypot(child.y - before[1]);
+    assert!(
+        (radius - 105.).abs() < 15. && distance > 35.,
+        "{radius}, {distance}"
+    );
+    g.enemies[0].impact(g.tick, 1, 20., &mut g.journal);
+    assert!((g.enemies[0].hp - (hp - 10.)).abs() < 0.001);
+    g.enemies[0].hp = hp;
+    g.enemies[1].impact(g.tick, 1, 1000., &mut g.journal);
+    g.split_mobs();
+    assert!((g.enemies[0].hp / hp - 0.91).abs() < 0.001);
+    g.split_mobs();
+    assert!(
+        (g.enemies[0].hp / hp - 0.91).abs() < 0.001,
+        "must consume each loss once"
+    );
+    g.enemies.retain(|e| e.hp > 0.);
+    for child in &mut g.enemies[1..] {
+        child.impact(g.tick, 1, 1000., &mut g.journal);
+    }
+    g.split_mobs();
+    g.enemies.retain(|e| e.hp > 0.);
+    assert_eq!(g.enemies.len(), 1);
+    let exposed = g.enemies[0].hp;
+    assert!((exposed / hp - 0.19).abs() < 0.001);
+    g.split_mobs();
+    assert_eq!(exposed, g.enemies[0].hp);
+    g.enemies[0].impact(g.tick, 1, 10., &mut g.journal);
+    assert!((g.enemies[0].hp - (exposed - 10.)).abs() < 0.001);
+    let mut volleys = 0;
+    for tick in 65..=6 * HZ {
+        g.tick = tick;
+        g.bullets.clear();
+        g.act_mobs();
+        if g.bullets.is_empty() {
+            continue;
+        }
+        volleys += 1;
+        assert_eq!(g.bullets.len(), 5);
+        for (i, b) in g.bullets.iter().enumerate() {
+            assert_eq!(b.owner, source);
+            assert!((b.vy.atan2(b.vx) - (i as f32 - 2.) * 0.22).abs() < 0.001);
+            assert!((b.vx.hypot(b.vy) - 250.).abs() < 0.001);
+            assert!((b.flight.power - 6.6).abs() < 0.001);
+            assert_eq!(b.expires - tick, 3 * HZ);
+        }
+    }
+    assert_eq!(g.enemies.len(), 1);
+    assert!(volleys > 1);
+    evidence(
+        "matrix-links.json",
+        json!({"radius_after_one_second":radius,"travel":distance,
+        "protected_hit":10,"protected_raw":20,"open_hit":10,"open_raw":10,"after_one":0.91,"after_all":exposed/hp}),
+    );
+}
+
+#[test]
+fn matrix_feedback_credits_a_single_kill_trigger_to_the_breaker() {
+    let mut g = lab("matrix");
+    g.lab_level(1, 1, "common.wave.008", 1, true).unwrap();
+    let source = g.enemies[0].id;
+    let child = g.enemies[1].id;
+    g.enemies[0].hp = 5.;
+    g.players.get_mut(&1).unwrap().shift_until = 100;
+    g.tick = 1;
+    g.enemies[1].impact(g.tick, 1, 1000., &mut g.journal);
+    g.after_combat();
+    assert_eq!(g.players[&1].shift_until, 94);
+    g.split_mobs();
+    assert_eq!(g.players[&1].shift_until, 88);
+    assert!(g.enemies.iter().all(|e| e.hp == 0.));
+    g.split_mobs();
+    assert_eq!(g.players[&1].shift_until, 88);
+    let kills: Vec<_> = g
+        .journal
+        .events
+        .iter()
+        .filter(|e| e.kind == "enemy_defeated")
+        .map(|e| (e.actor, e.target))
+        .collect();
+    assert_eq!(kills, [(1, child), (1, source)]);
+}
+
+#[test]
+fn matrix_sandbox_overrides_only_the_root() {
+    let mut g = lab("matrix");
+    let cmd = serde_json::from_value(json!({"op":"scenario","case":{
+        "map":"campus","count":1,"wave":1,"difficulty":1,"enemy":"matrix","seed":211,
+        "hp":123,"armor":23,"shield":42
+    }}))
+    .unwrap();
+    g.command(1, g.session, cmd).unwrap();
+    assert_eq!(g.enemies.len(), 5);
+    let root = &g.enemies[0];
+    assert_eq!(
+        (root.hp, root.motion.armor, root.protection.shield),
+        (123., Some(23.), 42.)
+    );
+    assert!(
+        g.enemies[1..].iter().all(|e| e.art == "matrixelem"
+            && e.max_hp == g.mob_hp(26.)
+            && e.protection.shield == 0.)
+    );
+}
+
+#[test]
+fn matrix_root_removes_its_own_elements_from_a_campaign_wave() {
+    let mut g = room("campus", Mode::Campaign, 1);
+    g.run.pending.clear();
+    g.enemies.clear();
+    g.run.remaining = 2;
+    let i = campaign::roster()
+        .iter()
+        .position(|t| t.key == "matrix")
+        .unwrap();
+    g.spawn_profile(i, g.center());
+    g.spawn_profile(i, [1980., 2040.]);
+    assert_eq!(g.run.remaining, 10);
+    g.enemies[0].hp = 0.;
+    g.split_mobs();
+    g.credit();
+    g.enemies.retain(|e| e.hp > 0.);
+    assert_eq!(g.run.remaining, 5);
+    assert_eq!(g.enemies.iter().filter(|e| e.art == "matrix").count(), 1);
+    assert_eq!(
+        g.enemies.iter().filter(|e| e.art == "matrixelem").count(),
+        4
     );
 }
 

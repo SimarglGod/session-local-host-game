@@ -221,6 +221,12 @@ const Scene = (() => {
     // Normalize the alpha of dense fans, keeping every visible segment.
     const arcs=f.lines.length>128?f.lines.reduce((n,l)=>n+(l.kind==='arc'),0):0;
     for(const l of f.lines){
+      if(l.kind==='matrix_shell'){
+        const [x,y]=l.start;
+        if(Math.hypot(x-me.x,y-me.y)<=reach+l.width)
+          sprite('ring',x,y,l.width*128/61,'#94dccc',0.66);
+        continue;
+      }
       const cue=randomCues[l.kind];
       if(cue){
         const [x,y]=l.start;
