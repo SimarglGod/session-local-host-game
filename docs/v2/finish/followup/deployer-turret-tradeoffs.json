@@ -1,0 +1,54 @@
+{
+  "fifth_monument_replaces_oldest": true,
+  "rows": [
+    {
+      "actual_hp_lost": 12.0,
+      "attack_gap_ticks": 42,
+      "building_hp": 150.0,
+      "case": "base",
+      "slots": 8
+    },
+    {
+      "actual_hp_lost": 21.0,
+      "attack_gap_ticks": 56,
+      "building_hp": 150.0,
+      "case": "heavy_102",
+      "slots": 8
+    },
+    {
+      "actual_hp_lost": 9.599609375,
+      "attack_gap_ticks": 42,
+      "building_hp": 300.0,
+      "case": "reinforced_103",
+      "slots": 8
+    },
+    {
+      "actual_hp_lost": 30.0,
+      "attack_gap_ticks": 42,
+      "building_hp": 375.0,
+      "case": "monumental_105",
+      "slots": 4
+    },
+    {
+      "actual_hp_lost": 24.0,
+      "attack_gap_ticks": 28,
+      "building_hp": 150.0,
+      "case": "active_base",
+      "slots": 8
+    },
+    {
+      "actual_hp_lost": 36.0,
+      "attack_gap_ticks": 21,
+      "building_hp": 112.5,
+      "case": "contour_107_active",
+      "slots": 8
+    },
+    {
+      "actual_hp_lost": 12.0,
+      "attack_gap_ticks": 42,
+      "building_hp": 112.5,
+      "case": "contour_107_idle",
+      "slots": 8
+    }
+  ]
+}

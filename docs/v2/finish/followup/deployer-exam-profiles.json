@@ -1,0 +1,245 @@
+{
+  "complex-7-211": {
+    "seed": 211,
+    "policy": "baseline",
+    "phase": "won",
+    "wave": 36,
+    "tick": 154963,
+    "bases": [
+      700.0
+    ],
+    "exam_seconds": 4.453125,
+    "exam_opening_hp": 1890000.0,
+    "hp_reconciled": true,
+    "buildings": [
+      {
+        "absorbed_shield": 0.0,
+        "executor_ids": 10,
+        "hits": 1962,
+        "largest_hp": 541.5625,
+        "lost_hp": 960903.6704101562,
+        "owner": 6,
+        "profile": 0
+      }
+    ],
+    "by_owner": [
+      {
+        "actor": 1,
+        "class": "context",
+        "credited_damage": 8265.574357999996,
+        "damage_per_second": 1869.2464979222607,
+        "first_3s": 4676.086252000004
+      },
+      {
+        "actor": 2,
+        "class": "spammer",
+        "credited_damage": 37941.67422200014,
+        "damage_per_second": 8580.449294021233,
+        "first_3s": 21202.311664500037
+      },
+      {
+        "actor": 3,
+        "class": "compiler",
+        "credited_damage": 466838.25857999845,
+        "damage_per_second": 105574.72985554735,
+        "first_3s": 297167.5978299997
+      },
+      {
+        "actor": 4,
+        "class": "autocomplete",
+        "credited_damage": 56887.547153999985,
+        "damage_per_second": 12865.02833164664,
+        "first_3s": 26421.514151999996
+      },
+      {
+        "actor": 5,
+        "class": "orchestrator",
+        "credited_damage": 348204.4500920097,
+        "damage_per_second": 78745.8827063202,
+        "first_3s": 211626.50243198973
+      },
+      {
+        "actor": 6,
+        "class": "deployer",
+        "credited_damage": 960926.1414800057,
+        "damage_per_second": 217311.91892127338,
+        "first_3s": 631219.0509299991
+      },
+      {
+        "actor": 7,
+        "class": "pusher",
+        "credited_damage": 10919.539697399994,
+        "damage_per_second": 2469.4365393413414,
+        "first_3s": 7206.342523799998
+      }
+    ],
+    "deployer_levels": {
+      "common.boss.005": 1,
+      "common.boss.013": 1,
+      "common.shop.005": 1,
+      "common.shop.006": 1,
+      "common.shop.009": 1,
+      "common.shop.013": 2,
+      "common.shop.021": 18,
+      "common.shop.022": 5,
+      "common.shop.023": 4,
+      "common.shop.029": 1,
+      "common.shop.033": 1,
+      "common.shop.038": 1,
+      "common.wave.010": 1,
+      "deployer.boss.002": 1,
+      "deployer.boss.003": 1,
+      "deployer.boss.005": 1,
+      "deployer.boss.009": 1,
+      "deployer.boss.011": 1,
+      "deployer.boss.014": 1,
+      "deployer.wave.001": 1,
+      "deployer.wave.002": 1,
+      "deployer.wave.005": 1,
+      "deployer.wave.011": 1,
+      "deployer.wave.015": 2,
+      "deployer.wave.017": 1,
+      "deployer.wave.019": 1,
+      "deployer.wave.023": 1,
+      "deployer.wave.033": 1,
+      "deployer.wave.034": 2,
+      "deployer.wave.040": 1,
+      "deployer.wave.043": 1,
+      "deployer.wave.047": 2,
+      "deployer.wave.048": 1,
+      "deployer.wave.066": 1,
+      "deployer.wave.068": 1,
+      "deployer.wave.070": 1,
+      "deployer.wave.085": 1,
+      "deployer.wave.089": 1,
+      "deployer.wave.095": 1,
+      "deployer.wave.103": 1,
+      "deployer.wave.107": 1,
+      "deployer.wave.109": 1
+    }
+  },
+  "twin-8-211": {
+    "seed": 211,
+    "policy": "without-army-volley",
+    "phase": "won",
+    "wave": 36,
+    "tick": 248817,
+    "bases": [
+      700.0,
+      700.0
+    ],
+    "exam_seconds": 10.859375,
+    "exam_opening_hp": 2340000.0,
+    "hp_reconciled": true,
+    "buildings": [
+      {
+        "absorbed_shield": 0.0,
+        "executor_ids": 13,
+        "hits": 615,
+        "largest_hp": 111.0,
+        "lost_hp": 41735.05859375,
+        "owner": 6,
+        "profile": 0
+      }
+    ],
+    "by_owner": [
+      {
+        "actor": 1,
+        "class": "context",
+        "credited_damage": 15260.785260999999,
+        "damage_per_second": 1417.5475423860667,
+        "first_3s": 0.0
+      },
+      {
+        "actor": 2,
+        "class": "spammer",
+        "credited_damage": 212074.54861899925,
+        "damage_per_second": 19699.232382606606,
+        "first_3s": 9109.730159999992
+      },
+      {
+        "actor": 3,
+        "class": "compiler",
+        "credited_damage": 1616662.7715200009,
+        "damage_per_second": 150168.96571448483,
+        "first_3s": 23861.26924
+      },
+      {
+        "actor": 4,
+        "class": "autocomplete",
+        "credited_damage": 6781.197629,
+        "damage_per_second": 629.8935388330915,
+        "first_3s": 0.0
+      },
+      {
+        "actor": 5,
+        "class": "orchestrator",
+        "credited_damage": 426696.85022999975,
+        "damage_per_second": 39635.12106635702,
+        "first_3s": 35209.24641999998
+      },
+      {
+        "actor": 6,
+        "class": "deployer",
+        "credited_damage": 41758.0647360002,
+        "damage_per_second": 3878.8332991349967,
+        "first_3s": 22260.007179
+      },
+      {
+        "actor": 7,
+        "class": "pusher",
+        "credited_damage": 16715.70651800003,
+        "damage_per_second": 1552.6926228621219,
+        "first_3s": 0.0
+      },
+      {
+        "actor": 8,
+        "class": "patcher",
+        "credited_damage": 4050.1887060000067,
+        "damage_per_second": 376.21491608708334,
+        "first_3s": 0.0
+      }
+    ],
+    "deployer_levels": {
+      "common.boss.005": 1,
+      "common.shop.005": 1,
+      "common.shop.007": 1,
+      "common.shop.009": 1,
+      "common.shop.013": 1,
+      "common.shop.021": 21,
+      "common.shop.022": 7,
+      "common.shop.023": 1,
+      "common.shop.033": 1,
+      "common.shop.037": 1,
+      "deployer.boss.001": 1,
+      "deployer.boss.002": 1,
+      "deployer.boss.009": 1,
+      "deployer.boss.011": 1,
+      "deployer.boss.012": 1,
+      "deployer.boss.013": 1,
+      "deployer.boss.014": 1,
+      "deployer.wave.002": 1,
+      "deployer.wave.004": 1,
+      "deployer.wave.007": 1,
+      "deployer.wave.009": 1,
+      "deployer.wave.016": 1,
+      "deployer.wave.017": 1,
+      "deployer.wave.023": 1,
+      "deployer.wave.024": 2,
+      "deployer.wave.028": 1,
+      "deployer.wave.058": 2,
+      "deployer.wave.061": 1,
+      "deployer.wave.062": 1,
+      "deployer.wave.077": 4,
+      "deployer.wave.078": 1,
+      "deployer.wave.079": 1,
+      "deployer.wave.084": 1,
+      "deployer.wave.085": 1,
+      "deployer.wave.091": 1,
+      "deployer.wave.095": 1,
+      "deployer.wave.100": 1,
+      "deployer.wave.102": 1,
+      "deployer.wave.107": 1
+    }
+  }
+}

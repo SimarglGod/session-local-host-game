@@ -865,10 +865,15 @@ impl Game {
                 .filter(|e| e.hp > 0. && (s.pos[0] - e.x).hypot(s.pos[1] - e.y) <= s.radius + e.r)
             {
                 let old = e.hp;
-                e.impact(
+                self.journal.note_offline_building(s.id, id, 1);
+                // The old impact wrapper used the same damage and armor,
+                // but attributed delayed shots to the player instead of the battery.
+                e.armored_hit(
                     t,
                     id,
                     s.damage * if e.boss { 1. + w(43) } else { 1. },
+                    0.,
+                    (0., "building", s.id),
                     &mut self.journal,
                 );
                 if let Some(u) = units.iter_mut().find(|u| u.id == s.id) {
@@ -1134,6 +1139,7 @@ fn shoot_hit(
         e.status.slow_until = tick + HZ;
     }
     let bonus = if laser { 0. } else { 0.25 * p.skill(36) as f32 };
+    log.note_offline_building(u.id, p.id, u.profile);
     e.armored_hit(
         tick,
         p.id,

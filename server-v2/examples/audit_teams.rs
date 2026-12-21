@@ -317,12 +317,25 @@ struct SourceDamage {
     executors: BTreeSet<u64>,
 }
 
+impl SourceDamage {
+    fn record(&mut self, hp: f64, shield: f64, raw: f64, executor: u64) {
+        self.hits += 1;
+        self.lost_hp += hp;
+        self.absorbed += shield;
+        self.largest_raw = self.largest_raw.max(raw);
+        self.largest_hp = self.largest_hp.max(hp);
+        self.executors.insert(executor);
+    }
+}
+
 #[derive(Default)]
 struct ExamTrace {
     boss: Option<u64>,
     opening_hp: Option<f64>,
     drops: u64,
     damage: BTreeMap<(u64, String), SourceDamage>,
+    building_executors: BTreeMap<(u64, u64), u64>,
+    building_damage: BTreeMap<(u64, Option<u64>), SourceDamage>,
     levels: Option<Value>,
 }
 
@@ -349,6 +362,16 @@ impl ExamTrace {
         self.drops += dropped;
         let Some(boss) = self.boss else { return };
         for row in rows {
+            if row["kind"] == "offline_building" {
+                self.building_executors.insert(
+                    (
+                        row["owner"].as_u64().unwrap(),
+                        row["executor"].as_u64().unwrap(),
+                    ),
+                    row["profile"].as_u64().unwrap(),
+                );
+                continue;
+            }
             if row["kind"] != "impact" || row["target"].as_u64() != Some(boss) {
                 continue;
             }
@@ -357,17 +380,21 @@ impl ExamTrace {
             if hp + shield <= 0. {
                 continue;
             }
-            let key = (
-                row["owner"].as_u64().unwrap(),
-                row["attack"].as_str().unwrap().to_owned(),
-            );
-            let stat = self.damage.entry(key).or_default();
-            stat.hits += 1;
-            stat.lost_hp += hp;
-            stat.absorbed += shield;
-            stat.largest_raw = stat.largest_raw.max(row["raw"].as_f64().unwrap());
-            stat.largest_hp = stat.largest_hp.max(hp);
-            stat.executors.insert(row["executor"].as_u64().unwrap());
+            let owner = row["owner"].as_u64().unwrap();
+            let executor = row["executor"].as_u64().unwrap();
+            let attack = row["attack"].as_str().unwrap();
+            let raw = row["raw"].as_f64().unwrap();
+            self.damage
+                .entry((owner, attack.to_owned()))
+                .or_default()
+                .record(hp, shield, raw, executor);
+            if attack == "building" {
+                let profile = self.building_executors.get(&(owner, executor)).copied();
+                self.building_damage
+                    .entry((owner, profile))
+                    .or_default()
+                    .record(hp, shield, raw, executor);
+            }
         }
     }
 
@@ -378,8 +405,13 @@ impl ExamTrace {
             "absorbed_shield":d.absorbed,"largest_raw":d.largest_raw,"largest_hp":d.largest_hp,
             "executor_ids":d.executors.len(),
         })).collect();
+        let structures: Vec<_> = self.building_damage.iter().map(|((owner,profile), d)| json!({
+            "owner":owner,"profile":profile,"hits":d.hits,"lost_hp":d.lost_hp,
+            "absorbed_shield":d.absorbed,"largest_hp":d.largest_hp,"executor_ids":d.executors.len(),
+        })).collect();
         Some(json!({"boss":boss,"opening_sample_hp":self.opening_hp,
-            "dropped_rows":self.drops,"talents":self.levels,"by_attack":damage}))
+            "dropped_rows":self.drops,"talents":self.levels,"by_attack":damage,
+            "building_by_profile":structures}))
     }
 }
 
@@ -417,6 +449,41 @@ fn exam_trace_separates_agent_and_plasma_and_counts_only_actual_losses() {
     assert_eq!(rows[0]["executor_ids"], 2);
     assert_eq!(rows[0]["hits"], 3);
     assert_eq!(rows[1]["lost_hp"], 4.);
+}
+
+#[test]
+fn exam_records_exact_building_profiles_without_guessing_an_unseen_executor() {
+    let mut trace = ExamTrace {
+        boss: Some(98),
+        ..Default::default()
+    };
+    let def = |executor, profile| json!({"kind":"offline_building","executor":executor,"owner":6,"profile":profile});
+    let impact = |executor, hp| {
+        json!({"kind":"impact","owner":6,"attack":"building","target":98,
+        "hp":hp,"shield":0.,"raw":500.,"executor":executor})
+    };
+    trace.collect(
+        0,
+        vec![
+            def(11, 2),
+            impact(11, 5.),
+            def(12, 1),
+            impact(12, 7.),
+            impact(15, 9.),
+        ],
+    );
+    trace.collect(0, vec![impact(11, 13.)]);
+    let result = trace.result().unwrap();
+    assert_eq!(result["by_attack"][0]["lost_hp"], 34.);
+    let rows = result["building_by_profile"].as_array().unwrap();
+    assert_eq!(rows.len(), 3);
+    assert!(rows[0]["profile"].is_null());
+    assert_eq!(rows[0]["lost_hp"], 9.);
+    assert_eq!(rows[1]["profile"], 1);
+    assert_eq!(rows[1]["lost_hp"], 7.);
+    assert_eq!(rows[2]["profile"], 2);
+    assert_eq!(rows[2]["lost_hp"], 18.);
+    assert_eq!(rows[2]["executor_ids"], 1);
 }
 
 #[test]

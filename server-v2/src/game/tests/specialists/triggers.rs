@@ -461,6 +461,140 @@ fn network_contact_once_per_second() {
     assert_eq!(10000. - g.enemies[0].hp, 12.);
 }
 #[test]
+fn deployer_tradeoffs_change_real_turret_damage_cadence_and_structure_hp() {
+    fn sample(skill: u32, boosted: bool) -> (f32, f32, u32, usize) {
+        let mut g = fixture(5);
+        if skill > 0 {
+            give(&mut g, &format!("deployer.wave.{skill:03}"), 1);
+        }
+        enemy(&mut g, 2100.);
+        if boosted {
+            g.players.get_mut(&1).unwrap().secondary = true;
+        }
+        place(&mut g, 0, 100.);
+        let first = 10000. - g.enemies[0].hp;
+        let mut gap = 0;
+        while gap < 80 {
+            g.tick += 1;
+            gap += 1;
+            g.specialists();
+            if g.enemies[0].hp < 10000. - first {
+                break;
+            }
+        }
+        assert!(gap < 80 && (10000. - 2. * first - g.enemies[0].hp).abs() < 0.003);
+        (g.field.units[0].max_hp, first, gap, g.players[&1].kit.slots)
+    }
+    let rows = [
+        ("base", sample(0, false), 150., 12., 42, 8),
+        ("heavy_102", sample(102, false), 150., 21., 56, 8),
+        ("reinforced_103", sample(103, false), 300., 9.6, 42, 8),
+        ("monumental_105", sample(105, false), 375., 30., 42, 4),
+        ("active_base", sample(0, true), 150., 24., 28, 8),
+        ("contour_107_active", sample(107, true), 112.5, 36., 21, 8),
+        ("contour_107_idle", sample(107, false), 112.5, 12., 42, 8),
+    ];
+    for (name, got, hp, damage, gap, slots) in rows {
+        assert!(
+            (got.0 - hp).abs() < 0.001
+                && (got.1 - damage).abs() < 0.003
+                && got.2.abs_diff(gap) <= 1
+                && got.3 == slots,
+            "{name}: {got:?}"
+        );
+    }
+    let mut monument = fixture(5);
+    give(&mut monument, "deployer.wave.105", 1);
+    for cursor in [100., 220., 340., 460.] {
+        place(&mut monument, 0, cursor);
+        monument.tick += 20 * HZ;
+    }
+    assert_eq!(monument.field.units.len(), 4);
+    let oldest = monument.field.units[0].id;
+    monument.players.get_mut(&1).unwrap().angle = -std::f32::consts::FRAC_PI_2;
+    place(&mut monument, 0, 125.);
+    assert_eq!(monument.field.units.len(), 4);
+    assert!(monument.field.units.iter().all(|u| u.id != oldest));
+    assert!(
+        monument
+            .field
+            .units
+            .iter()
+            .any(|u| (u.x - 1800.).abs() < 0.01 && (u.y - 1925.).abs() < 0.01)
+    );
+
+    if let Some(dir) = std::env::var_os("FINISH_EVIDENCE") {
+        let rows = rows.map(|(key,(hp,hit,gap,slots),..)|json!({
+            "case":key,"building_hp":hp,"actual_hp_lost":hit,"attack_gap_ticks":gap,"slots":slots,
+        }));
+        let evidence = json!({"rows":rows,"fifth_monument_replaces_oldest":true});
+        std::fs::write(
+            std::path::PathBuf::from(dir).join("deployer-turret-tradeoffs.json"),
+            serde_json::to_string_pretty(&evidence).unwrap() + "\n",
+        )
+        .unwrap();
+    }
+}
+
+#[test]
+fn deployer_service_tradeoff_and_shift_charge_are_independent_of_network_outage() {
+    let mut support_rows = vec![];
+    for service in [false, true] {
+        let mut g = fixture(5);
+        give(&mut g, "deployer.wave.003", 1);
+        if service {
+            give(&mut g, "deployer.wave.108", 1);
+        }
+        enemy(&mut g, 2210.);
+        place(&mut g, 3, 100.);
+        g.tick += 1;
+        place(&mut g, 0, 225.);
+        let damage = 10000. - g.enemies[0].hp;
+        g.field.units[1].hp = 100.;
+        g.tick = HZ;
+        g.specialists();
+        let repair = g.field.units[1].hp - 100.;
+        assert_eq!((damage, repair), if service { (9., 6.) } else { (12., 3.) });
+        support_rows
+            .push(json!({"talent":service,"enemy_hp_lost":damage,"turret_hp_repaired":repair}));
+    }
+    let mut shift_rows = vec![];
+    for level in [0, 1, 5] {
+        let mut g = fixture(5);
+        give(&mut g, "deployer.wave.109", level);
+        place(&mut g, 0, 100.);
+        g.tick += 1;
+        place(&mut g, 0, 225.);
+        let before = g.players[&1].charges.clone();
+        let p = g.players.get_mut(&1).unwrap();
+        p.kit.offline = 2_000;
+        p.shift = true;
+        g.tick += 1;
+        g.specialists();
+        let after = g.players[&1].charges.clone();
+        assert_eq!(before, [1281, 1282]);
+        assert_eq!(after, [1281 - 3 * HZ * level, 1282]);
+        assert_eq!(g.players[&1].kit.offline, 2_000);
+        while g.tick < after[0] {
+            g.tick += 1;
+            g.specialists();
+        }
+        assert_eq!(g.players[&1].kit.stock, 2);
+        assert!(g.field.units.iter().all(|u| u.disabled));
+        shift_rows.push(json!({"level":level,"charge_ready_at":g.tick,"other_charge_ready_at":after[1],"server_offline_until":2000}));
+    }
+    if let Some(dir) = std::env::var_os("FINISH_EVIDENCE") {
+        std::fs::write(
+            std::path::PathBuf::from(dir).join("deployer-service-and-shift.json"),
+            serde_json::to_string_pretty(&json!({"service":support_rows,"shift":shift_rows}))
+                .unwrap()
+                + "\n",
+        )
+        .unwrap();
+    }
+}
+
+#[test]
 fn artillery_clears_obstruction_and_splits_salvo() {
     for through in [false, true] {
         let mut g = fixture(5);

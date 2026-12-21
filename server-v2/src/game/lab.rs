@@ -45,6 +45,7 @@ impl Game {
     /// Engine-only diagnostics for the offline campaign example; not a network command.
     pub fn start_offline_combat_trace(&mut self) {
         self.journal.trace = Some(Default::default());
+        self.journal.offline_buildings = Some(Default::default());
         self.journal.dropped = 0;
     }
 
@@ -193,6 +194,16 @@ impl Game {
     }
 }
 impl Journal {
+    pub(super) fn note_offline_building(&mut self, executor: u32, owner: u32, profile: u32) {
+        if self
+            .offline_buildings
+            .as_mut()
+            .is_some_and(|seen| seen.insert(executor))
+        {
+            self.detail(json!({"kind":"offline_building","executor":executor,"owner":owner,"profile":profile}));
+        }
+    }
+
     pub(super) fn detail(&mut self, entry: Value) {
         if let Some(rows) = &mut self.trace {
             if rows.len() == 8192 {
