@@ -1,0 +1,167 @@
+[
+  {
+    "name": "normal",
+    "card": 0,
+    "level": 0,
+    "started": 1,
+    "shotCounts": {
+      "0": 10
+    },
+    "radii": [
+      7
+    ],
+    "stockBefore": 3,
+    "stockAfter": 3,
+    "firstDeadline": 769,
+    "finalDeadline": 769
+  },
+  {
+    "name": "count-one",
+    "card": 31,
+    "level": 1,
+    "started": 1,
+    "shotCounts": {
+      "0": 13
+    },
+    "radii": [
+      7
+    ],
+    "stockBefore": 3,
+    "stockAfter": 3,
+    "firstDeadline": 769,
+    "finalDeadline": 769
+  },
+  {
+    "name": "count-three",
+    "card": 31,
+    "level": 3,
+    "started": 1,
+    "shotCounts": {
+      "0": 19
+    },
+    "radii": [
+      7
+    ],
+    "stockBefore": 3,
+    "stockAfter": 3,
+    "firstDeadline": 769,
+    "finalDeadline": 769
+  },
+  {
+    "name": "repeat-one",
+    "card": 32,
+    "level": 1,
+    "started": 1,
+    "shotCounts": {
+      "0": 10,
+      "12": 10
+    },
+    "radii": [
+      7
+    ],
+    "stockBefore": 3,
+    "stockAfter": 3,
+    "firstDeadline": 769,
+    "finalDeadline": 769
+  },
+  {
+    "name": "repeat-three",
+    "card": 32,
+    "level": 3,
+    "started": 1,
+    "shotCounts": {
+      "0": 10,
+      "12": 10,
+      "24": 10,
+      "36": 10
+    },
+    "radii": [
+      7
+    ],
+    "stockBefore": 3,
+    "stockAfter": 3,
+    "firstDeadline": 769,
+    "finalDeadline": 769
+  },
+  {
+    "name": "large",
+    "card": 33,
+    "level": 1,
+    "started": 1,
+    "shotCounts": {
+      "0": 10
+    },
+    "radii": [
+      9.099999
+    ],
+    "stockBefore": 3,
+    "stockAfter": 3,
+    "firstDeadline": 769,
+    "finalDeadline": 769
+  },
+  {
+    "name": "restore-control",
+    "card": 0,
+    "level": 0,
+    "started": 3,
+    "shotCounts": {
+      "0": 10
+    },
+    "radii": [
+      7
+    ],
+    "stockBefore": 2,
+    "stockAfter": 2,
+    "firstDeadline": 771,
+    "finalDeadline": 771
+  },
+  {
+    "name": "restore",
+    "card": 34,
+    "level": 1,
+    "started": 4,
+    "shotCounts": {
+      "0": 10
+    },
+    "radii": [
+      7
+    ],
+    "stockBefore": 2,
+    "stockAfter": 3,
+    "firstDeadline": 772,
+    "finalDeadline": 772
+  },
+  {
+    "name": "charges-control",
+    "card": 0,
+    "level": 0,
+    "started": 1,
+    "shotCounts": {
+      "0": 10
+    },
+    "radii": [
+      7
+    ],
+    "stockBefore": 3,
+    "stockAfter": 3,
+    "firstDeadline": 769,
+    "finalDeadline": 769
+  },
+  {
+    "name": "charges",
+    "card": 35,
+    "level": 1,
+    "started": 1,
+    "shotCounts": {
+      "0": 10,
+      "8": 10
+    },
+    "radii": [
+      7
+    ],
+    "stockBefore": 3,
+    "stockAfter": 3,
+    "firstDeadline": 2,
+    "finalDeadline": 769
+  }
+]
