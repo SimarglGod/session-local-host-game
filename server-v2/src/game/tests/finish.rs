@@ -20,7 +20,12 @@ fn roster_in_sandbox() {
     );
     for e in campaign::roster() {
         g.command(1, g.session, case(e.key)).unwrap();
-        assert_eq!(g.enemies.len(), if e.key == "matrix" { 5 } else { 1 });
+        let count = match e.key {
+            "matrix" => 5,
+            "dbtwins" => 2,
+            _ => 1,
+        };
+        assert_eq!(g.enemies.len(), count);
         assert_eq!(g.enemies[0].art, e.key);
         assert!(g.field.units.is_empty() && g.bullets.is_empty() && g.threats.is_empty());
         for _ in 0..96 {
@@ -2250,6 +2255,93 @@ fn graph_connects_existing_neighbour_follows_and_releases_a_dangerous_link() {
             "endpoint_before":[1790,1900],"endpoint_after":[1790,1960],"cancelled_on_death":true
         }),
     );
+}
+
+#[test]
+fn database_twins_spawn_once_and_shoot_mirrored_five_rounds_on_the_same_tick() {
+    let mut g = lab("dbtwins");
+    g.map.rects.clear();
+    g.players.get_mut(&1).unwrap().spawn([2160., 2050.]);
+    let root = g.enemies[0].id;
+    let partner = g.enemies[1].id;
+    assert_eq!(g.enemies[1].art, "dbtwin_pair");
+    assert_eq!(g.enemies[1].weight, 0);
+    for e in &mut g.enemies {
+        e.speed = 0.;
+    }
+    let period = (2.8 * HZ as f32).ceil() as u32;
+    let mut casts = Vec::new();
+    for t in 1..=1 + period * 2 {
+        g.tick = t;
+        g.bullets.clear();
+        g.act_mobs();
+        if g.bullets.is_empty() {
+            continue;
+        }
+        let mut slopes = [vec![], vec![]];
+        for b in &g.bullets {
+            let side = usize::from(b.owner == partner);
+            assert!(b.owner == root || b.owner == partner);
+            assert!((b.vx.hypot(b.vy) - 270.).abs() < 0.001);
+            assert!((b.flight.power - 7.2).abs() < 0.001);
+            assert_eq!(b.expires - t, (2.4 * HZ as f32).ceil() as u32);
+            slopes[side].push(b.vy.atan2(b.vx));
+        }
+        assert_eq!([slopes[0].len(), slopes[1].len()], [5, 5]);
+        for (angles, sign) in slopes.iter().zip([1., -1.]) {
+            assert!(angles.windows(2).all(|p| {
+                ((p[1] - p[0]).sin() - (sign * 0.17_f32).sin()).abs() < 0.001
+            }));
+        }
+        casts.push(t);
+    }
+    assert_eq!(casts, [1, 1 + period, 1 + 2 * period]);
+    g.enemies[1].hp = 0.;
+    g.split_mobs();
+    g.enemies.retain(|e| e.hp > 0.);
+    for t in 2 + period * 2..=1 + 4 * period {
+        g.tick = t;
+        g.bullets.clear();
+        g.act_mobs();
+        assert_eq!(g.enemies.len(), 1);
+        if t == 1 + 3 * period || t == 1 + 4 * period {
+            assert_eq!(g.bullets.len(), 5);
+            assert!(g.bullets.iter().all(|b| b.owner == root));
+        } else {
+            assert!(g.bullets.is_empty());
+        }
+    }
+    evidence(
+        "db-twins.json",
+        json!({"root":root,"partner":partner,"casts":casts,"shot_period":period,
+            "rounds_each":5,"speed":270,"mirror_step":0.17,"replacement":false}),
+    );
+}
+
+#[test]
+fn twin_returning_to_range_waits_for_the_shared_volley() {
+    let mut g = lab("dbtwins");
+    g.map.rects.clear();
+    g.players.get_mut(&1).unwrap().spawn([2160., 2050.]);
+    let partner = g.enemies[1].id;
+    for (e, x) in g.enemies.iter_mut().zip([1850., 3100.]) {
+        [e.x, e.y] = [x, 2050.];
+        e.speed = 0.;
+    }
+    g.tick = 1;
+    g.act_mobs();
+    assert_eq!(g.bullets.len(), 5);
+    assert!(g.bullets.iter().all(|b| b.owner != partner));
+    g.enemies[1].x = 1850.;
+    g.enemies[1].y += 45.;
+    let period = (2.8 * HZ as f32).ceil() as u32;
+    for t in 2..=1 + period {
+        g.bullets.clear();
+        g.tick = t;
+        g.act_mobs();
+        let wanted = if t == 1 + period { 10 } else { 0 };
+        assert_eq!(g.bullets.len(), wanted, "tick {t}");
+    }
 }
 
 #[test]

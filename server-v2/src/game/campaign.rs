@@ -172,6 +172,8 @@ impl Game {
         };
         if t.key == "imaginary" {
             motion.brain.initialize_imaginary(self.tick, point);
+        } else if t.key == "dbtwins" {
+            motion.brain.initialize_twin(self.tick);
         }
         self.enemies.push(Enemy {
             spectral: t.key == "imaginary",
@@ -202,6 +204,8 @@ impl Game {
         });
         if t.key == "matrix" {
             self.init_matrix(self.enemies.len() - 1);
+        } else if t.key == "dbtwins" {
+            self.children(vec![("dbtwin_pair", self.next, point, 1)]);
         }
     }
     pub(super) fn campaign_attacks(&mut self) {

@@ -1,0 +1,75 @@
+{
+  "primary": 106,
+  "partner": {
+    "id": 112,
+    "tick": 46
+  },
+  "frames": [
+    [
+      0,
+      [
+        "dbtwins"
+      ]
+    ],
+    [
+      64,
+      [
+        "dbtwins",
+        "dbtwin_pair"
+      ]
+    ],
+    [
+      128,
+      [
+        "dbtwins",
+        "dbtwin_pair"
+      ]
+    ],
+    [
+      192,
+      [
+        "dbtwins",
+        "dbtwin_pair"
+      ]
+    ],
+    [
+      256,
+      [
+        "dbtwins",
+        "dbtwin_pair"
+      ]
+    ],
+    [
+      320,
+      [
+        "dbtwins",
+        "dbtwin_pair"
+      ]
+    ],
+    [
+      384,
+      [
+        "dbtwins",
+        "dbtwin_pair"
+      ]
+    ],
+    [
+      448,
+      [
+        "dbtwins",
+        "dbtwin_pair"
+      ]
+    ]
+  ],
+  "fire": {
+    "106": {
+      "45": 5,
+      "225": 5,
+      "405": 5
+    },
+    "112": {
+      "90": 5,
+      "270": 5
+    }
+  }
+}

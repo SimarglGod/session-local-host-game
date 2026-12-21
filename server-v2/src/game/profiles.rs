@@ -95,6 +95,9 @@ pub(super) struct Brain {
     variance: Variance,
 }
 impl Brain {
+    pub(super) fn initialize_twin(&mut self, now: u32) {
+        self.born = now;
+    }
     pub(super) fn initialize_imaginary(&mut self, now: u32, point: [f32; 2]) {
         self.born = now;
         self.imaginary_ground = point;
@@ -210,6 +213,13 @@ impl Game {
                     } else {
                         child_position(&self.map, [x, y], r, parent, count, j)
                     }
+                } else if art == "dbtwin_pair" {
+                    let at = [x + 48. * angle.cos(), y + 48. * angle.sin()];
+                    if self.map.free(at[0], at[1], r) {
+                        Some(at)
+                    } else {
+                        child_position(&self.map, [x, y], r, parent, count, j)
+                    }
                 } else if matches!(art, "graphnode" | "ramus_pair") {
                     let a = if art == "graphnode" {
                         rand::Rng::random_range(&mut self.rng, 0.0..TAU)
@@ -249,9 +259,10 @@ impl Game {
                 motion.brain.parent = parent;
                 motion.brain.teacher = teacher;
                 motion.brain.born = self.tick;
+                let permanent = matches!(art, "graphnode" | "ramus_pair" | "dbtwin_pair");
                 if art == "matrixelem" {
                     motion.brain.phase = angle;
-                } else if !series(art) && !matches!(art, "graphnode" | "ramus_pair") {
+                } else if !series(art) && !permanent {
                     motion.brain.expire = self.tick + ticks(t.n("life", 30.));
                 }
                 self.enemies.push(Enemy {
@@ -916,8 +927,11 @@ impl Game {
             let pgadmin = e.art == "dbadmin";
             let graph = e.art == "graph" || graph_node;
             let keep = t.n("keep", 0.);
-            let hold = row || variable || infinite || matrix || e.art == "graph";
-            let (near, far) = if hold {
+            let twin = matches!(e.art, "dbtwins" | "dbtwin_pair");
+            let hold = row || variable || infinite || matrix || e.art == "graph" || twin;
+            let (near, far) = if twin {
+                (t.n("rmin", 230.), t.n("rmax", 430.))
+            } else if hold {
                 let tolerance = if infinite {
                     70.
                 } else if matrix {
@@ -1285,7 +1299,7 @@ impl Game {
                     "many" => now + ticks(t.n("cd", 4.2)),
                     // Legacy starts after 0.5–1s, then uses the full period.
                     "series" | "series2" => now + HZ / 2 + e.id.wrapping_mul(13) % (HZ / 2),
-                    "acsource" | "discharge" => now,
+                    "acsource" | "discharge" | "dbtwins" | "dbtwin_pair" => now,
                     _ => now + ticks(t.n("cd", 1.5) * 0.45),
                 };
             }
@@ -1374,8 +1388,10 @@ impl Game {
             if b.pulse > now && !pgadmin {
                 continue;
             }
+            let twin_beat = !twin || forced || age.saturating_sub(1) % ticks(t.n("period", 2.8)) == 0;
             if !variable
                 && !element
+                && twin_beat
                 && !matches!(e.art, "inductor" | "ancient" | "dbadmin")
                 && (b.pulse != 0
                     || now >= b.cast
@@ -1533,10 +1549,12 @@ impl Game {
                     }
                     "tracemode" => summon("trace_inst", 3, 1),
                     "dbduplicate" => summon("dbdup_copy", 3, 1),
-                    "dbtwins" => {
-                        summon("dbtwin_pair", 1, 1);
-                        volley(5, 0.17, 270., 0.);
-                    }
+                    "dbtwins" | "dbtwin_pair" => volley(
+                        t.n("n", 5.) as usize,
+                        t.n("spread", 0.17) * if t.n("mirror", 0.) > 0. { -1. } else { 1. },
+                        t.n("pspd", 270.),
+                        0.,
+                    ),
                     "recursion" | "recursion2" | "recursion3" => {
                         if e.art != "recursion3" {
                             summon(
@@ -1778,6 +1796,12 @@ impl Game {
                         ticks(0.85),
                         t.dmg * 0.9,
                     ));
+                }
+                if twin {
+                    for shot in &mut self.bullets[first_shot..] {
+                        shot.flight.power *= 0.6;
+                        shot.expires = now + ticks(2.4);
+                    }
                 }
                 if matrix {
                     for shot in &mut self.bullets[first_shot..] {
