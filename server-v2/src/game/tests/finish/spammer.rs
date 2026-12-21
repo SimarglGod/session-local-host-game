@@ -1557,3 +1557,100 @@ fn legendary_fire_convergence_crosses_the_cursor_then_continues() {
     }
     evidence("spammer-legendary-convergence.json", json!(rows));
 }
+
+#[test]
+fn every_spammer_shop_card_changes_its_real_weapon_event() {
+    // Independent values from the catalogue tables, grouped by the six effects.
+    let values = [
+        [10., 10., 30., 50.],
+        [20., 35., 55., 85.],
+        [15., 25., 40., 65.],
+        [10., 20., 35., 55.],
+        [8., 15., 25., 40.],
+        [10., 20., 35., 60.],
+    ];
+    let mut report = std::collections::BTreeMap::new();
+    for (group, grades) in values.iter().enumerate() {
+        for (i, &grade) in grades.iter().enumerate() {
+            let key = format!("spammer.shop.{:03}", group * 4 + i + 1);
+            let mut rows = Vec::new();
+            for level in [0, 1, 7, 1000] {
+                let mut g = lab_gun(group == 5);
+                if level > 0 {
+                    g.lab_level(1, 1, &key, level, false).unwrap();
+                }
+                let bonus = grade * f64::from(level) / 100.;
+                let (actual, expected) = match group {
+                    0 => {
+                        let levels = f64::from(level);
+                        let want = match i {
+                            0 => 40. + 10. * levels,
+                            1 => (40. + 10. * levels) * (1. + 0.10 * levels),
+                            _ => 40. * (1. + bonus),
+                        };
+                        g.players.get_mut(&1).unwrap().ammo = 10;
+                        input(&mut g, 1, false, true);
+                        g.step();
+                        input(&mut g, 2, false, false);
+                        assert_eq!(g.players[&1].reload, 96);
+                        while g.tick < 97 {
+                            g.step();
+                        }
+                        (f64::from(g.players[&1].ammo), want.round())
+                    }
+                    1 => {
+                        let ticks = (96. / (1. + bonus)).ceil() as u32;
+                        g.players.get_mut(&1).unwrap().ammo = 10;
+                        input(&mut g, 1, false, true);
+                        g.step();
+                        let timer = g.players[&1].reload;
+                        assert_eq!(timer, ticks, "{key} level {level}");
+                        input(&mut g, 2, false, false);
+                        while g.tick < 1 + ticks {
+                            assert_eq!(g.players[&1].ammo, 0);
+                            g.step();
+                        }
+                        assert_eq!(g.players[&1].ammo, 40);
+                        (f64::from(timer), f64::from(ticks))
+                    }
+                    2..=4 => {
+                        input(&mut g, 1, true, false);
+                        // The shot exists at the weapon stage before a fast projectile
+                        // can reach the map boundary in its first simulated tick.
+                        g.tick = 1;
+                        g.abilities();
+                        let b = &g.bullets[0];
+                        assert_eq!(b.flight.start, 1);
+                        let life = b.expires - b.flight.start;
+                        if group == 2 {
+                            assert_eq!(
+                                life,
+                                (96. / (1. + bonus)).ceil() as u32 + 1,
+                                "{key} level {level}"
+                            );
+                            (f64::from(b.vx), 760. * (1. + bonus))
+                        } else if group == 3 {
+                            assert_eq!(b.vx, 760.);
+                            (f64::from(life), (96. * (1. + bonus) - 1e-8).ceil() + 1.)
+                        } else {
+                            assert_eq!(life, 97);
+                            (f64::from(b.r), 3. * (1. + bonus))
+                        }
+                    }
+                    _ => {
+                        g.enemies[0].hp = 100_000.;
+                        sweep(&mut g, 1);
+                        (100_000. - f64::from(g.enemies[0].hp), 40. * (1. + bonus))
+                    }
+                };
+                assert!(
+                    (actual - expected).abs() < 0.05,
+                    "{key} level {level}: {actual} vs {expected}"
+                );
+                rows.push(json!({"level":level,"observed":actual,"expected":expected}));
+            }
+            report.insert(key, rows);
+        }
+    }
+    evidence("spammer-real-shop-effects.json", json!(report));
+}

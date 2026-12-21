@@ -1,0 +1,530 @@
+{
+  "spammer.shop.001": [
+    {
+      "expected": 40.0,
+      "level": 0,
+      "observed": 40.0
+    },
+    {
+      "expected": 50.0,
+      "level": 1,
+      "observed": 50.0
+    },
+    {
+      "expected": 110.0,
+      "level": 7,
+      "observed": 110.0
+    },
+    {
+      "expected": 10040.0,
+      "level": 1000,
+      "observed": 10040.0
+    }
+  ],
+  "spammer.shop.002": [
+    {
+      "expected": 40.0,
+      "level": 0,
+      "observed": 40.0
+    },
+    {
+      "expected": 55.0,
+      "level": 1,
+      "observed": 55.0
+    },
+    {
+      "expected": 187.0,
+      "level": 7,
+      "observed": 187.0
+    },
+    {
+      "expected": 1014040.0,
+      "level": 1000,
+      "observed": 1014040.0
+    }
+  ],
+  "spammer.shop.003": [
+    {
+      "expected": 40.0,
+      "level": 0,
+      "observed": 40.0
+    },
+    {
+      "expected": 52.0,
+      "level": 1,
+      "observed": 52.0
+    },
+    {
+      "expected": 124.0,
+      "level": 7,
+      "observed": 124.0
+    },
+    {
+      "expected": 12040.0,
+      "level": 1000,
+      "observed": 12040.0
+    }
+  ],
+  "spammer.shop.004": [
+    {
+      "expected": 40.0,
+      "level": 0,
+      "observed": 40.0
+    },
+    {
+      "expected": 60.0,
+      "level": 1,
+      "observed": 60.0
+    },
+    {
+      "expected": 180.0,
+      "level": 7,
+      "observed": 180.0
+    },
+    {
+      "expected": 20040.0,
+      "level": 1000,
+      "observed": 20040.0
+    }
+  ],
+  "spammer.shop.005": [
+    {
+      "expected": 96.0,
+      "level": 0,
+      "observed": 96.0
+    },
+    {
+      "expected": 80.0,
+      "level": 1,
+      "observed": 80.0
+    },
+    {
+      "expected": 40.0,
+      "level": 7,
+      "observed": 40.0
+    },
+    {
+      "expected": 1.0,
+      "level": 1000,
+      "observed": 1.0
+    }
+  ],
+  "spammer.shop.006": [
+    {
+      "expected": 96.0,
+      "level": 0,
+      "observed": 96.0
+    },
+    {
+      "expected": 72.0,
+      "level": 1,
+      "observed": 72.0
+    },
+    {
+      "expected": 28.0,
+      "level": 7,
+      "observed": 28.0
+    },
+    {
+      "expected": 1.0,
+      "level": 1000,
+      "observed": 1.0
+    }
+  ],
+  "spammer.shop.007": [
+    {
+      "expected": 96.0,
+      "level": 0,
+      "observed": 96.0
+    },
+    {
+      "expected": 62.0,
+      "level": 1,
+      "observed": 62.0
+    },
+    {
+      "expected": 20.0,
+      "level": 7,
+      "observed": 20.0
+    },
+    {
+      "expected": 1.0,
+      "level": 1000,
+      "observed": 1.0
+    }
+  ],
+  "spammer.shop.008": [
+    {
+      "expected": 96.0,
+      "level": 0,
+      "observed": 96.0
+    },
+    {
+      "expected": 52.0,
+      "level": 1,
+      "observed": 52.0
+    },
+    {
+      "expected": 14.0,
+      "level": 7,
+      "observed": 14.0
+    },
+    {
+      "expected": 1.0,
+      "level": 1000,
+      "observed": 1.0
+    }
+  ],
+  "spammer.shop.009": [
+    {
+      "expected": 760.0,
+      "level": 0,
+      "observed": 760.0
+    },
+    {
+      "expected": 873.9999999999999,
+      "level": 1,
+      "observed": 874.0
+    },
+    {
+      "expected": 1557.9999999999998,
+      "level": 7,
+      "observed": 1558.0
+    },
+    {
+      "expected": 114760.0,
+      "level": 1000,
+      "observed": 114760.0
+    }
+  ],
+  "spammer.shop.010": [
+    {
+      "expected": 760.0,
+      "level": 0,
+      "observed": 760.0
+    },
+    {
+      "expected": 950.0,
+      "level": 1,
+      "observed": 950.0
+    },
+    {
+      "expected": 2090.0,
+      "level": 7,
+      "observed": 2090.0
+    },
+    {
+      "expected": 190760.0,
+      "level": 1000,
+      "observed": 190760.0
+    }
+  ],
+  "spammer.shop.011": [
+    {
+      "expected": 760.0,
+      "level": 0,
+      "observed": 760.0
+    },
+    {
+      "expected": 1064.0,
+      "level": 1,
+      "observed": 1064.0
+    },
+    {
+      "expected": 2888.0,
+      "level": 7,
+      "observed": 2888.0
+    },
+    {
+      "expected": 304760.0,
+      "level": 1000,
+      "observed": 304760.0
+    }
+  ],
+  "spammer.shop.012": [
+    {
+      "expected": 760.0,
+      "level": 0,
+      "observed": 760.0
+    },
+    {
+      "expected": 1254.0,
+      "level": 1,
+      "observed": 1254.0
+    },
+    {
+      "expected": 4218.0,
+      "level": 7,
+      "observed": 4218.0
+    },
+    {
+      "expected": 494760.0,
+      "level": 1000,
+      "observed": 494760.0
+    }
+  ],
+  "spammer.shop.013": [
+    {
+      "expected": 97.0,
+      "level": 0,
+      "observed": 97.0
+    },
+    {
+      "expected": 107.0,
+      "level": 1,
+      "observed": 107.0
+    },
+    {
+      "expected": 165.0,
+      "level": 7,
+      "observed": 165.0
+    },
+    {
+      "expected": 9697.0,
+      "level": 1000,
+      "observed": 9697.0
+    }
+  ],
+  "spammer.shop.014": [
+    {
+      "expected": 97.0,
+      "level": 0,
+      "observed": 97.0
+    },
+    {
+      "expected": 117.0,
+      "level": 1,
+      "observed": 117.0
+    },
+    {
+      "expected": 232.0,
+      "level": 7,
+      "observed": 232.0
+    },
+    {
+      "expected": 19297.0,
+      "level": 1000,
+      "observed": 19297.0
+    }
+  ],
+  "spammer.shop.015": [
+    {
+      "expected": 97.0,
+      "level": 0,
+      "observed": 97.0
+    },
+    {
+      "expected": 131.0,
+      "level": 1,
+      "observed": 131.0
+    },
+    {
+      "expected": 333.0,
+      "level": 7,
+      "observed": 333.0
+    },
+    {
+      "expected": 33697.0,
+      "level": 1000,
+      "observed": 33697.0
+    }
+  ],
+  "spammer.shop.016": [
+    {
+      "expected": 97.0,
+      "level": 0,
+      "observed": 97.0
+    },
+    {
+      "expected": 150.0,
+      "level": 1,
+      "observed": 150.0
+    },
+    {
+      "expected": 467.0,
+      "level": 7,
+      "observed": 467.0
+    },
+    {
+      "expected": 52897.0,
+      "level": 1000,
+      "observed": 52897.0
+    }
+  ],
+  "spammer.shop.017": [
+    {
+      "expected": 3.0,
+      "level": 0,
+      "observed": 3.0
+    },
+    {
+      "expected": 3.24,
+      "level": 1,
+      "observed": 3.2400002479553223
+    },
+    {
+      "expected": 4.68,
+      "level": 7,
+      "observed": 4.679999828338623
+    },
+    {
+      "expected": 243.0,
+      "level": 1000,
+      "observed": 243.0
+    }
+  ],
+  "spammer.shop.018": [
+    {
+      "expected": 3.0,
+      "level": 0,
+      "observed": 3.0
+    },
+    {
+      "expected": 3.4499999999999997,
+      "level": 1,
+      "observed": 3.4499998092651367
+    },
+    {
+      "expected": 6.1499999999999995,
+      "level": 7,
+      "observed": 6.149999618530273
+    },
+    {
+      "expected": 453.0,
+      "level": 1000,
+      "observed": 453.0
+    }
+  ],
+  "spammer.shop.019": [
+    {
+      "expected": 3.0,
+      "level": 0,
+      "observed": 3.0
+    },
+    {
+      "expected": 3.75,
+      "level": 1,
+      "observed": 3.75
+    },
+    {
+      "expected": 8.25,
+      "level": 7,
+      "observed": 8.25
+    },
+    {
+      "expected": 753.0,
+      "level": 1000,
+      "observed": 753.0
+    }
+  ],
+  "spammer.shop.020": [
+    {
+      "expected": 3.0,
+      "level": 0,
+      "observed": 3.0
+    },
+    {
+      "expected": 4.199999999999999,
+      "level": 1,
+      "observed": 4.199999809265137
+    },
+    {
+      "expected": 11.399999999999999,
+      "level": 7,
+      "observed": 11.399999618530273
+    },
+    {
+      "expected": 1203.0,
+      "level": 1000,
+      "observed": 1203.0
+    }
+  ],
+  "spammer.shop.021": [
+    {
+      "expected": 40.0,
+      "level": 0,
+      "observed": 40.0
+    },
+    {
+      "expected": 44.0,
+      "level": 1,
+      "observed": 44.0
+    },
+    {
+      "expected": 68.0,
+      "level": 7,
+      "observed": 68.0
+    },
+    {
+      "expected": 4040.0,
+      "level": 1000,
+      "observed": 4040.0
+    }
+  ],
+  "spammer.shop.022": [
+    {
+      "expected": 40.0,
+      "level": 0,
+      "observed": 40.0
+    },
+    {
+      "expected": 48.0,
+      "level": 1,
+      "observed": 48.0
+    },
+    {
+      "expected": 96.0,
+      "level": 7,
+      "observed": 96.0
+    },
+    {
+      "expected": 8040.0,
+      "level": 1000,
+      "observed": 8040.0
+    }
+  ],
+  "spammer.shop.023": [
+    {
+      "expected": 40.0,
+      "level": 0,
+      "observed": 40.0
+    },
+    {
+      "expected": 54.0,
+      "level": 1,
+      "observed": 54.0
+    },
+    {
+      "expected": 138.0,
+      "level": 7,
+      "observed": 138.0
+    },
+    {
+      "expected": 14040.0,
+      "level": 1000,
+      "observed": 14040.0
+    }
+  ],
+  "spammer.shop.024": [
+    {
+      "expected": 40.0,
+      "level": 0,
+      "observed": 40.0
+    },
+    {
+      "expected": 64.0,
+      "level": 1,
+      "observed": 64.0
+    },
+    {
+      "expected": 208.0,
+      "level": 7,
+      "observed": 208.0
+    },
+    {
+      "expected": 24040.0,
+      "level": 1000,
+      "observed": 24040.0
+    }
+  ]
+}
