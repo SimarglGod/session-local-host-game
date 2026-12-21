@@ -1,0 +1,62 @@
+[
+  {
+    "freeLevel": 0,
+    "extraLevel": 0,
+    "trials": 512,
+    "seedRange": [
+      19000,
+      19511
+    ],
+    "free": 0,
+    "extra": 0,
+    "unitCounts": [
+      512,
+      0
+    ]
+  },
+  {
+    "freeLevel": 1,
+    "extraLevel": 1,
+    "trials": 512,
+    "seedRange": [
+      19000,
+      19511
+    ],
+    "free": 52,
+    "extra": 99,
+    "unitCounts": [
+      413,
+      99
+    ]
+  },
+  {
+    "freeLevel": 3,
+    "extraLevel": 2,
+    "trials": 512,
+    "seedRange": [
+      19000,
+      19511
+    ],
+    "free": 158,
+    "extra": 215,
+    "unitCounts": [
+      297,
+      215
+    ]
+  },
+  {
+    "freeLevel": 5,
+    "extraLevel": 4,
+    "trials": 512,
+    "seedRange": [
+      19000,
+      19511
+    ],
+    "free": 251,
+    "extra": 411,
+    "unitCounts": [
+      101,
+      411
+    ]
+  }
+]
