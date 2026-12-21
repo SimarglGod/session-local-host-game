@@ -111,6 +111,7 @@ jobs:
             tests/_browser/finish-rust/teacher-projectile-cover.json
             tests/_browser/finish-rust/homework-pulse.json
             tests/_browser/finish-rust/db-twins.json
+            tests/_browser/finish-rust/db-duplicate.json
             tests/_browser/rescue-hud/rescue-hud.json
             tests/_browser/rescue-hud/rescue-half.png
             paired-talents.json

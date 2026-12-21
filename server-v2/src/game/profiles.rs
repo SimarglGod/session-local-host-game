@@ -662,6 +662,7 @@ impl Game {
         let mut calls = vec![];
         let mut divisions = vec![];
         let mut small_many = vec![];
+        let mut duplicate_copies = vec![];
         let mut series_members = vec![];
         let mut matrices = BTreeMap::new();
         let mut buffs = vec![];
@@ -672,6 +673,9 @@ impl Game {
             }
             if e.art == "many_little" && e.hp > 0. {
                 small_many.push([e.x, e.y]);
+            }
+            if e.art == "dbdup_copy" && e.hp > 0. && now < e.motion.brain.expire {
+                duplicate_copies.push([e.x, e.y]);
             }
             if series(e.art) && e.hp > 0. {
                 series_members.push([e.x, e.y]);
@@ -1289,6 +1293,7 @@ impl Game {
                         now + e.condition.interval(now, ticks(t.n("charge_t", 3.4)))
                     }
                     "homework" => now + ticks(t.n("cd", 2.)),
+                    "dbduplicate" => now + ticks(t.n("cd", 4.6)),
                     "dbfkey" | "ramus" | "ramus_pair" => now + ticks(t.n("cd", 3.)),
                     "much" => now + ticks(t.n("cd", 3.4)),
                     "syserror" => now + ticks(t.n("cd", 4.2)),
@@ -1548,7 +1553,25 @@ impl Game {
                         }
                     }
                     "tracemode" => summon("trace_inst", 3, 1),
-                    "dbduplicate" => summon("dbdup_copy", 3, 1),
+                    "dbduplicate" => {
+                        let local = duplicate_copies
+                            .iter()
+                            .filter(|&&[x, y]| (x - pos[0]).hypot(y - pos[1]) <= 460.)
+                            .count();
+                        if local < t.n("max_copies", 3.) as usize {
+                            let radius = t.n("scale", 0.7);
+                            let r = profiles()["dbdup_copy"].r * radius;
+                            if let Some(at) = child_position(&self.map, pos, r, e.id, 1, 0) {
+                                // A second parent casting this tick uses the same local cap.
+                                duplicate_copies.push(at);
+                                divisions.push((
+                                    ("dbdup_copy", e.id, pos, 1),
+                                    t.n("hp_mul", 0.55),
+                                    radius,
+                                ));
+                            }
+                        }
+                    }
                     "dbtwins" | "dbtwin_pair" => volley(
                         t.n("n", 5.) as usize,
                         t.n("spread", 0.17) * if t.n("mirror", 0.) > 0. { -1. } else { 1. },

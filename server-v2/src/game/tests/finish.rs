@@ -2258,6 +2258,66 @@ fn graph_connects_existing_neighbour_follows_and_releases_a_dangerous_link() {
 }
 
 #[test]
+fn duplicate_population_uses_the_local_cap_without_paid_or_permanent_copies() {
+    let mut g = lab("dbduplicate");
+    g.map.rects.clear();
+    [g.enemies[0].x, g.enemies[0].y] = [1800., 2050.];
+    g.spawn("dbduplicate", [1850., 2050.]).unwrap();
+    g.players.get_mut(&1).unwrap().spawn([2160., 2050.]);
+    let expected_health = g.mob_hp(24.) * 0.55;
+    let period = (4.6 * HZ as f32).ceil() as u32;
+    let expiry = 1 + period + 14 * HZ;
+    let before = g.players[&1].wallet;
+    g.run.total = 100;
+    g.run.budget = 1000;
+    let mut births = Vec::new();
+    let mut older = vec![];
+    for t in 1..=expiry {
+        g.tick = t;
+        g.act_mobs();
+        let children: Vec<_> = g
+            .enemies
+            .iter()
+            .filter(|e| e.art == "dbdup_copy" && e.hp > 0.)
+            .map(|e| {
+                assert_eq!(e.weight, 0);
+                assert!((e.max_hp - expected_health).abs() < 0.001);
+                assert!((e.r - 6.3).abs() < 0.001);
+                e.id
+            })
+            .collect();
+        assert!(children.len() <= 3);
+        if t < 1 + period {
+            assert!(children.is_empty());
+        }
+        for &id in &children {
+            if !older.contains(&id) {
+                births.push(t);
+                older.push(id);
+            }
+        }
+        if t + 1 == expiry {
+            assert_eq!(children.len(), 3);
+        } else if t == expiry {
+            assert_eq!(children.len(), 1);
+            g.credit();
+            assert_eq!(g.run.killed, 0);
+            assert_eq!(g.players[&1].wallet, before);
+        }
+        g.enemies.retain(|e| e.hp > 0.);
+        for e in &mut g.enemies {
+            e.speed = 0.;
+        }
+    }
+    assert_eq!(births, [1 + period, 1 + period, 1 + 2 * period]);
+    evidence(
+        "db-duplicate.json",
+        json!({"births":births,"cap":3,"expiry":expiry,"hp":expected_health,"radius":6.3,
+            "killed_credit":g.run.killed,"reward":g.players[&1].wallet-before}),
+    );
+}
+
+#[test]
 fn database_twins_spawn_once_and_shoot_mirrored_five_rounds_on_the_same_tick() {
     let mut g = lab("dbtwins");
     g.map.rects.clear();
