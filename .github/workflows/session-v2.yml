@@ -96,6 +96,7 @@ jobs:
             tests/_browser/patcher-magazines/reload-hud.json
             tests/_browser/syserror/syserror-hud.json
             tests/_browser/dblock/dblock-hud.json
+            tests/_browser/v2/campaign-stage-resume.json
             tests/_browser/bezumets/bezumets-turn-webgl.json
             tests/_browser/imaginary/imaginary-webgl.json
             tests/_browser/imaginary/ghost.png

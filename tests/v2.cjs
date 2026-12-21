@@ -738,6 +738,29 @@ async function mapsAndModes(url){
       await page.click('#start');
       await page.waitForFunction(()=>state.phase==='practice' && state.tick>0 && G.render.inst>0);
     }
+    const stageResumes=[];
+    async function resumeStage(phase){
+      const identity=()=>({session:state.session,tick:state.tick,wave:state.wave,phase:state.phase,
+        id:me.id,role:me.class,wallet:me.wallet,choice:me.offer??null,vote:me.vote??null,
+        ballot:state.run.ballot??[],projects:state.run.projects,levels:me.levels,
+        secondary:me.secondary_until,boss:state.enemies.find(e=>e.boss)?.id??null,resumes});
+      const before=await page.evaluate(identity);
+      assert.equal(before.phase,phase);
+      await page.evaluate(()=>ws.close());
+      await page.waitForFunction(b=>state?.session===b.session && me?.id===b.id
+        && me.online && resumes>b.resumes && state.phase===b.phase,before,{timeout:15000});
+      const after=await page.evaluate(identity);
+      for(const field of ['session','wave','phase','id','role','wallet','choice','vote','ballot','projects','levels','secondary','boss']){
+        assert.deepEqual(after[field],before[field],phase+' changed '+field+' across reconnect');
+      }
+      assert.equal(after.resumes,before.resumes+1);
+      assert.ok(after.tick>=before.tick);
+      if(phase==='practice')assert.ok(after.boss!==null);
+      if(phase==='vote')assert.equal(after.ballot.length,3);
+      if(phase==='shop')assert.ok(after.choice?.choices.length===3&&after.wallet===0);
+      stageResumes.push({before,after});
+      console.log('PASS reconnect during campaign '+phase+' wave '+after.wave);
+    }
     await launch('twin','drill',1);
     await page.mouse.click(600,280,{button:'right'});
     await page.waitForFunction(()=>me.secondary_until>0 && state.objectives.length===2);
@@ -819,6 +842,7 @@ async function mapsAndModes(url){
       }
     }
     await page.screenshot({path:join(out,'preview.png')});
+    await resumeStage('shop');
     await page.reload();
     await page.waitForSelector('#decisions .pick');
     assert.deepEqual(await page.evaluate(()=>me.offer),offer);
@@ -832,7 +856,10 @@ async function mapsAndModes(url){
       await page.mouse.move(680,320);
       await page.mouse.down();
       if(wave===4){
-        await page.waitForFunction(()=>state.bullets.length>0);
+        await page.waitForFunction(()=>state.bullets.some(b=>b.kind==='hostile')&&state.enemies.some(e=>e.boss));
+        await page.mouse.up();
+        await resumeStage('practice');
+        await page.mouse.down();
         await page.screenshot({path:join(out,'teacher.png')});
       }
       // Allow the teacher to complete several attacks with campaign HP.
@@ -877,6 +904,7 @@ async function mapsAndModes(url){
         await page.waitForSelector('#decisions .project');
         assert.equal(await page.locator('#decisions .project').count(),3);
         await page.screenshot({path:join(out,'ballot.png')});
+        await resumeStage('vote');
         await page.locator('#decisions .project').first().click();
         await page.waitForFunction(()=>state.run.projects.length===1);
       }
@@ -885,6 +913,7 @@ async function mapsAndModes(url){
     await page.waitForSelector('#lobby');
     assert.deepEqual(await page.evaluate(()=>[resumes,historySeconds.length]),[0,0]);
     assert.deepEqual(errors,[]);
+    fs.writeFileSync(join(out,'campaign-stage-resume.json'),JSON.stringify(stageResumes,null,2)+'\n');
     console.log('PASS project vote and teacher, 5 legendary choices');
     console.log('PASS campaign wave, choice, shop, paid offer after reload, second wave');
     console.log('PASS Twin, Drill, barrage, solo pause, Complex, aura, sandbox barrier and reset');
