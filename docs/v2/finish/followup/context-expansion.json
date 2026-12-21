@@ -1,0 +1,906 @@
+[
+  {
+    "name": "primary",
+    "x": 2080,
+    "card": 0,
+    "recast": false,
+    "from": 1,
+    "ticks": 205,
+    "peaks": [
+      357.18753,
+      180
+    ],
+    "tail": 180,
+    "armor": [
+      14,
+      14
+    ],
+    "shield": 0,
+    "shieldLate": 0,
+    "hpLate": 132.98245,
+    "xLate": 2020,
+    "damage": [
+      [
+        32,
+        "aura",
+        16
+      ],
+      [
+        64,
+        "aura",
+        16
+      ],
+      [
+        96,
+        "aura",
+        16
+      ],
+      [
+        128,
+        "aura",
+        16
+      ],
+      [
+        160,
+        "aura",
+        16
+      ],
+      [
+        192,
+        "aura",
+        16
+      ]
+    ],
+    "incoming": [
+      [
+        20,
+        7.017543792724609
+      ],
+      [
+        72,
+        7.017543792724609
+      ],
+      [
+        124,
+        7.017543792724609
+      ],
+      [
+        176,
+        7.017543792724609
+      ]
+    ]
+  },
+  {
+    "name": "shell",
+    "x": 2080,
+    "card": 58,
+    "level": 2,
+    "from": 1,
+    "ticks": 205,
+    "recast": null,
+    "peaks": [
+      357.18753,
+      180
+    ],
+    "tail": 180,
+    "armor": [
+      44,
+      44
+    ],
+    "shield": 0,
+    "shieldLate": 0,
+    "hpLate": 134.44444,
+    "xLate": 2020,
+    "damage": [
+      [
+        32,
+        "aura",
+        16
+      ],
+      [
+        64,
+        "aura",
+        16
+      ],
+      [
+        96,
+        "aura",
+        16
+      ],
+      [
+        128,
+        "aura",
+        16
+      ],
+      [
+        160,
+        "aura",
+        16
+      ],
+      [
+        192,
+        "aura",
+        16
+      ],
+      [
+        224,
+        "aura",
+        16
+      ]
+    ],
+    "incoming": [
+      [
+        20,
+        5.55555534362793
+      ],
+      [
+        72,
+        5.55555534362793
+      ],
+      [
+        124,
+        5.55555534362793
+      ],
+      [
+        176,
+        7.017543792724609
+      ]
+    ]
+  },
+  {
+    "name": "haste",
+    "x": 2080,
+    "card": 59,
+    "recast": true,
+    "from": 1,
+    "ticks": 164,
+    "peaks": [
+      358.35938,
+      180
+    ],
+    "tail": 180,
+    "armor": [
+      14,
+      14
+    ],
+    "shield": 0,
+    "shieldLate": 0,
+    "hpLate": 132.98245,
+    "xLate": 2020,
+    "damage": [
+      [
+        32,
+        "aura",
+        16
+      ],
+      [
+        64,
+        "aura",
+        16
+      ],
+      [
+        96,
+        "aura",
+        16
+      ],
+      [
+        128,
+        "aura",
+        16
+      ],
+      [
+        160,
+        "aura",
+        16
+      ],
+      [
+        192,
+        "aura",
+        16
+      ]
+    ],
+    "incoming": [
+      [
+        20,
+        7.017543792724609
+      ],
+      [
+        72,
+        7.017543792724609
+      ],
+      [
+        124,
+        7.017543792724609
+      ],
+      [
+        176,
+        7.017543792724609
+      ]
+    ]
+  },
+  {
+    "name": "double",
+    "x": 2080,
+    "card": 62,
+    "from": 2,
+    "ticks": 282,
+    "recast": null,
+    "peaks": [
+      358.125,
+      356.25003
+    ],
+    "tail": 180,
+    "armor": [
+      14,
+      14
+    ],
+    "shield": 0,
+    "shieldLate": 0,
+    "hpLate": 132.98245,
+    "xLate": 2020,
+    "damage": [
+      [
+        32,
+        "aura",
+        16
+      ],
+      [
+        64,
+        "aura",
+        16
+      ],
+      [
+        96,
+        "aura",
+        16
+      ],
+      [
+        128,
+        "aura",
+        16
+      ],
+      [
+        160,
+        "aura",
+        16
+      ]
+    ],
+    "incoming": [
+      [
+        20,
+        7.017543792724609
+      ],
+      [
+        72,
+        7.017543792724609
+      ],
+      [
+        124,
+        7.017543792724609
+      ]
+    ]
+  },
+  {
+    "name": "ring",
+    "x": 2080,
+    "card": 61,
+    "from": 1,
+    "ticks": 205,
+    "recast": null,
+    "peaks": [
+      357.18753,
+      180
+    ],
+    "tail": 180,
+    "armor": [
+      14,
+      14
+    ],
+    "shield": 0,
+    "shieldLate": 0,
+    "hpLate": 132.98245,
+    "xLate": 2020,
+    "damage": [
+      [
+        8,
+        "impact",
+        25
+      ],
+      [
+        32,
+        "aura",
+        16
+      ],
+      [
+        64,
+        "aura",
+        16
+      ],
+      [
+        96,
+        "aura",
+        16
+      ],
+      [
+        128,
+        "aura",
+        16
+      ],
+      [
+        160,
+        "aura",
+        16
+      ]
+    ],
+    "incoming": [
+      [
+        20,
+        7.017543792724609
+      ],
+      [
+        72,
+        7.017543792724609
+      ],
+      [
+        124,
+        7.017543792724609
+      ]
+    ]
+  },
+  {
+    "name": "echo-control",
+    "x": 2080,
+    "card": 0,
+    "fixed": true,
+    "moving": true,
+    "from": 1,
+    "ticks": 205,
+    "recast": null,
+    "peaks": [
+      357.18753,
+      180
+    ],
+    "tail": 180,
+    "armor": [
+      14,
+      14
+    ],
+    "shield": 0,
+    "shieldLate": 0,
+    "hpLate": 140,
+    "xLate": 1850.6875,
+    "damage": [
+      [
+        32,
+        "aura",
+        16
+      ],
+      [
+        64,
+        "aura",
+        16
+      ]
+    ],
+    "incoming": []
+  },
+  {
+    "name": "echo",
+    "x": 2080,
+    "card": 63,
+    "fixed": true,
+    "moving": true,
+    "from": 1,
+    "ticks": 205,
+    "recast": null,
+    "peaks": [
+      357.18753,
+      180
+    ],
+    "tail": 180,
+    "armor": [
+      14,
+      14
+    ],
+    "shield": 0,
+    "shieldLate": 0,
+    "hpLate": 140,
+    "xLate": 1842.8125,
+    "damage": [
+      [
+        32,
+        "aura",
+        16
+      ],
+      [
+        32,
+        "impact",
+        16
+      ],
+      [
+        64,
+        "aura",
+        16
+      ],
+      [
+        64,
+        "impact",
+        16
+      ],
+      [
+        96,
+        "impact",
+        16
+      ],
+      [
+        128,
+        "impact",
+        16
+      ],
+      [
+        160,
+        "impact",
+        16
+      ],
+      [
+        192,
+        "impact",
+        16
+      ]
+    ],
+    "incoming": []
+  },
+  {
+    "name": "aperture",
+    "x": 2290,
+    "card": 0,
+    "fixed": true,
+    "from": 1,
+    "ticks": 205,
+    "recast": null,
+    "peaks": [
+      357.18753,
+      180
+    ],
+    "tail": 180,
+    "armor": [
+      14,
+      14
+    ],
+    "shield": 0,
+    "shieldLate": 0,
+    "hpLate": 140,
+    "xLate": 2020,
+    "damage": [
+      [
+        32,
+        "aura",
+        16
+      ]
+    ],
+    "incoming": []
+  },
+  {
+    "name": "compression",
+    "x": 2290,
+    "card": 60,
+    "fixed": true,
+    "from": 1,
+    "ticks": 205,
+    "recast": null,
+    "peaks": [
+      357.18753,
+      180
+    ],
+    "tail": 180,
+    "armor": [
+      14,
+      14
+    ],
+    "shield": 0,
+    "shieldLate": 0,
+    "hpLate": 140,
+    "xLate": 2020,
+    "damage": [
+      [
+        32,
+        "aura",
+        16
+      ],
+      [
+        78,
+        "impact",
+        16
+      ]
+    ],
+    "incoming": []
+  },
+  {
+    "name": "floor-control",
+    "x": 2188,
+    "card": 82,
+    "fixed": true,
+    "from": 1,
+    "ticks": 205,
+    "recast": null,
+    "peaks": [
+      287.9738,
+      145.12064
+    ],
+    "tail": 145.12064,
+    "armor": [
+      14,
+      14
+    ],
+    "shield": 0,
+    "shieldLate": 0,
+    "hpLate": 140,
+    "xLate": 2020,
+    "damage": [
+      [
+        32,
+        "aura",
+        32
+      ],
+      [
+        64,
+        "aura",
+        32
+      ]
+    ],
+    "incoming": []
+  },
+  {
+    "name": "floor",
+    "x": 2188,
+    "card": 64,
+    "fixed": true,
+    "from": 1,
+    "ticks": 205,
+    "recast": null,
+    "peaks": [
+      287.9738,
+      180
+    ],
+    "tail": 180,
+    "armor": [
+      14,
+      14
+    ],
+    "shield": 0,
+    "shieldLate": 0,
+    "hpLate": 140,
+    "xLate": 2020,
+    "damage": [
+      [
+        32,
+        "aura",
+        32
+      ],
+      [
+        64,
+        "aura",
+        32
+      ],
+      [
+        96,
+        "aura",
+        32
+      ],
+      [
+        128,
+        "aura",
+        32
+      ],
+      [
+        160,
+        "aura",
+        32
+      ]
+    ],
+    "incoming": []
+  },
+  {
+    "name": "secondary",
+    "x": 2080,
+    "card": 0,
+    "secondary": true,
+    "fixed": true,
+    "from": 1,
+    "ticks": 768,
+    "recast": null,
+    "peaks": [
+      540,
+      540
+    ],
+    "tail": 540,
+    "armor": [
+      14,
+      14
+    ],
+    "shield": 0,
+    "shieldLate": 0,
+    "hpLate": 140,
+    "xLate": 2020,
+    "damage": [
+      [
+        32,
+        "aura",
+        16
+      ],
+      [
+        64,
+        "aura",
+        16
+      ],
+      [
+        96,
+        "aura",
+        16
+      ],
+      [
+        128,
+        "aura",
+        16
+      ],
+      [
+        160,
+        "aura",
+        16
+      ]
+    ],
+    "incoming": []
+  },
+  {
+    "name": "area-control",
+    "x": 2595,
+    "card": 0,
+    "secondary": true,
+    "fixed": true,
+    "from": 1,
+    "ticks": 768,
+    "recast": null,
+    "peaks": [
+      540,
+      540
+    ],
+    "tail": 540,
+    "armor": [
+      14,
+      14
+    ],
+    "shield": 0,
+    "shieldLate": 0,
+    "hpLate": 140,
+    "xLate": 2020,
+    "damage": [],
+    "incoming": []
+  },
+  {
+    "name": "area",
+    "x": 2595,
+    "card": 65,
+    "secondary": true,
+    "fixed": true,
+    "from": 1,
+    "ticks": 768,
+    "recast": null,
+    "peaks": [
+      607.74994,
+      607.74994
+    ],
+    "tail": 607.74994,
+    "armor": [
+      14,
+      14
+    ],
+    "shield": 0,
+    "shieldLate": 0,
+    "hpLate": 140,
+    "xLate": 2020,
+    "damage": [
+      [
+        32,
+        "aura",
+        16
+      ],
+      [
+        64,
+        "aura",
+        16
+      ],
+      [
+        96,
+        "aura",
+        16
+      ],
+      [
+        128,
+        "aura",
+        16
+      ],
+      [
+        160,
+        "aura",
+        16
+      ]
+    ],
+    "incoming": []
+  },
+  {
+    "name": "power",
+    "x": 2080,
+    "card": 66,
+    "secondary": true,
+    "fixed": true,
+    "from": 1,
+    "ticks": 768,
+    "recast": null,
+    "peaks": [
+      540,
+      540
+    ],
+    "tail": 540,
+    "armor": [
+      14,
+      14
+    ],
+    "shield": 0,
+    "shieldLate": 0,
+    "hpLate": 140,
+    "xLate": 2020,
+    "damage": [
+      [
+        32,
+        "aura",
+        20.7998046875
+      ],
+      [
+        64,
+        "aura",
+        20.7998046875
+      ],
+      [
+        96,
+        "aura",
+        20.7998046875
+      ],
+      [
+        128,
+        "aura",
+        20.7998046875
+      ],
+      [
+        160,
+        "aura",
+        20.7998046875
+      ]
+    ],
+    "incoming": []
+  },
+  {
+    "name": "shield-control",
+    "x": 2080,
+    "card": 0,
+    "secondary": true,
+    "from": 1,
+    "ticks": 768,
+    "recast": null,
+    "peaks": [
+      540,
+      540
+    ],
+    "tail": 540,
+    "armor": [
+      14,
+      14
+    ],
+    "shield": 0,
+    "shieldLate": 0,
+    "hpLate": 132.98245,
+    "xLate": 2020,
+    "damage": [
+      [
+        32,
+        "aura",
+        16
+      ],
+      [
+        64,
+        "aura",
+        16
+      ],
+      [
+        96,
+        "aura",
+        16
+      ],
+      [
+        128,
+        "aura",
+        16
+      ],
+      [
+        160,
+        "aura",
+        16
+      ]
+    ],
+    "incoming": [
+      [
+        20,
+        7.017543792724609
+      ],
+      [
+        72,
+        7.017543792724609
+      ],
+      [
+        124,
+        7.017543792724609
+      ]
+    ]
+  },
+  {
+    "name": "shield",
+    "x": 2080,
+    "card": 67,
+    "secondary": true,
+    "from": 1,
+    "ticks": 768,
+    "recast": null,
+    "peaks": [
+      540,
+      540
+    ],
+    "tail": 540,
+    "armor": [
+      14,
+      14
+    ],
+    "shield": 30,
+    "shieldLate": 22.982456,
+    "hpLate": 140,
+    "xLate": 2020,
+    "damage": [
+      [
+        32,
+        "aura",
+        16
+      ],
+      [
+        64,
+        "aura",
+        16
+      ],
+      [
+        96,
+        "aura",
+        16
+      ],
+      [
+        128,
+        "aura",
+        16
+      ],
+      [
+        160,
+        "aura",
+        16
+      ]
+    ],
+    "incoming": [
+      [
+        20,
+        7.017543792724609
+      ],
+      [
+        72,
+        7.017543792724609
+      ],
+      [
+        124,
+        7.017543792724609
+      ]
+    ]
+  }
+]
