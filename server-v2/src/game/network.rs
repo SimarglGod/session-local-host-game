@@ -12,6 +12,8 @@ pub(super) struct Computer {
     #[serde(skip)]
     pub repeat: Vec<(u32, bool)>,
     #[serde(skip)]
+    pub auto_repeat: BTreeMap<u32, u32>,
+    #[serde(skip)]
     pub manual: u32,
     #[serde(skip)]
     pub backup: u32,

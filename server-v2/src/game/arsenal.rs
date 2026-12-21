@@ -42,38 +42,54 @@ impl Game {
                 / (1.6 * HZ as f64);
             let launches = p.control.automatic.floor() as u32;
             p.control.automatic -= launches as f64;
-            for _ in 0..launches {
-                let Some(i) = nearest(&self.enemies, [p.x, p.y], 760., &[]) else {
-                    break;
-                };
+            while p
+                .computer
+                .auto_repeat
+                .first_key_value()
+                .is_some_and(|(&at, _)| at < now)
+            {
+                p.computer.auto_repeat.pop_first();
+            }
+            let repeats = p.computer.auto_repeat.remove(&now).unwrap_or_default();
+            if launches + repeats > 0
+                && let Some(i) = nearest(&self.enemies, [p.x, p.y], 760., &[])
+            {
+                if launches > 0 && p.legend(5) > 0 {
+                    for j in 1..=p.skill(2) {
+                        let at = now + (j as f32 * 0.18 * HZ as f32).ceil() as u32;
+                        *p.computer.auto_repeat.entry(at).or_default() += launches;
+                    }
+                }
                 let e = &self.enemies[i];
                 let aim = (e.y - p.y).atan2(e.x - p.x);
                 let count = 1 + p.skill(17) + p.legend(5) * (p.rockets() - 1 + p.skill(11));
                 let heavy = p.legend(5) > 0 && p.skill(4) > 0;
-                for j in 0..count + u32::from(heavy) {
-                    let is_heavy = j == count;
-                    let a = if is_heavy {
-                        aim
-                    } else {
-                        aim + (j as f32 - (count - 1) as f32 * 0.5) * 0.14
-                    };
-                    self.next += 1;
-                    self.bullets.push(Bullet {
-                        flight: spam::Flight {
-                            power: if is_heavy { 2. } else { 0. },
-                            ..Default::default()
-                        },
-                        ignore: None,
-                        id: self.next,
-                        owner: p.id,
-                        x: p.x,
-                        y: p.y,
-                        kind: "auto_missile",
-                        r: 7.,
-                        expires: now + (2.4 * HZ as f32).ceil() as u32,
-                        vx: a.cos() * 430.,
-                        vy: a.sin() * 430.,
-                    });
+                for _ in 0..launches + repeats {
+                    for j in 0..count + u32::from(heavy) {
+                        let is_heavy = j == count;
+                        let a = if is_heavy {
+                            aim
+                        } else {
+                            aim + (j as f32 - (count - 1) as f32 * 0.5) * 0.14
+                        };
+                        self.next += 1;
+                        self.bullets.push(Bullet {
+                            flight: spam::Flight {
+                                power: if is_heavy { 2. } else { 0. },
+                                ..Default::default()
+                            },
+                            ignore: None,
+                            id: self.next,
+                            owner: p.id,
+                            x: p.x,
+                            y: p.y,
+                            kind: "auto_missile",
+                            r: 7.,
+                            expires: now + (2.4 * HZ as f32).ceil() as u32,
+                            vx: a.cos() * 430.,
+                            vy: a.sin() * 430.,
+                        });
+                    }
                 }
             }
         }
@@ -400,7 +416,13 @@ impl Impacts<'_> {
                     fields: self.electric,
                     rng: self.rng,
                 }
-                .arc_source(p, [x, y], Some(i), damage * 0.35, b.flight.controlled_missile);
+                .arc_source(
+                    p,
+                    [x, y],
+                    Some(i),
+                    damage * 0.35,
+                    b.flight.controlled_missile,
+                );
             }
         }
     }
