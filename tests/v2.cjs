@@ -261,6 +261,8 @@ async function network(url){
   console.log('PASS 8 peers, unique classes, host permissions, resume, stale session, restart and lobby');
 }
 async function eightPages(url,separate=false,shaped=null){
+  const density=shaped?Number(process.env.SESSION_SHAPED_TARGETS||0):0;
+  assert.ok(Number.isInteger(density)&&density>=0&&density<=1000);
   const browsers=[];
   let closing=false;
   const launch=async()=>{
@@ -286,6 +288,10 @@ async function eightPages(url,separate=false,shaped=null){
       page.on('console',msg=>{if(msg.type()==='warning'&&/WebGL2|Snapshot/.test(msg.text()))console.warn(i,msg.text());});
       page.on('websocket',socket=>socket.on('close',()=>{if(!closing)console.log('WebSocket closed',i,++dropped[i]);}));
       await page.goto(url);
+      if(density && i===0){
+        await page.selectOption('#modeChoice','sandbox');
+        await page.waitForFunction(()=>state?.mode==='sandbox');
+      }
       await page.locator('.slot').nth(i).click();
       await page.waitForFunction(id=>me.class===id,i);
       await page.selectOption('#quality',['high','medium','low'][i%3]);
@@ -317,6 +323,18 @@ async function eightPages(url,separate=false,shaped=null){
       await page.waitForFunction(role=>me?.class===role&&me.ack>0,i,ready);
       await page.keyboard.up('KeyA');
     }));
+    let liveSession=await host.evaluate(()=>state.session);
+    if(density){
+      await host.evaluate(count=>command('scenario',{case:{
+        map:'campus',seed:211,count,wave:20,difficulty:1,enemy:'reptiloid',hp:10000,
+        stationary:true,
+      }}),density);
+      const old=liveSession;
+      await Promise.all(pages.map(page=>page.waitForFunction(([session,expected])=>
+        state?.session!==session&&state?.phase==='practice'&&state.enemies.length===expected,
+      [old,density],ready)));
+      liveSession=await host.evaluate(()=>state.session);
+    }
     if(separate || process.env.SESSION_ECO_CLIENTS==='1'){
       await Promise.all(pages.map(async page=>{
         await page.keyboard.press('F3');
@@ -325,12 +343,12 @@ async function eightPages(url,separate=false,shaped=null){
       await host.waitForTimeout(5000);
       // Capture the active slot and its session history atomically.
       const clients=await Promise.all(pages.map(async(p,i)=>{
-        const sample=await p.waitForFunction(role=>{
-          if(me?.class!==role||!me.online||state?.session!==2||ws.readyState!==WebSocket.OPEN)return false;
-          const samples=historySeconds.filter(row=>row.server);
+        const sample=await p.waitForFunction(([role,session,expected])=>{
+          if(me?.class!==role||!me.online||state?.session!==session||ws.readyState!==WebSocket.OPEN)return false;
+          const samples=historySeconds.filter(row=>row.server&&row.enemies>=expected);
           return samples.some(s=>s.packed&&s.fps>0&&s.players===8)
             ? {role:me.class,mode:G.render.mode,resumes,samples}:false;
-        },i,ready);
+        },[i,liveSession,density],ready);
         try{return await sample.jsonValue();}finally{await sample.dispose();}
       }));
       for(const client of clients){
@@ -341,7 +359,9 @@ async function eightPages(url,separate=false,shaped=null){
         eco:process.env.SESSION_ECO_CLIENTS==='1',viewport,deviceScaleFactor,disconnectsBeforeRestart:dropped,clients},null,2)+'\n');
     }
     if(shaped){
-      const ids=await Promise.all(pages.map(page=>page.evaluate(()=>({id:me.id,role:me.class,tick:state.tick,resumes}))));
+      const ids=await Promise.all(pages.map(page=>page.evaluate(()=>({
+        id:me.id,role:me.class,tick:state.tick,session:state.session,resumes
+      }))));
       assert.equal(new Set(ids.map(p=>p.id)).size,8);
       const baseline=dropped.slice();
       const cut=shaped.disconnect();
@@ -350,7 +370,7 @@ async function eightPages(url,separate=false,shaped=null){
       const recovered=await Promise.all(pages.map(async(page,i)=>{
         const handle=await page.waitForFunction(before=>me?.id===before.id &&
           me.class===before.role&&resumes>before.resumes&&ws.readyState===WebSocket.OPEN&&
-          state?.session===2&&state.phase==='practice'&&
+          state?.session===before.session&&state.phase==='practice'&&
           state.tick>before.tick&&state.players.length===8&&state.players.every(p=>p.online),
         ids[i],ready);
         await handle.dispose();
@@ -361,13 +381,13 @@ async function eightPages(url,separate=false,shaped=null){
         closedConnections:cut,recovered,disconnectsBeforeCut:baseline,disconnectsAfterCut:dropped
       },null,2)+'\n');
     }
-    await host.waitForFunction(()=>me && state?.session===2 && me.id===state.host &&
-      state.players.length===8 && state.players.every(p=>p.online),null,ready);
+    await host.waitForFunction(session=>me && state?.session===session && me.id===state.host &&
+      state.players.length===8 && state.players.every(p=>p.online),liveSession,ready);
     host.on('dialog',d=>d.accept());
     await host.click('#restart');
-    await Promise.all(pages.map((page,i)=>page.waitForFunction(role=>state?.session===3 &&
+    await Promise.all(pages.map((page,i)=>page.waitForFunction(([role,session])=>state?.session===session &&
       state.phase==='practice' && me?.class===role && state.players.length===8 &&
-      state.players.every(p=>p.online),i,ready)));
+      state.players.every(p=>p.online),[i,liveSession+1],ready)));
     assert.deepEqual(errors,[]);
     console.log('PASS 8 pages in',browsers.length,'headless Chromium processes, all classes, mixed presets, restart');
   }finally{closing=true;await Promise.all(browsers.map(b=>b.close()));}
@@ -809,7 +829,8 @@ async function visual(url){
     try {
       await eightPages(link.url,true,link);
       fs.writeFileSync(join(out,'shaped-link.json'),JSON.stringify({
-        conditions:link.conditions,traffic:link.stats
+        conditions:link.conditions,traffic:link.stats,
+        sandboxTargets:Number(process.env.SESSION_SHAPED_TARGETS||0)
       },null,2)+'\n');
     } finally {await link.close();}
   }]:process.env.SESSION_CONTEXT_DELTAS==='1'?[contextDeltas,deltas,mixedFrontFormats]:process.env.SESSION_EIGHT_PROCESSES==='1'?[url=>eightPages(url,true)]:[network,deltas,contextDeltas,mixedFrontFormats,mixedSession,specialists,mapsAndModes,visual,url=>eightPages(url,process.env.SESSION_ISOLATE_CLIENTS==='1')];

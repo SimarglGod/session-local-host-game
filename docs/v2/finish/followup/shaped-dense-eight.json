@@ -1,0 +1,309 @@
+{
+  "chromium": "159.0.8154.6",
+  "processes": 8,
+  "software": true,
+  "eco": true,
+  "viewport": {
+    "width": 960,
+    "height": 620
+  },
+  "deviceScaleFactor": 0.75,
+  "disconnectsBeforeRestart": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "conditions": {
+    "downBytesPerSecond": 512000,
+    "upBytesPerSecond": 64000,
+    "oneWayMs": 35
+  },
+  "traffic": {
+    "connections": 64,
+    "down": {
+      "forwarded": 26050161,
+      "peakPending": 194560
+    },
+    "up": {
+      "forwarded": 1159658,
+      "peakPending": 1075
+    }
+  },
+  "sandboxTargets": 256,
+  "reconnect": {
+    "closedConnections": 56,
+    "recovered": [
+      {
+        "id": 1,
+        "role": 0,
+        "elapsedMs": 2110
+      },
+      {
+        "id": 2,
+        "role": 1,
+        "elapsedMs": 2141
+      },
+      {
+        "id": 3,
+        "role": 2,
+        "elapsedMs": 2142
+      },
+      {
+        "id": 4,
+        "role": 3,
+        "elapsedMs": 2141
+      },
+      {
+        "id": 5,
+        "role": 4,
+        "elapsedMs": 2185
+      },
+      {
+        "id": 6,
+        "role": 5,
+        "elapsedMs": 2139
+      },
+      {
+        "id": 7,
+        "role": 6,
+        "elapsedMs": 2141
+      },
+      {
+        "id": 8,
+        "role": 7,
+        "elapsedMs": 2141
+      }
+    ],
+    "disconnectsBeforeCut": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "disconnectsAfterCut": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  "restartPassed": true,
+  "clients": [
+    {
+      "role": 0,
+      "mode": "webgl2",
+      "samples": 6,
+      "entities": [
+        256,
+        256
+      ],
+      "bytes_per_s": [
+        232759,
+        255277
+      ],
+      "snapshot_gap_p95_ms": [
+        46.7,
+        69.3
+      ],
+      "fps": [
+        1,
+        10
+      ],
+      "server_tick_p95_us": [
+        311,
+        477
+      ]
+    },
+    {
+      "role": 1,
+      "mode": "webgl2",
+      "samples": 6,
+      "entities": [
+        256,
+        256
+      ],
+      "bytes_per_s": [
+        234318,
+        253827
+      ],
+      "snapshot_gap_p95_ms": [
+        46.1,
+        67.6
+      ],
+      "fps": [
+        2,
+        10
+      ],
+      "server_tick_p95_us": [
+        311,
+        477
+      ]
+    },
+    {
+      "role": 2,
+      "mode": "webgl2",
+      "samples": 6,
+      "entities": [
+        256,
+        256
+      ],
+      "bytes_per_s": [
+        238631,
+        268336
+      ],
+      "snapshot_gap_p95_ms": [
+        41.1,
+        79.8
+      ],
+      "fps": [
+        2,
+        9
+      ],
+      "server_tick_p95_us": [
+        311,
+        477
+      ]
+    },
+    {
+      "role": 3,
+      "mode": "webgl2",
+      "samples": 6,
+      "entities": [
+        256,
+        256
+      ],
+      "bytes_per_s": [
+        240181,
+        259202
+      ],
+      "snapshot_gap_p95_ms": [
+        46,
+        91.2
+      ],
+      "fps": [
+        2,
+        10
+      ],
+      "server_tick_p95_us": [
+        311,
+        477
+      ]
+    },
+    {
+      "role": 4,
+      "mode": "webgl2",
+      "samples": 6,
+      "entities": [
+        256,
+        256
+      ],
+      "bytes_per_s": [
+        236102,
+        261056
+      ],
+      "snapshot_gap_p95_ms": [
+        46.3,
+        63.8
+      ],
+      "fps": [
+        2,
+        10
+      ],
+      "server_tick_p95_us": [
+        311,
+        477
+      ]
+    },
+    {
+      "role": 5,
+      "mode": "webgl2",
+      "samples": 6,
+      "entities": [
+        256,
+        256
+      ],
+      "bytes_per_s": [
+        230394,
+        252252
+      ],
+      "snapshot_gap_p95_ms": [
+        46.7,
+        63
+      ],
+      "fps": [
+        2,
+        9
+      ],
+      "server_tick_p95_us": [
+        311,
+        477
+      ]
+    },
+    {
+      "role": 6,
+      "mode": "webgl2",
+      "samples": 6,
+      "entities": [
+        256,
+        256
+      ],
+      "bytes_per_s": [
+        221853,
+        268429
+      ],
+      "snapshot_gap_p95_ms": [
+        46.3,
+        83.2
+      ],
+      "fps": [
+        0,
+        10
+      ],
+      "server_tick_p95_us": [
+        311,
+        477
+      ]
+    },
+    {
+      "role": 7,
+      "mode": "webgl2",
+      "samples": 6,
+      "entities": [
+        256,
+        256
+      ],
+      "bytes_per_s": [
+        239297,
+        256118
+      ],
+      "snapshot_gap_p95_ms": [
+        46.1,
+        63.6
+      ],
+      "fps": [
+        0,
+        9
+      ],
+      "server_tick_p95_us": [
+        311,
+        477
+      ]
+    }
+  ],
+  "testedGameBinarySha256": "60205f9a2cb9a17acaf6b952f8189dbb2453f6074495abf20867c09cc5af9bd8",
+  "testedGameBase": "e3c5749116898a681d2496ad5fa39484a01c0f60",
+  "testedGameDelta": "Patcher outbreak ally guard; no shooting in this scenario"
+}

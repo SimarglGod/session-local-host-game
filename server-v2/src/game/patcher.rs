@@ -534,7 +534,11 @@ impl Game {
             let hit = self
                 .enemies
                 .iter_mut()
-                .filter(|e| e.hp > 0. && !s.pierced.contains(&e.id))
+                .filter(|e| {
+                    e.hp > 0.
+                        && !s.pierced.contains(&e.id)
+                        && (s.hostile || !infection::controlled(e, now))
+                })
                 .filter_map(|e| contact(start, end, [e.x, e.y], e.r + 3.).map(|t| (t, e)))
                 .min_by(|a, b| a.0.total_cmp(&b.0));
             let stop = hit.as_ref().map_or(1., |h| h.0);
@@ -692,7 +696,10 @@ impl Game {
             let src = &self.players[&id];
             let [x, y] = c.pos;
             for e in self.enemies.iter_mut().filter(|e| {
-                e.hp > 0. && e.id != c.skip && (e.x - x).hypot(e.y - y) <= c.radius + e.r
+                e.hp > 0.
+                    && !infection::controlled(e, now)
+                    && e.id != c.skip
+                    && (e.x - x).hypot(e.y - y) <= c.radius + e.r
             }) {
                 e.drug(src, now, c.dose);
                 if !c.spray && src.skill(56) > 0 && !c.seen.contains(&e.id) {

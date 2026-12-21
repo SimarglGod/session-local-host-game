@@ -2,6 +2,10 @@
 use super::*;
 use std::collections::{BTreeMap, BTreeSet};
 
+pub(super) fn controlled(e: &Enemy, tick: u32) -> bool {
+    !e.boss && e.signal.until > tick
+}
+
 pub(super) struct Outbreak {
     owner: u32,
     origin: [f32; 2],
@@ -53,7 +57,9 @@ impl Outbreak {
             * (1. + 2. * owner.skill(107) as f32)
             * (1. + 0.2 * owner.level("patcher.wave.057") as f32);
         let mut v = Self::new(owner, now, e, power, owner.level("patcher.boss.012") > 0);
-        v.hit(owner, now, e, log);
+        if !controlled(e, now) {
+            v.hit(owner, now, e, log);
+        }
         v
     }
 }
@@ -76,7 +82,9 @@ impl Game {
             if now >= v.end {
                 if owner.level("patcher.wave.067") > 0 {
                     for id in v.active.keys() {
-                        if let Some(&i) = index.get(id) {
+                        if let Some(&i) = index.get(id)
+                            && !controlled(&self.enemies[i], now)
+                        {
                             self.enemies[i].impact(now, owner.id, v.power, &mut self.journal);
                         }
                     }
@@ -96,6 +104,12 @@ impl Game {
                     return false;
                 };
                 let e = &self.enemies[i];
+                if controlled(e, now) {
+                    // Preserve the finite history, but do not bank transmissions
+                    // or create a cloud from a carrier while it is an ally.
+                    *last = now as f64;
+                    return e.hp > 0.;
+                }
                 if e.hp <= 0. {
                     if owner.skill(63) > 0 {
                         origins.push([e.x, e.y]);
@@ -124,7 +138,7 @@ impl Game {
                     .nearby(x, y, range)
                     .filter_map(|i| {
                         let e = &self.enemies[i];
-                        if e.hp <= 0. || v.seen.contains(&e.id) {
+                        if e.hp <= 0. || controlled(e, now) || v.seen.contains(&e.id) {
                             return None;
                         }
                         let dist = (e.x - x).hypot(e.y - y);
@@ -154,7 +168,7 @@ impl Game {
                     .keys()
                     .filter_map(|id| index.get(id))
                     .copied()
-                    .filter(|&i| self.enemies[i].hp > 0.)
+                    .filter(|&i| self.enemies[i].hp > 0. && !controlled(&self.enemies[i], now))
                     .max_by(|&a, &b| {
                         let dist = |i: usize| {
                             (self.enemies[i].x - v.origin[0]).hypot(self.enemies[i].y - v.origin[1])
@@ -175,5 +189,147 @@ impl Game {
                 *self.field.infections.entry(*id).or_default() += 1;
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn scene(points: &[f32]) -> Game {
+        let mut g = crate::game::tests::room("campus", Mode::Sandbox, 8);
+        g.enemies.clear();
+        let k = campaign::roster()
+            .iter()
+            .position(|t| t.key == "reptiloid")
+            .unwrap();
+        for x in points {
+            g.spawn_profile(k, [*x, 2050.]);
+            let e = g.enemies.last_mut().unwrap();
+            e.max_hp = 10000.;
+            e.hp = e.max_hp;
+        }
+        g.spatial.rebuild(&g.enemies);
+        g
+    }
+
+    fn launch(g: &mut Game, target: usize) {
+        let v = Outbreak::launch(
+            &g.players[&8],
+            1,
+            &mut g.enemies[target],
+            &mut g.journal,
+            1.,
+        );
+        g.field.outbreaks.push(v);
+    }
+
+    fn single_needle(g: &mut Game) {
+        let p = g.players.get_mut(&8).unwrap();
+        (p.x, p.y, p.angle) = (1800., 2050., 0.);
+        p.control.press = true;
+        for tick in 1..=24 {
+            g.tick = tick;
+            g.patcher();
+            g.players.get_mut(&8).unwrap().control.press = false;
+        }
+    }
+
+    #[test]
+    fn replication_without_other_cards_opens_infection_on_a_real_syringe() {
+        for learned in [false, true] {
+            let mut g = scene(&[1900.]);
+            if learned {
+                g.lab_level(1, 8, "patcher.boss.012", 1, true).unwrap();
+            }
+            single_needle(&mut g);
+            assert_eq!(g.field.outbreaks.len(), usize::from(learned));
+            assert_eq!(g.enemies[0].hp, 9991. - 2. * u8::from(learned) as f32);
+        }
+    }
+
+    #[test]
+    fn safe_syringes_pass_hypnotized_allies_to_reach_hostiles() {
+        for secondary in [false, true] {
+            let mut g = scene(&[1900., 2000.]);
+            g.enemies[0].signal.until = HZ;
+            let p = g.players.get_mut(&8).unwrap();
+            if secondary {
+                p.kit.active = HZ;
+            }
+            single_needle(&mut g);
+            assert_eq!(g.enemies[0].hp, 10000.);
+            assert!(g.enemies[1].hp < 10000.);
+        }
+    }
+
+    #[test]
+    fn ten_separate_outbreaks_copy_once_from_the_farthest_and_expire_separately() {
+        for points in [
+            &[1900.][..],
+            &[1900., 1925., 1950., 1975.][..],
+            &[1900., 1925., 1950., 1975., 2000.][..],
+            &[1900., 1925., 1950., 1975., 2000., 2025.][..],
+        ] {
+            let mut g = scene(points);
+            g.lab_level(1, 8, "patcher.boss.012", 1, true).unwrap();
+            for _ in 0..10 {
+                launch(&mut g, 0);
+            }
+            let groups = if points.len() < 5 { 10 } else { 20 };
+            for tick in 1..=21 {
+                g.tick = tick;
+                g.spread();
+                if tick < 21 {
+                    assert_eq!(g.field.outbreaks.len(), 10);
+                }
+            }
+            assert_eq!(g.field.outbreaks.len(), groups);
+            if groups == 20 {
+                assert!(g.field.outbreaks[10..].iter().all(|v| v.origin
+                    == [*points.last().unwrap(), 2050.]
+                    && !v.replicate
+                    && v.seen.len() == 1
+                    && v.end == 21 + 4 * HZ));
+                assert_eq!(g.enemies.last().unwrap().hp, 9960.);
+                assert_eq!(g.enemies[0].hp, 9980.);
+            }
+            for tick in 22..=4 * HZ + 21 {
+                g.tick = tick;
+                g.spread();
+                assert!(g.field.outbreaks.len() <= groups);
+                if tick == 1 + 4 * HZ {
+                    assert_eq!(g.field.outbreaks.len(), groups - 10);
+                }
+            }
+            assert!(g.field.infections.is_empty() && g.field.outbreaks.is_empty());
+            assert!(
+                g.enemies
+                    .iter()
+                    .all(|e| e.hp == if groups == 20 { 9960. } else { 9980. })
+            );
+        }
+    }
+
+    #[test]
+    fn outbreak_does_not_infect_or_burst_against_hypnotized_allies() {
+        let mut g = scene(&[1900., 1940., 1980.]);
+        g.lab_level(1, 8, "patcher.wave.067", 1, true).unwrap();
+        g.enemies[1].signal.until = 5 * HZ;
+        launch(&mut g, 0);
+        launch(&mut g, 1);
+        for tick in 1..=12 {
+            g.tick = tick;
+            g.spread();
+        }
+        assert_eq!(g.enemies[1].hp, 10000.);
+        assert_eq!(g.enemies[2].hp, 9998.);
+        assert!(!g.field.infections.contains_key(&g.enemies[1].id));
+        g.enemies[0].signal.until = 5 * HZ;
+        g.tick = 1 + 4 * HZ;
+        g.spread();
+        assert_eq!(g.enemies[0].hp, 9998., "secondary damage struck an ally");
+        assert_eq!(g.enemies[2].hp, 9996.);
+        assert!(g.field.outbreaks.is_empty());
     }
 }
