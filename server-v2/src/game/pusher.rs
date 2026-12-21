@@ -1370,6 +1370,78 @@ mod tests {
     }
 
     #[test]
+    fn returning_front_and_standing_wave_preserve_source_and_expiry() {
+        let cases = [
+            (None, 40.),
+            (Some("pusher.wave.012"), 80.),
+            (Some("pusher.wave.013"), 100.),
+        ];
+        let owner = 7;
+        let mut rows = vec![];
+        for (card, expected) in cases {
+            let mut g = crate::game::tests::room("campus", Mode::Sandbox, owner as usize);
+            g.enemies.clear();
+            g.map.rects.clear();
+            if let Some(key) = card {
+                g.lab_level(1, owner, key, 1, false).unwrap();
+            }
+            let p = g.players.get_mut(&owner).unwrap();
+            p.control.press = true;
+            p.angle = 0.;
+            let distance = if card == Some("pusher.wave.013") {
+                410.
+            } else {
+                200.
+            };
+            let (x, y) = (p.x + distance, p.y);
+            g.spawn("reptiloid", [x, y]).unwrap();
+            let e = &mut g.enemies[0];
+            e.hp = 100_000.;
+            e.max_hp = 100_000.;
+            let target = e.id;
+            let mut aftershock = None;
+            let mut returned = None;
+            for tick in 1..=270 {
+                g.tick = tick;
+                g.pusher();
+                let p = g.players.get_mut(&owner).unwrap();
+                p.control.press = false;
+                if let Some(w) = g.field.fronts.first().filter(|w| w.returned) {
+                    returned.get_or_insert(tick);
+                    assert!(w.angle.cos() < -0.999);
+                }
+                if let Some(field) = g.field.aftershocks.front() {
+                    let start = *aftershock.get_or_insert(tick);
+                    assert_eq!(field.end - start, AFTER_LIFE);
+                    assert!((field.pos[0] - (x - distance + 430.)).abs() < 0.001);
+                    assert!(tick < field.end);
+                }
+            }
+            assert!(g.field.fronts.is_empty() && g.field.aftershocks.is_empty());
+            assert_eq!(100_000. - g.enemies[0].hp, expected);
+            assert_eq!(g.field.resonance[&target].0, 1);
+            let hits: Vec<_> = g
+                .journal
+                .events
+                .iter()
+                .filter(|e| e.kind == "enemy_hit" && e.target == target)
+                .map(|e| (e.tick, e.amount))
+                .collect();
+            assert_eq!(returned.is_some(), card == Some("pusher.wave.012"));
+            assert_eq!(aftershock.is_some(), card == Some("pusher.wave.013"));
+            rows.push(json!({"id":card,"damage":expected,"hits":hits,"returned":returned,
+                             "field_started":aftershock,"field_duration":aftershock.map(|_|AFTER_LIFE),"resonance":1}));
+        }
+        if let Some(dir) = std::env::var_os("FINISH_EVIDENCE") {
+            std::fs::write(
+                std::path::PathBuf::from(dir).join("pusher-return-standing.json"),
+                serde_json::to_string_pretty(&rows).unwrap() + "\n",
+            )
+            .unwrap();
+        }
+    }
+
+    #[test]
     fn rift_thresholds_spare_allies_until_critical_and_only_hit_critical_objectives() {
         for radius in [599., 600., 799., 800., 801.] {
             let mut g = crate::game::tests::room("complex", Mode::Sandbox, 7);

@@ -1,0 +1,96 @@
+[
+  {
+    "damage": 40.0,
+    "field_duration": null,
+    "field_started": null,
+    "hits": [
+      [
+        22,
+        40.0
+      ]
+    ],
+    "id": null,
+    "resonance": 1,
+    "returned": null
+  },
+  {
+    "damage": 80.0,
+    "field_duration": null,
+    "field_started": null,
+    "hits": [
+      [
+        22,
+        40.0
+      ],
+      [
+        77,
+        40.0
+      ]
+    ],
+    "id": "pusher.wave.012",
+    "resonance": 1,
+    "returned": 51
+  },
+  {
+    "damage": 100.0,
+    "field_duration": 192,
+    "field_started": 51,
+    "hits": [
+      [
+        47,
+        40.0
+      ],
+      [
+        64,
+        5.0
+      ],
+      [
+        80,
+        5.0
+      ],
+      [
+        96,
+        5.0
+      ],
+      [
+        112,
+        5.0
+      ],
+      [
+        128,
+        5.0
+      ],
+      [
+        144,
+        5.0
+      ],
+      [
+        160,
+        5.0
+      ],
+      [
+        176,
+        5.0
+      ],
+      [
+        192,
+        5.0
+      ],
+      [
+        208,
+        5.0
+      ],
+      [
+        224,
+        5.0
+      ],
+      [
+        240,
+        5.0
+      ]
+    ],
+    "id": "pusher.wave.013",
+    "resonance": 1,
+    "returned": null
+  }
+]

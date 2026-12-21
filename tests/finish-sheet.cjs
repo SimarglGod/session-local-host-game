@@ -9,7 +9,8 @@ const out=process.env.SESSION_QA_OUTPUT||'tests/_browser/sheet';
 const pusher=process.env.SESSION_PUSHER_SHEET==='1';
 const shapes=process.env.SESSION_PUSHER_SHAPES==='1';
 const echo=process.env.SESSION_PUSHER_ECHO==='1';
-const slot=pusher||shapes||echo?6:5;
+const finish=process.env.SESSION_PUSHER_FINISH==='1';
+const slot=pusher||shapes||echo||finish?6:5;
 fs.mkdirSync(out,{recursive:true});
 (async()=>{
  const server=spawn(resolve(process.argv[2]),['127.0.0.1:0'],{windowsHide:true,cwd:process.argv[3]||process.cwd()});
@@ -26,10 +27,10 @@ fs.mkdirSync(out,{recursive:true});
   await page.click('#ready');
   await page.click('#start');
   await page.waitForFunction(()=>state.phase==='practice'&&state.tick>1);
-  const keys=Array.from({length:slot===6?3:44},(_,i)=>(slot===6?'pusher.wave.':'common.shop.')+String(i+(echo?7:shapes?4:1)).padStart(3,'0'));
+  const keys=Array.from({length:finish?2:slot===6?3:44},(_,i)=>(slot===6?'pusher.wave.':'common.shop.')+String(i+(finish?12:echo?7:shapes?4:1)).padStart(3,'0'));
   assert.equal(await page.evaluate(()=>me.class),slot);
-  for(const level of (shapes?[1]:[1,7,1000])){
-    const caps=shapes?[1,1,1]:echo?[1,5,0]:[];
+  for(const level of (shapes||finish?[1]:[1,7,1000])){
+    const caps=finish?[1,1]:shapes?[1,1,1]:echo?[1,5,0]:[];
     const wanted=Object.fromEntries(keys.map((id,i)=>[id,{level:caps[i]?Math.min(level,caps[i]):level,cap:caps[i]||0}]));
     for(let i=0;i<keys.length;i+=4){
       const ids=keys.slice(i,i+4);
