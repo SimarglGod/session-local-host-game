@@ -275,7 +275,7 @@ function update(next){
   const ally=team.filter(p=>p.downed_until && Math.hypot(me.x-p.x,me.y-p.y)<=config.reach)
     .sort((a,b)=>Math.hypot(a.x-me.x,a.y-me.y)-Math.hypot(b.x-me.x,b.y-me.y))[0];
   $('rescue').textContent=me.dead?'Возвращение после волны':me.downed_until?'До гибели '+secs(me.downed_until)+' с':
-    ally?'Удерживайте E · '+Math.floor(ally.rescue/config.revive*100)+'%':selection;
+    ally?'Удерживайте E · '+Math.floor(Scene.rescueFraction(ally)*100)+'%':selection;
 }
 $('difficulty').onchange=()=>command('difficulty',{value:Number($('difficulty').value)});
 $('mapChoice').onchange=$('modeChoice').onchange=()=>command('configure',{map:$('mapChoice').value,mode:$('modeChoice').value});

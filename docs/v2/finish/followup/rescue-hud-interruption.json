@@ -1,0 +1,20 @@
+[
+  {
+    "fraction": 0.3125,
+    "helper": 1,
+    "raw": 20,
+    "tick": 20
+  },
+  {
+    "fraction": 0.0,
+    "helper": null,
+    "raw": 0,
+    "tick": 21
+  },
+  {
+    "fraction": 0.015625,
+    "helper": 1,
+    "raw": 1,
+    "tick": 22
+  }
+]

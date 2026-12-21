@@ -1,0 +1,22 @@
+{
+  "before": {
+    "raw": 32,
+    "fraction": 0.5,
+    "tick": 32
+  },
+  "after": {
+    "tick": 64,
+    "hp": 40,
+    "barWidths": [
+      25,
+      25,
+      25,
+      25,
+      25,
+      25,
+      25,
+      25
+    ],
+    "mode": "webgl2"
+  }
+}

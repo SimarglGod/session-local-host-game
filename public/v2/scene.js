@@ -77,6 +77,9 @@ const Scene = (() => {
   const rect=(x,y,w,h,c,a=1)=>R.rect(x,y,w,h,R.col(c),a);
   const sprite=(key,x,y,size,color,alpha=1,angle=0)=>
     R.spr(A.sprites[key],x,y,size,size,angle,color?R.col(color):R.WHITE,alpha,0);
+  function rescueFraction(player){
+    return Math.max(0,Math.min(1,player.rescue_progress??(player.rescue/config.revive)));
+  }
   function segment(x,y,x2,y2,width,color,alpha=1){
     const dx=x2-x,dy=y2-y;
     R.spr(A.sprites.white,(x+x2)/2,(y+y2)/2,Math.hypot(dx,dy),width,Math.atan2(dy,dx),R.col(color),alpha,0);
@@ -479,7 +482,7 @@ const Scene = (() => {
       if(p.downed_until){
         sprite('ring',p.x,p.y,60,'#ffbb64');
         rect(p.x-10,p.y-3,20,6,'#ffe9b2');rect(p.x-3,p.y-10,6,20,'#ffe9b2');
-        rect(p.x-25,p.y+33,50,5,'#333844');rect(p.x-25,p.y+33,50*p.rescue/config.revive,5,'#7aeac0');
+        rect(p.x-25,p.y+33,50,5,'#333844');rect(p.x-25,p.y+33,50*rescueFraction(p),5,'#7aeac0');
       }
     }
     for(const b of s.bullets){
@@ -509,5 +512,5 @@ const Scene = (() => {
     }
     R.flush();
   }
-  return {init,paint,names,colors,get frameInterval(){return frameInterval;},get zoom(){return zoom;},get scale(){return scale||1;}};
+  return {init,paint,names,colors,rescueFraction,get frameInterval(){return frameInterval;},get zoom(){return zoom;},get scale(){return scale||1;}};
 })();

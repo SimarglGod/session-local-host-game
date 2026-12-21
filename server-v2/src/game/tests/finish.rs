@@ -3379,6 +3379,7 @@ fn common_fast_rescue_reduces_actual_cooperative_downed_time() {
         Err("ineligible")
     );
     let mut rows = Vec::new();
+    let mut halfway_snapshot = None;
     for (level, expected_ticks) in [(0, 160), (1, 124), (5, 64)] {
         let mut g = room("campus", Mode::Sandbox, 2);
         g.command(1, g.session, case("reptiloid")).unwrap();
@@ -3392,12 +3393,31 @@ fn common_fast_rescue_reduces_actual_cooperative_downed_time() {
         let p = g.players.get_mut(&2).unwrap();
         assert!(p.hit(0, 10000.) > 0.);
         assert_eq!(p.hp, 0.);
+        let mut half = None;
         for seq in 1..=expected_ticks {
             let cmd = json!({"op":"input","seq":seq,"dx":0,"dy":0,"angle":0,"fire":false,
                         "reload":false,"interact":true});
             g.command(1, g.session, serde_json::from_value(cmd).unwrap())
                 .unwrap();
             g.step();
+            if seq == expected_ticks / 2 {
+                let snap = g.snapshot();
+                let player = snap["players"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .find(|p| p["id"] == 2)
+                    .unwrap();
+                let fraction = player["rescue_progress"]
+                    .as_f64()
+                    .expect("server publishes normalized rescue progress");
+                let expected = f64::from(seq) * (1. + 0.3 * f64::from(level)) / 160.;
+                assert!((fraction - expected).abs() < 0.00001);
+                half = Some(fraction);
+                if level == 5 && std::env::var_os("FINISH_EVIDENCE").is_some() {
+                    halfway_snapshot = Some(snap);
+                }
+            }
             assert_eq!(
                 g.players[&2].hp > 0.,
                 seq == expected_ticks,
@@ -3412,9 +3432,55 @@ fn common_fast_rescue_reduces_actual_cooperative_downed_time() {
                 .iter()
                 .any(|e| e.kind == "revived" && e.actor == 1 && e.target == 2)
         );
-        rows.push(json!({"level":level,"revived_at":g.tick,"returned_hp":p.hp}));
+        if level == 5
+            && let Some(snap) = halfway_snapshot.take()
+        {
+            let mut welcome = g.welcome(1);
+            welcome["card"] = json!({"id":"common.wave.002","name":"Быстрая помощь","effect":"Проверка HUD","before":"0%","after":"50%","rarity":"U"});
+            evidence(
+                "rescue-hud-replay.json",
+                json!([welcome, snap, g.snapshot()]),
+            );
+        }
+        rows.push(
+            json!({"level":level,"revived_at":g.tick,"returned_hp":p.hp,"halfway_fraction":half}),
+        );
     }
     evidence("common-fast-rescue.json", json!(rows));
+}
+
+#[test]
+fn rescue_progress_clears_when_interrupted_and_restarts_from_zero() {
+    let mut g = room("campus", Mode::Sandbox, 2);
+    g.command(1, g.session, case("reptiloid")).unwrap();
+    g.enemies.clear();
+    g.map.rects.clear();
+    g.players.get_mut(&1).unwrap().spawn([1800., 2050.]);
+    let target = g.players.get_mut(&2).unwrap();
+    target.spawn([1840., 2050.]);
+    target.hit(0, 10000.);
+    g.lab_level(1, 1, "common.wave.002", 5, false).unwrap();
+    let mut sample = Vec::new();
+    for seq in 1..=22 {
+        let cmd = json!({"op":"input","seq":seq,"dx":0,"dy":0,"angle":0,"fire":false,
+                        "reload":false,"interact":seq!=21});
+        g.command(1, g.session, serde_json::from_value(cmd).unwrap())
+            .unwrap();
+        g.step();
+        if seq >= 20 {
+            let p = &g.players[&2];
+            let expected = match seq {
+                20 => 0.3125,
+                21 => 0.,
+                _ => 0.015625,
+            };
+            assert_eq!(p.rescue_progress, expected);
+            sample.push(
+                json!({"tick":seq,"raw":p.rescue,"fraction":p.rescue_progress,"helper":p.helper}),
+            );
+        }
+    }
+    evidence("rescue-hud-interruption.json", json!(sample));
 }
 
 #[test]

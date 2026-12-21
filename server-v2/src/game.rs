@@ -199,6 +199,8 @@ pub struct Player {
     downed_until: u32,
     dead: bool,
     rescue: u32,
+    #[serde(skip_serializing_if = "no_rescue_progress")]
+    rescue_progress: f32,
     helper: Option<u32>,
     #[serde(skip)]
     interact: bool,
@@ -260,6 +262,9 @@ pub struct Player {
     shot: u32,
     #[serde(skip)]
     last_input: u32,
+}
+fn no_rescue_progress(value: &f32) -> bool {
+    *value == 0.
 }
 impl Player {
     fn spawn(&mut self, point: [f32; 2]) {
@@ -386,6 +391,9 @@ impl Player {
         }
         if lost > 0. && self.hp == 0. {
             self.downed_until = now + HZ * 30;
+            self.rescue = 0;
+            self.rescue_progress = 0.;
+            self.helper = None;
             self.stop_input();
             self.dash_ticks = 0;
             self.control.history.clear();

@@ -39,6 +39,7 @@ impl Player {
         self.downed_until = 0;
         self.dead = false;
         self.rescue = 0;
+        self.rescue_progress = 0.;
         self.helper = None;
         self.protection.immune_until = tick + 2 * HZ;
         self.dir = [0.; 2];
@@ -86,6 +87,7 @@ impl Game {
                 p.downed_until = 0;
                 p.helper = None;
                 p.rescue = 0;
+                p.rescue_progress = 0.;
                 self.journal
                     .record(now, "death", p.id, p.id, [p.x, p.y], 0.);
                 continue;
@@ -95,11 +97,14 @@ impl Game {
             let helper = helper.map(|h| h.1);
             if helper != p.helper {
                 p.rescue = 0;
+                p.rescue_progress = 0.;
                 p.helper = helper;
             }
             if let Some(id) = helper {
                 p.rescue += 1;
-                if p.rescue as f32 * speed >= REVIVE as f32 {
+                let completed = p.rescue as f32 * speed;
+                p.rescue_progress = (completed / REVIVE as f32).min(1.);
+                if completed >= REVIVE as f32 {
                     p.revive(now, if program { 0.75 } else { 0.4 });
                     if program {
                         p.protection.immune_until = now + 4 * HZ;
