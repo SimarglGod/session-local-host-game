@@ -436,12 +436,18 @@ impl ExamTrace {
             "owner":owner,"profile":profile,"hits":d.hits,"lost_hp":d.lost_hp,
             "absorbed_shield":d.absorbed,"largest_hp":d.largest_hp,"executor_ids":d.executors.len(),
         })).collect();
-        let windows: Vec<_> = self.windows.iter().map(|((second, owner, attack), w)| json!({
-            "second":second,"owner":owner,"attack":attack,"hits":w.damage.hits,
-            "lost_hp":w.damage.lost_hp,"absorbed_shield":w.damage.absorbed,
-            "executors":w.damage.executors.len(),"raw_sum":w.raw_sum,
-            "modified_sum":w.modified_sum,"armor_sum":w.armor_sum,
-        })).collect();
+        let windows: Vec<_> = self
+            .windows
+            .iter()
+            .map(|((second, owner, attack), w)| {
+                json!({
+                    "second":second,"owner":owner,"attack":attack,"hits":w.damage.hits,
+                    "lost_hp":w.damage.lost_hp,"absorbed_shield":w.damage.absorbed,
+                    "executors":w.damage.executors.len(),"raw_sum":w.raw_sum,
+                    "modified_sum":w.modified_sum,"armor_sum":w.armor_sum,
+                })
+            })
+            .collect();
         Some(json!({"boss":boss,"opening_sample_hp":self.opening_hp,
             "opening_tick":self.opened_at,"cast_events":self.casts,"per_second":windows,
             "dropped_rows":self.drops,"talents":self.levels,"by_attack":damage,
