@@ -1,0 +1,31 @@
+{
+  "cancelled_on_death": true,
+  "endpoint_after": [
+    1790,
+    1960
+  ],
+  "endpoint_before": [
+    1790,
+    1900
+  ],
+  "first_active_tick": 108,
+  "player_hits": [
+    [
+      108.0,
+      5.5
+    ],
+    [
+      134.0,
+      5.5
+    ],
+    [
+      159.0,
+      5.5
+    ],
+    [
+      185.0,
+      5.5
+    ]
+  ],
+  "warning": 82
+}

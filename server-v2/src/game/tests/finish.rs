@@ -805,6 +805,119 @@ fn integral_charges_before_releasing_a_ring_and_a_following_single_strike() {
 }
 
 #[test]
+fn graph_connects_existing_neighbour_follows_and_releases_a_dangerous_link() {
+    let mut g = room("campus", Mode::Sandbox, 2);
+    g.command(1, g.session, case("graph")).unwrap();
+    g.map.rects.clear();
+    g.enemies[0].x = 1600.;
+    g.enemies[0].y = 1900.;
+    g.enemies[0].speed = 0.;
+    let source = g.enemies[0].id;
+    g.spawn("reptiloid", [1790., 1900.]).unwrap();
+    g.players.get_mut(&1).unwrap().spawn([1695., 1900.]);
+    g.players.get_mut(&2).unwrap().spawn([1695., 2000.]);
+    let mut warning = None;
+    let first = (1..=180).find(|_| {
+        g.step();
+        if warning.is_none() && g.field.lines.iter().any(|l| l.kind == "graph_warning") {
+            warning = Some(g.tick);
+        }
+        g.field.lines.iter().any(|l| l.kind == "graph_link")
+    });
+    let linked = first.expect("the first graph cycle must form a visible link");
+    let warning = warning.expect("warn before applying any damage");
+    assert_eq!(linked - warning, 26);
+    let l = g
+        .field
+        .lines
+        .iter()
+        .find(|l| l.kind == "graph_link")
+        .unwrap();
+    assert_eq!(
+        (l.start, l.end, l.width),
+        ([1600., 1900.], [1790., 1900.], 12.)
+    );
+    assert_eq!(
+        g.enemies.len(),
+        2,
+        "an existing neighbour needs no extra vertex"
+    );
+    let hp = [g.players[&1].hp, g.players[&2].hp];
+    for _ in 0..78 {
+        g.step();
+    }
+    assert!(g.players[&1].hp < hp[0], "the player on the segment is hit");
+    assert_eq!(
+        g.players[&2].hp, hp[1],
+        "the player away from the segment is safe"
+    );
+    let hits: Vec<_> = g
+        .journal
+        .events
+        .iter()
+        .filter(|e| e.kind == "player_hit" && e.actor == source && e.target == 1)
+        .map(|e| [f64::from(e.tick), f64::from(e.amount)])
+        .collect();
+    assert_eq!(hits.len(), 4);
+    assert_eq!(hits[0][0], f64::from(linked));
+    assert!(
+        hits.windows(2)
+            .all(|pair| matches!(pair[1][0] - pair[0][0], 25. | 26.))
+    );
+    assert!(hits.iter().all(|hit| hit[1] > 0.));
+    g.enemies[1].y += 60.;
+    g.step();
+    assert!(
+        g.field
+            .lines
+            .iter()
+            .any(|l| { l.kind == "graph_link" && l.end == [1790., 1960.] })
+    );
+    g.enemies[1].hp = 0.;
+    g.step();
+    assert!(g.field.lines.iter().all(|l| l.kind != "graph_link"));
+    evidence(
+        "graph-link.json",
+        json!({
+            "warning":warning,"first_active_tick":linked,"player_hits":hits,
+            "endpoint_before":[1790,1900],"endpoint_after":[1790,1960],"cancelled_on_death":true
+        }),
+    );
+}
+
+#[test]
+fn graph_vertex_is_stationary_links_locally_and_does_not_spawn_its_own_vertices() {
+    let mut g = lab("graph");
+    g.map.rects.clear();
+    g.enemies[0].x = 1600.;
+    g.enemies[0].y = 1900.;
+    g.enemies[0].speed = 0.;
+    let created = (1..=180)
+        .find(|_| {
+            g.step();
+            g.enemies.iter().any(|e| e.art == "graphnode")
+        })
+        .unwrap();
+    let node = g.enemies.iter().find(|e| e.art == "graphnode").unwrap();
+    let (id, x, y) = (node.id, node.x, node.y);
+    assert_eq!(node.weight, 0);
+    assert!(((x - 1600.).hypot(y - 1900.) - 150.).abs() < 0.001);
+    g.enemies[0].hp = 0.;
+    g.spawn("reptiloid", [x + 250., y]).unwrap();
+    let mut active = false;
+    for _ in 0..7 * HZ {
+        g.step();
+        assert_eq!(g.enemies.len(), 2);
+        let node = g.enemies.iter().find(|e| e.id == id).unwrap();
+        assert_eq!((node.x, node.y), (x, y));
+        active |= g.field.lines.iter().any(|l| {
+            l.kind == "graph_link" && l.start == [x, y] && l.end == [x + 250., y] && l.width == 10.
+        });
+    }
+    assert!(active && g.tick >= created + 7 * HZ);
+}
+
+#[test]
 fn matrix_elements_orbit_absorb_damage_and_do_not_respawn() {
     let mut g = lab("matrix");
     let source = g.enemies[0].id;

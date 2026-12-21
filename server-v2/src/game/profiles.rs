@@ -97,6 +97,16 @@ struct Variance {
     cycle: u32,
     in_burst: u32,
 }
+pub(super) struct GraphLink {
+    source: u32,
+    target: u32,
+    period: f64,
+    next: f64,
+    until: u32,
+    width: f32,
+    damage: f32,
+    started: bool,
+}
 struct HomeworkBuff {
     source: u32,
     until: u32,
@@ -158,6 +168,21 @@ impl Game {
                     } else {
                         child_position(&self.map, [x, y], r, parent, count, j)
                     }
+                } else if art == "graphnode" {
+                    let a = rand::Rng::random_range(&mut self.rng, 0.0..TAU);
+                    let [nx, ny] = [x + a.cos() * 150., y + a.sin() * 150.];
+                    let mut at = self.map.free(nx, ny, r).then_some([nx, ny]);
+                    for distance in [12., 24., 36., 48., 60., 72.] {
+                        if at.is_some() {
+                            break;
+                        }
+                        at = (0..12).find_map(|k| {
+                            let a = TAU * k as f32 / 12.;
+                            let [px, py] = [nx + distance * a.cos(), ny + distance * a.sin()];
+                            self.map.free(px, py, r).then_some([px, py])
+                        });
+                    }
+                    at
                 } else {
                     child_position(&self.map, [x, y], r, parent, count, j)
                 };
@@ -170,7 +195,7 @@ impl Game {
                 motion.brain.born = self.tick;
                 if art == "matrixelem" {
                     motion.brain.phase = angle;
-                } else if !series(art) {
+                } else if !series(art) && art != "graphnode" {
                     motion.brain.expire = self.tick + ticks(t.n("life", 30.));
                 }
                 self.enemies.push(Enemy {
@@ -323,6 +348,114 @@ impl Game {
         }
         self.children_scaled(births);
     }
+    fn start_graph_link(&mut self, source: u32, power: f32) {
+        let Some(e) = self.enemies.iter().find(|e| e.id == source && e.hp > 0.) else {
+            return;
+        };
+        let t = &profiles()[e.art];
+        let origin = [e.x, e.y];
+        let node = e.art == "graphnode";
+        let radius = t.n("rad", if node { 380. } else { 420. });
+        let mut target = self
+            .enemies
+            .iter()
+            .find(|o| {
+                o.id != source
+                    && o.hp > 0.
+                    && o.signal.until <= self.tick
+                    && !self.field.controlled.contains_key(&o.id)
+                    && (o.x - origin[0]).powi(2) + (o.y - origin[1]).powi(2) <= radius * radius
+                    && !self.field.graph_links.iter().any(|l| {
+                        l.until > self.tick
+                            && ((l.source == source && l.target == o.id)
+                                || (l.target == source && l.source == o.id))
+                    })
+            })
+            .map(|o| o.id);
+        if target.is_none() && !node {
+            let count = self.enemies.len();
+            self.children(vec![("graphnode", source, origin, 1)]);
+            if self.enemies.len() > count {
+                target = self.enemies.last().map(|o| o.id);
+            }
+        }
+        let Some(target) = target else { return };
+        let period = f64::from(t.n("iv", 0.4)) * f64::from(HZ);
+        self.field.graph_links.push(GraphLink {
+            source,
+            target,
+            period,
+            next: f64::from(self.tick) + period,
+            until: self.tick + ticks(t.n("life", 6.)),
+            width: t.n("w", 12.),
+            damage: power * t.n("power", 0.55),
+            started: false,
+        });
+    }
+
+    fn advance_graph_links(&mut self) {
+        let now = self.tick;
+        let endpoints = |id| {
+            let i = self.enemies.binary_search_by_key(&id, |e| e.id).ok()?;
+            let e = &self.enemies[i];
+            (e.hp > 0. && e.signal.until <= now && !self.field.controlled.contains_key(&id))
+                .then_some([e.x, e.y])
+        };
+        self.field.graph_links.retain_mut(|l| {
+            if l.until <= now {
+                return false;
+            }
+            let (Some(a), Some(b)) = (endpoints(l.source), endpoints(l.target)) else {
+                return false;
+            };
+            let due = l.next <= f64::from(now);
+            self.field.lines.push(specialists::Line {
+                start: a,
+                end: b,
+                width: l.width,
+                kind: if !due && !l.started {
+                    "graph_warning"
+                } else {
+                    "graph_link"
+                },
+                until: now + 1,
+            });
+            if !due {
+                return true;
+            }
+            l.started = true;
+            l.next += l.period;
+            let [dx, dy] = [b[0] - a[0], b[1] - a[1]];
+            let len = dx * dx + dy * dy;
+            let touches = |x: f32, y: f32, r: f32| {
+                let [x, y] = [x - a[0], y - a[1]];
+                let t = if len > 0. {
+                    ((x * dx + y * dy) / len).clamp(0., 1.)
+                } else {
+                    0.
+                };
+                (x - dx * t).powi(2) + (y - dy * t).powi(2) < (r + l.width).powi(2)
+            };
+            for p in self.players.values_mut() {
+                if p.hp > 0. && p.online && touches(p.x, p.y, R) {
+                    let lost = p.hit(now, l.damage);
+                    self.journal
+                        .record(now, "player_hit", l.source, p.id, [p.x, p.y], lost);
+                    if p.hp <= 0. {
+                        self.journal
+                            .record(now, "down", l.source, p.id, [p.x, p.y], 0.);
+                    }
+                }
+            }
+            for u in &mut self.field.units {
+                if u.hp > 0. && touches(u.x, u.y, 16.) {
+                    u.hit(l.damage, now, l.source, &mut self.journal);
+                }
+            }
+            true
+        });
+    }
+
     pub(super) fn act_mobs(&mut self) {
         let now = self.tick;
         let scale = self.intensity();
@@ -367,6 +500,7 @@ impl Game {
             Vec::new()
         };
         let mut homework_pulses = Vec::new();
+        let mut graph_casts = Vec::new();
         let forced = self.scenario.as_ref().is_some_and(|s| s.attack.is_some());
         for e in self.enemies.iter_mut().filter(|e| !e.boss && e.hp > 0.) {
             let Some(t) = profiles().get(e.art) else {
@@ -450,13 +584,17 @@ impl Game {
             let integral = e.art == "integral";
             let matrix = e.art == "matrix";
             let element = e.art == "matrixelem";
+            let graph_node = e.art == "graphnode";
+            let graph = e.art == "graph" || graph_node;
             let keep = t.n("keep", 0.);
-            let hold = row || variable || infinite || matrix;
+            let hold = row || variable || infinite || matrix || e.art == "graph";
             let (near, far) = if hold {
                 let tolerance = if infinite {
                     70.
                 } else if matrix {
                     110.
+                } else if graph {
+                    90.
                 } else {
                     80.
                 };
@@ -476,6 +614,10 @@ impl Game {
                 e.speed * e.status.speed(now) * e.condition.mobility(now) * (1. + haste);
             if integral {
                 stride *= 0.75;
+            }
+            if graph_node {
+                stride = 0.;
+                b.detour = false;
             }
             let side = if e.id % 2 == 0 { 1. } else { -1. };
             if hold {
@@ -793,6 +935,7 @@ impl Game {
                             || ghost
                             || matches!(e.art, "homework" | "many")
                             || integral
+                            || graph
                             || row))
             {
                 if e.art == "capacitor" && b.pulse == 0 {
@@ -988,7 +1131,7 @@ impl Game {
                         3,
                         1,
                     ),
-                    "graph" => summon("graphnode", 3, 1),
+                    "graph" | "graphnode" => graph_casts.push((e.id, damage)),
                     "matrix" => volley(t.n("n", 5.) as usize, 0.22, t.n("pspd", 250.), 0.),
                     "homework" => homework_pulses.push((
                         e.id,
@@ -1256,6 +1399,12 @@ impl Game {
         }
         self.children(calls);
         self.children_scaled(divisions);
+        for (source, damage) in graph_casts {
+            self.start_graph_link(source, damage);
+        }
+        if !self.field.graph_links.is_empty() {
+            self.advance_graph_links();
+        }
     }
 }
 pub(super) fn armor(key: &str) -> Option<f32> {
