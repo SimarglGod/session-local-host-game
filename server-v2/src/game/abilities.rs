@@ -575,7 +575,7 @@ impl Game {
                 let slot = ((key[0] ^ key[1].rotate_left(11) ^ key[2].rotate_left(19) ^ key[3])
                     .wrapping_mul(2654435761)
                     >> 24) as usize;
-                if empty[slot] == (epoch, key) {
+                if !b.flight.controlled_missile && empty[slot] == (epoch, key) {
                     b.x = x;
                     b.y = y;
                     return true;
@@ -584,9 +584,11 @@ impl Game {
                     .spatial
                     .nearby(b.x, b.y, b.r + b.vx.hypot(b.vy) / HZ as f32)
                     .filter(|&i| {
-                        self.enemies[i].hp > 0.
-                            && Some(self.enemies[i].id) != b.ignore
-                            && !b.flight.passed.contains(&self.enemies[i].id)
+                        let e = &self.enemies[i];
+                        e.hp > 0.
+                            && Some(e.id) != b.ignore
+                            && !b.flight.passed.contains(&e.id)
+                            && (!b.flight.controlled_missile || e.boss || now >= e.signal.until)
                     })
                     .filter_map(|i| {
                         let e = &self.enemies[i];
@@ -633,7 +635,10 @@ impl Game {
                         b.end_path(p, &mut self.next, &mut spawned, now);
                     }
                     return false;
-                } else if b.ignore.is_none() && b.flight.passed.is_empty() {
+                } else if !b.flight.controlled_missile
+                    && b.ignore.is_none()
+                    && b.flight.passed.is_empty()
+                {
                     empty[slot] = (epoch, key);
                 }
             }

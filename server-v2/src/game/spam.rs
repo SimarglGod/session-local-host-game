@@ -24,6 +24,7 @@ pub(super) struct Flight {
     pub start: u32,
     pub generation: u8,
     pub ac: bool,
+    pub controlled_missile: bool,
     pub returned: bool,
     pub passed: Vec<u32>,
     pub bounce: u32,

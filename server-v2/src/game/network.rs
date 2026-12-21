@@ -458,6 +458,7 @@ impl Game {
         let mut links = vec![];
         for &i in &team {
             let e = &mut self.enemies[i];
+            let source = e.id;
             let pos = [e.x, e.y];
             if p.skill(69) > 0 {
                 links.push(pos);
@@ -489,6 +490,9 @@ impl Game {
                     "missile",
                     power / 120.,
                 );
+                let shot = self.bullets.last_mut().expect("missile appended");
+                shot.ignore = Some(source);
+                shot.flight.controlled_missile = true;
             } else {
                 let multiplier = if t.boss {
                     p.offense(false).boss

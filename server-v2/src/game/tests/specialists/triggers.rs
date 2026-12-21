@@ -59,6 +59,48 @@ fn controlled_attack_gets_half_offense_bonus() {
     }
 }
 #[test]
+fn controlled_missile_preserves_compatible_effects_without_full_owner_bonus() {
+    for (learned, expected) in [(false, 24.), (true, 30.)] {
+        let mut g = fixture(1);
+        give(&mut g, "autocomplete.boss.008", 1);
+        give(&mut g, "autocomplete.wave.012", 1);
+        if learned {
+            give(&mut g, "autocomplete.wave.052", 1);
+        }
+        g.players.get_mut(&1).unwrap().stats.tonic.damage = 0.5;
+        enemy(&mut g, 1900.);
+        enemy(&mut g, 1950.);
+        enemy(&mut g, 2000.);
+        for e in &mut g.enemies[..2] {
+            e.signal.until = HZ;
+        }
+        g.enemies[1].signal.next = HZ;
+        g.before_combat();
+        g.commands();
+        assert_eq!(
+            g.bullets.len(),
+            1,
+            "the controlled enemy must fire one rocket"
+        );
+        for _ in 0..32 {
+            g.tick += 1;
+            g.spatial.rebuild(&g.enemies);
+            g.projectiles();
+        }
+        assert_eq!(g.enemies[0].hp, 10_000.);
+        assert_eq!(
+            g.enemies[1].hp, 10_000.,
+            "another controlled body blocks the route"
+        );
+        assert_eq!(10_000. - g.enemies[2].hp, expected, "inheritance={learned}");
+        assert!(
+            g.enemies[2].status.slow_until > g.tick,
+            "compatible rocket slow was lost"
+        );
+    }
+}
+
+#[test]
 fn flow_refund_matches_all_levels_and_requires_a_kill() {
     for (level, ticks) in [(0, 0), (1, 6), (2, 13), (3, 19)] {
         let mut g = fixture(0);
