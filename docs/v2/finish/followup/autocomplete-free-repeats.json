@@ -1,0 +1,27 @@
+[
+  {
+    "charges_spent": 1,
+    "launch_ticks": [
+      1
+    ],
+    "level": 0
+  },
+  {
+    "charges_spent": 1,
+    "launch_ticks": [
+      1,
+      13
+    ],
+    "level": 1
+  },
+  {
+    "charges_spent": 1,
+    "launch_ticks": [
+      1,
+      13,
+      25,
+      36
+    ],
+    "level": 3
+  }
+]

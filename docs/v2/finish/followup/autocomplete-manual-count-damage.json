@@ -1,0 +1,82 @@
+[
+  {
+    "charge_ready_at": 385,
+    "charges_spent": 1,
+    "id": 0,
+    "landed_damage": 120.0,
+    "level": 0,
+    "powers": [
+      1.0
+    ],
+    "rockets": 1
+  },
+  {
+    "charge_ready_at": 385,
+    "charges_spent": 1,
+    "id": 1,
+    "landed_damage": 240.0,
+    "level": 1,
+    "powers": [
+      1.0,
+      1.0
+    ],
+    "rockets": 2
+  },
+  {
+    "charge_ready_at": 385,
+    "charges_spent": 1,
+    "id": 1,
+    "landed_damage": 480.0,
+    "level": 3,
+    "powers": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "rockets": 4
+  },
+  {
+    "charge_ready_at": 385,
+    "charges_spent": 1,
+    "id": 3,
+    "landed_damage": 480.0,
+    "level": 1,
+    "powers": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "rockets": 4
+  },
+  {
+    "charge_ready_at": 385,
+    "charges_spent": 1,
+    "id": 3,
+    "landed_damage": 840.0,
+    "level": 2,
+    "powers": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "rockets": 7
+  },
+  {
+    "charge_ready_at": 385,
+    "charges_spent": 1,
+    "id": 4,
+    "landed_damage": 360.0,
+    "level": 1,
+    "powers": [
+      1.0,
+      2.0
+    ],
+    "rockets": 2
+  }
+]

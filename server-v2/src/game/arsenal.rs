@@ -173,6 +173,13 @@ impl Bullet {
             "missile" | "auto_missile" | "barrage" | "echo_missile"
         )
     }
+    pub(super) fn power_multiplier(&self) -> f32 {
+        if self.flight.power > 0. {
+            self.flight.power
+        } else {
+            1.
+        }
+    }
     pub(super) fn strength(&self, p: &Player) -> f32 {
         match self.kind {
             "missile" | "echo_missile" => 120. * (1. - 0.25 * p.skill(71) as f32),
@@ -219,12 +226,7 @@ impl Impacts<'_> {
             };
         let spam = p.class == Some(0) && b.spam_active(p);
         let target = &mut self.enemies[i];
-        let mut damage = damage
-            * if b.flight.power > 0. {
-                b.flight.power
-            } else {
-                1.
-            };
+        let mut damage = damage * b.power_multiplier();
         if b.homing() {
             damage *= (1. + 0.6 * p.skill(70) as f32) * (1. + 1.5 * p.skill(74) as f32);
 

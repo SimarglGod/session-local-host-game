@@ -502,7 +502,10 @@ impl Game {
                     .min_by(|a, b| a.0.total_cmp(&b.0).then(a.1.id.cmp(&b.1.id)));
                 if let Some((_, target)) = target {
                     if distribute {
-                        *reserved.entry(target.id).or_default() += b.strength(owner);
+                        // Use the same intrinsic warhead power as the impact,
+                        // before target-dependent armor, shields and bonuses.
+                        *reserved.entry(target.id).or_default() +=
+                            b.strength(owner) * b.power_multiplier();
                     }
                     let direction = (target.y - b.y).atan2(target.x - b.x);
                     let angle = b.vy.atan2(b.vx);

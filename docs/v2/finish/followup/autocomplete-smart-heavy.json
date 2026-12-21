@@ -1,0 +1,14 @@
+[
+  {
+    "heavy_damage_before_armor": 240,
+    "near_target_hp": 200,
+    "normal_rocket_vy_at_tick2": 0.0,
+    "smart": false
+  },
+  {
+    "heavy_damage_before_armor": 240,
+    "near_target_hp": 200,
+    "normal_rocket_vy_at_tick2": 46.93753433227539,
+    "smart": true
+  }
+]

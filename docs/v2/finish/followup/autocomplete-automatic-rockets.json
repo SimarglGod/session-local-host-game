@@ -1,0 +1,30 @@
+[
+  {
+    "charges_spent": 0,
+    "extra_card": 0,
+    "first_tick": 103,
+    "landed_damage": 48.0,
+    "rockets": 1
+  },
+  {
+    "charges_spent": 0,
+    "extra_card": 15,
+    "first_tick": 86,
+    "landed_damage": 48.0,
+    "rockets": 1
+  },
+  {
+    "charges_spent": 0,
+    "extra_card": 16,
+    "first_tick": 103,
+    "landed_damage": 60.0,
+    "rockets": 1
+  },
+  {
+    "charges_spent": 0,
+    "extra_card": 17,
+    "first_tick": 103,
+    "landed_damage": 96.0,
+    "rockets": 2
+  }
+]
