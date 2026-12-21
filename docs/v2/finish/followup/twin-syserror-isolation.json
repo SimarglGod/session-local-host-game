@@ -1,0 +1,219 @@
+{
+  "map": "twin",
+  "seed": 211,
+  "difficulty": 1,
+  "party": 8,
+  "source_trace_does_not_change_results": true,
+  "before": {
+    "phase": "lost",
+    "wave": 11,
+    "tick": 97382,
+    "objectives": [
+      0.0,
+      101.69597
+    ],
+    "final_hits": [
+      {
+        "actor": 61747,
+        "amount": 19.26,
+        "event": 38732,
+        "source": "threat:syserror",
+        "target": 1,
+        "tick": 94502,
+        "wave_at_sample": 11
+      },
+      {
+        "actor": 62437,
+        "amount": 13.482,
+        "event": 38910,
+        "source": "threat:syserror",
+        "target": 2,
+        "tick": 95142,
+        "wave_at_sample": 11
+      },
+      {
+        "actor": 62667,
+        "amount": 13.482,
+        "event": 38962,
+        "source": "threat:syserror",
+        "target": 2,
+        "tick": 95411,
+        "wave_at_sample": 11
+      },
+      {
+        "actor": 64408,
+        "amount": 19.26,
+        "event": 39481,
+        "source": "threat:syserror",
+        "target": 2,
+        "tick": 97318,
+        "wave_at_sample": 11
+      },
+      {
+        "actor": 64417,
+        "amount": 14.03319,
+        "event": 39490,
+        "source": "threat:syserror",
+        "target": 1,
+        "tick": 97382,
+        "wave_at_sample": 11
+      }
+    ],
+    "by_wave_from_9": [
+      {
+        "wave": 9,
+        "target": 1,
+        "source": "projectile:textbook",
+        "hp_lost": 5.778
+      },
+      {
+        "wave": 9,
+        "target": 1,
+        "source": "threat:ancient",
+        "hp_lost": 160.50001
+      },
+      {
+        "wave": 9,
+        "target": 1,
+        "source": "threat:syserror",
+        "hp_lost": 38.52
+      },
+      {
+        "wave": 9,
+        "target": 2,
+        "source": "projectile:techz",
+        "hp_lost": 8.988001
+      },
+      {
+        "wave": 9,
+        "target": 2,
+        "source": "projectile:trace_inst",
+        "hp_lost": 6.420001
+      },
+      {
+        "wave": 9,
+        "target": 2,
+        "source": "threat:ancient",
+        "hp_lost": 260.010012
+      },
+      {
+        "wave": 9,
+        "target": 2,
+        "source": "threat:syserror",
+        "hp_lost": 13.482
+      },
+      {
+        "wave": 10,
+        "target": 1,
+        "source": "projectile:techz",
+        "hp_lost": 44.940005
+      },
+      {
+        "wave": 10,
+        "target": 1,
+        "source": "projectile:textbook",
+        "hp_lost": 5.778
+      },
+      {
+        "wave": 10,
+        "target": 2,
+        "source": "threat:syserror",
+        "hp_lost": 57.78
+      },
+      {
+        "wave": 11,
+        "target": 1,
+        "source": "threat:syserror",
+        "hp_lost": 33.29319
+      },
+      {
+        "wave": 11,
+        "target": 2,
+        "source": "threat:syserror",
+        "hp_lost": 46.224
+      }
+    ]
+  },
+  "after": {
+    "phase": "lost",
+    "wave": 9,
+    "tick": 75830,
+    "objectives": [
+      0.0,
+      337.95197
+    ],
+    "final_hits": [
+      {
+        "actor": 44270,
+        "amount": 32.100002,
+        "event": 32979,
+        "source": "threat:ancient",
+        "target": 1,
+        "tick": 72438,
+        "wave_at_sample": 9
+      },
+      {
+        "actor": 44478,
+        "amount": 32.100002,
+        "event": 33049,
+        "source": "threat:ancient",
+        "target": 1,
+        "tick": 72758,
+        "wave_at_sample": 9
+      },
+      {
+        "actor": 45782,
+        "amount": 32.100002,
+        "event": 33722,
+        "source": "threat:ancient",
+        "target": 2,
+        "tick": 74623,
+        "wave_at_sample": 9
+      },
+      {
+        "actor": 46339,
+        "amount": 32.100002,
+        "event": 33888,
+        "source": "threat:ancient",
+        "target": 1,
+        "tick": 75510,
+        "wave_at_sample": 9
+      },
+      {
+        "actor": 46559,
+        "amount": 32.00916,
+        "event": 33982,
+        "source": "threat:ancient",
+        "target": 1,
+        "tick": 75830,
+        "wave_at_sample": 9
+      }
+    ],
+    "by_wave_from_9": [
+      {
+        "wave": 9,
+        "target": 1,
+        "source": "threat:ancient",
+        "hp_lost": 288.809176
+      },
+      {
+        "wave": 9,
+        "target": 2,
+        "source": "projectile:techz",
+        "hp_lost": 8.988001
+      },
+      {
+        "wave": 9,
+        "target": 2,
+        "source": "projectile:trace_inst",
+        "hp_lost": 6.420001
+      },
+      {
+        "wave": 9,
+        "target": 2,
+        "source": "threat:ancient",
+        "hp_lost": 141.240006
+      }
+    ]
+  }
+}

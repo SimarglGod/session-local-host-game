@@ -1,4 +1,8 @@
 use super::*;
+
+fn is_zero(v: &u32) -> bool {
+    *v == 0
+}
 pub(super) const WAVE: [&str; 21] = [
     "common.wave.001",
     "common.wave.002",
@@ -72,6 +76,8 @@ pub(super) struct Stats {
     pub projects: Vec<u8>,
     pub completed: u32,
     pub slow_until: u32,
+    #[serde(skip_serializing_if = "is_zero")]
+    pub suppressed_until: u32,
     #[serde(skip)]
     pub dough_until: u32,
     pub adrenaline: u32,

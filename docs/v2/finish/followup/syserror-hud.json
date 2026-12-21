@@ -1,0 +1,16 @@
+{
+  "warning": {
+    "tick": 2,
+    "active": 97,
+    "hp": 100,
+    "developer": 500
+  },
+  "hit": {
+    "tick": 98,
+    "until": 302,
+    "hp": 94.545456,
+    "developer": 500,
+    "hint": "ПКМ и Shift заблокированы 4 с"
+  },
+  "cleared": true
+}

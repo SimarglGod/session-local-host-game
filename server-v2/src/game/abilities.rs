@@ -276,6 +276,12 @@ impl Game {
             if now - p.last_input > HZ / 2 {
                 p.stop_input();
             }
+            if now < p.stats.suppressed_until {
+                p.secondary = false;
+                p.shift = false;
+            } else {
+                p.stats.suppressed_until = 0;
+            }
             p.prepare(now);
             p.travel(&self.map, now);
             if p.class.unwrap() >= 3 {

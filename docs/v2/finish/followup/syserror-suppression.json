@@ -1,0 +1,9 @@
+{
+  "hit_tick": 97,
+  "hp_lost": 5.4545440673828125,
+  "initial_warning": 1,
+  "movement_and_primary": true,
+  "objective_hp": 500.0,
+  "secondary_and_shift_locked_until_expiry": true,
+  "until": 302
+}

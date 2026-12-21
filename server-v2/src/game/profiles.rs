@@ -623,6 +623,7 @@ impl Game {
         let mut zones = vec![];
         let mut following_zones = vec![];
         let mut stomps = vec![];
+        let mut suppression_zones = vec![];
         let mut calls = vec![];
         let mut divisions = vec![];
         let mut small_many = vec![];
@@ -730,6 +731,7 @@ impl Game {
             });
             b.intercept = focus.map_or(0, |p| p.id);
             let (x, y, r) = focus.map_or((o.x, o.y, o.r), |p| (p.x, p.y, R));
+            let player_velocity = focus.map(|p| p.walk_velocity);
             let much_velocity =
                 (e.art == "much").then(|| focus.map(|p| p.walk_velocity).unwrap_or_default());
             let d = distance(x, y);
@@ -1078,6 +1080,7 @@ impl Game {
                     "homework" => now + ticks(t.n("cd", 2.)),
                     "dbfkey" | "ramus" | "ramus_pair" => now + ticks(t.n("cd", 3.)),
                     "much" => now + ticks(t.n("cd", 3.4)),
+                    "syserror" => now + ticks(t.n("cd", 4.2)),
                     "many" => now + ticks(t.n("cd", 4.2)),
                     // Legacy starts after 0.5–1s, then uses the full period.
                     "series" | "series2" => now + HZ / 2 + e.id.wrapping_mul(13) % (HZ / 2),
@@ -1111,6 +1114,7 @@ impl Game {
                         && (e.art != "much"
                             || d <= t.n("reach", 265.)
                                 && self.map.beam_length(pos, aim, d, 1.) >= d)
+                        && (e.art != "syserror" || player_velocity.is_some())
                         && (!(infinite || matrix) || self.map.beam_length(pos, aim, d, 2.) >= d)
                         && (d < 760.
                             || forced
@@ -1411,7 +1415,24 @@ impl Game {
                             t.dmg * 1.2,
                         ));
                     }
-                    "dbelephant" | "ancient" | "syserror" | "dblock" | "singularity" => zone(x, y),
+                    "syserror" => {
+                        let [vx, vy] = player_velocity.unwrap();
+                        let lead = [x + vx * 0.35, y + vy * 0.35];
+                        let at = if self.map.free(lead[0], lead[1], 1.) {
+                            lead
+                        } else {
+                            [x, y]
+                        };
+                        suppression_zones.push((
+                            e.id,
+                            at,
+                            t.n("rad", 105.),
+                            ticks(t.n("tele", 1.5)),
+                            t.dmg * 0.5,
+                            ticks(t.n("sup_dur", 3.2)),
+                        ));
+                    }
+                    "dbelephant" | "ancient" | "dblock" | "singularity" => zone(x, y),
                     "observer" => {
                         zone(x, y);
                         volley(1, 0., 300., 0.);
@@ -1593,6 +1614,13 @@ impl Game {
         for (id, x, y, r, delay, damage) in zones {
             self.warn_from(id, x, y, r, delay);
             self.threats.last_mut().unwrap().damage = damage;
+        }
+        for (id, [x, y], r, delay, damage, duration) in suppression_zones {
+            self.warn_from(id, x, y, r, delay);
+            let area = self.threats.last_mut().unwrap();
+            area.damage = damage;
+            area.player_suppress = duration;
+            area.hits_objectives = false;
         }
         for (id, x, y, r, delay, damage) in following_zones {
             self.warn_from(id, x, y, r, delay);

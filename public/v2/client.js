@@ -247,12 +247,16 @@ function update(next){
   if(me.levels?.['patcher.wave.103']&&k.active<=state.tick)$('hint').textContent+=' · Огонь по союзникам!';
   if(me.stats.tonic.until>state.tick)$('hint').textContent+=' · Препараты '+secs(me.stats.tonic.until)+' с';
   if(me.stats.slow_until>state.tick)$('hint').textContent+=' · Замедление '+secs(me.stats.slow_until)+' с';
+  const suppressed=me.hp>0 && me.stats.suppressed_until>state.tick
+    ? 'ПКМ и Shift заблокированы '+secs(me.stats.suppressed_until)+' с' : '';
+  if(suppressed)$('hint').textContent+=' · '+suppressed;
   Gauges.sync(state,me,$('hint').textContent);
   if(me.gauges && me.hp>0 && state.phase==='practice'){
     const alerts=[];
     if(me.kit.confirm>state.tick)alerts.push('Сервер отключит здания на 30 с. Ещё раз X для демонтажа');
     if(me.stats.tonic.until>state.tick)alerts.push('Препараты '+secs(me.stats.tonic.until)+' с');
     if(me.stats.slow_until>state.tick)alerts.push('Замедление '+secs(me.stats.slow_until)+' с');
+    if(suppressed)alerts.push(suppressed);
     $('hint').textContent=alerts.join(' · ');
   }
   drawSheet();

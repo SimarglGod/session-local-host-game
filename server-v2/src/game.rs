@@ -451,6 +451,8 @@ struct Threat {
     #[serde(skip)]
     player_slow: u32,
     #[serde(skip)]
+    player_suppress: u32,
+    #[serde(skip)]
     hits_objectives: bool,
     source: u32,
     id: u32,
@@ -915,6 +917,7 @@ impl Game {
             damage: 24.,
             follow_source: false,
             player_slow: 0,
+            player_suppress: 0,
             hits_objectives: true,
             id: self.next,
             x,
@@ -1103,6 +1106,12 @@ impl Game {
                             .stats
                             .slow_until
                             .max(self.tick + p.slow_duration(self.tick, t.player_slow));
+                    }
+                    if t.player_suppress > 0 && p.hp > 0. {
+                        p.stats.suppressed_until = p
+                            .stats
+                            .suppressed_until
+                            .max(self.tick + p.slow_duration(self.tick, t.player_suppress));
                     }
                     if amount > 0. {
                         self.journal.record(

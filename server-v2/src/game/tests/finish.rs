@@ -1012,6 +1012,68 @@ fn much_does_not_spend_its_stomp_outside_reach_or_through_a_wall() {
 }
 
 #[test]
+fn syserror_circle_is_a_player_debuff_not_an_objective_attack() {
+    let mut g = lab("syserror");
+    g.scenario.as_mut().unwrap().attack = Some(0);
+    g.map.rects.clear();
+    g.enemies[0].x = 1600.;
+    g.enemies[0].y = 1900.;
+    g.enemies[0].speed = 0.;
+    let source = g.enemies[0].id;
+    let [x, y] = [1940., 1900.];
+    g.players.get_mut(&1).unwrap().spawn([x, y]);
+    assert_eq!(g.players[&1].class, Some(0));
+    let hp = g.players[&1].hp;
+    (g.objectives[0].x, g.objectives[0].y) = (x, y);
+    let objective = g.objectives[0].hp;
+    g.step();
+    let z = g.threats.iter().find(|z| z.source == source).unwrap();
+    let active = z.active;
+    assert_eq!((z.x, z.y, z.r, active), (x, y, 105., 1 + 96));
+    while g.tick < active {
+        g.step();
+    }
+    assert_eq!(
+        g.objectives[0].hp, objective,
+        "an ability suppression zone cannot damage the developer"
+    );
+    let lost = hp - g.players[&1].hp;
+    assert!((lost - 6. / 1.1).abs() < 0.001, "{lost}");
+    let until = active + 205;
+    assert_eq!(g.players[&1].stats.suppressed_until, until);
+    let send = |g: &mut Game, seq, dx, fire| {
+        let c = serde_json::from_value(json!({
+            "op":"input", "seq":seq, "dx":dx, "dy":0, "angle":0,
+            "fire":fire, "reload":false, "secondary":true, "shift":true
+        }))
+        .unwrap();
+        g.command(1, g.session, c).unwrap();
+    };
+    send(&mut g, 1, 1, true);
+    g.step();
+    assert!(g.players[&1].x > x, "walking remains available");
+    assert_eq!(g.players[&1].ammo, 39, "primary remains available");
+    assert!(g.sweeps.is_empty(), "secondary must be locked");
+    assert_eq!(g.players[&1].shift_until, 0, "shift must be locked");
+    while g.tick < until - 1 {
+        g.step();
+    }
+    send(&mut g, 2, 0, false);
+    g.step();
+    assert_eq!(g.tick, until);
+    assert!(!g.sweeps.is_empty(), "secondary works on the expiry tick");
+    assert!(g.players[&1].shift_until > until, "shift works on expiry");
+    evidence(
+        "syserror-suppression.json",
+        json!({
+            "initial_warning":1, "hit_tick":active, "until":until,
+            "hp_lost":lost, "objective_hp":objective, "movement_and_primary":true,
+            "secondary_and_shift_locked_until_expiry":true
+        }),
+    );
+}
+
+#[test]
 fn ramus_only_pairs_with_its_own_type_and_respects_the_local_duplicate_limit() {
     let mut g = lab("ramus");
     g.map.rects.clear();
