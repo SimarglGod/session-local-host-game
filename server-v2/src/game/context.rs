@@ -303,20 +303,222 @@ pub(super) struct State {
     linger: u32,
     pressed: u32,
     growth: VecDeque<u32>,
-    pairs: BTreeSet<(u32, u32)>,
+    pairs: BTreeMap<u32, ContactMask>,
     clock: f32,
     timer: f32,
     ring_timer: f32,
 }
-#[derive(Serialize)]
+// A train represents consecutive identical casts at one centre. Only active
+// radii are materialized. Each launch keeps its own outbound/return hit set.
 pub(super) struct Ring {
     pos: [f32; 2],
-    r: f32,
+    others: Vec<(f32, f32, u32)>,
     limit: f32,
-    returning: bool,
+    next: u32,
+    born: u32,
+    ordinal: u32,
+    first_seen: Option<u32>,
+    pending: u32,
+    repeats: u32,
+    active: VecDeque<Pulse>,
+}
+#[derive(Default)]
+struct Pulse {
+    r: f32,
     start: u32,
-    #[serde(skip)]
-    hits: BTreeSet<u32>,
+    returning: bool,
+    hits: BTreeSet<(usize, u32)>,
+}
+pub(super) struct RingView<'a> {
+    pub rings: &'a [Ring],
+    pub after: u32,
+}
+impl Serialize for RingView<'_> {
+    fn serialize<S: serde::Serializer>(
+        &self,
+        serializer: S,
+    ) -> std::result::Result<S::Ok, S::Error> {
+        #[derive(Serialize)]
+        struct View<'a> {
+            pos: [f32; 2],
+            r: f32,
+            limit: f32,
+            returning: bool,
+            start: u32,
+            #[serde(skip_serializing_if = "is_single")]
+            repeats: u32,
+            #[serde(skip_serializing_if = "is_single")]
+            count: u32,
+            #[serde(skip_serializing_if = "Option::is_none")]
+            group: Option<(u32, u32)>,
+            #[serde(skip_serializing_if = "Option::is_none")]
+            others: Option<&'a [(f32, f32, u32)]>,
+        }
+        fn is_single(n: &u32) -> bool {
+            *n == 1
+        }
+        use serde::ser::SerializeSeq;
+        let mut seq = serializer.serialize_seq(None)?;
+        for train in self.rings {
+            let mut i = 0;
+            while i < train.active.len() {
+                let first = &train.active[i];
+                let dr = if first.returning { 1. } else { -1. } * (8. * 300. / HZ as f32);
+                let mut n = 1;
+                while let Some(pulse) = train.active.get(i + n) {
+                    if pulse.returning != first.returning
+                        || pulse.start != first.start + 8 * n as u32
+                        || pulse.r != first.r + dr * n as f32
+                    {
+                        break;
+                    }
+                    n += 1;
+                }
+                // Positions in a group are immutable after its first tick.
+                // A reference is valid only when a previous frame included it.
+                let group = (!train.others.is_empty()).then_some((train.born, train.ordinal));
+                let inherited = self.after > 0 && train.first_seen.is_some_and(|t| t <= self.after);
+                seq.serialize_element(&View {
+                    pos: train.pos,
+                    r: first.r,
+                    returning: first.returning,
+                    start: first.start,
+                    limit: train.limit,
+                    repeats: train.repeats,
+                    count: n as u32,
+                    group,
+                    others: (group.is_some() && !inherited).then_some(&train.others),
+                })?;
+                i += n;
+            }
+        }
+        seq.end()
+    }
+}
+type ContactMask = std::sync::Arc<[u64]>;
+// Every radial strip has the same width and origin. When the orb covers
+// that origin, the exact mask can be shared, even across opposite rotations.
+// The minimum and maximum of a linear form over a block of
+// endpoints are attained at its bounding box. Reject or accept a
+// block only with a margin, evaluating the original predicate at edges.
+struct Block {
+    start: usize,
+    end: usize,
+    min: [f32; 2],
+    max: [f32; 2],
+    l2: [f32; 2],
+    word: usize,
+    bits: u64,
+}
+impl Block {
+    fn new(bars: &[&Shape], start: usize, end: usize) -> Self {
+        let mut b = Self {
+            start,
+            end,
+            min: [f32::INFINITY; 2],
+            max: [f32::NEG_INFINITY; 2],
+            l2: [f32::INFINITY, 0.],
+            word: bars[start].key as usize / 128,
+            bits: 0,
+        };
+        for bar in &bars[start..end] {
+            let u = [bar.b[0] - bar.a[0], bar.b[1] - bar.a[1]];
+            for k in 0..2 {
+                b.min[k] = b.min[k].min(u[k]);
+                b.max[k] = b.max[k].max(u[k]);
+            }
+            let d = u[0] * u[0] + u[1] * u[1];
+            b.l2 = [b.l2[0].min(d), b.l2[1].max(d)];
+            b.bits |= 1u64 << ((bar.key >> 1) % 64);
+        }
+        b
+    }
+}
+struct Strips<'a> {
+    bars: Vec<&'a Shape>,
+    all: ContactMask,
+    blocks: Vec<Block>,
+}
+impl<'a> Strips<'a> {
+    fn new(shapes: &'a [Shape]) -> Self {
+        let bars: Vec<_> = shapes.iter().filter(|s| !s.orb).collect();
+        let mut all = vec![];
+        for bar in &bars {
+            let i = (bar.key >> 1) as usize;
+            if i / 64 >= all.len() {
+                all.resize(i / 64 + 1, 0u64);
+            }
+            all[i / 64] |= 1u64 << (i % 64);
+        }
+        let mut blocks = Vec::new();
+        if bars.len() >= 128 {
+            let mut start = 0;
+            while start < bars.len() {
+                let mut end = start + 1;
+                while end < bars.len() && bars[end].key / 128 == bars[start].key / 128 {
+                    end += 1;
+                }
+                blocks.push(Block::new(&bars, start, end));
+                start = end;
+            }
+        }
+        Self {
+            blocks,
+            bars,
+            all: all.into(),
+        }
+    }
+    fn contacts(&self, ball: &Shape) -> ContactMask {
+        if let Some(first) = self.bars.first() {
+            let dx = first.a[0] - ball.a[0];
+            let dy = first.a[1] - ball.a[1];
+            let r = first.r + ball.r;
+            if dx * dx + dy * dy <= r * r {
+                return self.all.clone();
+            }
+        }
+        let mut bits = vec![0u64; self.all.len()];
+        let individual = |bits: &mut [u64], bars: &[&Shape]| {
+            for bar in bars {
+                if bar.contains(ball.a[0], ball.a[1], ball.r) {
+                    let i = (bar.key >> 1) as usize;
+                    bits[i / 64] |= 1u64 << (i % 64);
+                }
+            }
+        };
+        if self.blocks.is_empty() {
+            individual(&mut bits, &self.bars);
+        } else {
+            let first = self.bars[0];
+            let x = ball.a[0] - first.a[0];
+            let y = ball.a[1] - first.a[1];
+            let r = first.r + ball.r;
+            let dist = x * x + y * y;
+            let c = dist - r * r;
+            for b in &self.blocks {
+                let (l, h) = (x * b.min[0], x * b.max[0]);
+                let (a, z) = (y * b.min[1], y * b.max[1]);
+                let low = l.min(h) + a.min(z);
+                let high = l.max(h) + a.max(z);
+                if high < 0. || high * high < b.l2[0] * c * 0.99999 {
+                    continue;
+                }
+                if low > 0. && low * low > b.l2[1] * c * 1.00001 && dist < b.l2[0] * 0.99999 {
+                    bits[b.word] |= b.bits;
+                } else {
+                    individual(&mut bits, &self.bars[b.start..b.end]);
+                }
+            }
+        }
+        bits.into()
+    }
+}
+fn entered(current: &[u64], previous: &[u64]) -> u32 {
+    current
+        .iter()
+        .enumerate()
+        .map(|(i, word)| (word & !previous.get(i).copied().unwrap_or(0)).count_ones())
+        .sum()
 }
 #[derive(Serialize)]
 pub(super) struct Echo {
@@ -337,14 +539,32 @@ impl Player {
         }
     }
     fn rings(&self, now: u32, pos: [f32; 2], out: &mut Vec<Ring>) {
-        for j in 0..=self.skill(37) {
+        self.ring_train(now, pos, 1, out);
+    }
+    fn ring_train(&self, now: u32, pos: [f32; 2], repeats: u32, out: &mut Vec<Ring>) {
+        if repeats != 0 {
+            let mut ordinal = 0;
+            if let Some(last) = out.last_mut().filter(|s| s.born == now) {
+                if last.first_seen.is_none()
+                    && last.limit == self.aura.max(180.)
+                    && last.pending == 1 + self.skill(37)
+                {
+                    last.others.push((pos[0], pos[1], repeats));
+                    return;
+                }
+                ordinal = last.ordinal + 1;
+            }
             out.push(Ring {
                 pos,
-                r: 0.,
+                others: vec![],
+                born: now,
+                ordinal,
+                first_seen: None,
                 limit: self.aura.max(180.),
-                returning: false,
-                start: now + 8 * j,
-                hits: Default::default(),
+                next: now,
+                pending: 1 + self.skill(37),
+                repeats,
+                active: VecDeque::new(),
             });
         }
     }
@@ -594,7 +814,8 @@ impl Player {
         enemies: &mut [Enemy],
         log: &mut Journal,
     ) {
-        let mut pairs = BTreeSet::new();
+        let mut pairs = BTreeMap::new();
+        let strips = (self.skill(27) > 0).then(|| Strips::new(&f.shapes));
         let balls: Vec<_> = f.shapes.iter().filter(|s| s.orb).collect();
         for (i, s) in balls.iter().enumerate() {
             if (self.skill(10) + self.legend(4) > 0 && now % (3 * HZ) == 0)
@@ -602,18 +823,17 @@ impl Player {
             {
                 self.rings(now, s.a, &mut f.rings);
             }
-            if self.skill(27) > 0 {
-                for bar in f
-                    .shapes
-                    .iter()
-                    .filter(|v| !v.orb && v.contains(s.a[0], s.a[1], s.r))
-                {
-                    let key = (s.key, bar.key);
-                    pairs.insert(key);
-                    if !self.aura_state.pairs.contains(&key) {
-                        self.rings(now, s.a, &mut f.rings);
-                    }
-                }
+            if let Some(strips) = &strips {
+                let mask = strips.contacts(s);
+                let count = entered(
+                    &mask,
+                    self.aura_state
+                        .pairs
+                        .get(&s.key)
+                        .map_or(&[], |m| m.as_ref()),
+                );
+                self.ring_train(now, s.a, count, &mut f.rings);
+                pairs.insert(s.key, mask);
             }
             if now % (HZ / 2) == 0 {
                 let mut ends = vec![];
@@ -643,26 +863,83 @@ impl Player {
             }
         }
         self.aura_state.pairs = pairs;
-        f.rings.retain_mut(|ring| {
-            if now < ring.start {
-                return true;
+        let dmg = 25. * (1. + 0.2 * self.skill(35) as f32);
+        let returning = self.skill(38) > 0;
+        let mut order = vec![];
+        // Earlier abilities can leave only dead targets in the arena until
+        // the end of the step. All radii and expiry clocks still advance.
+        let mut first_live = 0;
+        f.rings.retain_mut(|train| {
+            while train.pending > 0 && now >= train.next {
+                train.active.push_back(Pulse {
+                    start: train.next,
+                    ..Default::default()
+                });
+                train.next += 8;
+                train.pending -= 1;
             }
-            ring.r += if ring.returning { -300. } else { 300. } / HZ as f32;
-            for e in enemies.iter_mut().filter(|e| e.hp > 0.) {
-                if ((e.x - ring.pos[0]).hypot(e.y - ring.pos[1]) - ring.r).abs() <= e.r + 3.
-                    && ring.hits.insert(e.id)
-                {
-                    e.impact(now, self.id, 25. * (1. + 0.2 * self.skill(35) as f32), log);
+            for pulse in &mut train.active {
+                pulse.r += if pulse.returning { -300. } else { 300. } / HZ as f32;
+            }
+            if first_live < enemies.len() {
+                let positions = std::iter::once((train.pos[0], train.pos[1], train.repeats))
+                    .chain(train.others.iter().copied());
+                for (idx, (x, y, repeats)) in positions.enumerate() {
+                    while first_live < enemies.len() && enemies[first_live].hp <= 0. {
+                        first_live += 1;
+                    }
+                    if first_live == enemies.len() {
+                        break;
+                    }
+                    order.clear();
+                    for pulse in &mut train.active {
+                        for (i, e) in enemies.iter_mut().enumerate().skip(first_live) {
+                            if e.hp > 0.
+                                && ((e.x - x).hypot(e.y - y) - pulse.r).abs() <= e.r + 3.
+                                && pulse.hits.insert((idx, e.id))
+                            {
+                                e.impact(now, self.id, dmg, log);
+                                if repeats > 1 {
+                                    order.push(i);
+                                }
+                            }
+                        }
+                    }
+                    // Replay all hits in original cast, pulse and target order.
+                    // Critical rolls, penetration and triggers stay independent.
+                    if !order.is_empty() {
+                        for _ in 1..repeats {
+                            let mut live = false;
+                            for &i in &order {
+                                let e = &mut enemies[i];
+                                if e.hp > 0. {
+                                    live = true;
+                                    e.impact(now, self.id, dmg, log);
+                                }
+                            }
+                            if !live {
+                                break;
+                            }
+                        }
+                    }
                 }
             }
-            if ring.r >= ring.limit && !ring.returning {
-                if self.skill(38) == 0 {
-                    return false;
+            train.active.retain_mut(|pulse| {
+                if pulse.r >= train.limit && !pulse.returning {
+                    if !returning {
+                        return false;
+                    }
+                    pulse.returning = true;
+                    pulse.hits.clear();
                 }
-                ring.returning = true;
-                ring.hits.clear();
+                pulse.r > 0.
+            });
+            if train.active.is_empty() {
+                train.first_seen = None;
+            } else {
+                train.first_seen.get_or_insert(now);
             }
-            ring.r > 0.
+            train.pending != 0 || !train.active.is_empty()
         });
 
         if now % (HZ / 2) == 0 {
@@ -678,5 +955,154 @@ impl Player {
                 }
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    fn shape(key: u32, a: [f32; 2], b: [f32; 2], r: f32, orb: bool) -> Shape {
+        Shape {
+            a,
+            b,
+            r,
+            orb,
+            cancel: false,
+            key,
+            damage: 0.,
+            period: 1,
+        }
+    }
+    #[test]
+    fn strip_mask_matches_individual_contacts_on_both_rotations() {
+        let mut last = BTreeSet::new();
+        let mut previous = Vec::new();
+        for (tick, count) in [31, 36, 260, 5, 0, 130, 130, 92, 91, 36]
+            .into_iter()
+            .enumerate()
+        {
+            let mut bars = vec![];
+            for side in 0..=u32::from(tick % 3 != 0) {
+                for j in 0..count {
+                    let a =
+                        (j as f32 * 0.53 + tick as f32 * 0.22) * if side == 1 { -1. } else { 1. };
+                    bars.push(shape(
+                        4 * j + 2 * side,
+                        [0., 0.],
+                        [180. * a.cos(), 180. * a.sin()],
+                        12.,
+                        false,
+                    ));
+                }
+            }
+            let ball = shape(
+                1,
+                [135., 5.],
+                [135., 5.],
+                if tick % 2 == 0 { 130. } else { 18. },
+                true,
+            );
+            let current = Strips::new(&bars).contacts(&ball);
+            let expected: BTreeSet<_> = bars
+                .iter()
+                .filter(|s| s.contains(ball.a[0], ball.a[1], ball.r))
+                .map(|s| s.key)
+                .collect();
+            assert_eq!(
+                entered(&current, &previous) as usize,
+                expected.difference(&last).count()
+            );
+            last = expected;
+            previous = current.to_vec();
+        }
+    }
+
+    fn trace(batched: bool) -> (Vec<Value>, Vec<f32>) {
+        let mut g = super::super::tests::room("campus", Mode::Sandbox, 1);
+        g.enemies.clear();
+        for (i, x) in [1830., 1867.5, 1905., 1830.].into_iter().enumerate() {
+            g.spawn("reptiloid", [x, 2050.]).unwrap();
+            let e = g.enemies.last_mut().unwrap();
+            e.hp = if i == 3 { 95. } else { 10000. };
+            e.protection.shield = 40.;
+            e.motion.armor = Some(20.);
+        }
+        let p = g.players.get_mut(&1).unwrap();
+        p.class = Some(2);
+        p.spawn([1800., 2050.]);
+        p.levels.insert("context.wave.037".into(), 2);
+        p.levels.insert("context.wave.038".into(), 1);
+        p.levels.insert("common.boss.006".into(), 1);
+        p.recalculate(&g.catalog);
+        g.journal.power.insert(1, p.offense(false));
+        g.journal.trace = Some(Default::default());
+        if batched {
+            p.ring_train(1, [1800., 2050.], 5, &mut g.field.rings);
+        } else {
+            for _ in 0..5 {
+                p.rings(1, [1800., 2050.], &mut g.field.rings);
+            }
+        }
+        for tick in 1..=104 {
+            p.orbits(tick, &mut g.field, &mut g.enemies, &mut g.journal);
+        }
+        assert!(g.field.rings.is_empty());
+        assert_eq!(g.enemies[3].hp, 0.);
+        (
+            g.journal.trace.unwrap().into_iter().collect(),
+            g.enemies.iter().map(|e| e.hp).collect(),
+        )
+    }
+
+    #[test]
+    fn simultaneous_rings_preserve_every_hit_roll_and_return() {
+        let actual = trace(true);
+        assert!(actual.0.len() > 150);
+        assert_eq!(actual, trace(false));
+    }
+
+    #[test]
+    fn millions_of_strip_contacts_count_once_and_queue_all_repeats() {
+        let mut p = Player {
+            class: Some(2),
+            ..Default::default()
+        };
+        p.levels.insert("context.wave.027".into(), 1);
+        p.levels.insert("context.wave.037".into(), 1000);
+        p.refresh_build();
+        let mut field = specialists::Field::default();
+        for i in 0..2000 {
+            field
+                .shapes
+                .push(shape(4 * i + 1, [10., 0.], [10., 0.], 30., true));
+        }
+        for i in 0..6000 {
+            field
+                .shapes
+                .push(shape(4 * i, [0., 0.], [180., 0.], 12., false));
+        }
+        let mut log = Journal::default();
+        for now in 1..=9 {
+            p.orbits(now, &mut field, &mut [], &mut log);
+            assert_eq!(field.rings.len(), 1);
+            let count: u64 = field
+                .rings
+                .iter()
+                .map(|s| {
+                    (s.repeats as u64 + s.others.iter().map(|t| u64::from(t.2)).sum::<u64>())
+                        * (s.active.len() as u64 + s.pending as u64)
+                })
+                .sum();
+            assert_eq!(count, 12_012_000_000);
+        }
+        let json = serde_json::to_value(field.view(0, 9)).unwrap();
+        let delta = serde_json::to_value(field.view(8, 9)).unwrap();
+        assert_eq!(json["rings"][0]["group"], delta["rings"][0]["group"]);
+        assert!(delta["rings"][0].get("others").is_none());
+        assert_eq!(json["rings"].as_array().unwrap().len(), 1);
+        assert_eq!(json["rings"][0]["others"].as_array().unwrap().len(), 1999);
+        assert_eq!(json["rings"][0]["repeats"], 6000);
+        assert_eq!(json["rings"][0]["count"], 2);
+        assert_eq!(json["rings"][0]["start"], 1);
     }
 }

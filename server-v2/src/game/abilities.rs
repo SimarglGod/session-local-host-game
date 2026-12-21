@@ -1,4 +1,66 @@
 use super::*;
+
+// Conservative tile mask for large projectile volleys. Cells touching
+// expanded walls always fall back to the exact circle/rectangle test.
+// Rebuild once per pass so changes to the map cannot leave stale cells.
+pub(super) struct WallMask {
+    rows: [u128; 128],
+}
+impl WallMask {
+    const PAD: f32 = 16.;
+    const TILE: f32 = 64.;
+    pub(super) fn new(map: &Map) -> Self {
+        let mut rows = [0; 128];
+        let tile = |v: f32| ((v / Self::TILE) as usize).min(127);
+        for &[x, y, w, h] in &map.rects {
+            let left = tile(x * map.cell - Self::PAD);
+            let right = tile((x + w) * map.cell + Self::PAD);
+            let mask = (!0u128 << left) & (!0u128 >> (127 - right));
+            for row in
+                &mut rows[tile(y * map.cell - Self::PAD)..=tile((y + h) * map.cell + Self::PAD)]
+            {
+                *row |= mask;
+            }
+        }
+        Self { rows }
+    }
+    #[inline]
+    pub(super) fn free(&self, map: &Map, x: f32, y: f32, r: f32) -> bool {
+        if !(x >= r && y >= r && x <= map.w - r && y <= map.h - r) {
+            return false;
+        }
+        let (ix, iy) = ((x / Self::TILE) as usize, (y / Self::TILE) as usize);
+        r <= Self::PAD && ix < 128 && iy < 128 && self.rows[iy] & (1u128 << ix) == 0
+            || map.free(x, y, r)
+    }
+}
+#[cfg(test)]
+#[test]
+fn wall_mask_matches_all_maps_edges_and_corners() {
+    for map in maps().into_values() {
+        let mask = WallMask::new(&map);
+        for r in [1., 3., 7., 16., 20.] {
+            for &[x, y, w, h] in &map.rects {
+                for a in [x, x + w] {
+                    for b in [y, y + h] {
+                        for dx in [-r - 0.01, -r, -r + 0.01, 0., r - 0.01, r, r + 0.01] {
+                            for dy in [-r, -r * 0.5, 0., r * 0.5, r] {
+                                let (u, v) = (a * map.cell + dx, b * map.cell + dy);
+                                assert_eq!(mask.free(&map, u, v, r), map.free(u, v, r));
+                            }
+                        }
+                    }
+                }
+            }
+            for i in 0..11000 {
+                let x = (i * 41 % 7300) as f32 - 1.;
+                let y = (i * 109 % 6000) as f32 - 1.;
+                assert_eq!(mask.free(&map, x, y, r), map.free(x, y, r));
+            }
+        }
+    }
+}
+
 use std::f32::consts::TAU;
 
 #[derive(Serialize)]
@@ -322,13 +384,14 @@ impl Game {
         // Cache empty swept segments only for unfiltered, straight shots.
         let mut empty = [(0u32, [0u32; 5]); 256];
         let mut epoch = 1u32;
+        let mask = (self.bullets.len() >= 512).then(|| WallMask::new(&self.map));
         self.bullets.retain_mut(|b| {
-            let spam = self
-                .players
-                .get(&b.owner)
-                .filter(|p| p.class == Some(0) && b.kind != "hostile");
             if b.expires <= now {
-                if let Some(p) = spam {
+                if let Some(p) = self
+                    .players
+                    .get(&b.owner)
+                    .filter(|p| p.class == Some(0) && b.kind != "hostile")
+                {
                     if b.spam_active(p) && p.skill(8) > 0 && !b.flight.returned {
                         let dir = (p.y - b.y).atan2(p.x - b.x);
                         let speed = b.vx.hypot(b.vy);
@@ -396,8 +459,14 @@ impl Game {
                 y += lateral * b.vx;
                 b.flight.changed = now;
             }
-            if !rocket && b.kind != "hostile" && !self.map.free(x, y, b.r) {
-                if let Some(p) = spam {
+            if !rocket
+                && b.kind != "hostile"
+                && !mask.as_ref().map_or_else(
+                    || self.map.free(x, y, b.r),
+                    |mask| mask.free(&self.map, x, y, b.r),
+                )
+            {
+                if let Some(p) = self.players.get(&b.owner).filter(|p| p.class == Some(0)) {
                     if b.wall(p, &self.map, x, now) {
                         return true;
                     }

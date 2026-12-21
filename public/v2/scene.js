@@ -79,6 +79,56 @@ const Scene = (() => {
     const dx=x2-x,dy=y2-y;
     R.spr(A.sprites.white,(x+x2)/2,(y+y2)/2,Math.hypot(dx,dy),width,Math.atan2(dy,dx),R.col(color),alpha,0);
   }
+  function rings(field,me,reach){
+    for(const wave of field.rings){
+      const count=wave.count||1,dr=wave.returning?37.5:-37.5;
+      const maxRadius=wave.r+Math.max(0,dr*(count-1));
+      const draw=(x,y,n)=>{
+        const d=Math.hypot(x-me.x,y-me.y);
+        if(d>reach+maxRadius*1.04)return;
+        const alpha=n?1-Math.pow(0.28,n):0.72;
+        for(let i=0;i<count;i++){
+          const r=wave.r+i*dr;
+          if(r>0&&d<=reach+r*1.04&&r*0.83<=d+reach)sprite('ring',x,y,r*2.08,wave.returning?'#ff9bde':'#b0a7ff',alpha);
+        }
+      };
+      draw(...wave.pos,wave.repeats);
+      if(wave.others)for(const [x,y,n] of wave.others)draw(x,y,n);
+    }
+  }
+  function fullCoverage(shapes,me,reach){
+    // One Context per game. Its evenly spaced radial strips share their
+    // centre, width, reach and tint. If every screen pixel falls under at
+    // least 24 fills, their combined alpha is indistinguishable from 1
+    // at 8 bits per channel. Contacts still use every original strip.
+    if(shapes.length>=96){
+      let strips=0,last;
+      for(const s of shapes)if(!s.orb){strips++;last=s;}
+      if(last){
+        const [x,y]=last.a;
+        const far=Math.hypot(me.x-x,me.y-y)+reach;
+        const half=Math.asin(Math.min(1,(last.r-1)/far));
+        if(far+1<Math.hypot(last.b[0]-x,last.b[1]-y)&&strips*half/Math.PI>=28){
+          return last.cancel?'#72ffd7':'#bd9cff';
+        }
+      }
+    }
+  }
+  function radialField(shapes,me,reach){
+    for(const shape of shapes){
+      const color=shape.cancel?'#72ffd7':'#bd9cff';
+      if(shape.orb){
+        const d=Math.hypot(shape.a[0]-me.x,shape.a[1]-me.y);
+        if(d>reach+shape.r*(shape.r<reach?2:1.04))continue;
+        if(shape.r<reach)sprite('glow',...shape.a,shape.r*4,color,0.42);
+        sprite('disc',...shape.a,shape.r*2,color,0.62);
+        sprite('ring',...shape.a,shape.r*2.08,color);
+      }else{
+        segment(...shape.a,...shape.b,shape.r*2,color,0.28);
+        segment(...shape.a,...shape.b,2,color,0.95);
+      }
+    }
+  }
   function drawField(s,me,low){
     const f=s.field;
     for(const zone of f.rifts){
@@ -140,27 +190,42 @@ const Scene = (() => {
       rect(x-18,y+21,36,3,'#151921');
       rect(x-18,y+21,36*hp/max,3,turret?'#ffabdf':'#ffdd71');
     }
-    for(const wave of f.rings)if(wave.r>0)sprite('ring',...wave.pos,wave.r*2.08,wave.returning?'#ff9bde':'#b0a7ff',0.72);
-    for(const echo of f.echoes)sprite('ring',...echo.pos,echo.r*2.08,'#a18df4',0.32);
+    const reach=Math.hypot(me.x-camera[0],me.y-camera[1]);
+    const blanket=fullCoverage(f.shapes,me,reach);
+    if(blanket){
+      // A fully opaque friendly field obscures the map and every ring
+      // beneath it. Use a translucent layer and mark both pulse directions.
+      rect(camera[0],camera[1],2*(me.x-camera[0]),2*(me.y-camera[1]),blanket,0.17);
+      const owner=s.players.find(p=>p.aura>0&&p.hp>0);
+      if(owner){
+        for(const returning of [false,true]){
+          const pulse=f.rings.find(p=>p.returning===returning);
+          if(!pulse)continue;
+          const phase=(s.tick-pulse.start)%64/64;
+          sprite('ring',owner.x,owner.y,90+200*(returning?1-phase:phase),returning?'#ff9bde':'#b0a7ff',0.72);
+        }
+      }
+    }else rings(f,me,reach);
+    for(const echo of f.echoes)if(Math.hypot(me.x-echo.pos[0],me.y-echo.pos[1])+reach>=echo.r*0.83)sprite('ring',...echo.pos,echo.r*2.08,'#a18df4',0.32);
     for(const c of f.clouds||[])sprite('ring',...c.pos,c.radius*2,'#65ffc4',0.32);
     for(const zone of f.electric)sprite('ring',...zone.pos,140,'#80dfff',0.4);
     for(const fire of f.flames){
       sprite('disc',fire.x,fire.y,fire.r*2,'#ff7b32',0.16);
       sprite('ring',fire.x,fire.y,fire.r*2,'#ffae46',0.52);
     }
-    for(const shape of f.shapes){
-      const color=shape.cancel?'#72ffd7':'#bd9cff';
-      if(shape.orb){
-        sprite('glow',...shape.a,shape.r*4,color,0.42);
-        sprite('disc',...shape.a,shape.r*2,color,0.62);
-        sprite('ring',...shape.a,shape.r*2.08,color);
-      }else{
-        segment(...shape.a,...shape.b,shape.r*2,color,0.28);
-        segment(...shape.a,...shape.b,2,color,0.95);
-      }
-    }
+    if(!blanket)radialField(f.shapes,me,reach);
     for(const a of f.strikes||[])sprite('ring',...a.pos,a.radius*2,'#ffabe4',0.85);
+    // Coincident friendly lightning must not hide terrain and telegraphs.
+    // Normalize the alpha of dense fans, keeping every visible segment.
+    const arcs=f.lines.length>128?f.lines.reduce((n,l)=>n+(l.kind==='arc'),0):0;
     for(const l of f.lines){
+      if(l.kind==='arc'&&arcs>128){
+        const [x,y]=l.start,dx=l.end[0]-x,dy=l.end[1]-y;
+        const u=Math.max(0,Math.min(1,((me.x-x)*dx+(me.y-y)*dy)/(dx*dx+dy*dy||1)));
+        if(Math.hypot(x+dx*u-me.x,y+dy*u-me.y)>reach+l.width)continue;
+        segment(x,y,...l.end,l.width,'#86d8ff',Math.min(0.87,96/arcs));
+        continue;
+      }
       const aim=l.kind==='aim',beam=l.kind==='beam'||l.kind==='overdrive';
       const color=l.kind==='roll'?'#ffaf55':l.kind==='link'?'#65b4dc':l.kind==='wall'?'#79859f':l.kind.startsWith('laser_')?'#ff8bdf':l.kind==='arc'?'#86d8ff':l.kind==='turret'?'#ffabdf':l.kind==='agent'?'#ffe177':l.kind==='overdrive'?'#ff471f':'#ff9b46';
       segment(...l.start,...l.end,aim?2:l.width,color,l.kind==='roll'?0.24:aim?0.48:l.kind==='thermal'?0.18:0.87);
@@ -244,7 +309,7 @@ const Scene = (() => {
     for(const p of s.players)if(p.aura>0 && p.hp>0){
       if(p.levels['context.wave.001'])sprite('ring',p.x,p.y,90*128/61,colors[p.class],0.7);
       sprite('disc',p.x,p.y,p.aura*128/62,colors[p.class],0.085);
-      sprite('ring',p.x,p.y,p.aura*128/61,colors[p.class],0.22);
+      if(Math.hypot(me.x-p.x,me.y-p.y)+Math.hypot(w,h)/2>=p.aura*0.83)sprite('ring',p.x,p.y,p.aura*128/61,colors[p.class],0.22);
     }
     drawField(s,me,low);
     for(const m of s.messages||[]){

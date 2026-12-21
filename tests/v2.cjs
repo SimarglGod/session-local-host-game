@@ -15,7 +15,8 @@ const boot=async()=>{
   return [server,String(data).trim().split(' ').pop()];
 };
 const encode=x=>Buffer.from(JSON.stringify(x));
-const {snapshotBytes}=require('../public/v2/snapshot.js');
+const {snapshotBytes,decodeSnapshot}=require('../public/v2/snapshot.js');
+assert.throws(()=>decodeSnapshot(Uint8Array.of(5,1,0,0,0,123,125),new TextDecoder()),/bad shot count/);
 assert.throws(()=>snapshotBytes(Uint8Array.from([4,1,0,0,0,0,0,0])));
 assert.throws(()=>snapshotBytes(Uint8Array.from([4,255,255,255,255,0])));
 assert.throws(()=>snapshotBytes(Uint8Array.from([4,1,0,0,0,240])));
@@ -38,7 +39,9 @@ async function connect(url,hello={v:8}){
   ws.packed=0;
   ws.onmessage=e=>{
     if(new Uint8Array(e.data)[0]===4){assert.ok(hello.lz4);ws.packed++;}
-    queue.push(JSON.parse(Buffer.from(snapshotBytes(e.data)).toString()));
+    const raw=snapshotBytes(e.data);
+    if(raw[0]===5){assert.ok(hello.binary_shots);ws.binary=(ws.binary||0)+1;}
+    queue.push(decodeSnapshot(raw,new TextDecoder()));
   };
   await once(ws,'open');
   const wait=async match=>{
@@ -64,7 +67,7 @@ async function connect(url,hello={v:8}){
 async function deltas(url){
   const restore=require('../public/v2/snapshot.js');
   const full=await connect(url);
-  const peer=await connect(url,{v:8,delta:true,lz4:true,front_tables:true,shot_tables:true});
+  const peer=await connect(url,{v:8,delta:true,lz4:true,front_tables:true,shot_tables:true,shape_runs:true,binary_shots:true});
   const pusher=await connect(url);
   try {
     full.send(1,'configure',{map:'campus',mode:'sandbox'});
@@ -77,13 +80,17 @@ async function deltas(url){
     full.send(1,'start');
     let base=await peer.wait(s=>s.phase==='practice');
     const hz=peer.first.hz;
+    // Force recurring volleys above the binary threshold, mixed with missiles.
+    for(const [talent,level] of [['spammer.shop.001',150],['spammer.wave.005',12]]){
+      full.send(2,'level',{player:full.first.id,talent,level,prepare:true});
+    }
     for(const talent of ['pusher.wave.013','pusher.wave.004','pusher.wave.006','pusher.wave.007',
         'pusher.boss.004',...Array(8).fill('pusher.wave.001')]){
       full.send(2,'grant',{player:pusher.first.id,talent});
     }
     let reference=await full.wait(s=>s.session===2 && s.players[2].levels['pusher.wave.001']===8);
     let retained=false,expired=false,tables=0,compared=0;
-    const canonical=s=>({...s,bullets:s.bullets.map(b=>({...b,x:Math.fround(b.x),y:Math.fround(b.y)}))});
+    const canonical=s=>({...s,bullets:s.bullets.map(b=>({...b,x:Math.fround(b.x),y:Math.fround(b.y),vx:Math.fround(b.vx),vy:Math.fround(b.vy)}))});
     let deltas=0,steps=0,refreshes=0,missile=false,linear=false;
     while(base.tick<280){
       if(steps%8===0){
@@ -126,12 +133,59 @@ async function deltas(url){
     assert.ok(compared>50,'matched full and delta snapshots by id');
     assert.ok(tables>0,'compared a negotiated front table with the full frame');
     assert.ok(retained && expired,'delta retains stationary fields until their expiry tick');
-    assert.ok(deltas>50 && refreshes>0 && missile && linear);assert.ok(peer.ws.packed>30);assert.equal(full.ws.packed,0);
-    console.log('PASS full vs delta,',compared,'matching ids,',tables,'front tables,',deltas,'deltas,',refreshes,'keyframes, missiles and linear motion');
+    assert.ok(deltas>50 && refreshes>0 && missile && linear);assert.ok(peer.ws.packed>30);assert.ok(peer.ws.binary>0);assert.equal(full.ws.packed,0);
+    console.log('PASS full vs delta,',peer.ws.binary,'binary frames,',compared,'matching ids,',tables,'front tables,',deltas,'deltas,',refreshes,'keyframes, missiles and linear motion');
   }finally{peer.ws.close();full.ws.close();pusher.ws.close();}
 }
+async function contextDeltas(url){
+  const restore=require('../public/v2/snapshot.js');
+  const full=await connect(url);
+  const peer=await connect(url,{v:8,delta:true,lz4:true,front_tables:true,shot_tables:true,shape_runs:true,binary_shots:true});
+  try{
+    full.send(1,'configure',{map:'campus',mode:'sandbox'});
+    await peer.wait(s=>s.mode==='sandbox');
+    full.send(1,'select',{class:'context'});
+    peer.send(1,'select',{class:'spammer'});
+    for(const c of [full,peer])c.send(1,'ready',{value:true});
+    await full.wait(s=>s.players?.length===2&&s.players.every(p=>p.ready));
+    full.send(1,'start');
+    const start=await full.wait(s=>s.phase==='practice');
+    full.send(start.session,'scenario',{case:{map:'campus',count:0,enemy:'reptiloid',wave:1,seed:211,difficulty:1}});
+    let ref=await full.wait(s=>s.session>start.session&&s.phase==='practice');
+    const session=ref.session;
+    let base=await peer.wait(s=>s.session===session&&s.op==='full');
+    for(const [id,level] of [[4,1],[5,63],[15,1],[18,10],[27,1],[37,3],[38,1]]){
+      full.send(session,'level',{player:full.first.id,talent:'context.wave.'+String(id).padStart(3,'0'),level,prepare:true});
+    }
+    let compared=0,inherited=0,trains=0,fullBytes=0,deltaBytes=0,refreshes=0;
+    while(base.tick<144){
+      const msg=await peer.wait(s=>s.session===session&&s.snapshot_id>base.snapshot_id);
+      if(ref.snapshot_id<msg.snapshot_id)ref=await full.wait(s=>s.snapshot_id>=msg.snapshot_id);
+      if(msg.op==='delta'&&msg.field.shape_runs){
+        if(!compared)assert.equal(restore(base,{...msg,field:{...msg.field,shape_runs:[{xy:[1]}]}},64),null);
+        if(msg.field.rings.some(r=>r.group&&!r.others)){
+          inherited++;
+          if(inherited===1)assert.equal(restore({...base,field:{...base.field,rings:[]}},msg,64),null);
+        }
+        if(msg.field.rings.some(r=>r.count>1))trains++;
+        if(ref.snapshot_id===msg.snapshot_id){
+          compared++;
+          fullBytes+=encode(ref).length;
+          deltaBytes+=encode(msg).length;
+        }
+      }else if(msg.op==='full')refreshes++;
+      base=restore(base,msg,64);
+      assert.ok(base);
+      if(ref.snapshot_id===msg.snapshot_id)assert.deepEqual(base,ref);
+    }
+    const result={compared,inherited,trains,refreshes,fullBytes,deltaBytes};
+    console.log('Context snapshot parity',result);
+    assert.ok(compared>30&&inherited>0&&trains>0&&refreshes>0&&deltaBytes<fullBytes);
+    fs.writeFileSync(join(out,'context-deltas.json'),JSON.stringify(result,null,2)+'\n');
+  }finally{full.ws.close();peer.ws.close();}
+}
 async function mixedFrontFormats(url){
-  const host=await connect(url,{v:8,delta:true,front_tables:true,shot_tables:true});
+  const host=await connect(url,{v:8,delta:true,front_tables:true,shot_tables:true,shape_runs:true,binary_shots:true});
   const old=await connect(url,{v:8,delta:true});
   try {
     host.send(1,'configure',{map:'campus',mode:'sandbox'});
@@ -728,7 +782,7 @@ async function visual(url){
   } finally {await browser.close();}
 }
 (async()=>{
-  const scenarios=process.env.SESSION_EIGHT_PROCESSES==='1'?[url=>eightPages(url,true)]:[network,deltas,mixedFrontFormats,mixedSession,specialists,mapsAndModes,visual,url=>eightPages(url,process.env.SESSION_ISOLATE_CLIENTS==='1')];
+  const scenarios=process.env.SESSION_CONTEXT_DELTAS==='1'?[contextDeltas,deltas,mixedFrontFormats]:process.env.SESSION_EIGHT_PROCESSES==='1'?[url=>eightPages(url,true)]:[network,deltas,contextDeltas,mixedFrontFormats,mixedSession,specialists,mapsAndModes,visual,url=>eightPages(url,process.env.SESSION_ISOLATE_CLIENTS==='1')];
   for(const test of scenarios){
     const [server,url]=await boot();
     try {await test(url);} finally {server.kill();}

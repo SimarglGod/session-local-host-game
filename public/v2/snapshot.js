@@ -33,13 +33,62 @@ function snapshotBytes(buffer){
   if(j!==size)throw Error('short output');
   return dst;
 }
+// Column order and offsets match stream::bursts. Decode after LZ4.
+function decodeSnapshot(data,decoder){
+  if(data[0]!==5)return JSON.parse(decoder.decode(data));
+  if(data.length<6)throw Error('short shot header');
+  const view=new DataView(data.buffer,data.byteOffset,data.byteLength);
+  const n=view.getUint32(1,true),stride=4*n,end=5+5*stride;
+  if(!n||end>=data.length)throw Error('bad shot count');
+  const msg=JSON.parse(decoder.decode(data.subarray(end)));
+  if(msg.op!=='delta'||!Array.isArray(msg.bursts))throw Error('missing shot groups');
+  let i=0;
+  for(const g of msg.bursts){
+    if(!Number.isSafeInteger(g.count)||g.count<=0||i+g.count>n)throw Error('bad shot group');
+    g.shots=new Array(g.count);
+    for(let k=0;k<g.count;k++,i++){
+      const p=5+4*i;
+      g.shots[k]=[view.getUint32(p,true),view.getFloat32(p+stride,true),view.getFloat32(p+2*stride,true),
+        view.getFloat32(p+3*stride,true),view.getFloat32(p+4*stride,true)];
+    }
+  }
+  if(i!==n)throw Error('incomplete shot groups');
+  return msg;
+}
 // A full frame is also the recovery path after a skipped watch update.
 function restoreSnapshot(base,patch,hz){
   if(patch.op==='full')return patch;
   if(!base || patch.session!==base.session || patch.base_id!==base.snapshot_id ||
      patch.tick<=base.tick || patch.tick-base.tick>4)return null;
   const {moving,gone,base_id,growth,bursts,...next}=patch;
-  const {front_table:table,...field}=patch.field;
+  const {front_table:table,shape_runs:runs,...field}=patch.field;
+  if(runs){
+    if(!Array.isArray(runs)||!Array.isArray(field.shapes)||field.shapes.length)return null;
+    field.shapes=[];
+    for(const {center,r,cancel,xy} of runs){
+      if(!Array.isArray(xy)||xy.length%2||!(r>0)||
+          (center!==null&&(!Array.isArray(center)||center.length!==2)))return null;
+      const orb=center===null;
+      for(let i=0;i<xy.length;i+=2){
+        const b=[xy[i],xy[i+1]];
+        field.shapes.push({a:orb?b:center,b,r,orb,cancel});
+      }
+    }
+  }
+  if(field.rings?.some(r=>r.group&&!r.others)){
+    const frozen=new Map();
+    for(const ring of base.field.rings||[]){
+      if(ring.group&&ring.others)frozen.set(ring.group.join('/'),ring.others);
+    }
+    field.rings=field.rings.slice();
+    for(let i=0;i<field.rings.length;i++){
+      const ring=field.rings[i];
+      if(!ring.group||ring.others)continue;
+      const others=frozen.get(ring.group.join('/'));
+      if(!others)return null;
+      field.rings[i]={...ring,others};
+    }
+  }
   if(table){
     if(!Array.isArray(table.rows)||!Array.isArray(table.paths)||!Array.isArray(table.sizes)||
        !Array.isArray(field.fronts)||field.fronts.length)return null;
@@ -109,4 +158,4 @@ function restoreSnapshot(base,patch,hz){
   const events=base.events.filter(e=>patch.tick-e.tick<=hz/2).concat(patch.events);
   return {...base,...next,op:'full',field:{...field,echoes,aftershocks},enemies,bullets,events};
 }
-if(typeof module!=='undefined')module.exports=Object.assign(restoreSnapshot,{snapshotBytes});
+if(typeof module!=='undefined')module.exports=Object.assign(restoreSnapshot,{snapshotBytes,decodeSnapshot});

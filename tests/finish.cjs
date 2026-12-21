@@ -65,7 +65,7 @@ async function capture(browser,i){
   await page.click('#ready');
   await page.click('#start');
   await page.waitForFunction(()=>state.phase==='practice'&&state.tick>1);
-  assert.match(await page.title(),/клиент 2.1.2 · сервер 2.1.2/);
+  assert.match(await page.title(),/клиент 2.1.3 · сервер 2.1.3/);
   if(process.env.SESSION_TEACHERS){
     for(let n=Number(process.env.SESSION_TEACHERS)-1;n<9;n++)await teacher(page,n);
     assert.deepEqual(errors,[]);

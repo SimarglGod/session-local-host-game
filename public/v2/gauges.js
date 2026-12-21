@@ -113,7 +113,12 @@ const Gauges=(()=>{
           for(let j=0;j<7;j++)box(x+j*(w-5)/7,45+5*Math.cos(j),Math.max(2,(w-5)/7-2),14,j<7*f?ink:track,2);
         }else{
           rail(x,38,w-6,23,f,pair?amber:ink,c===5?4:1,c===5?1:10);
-          text(pair?secs(pair[1]):'✓',x+(w-6)/2,54,12,dark,'center',w-8);
+          const label=pair?secs(pair[1]):'✓';
+          text(label,x+(w-6)/2,54,12,paper,'center',w-8);
+          ctx.save();
+          ctx.beginPath();ctx.rect(x,38,(w-6)*unit(f),23);ctx.clip();
+          text(label,x+(w-6)/2,54,12,dark,'center',w-8);
+          ctx.restore();
         }
       }
       if(c===1){

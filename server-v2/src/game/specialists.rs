@@ -73,12 +73,14 @@ pub(super) struct Line {
 }
 #[derive(Default, Serialize)]
 pub(super) struct Field {
+    #[serde(skip)]
     pub rings: Vec<context::Ring>,
     #[serde(skip)]
     pub echoes: Vec<context::Echo>,
     pub electric: Vec<network::Field>,
     pub controlled: BTreeMap<u32, u32>,
     pub flames: Vec<spam::Flame>,
+    #[serde(skip)]
     pub shapes: Vec<context::Shape>,
     pub units: Vec<squad::Unit>,
     pub drones: Vec<arsenal::Drone>,
@@ -106,10 +108,23 @@ pub(super) struct Field {
     pub resonance: BTreeMap<u32, (u32, u32)>,
     pub rifts: Vec<pusher::Rift>,
 }
+// Consecutive shapes share parameters. Keep every endpoint at the
+// server's precision, including both rotations and boosted orbits.
+#[derive(Serialize)]
+struct ShapeRun {
+    center: Option<[f32; 2]>,
+    r: f32,
+    cancel: bool,
+    xy: Vec<f32>,
+}
 #[derive(Serialize)]
 pub(super) struct View<'a> {
     #[serde(flatten)]
     field: &'a Field,
+    rings: context::RingView<'a>,
+    shapes: &'a [context::Shape],
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    shape_runs: Vec<ShapeRun>,
     echoes: Vec<&'a context::Echo>,
     aftershocks: pusher::ActiveFields<'a>,
     fronts: Vec<&'a pusher::Front>,
@@ -117,7 +132,28 @@ pub(super) struct View<'a> {
     front_table: Option<pusher::FrontTable>,
 }
 impl View<'_> {
-    pub fn compact_fronts(&mut self) {
+    pub fn compact_geometry(&mut self) {
+        if self.shapes.len() >= 64 {
+            for s in self.shapes {
+                let center = (!s.orb).then_some(s.a);
+                if self.shape_runs.last().is_none_or(|run| {
+                    run.center != center || run.r != s.r || run.cancel != s.cancel
+                }) {
+                    self.shape_runs.push(ShapeRun {
+                        center,
+                        r: s.r,
+                        cancel: s.cancel,
+                        xy: vec![],
+                    });
+                }
+                self.shape_runs
+                    .last_mut()
+                    .unwrap()
+                    .xy
+                    .extend_from_slice(&s.b);
+            }
+            self.shapes = &[];
+        }
         if self.fronts.len() >= 12 {
             self.front_table = Some(pusher::FrontTable::encode(&self.fronts));
             self.fronts.clear();
@@ -131,6 +167,12 @@ impl Field {
     pub fn view(&self, after: u32, now: u32) -> View<'_> {
         View {
             field: self,
+            shapes: &self.shapes,
+            shape_runs: vec![],
+            rings: context::RingView {
+                rings: &self.rings,
+                after,
+            },
             front_table: None,
             aftershocks: pusher::Aftershock::since(&self.aftershocks, after),
             fronts: self

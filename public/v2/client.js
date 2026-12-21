@@ -55,7 +55,7 @@ function connect(){
   clearInput();
   ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws');
   ws.binaryType='arraybuffer';
-  ws.onopen=()=>send({v:8,delta:true,lz4:true,front_tables:true,shot_tables:true,token:sessionStorage.getItem('v2.token')});
+  ws.onopen=()=>send({v:8,delta:true,lz4:true,front_tables:true,shot_tables:true,shape_runs:true,binary_shots:true,token:sessionStorage.getItem('v2.token')});
   ws.onclose=()=>{
     clearInput();
     status('Восстанавливаем соединение…');
@@ -70,7 +70,7 @@ function connect(){
       decoded+=data.length;
       if(data.buffer!==e.data)packed++;
       received++;
-      packet=JSON.parse(decoder.decode(data));
+      packet=decodeSnapshot(data,decoder);
     }
     catch(error){console.warn('Snapshot decoding failed',error);ws.close();return;}
     if(packet.op==='lab_report'){Lab.save(packet);return;}
@@ -107,7 +107,7 @@ async function setup(packet){
   if(config?.token!==packet.token || config?.id!==packet.id) measuredSession=null;
   config=packet;
   Lab.setup(packet);
-  document.title='Сессия · клиент 2.1.2 · сервер '+(packet.build||'архив');
+  document.title='Сессия · клиент 2.1.3 · сервер '+(packet.build||'архив');
   $('mapChoice').replaceChildren(...Object.entries(config.maps).map(([id,m])=>new Option(m.title,id)));
   status('');
   document.querySelectorAll('.duration').forEach(el=>el.textContent=packet.limit/packet.hz);

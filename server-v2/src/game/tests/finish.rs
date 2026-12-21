@@ -836,6 +836,42 @@ fn coil_turns_only_friendly_shots_in_range() {
     assert_eq!(g.bullets[0].flight.changed, 13);
 }
 
+#[test]
+#[ignore = "explicit large Context profile"]
+fn context_density_sample() {
+    let mut g = lab("resistor");
+    g.enemies.clear();
+    let p = g.players.get_mut(&1).unwrap();
+    p.class = Some(2);
+    p.spawn([1800., 2050.]);
+    let keys: Vec<_> = g
+        .catalog
+        .cards
+        .values()
+        .filter(|c| c.scope == "context")
+        .map(|c| (c.id.clone(), c.max_level.unwrap_or(1000)))
+        .collect();
+    for (id, level) in keys {
+        if g.players[&1].level(&id) < level {
+            g.lab_level(1, 1, &id, level, true).unwrap();
+        }
+    }
+    let mut rows = vec![];
+    for _ in 0..64 {
+        let start = std::time::Instant::now();
+        g.step();
+        let step = start.elapsed().as_micros();
+        if g.tick % 8 == 1 || g.tick == 64 {
+            let time = std::time::Instant::now();
+            let bytes = g.packet().len();
+            let packet = time.elapsed().as_micros();
+            let row = json!({"tick":g.tick,"step":step,"packet":packet,"bytes":bytes,"shapes":g.field.shapes.len(),"rings":g.field.rings.len(),"r":g.players[&1].aura});
+            println!("{row}");
+            rows.push(row);
+        }
+    }
+    evidence("context-density.json", json!(rows));
+}
 fn evidence(filename: &str, data: Value) {
     if let Some(dir) = std::env::var_os("FINISH_EVIDENCE") {
         let path = std::path::PathBuf::from(dir).join(filename);

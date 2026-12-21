@@ -15,7 +15,7 @@ mod exam;
 mod gauges;
 mod infection;
 pub mod lab;
-pub const BUILD: &str = "2.1.2 • Практикум";
+pub const BUILD: &str = "2.1.3 • Практикум";
 mod nav;
 mod network;
 mod optics;
@@ -1111,6 +1111,9 @@ impl Game {
     pub fn snapshot_due(&self) -> bool {
         let load = self.bullets.len()
             + self.field.echoes.len()
+            + self.field.shapes.len()
+            + self.field.lines.len()
+            + self.field.rings.len()
             + self.field.front_count()
             + self.enemies.len() * 2;
         let rate = if load >= 4000 {

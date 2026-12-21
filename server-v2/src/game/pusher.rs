@@ -98,7 +98,8 @@ struct Disk {
 }
 impl Disk {
     fn contains(self, x: f32, y: f32, extra: f32) -> bool {
-        (self.x - x).hypot(self.y - y) <= self.r + extra
+        let (dx, dy, limit) = (self.x - x, self.y - y, self.r + extra);
+        dx.abs() <= limit && dy.abs() <= limit && dx.hypot(dy) <= limit
     }
 }
 // Integrate exposed boundary arcs using Green's theorem. Coordinates are translated
@@ -593,6 +594,14 @@ impl Game {
             .collect();
         let mut canceled = false;
         let mut recoil = false;
+        // Echoes share launch angles, including reflections. Validate all
+        // bits before reusing a pair so close angles never become identical.
+        let mut angles = [(u32::MAX, (0., 0.)); 512];
+        let mask = (f.fronts.len() >= 512).then(|| abilities::WallMask::new(&self.map));
+        let free = |x, y| {
+            mask.as_ref()
+                .map_or_else(|| self.map.free(x, y, 2.), |m| m.free(&self.map, x, y, 2.))
+        };
         for mut w in f.fronts.drain(..) {
             if w.start > now {
                 fronts.push(w);
@@ -603,7 +612,12 @@ impl Game {
             } else {
                 None
             };
-            let (sin, cos) = w.angle.sin_cos();
+            let key = w.angle.to_bits();
+            let slot = &mut angles[(key.wrapping_mul(0x9e3779b9) >> 23) as usize];
+            if slot.0 != key {
+                *slot = (key, w.angle.sin_cos());
+            }
+            let (sin, cos) = slot.1;
             let last = w.d;
             w.d = (w.d + 540. / HZ as f32).min(range);
             let [x, y] = [w.origin[0] + cos * w.d, w.origin[1] + sin * w.d];
@@ -639,10 +653,10 @@ impl Game {
                 w.scheduled = true;
                 f.pending_echoes += w.schedule_echoes(p, now, &mut fronts);
             }
-            if !w.circle && w.clear_range < range && !self.map.free(x, y, 2.) {
+            if !w.circle && w.clear_range < range && !free(x, y) {
                 if w.bounces < p.skill(10) + p.skill(11) {
                     let prev = [w.origin[0] + cos * last, w.origin[1] + sin * last];
-                    w.angle = if self.map.free(x, prev[1], 2.) {
+                    w.angle = if free(x, prev[1]) {
                         -w.angle
                     } else {
                         PI - w.angle

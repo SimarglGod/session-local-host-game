@@ -6,6 +6,7 @@ const {once}=require('node:events');
 const {join,resolve}=require('node:path');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
+const stress=process.env.SESSION_STRESS_CONTEXT==='1';
 const out=process.env.SESSION_QA_OUTPUT||'tests/_browser/catalog';
 fs.mkdirSync(out,{recursive:true});
 async function check(browser,i){
@@ -16,7 +17,11 @@ async function check(browser,i){
   const address=(await once(server.stdout,'data'))[0].toString().trim().split(' ').pop();
   page=await browser.newPage({viewport:{width:1366,height:768}});
   page.setDefaultTimeout(10000);
-  page.on('pageerror',err=>errors.push(err.message));
+  page.on('pageerror',err=>{errors.push(err.message);if(stress&&errors.length<3)console.error(err.message);});
+  if(stress){
+    server.stderr.on('data',data=>console.error(data.toString().slice(-600)));
+    page.on('console',m=>{if(m.type()==='warning')console.log(m.text().slice(-160))});
+  }
   await page.goto(address+'?canvas');
   await page.selectOption('#modeChoice','sandbox');
   await page.waitForFunction(()=>state?.mode==='sandbox');
@@ -35,7 +40,7 @@ async function check(browser,i){
   const cards=await page.evaluate(i=>config.playable.filter(t=>t.scope===config.classes[i]||(i===5&&t.scope==='common')),i);
   const rows={};
   // This is a text check, with all class talents active simultaneously.
-  const rank=(t,round)=>round===1?1:t.max||(t.source==='shop'?1000:7);
+  const rank=(t,round)=>round===1?1:t.max||(stress||t.source==='shop'?1000:7);
   for(const round of [1,2]){
     if(round===2&&i===3){
       // Unlimited plasma excludes further levels of saturation. Verify
@@ -58,7 +63,10 @@ async function check(browser,i){
         for(const [talent,level] of ids)if((me.levels[talent]||0)<level)command('level',{player:me.id,talent,level,prepare:true});
         return state.tick;
       },ids);
-      await page.waitForFunction(({ids,old})=>state.tick>old+12||ids.every(([k,v])=>me.levels[k]===v),{ids,old});
+      await page.waitForFunction(({ids,old})=>state?.tick>old+12||ids.every(([k,v])=>me?.levels[k]===v),{ids,old},{polling:100}).catch(async e=>{
+        console.error('timeout',n,await page.evaluate(()=>[state?.tick,me?.aura,state?.field?.shapes.length,state?.field?.rings.length,resumes,document.querySelector('#status')?.textContent]));
+        throw e;
+      });
     }
     await page.keyboard.down('Tab');
     await page.waitForSelector('#controls .sheetRow');
@@ -87,6 +95,21 @@ async function check(browser,i){
       if(!sample?.valid||sample.level!==(rank(t,round)))errors.push(t.id+' '+JSON.stringify(sample));
     }
   }
+  if(stress){
+    const sample=()=>page.evaluate(()=>({tick:state.tick,resumes,shapes:state.field.shapes.length,rings:state.field.rings.length,
+        pulses:state.field.rings.reduce((a,r)=>a+((r.repeats||1)+(r.others||[]).reduce((s,c)=>s+c[2],0))*(r.count||1),0)}));
+    const first=await sample(),started=Date.now();
+    await page.waitForFunction(t=>state?.tick>=t+192,first.tick,{timeout:25000});
+    const last=await sample(),elapsedMs=Date.now()-started;
+    console.log('Context',first,last);
+    assert.equal(last.resumes,0);
+    assert.equal(last.shapes,8026);
+    assert.ok(last.pulses>1000000);
+    await page.waitForFunction(()=>state?.field.lines.some(l=>l.kind==='arc'));
+    await page.screenshot({path:join(out,'context-stress.png')});
+    assert.equal(await page.evaluate(()=>resumes),0);
+    fs.writeFileSync(join(out,'context-stress.json'),JSON.stringify({first,last,elapsedMs},null,2)+'\n');
+  }
   fs.writeFileSync(join(out,'tab-class-'+i+'.json'),JSON.stringify(rows,null,2)+'\n');
   console.log(i,cards.length,'errors',errors.length,errors.slice(0,6));
   return {count:cards.length,errors};
@@ -96,9 +119,9 @@ async function check(browser,i){
  const browser=await chromium.launch();
  try{
    let total=0,errors=[];
-   for(let i=0;i<8;i++){const r=await check(browser,i);total+=r.count;errors.push(...r.errors);}
-   assert.equal(total,1044);
+   for(let i=stress?2:0;i<(stress?3:8);i++){const r=await check(browser,i);total+=r.count;errors.push(...r.errors);}
+   assert.equal(total,stress?126:1044);
    assert.deepEqual(errors,[]);
-   console.log('PASS 1044 rows, first and upper levels');
+   console.log('PASS',total,'rows, first and upper levels');
  }finally{await browser.close();}
 })().catch(err=>{console.error(err);process.exitCode=1;});

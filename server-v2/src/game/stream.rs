@@ -80,14 +80,35 @@ struct Burst {
     kind: &'static str,
     expires: u32,
     r: f32,
-    shots: Vec<(u32, f32, f32, f32, f32)>,
+    count: u32,
 }
-fn bursts(bullets: &mut Vec<&Bullet>) -> Vec<Burst> {
+// Negotiated delta layout: tag 5, shot count (u32), then five little
+// endian columns (id, x, y, vx, vy), then the JSON delta. Store exact
+// f32 bits. Equal velocities in a volley compress across adjacent IDs.
+fn bursts(bullets: &mut Vec<&Bullet>, data: &mut Vec<u8>) -> Vec<Burst> {
     let mut groups = Vec::<Burst>::new();
     if bullets.len() < 32 {
         return groups;
     }
-    for b in bullets.drain(..) {
+    let n = bullets.len();
+    data.reserve(5 + 20 * n);
+    data.push(5);
+    data.extend_from_slice(&(n as u32).to_le_bytes());
+    data.resize(5 + 20 * n, 0);
+    for (i, b) in bullets.drain(..).enumerate() {
+        for (j, word) in [
+            b.id,
+            b.x.to_bits(),
+            b.y.to_bits(),
+            b.vx.to_bits(),
+            b.vy.to_bits(),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let offset = 5 + 4 * (j * n + i);
+            data[offset..offset + 4].copy_from_slice(&word.to_le_bytes());
+        }
         if groups.last().is_none_or(|g| {
             g.owner != b.owner || g.kind != b.kind || g.expires != b.expires || g.r != b.r
         }) {
@@ -96,14 +117,10 @@ fn bursts(bullets: &mut Vec<&Bullet>) -> Vec<Burst> {
                 kind: b.kind,
                 expires: b.expires,
                 r: b.r,
-                shots: Vec::new(),
+                count: 0,
             });
         }
-        groups
-            .last_mut()
-            .unwrap()
-            .shots
-            .push((b.id, b.x, b.y, b.vx, b.vy));
+        groups.last_mut().unwrap().count += 1;
     }
     groups
 }
@@ -173,51 +190,57 @@ impl Stream {
         gone.extend(previous);
         let mut field = g.field.view(self.tick, g.tick);
         if self.front_tables {
-            field.compact_fronts();
+            field.compact_geometry();
         }
-        serde_json::to_vec(&Changes {
-            messages: (g.message_id != self.last_message).then_some(&g.messages),
-            op: "delta",
-            session: g.session,
-            snapshot_id: self.serial + 1,
-            base_id: self.serial,
-            tick: g.tick,
-            host: g.host,
-            paused: g.paused,
-            diagnostics: g.diagnostics,
-            players: g.players.values().collect(),
-            objectives: &g.objectives,
-            threats: &g.threats,
-            sweeps: &g.sweeps,
-            run: &g.run,
-            field,
-            enemies,
-            moving,
-            growth: g
-                .enemies
-                .iter()
-                .filter(|e| e.art == "memleak")
-                .map(|e| (e.id, e.max_hp, e.r))
-                .collect(),
-            bursts: if self.front_tables {
-                bursts(&mut bullets)
-            } else {
-                Vec::new()
+        let mut data = Vec::new();
+        let bursts = if self.front_tables {
+            bursts(&mut bullets, &mut data)
+        } else {
+            Vec::new()
+        };
+        serde_json::to_writer(
+            &mut data,
+            &Changes {
+                messages: (g.message_id != self.last_message).then_some(&g.messages),
+                op: "delta",
+                session: g.session,
+                snapshot_id: self.serial + 1,
+                base_id: self.serial,
+                tick: g.tick,
+                host: g.host,
+                paused: g.paused,
+                diagnostics: g.diagnostics,
+                players: g.players.values().collect(),
+                objectives: &g.objectives,
+                threats: &g.threats,
+                sweeps: &g.sweeps,
+                run: &g.run,
+                field,
+                enemies,
+                moving,
+                growth: g
+                    .enemies
+                    .iter()
+                    .filter(|e| e.art == "memleak")
+                    .map(|e| (e.id, e.max_hp, e.r))
+                    .collect(),
+                bursts,
+                bullets,
+                gone,
+                events: g
+                    .journal
+                    .events
+                    .iter()
+                    .rev()
+                    .take_while(|e| e.id > self.last_event)
+                    .collect::<Vec<_>>()
+                    .into_iter()
+                    .rev()
+                    .collect(),
             },
-            bullets,
-            gone,
-            events: g
-                .journal
-                .events
-                .iter()
-                .rev()
-                .take_while(|e| e.id > self.last_event)
-                .collect::<Vec<_>>()
-                .into_iter()
-                .rev()
-                .collect(),
-        })
-        .unwrap()
+        )
+        .unwrap();
+        data
     }
     pub fn encode(&mut self, g: &Game) -> Frame {
         self.publish(g, false)

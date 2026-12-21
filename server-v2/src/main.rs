@@ -47,6 +47,10 @@ struct Hello {
     front_tables: bool,
     #[serde(default)]
     shot_tables: bool,
+    #[serde(default)]
+    shape_runs: bool,
+    #[serde(default)]
+    binary_shots: bool,
     token: Option<String>,
 }
 #[derive(Deserialize)]
@@ -240,7 +244,10 @@ async fn simulate(mut rx: mpsc::Receiver<Request>) {
                 Some(Request::Report(id,session,tx))=>{let _=tx.send(room.game.lab_report(id,session));}
                 Some(Request::Leave(id))=>room.leave(id),
                 Some(Request::Act(id,envelope,tx))=>{
-                    let input=matches!(envelope.command,Command::Input{..});
+                    // F2 level edits can arrive in batches. The next regular
+                    // snapshot includes all of them. A paused room needs a push.
+                    let input=matches!(envelope.command,Command::Input{..})
+                        || !room.game.paused && matches!(envelope.command,Command::Level{..});
                     let result=room.game.command(id,envelope.session,envelope.command);
                     if !input && result.is_ok(){room.publish();}
                     let _=tx.send(result);
@@ -277,7 +284,7 @@ async fn handle(mut ws: WebSocket, hub: Hub) {
     if hub
         .send(Request::Join(
             hello.token,
-            hello.front_tables && hello.shot_tables,
+            hello.front_tables && hello.shot_tables && hello.shape_runs && hello.binary_shots,
             progress.clone(),
             tx,
         ))
