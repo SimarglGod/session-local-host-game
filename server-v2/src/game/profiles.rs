@@ -1139,7 +1139,7 @@ impl Game {
                     period = ticks(t.n("dev_cd", 1.));
                 }
                 if period > 0 {
-                    b.next_hit = now + e.condition.interval(now, period);
+                    b.next_hit = now + e.status.attack_interval(e.condition.interval(now, period));
                 }
             }
             if e.art == "inductor"
@@ -1229,7 +1229,7 @@ impl Game {
                         _ => (n, 0.30, aim, speed, 0.55, 2.8, t.n("cd", 1.6)),
                     };
                     b.fired = true;
-                    b.cast = now + e.condition.interval(now, ticks(cd));
+                    b.cast = now + e.status.attack_interval(e.condition.interval(now, ticks(cd)));
                     for j in 0..count {
                         let angle = heading
                             + if mode == 2 {
@@ -1412,7 +1412,8 @@ impl Game {
                     } else {
                         0.
                     };
-                    b.cast = now + e.condition.interval(now, ticks(cd + stagger));
+                    let period = e.condition.interval(now, ticks(cd + stagger));
+                    b.cast = now + e.status.attack_interval(period);
                 }
                 if b.pulse != 0 {
                     b.pulse = 0;

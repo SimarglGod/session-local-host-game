@@ -45,6 +45,16 @@ pub(super) struct Status {
     pub source: u32,
 }
 impl Status {
+    pub fn attack_interval(&self, base: u32) -> u32 {
+        if self.interval == 0 {
+            return base;
+        }
+        // Each stored point removes a tenth of attack frequency, not of delay.
+        (base as u64 * 10)
+            .div_ceil((10 - self.interval.min(9)) as u64)
+            .min(u32::MAX as u64) as u32
+    }
+
     pub fn speed(&self, now: u32) -> f32 {
         if now < self.slow_until {
             1. - self.slow.min(0.8)
