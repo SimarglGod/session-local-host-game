@@ -3832,7 +3832,8 @@ mod tests {
             g.enemies.clear();
             g.map.rects.clear();
             if learned {
-                g.lab_level(1, 2, "autocomplete.boss.014", 1, false).unwrap();
+                g.lab_level(1, 2, "autocomplete.boss.014", 1, false)
+                    .unwrap();
             }
             for x in [1850., 1890., 1950.] {
                 g.spawn("reptiloid", [x, 2050.]).unwrap();
