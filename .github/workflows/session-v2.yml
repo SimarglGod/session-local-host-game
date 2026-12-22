@@ -131,6 +131,9 @@ jobs:
             tests/_browser/network/ndhcp.png
             tests/_browser/restored/
             tests/_browser/finish-rust/restored-profiles-replay.json
+            tests/_browser/finish-rust/legendary-fit.json
+            tests/_browser/finish-rust/campaign-income.json
+            tests/_browser/finish-rust/shop-natural-milestones.json
             tests/_browser/finish-rust/teacher-projectile-cover.json
             tests/_browser/finish-rust/teacher-movement-phases.json
             tests/_browser/finish-rust/teacher-zone-behind-cover.json
@@ -213,7 +216,7 @@ jobs:
   pusher-abba:
     if: github.event_name == 'push' && (contains(github.event.head_commit.message, '[pusher-audit]') || contains(github.event.head_commit.message, '[wire-audit]'))
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 35
     env:
       RUSTUP_TOOLCHAIN: '1.94.0-x86_64-unknown-linux-gnu'
       PROFILE_SECONDS: '60'
@@ -230,21 +233,42 @@ jobs:
           set -euo pipefail
           before="$RUNNER_TEMP/session-before"
           after="$GITHUB_WORKSPACE"
-          git worktree add --detach "$before" HEAD^
           mkdir -p "$after/pusher-audit"
-          export CARGO_TARGET_DIR="$RUNNER_TEMP/target"
-          for src in "$before" "$after"; do
-            cargo test --manifest-path "$src/server-v2/Cargo.toml" --release --locked --lib profile_stages --no-run
-          done
-          for label in 1-base 2-candidate 3-candidate 4-base; do
-            src="$after"
-            if [[ "$label" == *-base ]]; then src="$before"; fi
-            dir="$after/pusher-audit/$label"
-            mkdir -p "$dir"
-            FINISH_EVIDENCE="$dir" cargo test --manifest-path "$src/server-v2/Cargo.toml" --release --locked --lib profile_stages -- --ignored --nocapture
-            git -C "$src" rev-parse HEAD > "$dir/commit.txt"
-            test -s "$dir/stages.json"
-          done
+          if [[ "$WIRE_AUDIT" == "true" ]]; then
+            # Same executable and game state; toggle just the negotiated wire
+            # format. No risk of a shared Cargo cache masking the comparison.
+            export CARGO_TARGET_DIR="$RUNNER_TEMP/target-wire"
+            export PROFILE_SECONDS=30
+            cargo test --manifest-path "$after/server-v2/Cargo.toml" --release --locked --lib profile_stages --no-run
+            for label in 1-base 2-candidate 3-candidate 4-base; do
+              dir="$after/pusher-audit/$label"
+              mkdir -p "$dir"
+              export PROFILE_BINARY_FRONT_ROWS=1
+              if [[ "$label" == *-base ]]; then export PROFILE_BINARY_FRONT_ROWS=0; fi
+              FINISH_EVIDENCE="$dir" cargo test --manifest-path "$after/server-v2/Cargo.toml" --release --locked --lib profile_stages -- --ignored --nocapture
+              git -C "$after" rev-parse HEAD > "$dir/commit.txt"
+              test -s "$dir/stages.json"
+            done
+          else
+            git worktree add --detach "$before" HEAD^
+            for variant in before after; do
+              src="$after"
+              if [[ "$variant" == "before" ]]; then src="$before"; fi
+              export CARGO_TARGET_DIR="$RUNNER_TEMP/target-$variant"
+              cargo test --manifest-path "$src/server-v2/Cargo.toml" --release --locked --lib profile_stages --no-run
+            done
+            for label in 1-base 2-candidate 3-candidate 4-base; do
+              src="$after"
+              variant=after
+              if [[ "$label" == *-base ]]; then src="$before"; variant=before; fi
+              export CARGO_TARGET_DIR="$RUNNER_TEMP/target-$variant"
+              dir="$after/pusher-audit/$label"
+              mkdir -p "$dir"
+              FINISH_EVIDENCE="$dir" cargo test --manifest-path "$src/server-v2/Cargo.toml" --release --locked --lib profile_stages -- --ignored --nocapture
+              git -C "$src" rev-parse HEAD > "$dir/commit.txt"
+              test -s "$dir/stages.json"
+            done
+          fi
           python3 - <<'PY'
           from pathlib import Path
           import json, os
@@ -260,6 +284,14 @@ jobs:
                   keys += ('bytes_per_second_per_client',)
               for key in keys:
                   assert trial['report'][key] == base['report'][key], (path, key)
+          if os.environ.get('WIRE_AUDIT') == 'true':
+              for path in paths:
+                  report = json.loads(path.read_text())['report']
+                  candidate = 'candidate' in path.parent.name
+                  assert report['binary_front_rows'] == candidate, path
+                  assert (report['wire_formats'][2] > 0) == candidate, path
+                  assert sum(report['wire_formats']) == report['frames']
+                  print(path.parent.name, report['wire_formats'], report['bytes_per_second_per_client'], report['tick_us']['p95'])
           print('Same ordered event digest, front population and frame count across all trials')
           PY
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0

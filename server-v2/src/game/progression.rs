@@ -18,6 +18,40 @@ pub(super) fn opening(class: usize, key: &str) -> bool {
         .and_then(|(_, n)| n.parse().ok())
         .is_some_and(|n: usize| IDS[class].contains(&n))
 }
+/// Class mechanics present before the first talent, plus routes actually
+/// learned. A legendary with a new explicit grant opens a direction even
+/// when its attack route is already known (e.g. reflection on a beam).
+pub(super) fn legend_fit(
+    catalog: &Catalog,
+    build: &crate::catalog::Build,
+    key: &str,
+) -> (bool, bool) {
+    let base: &[&str] = match build.class {
+        "spammer" => &["bullet", "ammo", "antispam"],
+        "autocomplete" => &["missile"],
+        "context" => &["aura", "expand", "overload"],
+        "orchestrator" => &["agent", "agent_fire", "escort", "swap"],
+        "compiler" => &["beam", "energy"],
+        "deployer" => &["building", "turret", "repair", "upgrade", "overdrive"],
+        "pusher" => &["wave", "resonance", "inertia", "rift"],
+        "patcher" => &["syringe", "heal", "dose", "rollback"],
+        _ => &[],
+    };
+    let effect = &catalog.effects[key];
+    let new = effect.grants.iter().any(|grant| {
+        !build.capabilities.contains(grant.as_str())
+            && build.levels.get(grant.as_str()).copied().unwrap_or(0) == 0
+    });
+    let known = base.contains(&effect.route.as_str())
+        || build.levels.iter().any(|(id, &level)| {
+            level > 0
+                && catalog.cards[*id].scope == build.class
+                && catalog.effects[*id].route == effect.route
+        })
+        || (!effect.grants.is_empty() && !new);
+    (known && !new, new)
+}
+
 #[derive(Serialize, Default)]
 pub struct Run {
     pub difficulty: u8,
@@ -220,10 +254,29 @@ impl Game {
                 && !self.run.introduced.contains(&id)
                 && pool.iter().any(intro)
                 && (self.wave == 3 || self.rng.clone().random_ratio(1, 4 - self.wave));
+            // The first two class slots favor directions already played;
+            // the third reserves a new capability if one is still eligible.
+            // If either group is exhausted, use the ordinary class quota.
+            let fit = |c: &(&str, &str, usize, bool)| legend_fit(&self.catalog, &build, c.0);
+            let bias = if source == "boss" && slot < quota {
+                if slot < 2 && pool.iter().any(|c| c.3 && fit(c).0) {
+                    1
+                } else if slot == 2 && pool.iter().any(|c| c.3 && fit(c).1) {
+                    2
+                } else {
+                    0
+                }
+            } else {
+                0
+            };
             let mut buckets: [Vec<usize>; 5] = Default::default();
             for (i, c) in pool.iter().enumerate() {
                 let common = source == "boss" && slot >= quota && pool.iter().any(|entry| !entry.3);
-                if (!fresh || intro(c)) && (!prefer || c.3) && (!common || !c.3) {
+                if (!fresh || intro(c))
+                    && (!prefer || c.3)
+                    && (!common || !c.3)
+                    && (bias == 0 || bias == 1 && fit(c).0 || bias == 2 && fit(c).1)
+                {
                     buckets[c.2].push(i)
                 }
             }

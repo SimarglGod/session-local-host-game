@@ -527,3 +527,152 @@ fn reward_pools_after_milestones() {
         std::fs::write(path, serde_json::to_string_pretty(&data).unwrap() + "\n").unwrap();
     }
 }
+
+#[test]
+fn legendary_choice_reserves_build_and_new_directions_without_duplicates() {
+    use crate::game::progression::legend_fit;
+    let mut g = room("twin", Mode::Endless, 8);
+    let mut report = vec![];
+    for seed in 1..=16 {
+        g.rng = StdRng::seed_from_u64(seed);
+        for id in 1..=8 {
+            g.players.get_mut(&id).unwrap().levels.clear();
+        }
+        // Acquire real offers, rather than inventing a build for the test.
+        g.run.introduced.clear();
+        for wave in 1..=3 {
+            g.wave = wave;
+            g.rewards();
+            for id in 1..=8 {
+                pick(&mut g, id);
+            }
+        }
+        g.wave = 4;
+        g.rewards();
+        for id in 1..=8 {
+            let p = &g.players[&id];
+            let build = g.catalog.build(
+                CLASSES[p.class.unwrap()],
+                8,
+                p.levels.iter().map(|(key, &value)| (key.as_str(), value)).collect(),
+            );
+            let mut available = (0, 0);
+            for key in g.catalog.cards.keys().filter(|key| {
+                g.catalog.cards[*key].scope == build.class
+                    && g.catalog.eligible(key, "boss", &build)
+                    && g.supported(key)
+            }) {
+                let (known, new) = legend_fit(&g.catalog, &build, key);
+                available.0 += usize::from(known);
+                available.1 += usize::from(new);
+            }
+            let choices = &p.offer.as_ref().unwrap().choices;
+            assert_eq!(choices.len(), 5);
+            let mut chosen = (0, 0);
+            for key in choices.iter().filter(|key| g.catalog.cards[*key].scope == build.class) {
+                let (known, new) = legend_fit(&g.catalog, &build, key);
+                chosen.0 += usize::from(known);
+                chosen.1 += usize::from(new);
+            }
+            assert!(chosen.0 >= available.0.min(2), "{seed}/{id}");
+            if available.1 > 0 {
+                assert!(chosen.1 > 0, "{seed}/{id}");
+            }
+            assert_eq!(
+                choices.iter().collect::<std::collections::BTreeSet<_>>().len(),
+                5
+            );
+            report.push(json!({"seed":seed,"class":build.class,"available":available,"chosen":chosen,"cards":choices}));
+        }
+    }
+    // Exhaust both legendary scopes: return an ordinary reward, never a
+    // learned unique card or a paid legendary.
+    let p = g.players.get_mut(&1).unwrap();
+    p.offer = None;
+    for c in g.catalog.cards.values().filter(|c| {
+        c.source == "boss" && (c.scope == CLASSES[0] || c.scope == "common")
+    }) {
+        p.levels.insert(c.id.clone(), 1);
+    }
+    g.rewards();
+    let offer = &g.players[&1].offer.as_ref().unwrap().choices;
+    assert!(!offer.is_empty());
+    assert!(offer.iter().all(|key| g.catalog.cards[key].source == "wave"));
+    if let Some(dir) = std::env::var_os("FINISH_EVIDENCE") {
+        std::fs::write(
+            std::path::Path::new(&dir).join("legendary-fit.json"),
+            serde_json::to_string_pretty(&report).unwrap(),
+        )
+        .unwrap();
+    }
+}
+
+#[test]
+fn campaign_income_is_weighted_and_equal_even_for_downed_players() {
+    let mut g = room("twin", Mode::Campaign, 2);
+    let mut rows = vec![];
+    for wave in 1..=36 {
+        assert_eq!(g.wave, wave);
+        let budget = [150, 150, 200, 0][(wave as usize - 1) % 4];
+        assert_eq!(g.run.budget, budget);
+        let before = g.players[&1].wallet;
+        assert_eq!(before, g.players[&2].wallet);
+        if wave % 4 != 0 {
+            // Down a player before the first credited kill. The reward
+            // must still accrue to both team members, not only the killer.
+            g.players.get_mut(&2).unwrap().hp = 0.;
+        }
+        let first = g.enemies.iter_mut().find(|e| e.weight > 0);
+        if let Some(enemy) = first {
+            enemy.hp = 0.;
+            let weight = enemy.weight;
+            let total = g.run.total;
+            g.step();
+            if g.phase == "practice" {
+                assert_eq!(
+                    g.run.credited,
+                    (u64::from(budget) * 7 * u64::from(weight) / (10 * u64::from(total))) as u32
+                );
+                assert_eq!(g.players[&1].wallet, before + g.run.credited);
+                assert_eq!(g.players[&1].wallet, g.players[&2].wallet);
+            }
+        }
+        if g.phase == "practice" {
+            complete(&mut g);
+        }
+        assert_eq!(g.phase, "reward");
+        assert_eq!(g.players[&1].wallet, before + budget);
+        assert_eq!(g.players[&2].wallet, before + budget);
+        rows.push(json!({"wave":wave,"budget":budget,"wallet":before+budget}));
+        for id in 1..=2 {
+            pick(&mut g, id);
+        }
+        g.step();
+        if wave == 36 {
+            break;
+        }
+        for id in 1..=2 {
+            g.command(id, g.session, Continue { wave }).unwrap();
+        }
+        g.step();
+        if g.phase == "vote" {
+            let project = *g.run.ballot.iter().find(|&&i| i != 10).unwrap();
+            for id in 1..=2 {
+                g.command(id, g.session, Vote { wave, project }).unwrap();
+            }
+            g.step();
+        }
+        for _ in 0..HZ * 3 {
+            g.step();
+        }
+    }
+    assert_eq!(g.phase, "won");
+    assert!(g.players.values().all(|p| p.wallet == 4500));
+    if let Some(dir) = std::env::var_os("FINISH_EVIDENCE") {
+        std::fs::write(
+            std::path::Path::new(&dir).join("campaign-income.json"),
+            serde_json::to_string_pretty(&rows).unwrap(),
+        )
+        .unwrap();
+    }
+}

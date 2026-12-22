@@ -60,3 +60,117 @@ fn actual_purchases_sample_configured_rarities_without_reusing_a_family() {
     }
     evidence("shop-rarity-purchases.json", json!(rows));
 }
+
+#[test]
+fn actual_shop_filters_at_five_natural_build_milestones_for_solo_and_team() {
+    const TRIALS: u32 = 240;
+    let mut rows = vec![];
+    for size in [1, 8] {
+        let mut g = room("twin", Mode::Campaign, size);
+        for completed in 0..=32 {
+            g.wave = completed + 1;
+            if [0, 5, 12, 20, 32].contains(&completed) {
+                g.phase = "shop";
+                for id in 1..=size as u32 {
+                    for price in [150, 300, 500] {
+                        for focus in ["any", "attack", "defense", "special"] {
+                            let p = &g.players[&id];
+                            let build = g.catalog.build(
+                                CLASSES[p.class.unwrap()],
+                                size,
+                                p.levels.iter().map(|(key, &n)| (key.as_str(), n)).collect(),
+                            );
+                            let weights = g.offer_weights(p, "shop", price).unwrap();
+                            let mut families = std::collections::BTreeSet::new();
+                            let mut eligible = [false; 5];
+                            let rank = |rarity: &str| {
+                                ["C", "U", "R", "E", "L"]
+                                    .iter()
+                                    .position(|&r| r == rarity)
+                                    .unwrap()
+                            };
+                            let group = |stat: &str| match stat {
+                                "common.primary_rate" | "common.damage" | "common.secondary_haste" => "attack",
+                                s if s.starts_with("common.") => "defense",
+                                _ => "special",
+                            };
+                            for c in g.catalog.cards.values().filter(|c| {
+                                g.catalog.eligible(&c.id, "shop", &build)
+                                    && g.supported(&c.id)
+                            }) {
+                                let stat = g.catalog.shop[&c.id].stat.as_str();
+                                let r = rank(&c.rarity);
+                                if weights[r] > 0 && (focus == "any" || group(stat) == focus) {
+                                    families.insert(stat);
+                                    eligible[r] = true;
+                                }
+                            }
+                            let denominator: u32 = weights
+                                .iter()
+                                .zip(eligible)
+                                .filter(|(_, ok)| *ok)
+                                .map(|(w, _)| *w)
+                                .sum();
+                            let expected: Vec<_> = weights
+                                .iter()
+                                .zip(eligible)
+                                .map(|(w, ok)| {
+                                    if ok { f64::from(*w) / f64::from(denominator) } else { 0. }
+                                })
+                                .collect();
+                            let enough = families.len() >= 3;
+                            let trials = if enough && focus == "any" { TRIALS } else { 1 };
+                            let mut hits = [0u32; 5];
+                            for _ in 0..trials {
+                                let p = g.players.get_mut(&id).unwrap();
+                                p.wallet = 600;
+                                p.confirmed = false;
+                                p.offer = None;
+                                let tx = p.last_tx + 1;
+                                let result = g.buy(id, g.wave, tx, price, focus);
+                                let p = &g.players[&id];
+                                if !enough {
+                                    assert_eq!(result, Err("pool"));
+                                    assert_eq!((p.wallet, p.last_tx), (600, tx - 1));
+                                    assert!(p.offer.is_none());
+                                    continue;
+                                }
+                                result.unwrap();
+                                assert_eq!((p.wallet, p.last_tx), (600 - price, tx));
+                                let choices = &p.offer.as_ref().unwrap().choices;
+                                assert_eq!(choices.len(), 3);
+                                let mut seen = std::collections::BTreeSet::new();
+                                for key in choices {
+                                    let stat = g.catalog.shop[key].stat.as_str();
+                                    assert!(focus == "any" || group(stat) == focus);
+                                    assert!(seen.insert(stat));
+                                    assert!(eligible[rank(&g.catalog.cards[key].rarity)]);
+                                }
+                                hits[rank(&g.catalog.cards[&choices[0]].rarity)] += 1;
+                            }
+                            if trials == TRIALS {
+                                for (n, expected) in hits.into_iter().zip(&expected) {
+                                    let fraction = f64::from(n) / f64::from(trials);
+                                    assert!((fraction - expected).abs() < 0.13);
+                                }
+                            }
+                            rows.push(json!({"completed":completed,"size":size,"class":CLASSES[g.players[&id].class.unwrap()],
+                                "price":price,"focus":focus,"enough":enough,"trials":trials,"expected":expected,"first":hits}));
+                            g.players.get_mut(&id).unwrap().offer = None;
+                        }
+                    }
+                }
+            }
+            if completed < 32 {
+                g.rewards();
+                for id in 1..=size as u32 {
+                    let offer = g.players[&id].offer.as_ref().unwrap();
+                    let key = offer.choices[0].clone();
+                    g.choose(id, offer.id, key).unwrap();
+                }
+            }
+        }
+    }
+    assert_eq!(rows.len(), 540);
+    evidence("shop-natural-milestones.json", json!(rows));
+}
