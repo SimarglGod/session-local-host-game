@@ -1,0 +1,40 @@
+{
+  "early": {
+    "enemyCount": 2,
+    "lines": 0,
+    "painted": 0
+  },
+  "paint": {
+    "link": {
+      "tick": 144,
+      "x": 2158.18505,
+      "y": 2165.8948,
+      "w": 26.68760756324904,
+      "h": 3,
+      "alpha": 0.04625,
+      "kind": "segment",
+      "sprite": true,
+      "live": 2,
+      "until": 145
+    },
+    "pulse": {
+      "tick": 144,
+      "x": 2170.1562,
+      "y": 2160,
+      "w": 589.455737704918,
+      "h": 589.455737704918,
+      "alpha": 0.350625,
+      "kind": "ring",
+      "sprite": true,
+      "live": 2,
+      "until": 161
+    },
+    "mode": "webgl2"
+  },
+  "expired": {
+    "tick": 174,
+    "pulseUntil": 161,
+    "remaining": [],
+    "stale": 0
+  }
+}
