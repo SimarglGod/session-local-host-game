@@ -3420,3 +3420,85 @@ fn army_superagent_deals_threefold_damage_and_each_personal_helper_tracks_its_pl
         assert_eq!(escorts, if learned { vec![1, 2] } else { vec![] });
     }
 }
+
+#[test]
+fn army_shop_places_and_vitality_and_armor_change_real_units_at_each_rarity() {
+    for rank in [0, 1, 3] {
+        for rarity in 0..4 {
+            let places = [1, 2, 3, 4][rarity] * rank as usize;
+            let health = [0.15, 0.30, 0.50, 0.85][rarity] * rank as f32;
+            let armor = [4., 8., 14., 24.][rarity] * rank as f32;
+            let mut g = fixture(3);
+            g.map.rects.clear();
+            for offset in [1, 5, 9] {
+                let key = format!("orchestrator.shop.{:03}", rarity + offset);
+                give(&mut g, &key, rank);
+            }
+            place(&mut g, 0, 100.);
+            let max = 100. * (1. + health);
+            assert_eq!(g.players[&1].kit.slots, 5 + places);
+            assert!((g.field.units[0].max_hp - max).abs() < 0.001);
+            let first = g.field.units[0].id;
+            g.field.units[0].hit(50., g.tick, 999, &mut g.journal);
+            let lost = 5000. / (100. + armor);
+            assert!((max - g.field.units[0].hp - lost).abs() < 0.002);
+            for _ in 0..5 + places {
+                g.tick += 21 * HZ;
+                place(&mut g, 0, 100.);
+            }
+            assert_eq!(g.field.units.len(), 5 + places);
+            assert!(!g.field.units.iter().any(|u| u.id == first));
+            assert!(g.field.units.iter().all(|u| (u.max_hp - max).abs() < 0.001));
+        }
+    }
+}
+
+#[test]
+fn army_shop_movement_charge_and_secondary_duration_change_real_actions() {
+    for rank in [0, 1, 3] {
+        for rarity in 0..4 {
+            let haste = [0.1, 0.2, 0.35, 0.6][rarity] * rank as f32;
+            let duration = [1, 2, 3, 5][rarity] * rank;
+            let mut g = fixture(3);
+            g.map.rects.clear();
+            for offset in [13, 17, 21] {
+                let key = format!("orchestrator.shop.{:03}", rarity + offset);
+                give(&mut g, &key, rank);
+            }
+            for _ in 0..3 {
+                place(&mut g, 0, 100.);
+            }
+            assert_eq!(g.players[&1].kit.stock, 0);
+            let cooldown = (20. * HZ as f32 / (1. + haste)).ceil() as u32;
+            assert_eq!(g.players[&1].kit.next_charge, 1 + cooldown);
+            let p = &g.players[&1];
+            let old = p.x + 300.;
+            g.field.units[0].x = old;
+            g.tick = 2;
+            g.specialists();
+            let step = (1. + haste) * 260. / HZ as f32;
+            assert!((old - g.field.units[0].x - step).abs() < 0.002);
+            let last = g.field.units.last().unwrap().id;
+            g.tick = cooldown;
+            place(&mut g, 0, 100.);
+            assert_eq!(g.field.units.last().unwrap().id, last);
+            g.tick += 1;
+            place(&mut g, 0, 100.);
+            assert_ne!(g.field.units.last().unwrap().id, last);
+            let base = g.field.units.len();
+            g.tick += 1;
+            g.players.get_mut(&1).unwrap().secondary = true;
+            g.specialists();
+            let deadline = g.tick + (14 + duration) * HZ;
+            assert_eq!(g.players[&1].kit.active, deadline);
+            assert_eq!(g.field.units.len(), base + 1);
+            assert_eq!(g.field.units.last().unwrap().until, deadline);
+            g.tick = deadline - 1;
+            g.specialists();
+            assert_eq!(g.field.units.len(), base + 1);
+            g.tick += 1;
+            g.specialists();
+            assert_eq!(g.field.units.len(), base);
+        }
+    }
+}
