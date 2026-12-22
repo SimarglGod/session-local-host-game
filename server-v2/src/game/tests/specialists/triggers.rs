@@ -2927,3 +2927,262 @@ fn army_support_tradeoff_doubles_actual_ally_healing() {
         assert_eq!(g.players[&2].hp, if learned { 38. } else { 34. });
     }
 }
+
+#[test]
+fn army_boss_history_expands_actual_slots_and_plasma_damage() {
+    for completed in [0, 3, 4, 12, 32] {
+        for learned in [false, true] {
+            let mut g = fixture(3);
+            g.map.rects.clear();
+            g.players.get_mut(&1).unwrap().stats.completed = completed;
+            if learned {
+                give(&mut g, "orchestrator.boss.003", 1);
+                give(&mut g, "orchestrator.boss.004", 1);
+            } else {
+                give(&mut g, "orchestrator.wave.050", 1);
+            }
+            enemy(&mut g, 1960.);
+            place(&mut g, 0, 100.);
+            finish_volley(&mut g);
+            let want = if learned { 5 + 2 * (completed / 4) } else { 5 };
+            assert_eq!(g.players[&1].kit.slots, want as usize);
+            let first = g.field.units[0].id;
+            let hp = g.enemies[0].hp;
+            assert_eq!(g.field.plasma[&g.enemies[0].id], 1);
+            g.tick = HZ;
+            g.plasma();
+            let factor = if learned {
+                1. + 0.3 * (completed / 4) as f32
+            } else {
+                1.
+            };
+            assert!((hp - g.enemies[0].hp - 0.2 * factor).abs() < 0.002);
+            g.enemies.clear();
+            for _ in 0..want {
+                g.tick += 30 * HZ;
+                place(&mut g, 0, 100.);
+            }
+            assert_eq!(g.field.units.len(), want as usize);
+            assert!(!g.field.units.iter().any(|u| u.id == first));
+        }
+    }
+}
+
+#[test]
+fn army_plasma_singularity_ticks_twice_with_no_free_layers() {
+    for learned in [false, true] {
+        let mut g = fixture(3);
+        if learned {
+            give(&mut g, "orchestrator.boss.008", 1);
+        } else {
+            give(&mut g, "orchestrator.wave.050", 1);
+        }
+        enemy(&mut g, 1960.);
+        place(&mut g, 0, 100.);
+        finish_volley(&mut g);
+        assert_eq!(g.field.plasma[&g.enemies[0].id], 1);
+        let hp = g.enemies[0].hp;
+        for t in 2..=2 * HZ {
+            g.tick = t;
+            let before = g.enemies[0].hp;
+            g.plasma();
+            let period = if learned { HZ / 2 } else { HZ };
+            let due = t % period == 0;
+            let want = if due { 0.2 } else { 0. };
+            assert!((before - g.enemies[0].hp - want).abs() < 0.001);
+        }
+        let want = if learned { 0.8 } else { 0.4 };
+        assert!((hp - g.enemies[0].hp - want).abs() < 0.003);
+    }
+}
+
+#[test]
+fn army_free_slots_bonus_caps_at_four_and_counts_only_regular_agents() {
+    for (slots, learned, hp, damage) in [
+        (5, false, 100., 12.),
+        (5, true, 300., 36.),
+        (11, true, 300., 36.),
+    ] {
+        let mut g = fixture(3);
+        g.map.rects.clear();
+        // +6 ordinary places is only a way to test more than four vacant
+        // places; use the boss-history card to avoid unrelated HP tradeoffs.
+        if slots == 11 {
+            g.players.get_mut(&1).unwrap().stats.completed = 12;
+            give(&mut g, "orchestrator.boss.003", 1);
+        }
+        if learned {
+            give(&mut g, "orchestrator.boss.006", 1);
+        }
+        enemy(&mut g, 1960.);
+        place(&mut g, 0, 100.);
+        assert_eq!(g.players[&1].kit.slots, slots);
+        assert_eq!(g.field.units[0].max_hp, hp);
+        finish_volley(&mut g);
+        assert_eq!(g.enemies[0].hp, 10000. - damage);
+    }
+}
+
+#[test]
+fn army_overflow_expires_and_cannot_create_again_before_one_second() {
+    for learned in [false, true] {
+        let mut g = fixture(3);
+        if learned {
+            give(&mut g, "orchestrator.boss.005", 1);
+        }
+        give(&mut g, "orchestrator.wave.004", 5);
+        for _ in 0..5 {
+            place(&mut g, 0, 100.);
+        }
+        let oldest = g.field.units[0].id;
+        assert_eq!(g.field.units.len(), 5);
+        place(&mut g, 0, 100.);
+        assert_eq!(g.field.units.len(), 5 + usize::from(learned));
+        assert_eq!(g.field.units.iter().any(|u| u.id == oldest), learned);
+        let overflow = g.field.units.last().unwrap().id;
+        g.tick = HZ;
+        place(&mut g, 0, 100.);
+        assert_eq!(g.field.units.len(), 5 + usize::from(learned));
+        assert!(!g.field.units.iter().any(|u| u.id == oldest));
+        g.tick += 1;
+        place(&mut g, 0, 100.);
+        assert_eq!(g.field.units.len(), 5 + 2 * usize::from(learned));
+        g.tick = 1 + 12 * HZ;
+        g.specialists();
+        assert_eq!(g.field.units.len(), 5 + usize::from(learned));
+        if learned {
+            assert!(!g.field.units.iter().any(|u| u.id == overflow));
+        }
+        g.tick = 1 + 13 * HZ;
+        g.specialists();
+        assert_eq!(g.field.units.len(), 5);
+    }
+}
+
+#[test]
+fn army_superagent_respawns_and_personal_helpers_are_outside_the_cap() {
+    for learned in [false, true] {
+        let mut g = fixture(3);
+        g.map.rects.clear();
+        if learned {
+            give(&mut g, "orchestrator.boss.010", 1);
+        }
+        place(&mut g, 0, 100.);
+        assert_eq!(g.field.units.len(), 1 + usize::from(learned));
+        if learned {
+            let super_id = g.field.units.iter().find(|u| u.max_hp == 300.).unwrap().id;
+            let u = g.field.units.iter_mut().find(|u| u.id == super_id).unwrap();
+            u.hp = 0.;
+            g.tick = 2;
+            g.unit_deaths();
+            g.specialists();
+            assert_eq!(g.field.units.len(), 1);
+            g.tick = 2 + 5 * HZ - 1;
+            g.specialists();
+            assert_eq!(g.field.units.len(), 1);
+            g.tick += 1;
+            g.specialists();
+            assert_eq!(g.field.units.len(), 2);
+            let new = g.field.units.iter().find(|u| u.max_hp == 300.).unwrap();
+            assert_ne!(new.id, super_id);
+            assert_eq!(new.hp, 300.);
+        }
+        give(&mut g, "orchestrator.wave.004", 3);
+        for _ in 0..5 {
+            place(&mut g, 0, 100.);
+        }
+        assert_eq!(g.field.units.len(), 5 + usize::from(learned));
+
+        let mut g = room("campus", Mode::Sandbox, 2);
+        g.players.get_mut(&1).unwrap().class = Some(3);
+        g.players.get_mut(&1).unwrap().spawn([1800., 2050.]);
+        g.players.get_mut(&2).unwrap().spawn([1925., 2050.]);
+        g.enemies.clear();
+        g.tick = 1;
+        if learned {
+            give(&mut g, "orchestrator.boss.011", 1);
+        }
+        place(&mut g, 0, 100.);
+        assert_eq!(g.field.units.len(), 1 + 2 * usize::from(learned));
+        if learned {
+            assert_eq!(g.field.units[1].max_hp, 100.);
+            assert_eq!(g.field.units[2].max_hp, 100.);
+            assert_eq!(g.field.units[1].until, 0);
+            assert_eq!(g.field.units[2].until, 0);
+        }
+        g.tick += 1;
+        g.specialists();
+        assert_eq!(g.field.units.len(), 1 + 2 * usize::from(learned));
+
+        let mut solo = fixture(3);
+        if learned {
+            give(&mut solo, "orchestrator.boss.011", 1);
+        }
+        place(&mut solo, 0, 100.);
+        assert_eq!(solo.field.units.len(), 1 + 2 * usize::from(learned));
+        assert_eq!(solo.players[&1].kit.slots, 5);
+    }
+}
+
+#[test]
+fn army_manual_rescue_requires_a_fallen_player_and_spends_one_regular_agent() {
+    for learned in [false, true] {
+        let mut g = fixture(3);
+        if learned {
+            give(&mut g, "orchestrator.boss.014", 1);
+        }
+        give(&mut g, "orchestrator.boss.010", 1);
+        for _ in 0..3 {
+            place(&mut g, 0, 100.);
+        }
+        let special = g.field.units.iter().find(|u| u.max_hp == 300.).unwrap().id;
+        assert_eq!(g.field.units.len(), 4);
+        for (t, down, ordered, success) in [
+            (2, false, true, false),
+            (3, true, false, false),
+            (4, true, true, learned),
+            (4 + 30 * HZ - 1, true, true, false),
+            (4 + 30 * HZ, true, true, learned),
+        ] {
+            g.tick = t;
+            let p = g.players.get_mut(&1).unwrap();
+            p.hp = if down { 0. } else { 30. };
+            p.downed_until = if down { t + HZ } else { 0 };
+            p.control.action = ordered.then_some(Action::Remove);
+            let count = g.field.units.len();
+            g.army_support();
+            let p = &g.players[&1];
+            let hp = if success {
+                0.3 * p.max_hp as f32
+            } else if down {
+                0.
+            } else {
+                30.
+            };
+            assert_eq!(p.hp, hp);
+            assert_eq!(g.field.units.len(), count - usize::from(success));
+            assert!(g.field.units.iter().any(|u| u.id == special));
+        }
+    }
+}
+
+#[test]
+fn army_fusion_triples_real_hit_and_does_not_merge_a_third_agent() {
+    for learned in [false, true] {
+        let mut g = fixture(3);
+        g.map.rects.clear();
+        if learned {
+            give(&mut g, "orchestrator.boss.009", 1);
+        }
+        for _ in 0..3 {
+            place(&mut g, 0, 100.);
+        }
+        assert_eq!(g.field.units.len(), if learned { 2 } else { 3 });
+        assert_eq!(g.field.units[0].max_hp, if learned { 300. } else { 100. });
+        enemy(&mut g, 1960.);
+        g.tick += 1;
+        g.specialists();
+        finish_volley(&mut g);
+        assert_eq!(g.enemies[0].hp, if learned { 9952. } else { 9964. });
+    }
+}
