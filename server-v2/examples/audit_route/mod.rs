@@ -39,7 +39,22 @@ impl DefenseRoute {
             .map(|i| route.free(route.point(i)))
             .collect();
         let root = route.index(goal);
-        assert!(free[root], "objective center must have a walkable grid point");
+        let root = if free[root] {
+            root
+        } else {
+            // A small enemy may stand closer to a wall than a player can.
+            // Route to the nearest walkable point rather than through cover.
+            (0..free.len())
+                .filter(|&i| free[i])
+                .min_by(|&a, &b| {
+                    let distance = |i| {
+                        let p = route.point(i);
+                        (p.0 - goal.0).hypot(p.1 - goal.1)
+                    };
+                    distance(a).total_cmp(&distance(b))
+                })
+                .expect("map must contain a walkable grid point")
+        };
         route.next[root] = root;
         let mut queue = VecDeque::from([root]);
         while let Some(at) = queue.pop_front() {
@@ -54,7 +69,8 @@ impl DefenseRoute {
             .into_iter()
             .flatten()
             {
-                if free[i] && route.next[i] == NONE && route.clear(route.point(at), route.point(i)) {
+                if free[i] && route.next[i] == NONE && route.clear(route.point(at), route.point(i))
+                {
                     route.next[i] = at;
                     queue.push_back(i);
                 }
@@ -68,7 +84,10 @@ impl DefenseRoute {
         y * self.width + x
     }
     fn point(&self, i: usize) -> (f32, f32) {
-        ((i % self.width) as f32 * GRID, (i / self.width) as f32 * GRID)
+        (
+            (i % self.width) as f32 * GRID,
+            (i / self.width) as f32 * GRID,
+        )
     }
     fn free(&self, (x, y): (f32, f32)) -> bool {
         x >= BODY
@@ -141,4 +160,27 @@ fn actual_twin_wall_route_reaches_left_developer_from_stalled_position() {
         assert!(route.free(pos));
     }
     panic!("route did not reach developer: {pos:?}");
+}
+
+#[test]
+fn actual_twin_cleanup_uses_passage_to_three_surviving_enemies() {
+    let game = session_server::game::Game::default();
+    let welcome = game.welcome(1);
+    let map = &welcome["maps"]["twin"];
+    let goal = (767., 1188.);
+    let route = DefenseRoute::new(map, goal);
+    let mut pos = (728., 1417.);
+    assert!(!route.clear(pos, goal));
+    for _ in 0..600 {
+        if (pos.0 - goal.0).hypot(pos.1 - goal.1) <= 120. && route.clear(pos, goal) {
+            return;
+        }
+        let next = route.waypoint(pos).unwrap();
+        assert!(route.clear(pos, next));
+        let d = (next.0 - pos.0).hypot(next.1 - pos.1).max(1.);
+        let t = (10. / d).min(1.);
+        pos = (pos.0 + (next.0 - pos.0) * t, pos.1 + (next.1 - pos.1) * t);
+        assert!(route.free(pos));
+    }
+    panic!("cleanup route did not reach remaining enemies: {pos:?}");
 }
