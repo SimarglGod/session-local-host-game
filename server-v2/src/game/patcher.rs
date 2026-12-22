@@ -1322,11 +1322,13 @@ mod tests {
             assert_eq!(p.hp, 24.);
             assert_eq!(p.protection.shield, 15. * rank as f32);
             assert!((p.armor() - armor - 6. * rank as f32).abs() < 0.001);
-            g.step();
+            while g.tick < 2 * HZ {
+                g.step();
+            }
             let p = g.players.get_mut(&1).unwrap();
             assert!((p.hp - 24. - REGEN[0] - 2. * rank as f32).abs() < 0.001);
             let before = p.hp;
-            p.hit(HZ + 1, 10.);
+            p.hit(2 * HZ + 1, 10.);
             if rank > 0 {
                 let expected = 1000. / (100. + armor + 6. * rank as f32);
                 assert_eq!(p.hp, before);
@@ -1457,7 +1459,8 @@ mod tests {
             p.control.press = true;
             g.abilities();
             let p = g.players.get_mut(&1).unwrap();
-            let stride = SPEED[0] / HZ as f32 * (1. + 0.1 * mult);
+            let speed_bonus = 0.1 * mult;
+            let stride = SPEED[0] / HZ as f32 * (1. + 2. * speed_bonus / (2. + speed_bonus));
             assert!((p.x - x - stride).abs() < 0.001);
             let haste = 1. + 0.15 * mult;
             let alt = (10. * HZ as f32 / haste).ceil() as u32;

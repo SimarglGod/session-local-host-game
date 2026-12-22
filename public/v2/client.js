@@ -256,6 +256,12 @@ function update(next){
   const rooted=me.hp>0 && me.stats.rooted_until>state.tick
     ? 'Блокировка движения '+secs(me.stats.rooted_until)+' с' : '';
   if(rooted)$('hint').textContent+=' · '+rooted;
+  const marked=me.hp>0 && me.stats.marked_until>state.tick
+    ? 'Отмечен '+secs(me.stats.marked_until)+' с' : '';
+  const vulnerable=me.hp>0 && me.stats.vulnerable_until>state.tick
+    ? 'Повышенный входящий урон '+secs(me.stats.vulnerable_until)+' с' : '';
+  if(marked)$('hint').textContent+=' · '+marked;
+  if(vulnerable)$('hint').textContent+=' · '+vulnerable;
   Gauges.sync(state,me,$('hint').textContent);
   if(me.gauges && me.hp>0 && state.phase==='practice'){
     const alerts=[];
@@ -264,6 +270,8 @@ function update(next){
     if(me.stats.slow_until>state.tick)alerts.push('Замедление '+secs(me.stats.slow_until)+' с');
     if(suppressed)alerts.push(suppressed);
     if(rooted)alerts.push(rooted);
+    if(marked)alerts.push(marked);
+    if(vulnerable)alerts.push(vulnerable);
     $('hint').textContent=alerts.join(' · ');
   }
   drawSheet();
