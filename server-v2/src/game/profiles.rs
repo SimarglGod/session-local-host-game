@@ -88,9 +88,6 @@ pub(super) struct Brain {
     dash: u32,
     rush: [f32; 2],
     fuse: u32,
-    buff: u32,
-    power: f32,
-    haste: f32,
     homework: Vec<HomeworkBuff>,
     parasite_host: u32,
     parasite_feed: u32,
@@ -753,7 +750,6 @@ impl Game {
         let mut series_members = vec![];
         let mut recursion_members = vec![];
         let mut matrices = BTreeMap::new();
-        let mut buffs = vec![];
         let mut counts = BTreeMap::new();
         for e in &self.enemies {
             if e.art == "matrix" && e.hp > 0. {
@@ -1082,20 +1078,14 @@ impl Game {
             let gap = d - r - e.r;
             let aim = (y - e.y).atan2(x - e.x);
             let ghost = t.flags & 8 != 0 || imaginary_phased;
-            let generic = if now < b.buff {
-                (b.power, b.haste)
-            } else {
-                (0., 0.)
-            };
             let network = if now < b.network_buff {
                 (b.network_power, b.network_haste)
             } else {
                 (0., 0.)
             };
-            let (bonus, haste) = b.homework.iter().fold(
-                (generic.0.max(network.0), generic.1.max(network.1)),
-                |(power, speed), link| (power.max(link.power), speed.max(link.haste)),
-            );
+            let (bonus, haste) = b.homework.iter().fold(network, |(power, speed), link| {
+                (power.max(link.power), speed.max(link.haste))
+            });
             let power = scale
                 * e.condition.output(now)
                 * (1. - e.status.suppressed)
@@ -2808,28 +2798,6 @@ impl Game {
                 e.y = ny.clamp(e.r, self.map.h - e.r);
                 if (imaginary || phantom) && (!imaginary_phased || self.map.free(e.x, e.y, e.r)) {
                     b.imaginary_ground = [e.x, e.y];
-                }
-            }
-        }
-        for (id, [x, y], r, d, p, h, shield) in buffs {
-            for e in self
-                .enemies
-                .iter_mut()
-                .filter(|e| e.id != id && e.hp > 0. && (e.x - x).hypot(e.y - y) <= r)
-            {
-                if shield {
-                    e.protection.shield = e.protection.shield.max(
-                        (e.protection.shield + if e.boss { 26. } else { 16. }).min(if e.boss {
-                            300.
-                        } else {
-                            60.
-                        }),
-                    );
-                } else {
-                    let b = &mut e.motion.brain;
-                    b.buff = now + d;
-                    b.power = p;
-                    b.haste = h;
                 }
             }
         }
