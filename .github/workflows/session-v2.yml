@@ -235,3 +235,24 @@ jobs:
           name: Session-v2-Pusher-ABBA
           path: pusher-audit/
           if-no-files-found: warn
+
+  exam-route-survey:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[route-audit]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      RUSTUP_TOOLCHAIN: '1.94.0-x86_64-unknown-linux-gnu'
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+      - name: Survey every individual final exam attack beside real walls
+        run: |
+          mkdir -p "$RUNNER_TEMP/exam-routes"
+          FINISH_EVIDENCE="$RUNNER_TEMP/exam-routes" cargo test --manifest-path server-v2/Cargo.toml --release --locked --lib survey_exam_routes_against_individual_attacks_at_real_walls -- --ignored --nocapture
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: Session-v2-Exam-Individual-Routes
+          path: ${{ runner.temp }}/exam-routes/exam-individual-routes.json
+          if-no-files-found: error

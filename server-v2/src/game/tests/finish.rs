@@ -914,6 +914,94 @@ fn exam_cross_allows_each_class_to_escape_along_real_map_walls() {
 }
 
 #[test]
+#[ignore = "survey each exam attack near real cover with ordinary movement"]
+fn survey_exam_routes_against_individual_attacks_at_real_walls() {
+    fn trial(map: &str, attack: u32, route: Option<(f32, f32)>) -> Value {
+        let mut g = room(map, Mode::Sandbox, 1);
+        let cmd = json!({
+            "op":"scenario","case":{"map":map,"count":1,"wave":36,"difficulty":1,
+                "enemy":"chistoe_zlo","trace":true,"seed":211,"phase":0,"attack":attack}
+        });
+        g.command(1, g.session, serde_json::from_value(cmd).unwrap())
+            .unwrap();
+        let point = match map {
+            "complex" => [640., 1408.],
+            _ => [472., 928.],
+        };
+        let r = g.enemies[0].r;
+        let boss = [-200., 200.]
+            .into_iter()
+            .map(|dy| [point[0], point[1] + dy])
+            .find(|&[x, y]| g.map.free(x, y, r))
+            .expect("one open point for IX");
+        [g.enemies[0].x, g.enemies[0].y] = boss;
+        let p = g.players.get_mut(&1).unwrap();
+        p.class = Some(5);
+        p.spawn(point);
+        g.step();
+        let threat_count = g.threats.len();
+        let bullet_count = g.bullets.len();
+        let end = g
+            .threats
+            .iter()
+            .map(|t| t.fade)
+            .chain(g.bullets.iter().map(|b| b.expires))
+            .max()
+            .unwrap_or(1);
+        for tick in 2..=end {
+            if let Some((angle, distance)) = route {
+                let p = &g.players[&1];
+                let walk = (p.x - point[0]).hypot(p.y - point[1]) < distance;
+                let [dx, dy] = if walk {
+                    [angle.cos(), angle.sin()]
+                } else {
+                    [0., 0.]
+                };
+                let cmd = json!({
+                    "op":"input","seq":tick,"dx":dx,"dy":dy,"angle":0,"fire":false,"reload":false
+                });
+                g.command(1, g.session, serde_json::from_value(cmd).unwrap())
+                    .unwrap();
+            }
+            g.step();
+            let p = &g.players[&1];
+            assert!(g.map.free(p.x, p.y, R));
+            if p.hp <= 0. {
+                break;
+            }
+        }
+        let p = &g.players[&1];
+        let loss: f32 = g
+            .journal
+            .trace
+            .as_ref()
+            .unwrap()
+            .iter()
+            .filter(|e| e["kind"] == "player_hit" && e["target"] == 1)
+            .filter_map(|e| e["amount"].as_f64())
+            .map(|d| d as f32)
+            .sum();
+        json!({"point":point,"boss":boss,"route":route,"end":[p.x,p.y],
+            "tested_through":g.tick,"bullets":bullet_count,"zones":threat_count,"loss":loss})
+    }
+
+    let mut cases = Vec::new();
+    for map in ["campus", "twin", "complex"] {
+        for attack in 0..20 {
+            let still = trial(map, attack, None);
+            let safe = [130., 200., 290.]
+                .into_iter()
+                .flat_map(|d| (0..8).map(move |a| (a as f32 * std::f32::consts::FRAC_PI_4, d)))
+                .map(|route| trial(map, attack, Some(route)))
+                .find(|row| row["loss"].as_f64() == Some(0.) && row["point"] != row["end"]);
+            cases.push(json!({"map":map,"attack":attack,"still":still,"safe_route":safe}));
+        }
+    }
+    assert_eq!(cases.len(), 60);
+    evidence("exam-individual-routes.json", json!(cases));
+}
+
+#[test]
 fn imaginary_alternates_wall_phasing_contact_and_resistance() {
     fn scene(physical: bool, wall: bool) -> (f32, f32, f32, f32) {
         let mut g = lab("imaginary");
