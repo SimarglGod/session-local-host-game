@@ -4262,6 +4262,7 @@ fn compiler_secondary_and_shift_spend_separate_reserves_and_hud_tracks_them() {
                 g.tick = t;
                 let old = until(&g);
                 let p = g.players.get_mut(&1).unwrap();
+                p.last_input = t;
                 if is_shift {
                     p.shift = true;
                 } else {
@@ -4456,7 +4457,10 @@ fn compiler_large_capacity_hot_build_and_powerful_secondary_have_real_costs() {
             g.tick = t;
             g.specialists();
         }
-        assert_eq!(g.field.heat[&g.enemies[0].id], if learned { 60. } else { 20. });
+        assert_eq!(
+            g.field.heat[&g.enemies[0].id],
+            if learned { 60. } else { 20. }
+        );
 
         let mut g = fixture(4);
         g.map.rects.clear();
@@ -4478,6 +4482,223 @@ fn compiler_large_capacity_hot_build_and_powerful_secondary_have_real_costs() {
             let prior = p.kit.active;
             g.abilities();
             assert_eq!(g.players[&1].kit.active > prior, t == due);
+        }
+    }
+}
+
+#[test]
+fn compiler_shop_series_modify_real_beams_energy_controls_and_secondary() {
+    let series = [
+        [0.15, 0.30, 0.50, 0.85],
+        [0.15, 0.25, 0.40, 0.65],
+        [0.15, 0.30, 0.50, 0.85],
+        [0.15, 0.30, 0.50, 0.85],
+        [0.05, 0.10, 0.20, 0.35],
+        [0.10, 0.20, 0.35, 0.60],
+        [0.20, 0.40, 0.70, 1.00],
+    ];
+    for (group, values) in series.iter().enumerate() {
+        for (rarity, amount) in values.iter().enumerate() {
+            for rank in [0, 1, 7] {
+                let mut g = fixture(4);
+                g.map.rects.clear();
+                g.map.w = 10000.;
+                give(&mut g, "compiler.wave.038", 1);
+                let id = group * 4 + rarity + 1;
+                if rank > 0 {
+                    let key = format!("compiler.shop.{id:03}");
+                    g.lab_level(1, 1, &key, rank, false).unwrap();
+                }
+                let bonus = *amount * rank as f32;
+                match group {
+                    0 | 1 | 2 => {
+                        g.players.get_mut(&1).unwrap().fire = true;
+                        g.specialists();
+                        let line = &g.field.lines[0];
+                        let width = 16. * if group == 0 { 1. + bonus } else { 1. };
+                        let distance = 760. * if group == 1 { 1. + bonus } else { 1. };
+                        assert!((line.width - width).abs() < 0.001);
+                        assert!((line.end[0] - line.start[0] - distance).abs() < 0.002);
+                        if group == 2 {
+                            let expected = (1. + bonus) / (2 * HZ) as f32;
+                            assert!((g.players[&1].kit.power - expected).abs() < 0.00001);
+                        }
+                        if group == 0 || group == 1 {
+                            let x = if group == 1 { 1800. + 760. + 80. } else { 2000. };
+                            enemy(&mut g, x);
+                            if group == 0 {
+                                let target = &mut g.enemies[0];
+                                target.y += target.r + 8. + 0.5;
+                            }
+                            g.tick += HZ / 8;
+                            g.specialists();
+                            assert_eq!(g.enemies[0].hp < 10000., rank > 0);
+                        }
+                    }
+                    3 | 4 => {
+                        let p = g.players.get_mut(&1).unwrap();
+                        p.fire = true;
+                        p.dir = [1., 0.];
+                        p.control.aim = 1.;
+                        let before = p.x;
+                        g.abilities();
+                        let p = &g.players[&1];
+                        let stride = (p.x - before) / (SPEED[4] / HZ as f32);
+                        let turn = p.angle / (std::f32::consts::TAU / HZ as f32);
+                        let b = if group == 3 { 0.25 * bonus } else { bonus };
+                        let expected = 0.25 + 0.25 * b / (0.25 + b);
+                        let expected_stride = if group == 4 { expected } else { 0.25 };
+                        let expected_turn = if group == 3 { expected } else { 0.25 };
+                        assert!((stride - expected_stride).abs() < 0.0001);
+                        assert!((turn - expected_turn).abs() < 0.0001);
+                    }
+                    _ => {
+                        enemy(&mut g, 2000.);
+                        g.players.get_mut(&1).unwrap().secondary = true;
+                        g.abilities();
+                        g.specialists();
+                        let loss = 50. * if group == 5 { 1. + bonus } else { 1. };
+                        assert!((10000. - g.enemies[0].hp - loss).abs() < 0.001);
+                        let seconds = 1.5 + if group == 6 { bonus } else { 0. };
+                        let due = 1 + (seconds * HZ as f32).round() as u32;
+                        assert_eq!(g.players[&1].kit.active, due);
+                        g.tick = due;
+                        g.specialists();
+                        assert!(g.field.lines.is_empty());
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn compiler_legend_overheat_and_thermal_memory_change_actual_damage_and_cooling() {
+    for learned in [false, true] {
+        let mut g = fixture(4);
+        g.map.rects.clear();
+        give(&mut g, "compiler.wave.038", 1);
+        give(&mut g, "compiler.wave.021", 1);
+        if learned {
+            give(&mut g, "compiler.boss.003", 1);
+        }
+        enemy(&mut g, 2000.);
+        let id = g.enemies[0].id;
+        g.players.get_mut(&1).unwrap().fire = true;
+        for t in 1..=10 * HZ {
+            g.tick = t;
+            g.specialists();
+        }
+        assert_eq!(g.field.heat[&id], if learned { 200. } else { 100. });
+        let hp = g.enemies[0].hp;
+        g.tick += 1;
+        g.specialists();
+        assert_eq!(hp - g.enemies[0].hp, if learned { 30. } else { 25. });
+
+        let mut g = fixture(4);
+        g.map.rects.clear();
+        give(&mut g, "compiler.wave.038", 1);
+        give(&mut g, "compiler.wave.021", 1);
+        if learned {
+            give(&mut g, "compiler.boss.009", 1);
+        }
+        enemy(&mut g, 2000.);
+        let id = g.enemies[0].id;
+        g.players.get_mut(&1).unwrap().fire = true;
+        for t in 1..=5 * HZ {
+            g.tick = t;
+            g.specialists();
+        }
+        g.players.get_mut(&1).unwrap().fire = false;
+        for t in 5 * HZ + 1..10 * HZ {
+            g.tick = t;
+            g.specialists();
+        }
+        assert_eq!(
+            g.field.heat.get(&id).copied().unwrap_or_default(),
+            if learned { 100. } else { 0. }
+        );
+        g.tick = 10 * HZ;
+        g.specialists();
+        if learned {
+            assert_eq!(g.field.heat[&id], 100. - 25. / HZ as f32);
+        }
+    }
+}
+
+#[test]
+fn compiler_legend_armor_shields_movement_static_and_prior_bosses_are_real() {
+    for learned in [false, true] {
+        let mut g = fixture(4);
+        g.map.rects.clear();
+        give(&mut g, "compiler.wave.038", 1);
+        if learned {
+            give(&mut g, "compiler.boss.004", 1);
+        }
+        enemy(&mut g, 2000.);
+        g.enemies[0].motion.armor = Some(100.);
+        g.players.get_mut(&1).unwrap().fire = true;
+        g.specialists();
+        let wanted = 10.078125 * if learned { 1. } else { 0.5 };
+        assert!((10000. - g.enemies[0].hp - wanted).abs() < 0.001);
+        g.enemies[0].motion.armor = Some(0.);
+        g.enemies[0].protection.shield = 1000.;
+        let hp = g.enemies[0].hp;
+        g.tick += HZ / 8;
+        g.specialists();
+        let wanted = 10.15625 * if learned { 2. } else { 1. };
+        assert!((1000. - g.enemies[0].protection.shield - wanted).abs() < 0.001);
+        assert_eq!(g.enemies[0].hp, hp);
+
+        for (alt, shift) in [(false, false), (true, false), (true, true)] {
+            let mut g = fixture(4);
+            g.map.rects.clear();
+            if learned {
+                give(&mut g, "compiler.boss.011", 1);
+            }
+            let p = g.players.get_mut(&1).unwrap();
+            p.dir = [1., 0.];
+            p.control.aim = 1.;
+            p.fire = !alt;
+            p.secondary = alt;
+            p.shift = shift;
+            let x = p.x;
+            g.abilities();
+            let p = &g.players[&1];
+            let base = if alt { 0.1 } else { 0.25 };
+            let stride = (p.x - x) / (SPEED[4] / HZ as f32);
+            let want = if learned {
+                1. + if shift { 0.4 } else { 0. }
+            } else {
+                base
+            };
+            assert!((stride - want).abs() < 0.0001);
+            let turn = p.angle / (std::f32::consts::TAU / HZ as f32);
+            assert!((turn - if learned { 1. } else { base }).abs() < 0.0001);
+        }
+
+        for (moving, completed) in [(false, 0), (true, 0), (false, 11), (true, 32)] {
+            let mut g = fixture(4);
+            g.map.rects.clear();
+            give(&mut g, "compiler.wave.038", 1);
+            if learned {
+                give(&mut g, "compiler.boss.012", 1);
+                give(&mut g, "compiler.boss.015", 1);
+            }
+            enemy(&mut g, 2000.);
+            let p = g.players.get_mut(&1).unwrap();
+            p.fire = true;
+            p.dir = if moving { [1., 0.] } else { [0., 0.] };
+            p.stats.completed = completed;
+            g.specialists();
+            let expected = 10.078125
+                * if learned && !moving { 2. } else { 1. }
+                * if learned {
+                    1. + 0.2 * (completed / 4) as f32
+                } else {
+                    1.
+                };
+            assert!((10000. - g.enemies[0].hp - expected).abs() < 0.002);
         }
     }
 }
