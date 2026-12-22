@@ -43,6 +43,20 @@ impl Game {
         Ok(())
     }
 
+    /// Offline small-party comparison: space the first three ordinary
+    /// deployments without changing the planned roster, health or rewards.
+    /// The network server never sets the offline calibration flag.
+    pub fn set_offline_opening_spawn_period(&mut self, ticks: u32) -> Result<()> {
+        if !self.offline_calibration || self.phase != "lobby" {
+            return Err("not_offline_lobby");
+        }
+        if ![HZ, HZ * 3 / 2, HZ * 2].contains(&ticks) {
+            return Err("invalid_period");
+        }
+        self.offline_opening_spawn_period = ticks;
+        Ok(())
+    }
+
     /// Engine-only diagnostics for the offline campaign example; not a network command.
     pub fn start_offline_combat_trace(&mut self) {
         self.journal.trace = Some(Default::default());

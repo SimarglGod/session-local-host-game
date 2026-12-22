@@ -210,7 +210,19 @@ impl Game {
     }
     pub(super) fn campaign_attacks(&mut self) {
         let age = self.tick - self.wave_start;
-        if age % HZ == 0 {
+        // A lab-only pacing experiment for the opening of small parties.
+        // Enemy composition and damage are unchanged, and support/project
+        // clocks stay at their native one-second intervals.
+        let deployment_period = if self.offline_calibration
+            && self.mode == Mode::Campaign
+            && self.players.len() <= 4
+            && self.wave <= 3
+        {
+            self.offline_opening_spawn_period
+        } else {
+            HZ
+        };
+        if age % deployment_period == 0 {
             let approach = if self.map_id == "twin" && self.wave == 1 && self.run.difficulty > 0 {
                 6 * HZ
             } else {
@@ -222,6 +234,8 @@ impl Game {
             {
                 self.deploy();
             }
+        }
+        if age % HZ == 0 {
             let healers: Vec<_> = self
                 .enemies
                 .iter()

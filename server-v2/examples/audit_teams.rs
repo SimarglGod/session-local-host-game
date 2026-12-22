@@ -652,6 +652,9 @@ fn campaign(
     let size = party.len();
     let mut g = Game::default();
     g.set_offline_campaign_seed(seed).unwrap();
+    let opening_period = std::env::var("SESSION_AUDIT_OPENING_PERIOD")
+        .map_or(HZ, |s| s.parse().expect("invalid opening deployment period"));
+    g.set_offline_opening_spawn_period(opening_period).unwrap();
     for id in 1..=size as u32 {
         g.join(id).unwrap();
     }
@@ -1124,6 +1127,9 @@ fn main() {
         });
     }
     let rows = output;
-    let report = json!({"seed":seed,"policy":policy_name,"party_order":party,"hz":HZ,"runs":rows});
+    let opening_period = std::env::var("SESSION_AUDIT_OPENING_PERIOD")
+        .map_or(HZ, |s| s.parse().expect("invalid opening deployment period"));
+    let report = json!({"seed":seed,"policy":policy_name,"party_order":party,"hz":HZ,
+        "offline_opening_spawn_period":opening_period,"runs":rows});
     std::fs::write(path, serde_json::to_string_pretty(&report).unwrap() + "\n").unwrap();
 }
