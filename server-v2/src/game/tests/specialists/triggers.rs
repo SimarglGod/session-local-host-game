@@ -3702,7 +3702,11 @@ fn compiler_reverse_prism_and_piercing_prism_reach_separate_targets() {
     for learned in [false, true] {
         let mut g = fixture(4);
         g.map.rects.clear();
-        for key in ["compiler.wave.038", "compiler.wave.001", "compiler.wave.009"] {
+        for key in [
+            "compiler.wave.038",
+            "compiler.wave.001",
+            "compiler.wave.009",
+        ] {
             give(&mut g, key, 1);
         }
         if learned {
@@ -3716,7 +3720,11 @@ fn compiler_reverse_prism_and_piercing_prism_reach_separate_targets() {
 
         let mut g = fixture(4);
         g.map.rects.clear();
-        for key in ["compiler.wave.038", "compiler.wave.001", "compiler.wave.009"] {
+        for key in [
+            "compiler.wave.038",
+            "compiler.wave.001",
+            "compiler.wave.009",
+        ] {
             give(&mut g, key, 1);
         }
         if learned {
