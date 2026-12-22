@@ -348,6 +348,48 @@ jobs:
           path: tests/_browser/shaped-current/
           if-no-files-found: warn
 
+  final-pressure:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[final-pressure]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: A
+            density: '1/100/500'
+          - label: B
+            density: '4/300/2000'
+          - label: C
+            density: '8/500/5000'
+          - label: D
+            density: '8/1000/10000'
+    env:
+      RUSTUP_TOOLCHAIN: '1.94.0-x86_64-unknown-linux-gnu'
+      SESSION_PRESSURE_CASE: ${{ matrix.density }}
+      PROFILE_BINARY_FRONT_ROWS: '1'
+      PROFILE_BINARY_AFTERSHOCKS: '1'
+      PROFILE_BINARY_FULL_SHOTS: '1'
+      PROFILE_BINARY_FULL_FRONTS: '1'
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+      - name: Record machine and three 60-second ordinary density runs
+        run: |
+          mkdir -p "$RUNNER_TEMP/pressure"
+          uname -a > "$RUNNER_TEMP/pressure/machine.txt"
+          lscpu >> "$RUNNER_TEMP/pressure/machine.txt"
+          free -h >> "$RUNNER_TEMP/pressure/machine.txt"
+          FINISH_EVIDENCE="$RUNNER_TEMP/pressure" cargo test --manifest-path server-v2/Cargo.toml --release --locked --lib pressure_matrix -- --ignored --nocapture
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        if: always()
+        with:
+          name: Session-v2-Final-Pressure-${{ matrix.label }}
+          path: ${{ runner.temp }}/pressure/
+          if-no-files-found: warn
+
   pusher-abba:
     if: github.event_name == 'push' && (contains(github.event.head_commit.message, '[pusher-audit]') || contains(github.event.head_commit.message, '[wire-audit]') || contains(github.event.head_commit.message, '[aftershock-audit]') || contains(github.event.head_commit.message, '[full-shot-audit]') || contains(github.event.head_commit.message, '[full-front-audit]') || contains(github.event.head_commit.message, '[spatial-audit]') || contains(github.event.head_commit.message, '[front-contact-audit]') || contains(github.event.head_commit.message, '[miss-cache-audit]'))
     runs-on: ubuntu-24.04
