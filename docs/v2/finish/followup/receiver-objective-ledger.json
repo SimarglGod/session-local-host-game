@@ -1,0 +1,3172 @@
+[
+  {
+    "policy": "baseline",
+    "artifact_id": 17546422780,
+    "artifact_sha256": "db2a5b948b32582cdffcc0324d9beb54ab1855d4cfdc8348c60c33f13258f91e",
+    "source_sha": "b4983b8573b09d10a2cda20ed430a874f7466622",
+    "exact_same_fields": [
+      "tick",
+      "wave",
+      "phase",
+      "wave_ticks",
+      "purchases",
+      "objective_hp",
+      "projects",
+      "kills"
+    ],
+    "wave": 17,
+    "objective_hp": [
+      0.0,
+      469.21997
+    ],
+    "fatal_wave_left_damage": 465.79998779296875,
+    "sources": {
+      "techz": [
+        6,
+        129.27597045898438
+      ],
+      "projectile:discharge": [
+        11,
+        98.56437301635742
+      ],
+      "discharge": [
+        8,
+        46.0560245513916
+      ],
+      "ramus_pair": [
+        12,
+        54.71998071670532
+      ],
+      "projectile:ufo": [
+        3,
+        18.46800994873047
+      ],
+      "debris": [
+        13,
+        59.279980182647705
+      ],
+      "ramus": [
+        6,
+        27.359987258911133
+      ],
+      "cursor": [
+        4,
+        24.62401580810547
+      ],
+      "resistor": [
+        2,
+        7.451645851135254
+      ]
+    },
+    "samples_by_left_player_count": {
+      "0": 23
+    },
+    "fatal_wave_samples": [
+      {
+        "goals": [
+          {
+            "enemies_r300": 0,
+            "hp": 500.0,
+            "id": 1,
+            "players_r300": [],
+            "point": [
+              640.0,
+              1620.0
+            ]
+          },
+          {
+            "enemies_r300": 0,
+            "hp": 500.0,
+            "id": 2,
+            "players_r300": [],
+            "point": [
+              3840.0,
+              1620.0
+            ]
+          }
+        ],
+        "phase": "practice",
+        "tick": 151552,
+        "wave": 17
+      },
+      {
+        "goals": [
+          {
+            "enemies_r300": 0,
+            "hp": 500.0,
+            "id": 1,
+            "players_r300": [],
+            "point": [
+              640.0,
+              1620.0
+            ]
+          },
+          {
+            "enemies_r300": 2,
+            "hp": 493.844,
+            "id": 2,
+            "players_r300": [],
+            "point": [
+              3840.0,
+              1620.0
+            ]
+          }
+        ],
+        "phase": "practice",
+        "tick": 151648,
+        "wave": 17
+      },
+      {
+        "goals": [
+          {
+            "enemies_r300": 0,
+            "hp": 500.0,
+            "id": 1,
+            "players_r300": [],
+            "point": [
+              640.0,
+              1620.0
+            ]
+          },
+          {
+            "enemies_r300": 2,
+            "hp": 487.688,
+            "id": 2,
+            "players_r300": [],
+            "point": [
+              3840.0,
+              1620.0
+            ]
+          }
+        ],
+        "phase": "practice",
+        "tick": 151680,
+        "wave": 17
+      },
+      {
+        "goals": [
+          {
+            "enemies_r300": 0,
+            "hp": 500.0,
+            "id": 1,
+            "players_r300": [],
+            "point": [
+              640.0,
+              1620.0
+            ]
+          },
+          {
+            "enemies_r300": 3,
+            "hp": 475.37598,
+            "id": 2,
+            "players_r300": [],
+            "point": [
+              3840.0,
+              1620.0
+            ]
+          }
+        ],
+        "phase": "practice",
+        "tick": 151712,
+        "wave": 17
+      },
+      {
+        "goals": [
+          {
+            "enemies_r300": 1,
+            "hp": 500.0,
+            "id": 1,
+            "players_r300": [],
+            "point": [
+              640.0,
+              1620.0
+            ]
+          },
+          {
+            "enemies_r300": 2,
+            "hp": 475.37598,
+            "id": 2,
+            "players_r300": [],
+            "point": [
+              3840.0,
+              1620.0
+            ]
+          }
+        ],
+        "phase": "practice",
+        "tick": 151808,
+        "wave": 17
+      },
+      {
+        "goals": [
+          {
+            "enemies_r300": 1,
+            "hp": 500.0,
+            "id": 1,
+            "players_r300": [],
+            "point": [
+              640.0,
+              1620.0
+            ]
+          },
+          {
+            "enemies_r300": 0,
+            "hp": 469.21997,
+            "id": 2,
+            "players_r300": [],
+            "point": [
+              3840.0,
+              1620.0
+            ]
+          }
+        ],
+        "phase": "practice",
+        "tick": 151840,
+        "wave": 17
+      },
+      {
+        "goals": [
+          {
+            "enemies_r300": 4,
+            "hp": 470.93002,
+            "id": 1,
+            "players_r300": [],
+            "point": [
+              640.0,
+              1620.0
+            ]
+          },
+          {
+            "enemies_r300": 1,
+            "hp": 469.21997,
+            "id": 2,
+            "players_r300": [],
+            "point": [
+              3840.0,
+              1620.0
+            ]
+          }
+        ],
+        "phase": "practice",
+        "tick": 152000,
+        "wave": 17
+      },
+      {
+        "goals": [
+          {
+            "enemies_r300": 7,
+            "hp": 429.77606,
+            "id": 1,
+            "players_r300": [],
+            "point": [
+              640.0,
+              1620.0
+            ]
+          },
+          {
+            "enemies_r300": 0,
+            "hp": 469.21997,
+            "id": 2,
+            "players_r300": [],
+            "point": [
+              3840.0,
+              1620.0
+            ]
+          }
+        ],
+        "phase": "practice",
+        "tick": 152064,
+        "wave": 17
+      },
+      {
+        "goals": [
+          {
+            "enemies_r300": 7,
+            "hp": 425.21606,
+            "id": 1,
+            "players_r300": [],
+            "point": [
+              640.0,
+              1620.0
+            ]
+          },
+          {
+            "enemies_r300": 0,
+            "hp": 469.21997,
+            "id": 2,
+            "players_r300": [],
+            "point": [
+              3840.0,
+              1620.0
+            ]
+          }
+        ],
+        "phase": "practice",
+        "tick": 152096,
+        "wave": 17
+      },
+      {
+        "goals": [
+          {
+            "enemies_r300": 8,
+            "hp": 419.06006,
+            "id": 1,
+            "players_r300": [],
+            "point": [
+              640.0,
+              1620.0
+            ]
+          },
+          {
+            "enemies_r300": 0,
+            "hp": 469.21997,
+            "id": 2,
+            "players_r300": [],
+            "point": [
+              3840.0,
+              1620.0
+            ]
+          }
+        ],
+        "phase": "practice",
+        "tick": 152128,
+        "wave": 17
+      },
+      {
+        "goals": [
+          {
+            "enemies_r300": 8,
+            "hp": 332.28323,
+            "id": 1,
+            "players_r300": [],
+            "point": [
+              640.0,
+              1620.0
+            ]
+          },
+          {
+            "enemies_r300": 0,
+            "hp": 469.21997,
+            "id": 2,
+            "players_r300": [],
+            "point": [
+              3840.0,
+              1620.0
+            ]
+          }
+        ],
+        "phase": "practice",
+        "tick": 152160,
+        "wave": 17
+      },
+      {
+        "goals": [
+          {
+            "enemies_r300": 12,
+            "hp": 321.56723,
+            "id": 1,
+            "players_r300": [],
+            "point": [
+              640.0,
+              1620.0
+            ]
+          },
+          {
+            "enemies_r300": 0,
+            "hp": 469.21997,
+            "id": 2,
+            "players_r300": [],
+            "point": [
+              3840.0,
+              1620.0
+            ]
+          }
+        ],
+        "phase": "practice",
+        "tick": 152192,
+        "wave": 17
+      },
+      {
+        "goals": [
+          {
+            "enemies_r300": 13,
+            "hp": 290.90125,
+            "id": 1,
+            "players_r300": [],
+            "point": [
+              640.0,
+              1620.0
+            ]
+          },
+          {
+            "enemies_r300": 0,
+            "hp": 469.21997,
+            "id": 2,
+            "players_r300": [],
+            "point": [
+              3840.0,
+              1620.0
+            ]
+          }
+        ],
+        "phase": "practice",
+        "tick": 152224,
+        "wave": 17
+      },
+      {
+        "goals": [
+          {
+            "enemies_r300": 13,
+            "hp": 274.02924,
+            "id": 1,
+            "players_r300": [],
+            "point": [
+              640.0,
+              1620.0
+            ]
+          },
+          {
+            "enemies_r300": 0,
+            "hp": 469.21997,
+            "id": 2,
+            "players_r300": [],
+            "point": [
+              3840.0,
+              1620.0
+            ]
+          }
+        ],
+        "phase": "practice",
+        "tick": 152256,
+        "wave": 17
+      },
+      {
+        "goals": [
+          {
+            "enemies_r300": 15,
+            "hp": 238.43843,
+            "id": 1,
+            "players_r300": [],
+            "point": [
+              640.0,
+              1620.0
+            ]
+          },
+          {
+            "enemies_r300": 0,
+            "hp": 469.21997,
+            "id": 2,
+            "players_r300": [],
+            "point": [
+              3840.0,
+              1620.0
+            ]
+          }
+        ],
+        "phase": "practice",
+        "tick": 152288,
+        "wave": 17
+      },
+      {
+        "goals": [
+          {
+            "enemies_r300": 16,
+            "hp": 221.56642,
+            "id": 1,
+            "players_r300": [],
+            "point": [
+              640.0,
+              1620.0
+            ]
+          },
+          {
+            "enemies_r300": 0,
+            "hp": 469.21997,
+            "id": 2,
+            "players_r300": [],
+            "point": [
+              3840.0,
+              1620.0
+            ]
+          }
+        ],
+        "phase": "practice",
+        "tick": 152320,
+        "wave": 17
+      },
+      {
+        "goals": [
+          {
+            "enemies_r300": 17,
+            "hp": 203.32643,
+            "id": 1,
+            "players_r300": [],
+            "point": [
+              640.0,
+              1620.0
+            ]
+          },
+          {
+            "enemies_r300": 0,
+            "hp": 469.21997,
+            "id": 2,
+            "players_r300": [],
+            "point": [
+              3840.0,
+              1620.0
+            ]
+          }
+        ],
+        "phase": "practice",
+        "tick": 152352,
+        "wave": 17
+      },
+      {
+        "goals": [
+          {
+            "enemies_r300": 21,
+            "hp": 164.90842,
+            "id": 1,
+            "players_r300": [],
+            "point": [
+              640.0,
+              1620.0
+            ]
+          },
+          {
+            "enemies_r300": 0,
+            "hp": 469.21997,
+            "id": 2,
+            "players_r300": [],
+            "point": [
+              3840.0,
+              1620.0
+            ]
+          }
+        ],
+        "phase": "practice",
+        "tick": 152384,
+        "wave": 17
+      },
+      {
+        "goals": [
+          {
+            "enemies_r300": 22,
+            "hp": 126.35364,
+            "id": 1,
+            "players_r300": [],
+            "point": [
+              640.0,
+              1620.0
+            ]
+          },
+          {
+            "enemies_r300": 0,
+            "hp": 469.21997,
+            "id": 2,
+            "players_r300": [],
+            "point": [
+              3840.0,
+              1620.0
+            ]
+          }
+        ],
+        "phase": "practice",
+        "tick": 152416,
+        "wave": 17
+      },
+      {
+        "goals": [
+          {
+            "enemies_r300": 22,
+            "hp": 109.48164,
+            "id": 1,
+            "players_r300": [],
+            "point": [
+              640.0,
+              1620.0
+            ]
+          },
+          {
+            "enemies_r300": 0,
+            "hp": 469.21997,
+            "id": 2,
+            "players_r300": [],
+            "point": [
+              3840.0,
+              1620.0
+            ]
+          }
+        ],
+        "phase": "practice",
+        "tick": 152448,
+        "wave": 17
+      },
+      {
+        "goals": [
+          {
+            "enemies_r300": 22,
+            "hp": 58.97965,
+            "id": 1,
+            "players_r300": [],
+            "point": [
+              640.0,
+              1620.0
+            ]
+          },
+          {
+            "enemies_r300": 0,
+            "hp": 469.21997,
+            "id": 2,
+            "players_r300": [],
+            "point": [
+              3840.0,
+              1620.0
+            ]
+          }
+        ],
+        "phase": "practice",
+        "tick": 152480,
+        "wave": 17
+      },
+      {
+        "goals": [
+          {
+            "enemies_r300": 20,
+            "hp": 19.535646,
+            "id": 1,
+            "players_r300": [],
+            "point": [
+              640.0,
+              1620.0
+            ]
+          },
+          {
+            "enemies_r300": 0,
+            "hp": 469.21997,
+            "id": 2,
+            "players_r300": [],
+            "point": [
+              3840.0,
+              1620.0
+            ]
+          }
+        ],
+        "phase": "practice",
+        "tick": 152512,
+        "wave": 17
+      },
+      {
+        "goals": [
+          {
+            "enemies_r300": 20,
+            "hp": 0.0,
+            "id": 1,
+            "players_r300": [],
+            "point": [
+              640.0,
+              1620.0
+            ]
+          },
+          {
+            "enemies_r300": 0,
+            "hp": 469.21997,
+            "id": 2,
+            "players_r300": [],
+            "point": [
+              3840.0,
+              1620.0
+            ]
+          }
+        ],
+        "phase": "lost",
+        "tick": 152528,
+        "wave": 17
+      }
+    ],
+    "fatal_wave_hits": [
+      {
+        "actor": 106006,
+        "amount": 21.546001434326172,
+        "armor": 0.0,
+        "art": "techz",
+        "attack": "attached",
+        "event": 84177,
+        "hp_lost": 21.545989990234375,
+        "owner": 106006,
+        "raw": 21.546001434326172,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "techz",
+        "target": 1,
+        "tick": 151979,
+        "wave_at_sample": 17
+      },
+      {
+        "actor": 106191,
+        "amount": 7.52400016784668,
+        "armor": 0.0,
+        "art": "discharge",
+        "attack": "projectile",
+        "event": 84188,
+        "hp_lost": 7.52398681640625,
+        "owner": 106186,
+        "raw": 7.52400016784668,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "projectile:discharge",
+        "target": 1,
+        "tick": 151993,
+        "wave_at_sample": 17
+      },
+      {
+        "actor": 106399,
+        "amount": 7.52400016784668,
+        "armor": 0.0,
+        "art": "discharge",
+        "attack": "projectile",
+        "event": 84227,
+        "hp_lost": 7.52398681640625,
+        "owner": 106186,
+        "raw": 7.52400016784668,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "projectile:discharge",
+        "target": 1,
+        "tick": 152048,
+        "wave_at_sample": 17
+      },
+      {
+        "actor": 106400,
+        "amount": 7.52400016784668,
+        "armor": 0.0,
+        "art": "discharge",
+        "attack": "projectile",
+        "event": 84231,
+        "hp_lost": 7.52398681640625,
+        "owner": 106186,
+        "raw": 7.52400016784668,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "projectile:discharge",
+        "target": 1,
+        "tick": 152049,
+        "wave_at_sample": 17
+      },
+      {
+        "actor": 106006,
+        "amount": 21.546001434326172,
+        "armor": 0.0,
+        "art": "techz",
+        "attack": "attached",
+        "event": 84234,
+        "hp_lost": 21.545989990234375,
+        "owner": 106006,
+        "raw": 21.546001434326172,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "techz",
+        "target": 1,
+        "tick": 152056,
+        "wave_at_sample": 17
+      },
+      {
+        "actor": 106186,
+        "amount": 4.559999942779541,
+        "armor": 0.0,
+        "art": "discharge",
+        "attack": "siege",
+        "event": 84238,
+        "hp_lost": 4.55999755859375,
+        "owner": 106186,
+        "raw": 4.559999942779541,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "discharge",
+        "target": 1,
+        "tick": 152060,
+        "wave_at_sample": 17
+      },
+      {
+        "actor": 106385,
+        "amount": 4.559999942779541,
+        "armor": 0.0,
+        "art": "ramus_pair",
+        "attack": "siege",
+        "event": 84264,
+        "hp_lost": 4.55999755859375,
+        "owner": 106385,
+        "raw": 4.559999942779541,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "ramus_pair",
+        "target": 1,
+        "tick": 152086,
+        "wave_at_sample": 17
+      },
+      {
+        "actor": 106186,
+        "amount": 6.156000137329102,
+        "armor": 0.0,
+        "art": "discharge",
+        "attack": "siege",
+        "event": 84296,
+        "hp_lost": 6.156005859375,
+        "owner": 106186,
+        "raw": 6.156000137329102,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "discharge",
+        "target": 1,
+        "tick": 152124,
+        "wave_at_sample": 17
+      },
+      {
+        "actor": 106006,
+        "amount": 21.546001434326172,
+        "armor": 0.0,
+        "art": "techz",
+        "attack": "attached",
+        "event": 84309,
+        "hp_lost": 21.545989990234375,
+        "owner": 106006,
+        "raw": 21.546001434326172,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "techz",
+        "target": 1,
+        "tick": 152133,
+        "wave_at_sample": 17
+      },
+      {
+        "actor": 106418,
+        "amount": 6.156000137329102,
+        "armor": 0.0,
+        "art": "ufo",
+        "attack": "projectile",
+        "event": 84313,
+        "hp_lost": 6.156005859375,
+        "owner": 106295,
+        "raw": 6.15600061416626,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "projectile:ufo",
+        "target": 1,
+        "tick": 152136,
+        "wave_at_sample": 17
+      },
+      {
+        "actor": 106385,
+        "amount": 4.559999942779541,
+        "armor": 0.0,
+        "art": "ramus_pair",
+        "attack": "siege",
+        "event": 84324,
+        "hp_lost": 4.55999755859375,
+        "owner": 106385,
+        "raw": 4.559999942779541,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "ramus_pair",
+        "target": 1,
+        "tick": 152150,
+        "wave_at_sample": 17
+      },
+      {
+        "actor": 106509,
+        "amount": 10.157401084899902,
+        "armor": 0.0,
+        "art": "discharge",
+        "attack": "projectile",
+        "event": 84325,
+        "hp_lost": 10.15740966796875,
+        "owner": 106186,
+        "raw": 10.157401084899902,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "projectile:discharge",
+        "target": 1,
+        "tick": 152154,
+        "wave_at_sample": 17
+      },
+      {
+        "actor": 106508,
+        "amount": 10.157401084899902,
+        "armor": 0.0,
+        "art": "discharge",
+        "attack": "projectile",
+        "event": 84326,
+        "hp_lost": 10.15740966796875,
+        "owner": 106186,
+        "raw": 10.157401084899902,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "projectile:discharge",
+        "target": 1,
+        "tick": 152156,
+        "wave_at_sample": 17
+      },
+      {
+        "actor": 106395,
+        "amount": 4.559999942779541,
+        "armor": 0.0,
+        "art": "debris",
+        "attack": "siege",
+        "event": 84327,
+        "hp_lost": 4.55999755859375,
+        "owner": 106395,
+        "raw": 4.559999942779541,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "debris",
+        "target": 1,
+        "tick": 152174,
+        "wave_at_sample": 17
+      },
+      {
+        "actor": 106186,
+        "amount": 6.156000137329102,
+        "armor": 0.0,
+        "art": "discharge",
+        "attack": "siege",
+        "event": 84377,
+        "hp_lost": 6.156005859375,
+        "owner": 106186,
+        "raw": 6.156000137329102,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "discharge",
+        "target": 1,
+        "tick": 152188,
+        "wave_at_sample": 17
+      },
+      {
+        "actor": 106161,
+        "amount": 4.559999942779541,
+        "armor": 0.0,
+        "art": "ramus",
+        "attack": "siege",
+        "event": 84379,
+        "hp_lost": 4.55999755859375,
+        "owner": 106161,
+        "raw": 4.559999942779541,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "ramus",
+        "target": 1,
+        "tick": 152193,
+        "wave_at_sample": 17
+      },
+      {
+        "actor": 106006,
+        "amount": 21.546001434326172,
+        "armor": 0.0,
+        "art": "techz",
+        "attack": "attached",
+        "event": 84384,
+        "hp_lost": 21.545989990234375,
+        "owner": 106006,
+        "raw": 21.546001434326172,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "techz",
+        "target": 1,
+        "tick": 152210,
+        "wave_at_sample": 17
+      },
+      {
+        "actor": 106385,
+        "amount": 4.559999942779541,
+        "armor": 0.0,
+        "art": "ramus_pair",
+        "attack": "siege",
+        "event": 84387,
+        "hp_lost": 4.55999755859375,
+        "owner": 106385,
+        "raw": 4.559999942779541,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "ramus_pair",
+        "target": 1,
+        "tick": 152214,
+        "wave_at_sample": 17
+      },
+      {
+        "actor": 106470,
+        "amount": 6.156000137329102,
+        "armor": 0.0,
+        "art": "cursor",
+        "attack": "siege",
+        "event": 84389,
+        "hp_lost": 6.156005859375,
+        "owner": 106470,
+        "raw": 6.156000137329102,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "cursor",
+        "target": 1,
+        "tick": 152236,
+        "wave_at_sample": 17
+      },
+      {
+        "actor": 106395,
+        "amount": 4.559999942779541,
+        "armor": 0.0,
+        "art": "debris",
+        "attack": "siege",
+        "event": 84390,
+        "hp_lost": 4.55999755859375,
+        "owner": 106395,
+        "raw": 4.559999942779541,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "debris",
+        "target": 1,
+        "tick": 152238,
+        "wave_at_sample": 17
+      },
+      {
+        "actor": 106186,
+        "amount": 6.156000137329102,
+        "armor": 0.0,
+        "art": "discharge",
+        "attack": "siege",
+        "event": 84394,
+        "hp_lost": 6.156005859375,
+        "owner": 106186,
+        "raw": 6.156000137329102,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "discharge",
+        "target": 1,
+        "tick": 152252,
+        "wave_at_sample": 17
+      },
+      {
+        "actor": 106161,
+        "amount": 4.559999942779541,
+        "armor": 0.0,
+        "art": "ramus",
+        "attack": "siege",
+        "event": 84396,
+        "hp_lost": 4.55999755859375,
+        "owner": 106161,
+        "raw": 4.559999942779541,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "ramus",
+        "target": 1,
+        "tick": 152257,
+        "wave_at_sample": 17
+      },
+      {
+        "actor": 106669,
+        "amount": 10.157401084899902,
+        "armor": 0.0,
+        "art": "discharge",
+        "attack": "projectile",
+        "event": 84400,
+        "hp_lost": 10.15740966796875,
+        "owner": 106186,
+        "raw": 10.157401084899902,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "projectile:discharge",
+        "target": 1,
+        "tick": 152270,
+        "wave_at_sample": 17
+      },
+      {
+        "actor": 106670,
+        "amount": 10.157401084899902,
+        "armor": 0.0,
+        "art": "discharge",
+        "attack": "projectile",
+        "event": 84401,
+        "hp_lost": 10.157394409179688,
+        "owner": 106186,
+        "raw": 10.157401084899902,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "projectile:discharge",
+        "target": 1,
+        "tick": 152270,
+        "wave_at_sample": 17
+      },
+      {
+        "actor": 106385,
+        "amount": 4.559999942779541,
+        "armor": 0.0,
+        "art": "ramus_pair",
+        "attack": "siege",
+        "event": 84402,
+        "hp_lost": 4.55999755859375,
+        "owner": 106385,
+        "raw": 4.559999942779541,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "ramus_pair",
+        "target": 1,
+        "tick": 152278,
+        "wave_at_sample": 17
+      },
+      {
+        "actor": 106626,
+        "amount": 6.156000137329102,
+        "armor": 0.0,
+        "art": "ufo",
+        "attack": "projectile",
+        "event": 84403,
+        "hp_lost": 6.156005859375,
+        "owner": 106295,
+        "raw": 6.15600061416626,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "projectile:ufo",
+        "target": 1,
+        "tick": 152281,
+        "wave_at_sample": 17
+      },
+      {
+        "actor": 106470,
+        "amount": 6.156000137329102,
+        "armor": 0.0,
+        "art": "cursor",
+        "attack": "siege",
+        "event": 84409,
+        "hp_lost": 6.156005859375,
+        "owner": 106470,
+        "raw": 6.156000137329102,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "cursor",
+        "target": 1,
+        "tick": 152300,
+        "wave_at_sample": 17
+      },
+      {
+        "actor": 106395,
+        "amount": 4.559999942779541,
+        "armor": 0.0,
+        "art": "debris",
+        "attack": "siege",
+        "event": 84410,
+        "hp_lost": 4.55999755859375,
+        "owner": 106395,
+        "raw": 4.559999942779541,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "debris",
+        "target": 1,
+        "tick": 152302,
+        "wave_at_sample": 17
+      },
+      {
+        "actor": 106186,
+        "amount": 6.156000137329102,
+        "armor": 0.0,
+        "art": "discharge",
+        "attack": "siege",
+        "event": 84416,
+        "hp_lost": 6.156005859375,
+        "owner": 106186,
+        "raw": 6.156000137329102,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "discharge",
+        "target": 1,
+        "tick": 152316,
+        "wave_at_sample": 17
+      },
+      {
+        "actor": 106161,
+        "amount": 4.559999942779541,
+        "armor": 0.0,
+        "art": "ramus",
+        "attack": "siege",
+        "event": 84426,
+        "hp_lost": 4.55999755859375,
+        "owner": 106161,
+        "raw": 4.559999942779541,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "ramus",
+        "target": 1,
+        "tick": 152321,
+        "wave_at_sample": 17
+      },
+      {
+        "actor": 106589,
+        "amount": 4.559999942779541,
+        "armor": 0.0,
+        "art": "ramus_pair",
+        "attack": "siege",
+        "event": 84427,
+        "hp_lost": 4.55999755859375,
+        "owner": 106589,
+        "raw": 4.559999942779541,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "ramus_pair",
+        "target": 1,
+        "tick": 152326,
+        "wave_at_sample": 17
+      },
+      {
+        "actor": 106650,
+        "amount": 4.559999942779541,
+        "armor": 0.0,
+        "art": "debris",
+        "attack": "siege",
+        "event": 84430,
+        "hp_lost": 4.55999755859375,
+        "owner": 106650,
+        "raw": 4.559999942779541,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "debris",
+        "target": 1,
+        "tick": 152332,
+        "wave_at_sample": 17
+      },
+      {
+        "actor": 106385,
+        "amount": 4.559999942779541,
+        "armor": 0.0,
+        "art": "ramus_pair",
+        "attack": "siege",
+        "event": 84443,
+        "hp_lost": 4.55999755859375,
+        "owner": 106385,
+        "raw": 4.559999942779541,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "ramus_pair",
+        "target": 1,
+        "tick": 152342,
+        "wave_at_sample": 17
+      },
+      {
+        "actor": 106470,
+        "amount": 6.156000137329102,
+        "armor": 0.0,
+        "art": "cursor",
+        "attack": "siege",
+        "event": 84450,
+        "hp_lost": 6.156005859375,
+        "owner": 106470,
+        "raw": 6.156000137329102,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "cursor",
+        "target": 1,
+        "tick": 152364,
+        "wave_at_sample": 17
+      },
+      {
+        "actor": 106395,
+        "amount": 4.559999942779541,
+        "armor": 0.0,
+        "art": "debris",
+        "attack": "siege",
+        "event": 84451,
+        "hp_lost": 4.55999755859375,
+        "owner": 106395,
+        "raw": 4.559999942779541,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "debris",
+        "target": 1,
+        "tick": 152366,
+        "wave_at_sample": 17
+      },
+      {
+        "actor": 106186,
+        "amount": 6.156000137329102,
+        "armor": 0.0,
+        "art": "discharge",
+        "attack": "siege",
+        "event": 84496,
+        "hp_lost": 6.156005859375,
+        "owner": 106186,
+        "raw": 6.156000137329102,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "discharge",
+        "target": 1,
+        "tick": 152380,
+        "wave_at_sample": 17
+      },
+      {
+        "actor": 106471,
+        "amount": 21.546001434326172,
+        "armor": 0.0,
+        "art": "techz",
+        "attack": "attached",
+        "event": 84525,
+        "hp_lost": 21.546005249023438,
+        "owner": 106471,
+        "raw": 21.546001434326172,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "techz",
+        "target": 1,
+        "tick": 152384,
+        "wave_at_sample": 17
+      },
+      {
+        "actor": 106161,
+        "amount": 4.559999942779541,
+        "armor": 0.0,
+        "art": "ramus",
+        "attack": "siege",
+        "event": 84529,
+        "hp_lost": 4.55999755859375,
+        "owner": 106161,
+        "raw": 4.559999942779541,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "ramus",
+        "target": 1,
+        "tick": 152385,
+        "wave_at_sample": 17
+      },
+      {
+        "actor": 106808,
+        "amount": 10.157401084899902,
+        "armor": 0.0,
+        "art": "discharge",
+        "attack": "projectile",
+        "event": 84539,
+        "hp_lost": 10.157394409179688,
+        "owner": 106186,
+        "raw": 10.157401084899902,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "projectile:discharge",
+        "target": 1,
+        "tick": 152386,
+        "wave_at_sample": 17
+      },
+      {
+        "actor": 106809,
+        "amount": 10.157401084899902,
+        "armor": 0.0,
+        "art": "discharge",
+        "attack": "projectile",
+        "event": 84540,
+        "hp_lost": 10.157394409179688,
+        "owner": 106186,
+        "raw": 10.157401084899902,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "projectile:discharge",
+        "target": 1,
+        "tick": 152386,
+        "wave_at_sample": 17
+      },
+      {
+        "actor": 106589,
+        "amount": 4.559999942779541,
+        "armor": 0.0,
+        "art": "ramus_pair",
+        "attack": "siege",
+        "event": 84561,
+        "hp_lost": 4.55999755859375,
+        "owner": 106589,
+        "raw": 4.559999942779541,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "ramus_pair",
+        "target": 1,
+        "tick": 152390,
+        "wave_at_sample": 17
+      },
+      {
+        "actor": 106650,
+        "amount": 4.559999942779541,
+        "armor": 0.0,
+        "art": "debris",
+        "attack": "siege",
+        "event": 84590,
+        "hp_lost": 4.55999755859375,
+        "owner": 106650,
+        "raw": 4.559999942779541,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "debris",
+        "target": 1,
+        "tick": 152396,
+        "wave_at_sample": 17
+      },
+      {
+        "actor": 106385,
+        "amount": 4.559999942779541,
+        "armor": 0.0,
+        "art": "ramus_pair",
+        "attack": "siege",
+        "event": 84599,
+        "hp_lost": 4.55999755859375,
+        "owner": 106385,
+        "raw": 4.559999942779541,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "ramus_pair",
+        "target": 1,
+        "tick": 152406,
+        "wave_at_sample": 17
+      },
+      {
+        "actor": 106747,
+        "amount": 6.156000137329102,
+        "armor": 0.0,
+        "art": "ufo",
+        "attack": "projectile",
+        "event": 84609,
+        "hp_lost": 6.155998229980469,
+        "owner": 106295,
+        "raw": 6.15600061416626,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "projectile:ufo",
+        "target": 1,
+        "tick": 152428,
+        "wave_at_sample": 17
+      },
+      {
+        "actor": 106395,
+        "amount": 4.559999942779541,
+        "armor": 0.0,
+        "art": "debris",
+        "attack": "siege",
+        "event": 84610,
+        "hp_lost": 4.55999755859375,
+        "owner": 106395,
+        "raw": 4.559999942779541,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "debris",
+        "target": 1,
+        "tick": 152430,
+        "wave_at_sample": 17
+      },
+      {
+        "actor": 106186,
+        "amount": 6.156000137329102,
+        "armor": 0.0,
+        "art": "discharge",
+        "attack": "siege",
+        "event": 84618,
+        "hp_lost": 6.155998229980469,
+        "owner": 106186,
+        "raw": 6.156000137329102,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "discharge",
+        "target": 1,
+        "tick": 152444,
+        "wave_at_sample": 17
+      },
+      {
+        "actor": 106161,
+        "amount": 4.559999942779541,
+        "armor": 0.0,
+        "art": "ramus",
+        "attack": "siege",
+        "event": 84629,
+        "hp_lost": 4.55999755859375,
+        "owner": 106161,
+        "raw": 4.559999942779541,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "ramus",
+        "target": 1,
+        "tick": 152449,
+        "wave_at_sample": 17
+      },
+      {
+        "actor": 106726,
+        "amount": 4.559999942779541,
+        "armor": 0.0,
+        "art": "debris",
+        "attack": "siege",
+        "event": 84630,
+        "hp_lost": 4.55999755859375,
+        "owner": 106726,
+        "raw": 4.559999942779541,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "debris",
+        "target": 1,
+        "tick": 152450,
+        "wave_at_sample": 17
+      },
+      {
+        "actor": 106589,
+        "amount": 4.559999942779541,
+        "armor": 0.0,
+        "art": "ramus_pair",
+        "attack": "siege",
+        "event": 84636,
+        "hp_lost": 4.55999755859375,
+        "owner": 106589,
+        "raw": 4.559999942779541,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "ramus_pair",
+        "target": 1,
+        "tick": 152454,
+        "wave_at_sample": 17
+      },
+      {
+        "actor": 106650,
+        "amount": 4.559999942779541,
+        "armor": 0.0,
+        "art": "debris",
+        "attack": "siege",
+        "event": 84644,
+        "hp_lost": 4.55999755859375,
+        "owner": 106650,
+        "raw": 4.559999942779541,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "debris",
+        "target": 1,
+        "tick": 152460,
+        "wave_at_sample": 17
+      },
+      {
+        "actor": 106471,
+        "amount": 21.546001434326172,
+        "armor": 0.0,
+        "art": "techz",
+        "attack": "attached",
+        "event": 84645,
+        "hp_lost": 21.546005249023438,
+        "owner": 106471,
+        "raw": 21.546001434326172,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "techz",
+        "target": 1,
+        "tick": 152461,
+        "wave_at_sample": 17
+      },
+      {
+        "actor": 106405,
+        "amount": 6.156000137329102,
+        "armor": 0.0,
+        "art": "resistor",
+        "attack": "siege",
+        "event": 84651,
+        "hp_lost": 6.155998229980469,
+        "owner": 106405,
+        "raw": 6.156000137329102,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "resistor",
+        "target": 1,
+        "tick": 152464,
+        "wave_at_sample": 17
+      },
+      {
+        "actor": 106385,
+        "amount": 4.559999942779541,
+        "armor": 0.0,
+        "art": "ramus_pair",
+        "attack": "siege",
+        "event": 84659,
+        "hp_lost": 4.560001373291016,
+        "owner": 106385,
+        "raw": 4.559999942779541,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "ramus_pair",
+        "target": 1,
+        "tick": 152470,
+        "wave_at_sample": 17
+      },
+      {
+        "actor": 106738,
+        "amount": 4.559999942779541,
+        "armor": 0.0,
+        "art": "ramus_pair",
+        "attack": "siege",
+        "event": 84681,
+        "hp_lost": 4.560001373291016,
+        "owner": 106738,
+        "raw": 4.559999942779541,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "ramus_pair",
+        "target": 1,
+        "tick": 152485,
+        "wave_at_sample": 17
+      },
+      {
+        "actor": 106886,
+        "amount": 4.559999942779541,
+        "armor": 0.0,
+        "art": "debris",
+        "attack": "siege",
+        "event": 84688,
+        "hp_lost": 4.560001373291016,
+        "owner": 106886,
+        "raw": 4.559999942779541,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "debris",
+        "target": 1,
+        "tick": 152490,
+        "wave_at_sample": 17
+      },
+      {
+        "actor": 106395,
+        "amount": 4.559999942779541,
+        "armor": 0.0,
+        "art": "debris",
+        "attack": "siege",
+        "event": 84689,
+        "hp_lost": 4.560001373291016,
+        "owner": 106395,
+        "raw": 4.559999942779541,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "debris",
+        "target": 1,
+        "tick": 152494,
+        "wave_at_sample": 17
+      },
+      {
+        "actor": 106470,
+        "amount": 6.156000137329102,
+        "armor": 0.0,
+        "art": "cursor",
+        "attack": "siege",
+        "event": 84690,
+        "hp_lost": 6.155998229980469,
+        "owner": 106470,
+        "raw": 6.156000137329102,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "cursor",
+        "target": 1,
+        "tick": 152494,
+        "wave_at_sample": 17
+      },
+      {
+        "actor": 107047,
+        "amount": 7.52400016784668,
+        "armor": 0.0,
+        "art": "discharge",
+        "attack": "projectile",
+        "event": 84705,
+        "hp_lost": 7.52400016784668,
+        "owner": 106186,
+        "raw": 7.52400016784668,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "projectile:discharge",
+        "target": 1,
+        "tick": 152502,
+        "wave_at_sample": 17
+      },
+      {
+        "actor": 107048,
+        "amount": 7.52400016784668,
+        "armor": 0.0,
+        "art": "discharge",
+        "attack": "projectile",
+        "event": 84706,
+        "hp_lost": 7.52400016784668,
+        "owner": 106186,
+        "raw": 7.52400016784668,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "projectile:discharge",
+        "target": 1,
+        "tick": 152502,
+        "wave_at_sample": 17
+      },
+      {
+        "actor": 106186,
+        "amount": 4.559999942779541,
+        "armor": 0.0,
+        "art": "discharge",
+        "attack": "siege",
+        "event": 84712,
+        "hp_lost": 4.559999465942383,
+        "owner": 106186,
+        "raw": 4.559999942779541,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "discharge",
+        "target": 1,
+        "tick": 152508,
+        "wave_at_sample": 17
+      },
+      {
+        "actor": 106161,
+        "amount": 4.559999942779541,
+        "armor": 0.0,
+        "art": "ramus",
+        "attack": "siege",
+        "event": 84727,
+        "hp_lost": 4.559999465942383,
+        "owner": 106161,
+        "raw": 4.559999942779541,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "ramus",
+        "target": 1,
+        "tick": 152513,
+        "wave_at_sample": 17
+      },
+      {
+        "actor": 106726,
+        "amount": 4.559999942779541,
+        "armor": 0.0,
+        "art": "debris",
+        "attack": "siege",
+        "event": 84728,
+        "hp_lost": 4.559999465942383,
+        "owner": 106726,
+        "raw": 4.559999942779541,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "debris",
+        "target": 1,
+        "tick": 152514,
+        "wave_at_sample": 17
+      },
+      {
+        "actor": 106589,
+        "amount": 4.559999942779541,
+        "armor": 0.0,
+        "art": "ramus_pair",
+        "attack": "siege",
+        "event": 84729,
+        "hp_lost": 4.559999942779541,
+        "owner": 106589,
+        "raw": 4.559999942779541,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "ramus_pair",
+        "target": 1,
+        "tick": 152518,
+        "wave_at_sample": 17
+      },
+      {
+        "actor": 106650,
+        "amount": 4.559999942779541,
+        "armor": 0.0,
+        "art": "debris",
+        "attack": "siege",
+        "event": 84733,
+        "hp_lost": 4.559999942779541,
+        "owner": 106650,
+        "raw": 4.559999942779541,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "debris",
+        "target": 1,
+        "tick": 152524,
+        "wave_at_sample": 17
+      },
+      {
+        "actor": 106405,
+        "amount": 1.2956476211547852,
+        "armor": 0.0,
+        "art": "resistor",
+        "attack": "siege",
+        "event": 84745,
+        "hp_lost": 1.2956476211547852,
+        "owner": 106405,
+        "raw": 4.559999942779541,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "resistor",
+        "target": 1,
+        "tick": 152528,
+        "wave_at_sample": 17
+      }
+    ],
+    "final_players": [
+      {
+        "id": 1,
+        "class_id": 2,
+        "x": 1378.5541,
+        "y": 903.15717,
+        "hp": 707.0
+      },
+      {
+        "id": 2,
+        "class_id": 0,
+        "x": 3824.819,
+        "y": 1259.7194,
+        "hp": 482.0
+      },
+      {
+        "id": 3,
+        "class_id": 4,
+        "x": 1549.7957,
+        "y": 1466.7307,
+        "hp": 478.81775
+      },
+      {
+        "id": 4,
+        "class_id": 1,
+        "x": 3831.709,
+        "y": 901.937,
+        "hp": 458.0
+      },
+      {
+        "id": 5,
+        "class_id": 3,
+        "x": 1378.7797,
+        "y": 902.85474,
+        "hp": 648.0
+      },
+      {
+        "id": 6,
+        "class_id": 5,
+        "x": 3854.4634,
+        "y": 1262.246,
+        "hp": 1289.0
+      },
+      {
+        "id": 7,
+        "class_id": 6,
+        "x": 1376.0226,
+        "y": 903.3723,
+        "hp": 654.0
+      },
+      {
+        "id": 8,
+        "class_id": 7,
+        "x": 3863.7397,
+        "y": 1261.8694,
+        "hp": 593.0
+      }
+    ]
+  },
+  {
+    "policy": "budgeted",
+    "artifact_id": 17547465713,
+    "artifact_sha256": "6aa110d244207c500df847609a70063f29a7968809cf91544b86682f32c6e1da",
+    "source_sha": "b4983b8573b09d10a2cda20ed430a874f7466622",
+    "exact_same_fields": [
+      "tick",
+      "wave",
+      "phase",
+      "wave_ticks",
+      "purchases",
+      "objective_hp",
+      "projects",
+      "kills"
+    ],
+    "wave": 28,
+    "objective_hp": [
+      0.0,
+      500.0
+    ],
+    "fatal_wave_left_damage": 328.42803955078125,
+    "sources": {
+      "projectile:nnet": [
+        40,
+        241.99992513656616
+      ],
+      "nnet": [
+        16,
+        86.42811441421509
+      ]
+    },
+    "samples_by_left_player_count": {
+      "0": 10
+    },
+    "fatal_wave_samples": [
+      {
+        "goals": [
+          {
+            "enemies_r300": 0,
+            "hp": 328.42804,
+            "id": 1,
+            "players_r300": [],
+            "point": [
+              640.0,
+              1620.0
+            ]
+          },
+          {
+            "enemies_r300": 0,
+            "hp": 500.0,
+            "id": 2,
+            "players_r300": [],
+            "point": [
+              3840.0,
+              1620.0
+            ]
+          }
+        ],
+        "phase": "practice",
+        "tick": 207104,
+        "wave": 28
+      },
+      {
+        "goals": [
+          {
+            "enemies_r300": 10,
+            "hp": 298.1781,
+            "id": 1,
+            "players_r300": [],
+            "point": [
+              640.0,
+              1620.0
+            ]
+          },
+          {
+            "enemies_r300": 0,
+            "hp": 500.0,
+            "id": 2,
+            "players_r300": [],
+            "point": [
+              3840.0,
+              1620.0
+            ]
+          }
+        ],
+        "phase": "practice",
+        "tick": 207232,
+        "wave": 28
+      },
+      {
+        "goals": [
+          {
+            "enemies_r300": 10,
+            "hp": 267.92816,
+            "id": 1,
+            "players_r300": [],
+            "point": [
+              640.0,
+              1620.0
+            ]
+          },
+          {
+            "enemies_r300": 0,
+            "hp": 500.0,
+            "id": 2,
+            "players_r300": [],
+            "point": [
+              3840.0,
+              1620.0
+            ]
+          }
+        ],
+        "phase": "practice",
+        "tick": 207264,
+        "wave": 28
+      },
+      {
+        "goals": [
+          {
+            "enemies_r300": 10,
+            "hp": 256.43317,
+            "id": 1,
+            "players_r300": [],
+            "point": [
+              640.0,
+              1620.0
+            ]
+          },
+          {
+            "enemies_r300": 0,
+            "hp": 500.0,
+            "id": 2,
+            "players_r300": [],
+            "point": [
+              3840.0,
+              1620.0
+            ]
+          }
+        ],
+        "phase": "practice",
+        "tick": 207296,
+        "wave": 28
+      },
+      {
+        "goals": [
+          {
+            "enemies_r300": 10,
+            "hp": 191.09312,
+            "id": 1,
+            "players_r300": [],
+            "point": [
+              640.0,
+              1620.0
+            ]
+          },
+          {
+            "enemies_r300": 0,
+            "hp": 500.0,
+            "id": 2,
+            "players_r300": [],
+            "point": [
+              3840.0,
+              1620.0
+            ]
+          }
+        ],
+        "phase": "practice",
+        "tick": 207328,
+        "wave": 28
+      },
+      {
+        "goals": [
+          {
+            "enemies_r300": 10,
+            "hp": 180.20311,
+            "id": 1,
+            "players_r300": [],
+            "point": [
+              640.0,
+              1620.0
+            ]
+          },
+          {
+            "enemies_r300": 0,
+            "hp": 500.0,
+            "id": 2,
+            "players_r300": [],
+            "point": [
+              3840.0,
+              1620.0
+            ]
+          }
+        ],
+        "phase": "practice",
+        "tick": 207360,
+        "wave": 28
+      },
+      {
+        "goals": [
+          {
+            "enemies_r300": 10,
+            "hp": 108.81308,
+            "id": 1,
+            "players_r300": [],
+            "point": [
+              640.0,
+              1620.0
+            ]
+          },
+          {
+            "enemies_r300": 0,
+            "hp": 500.0,
+            "id": 2,
+            "players_r300": [],
+            "point": [
+              3840.0,
+              1620.0
+            ]
+          }
+        ],
+        "phase": "practice",
+        "tick": 207424,
+        "wave": 28
+      },
+      {
+        "goals": [
+          {
+            "enemies_r300": 10,
+            "hp": 81.58808,
+            "id": 1,
+            "players_r300": [],
+            "point": [
+              640.0,
+              1620.0
+            ]
+          },
+          {
+            "enemies_r300": 0,
+            "hp": 500.0,
+            "id": 2,
+            "players_r300": [],
+            "point": [
+              3840.0,
+              1620.0
+            ]
+          }
+        ],
+        "phase": "practice",
+        "tick": 207456,
+        "wave": 28
+      },
+      {
+        "goals": [
+          {
+            "enemies_r300": 10,
+            "hp": 4.753081,
+            "id": 1,
+            "players_r300": [],
+            "point": [
+              640.0,
+              1620.0
+            ]
+          },
+          {
+            "enemies_r300": 0,
+            "hp": 500.0,
+            "id": 2,
+            "players_r300": [],
+            "point": [
+              3840.0,
+              1620.0
+            ]
+          }
+        ],
+        "phase": "practice",
+        "tick": 207488,
+        "wave": 28
+      },
+      {
+        "goals": [
+          {
+            "enemies_r300": 10,
+            "hp": 0.0,
+            "id": 1,
+            "players_r300": [],
+            "point": [
+              640.0,
+              1620.0
+            ]
+          },
+          {
+            "enemies_r300": 0,
+            "hp": 500.0,
+            "id": 2,
+            "players_r300": [],
+            "point": [
+              3840.0,
+              1620.0
+            ]
+          }
+        ],
+        "phase": "lost",
+        "tick": 207524,
+        "wave": 28
+      }
+    ],
+    "fatal_wave_hits": [
+      {
+        "actor": 286745,
+        "amount": 6.0500006675720215,
+        "armor": 20.0,
+        "art": "nnet",
+        "attack": "projectile",
+        "event": 134674,
+        "hp_lost": 6.04998779296875,
+        "owner": 286326,
+        "raw": 7.260000705718994,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "projectile:nnet",
+        "target": 1,
+        "tick": 207221,
+        "wave_at_sample": 28
+      },
+      {
+        "actor": 286750,
+        "amount": 6.0500006675720215,
+        "armor": 20.0,
+        "art": "nnet",
+        "attack": "projectile",
+        "event": 134733,
+        "hp_lost": 6.04998779296875,
+        "owner": 286331,
+        "raw": 7.260000705718994,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "projectile:nnet",
+        "target": 1,
+        "tick": 207227,
+        "wave_at_sample": 28
+      },
+      {
+        "actor": 286753,
+        "amount": 6.0500006675720215,
+        "armor": 20.0,
+        "art": "nnet",
+        "attack": "projectile",
+        "event": 134739,
+        "hp_lost": 6.04998779296875,
+        "owner": 286334,
+        "raw": 7.260000705718994,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "projectile:nnet",
+        "target": 1,
+        "tick": 207229,
+        "wave_at_sample": 28
+      },
+      {
+        "actor": 286744,
+        "amount": 6.0500006675720215,
+        "armor": 20.0,
+        "art": "nnet",
+        "attack": "projectile",
+        "event": 134754,
+        "hp_lost": 6.04998779296875,
+        "owner": 286325,
+        "raw": 7.260000705718994,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "projectile:nnet",
+        "target": 1,
+        "tick": 207231,
+        "wave_at_sample": 28
+      },
+      {
+        "actor": 286752,
+        "amount": 6.0500006675720215,
+        "armor": 20.0,
+        "art": "nnet",
+        "attack": "projectile",
+        "event": 134755,
+        "hp_lost": 6.04998779296875,
+        "owner": 286333,
+        "raw": 7.260000705718994,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "projectile:nnet",
+        "target": 1,
+        "tick": 207231,
+        "wave_at_sample": 28
+      },
+      {
+        "actor": 286751,
+        "amount": 6.0500006675720215,
+        "armor": 20.0,
+        "art": "nnet",
+        "attack": "projectile",
+        "event": 134773,
+        "hp_lost": 6.04998779296875,
+        "owner": 286332,
+        "raw": 7.260000705718994,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "projectile:nnet",
+        "target": 1,
+        "tick": 207236,
+        "wave_at_sample": 28
+      },
+      {
+        "actor": 286746,
+        "amount": 6.0500006675720215,
+        "armor": 20.0,
+        "art": "nnet",
+        "attack": "projectile",
+        "event": 134785,
+        "hp_lost": 6.04998779296875,
+        "owner": 286327,
+        "raw": 7.260000705718994,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "projectile:nnet",
+        "target": 1,
+        "tick": 207239,
+        "wave_at_sample": 28
+      },
+      {
+        "actor": 286747,
+        "amount": 6.0500006675720215,
+        "armor": 20.0,
+        "art": "nnet",
+        "attack": "projectile",
+        "event": 134800,
+        "hp_lost": 6.04998779296875,
+        "owner": 286328,
+        "raw": 7.260000705718994,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "projectile:nnet",
+        "target": 1,
+        "tick": 207243,
+        "wave_at_sample": 28
+      },
+      {
+        "actor": 286749,
+        "amount": 6.0500006675720215,
+        "armor": 20.0,
+        "art": "nnet",
+        "attack": "projectile",
+        "event": 134805,
+        "hp_lost": 6.04998779296875,
+        "owner": 286330,
+        "raw": 7.260000705718994,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "projectile:nnet",
+        "target": 1,
+        "tick": 207244,
+        "wave_at_sample": 28
+      },
+      {
+        "actor": 286748,
+        "amount": 6.0500006675720215,
+        "armor": 20.0,
+        "art": "nnet",
+        "attack": "projectile",
+        "event": 134809,
+        "hp_lost": 6.04998779296875,
+        "owner": 286329,
+        "raw": 7.260000705718994,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "projectile:nnet",
+        "target": 1,
+        "tick": 207245,
+        "wave_at_sample": 28
+      },
+      {
+        "actor": 287760,
+        "amount": 6.0500006675720215,
+        "armor": 20.0,
+        "art": "nnet",
+        "attack": "projectile",
+        "event": 135155,
+        "hp_lost": 6.04998779296875,
+        "owner": 286326,
+        "raw": 7.260000705718994,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "projectile:nnet",
+        "target": 1,
+        "tick": 207292,
+        "wave_at_sample": 28
+      },
+      {
+        "actor": 286326,
+        "amount": 5.445000171661377,
+        "armor": 20.0,
+        "art": "nnet",
+        "attack": "siege",
+        "event": 135159,
+        "hp_lost": 5.44500732421875,
+        "owner": 286326,
+        "raw": 6.534000396728516,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "nnet",
+        "target": 1,
+        "tick": 207294,
+        "wave_at_sample": 28
+      },
+      {
+        "actor": 287765,
+        "amount": 6.0500006675720215,
+        "armor": 20.0,
+        "art": "nnet",
+        "attack": "projectile",
+        "event": 135206,
+        "hp_lost": 6.0500030517578125,
+        "owner": 286331,
+        "raw": 7.260000705718994,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "projectile:nnet",
+        "target": 1,
+        "tick": 207298,
+        "wave_at_sample": 28
+      },
+      {
+        "actor": 287768,
+        "amount": 6.0500006675720215,
+        "armor": 20.0,
+        "art": "nnet",
+        "attack": "projectile",
+        "event": 135222,
+        "hp_lost": 6.0500030517578125,
+        "owner": 286334,
+        "raw": 7.260000705718994,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "projectile:nnet",
+        "target": 1,
+        "tick": 207300,
+        "wave_at_sample": 28
+      },
+      {
+        "actor": 287759,
+        "amount": 6.0500006675720215,
+        "armor": 20.0,
+        "art": "nnet",
+        "attack": "projectile",
+        "event": 135223,
+        "hp_lost": 6.0500030517578125,
+        "owner": 286325,
+        "raw": 7.260000705718994,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "projectile:nnet",
+        "target": 1,
+        "tick": 207301,
+        "wave_at_sample": 28
+      },
+      {
+        "actor": 287767,
+        "amount": 6.0500006675720215,
+        "armor": 20.0,
+        "art": "nnet",
+        "attack": "projectile",
+        "event": 135228,
+        "hp_lost": 6.0500030517578125,
+        "owner": 286333,
+        "raw": 7.260000705718994,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "projectile:nnet",
+        "target": 1,
+        "tick": 207302,
+        "wave_at_sample": 28
+      },
+      {
+        "actor": 287766,
+        "amount": 6.0500006675720215,
+        "armor": 20.0,
+        "art": "nnet",
+        "attack": "projectile",
+        "event": 135237,
+        "hp_lost": 6.0500030517578125,
+        "owner": 286332,
+        "raw": 7.260000705718994,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "projectile:nnet",
+        "target": 1,
+        "tick": 207306,
+        "wave_at_sample": 28
+      },
+      {
+        "actor": 287761,
+        "amount": 6.0500006675720215,
+        "armor": 20.0,
+        "art": "nnet",
+        "attack": "projectile",
+        "event": 135256,
+        "hp_lost": 6.0500030517578125,
+        "owner": 286327,
+        "raw": 7.260000705718994,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "projectile:nnet",
+        "target": 1,
+        "tick": 207310,
+        "wave_at_sample": 28
+      },
+      {
+        "actor": 287762,
+        "amount": 6.0500006675720215,
+        "armor": 20.0,
+        "art": "nnet",
+        "attack": "projectile",
+        "event": 135268,
+        "hp_lost": 6.0500030517578125,
+        "owner": 286328,
+        "raw": 7.260000705718994,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "projectile:nnet",
+        "target": 1,
+        "tick": 207314,
+        "wave_at_sample": 28
+      },
+      {
+        "actor": 287764,
+        "amount": 6.0500006675720215,
+        "armor": 20.0,
+        "art": "nnet",
+        "attack": "projectile",
+        "event": 135269,
+        "hp_lost": 6.0500030517578125,
+        "owner": 286330,
+        "raw": 7.260000705718994,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "projectile:nnet",
+        "target": 1,
+        "tick": 207314,
+        "wave_at_sample": 28
+      },
+      {
+        "actor": 287763,
+        "amount": 6.0500006675720215,
+        "armor": 20.0,
+        "art": "nnet",
+        "attack": "projectile",
+        "event": 135285,
+        "hp_lost": 6.0500030517578125,
+        "owner": 286329,
+        "raw": 7.260000705718994,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "projectile:nnet",
+        "target": 1,
+        "tick": 207315,
+        "wave_at_sample": 28
+      },
+      {
+        "actor": 286331,
+        "amount": 5.445000171661377,
+        "armor": 20.0,
+        "art": "nnet",
+        "attack": "siege",
+        "event": 135290,
+        "hp_lost": 5.44500732421875,
+        "owner": 286331,
+        "raw": 6.534000396728516,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "nnet",
+        "target": 1,
+        "tick": 207316,
+        "wave_at_sample": 28
+      },
+      {
+        "actor": 286334,
+        "amount": 5.445000171661377,
+        "armor": 20.0,
+        "art": "nnet",
+        "attack": "siege",
+        "event": 135322,
+        "hp_lost": 5.44500732421875,
+        "owner": 286334,
+        "raw": 6.534000396728516,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "nnet",
+        "target": 1,
+        "tick": 207324,
+        "wave_at_sample": 28
+      },
+      {
+        "actor": 286325,
+        "amount": 5.445000171661377,
+        "armor": 20.0,
+        "art": "nnet",
+        "attack": "siege",
+        "event": 135332,
+        "hp_lost": 5.44500732421875,
+        "owner": 286325,
+        "raw": 6.534000396728516,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "nnet",
+        "target": 1,
+        "tick": 207329,
+        "wave_at_sample": 28
+      },
+      {
+        "actor": 286333,
+        "amount": 5.445000171661377,
+        "armor": 20.0,
+        "art": "nnet",
+        "attack": "siege",
+        "event": 135348,
+        "hp_lost": 5.44500732421875,
+        "owner": 286333,
+        "raw": 6.534000396728516,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "nnet",
+        "target": 1,
+        "tick": 207332,
+        "wave_at_sample": 28
+      },
+      {
+        "actor": 288178,
+        "amount": 6.0500006675720215,
+        "armor": 20.0,
+        "art": "nnet",
+        "attack": "projectile",
+        "event": 135640,
+        "hp_lost": 6.0500030517578125,
+        "owner": 286325,
+        "raw": 7.260000705718994,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "projectile:nnet",
+        "target": 1,
+        "tick": 207396,
+        "wave_at_sample": 28
+      },
+      {
+        "actor": 288179,
+        "amount": 6.0500006675720215,
+        "armor": 20.0,
+        "art": "nnet",
+        "attack": "projectile",
+        "event": 135641,
+        "hp_lost": 6.0500030517578125,
+        "owner": 286326,
+        "raw": 7.260000705718994,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "projectile:nnet",
+        "target": 1,
+        "tick": 207396,
+        "wave_at_sample": 28
+      },
+      {
+        "actor": 288184,
+        "amount": 6.0500006675720215,
+        "armor": 20.0,
+        "art": "nnet",
+        "attack": "projectile",
+        "event": 135642,
+        "hp_lost": 6.0500030517578125,
+        "owner": 286331,
+        "raw": 7.260000705718994,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "projectile:nnet",
+        "target": 1,
+        "tick": 207396,
+        "wave_at_sample": 28
+      },
+      {
+        "actor": 288186,
+        "amount": 6.0500006675720215,
+        "armor": 20.0,
+        "art": "nnet",
+        "attack": "projectile",
+        "event": 135643,
+        "hp_lost": 6.0500030517578125,
+        "owner": 286333,
+        "raw": 7.260000705718994,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "projectile:nnet",
+        "target": 1,
+        "tick": 207396,
+        "wave_at_sample": 28
+      },
+      {
+        "actor": 288187,
+        "amount": 6.0500006675720215,
+        "armor": 20.0,
+        "art": "nnet",
+        "attack": "projectile",
+        "event": 135644,
+        "hp_lost": 6.0500030517578125,
+        "owner": 286334,
+        "raw": 7.260000705718994,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "projectile:nnet",
+        "target": 1,
+        "tick": 207396,
+        "wave_at_sample": 28
+      },
+      {
+        "actor": 288185,
+        "amount": 6.0500006675720215,
+        "armor": 20.0,
+        "art": "nnet",
+        "attack": "projectile",
+        "event": 135663,
+        "hp_lost": 6.0500030517578125,
+        "owner": 286332,
+        "raw": 7.260000705718994,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "projectile:nnet",
+        "target": 1,
+        "tick": 207399,
+        "wave_at_sample": 28
+      },
+      {
+        "actor": 288180,
+        "amount": 6.0500006675720215,
+        "armor": 20.0,
+        "art": "nnet",
+        "attack": "projectile",
+        "event": 135722,
+        "hp_lost": 6.0500030517578125,
+        "owner": 286327,
+        "raw": 7.260000705718994,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "projectile:nnet",
+        "target": 1,
+        "tick": 207403,
+        "wave_at_sample": 28
+      },
+      {
+        "actor": 288181,
+        "amount": 6.0500006675720215,
+        "armor": 20.0,
+        "art": "nnet",
+        "attack": "projectile",
+        "event": 135758,
+        "hp_lost": 6.0500030517578125,
+        "owner": 286328,
+        "raw": 7.260000705718994,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "projectile:nnet",
+        "target": 1,
+        "tick": 207406,
+        "wave_at_sample": 28
+      },
+      {
+        "actor": 288183,
+        "amount": 6.0500006675720215,
+        "armor": 20.0,
+        "art": "nnet",
+        "attack": "projectile",
+        "event": 135767,
+        "hp_lost": 6.0500030517578125,
+        "owner": 286330,
+        "raw": 7.260000705718994,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "projectile:nnet",
+        "target": 1,
+        "tick": 207407,
+        "wave_at_sample": 28
+      },
+      {
+        "actor": 288182,
+        "amount": 6.0500006675720215,
+        "armor": 20.0,
+        "art": "nnet",
+        "attack": "projectile",
+        "event": 135776,
+        "hp_lost": 6.0500030517578125,
+        "owner": 286329,
+        "raw": 7.260000705718994,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "projectile:nnet",
+        "target": 1,
+        "tick": 207408,
+        "wave_at_sample": 28
+      },
+      {
+        "actor": 286326,
+        "amount": 5.445000171661377,
+        "armor": 20.0,
+        "art": "nnet",
+        "attack": "siege",
+        "event": 135862,
+        "hp_lost": 5.444999694824219,
+        "owner": 286326,
+        "raw": 6.534000396728516,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "nnet",
+        "target": 1,
+        "tick": 207421,
+        "wave_at_sample": 28
+      },
+      {
+        "actor": 286331,
+        "amount": 5.445000171661377,
+        "armor": 20.0,
+        "art": "nnet",
+        "attack": "siege",
+        "event": 135863,
+        "hp_lost": 5.444999694824219,
+        "owner": 286331,
+        "raw": 6.534000396728516,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "nnet",
+        "target": 1,
+        "tick": 207421,
+        "wave_at_sample": 28
+      },
+      {
+        "actor": 286334,
+        "amount": 5.445000171661377,
+        "armor": 20.0,
+        "art": "nnet",
+        "attack": "siege",
+        "event": 135896,
+        "hp_lost": 5.444999694824219,
+        "owner": 286334,
+        "raw": 6.534000396728516,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "nnet",
+        "target": 1,
+        "tick": 207427,
+        "wave_at_sample": 28
+      },
+      {
+        "actor": 286325,
+        "amount": 5.445000171661377,
+        "armor": 20.0,
+        "art": "nnet",
+        "attack": "siege",
+        "event": 135916,
+        "hp_lost": 5.444999694824219,
+        "owner": 286325,
+        "raw": 6.534000396728516,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "nnet",
+        "target": 1,
+        "tick": 207432,
+        "wave_at_sample": 28
+      },
+      {
+        "actor": 286332,
+        "amount": 5.445000171661377,
+        "armor": 20.0,
+        "art": "nnet",
+        "attack": "siege",
+        "event": 135917,
+        "hp_lost": 5.444999694824219,
+        "owner": 286332,
+        "raw": 6.534000396728516,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "nnet",
+        "target": 1,
+        "tick": 207432,
+        "wave_at_sample": 28
+      },
+      {
+        "actor": 286333,
+        "amount": 5.445000171661377,
+        "armor": 20.0,
+        "art": "nnet",
+        "attack": "siege",
+        "event": 135941,
+        "hp_lost": 5.444999694824219,
+        "owner": 286333,
+        "raw": 6.534000396728516,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "nnet",
+        "target": 1,
+        "tick": 207435,
+        "wave_at_sample": 28
+      },
+      {
+        "actor": 286327,
+        "amount": 5.445000171661377,
+        "armor": 20.0,
+        "art": "nnet",
+        "attack": "siege",
+        "event": 136061,
+        "hp_lost": 5.444999694824219,
+        "owner": 286327,
+        "raw": 6.534000396728516,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "nnet",
+        "target": 1,
+        "tick": 207446,
+        "wave_at_sample": 28
+      },
+      {
+        "actor": 286328,
+        "amount": 5.445000171661377,
+        "armor": 20.0,
+        "art": "nnet",
+        "attack": "siege",
+        "event": 136434,
+        "hp_lost": 5.444999694824219,
+        "owner": 286328,
+        "raw": 6.534000396728516,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "nnet",
+        "target": 1,
+        "tick": 207461,
+        "wave_at_sample": 28
+      },
+      {
+        "actor": 286330,
+        "amount": 5.445000171661377,
+        "armor": 20.0,
+        "art": "nnet",
+        "attack": "siege",
+        "event": 136477,
+        "hp_lost": 5.444999694824219,
+        "owner": 286330,
+        "raw": 6.534000396728516,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "nnet",
+        "target": 1,
+        "tick": 207463,
+        "wave_at_sample": 28
+      },
+      {
+        "actor": 286329,
+        "amount": 5.445000171661377,
+        "armor": 20.0,
+        "art": "nnet",
+        "attack": "siege",
+        "event": 136533,
+        "hp_lost": 5.444999694824219,
+        "owner": 286329,
+        "raw": 6.534000396728516,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "nnet",
+        "target": 1,
+        "tick": 207467,
+        "wave_at_sample": 28
+      },
+      {
+        "actor": 289081,
+        "amount": 6.0500006675720215,
+        "armor": 20.0,
+        "art": "nnet",
+        "attack": "projectile",
+        "event": 136745,
+        "hp_lost": 6.049999237060547,
+        "owner": 286325,
+        "raw": 7.260000705718994,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "projectile:nnet",
+        "target": 1,
+        "tick": 207482,
+        "wave_at_sample": 28
+      },
+      {
+        "actor": 289082,
+        "amount": 6.0500006675720215,
+        "armor": 20.0,
+        "art": "nnet",
+        "attack": "projectile",
+        "event": 136746,
+        "hp_lost": 6.049999237060547,
+        "owner": 286326,
+        "raw": 7.260000705718994,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "projectile:nnet",
+        "target": 1,
+        "tick": 207482,
+        "wave_at_sample": 28
+      },
+      {
+        "actor": 289083,
+        "amount": 6.0500006675720215,
+        "armor": 20.0,
+        "art": "nnet",
+        "attack": "projectile",
+        "event": 136747,
+        "hp_lost": 6.049999237060547,
+        "owner": 286327,
+        "raw": 7.260000705718994,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "projectile:nnet",
+        "target": 1,
+        "tick": 207482,
+        "wave_at_sample": 28
+      },
+      {
+        "actor": 289084,
+        "amount": 6.0500006675720215,
+        "armor": 20.0,
+        "art": "nnet",
+        "attack": "projectile",
+        "event": 136748,
+        "hp_lost": 6.049999237060547,
+        "owner": 286328,
+        "raw": 7.260000705718994,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "projectile:nnet",
+        "target": 1,
+        "tick": 207482,
+        "wave_at_sample": 28
+      },
+      {
+        "actor": 289085,
+        "amount": 6.0500006675720215,
+        "armor": 20.0,
+        "art": "nnet",
+        "attack": "projectile",
+        "event": 136749,
+        "hp_lost": 6.049999237060547,
+        "owner": 286329,
+        "raw": 7.260000705718994,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "projectile:nnet",
+        "target": 1,
+        "tick": 207482,
+        "wave_at_sample": 28
+      },
+      {
+        "actor": 289086,
+        "amount": 6.0500006675720215,
+        "armor": 20.0,
+        "art": "nnet",
+        "attack": "projectile",
+        "event": 136750,
+        "hp_lost": 6.05000114440918,
+        "owner": 286330,
+        "raw": 7.260000705718994,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "projectile:nnet",
+        "target": 1,
+        "tick": 207482,
+        "wave_at_sample": 28
+      },
+      {
+        "actor": 289087,
+        "amount": 6.0500006675720215,
+        "armor": 20.0,
+        "art": "nnet",
+        "attack": "projectile",
+        "event": 136751,
+        "hp_lost": 6.05000114440918,
+        "owner": 286331,
+        "raw": 7.260000705718994,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "projectile:nnet",
+        "target": 1,
+        "tick": 207482,
+        "wave_at_sample": 28
+      },
+      {
+        "actor": 289088,
+        "amount": 6.0500006675720215,
+        "armor": 20.0,
+        "art": "nnet",
+        "attack": "projectile",
+        "event": 136752,
+        "hp_lost": 6.05000114440918,
+        "owner": 286332,
+        "raw": 7.260000705718994,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "projectile:nnet",
+        "target": 1,
+        "tick": 207482,
+        "wave_at_sample": 28
+      },
+      {
+        "actor": 289089,
+        "amount": 6.0500006675720215,
+        "armor": 20.0,
+        "art": "nnet",
+        "attack": "projectile",
+        "event": 136753,
+        "hp_lost": 6.05000114440918,
+        "owner": 286333,
+        "raw": 7.260000705718994,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "projectile:nnet",
+        "target": 1,
+        "tick": 207482,
+        "wave_at_sample": 28
+      },
+      {
+        "actor": 289090,
+        "amount": 6.0500006675720215,
+        "armor": 20.0,
+        "art": "nnet",
+        "attack": "projectile",
+        "event": 136754,
+        "hp_lost": 6.0500006675720215,
+        "owner": 286334,
+        "raw": 7.260000705718994,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "projectile:nnet",
+        "target": 1,
+        "tick": 207482,
+        "wave_at_sample": 28
+      },
+      {
+        "actor": 286326,
+        "amount": 4.75308084487915,
+        "armor": 20.0,
+        "art": "nnet",
+        "attack": "siege",
+        "event": 137324,
+        "hp_lost": 4.75308084487915,
+        "owner": 286326,
+        "raw": 6.534000396728516,
+        "reduction": 0.0,
+        "shield_lost": 0.0,
+        "source": "nnet",
+        "target": 1,
+        "tick": 207524,
+        "wave_at_sample": 28
+      }
+    ],
+    "final_players": [
+      {
+        "id": 1,
+        "class_id": 2,
+        "x": 3103.984,
+        "y": 1851.5612,
+        "hp": 3376.0
+      },
+      {
+        "id": 2,
+        "class_id": 0,
+        "x": 2970.3147,
+        "y": 1886.9999,
+        "hp": 3092.0
+      },
+      {
+        "id": 3,
+        "class_id": 4,
+        "x": 3057.0105,
+        "y": 1789.4697,
+        "hp": 7445.0
+      },
+      {
+        "id": 4,
+        "class_id": 1,
+        "x": 3108.5618,
+        "y": 1785.8254,
+        "hp": 1409.0
+      },
+      {
+        "id": 5,
+        "class_id": 3,
+        "x": 2985.1077,
+        "y": 1811.3036,
+        "hp": 2723.0
+      },
+      {
+        "id": 6,
+        "class_id": 5,
+        "x": 3113.6155,
+        "y": 1785.2715,
+        "hp": 1517.0
+      },
+      {
+        "id": 7,
+        "class_id": 6,
+        "x": 3037.3474,
+        "y": 1900.4684,
+        "hp": 557.0
+      },
+      {
+        "id": 8,
+        "class_id": 7,
+        "x": 3038.4343,
+        "y": 1768.669,
+        "hp": 3542.0
+      }
+    ]
+  }
+]

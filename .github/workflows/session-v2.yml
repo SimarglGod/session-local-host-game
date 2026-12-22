@@ -566,13 +566,14 @@ jobs:
           if-no-files-found: error
 
   balance-builds:
-    if: github.event_name == 'push' && (contains(github.event.head_commit.message, '[build-audit]') || contains(github.event.head_commit.message, '[budget-build-audit]'))
+    if: github.event_name == 'push' && (contains(github.event.head_commit.message, '[build-audit]') || contains(github.event.head_commit.message, '[budget-build-audit]') || contains(github.event.head_commit.message, '[guard-audit]'))
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        policy: ${{ fromJSON(contains(github.event.head_commit.message, '[budget-build-audit]') && '["baseline","budgeted"]' || '["baseline","balanced","defensive","unfocused"]') }}
+        policy: ${{ fromJSON((contains(github.event.head_commit.message, '[budget-build-audit]') || contains(github.event.head_commit.message, '[guard-audit]')) && '["baseline","budgeted"]' || '["baseline","balanced","defensive","unfocused"]') }}
+        guard: ${{ fromJSON(contains(github.event.head_commit.message, '[guard-audit]') && '["0","1"]' || '["0"]') }}
     env:
       RUSTUP_TOOLCHAIN: '1.94.0-x86_64-unknown-linux-gnu'
       SESSION_AUDIT_SEED: '419'
@@ -585,6 +586,7 @@ jobs:
       SESSION_AUDIT_EXAM_TRACE: '1'
       SESSION_AUDIT_BALANCE_PROFILE: '1'
       SESSION_AUDIT_OBJECTIVES: '1'
+      SESSION_AUDIT_GUARD_ROUTE: ${{ matrix.guard }}
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
@@ -593,6 +595,7 @@ jobs:
       - run: |
           mkdir -p "$RUNNER_TEMP/build-audit"
           cargo test --manifest-path server-v2/Cargo.toml --release --locked --example audit_teams build_policies
+          cargo test --manifest-path server-v2/Cargo.toml --release --locked --example audit_teams actual_twin_wall_route_reaches_left_developer_from_stalled_position
           cargo run --manifest-path server-v2/Cargo.toml --release --locked --example audit_teams -- "$RUNNER_TEMP/build-audit/trial.json"
       - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6.0.0
         if: matrix.policy == 'baseline' && contains(github.event.head_commit.message, '[build-audit]')
@@ -609,7 +612,7 @@ jobs:
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         if: always()
         with:
-          name: Session-v2-Real-Build-${{ matrix.policy }}
+          name: Session-v2-Real-Build-${{ matrix.policy }}${{ contains(github.event.head_commit.message, '[guard-audit]') && format('-guard-{0}', matrix.guard) || '' }}
           path: ${{ runner.temp }}/build-audit/
           if-no-files-found: error
 

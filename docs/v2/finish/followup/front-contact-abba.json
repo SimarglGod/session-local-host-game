@@ -1,0 +1,120 @@
+{
+  "source_sha": "7a2f975ea16660ca387770dcf32987f6fef942fb",
+  "run_id": 51057565927,
+  "artifact_id": 17547980946,
+  "artifact_sha256": "b1edcb0ac0908c227d31c5e59d5ed961048fadb7056a5cd20f1da0c8e8cbee9d",
+  "trials": [
+    {
+      "label": "1-base",
+      "cache": [
+        0,
+        0
+      ],
+      "front_p95_us": 40907.925,
+      "pusher_p95_us": 46787.442,
+      "full_p95_us": 197902.256,
+      "bytes_per_second_per_client": 77904101,
+      "events": 1912765,
+      "frames": 480,
+      "peaks": {
+        "aftershocks": 3962968,
+        "bullets": 1807479,
+        "echoes": 96082,
+        "fronts": 3852666
+      },
+      "last_point": {
+        "ammo": 0,
+        "bullets": 1807479,
+        "digest": 7006156341022298817,
+        "events": 1912765,
+        "fronts": 24126,
+        "hp": -0.0,
+        "tick": 1920
+      }
+    },
+    {
+      "label": "2-candidate",
+      "cache": [
+        14378,
+        20482
+      ],
+      "front_p95_us": 40867.221,
+      "pusher_p95_us": 46317.878,
+      "full_p95_us": 190572.662,
+      "bytes_per_second_per_client": 77904101,
+      "events": 1912765,
+      "frames": 480,
+      "peaks": {
+        "aftershocks": 3962968,
+        "bullets": 1807479,
+        "echoes": 96082,
+        "fronts": 3852666
+      },
+      "last_point": {
+        "ammo": 0,
+        "bullets": 1807479,
+        "digest": 7006156341022298817,
+        "events": 1912765,
+        "fronts": 24126,
+        "hp": -0.0,
+        "tick": 1920
+      }
+    },
+    {
+      "label": "3-candidate",
+      "cache": [
+        14378,
+        20482
+      ],
+      "front_p95_us": 41012.856,
+      "pusher_p95_us": 46601.622,
+      "full_p95_us": 192156.889,
+      "bytes_per_second_per_client": 77904101,
+      "events": 1912765,
+      "frames": 480,
+      "peaks": {
+        "aftershocks": 3962968,
+        "bullets": 1807479,
+        "echoes": 96082,
+        "fronts": 3852666
+      },
+      "last_point": {
+        "ammo": 0,
+        "bullets": 1807479,
+        "digest": 7006156341022298817,
+        "events": 1912765,
+        "fronts": 24126,
+        "hp": -0.0,
+        "tick": 1920
+      }
+    },
+    {
+      "label": "4-base",
+      "cache": [
+        0,
+        0
+      ],
+      "front_p95_us": 41074.265,
+      "pusher_p95_us": 46900.896,
+      "full_p95_us": 193283.328,
+      "bytes_per_second_per_client": 77904101,
+      "events": 1912765,
+      "frames": 480,
+      "peaks": {
+        "aftershocks": 3962968,
+        "bullets": 1807479,
+        "echoes": 96082,
+        "fronts": 3852666
+      },
+      "last_point": {
+        "ammo": 0,
+        "bullets": 1807479,
+        "digest": 7006156341022298817,
+        "events": 1912765,
+        "fronts": 24126,
+        "hp": -0.0,
+        "tick": 1920
+      }
+    }
+  ]
+}

@@ -3298,7 +3298,8 @@ mod tests {
 
     #[test]
     fn hostile_and_experimental_needles_leave_only_safe_ally_cloud_pulses() {
-        for (experimental, medical) in [(false, false), (false, true), (true, false), (true, true)] {
+        for (experimental, medical) in [(false, false), (false, true), (true, false), (true, true)]
+        {
             let mut g = patcher_fixture();
             for id in [17, 27, 43, 103] {
                 patcher_card(&mut g, id, 1);

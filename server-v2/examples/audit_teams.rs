@@ -1,4 +1,5 @@
 //! Executable campaign survey uses only real commands and intermission choices.
+mod audit_route;
 use serde_json::{Value, json};
 use session_server::game::{Command, Game, HZ};
 use std::collections::{BTreeMap, BTreeSet};
@@ -860,6 +861,20 @@ fn campaign(
     }
     g.command(1, 1, Command::Start).unwrap();
     assert_eq!(g.phase, "practice");
+    let routed_guard = std::env::var("SESSION_AUDIT_GUARD_ROUTE").as_deref() == Ok("1")
+        && map == "twin"
+        && size >= 4;
+    let defense_routes = routed_guard.then(|| {
+        let welcome = g.welcome(1);
+        let info = &welcome["maps"][map];
+        let goals: Vec<_> = info["devs"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|v| (v[1].as_f64().unwrap() as f32, v[2].as_f64().unwrap() as f32))
+            .collect();
+        goals.into_iter().map(|goal| audit_route::DefenseRoute::new(info, goal)).collect::<Vec<_>>()
+    });
     let mut waves = vec![];
     let mut last_wave = 0;
     let mut start = 0;
@@ -1062,7 +1077,13 @@ fn campaign(
                 } else {
                     None
                 };
-                let (tx, ty) = screen.or(lane).or(nearest).unwrap_or((ox, oy));
+                // In the diagnostic variant, retain two guards per lane.
+                // Other players may engage a teacher, unless their own base
+                // is threatened. The baseline aiming and movement is unchanged.
+                let lane_enemy = routed_guard.then(|| lane_target(foes, (ox, oy), (goals[0].0 + goals[1].0) / 2.)).flatten();
+                let threatened = lane_enemy.is_some_and(|(x, y)| (x - ox).hypot(y - oy) < 720.);
+                let guard = routed_guard && (i < 2 || (4..6).contains(&i) || threatened || wave % 4 != 0 && g.run.remaining > 2);
+                let (tx, ty) = if guard { lane_enemy.or(nearest) } else { screen.or(lane).or(nearest) }.unwrap_or((ox, oy));
                 let a = g.tick as f32 * 0.038 + i as f32 * 2.4;
                 let (cx, cy) = if let Some(target) = screen {
                     screen_point((ox, oy), target)
@@ -1082,9 +1103,20 @@ fn campaign(
                     (ox, oy)
                 };
                 let orbit = if screen.is_some() { 30. } else { 82. };
-                let dx = cx + a.cos() * orbit - x;
-                let dy = cy + a.sin() * orbit - y;
-                let d = dx.hypot(dy).max(1.);
+                let (mut mx, mut my) = (cx + a.cos() * orbit, cy + a.sin() * orbit);
+                if guard {
+                    let route = &defense_routes.as_ref().unwrap()[i % goals.len()];
+                    let anchor = screen_point((ox, oy), lane_enemy.unwrap_or((ox, oy)));
+                    let desired = (anchor.0 + a.cos() * 30., anchor.1 + a.sin() * 30.);
+                    (mx, my) = if (x - ox).hypot(y - oy) <= 300. && route.clear((x, y), desired) {
+                        desired
+                    } else {
+                        route.waypoint((x, y)).unwrap_or((ox, oy))
+                    };
+                }
+                let dx = mx - x;
+                let dy = my - y;
+                let d = dx.hypot(dy).max(if guard { 48. } else { 1. });
                 let builder = matches!(role, "deployer" | "orchestrator");
                 let input = Command::Input {
                     seq,
@@ -1192,6 +1224,7 @@ fn campaign(
         );
         let mut result = json!({"map":map,"difficulty":difficulty,"size":size,"phase":g.phase,"wave":g.wave,"tick":g.tick,"kills":kills,"wave_ticks":waves,
         "projects":g.run.projects,"votes":votes,"purchases":purchases,"choices":choices,"objective_hp":goals});
+        result["routed_guard"] = json!(routed_guard);
         result["compiler_infinite"] = json!({"offered":infinite_offers,"chosen":infinite_choices});
         if std::env::var_os("SESSION_AUDIT_VOLLEY_SUMMARY").is_some() {
             let cards: serde_json::Map<String, Value> = final_state["players"]
