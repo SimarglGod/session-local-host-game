@@ -164,7 +164,10 @@ fn dhcp_buffs_only_nearby_mobs_and_reduces_real_incoming_damage_until_expiry() {
     g.enemies[0].y = 2050.;
     g.players.get_mut(&1).unwrap().spawn([2300., 2050.]);
     g.scenario.as_mut().unwrap().attack = Some(1);
-    let idx = campaign::roster().iter().position(|t| t.key == "nudp").unwrap();
+    let idx = campaign::roster()
+        .iter()
+        .position(|t| t.key == "nudp")
+        .unwrap();
     g.spawn_profile(idx, [1950., 2050.]);
     g.spawn("reptiloid", [2400., 2350.]).unwrap();
     g.spawn_profile(0, [1880., 2250.]);
@@ -201,10 +204,9 @@ fn dhcp_buffs_only_nearby_mobs_and_reduces_real_incoming_damage_until_expiry() {
 
 #[test]
 fn ping_and_index_mark_distinct_players_and_vulnerability_expires() {
-    for (key, mult, mark_seconds, vuln_seconds) in [
-        ("nping", 1.25, 5.5, 4.5),
-        ("dbindex", 1.30, 6., 5.),
-    ] {
+    for (key, mult, mark_seconds, vuln_seconds) in
+        [("nping", 1.25, 5.5, 4.5), ("dbindex", 1.30, 6., 5.)]
+    {
         let mut g = room("campus", Mode::Sandbox, 2);
         g.command(1, g.session, case(key)).unwrap();
         g.map.rects.clear();

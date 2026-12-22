@@ -203,11 +203,12 @@ impl Bullet {
         } else {
             1.
         };
-        power * if self.flight.firewall_factor > 0. {
-            self.flight.firewall_factor
-        } else {
-            1.
-        }
+        power
+            * if self.flight.firewall_factor > 0. {
+                self.flight.firewall_factor
+            } else {
+                1.
+            }
     }
     pub(super) fn strength(&self, p: &Player) -> f32 {
         match self.kind {

@@ -1014,9 +1014,8 @@ impl Game {
             }
             let mut stride =
                 e.speed * e.status.speed(now) * e.condition.mobility(now) * (1. + haste);
-            let attached = worm_host.is_some()
-                && gap <= 8.
-                && self.map.beam_length(pos, aim, d, 1.) >= d;
+            let attached =
+                worm_host.is_some() && gap <= 8. && self.map.beam_length(pos, aim, d, 1.) >= d;
             if attached {
                 stride = 0.;
                 b.velocity = [0.; 2];
@@ -1221,7 +1220,11 @@ impl Game {
                     );
                     period = ticks(0.8);
                 } else if let Some(p) = p {
-                    let bite = if e.art == "nworm" { t.n("bite", 0.8) } else { 1. };
+                    let bite = if e.art == "nworm" {
+                        t.n("bite", 0.8)
+                    } else {
+                        1.
+                    };
                     let amount = p.hit(now, damage * e.status.disorientation(now) * bite);
                     self.journal
                         .record(now, "player_hit", e.id, p.id, [p.x, p.y], amount);
