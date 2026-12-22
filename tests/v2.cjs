@@ -418,6 +418,8 @@ async function eightPages(url,separate=false,shaped=null){
   const active=!!shaped&&process.env.SESSION_SHAPED_ACTIVE==='1';
   assert.ok(Number.isInteger(density)&&density>=0&&density<=1000);
   assert.ok(!active||density>0,'active shaped test needs targets');
+  const groups=separate?8:Number(process.env.SESSION_CONTEXT_GROUPS||1);
+  assert.ok([1,2,4,8].includes(groups));
   const browsers=[];
   let closing=false;
   const launch=async()=>{
@@ -428,7 +430,7 @@ async function eightPages(url,separate=false,shaped=null){
   };
   const errors=[];
   try {
-    for(let i=0;i<(separate?8:1);i++)await launch();
+    for(let i=0;i<groups;i++)await launch();
     const viewport=process.env.SESSION_ECO_CLIENTS==='1'?{width:960,height:620}:{width:1100,height:720};
     // Limit raster work on shared software-only runners. Retain all eight
     // real WebGL contexts, render passes, sockets and input streams.

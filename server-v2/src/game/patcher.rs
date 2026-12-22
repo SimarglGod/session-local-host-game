@@ -2919,6 +2919,74 @@ mod tests {
     }
 
     #[test]
+    fn actual_antidote_inheritance_teacher_cycle_and_rewind_preserve_mutations() {
+        let mut g = patcher_fixture();
+        for id in [12, 87, 90, 91, 93] {
+            patcher_card(&mut g, id, 1);
+        }
+        for card in [13, 14] {
+            g.lab_level(1, 8, &format!("patcher.boss.{card:03}"), 1, true)
+                .unwrap();
+        }
+        let p = g.players.get_mut(&1).unwrap();
+        (p.x, p.y, p.hp) = (1850., 2050., 50.);
+        p.stats.slow_until = 10 * HZ;
+        let p = g.players.get_mut(&8).unwrap();
+        p.hp = 80.;
+        p.secondary = true;
+        let donor = drug_target(&mut g, "reptiloid");
+        g.spawn("reptiloid", [1980., 2050.]).unwrap();
+        g.wave = 4;
+        g.wave_start = 0;
+        g.spawn_profile(0, [2100., 2050.]);
+        let boss = g.enemies[2].id;
+        injection(&mut g, 1);
+        assert_eq!(g.enemies[0].id, donor);
+        assert_eq!(g.enemies[0].condition.mutations, 1);
+        let losses = g.enemies[0].condition.mutation_losses();
+        assert!(losses.iter().all(|&loss| loss > 0.));
+        assert_eq!(g.players[&1].stats.slow_until, 0);
+        assert_eq!(g.players[&1].kit.mutations, 2);
+        assert_eq!(g.players[&8].kit.mutations, 1);
+        let mass = positive_mass(&g.players[&8]);
+        assert!((mass - 1.).abs() < 0.001);
+        let p = g.players.get_mut(&8).unwrap();
+        assert_eq!(p.ammo, 29);
+        (p.x, p.y, p.hp) = (1900., 2050., 20.);
+        p.stats.slow_until = 8 * HZ;
+        g.enemies[0].impact(g.tick, 8, 100000., &mut g.journal);
+        assert_eq!(g.enemies[0].hp, 0.);
+        g.transfer_mutations();
+        g.transfer_mutations();
+        assert_eq!(g.enemies[0].condition.mutations, 0);
+        assert_eq!(g.enemies[1].condition.mutations, 0);
+        assert_eq!(g.enemies[2].id, boss);
+        assert_eq!(g.enemies[2].condition.mutations, 1);
+        assert_eq!(g.enemies[2].condition.mutation_losses(), losses);
+        for t in HZ..=4 * HZ + 1 {
+            g.tick = t;
+            if matches!(t, 192 | 193) {
+                g.campaign_attacks();
+            }
+            g.players.get_mut(&8).unwrap().shift = t == 4 * HZ + 1;
+            g.patcher();
+            g.transfer_mutations();
+            assert_eq!(g.enemies[2].id, boss);
+            assert_eq!(g.enemies[2].condition.mutations, 1);
+            assert_eq!(g.enemies[2].condition.mutation_losses(), losses);
+        }
+        assert!(
+            g.journal.events.iter().any(|e| e.kind == "formation"
+                && e.actor == boss && e.amount == 1.)
+        );
+        let p = &g.players[&8];
+        assert_eq!((p.x, p.y, p.hp, p.ammo), (1800., 2050., 56., 30));
+        assert_eq!(p.stats.slow_until, 0);
+        assert_eq!(p.kit.mutations, 1);
+        assert_eq!(positive_mass(p), mass);
+    }
+
+    #[test]
     fn patcher_wave_ability_reserves_match_real_casts_rewind_refund_and_hud() {
         for rank in 0..=3 {
             let mut g = patcher_fixture();

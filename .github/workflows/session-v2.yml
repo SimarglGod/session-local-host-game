@@ -33,8 +33,9 @@ jobs:
     timeout-minutes: 40
     env:
       PYTHONUTF8: '1'
-      # Keep independent storage and WebSockets while sharing the software GPU.
+      # Eight independent contexts; distribute software rendering across two processes.
       SESSION_ECO_CLIENTS: '1'
+      SESSION_CONTEXT_GROUPS: '2'
       RUSTUP_TOOLCHAIN: '1.94.0-x86_64-pc-windows-msvc'
       CARGO_TARGET_DIR: ${{ github.workspace }}/target
       CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS: '-C target-feature=+crt-static'
