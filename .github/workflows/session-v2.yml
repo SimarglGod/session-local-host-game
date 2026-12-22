@@ -252,6 +252,50 @@ jobs:
             tests/_browser/v2/exam-injected-army-experience.json
           if-no-files-found: error
 
+  natural-teacher-visual:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[natural-teacher-visual]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      RUSTUP_TOOLCHAIN: '1.94.0-x86_64-unknown-linux-gnu'
+      SESSION_AUDIT_SEED: '419'
+      SESSION_AUDIT_MAP: twin
+      SESSION_AUDIT_DIFFICULTY: normal
+      SESSION_AUDIT_PARTY: '8'
+      SESSION_AUDIT_GUARD_ROUTE: '2'
+      SESSION_AUDIT_POLICY: baseline
+      SESSION_AUDIT_MAX_SECONDS: '7200'
+      SESSION_AUDIT_DIAGNOSTICS: '1'
+      SESSION_AUDIT_BALANCE_PROFILE: '1'
+      SESSION_AUDIT_BOSS_REPLAY_DIR: ${{ runner.temp }}/teacher-replay
+      SESSION_QA_OUTPUT: tests/_browser/natural-teachers
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6.0.0
+        with:
+          node-version: '24.20.0'
+          package-manager-cache: false
+      - run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+      - run: cargo build --manifest-path server-v2/Cargo.toml --release --locked
+      - name: Record actual natural teacher battles
+        run: |
+          mkdir -p "$SESSION_QA_OUTPUT"
+          cargo run --manifest-path server-v2/Cargo.toml --release --locked --example audit_teams -- "$SESSION_QA_OUTPUT/natural-campaign.json"
+      - run: npm ci --prefix tests --ignore-scripts
+      - run: node tests/node_modules/playwright/cli.js install chromium --only-shell --with-deps
+      - name: Render live teacher snapshots in shipped WebGL
+        run: node tests/finish-natural-teacher-visual.cjs server-v2/target/release/session-server .
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        if: always()
+        with:
+          name: Session-v2-Natural-Teacher-Visual
+          path: |
+            tests/_browser/natural-teachers/
+            ${{ runner.temp }}/teacher-replay/
+          if-no-files-found: warn
+
   shaped-current:
     if: github.event_name == 'push' && contains(github.event.head_commit.message, '[shaped-current]')
     runs-on: ubuntu-24.04

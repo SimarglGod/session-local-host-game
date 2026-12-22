@@ -3,6 +3,55 @@ mod audit_route;
 use serde_json::{Value, json};
 use session_server::game::{Command, Game, HZ};
 use std::collections::{BTreeMap, BTreeSet};
+// Opt-in evidence only: stream actual authoritative campaign snapshots to
+// disk at four samples per simulated second, plus the terminal battle state.
+struct BossReplay {
+    dir: std::path::PathBuf,
+    streams: BTreeMap<u32, std::io::BufWriter<std::fs::File>>,
+    terminal: BTreeSet<u32>,
+}
+impl BossReplay {
+    fn open() -> Option<Self> {
+        std::env::var_os("SESSION_AUDIT_BOSS_REPLAY_DIR").map(|dir| {
+            let dir = std::path::PathBuf::from(dir);
+            std::fs::create_dir_all(&dir).unwrap();
+            Self {
+                dir,
+                streams: BTreeMap::new(),
+                terminal: BTreeSet::new(),
+            }
+        })
+    }
+
+    fn sample(&mut self, g: &Game, wave: u32) {
+        use std::io::Write;
+        if g.wave != wave || wave % 4 != 0 || wave == 0 || wave > 36 {
+            return;
+        }
+        let terminal = matches!(g.phase, "reward" | "won" | "lost");
+        if terminal {
+            if !self.terminal.insert(wave) {
+                return;
+            }
+        } else if g.phase != "practice" || g.tick % 16 != 0 {
+            return;
+        }
+        let stream = self.streams.entry(wave).or_insert_with(|| {
+            let mut file = std::io::BufWriter::new(
+                std::fs::File::create(self.dir.join(format!("wave-{wave:02}.ndjson"))).unwrap(),
+            );
+            serde_json::to_writer(&mut file, &g.welcome(1)).unwrap();
+            file.write_all(b"\n").unwrap();
+            file
+        });
+        serde_json::to_writer(&mut *stream, &g.snapshot()).unwrap();
+        stream.write_all(b"\n").unwrap();
+        if terminal {
+            stream.flush().unwrap();
+        }
+    }
+}
+
 const PARTY: [&str; 8] = [
     "context",
     "spammer",
@@ -935,6 +984,7 @@ fn campaign(
 
     let mut kills = vec![];
     let balance_profile = std::env::var_os("SESSION_AUDIT_BALANCE_PROFILE").is_some();
+    let mut boss_replay = BossReplay::open();
     let mut milestones = Vec::new();
     let mut phase_ticks: BTreeMap<String, u32> = BTreeMap::new();
     let priority = |k: &str, hp: u64| {
@@ -1253,6 +1303,9 @@ fn campaign(
         } else {
             g.step();
         }
+        if let Some(replay) = &mut boss_replay {
+            replay.sample(&g, wave);
+        }
         if inspect && g.phase == "practice" {
             let (active, pending, remaining) = g.offline_enemy_census();
             if census_gap.is_none() && active + pending != remaining as usize {
@@ -1483,6 +1536,9 @@ fn main() {
         }
     }
     assert!(!rows.is_empty(), "no audit scenarios matched the filters");
+    if std::env::var_os("SESSION_AUDIT_BOSS_REPLAY_DIR").is_some() {
+        assert_eq!(rows.len(), 1, "one natural campaign per replay directory");
+    }
     let mut output = vec![];
     for chunk in rows.chunks(4) {
         std::thread::scope(|scope| {
