@@ -1473,7 +1473,11 @@ mod tests {
                 r: 100.,
             };
             Rift::insert(&mut g.field.rifts, disk, 7);
-            let gap = if rank > 0 { 16. * rank as f32 - 4. } else { 12. };
+            let gap = if rank > 0 {
+                16. * rank as f32 - 4.
+            } else {
+                12.
+            };
             let x = 2000. + gap;
             g.spawn("reptiloid", [x, 2050.]).unwrap();
             let id = g.enemies[0].id;
