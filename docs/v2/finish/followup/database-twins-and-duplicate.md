@@ -1,6 +1,6 @@
 # C01: «Близнецы» и «Дубликат»
 
-[Точный штатный Windows Rust `60f43c4`](https://github.com/SimarglGod/session-local-host-game/actions/runs/50932122877/job/157226847443) и отдельный парный тест прошли. Сцены лабораторные, не проверка баланса поздней волны.
+[Точный штатный Windows Rust `60f43c4`](https://github.com/SimarglGod/session-local-host-game/actions/runs/50932122877/job/157226847443) и отдельный парный тест прошли. Сцены лабораторные, не проверка баланса поздней волны. [Журнал Близнецов](db-twins.json) · [Журнал Дубликата](db-duplicate.json). SHA-256 внешнего артефакта сверена.
 
 ## Близнецы
 

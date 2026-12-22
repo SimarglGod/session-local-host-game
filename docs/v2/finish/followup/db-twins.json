@@ -1,0 +1,14 @@
+{
+  "casts": [
+    1,
+    181,
+    361
+  ],
+  "mirror_step": 0.17,
+  "partner": 107,
+  "replacement": false,
+  "root": 106,
+  "rounds_each": 5,
+  "shot_period": 180,
+  "speed": 270
+}

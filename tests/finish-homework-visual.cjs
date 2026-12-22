@@ -62,12 +62,22 @@ fs.mkdirSync(out,{recursive:true});
     assert.ok(paint.link.w>10&&paint.link.h===3&&paint.link.alpha>0);
     assert.equal(paint.pulse.live,2);
     assert.equal(paint.link.live,2);
+    const pulseUntil=await page.evaluate(()=>Math.max(...state.field.lines
+      .filter(l=>l.kind==='homework_pulse').map(l=>l.until)));
+    assert.ok(pulseUntil>=160&&pulseUntil<=168,JSON.stringify({pulseUntil}));
     await page.evaluate(()=>command('pause',{value:false}));
-    await page.waitForFunction(()=>state.tick>=172);
-    const expired=await page.evaluate(()=>state.field.lines.every(l=>!l.kind.startsWith('homework_')));
-    assert.equal(expired,true);
-    assert.deepEqual(errors,[]);
+    // Compare the expired cast, not the next valid cast after a slow browser resumes.
+    const expiry=await page.waitForFunction(until=>{
+      if(state.tick<until+4)return false;
+      const lines=state.field.lines.filter(l=>l.kind.startsWith('homework_'));
+      const stale=lines.filter(l=>l.until<=until);
+      return {tick:state.tick,pulseUntil:until,remaining:lines.map(l=>[l.kind,l.until]),stale:stale.length};
+    },pulseUntil,{polling:25,timeout:8000});
+    const expired=await expiry.jsonValue();
+    await expiry.dispose();
     fs.writeFileSync(join(out,'homework-webgl.json'),JSON.stringify({early,paint,expired},null,2)+'\n');
+    assert.equal(expired.stale,0,JSON.stringify(expired));
+    assert.deepEqual(errors,[]);
     console.log('PASS Homework: live WebGL support range, links and expiration');
   } finally {await browser?.close();server.kill();}
 })().catch(err=>{console.error(err);process.exitCode=1;});

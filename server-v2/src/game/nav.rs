@@ -109,17 +109,8 @@ impl Spatial {
     }
     pub fn nearby(&self, x: f32, y: f32, r: f32) -> impl Iterator<Item = usize> + '_ {
         let pad = r + self.radius;
-        self.bounds([x - pad, y - pad], [x + pad, y + pad])
-    }
-    // A target's radius pads two local axes. The world-axis envelope can
-    // therefore grow by up to sqrt(2) times the radius after rotation.
-    pub fn front_box(&self, min: [f32; 2], max: [f32; 2]) -> impl Iterator<Item = usize> + '_ {
-        let pad = self.radius * 1.5 + 2.;
-        self.bounds([min[0] - pad, min[1] - pad], [max[0] + pad, max[1] + pad])
-    }
-    fn bounds(&self, min: [f32; 2], max: [f32; 2]) -> impl Iterator<Item = usize> + '_ {
-        let xs = (min[0] / 80.) as i32..=(max[0] / 80.) as i32;
-        let ys = (min[1] / 80.) as i32..=(max[1] / 80.) as i32;
+        let xs = ((x - pad) / 80.) as i32..=((x + pad) / 80.) as i32;
+        let ys = ((y - pad) / 80.) as i32..=((y + pad) / 80.) as i32;
         ys.flat_map(move |cy| {
             xs.clone()
                 .flat_map(move |cx| self.bins.get(&(cx, cy)).into_iter().flatten().copied())

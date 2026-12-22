@@ -1,0 +1,74 @@
+[
+  {
+    "clear_hit_tick": 55,
+    "clear_hp_loss": 13.963638305664062,
+    "rounds_in_authored_volley": 8,
+    "teacher": "shizik",
+    "wall_hp_loss": 0.0,
+    "wall_stopped_tick": 23
+  },
+  {
+    "clear_hit_tick": 51,
+    "clear_hp_loss": 13.963638305664062,
+    "rounds_in_authored_volley": 10,
+    "teacher": "pryanik",
+    "wall_hp_loss": 0.0,
+    "wall_stopped_tick": 19
+  },
+  {
+    "clear_hit_tick": 49,
+    "clear_hp_loss": 13.963638305664062,
+    "rounds_in_authored_volley": 6,
+    "teacher": "nadoeda",
+    "wall_hp_loss": 0.0,
+    "wall_stopped_tick": 21
+  },
+  {
+    "clear_hit_tick": 46,
+    "clear_hp_loss": 13.963638305664062,
+    "rounds_in_authored_volley": 12,
+    "teacher": "starets",
+    "wall_hp_loss": 0.0,
+    "wall_stopped_tick": 17
+  },
+  {
+    "clear_hit_tick": 43,
+    "clear_hp_loss": 13.963638305664062,
+    "rounds_in_authored_volley": 16,
+    "teacher": "bezumets",
+    "wall_hp_loss": 0.0,
+    "wall_stopped_tick": 19
+  },
+  {
+    "clear_hit_tick": 41,
+    "clear_hp_loss": 13.963638305664062,
+    "rounds_in_authored_volley": 15,
+    "teacher": "svinomatka",
+    "wall_hp_loss": 0.0,
+    "wall_stopped_tick": 17
+  },
+  {
+    "clear_hit_tick": 39,
+    "clear_hp_loss": 13.963638305664062,
+    "rounds_in_authored_volley": 20,
+    "teacher": "demon",
+    "wall_hp_loss": 0.0,
+    "wall_stopped_tick": 17
+  },
+  {
+    "clear_hit_tick": 37,
+    "clear_hp_loss": 13.963638305664062,
+    "rounds_in_authored_volley": 18,
+    "teacher": "samorodok",
+    "wall_hp_loss": 0.0,
+    "wall_stopped_tick": 16
+  },
+  {
+    "clear_hit_tick": 34,
+    "clear_hp_loss": 13.963638305664062,
+    "rounds_in_authored_volley": 9,
+    "teacher": "chistoe_zlo",
+    "wall_hp_loss": 0.0,
+    "wall_stopped_tick": 13
+  }
+]
