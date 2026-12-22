@@ -1815,6 +1815,8 @@ mod tests {
                 p.read_gauges(tick);
                 assert_eq!(p.gauges.alt_stock, stock);
                 assert_eq!(p.gauges.shift_stock, stock);
+                assert_eq!(p.gauges.alt[1], 1 + p.ability_ticks(false));
+                assert_eq!(p.gauges.shift[1], 1 + p.ability_ticks(true));
             }
             let alt_due = g.players[&7].secondary_until;
             let shift_due = g.players[&7].shift_until;
@@ -3431,7 +3433,7 @@ impl Physics {
         }
         let cap = extra + 1;
         let stock = cap.saturating_sub(pending);
-        Some(([stock, cap], if stock == 0 { next } else { 0 }))
+        Some(([stock, cap], if pending > 0 { next } else { 0 }))
     }
     pub fn new_wave(&mut self) {
         self.scratch = Vec::new();

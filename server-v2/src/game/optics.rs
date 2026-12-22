@@ -34,7 +34,7 @@ impl Optics {
         }
         let cap = extra + 1;
         let stock = cap.saturating_sub(pending);
-        Some(([stock, cap], if stock == 0 { next } else { 0 }))
+        Some(([stock, cap], if pending > 0 { next } else { 0 }))
     }
 }
 #[derive(Clone, Copy)]

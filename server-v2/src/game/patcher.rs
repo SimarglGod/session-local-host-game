@@ -829,7 +829,7 @@ impl Clinic {
         let pending = deadlines.iter().filter(|&&t| t > now).count() as u32;
         let stock = cap.saturating_sub(pending);
         let due = deadlines.iter().copied().find(|&t| t > now).unwrap_or(0);
-        Some(([stock, cap], if stock == 0 { due } else { 0 }))
+        Some(([stock, cap], due))
     }
 }
 #[derive(Serialize)]
@@ -2176,6 +2176,8 @@ mod tests {
                     let stock = [rank + 1 - casts, rank + 1];
                     assert_eq!(p.gauges.alt_stock, Some(stock));
                     assert_eq!(p.gauges.shift_stock, Some(stock));
+                    assert_eq!(p.gauges.alt[1], start + alt);
+                    assert_eq!(p.gauges.shift[1], start + shift);
                 }
             }
             let p = g.players.get_mut(&8).unwrap();

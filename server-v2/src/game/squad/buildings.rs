@@ -64,7 +64,7 @@ impl Deployment {
         let pending = deadlines.iter().filter(|&&t| t > now).count() as u32;
         let stock = cap.saturating_sub(pending);
         let due = deadlines.iter().copied().find(|&t| t > now).unwrap_or(0);
-        Some(([stock, cap], if stock == 0 { due } else { 0 }))
+        Some(([stock, cap], due))
     }
 }
 impl Player {
@@ -2548,6 +2548,8 @@ mod tests {
                     let stock = [rank + 1 - cast, rank + 1];
                     assert_eq!(p.gauges.alt_stock, Some(stock));
                     assert_eq!(p.gauges.shift_stock, Some(stock));
+                    assert_eq!(p.gauges.alt[1], 1 + alt);
+                    assert_eq!(p.gauges.shift[1], 1 + shift);
                 }
             }
             g.tick = 1 + shift;
