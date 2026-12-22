@@ -1161,6 +1161,168 @@ mod tests {
     use super::*;
 
     #[test]
+    fn deployer_shop_slots_hold_real_buildings_and_replace_only_the_oldest() {
+        for (rarity, extra) in [1, 2, 3, 4].into_iter().enumerate() {
+            for rank in [0, 1, 7] {
+                let mut g = crate::game::tests::room("campus", Mode::Sandbox, 6);
+                g.enemies.clear();
+                g.map.rects.clear();
+                g.objectives.clear();
+                if rank > 0 {
+                    let key = format!("deployer.shop.{:03}", rarity + 1);
+                    g.lab_level(1, 6, &key, rank, false).unwrap();
+                }
+                let cap = 8 + extra * rank as usize;
+                let spots: Vec<_> = (-3..=3)
+                    .flat_map(|x| (-3..=3).map(move |y| [110. * x as f32, 110. * y as f32]))
+                    .filter(|[x, y]| x.hypot(*y) <= 460.)
+                    .take(cap + 1)
+                    .collect();
+                assert_eq!(spots.len(), cap + 1);
+                let mut first = 0;
+                for (i, [dx, dy]) in spots.into_iter().enumerate() {
+                    let p = g.players.get_mut(&6).unwrap();
+                    p.x = 1800.;
+                    p.y = 2050.;
+                    p.control.cursor = dx.hypot(dy);
+                    p.angle = dy.atan2(dx);
+                    p.control.press = true;
+                    g.tick = 1 + i as u32 * 20 * HZ;
+                    g.buildings();
+                    assert_eq!(g.players[&6].kit.slots, cap);
+                    assert_eq!(g.field.units.len(), (i + 1).min(cap));
+                    if i == 0 {
+                        first = g.field.units[0].id;
+                    }
+                    assert_eq!(g.field.units.iter().any(|u| u.id == first), i < cap);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn deployer_shop_health_armor_and_range_change_actual_combat() {
+        for group in 0..3 {
+            for rarity in 0..4 {
+                for rank in [0, 1, 3] {
+                    let mut g = crate::game::tests::room("campus", Mode::Sandbox, 6);
+                    g.enemies.clear();
+                    g.map.rects.clear();
+                    g.objectives.clear();
+                    if rank > 0 {
+                        let key = format!("deployer.shop.{:03}", 5 + group * 4 + rarity);
+                        g.lab_level(1, 6, &key, rank, false).unwrap();
+                    }
+                    let p = g.players.get_mut(&6).unwrap();
+                    p.x = 1800.;
+                    p.y = 2050.;
+                    p.angle = 0.;
+                    p.control.cursor = 100.;
+                    p.control.press = true;
+                    g.tick = 1;
+                    g.buildings();
+                    g.players.get_mut(&6).unwrap().control.press = false;
+                    let u = &mut g.field.units[0];
+                    let bonus_hp = if group == 0 {
+                        [0.15, 0.30, 0.50, 0.85][rarity] * rank as f32
+                    } else {
+                        0.
+                    };
+                    let armor = if group == 1 {
+                        [4., 8., 14., 24.][rarity] * rank as f32
+                    } else {
+                        0.
+                    };
+                    let max = 150. * (1. + bonus_hp);
+                    assert!((u.hp - max).abs() < 0.001);
+                    assert!((u.max_hp - max).abs() < 0.001);
+                    u.hit(100., 2, 10000, &mut g.journal);
+                    let lost = 10000. / (100. + armor);
+                    assert!((max - u.hp - lost).abs() < 0.001);
+                    if group == 2 {
+                        let range = 650. * (1. + [0.1, 0.2, 0.35, 0.6][rarity] * rank as f32);
+                        g.spawn("reptiloid", [1900. + range + 1., 2050.]).unwrap();
+                        g.enemies[0].hp = 10000.;
+                        g.tick = 3;
+                        g.buildings();
+                        assert_eq!(g.enemies[0].hp, 10000.);
+                        g.enemies[0].x -= 2.;
+                        g.tick = 4;
+                        g.buildings();
+                        assert_eq!(g.enemies[0].hp, 9988.);
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn deployer_shop_recharge_and_acceleration_expire_at_real_ticks() {
+        for group in 0..2 {
+            for rarity in 0..4 {
+                for rank in [0, 1, 7] {
+                    let mut g = crate::game::tests::room("campus", Mode::Sandbox, 6);
+                    g.enemies.clear();
+                    g.map.rects.clear();
+                    g.objectives.clear();
+                    if rank > 0 {
+                        let key = format!("deployer.shop.{:03}", 17 + group * 4 + rarity);
+                        g.lab_level(1, 6, &key, rank, false).unwrap();
+                    }
+                    let p = g.players.get_mut(&6).unwrap();
+                    p.x = 1800.;
+                    p.y = 2050.;
+                    p.angle = 0.;
+                    p.control.cursor = 100.;
+                    p.control.press = true;
+                    p.secondary = true;
+                    g.tick = 1;
+                    g.buildings();
+                    let p = g.players.get_mut(&6).unwrap();
+                    p.control.press = false;
+                    let haste = if group == 0 {
+                        [0.1, 0.2, 0.35, 0.6][rarity] * rank as f32
+                    } else {
+                        0.
+                    };
+                    let due = 1 + (20. * HZ as f32 / (1. + haste)).ceil() as u32;
+                    let duration = if group == 1 {
+                        8 + [1, 2, 3, 5][rarity] * rank
+                    } else {
+                        8
+                    };
+                    let end = 1 + duration * HZ;
+                    assert_eq!(p.charges, vec![due]);
+                    assert_eq!(p.kit.active, end);
+                    assert_eq!(p.kit.stock, 2);
+                    let mut events = [(due - 1, 0), (due, 1), (end - 1, 2), (end, 3)];
+                    events.sort_unstable();
+                    for (t, event) in events {
+                        g.tick = t;
+                        if event == 2 {
+                            g.spawn("reptiloid", [2000., 2050.]).unwrap();
+                            g.enemies[0].hp = 10000.;
+                        }
+                        if event >= 2 {
+                            g.field.units[0].cooldown = 0.;
+                        }
+                        g.buildings();
+                        match event {
+                            0 => assert_eq!(g.players[&6].kit.stock, 2),
+                            1 => assert_eq!(g.players[&6].kit.stock, 3),
+                            2 => assert_eq!(g.enemies[0].hp, 9976.),
+                            _ => {
+                                assert_eq!(g.enemies[0].hp, 9964.);
+                                g.enemies.clear();
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
     fn megastructure_counts_full_sets_and_one_server_in_the_linked_component() {
         fn measure(sets: usize, server: bool, connected: bool, mega: bool) -> (f32, f32) {
             let mut p = Player {
