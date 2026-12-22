@@ -71,6 +71,8 @@ jobs:
       - run: node tests/finish-sheet.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - run: node tests/finish-patcher-dose.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - run: node tests/finish-patcher-magazines.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+      - run: node tests/finish-reserve-hud.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+      - run: node tests/finish-layout.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - run: node tests/finish-syserror.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - run: node tests/finish-syserror.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки' dblock
       - run: node tests/finish-bezumets.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
@@ -110,6 +112,8 @@ jobs:
             tests/_browser/v2/eight-restart-failure.json
             tests/_browser/patcher-dose/dose-q.json
             tests/_browser/patcher-magazines/reload-hud.json
+            tests/_browser/reserve-hud/
+            tests/_browser/layout/
             tests/_browser/syserror/syserror-hud.json
             tests/_browser/dblock/dblock-hud.json
             tests/_browser/v2/campaign-stage-resume.json

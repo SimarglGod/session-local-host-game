@@ -29,7 +29,7 @@ const Gauges=(()=>{
     const stock=p.class===1?p.missiles:p.class===0||p.class===7?p.ammo:p.kit.stock;
     if(id!==stamp){previous=p.aura;lastStock=stock;lit=0;direction='Поле';stamp=id;}
     if(p.aura!==previous)direction=p.aura>previous?'Расширение':'Сжатие';
-    previous=p.aura;receivedAt=performance.now();notice=msg;
+    previous=p.aura;receivedAt=performance.now();notice=Comms.hints(msg);
     if(stock>lastStock)lit=receivedAt+250;
     lastStock=stock;
   }
@@ -51,10 +51,15 @@ const Gauges=(()=>{
     box(135,5,440,2,time<lit?paper:ink,1);
     function ability(x,title,pair,active,stock){
       const on=active>s.tick,waiting=pair[1]>s.tick;
-      const color=on?amber:waiting?muted:ink;
+      // A reserve may be ready while another charge is recovering.
+      const ready=stock?stock[0]>0:!waiting;
+      const color=on?amber:ready?ink:muted;
       arc(x,39,23,progress(pair),color);
       text(stock?title+' '+stock.join('/'):title,x,44,13,paper,'center');
-      text(on?'● '+secs(active):waiting?secs(pair[1]):'✓ Готово',x,83,13,color,'center');
+      if(ready&&waiting&&!on){
+        text('✓ Готово',x,73,13,ink,'center');
+        text('+1 '+secs(pair[1]),x,90,11,muted,'center');
+      }else text(on?'● '+secs(active):waiting?secs(pair[1]):'✓ Готово',x,83,13,color,'center');
     }
     ability(56,'ПКМ',g.alt,c===2?g.aux:c===6?s.field.pull?.end:k.active,g.alt_stock);
     ability(654,'Shift',g.shift,p.boost_until,g.shift_stock);
