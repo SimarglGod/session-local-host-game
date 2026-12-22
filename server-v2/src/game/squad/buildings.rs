@@ -72,9 +72,17 @@ impl Player {
         let extra = self.skill(if shift { 99 } else { 92 });
         let duration = self.ability_ticks(shift);
         let (deadlines, cooldown, pressed) = if shift {
-            (&mut self.deploy.shifts, &mut self.shift_until, &mut self.shift)
+            (
+                &mut self.deploy.shifts,
+                &mut self.shift_until,
+                &mut self.shift,
+            )
         } else {
-            (&mut self.deploy.alts, &mut self.secondary_until, &mut self.secondary)
+            (
+                &mut self.deploy.alts,
+                &mut self.secondary_until,
+                &mut self.secondary,
+            )
         };
         deadlines.retain(|&t| t > now);
         // Keep the ordinary single-charge cooldown compatible with state restored by the lab.
@@ -87,7 +95,11 @@ impl Player {
         let due = now + duration;
         let i = deadlines.partition_point(|&t| t <= due);
         deadlines.insert(i, due);
-        *cooldown = if deadlines.len() > extra as usize { deadlines[0] } else { now + 1 };
+        *cooldown = if deadlines.len() > extra as usize {
+            deadlines[0]
+        } else {
+            now + 1
+        };
         true
     }
 
@@ -102,7 +114,11 @@ impl Player {
         if let Some(first) = deadlines.first_mut() {
             *first = first.saturating_sub(amount);
             deadlines.retain(|&t| t > now);
-            *cooldown = if deadlines.len() > extra as usize { deadlines[0] } else { now };
+            *cooldown = if deadlines.len() > extra as usize {
+                deadlines[0]
+            } else {
+                now
+            };
         } else {
             *cooldown = cooldown.saturating_sub(amount);
         }
@@ -2369,7 +2385,10 @@ mod tests {
             g.tick = HZ;
             g.buildings();
             let line = g.field.lines.iter().find(|l| l.kind == "wall").unwrap();
-            assert!(((line.end[1] - line.start[1]).abs() - 100. * (1. + 0.25 * rank as f32)).abs() < 0.001);
+            assert!(
+                ((line.end[1] - line.start[1]).abs() - 100. * (1. + 0.25 * rank as f32)).abs()
+                    < 0.001
+            );
             assert!((g.field.units[0].hp - max * (0.5 + 0.02 * rank as f32)).abs() < 0.001);
             assert_eq!(10000. - g.enemies[0].hp, 20. * rank as f32);
         }
@@ -2393,7 +2412,10 @@ mod tests {
             assert_eq!(g.bullets.iter().any(|b| b.id == 10000), !absorb);
             assert_eq!(g.bullets.iter().any(|b| b.id == 10001), !connect);
             let hp: f32 = g.field.units.iter().map(|u| u.hp).sum();
-            assert_eq!(hp, 800. - 12. * (u32::from(absorb) + u32::from(connect)) as f32);
+            assert_eq!(
+                hp,
+                800. - 12. * (u32::from(absorb) + u32::from(connect)) as f32
+            );
         }
         let mut g = deployer_fixture();
         deployer_card(&mut g, 7, 1);
@@ -2446,7 +2468,10 @@ mod tests {
             assert_eq!(g.field.units[0].hp, 75. + healing);
             g.tick = 5 * HZ;
             g.buildings();
-            assert_eq!(g.field.units[0].hp, 75. + healing * if doubled { 3. } else { 2. });
+            assert_eq!(
+                g.field.units[0].hp,
+                75. + healing * if doubled { 3. } else { 2. }
+            );
         }
         let mut g = deployer_fixture();
         deployer_card(&mut g, 87, 1);
@@ -2563,7 +2588,10 @@ mod tests {
             assert_eq!(p.protection.shield, barrier);
             assert_eq!(p.armor(), armor + 10. * rank as f32);
             assert_eq!(g.field.units[0].shield, if learned { barrier } else { 0. });
-            assert_eq!(g.players[&1].protection.shield, if learned { barrier } else { 0. });
+            assert_eq!(
+                g.players[&1].protection.shield,
+                if learned { barrier } else { 0. }
+            );
             assert_eq!(g.players[&2].protection.shield, 0.);
             assert_eq!(g.players[&1].speed(2), ally_speed);
             let p = g.players.get_mut(&6).unwrap();
