@@ -1123,8 +1123,8 @@ fn survey_exam_contiguous_groups_on_real_maps() {
             "survived":g.players[&1].hp>0.,"tested_through":g.tick})
     }
 
-    let seconds = std::env::var("EXAM_ROUTE_SECONDS")
-        .map_or(22, |value| value.parse::<u32>().unwrap());
+    let seconds =
+        std::env::var("EXAM_ROUTE_SECONDS").map_or(22, |value| value.parse::<u32>().unwrap());
     assert!((22..=70).contains(&seconds));
     let mut cases = vec![];
     for map in ["campus", "twin", "complex"] {
