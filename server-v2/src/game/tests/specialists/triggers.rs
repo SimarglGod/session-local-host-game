@@ -4524,7 +4524,11 @@ fn compiler_shop_series_modify_real_beams_energy_controls_and_secondary() {
                             assert!((g.players[&1].kit.power - expected).abs() < 0.00001);
                         }
                         if group == 0 || group == 1 {
-                            let x = if group == 1 { 1800. + 760. + 80. } else { 2000. };
+                            let x = if group == 1 {
+                                1800. + 760. + 80.
+                            } else {
+                                2000.
+                            };
                             enemy(&mut g, x);
                             if group == 0 {
                                 let target = &mut g.enemies[0];
