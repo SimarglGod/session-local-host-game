@@ -697,7 +697,8 @@ impl Game {
                     && owner.hp > 0.
                 {
                     owner.mutation_returns(now, negative_events, &mut self.rng, &mut self.journal);
-                    if first && s.experimental
+                    if first
+                        && s.experimental
                         && owner.kit.active > now
                         && owner.level("patcher.boss.008") > 0
                     {
@@ -1016,7 +1017,13 @@ impl Player {
             self.needle_damage(),
         ]
     }
-    pub(super) fn mutation_returns(&mut self, now: u32, count: u32, rng: &mut StdRng, log: &mut Journal) {
+    pub(super) fn mutation_returns(
+        &mut self,
+        now: u32,
+        count: u32,
+        rng: &mut StdRng,
+        log: &mut Journal,
+    ) {
         if self.hp <= 0. || self.legend(6) == 0 {
             return;
         }
@@ -1142,7 +1149,11 @@ impl Player {
             } else {
                 0.
             };
-            let adaptive = if f.legendary { 3. - 2. * self.hp / self.max_hp as f32 } else { 1. };
+            let adaptive = if f.legendary {
+                3. - 2. * self.hp / self.max_hp as f32
+            } else {
+                1.
+            };
             combat::heal(&mut self.hp, self.max_hp as f32, (purge + serum) * adaptive);
         }
         if full {
@@ -2523,7 +2534,8 @@ mod tests {
 
     fn legend(g: &mut Game, id: u32, learned: bool) {
         if learned {
-            g.lab_level(1, 8, &format!("patcher.boss.{id:03}"), 1, true).unwrap();
+            g.lab_level(1, 8, &format!("patcher.boss.{id:03}"), 1, true)
+                .unwrap();
         }
     }
 
@@ -2548,7 +2560,8 @@ mod tests {
     }
 
     #[test]
-    fn patcher_legend_collective_vaccination_shares_real_drugs_not_mutations_and_boosts_fifth_hit() {
+    fn patcher_legend_collective_vaccination_shares_real_drugs_not_mutations_and_boosts_fifth_hit()
+    {
         for learned in [false, true] {
             let mut g = patcher_fixture();
             legend(&mut g, 2, learned);
@@ -2562,7 +2575,10 @@ mod tests {
             assert_eq!(g.players[&1].hp, 24.);
             assert_eq!(g.players[&1].kit.mutations, 1);
             assert_eq!(g.players[&2].hp, if learned { 24. } else { 20. });
-            assert_eq!(g.players[&2].stats.tonic.armor, if learned { 6. } else { 0. });
+            assert_eq!(
+                g.players[&2].stats.tonic.armor,
+                if learned { 6. } else { 0. }
+            );
             assert_eq!(g.players[&2].kit.mutations, 0);
             let mut g = patcher_fixture();
             legend(&mut g, 2, learned);
@@ -2574,7 +2590,10 @@ mod tests {
                 let amp = if learned { 1.3 } else { 1. };
                 let expected = 20. + if k == 4 { 4. * amp } else { 0. };
                 assert!((g.players[&8].hp - expected).abs() < 0.001);
-                assert!((g.players[&8].stats.tonic.armor - if k == 4 { 6. * amp } else { 0. }).abs() < 0.001);
+                assert!(
+                    (g.players[&8].stats.tonic.armor - if k == 4 { 6. * amp } else { 0. }).abs()
+                        < 0.001
+                );
             }
         }
     }
@@ -2649,7 +2668,10 @@ mod tests {
             let count = g.enemies[0].condition.mutations;
             assert_eq!(count, if dual { 800 } else { 400 });
             let returned = g.players[&8].kit.mutations / if dual { 2 } else { 1 };
-            assert_eq!(g.players[&8].kit.mutations, returned * if dual { 2 } else { 1 });
+            assert_eq!(
+                g.players[&8].kit.mutations,
+                returned * if dual { 2 } else { 1 }
+            );
             if learned {
                 assert!((returned as f32 / count as f32 - 0.25).abs() < 0.07);
             } else {
@@ -2670,8 +2692,14 @@ mod tests {
             (p.x, p.y, p.hp) = (1850., 2050., 20.);
             drug_target(&mut g, "reptiloid");
             injection(&mut g, 1);
-            assert_eq!(g.players[&1].stats.tonic.regen, if learned { 8. } else { 4. });
-            assert_eq!(g.players[&1].protection.shield, if learned { 30. } else { 10. });
+            assert_eq!(
+                g.players[&1].stats.tonic.regen,
+                if learned { 8. } else { 4. }
+            );
+            assert_eq!(
+                g.players[&1].protection.shield,
+                if learned { 30. } else { 10. }
+            );
             assert!((1000. - g.enemies[0].hp - if learned { 14.4 } else { 9. }).abs() < 0.001);
         }
     }
@@ -2711,7 +2739,11 @@ mod tests {
             for k in 0..13 {
                 g.enemies[0].hp = 1000.;
                 injection(&mut g, 1 + k * HZ);
-                let amp = if learned { 1. + 0.1 * k.min(10) as f32 } else { 1. };
+                let amp = if learned {
+                    1. + 0.1 * k.min(10) as f32
+                } else {
+                    1.
+                };
                 assert!((g.players[&1].stats.tonic.armor - 6. * amp).abs() < 0.001);
                 assert!((1000. - g.enemies[0].hp - 9.9).abs() < 0.001);
                 assert_eq!(g.players[&1].kit.mutations, 0);
