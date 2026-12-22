@@ -2061,3 +2061,141 @@ fn engineering_agents_restore_real_structures_and_only_below_limit_double() {
         assert_eq!(g.field.units.iter().find(|u| u.turret).unwrap().hp, old_hp);
     }
 }
+
+#[test]
+fn super_support_amplifies_actual_ally_healing_barrier_and_all_numeric_modules() {
+    for learned in [false, true] {
+        let mut g = army_module_fixture("orchestrator.wave.031", 1);
+        for key in [
+            "orchestrator.wave.022",
+            "orchestrator.wave.034",
+            "orchestrator.wave.035",
+            "orchestrator.wave.036",
+            "orchestrator.wave.037",
+        ] {
+            give(&mut g, key, 1);
+        }
+        if learned {
+            give(&mut g, "orchestrator.wave.038", 1);
+        }
+        let amp = if learned { 1.5 } else { 1. };
+        g.tick = 3 * HZ;
+        g.players.get_mut(&2).unwrap().hp = 60.;
+        g.army_support();
+        let ally = &g.players[&2];
+        assert_eq!(ally.hp, 60. + 4. * amp);
+        assert_eq!(ally.protection.shield, 20. * amp);
+        assert!((ally.offense(false).ordinary - (1. + 0.1 * amp)).abs() < 0.001);
+        assert!((ally.rate() - (1. + 0.1 * amp)).abs() < 0.001);
+        let x = ally.x;
+        let move_bonus = 0.08 * amp;
+        let step = SPEED[0] / HZ as f32 * (1. + 2. * move_bonus / (2. + move_bonus));
+        let p = g.players.get_mut(&2).unwrap();
+        p.dir = [1., 0.];
+        p.secondary = true;
+        p.last_input = g.tick;
+        g.abilities();
+        assert_eq!(g.sweeps.len(), 1);
+        assert!((g.players[&2].x - x - step).abs() < 0.001);
+        let want = (640. / (1. + 0.15 * amp)).ceil() as u32;
+        assert_eq!(g.players[&2].secondary_until - g.tick, want);
+    }
+}
+
+#[test]
+fn assault_frenzy_requires_a_real_kill_and_returns_to_baseline() {
+    for (learned, lethal) in [(false, true), (true, false), (true, true)] {
+        let mut g = fixture(3);
+        if learned {
+            give(&mut g, "orchestrator.wave.042", 1);
+        }
+        enemy(&mut g, 1960.);
+        if lethal {
+            g.enemies[0].hp = 1.;
+        }
+        place(&mut g, 0, 100.);
+        finish_volley(&mut g);
+        assert_eq!(g.players[&1].army.kills, u32::from(lethal));
+        if lethal {
+            g.enemies.clear();
+            enemy(&mut g, 1960.);
+        }
+        let impact = g.tick;
+        let mut hits = vec![];
+        for t in impact + 1..=impact + 420 {
+            g.tick = t;
+            let before = g.enemies[0].hp;
+            g.specialists();
+            if g.enemies[0].hp < before {
+                assert_eq!(before - g.enemies[0].hp, 12.);
+                hits.push(t);
+            }
+        }
+        let early_fast = hits
+            .windows(2)
+            .any(|p| p[1] < impact + 3 * HZ && (21..=22).contains(&(p[1] - p[0])));
+        assert_eq!(early_fast, learned && lethal, "{hits:?}");
+        let later: Vec<_> = hits
+            .windows(2)
+            .filter(|p| p[0] > impact + 3 * HZ)
+            .map(|p| p[1] - p[0])
+            .collect();
+        assert!(later.len() >= 3);
+        assert!(later.iter().all(|d| (42..=43).contains(d)), "{hits:?}");
+    }
+}
+
+#[test]
+fn heavy_agents_displace_and_hit_the_authored_area_only_with_the_right_cards() {
+    for (level, area) in [(0, false), (1, false), (3, false), (5, false), (0, true)] {
+        let mut g = fixture(3);
+        g.map.rects.clear();
+        give(&mut g, "orchestrator.wave.001", 1);
+        give(&mut g, "orchestrator.wave.043", level);
+        if area {
+            give(&mut g, "orchestrator.wave.044", 1);
+        }
+        enemy(&mut g, 1950.);
+        enemy(&mut g, 1955.);
+        g.enemies[1].y += 65.;
+        enemy(&mut g, 1955.);
+        g.enemies[2].y += 140.;
+        place(&mut g, 1, 100.);
+        assert_eq!(g.enemies[0].hp, 9955.);
+        let push = 14. * (1. + 0.3 * level as f32);
+        assert!((g.enemies[0].x - 1950. - push).abs() < 0.001);
+        assert_eq!(g.enemies[1].hp, if area { 9955. } else { 10000. });
+        assert_eq!(g.enemies[2].hp, 10000.);
+    }
+}
+
+#[test]
+fn sniper_boss_bonus_and_full_penetration_apply_to_real_targets() {
+    for (boss, level, pierce) in [
+        (false, 0, false),
+        (false, 3, false),
+        (true, 0, false),
+        (true, 1, false),
+        (true, 3, false),
+        (true, 3, true),
+    ] {
+        let mut g = fixture(3);
+        g.map.rects.clear();
+        give(&mut g, "orchestrator.wave.002", 1);
+        give(&mut g, "orchestrator.wave.045", level);
+        if pierce {
+            give(&mut g, "orchestrator.wave.046", 1);
+        }
+        for x in [1960., 2020., 2080.] {
+            enemy(&mut g, x);
+        }
+        g.enemies[0].boss = boss;
+        place(&mut g, 2, 100.);
+        finish_volley(&mut g);
+        let primary = 120. * if boss { 1. + 0.5 * level as f32 } else { 1. };
+        assert_eq!(g.enemies[0].hp, 10000. - primary);
+        for enemy in &g.enemies[1..] {
+            assert_eq!(enemy.hp, if pierce { 9880. } else { 10000. });
+        }
+    }
+}

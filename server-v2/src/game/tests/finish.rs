@@ -2411,6 +2411,44 @@ fn twin_returning_to_range_waits_for_the_shared_volley() {
 }
 
 #[test]
+fn twin_profiles_keep_their_distance_and_the_partner_outlives_the_parent() {
+    for (distance, expected) in [(150., -1), (325., 0), (490., 1)] {
+        let mut g = lab("dbtwins");
+        g.map.rects.clear();
+        g.players.get_mut(&1).unwrap().spawn([1800. + distance, 2050.]);
+        for (e, y) in g.enemies.iter_mut().zip([2020., 2080.]) {
+            [e.x, e.y] = [1800., y];
+        }
+        let partner = g.enemies[1].id;
+        for t in 1..=12 {
+            g.tick = t;
+            g.act_mobs();
+        }
+        for e in &g.enemies {
+            let dx = e.x - 1800.;
+            assert!(
+                match expected {
+                    -1 => dx < -2.,
+                    1 => dx > 2.,
+                    _ => dx.abs() < 0.001,
+                },
+                "distance={distance}, {} moved {dx}",
+                e.art
+            );
+        }
+        let hp = g.enemies[0].hp;
+        g.enemies[0].impact(g.tick, 1, hp + 100., &mut g.journal);
+        g.split_mobs();
+        g.enemies.retain(|e| e.hp > 0.);
+        g.tick += 31 * HZ;
+        g.act_mobs();
+        assert_eq!(g.enemies.len(), 1);
+        assert_eq!(g.enemies[0].id, partner);
+        assert!(g.enemies[0].hp > 0.);
+    }
+}
+
+#[test]
 fn graph_vertex_is_stationary_links_locally_and_does_not_spawn_its_own_vertices() {
     let mut g = lab("graph");
     g.map.rects.clear();
