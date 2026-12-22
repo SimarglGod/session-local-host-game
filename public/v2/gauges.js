@@ -24,12 +24,12 @@ const Gauges=(()=>{
       ctx.beginPath();ctx.arc(x,y,r,-Math.PI/2,Math.PI*(2*a-0.5));ctx.strokeStyle=c;ctx.stroke();
     }
   }
-  function sync(s,p,msg){
+  function observe(s,p){
     const id=[s.session,p.id,p.class].join('/');
     const stock=p.class===1?p.missiles:p.class===0||p.class===7?p.ammo:p.kit.stock;
     if(id!==stamp){previous=p.aura;lastStock=stock;lit=0;direction='Поле';stamp=id;}
     if(p.aura!==previous)direction=p.aura>previous?'Расширение':'Сжатие';
-    previous=p.aura;receivedAt=performance.now();notice=Comms.hints(msg);
+    previous=p.aura;receivedAt=performance.now();
     if(stock>lastStock)lit=receivedAt+250;
     lastStock=stock;
   }
@@ -169,5 +169,5 @@ const Gauges=(()=>{
     if(foot)text(foot,132,84,12,foot.includes('⚠')?amber:muted);
     canvas.setAttribute('aria-label',notice);
   }
-  return {sync,paint};
+  return {observe,setNotice:msg=>{notice=Comms.hints(msg);},paint};
 })();

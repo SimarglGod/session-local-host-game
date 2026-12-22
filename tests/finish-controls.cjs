@@ -104,8 +104,42 @@ fs.mkdirSync(out,{recursive:true});
     const notice=await host.textContent('#controls .sheetNotice');
     assert.match(notice,/V · .*Q · Перенести/);
     await host.keyboard.up('Tab');
+    // Repeated real snapshots in one event-loop task must update the
+    // authoritative state without doing redundant DOM work.
+    const coalesced=await host.evaluate(()=>{
+      const old=paintHud,snapshot=state;
+      let paints=0;
+      paintHud=function(){paints++;return old();};
+      try{
+        for(let i=0;i<5;i++)update(snapshot);
+        const before=paints;
+        flushHud();
+        return {before,after:paints,same:state===snapshot,tick:state.tick};
+      }finally{paintHud=old;}
+    });
+    assert.equal(coalesced.before,0);
+    assert.equal(coalesced.after,1);
+    assert.ok(coalesced.same);
+    // An obsolete socket may finish delivering an event after reconnect.
+    // It may not erase the new session, schedule another connection or
+    // attempt to decode its obsolete base.
+    const old=await host.evaluate(()=>{
+      window.oldControlSocket=ws;
+      const saved={id:me.id,session:state.session,tick:state.tick};
+      ws.close();
+      return saved;
+    });
+    await host.waitForFunction(saved=>ws!==window.oldControlSocket&&ws.readyState===WebSocket.OPEN&&
+      me?.id===saved.id&&state.session===saved.session&&state.tick>saved.tick,old);
+    const stale=await host.evaluate(()=>{
+      const current=ws,saved=state;
+      window.oldControlSocket.onclose();
+      window.oldControlSocket.onmessage({data:new ArrayBuffer(0)});
+      return {same:state===saved&&ws===current,ready:ws.readyState,reconnect:reconnectTimer};
+    });
+    assert.deepEqual(stale,{same:true,ready:1,reconnect:0});
     assert.deepEqual(errors,[]);
-    fs.writeFileSync(join(out,'controls.json'),JSON.stringify({before,menu,help,stopped,notice,bindings:await host.evaluate(()=>JSON.parse(localStorage.getItem('v2.bindings')))},null,2)+'\n');
+    fs.writeFileSync(join(out,'controls.json'),JSON.stringify({before,menu,help,stopped,notice,coalesced,stale,bindings:await host.evaluate(()=>JSON.parse(localStorage.getItem('v2.bindings')))},null,2)+'\n');
     console.log('PASS real co-op menu, conflict swap, class actions, chat, signal, blur and retained settings');
   }finally{await browser?.close();server.kill();}
 })().catch(err=>{console.error(err);process.exitCode=1;});

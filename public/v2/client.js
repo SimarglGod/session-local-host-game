@@ -5,6 +5,15 @@ const replay=query.has('replay');
 const encoder=new TextEncoder(),decoder=new TextDecoder();
 let decoded=0,packed=0,received=0;
 let ws,config,state,me,seq=0,fire=false,angle=0,lastSent=0,bytes=0,frames=0;
+let reconnectTimer=0,hudDirty=false,lastGaugeFrame=0;
+function reconnect(socket,delay){
+  if(ws!==socket)return;
+  clearTimeout(reconnectTimer);
+  reconnectTimer=setTimeout(()=>{
+    reconnectTimer=0;
+    if(ws===socket)connect();
+  },delay);
+}
 const keys=new Set();
 let cursorPixels=0;
 const guide=[
@@ -50,18 +59,26 @@ function command(op,extra={}){
 function connect(){
   // No command or paint may reuse the previous socket's base. A welcome
   // has maps, but no selected map or session until the first full snapshot.
+  clearTimeout(reconnectTimer);reconnectTimer=0;
   state=null;
   me=null;
+  hudDirty=false;
   clearInput();
-  ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws');
-  ws.binaryType='arraybuffer';
-  ws.onopen=()=>send({v:8,delta:true,lz4:true,front_tables:true,shot_tables:true,shape_runs:true,binary_shots:true,binary_front_rows:true,binary_aftershocks:true,binary_full_shots:true,binary_full_fronts:true,token:sessionStorage.getItem('v2.token')});
-  ws.onclose=()=>{
+  const socket=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws');
+  ws=socket;
+  socket.binaryType='arraybuffer';
+  socket.onopen=()=>{
+    if(ws!==socket)return;
+    send({v:8,delta:true,lz4:true,front_tables:true,shot_tables:true,shape_runs:true,binary_shots:true,binary_front_rows:true,binary_aftershocks:true,binary_full_shots:true,binary_full_fronts:true,token:sessionStorage.getItem('v2.token')});
+  };
+  socket.onclose=()=>{
+    if(ws!==socket)return;
     clearInput();
     status('Восстанавливаем соединение…');
-    setTimeout(connect,1100);
+    reconnect(socket,1100);
   };
-  ws.onmessage=e=>{
+  socket.onmessage=e=>{
+    if(ws!==socket)return;
     const arrived=performance.now();
     bytes+=e.data.byteLength;
     let packet;
@@ -72,38 +89,38 @@ function connect(){
       received++;
       packet=decodeSnapshot(data,decoder);
     }
-    catch(error){console.warn('Snapshot decoding failed',error);ws.close();return;}
+    catch(error){console.warn('Snapshot decoding failed',error);socket.close();return;}
     if(packet.op==='lab_report'){Lab.save(packet);return;}
     if(packet.op==='error'){
       if(packet.code==='expired'){sessionStorage.removeItem('v2.token');return;}
       if(['version','full','in_progress'].includes(packet.code)){
-        ws.onclose=null;
-        if(packet.code==='in_progress'||packet.code==='full')setTimeout(connect,5000);
+        socket.onclose=null;
+        if(packet.code==='in_progress'||packet.code==='full')reconnect(socket,5000);
       }
       if(packet.code==='duplicate'){status('Ожидаем освобождения подключения…');return;}
       if(!['stale_session','invalid_input','paused'].includes(packet.code)){
         status(messages[packet.code]||packet.code);
-        if(config)setTimeout(()=>status(''),2200);
+        if(config)setTimeout(()=>{if(ws===socket&&socket.readyState===WebSocket.OPEN)status('');},2200);
       }
     }else if(packet.op==='welcome'){
       sessionStorage.setItem('v2.token',packet.token);
-      setup(packet);
+      setup(packet,socket);
     }else if(packet.op==='full'||packet.op==='delta'){
       const restoreAt=performance.now();
       const next=restoreSnapshot(state,packet,config.hz);
-      if(!next){console.warn('Snapshot base mismatch',state?.snapshot_id,packet.base_id);ws.close();return;}
+      if(!next){console.warn('Snapshot base mismatch',state?.snapshot_id,packet.base_id);socket.close();return;}
       const restored=performance.now();
       update(next);
       cost.decode.push(restoreAt-arrived);
       cost.restore.push(restored-restoreAt);
-      cost.hud.push(performance.now()-restored);
+
       const live=next.phase==='practice'&&!next.paused;
       if(live&&lastActive)cost.gap.push(arrived-lastActive);
       lastActive=live?arrived:0;
     }
   };
 }
-async function setup(packet){
+async function setup(packet,socket=null){
   if(config?.token!==packet.token || config?.id!==packet.id) measuredSession=null;
   config=packet;
   Lab.setup(packet);
@@ -111,8 +128,10 @@ async function setup(packet){
   $('mapChoice').replaceChildren(...Object.entries(config.maps).map(([id,m])=>new Option(m.title,id)));
   status('');
   document.querySelectorAll('.duration').forEach(el=>el.textContent=packet.limit/packet.hz);
-  await Scene.init(config);
+  await Scene.init(packet);
+  if(socket&&ws!==socket)return;
   const manifest=await (await fetch('/assets/sprites.json')).json();
+  if(socket&&ws!==socket)return;
   $('classes').replaceChildren(...config.classes.map((key,i)=>{
     const button=document.createElement('button');
     button.className='slot';
@@ -167,15 +186,17 @@ function meter(id,label,health,max){
   el.style.setProperty('--hp',health/max*100+'%');
 }
 function update(next){
+  const applyAt=performance.now();
   const reset=next.session!==state?.session;
+  const phaseChanged=next.phase!==state?.phase||next.paused!==state?.paused;
+  const previous=me;
   state=next;
   config.map=config.maps[state.map_id];
-  document.querySelector('.mode').textContent=config.map.title+' · '+modes[state.mode];
   me=state.players.find(p=>p.id===config.id);
   if(reset||next.paused||next.phase!=='practice')clearInput();
   if(reset){
     seq=0;
-    lastFrame=0;
+    lastFrame=lastGaugeFrame=0;
     // Discard the incomplete interval and frame timings across sockets.
     // Keep completed samples on a resume, even after the last combat tick.
     lastActive=0;
@@ -192,11 +213,31 @@ function update(next){
     measuredAt=performance.now();
   }
   Comms.receive(state,reset);seq=Math.max(seq,me.ack);
+  if(state.phase!=='lobby')Gauges.observe(state,me);
+  if(reset||state.phase==='lobby'||me.id!==state.host||state.mode!=='sandbox'||state.phase!=='practice')$('sandbox').hidden=true;
+  const urgent=reset||phaseChanged||replay||state.phase!=='practice'||
+    previous?.class!==me.class||!!(previous?.hp>0)!==!!(me.hp>0);
+  if(urgent&&!(me.hp>0&&state.phase==='practice'))$('gauges').hidden=true;
+  hudDirty=true;
+  cost.apply.push(performance.now()-applyAt);
+  // Accept every authoritative packet immediately, including delta bases.
+  // Continuous HUD DOM work is coalesced to at most one paint per animation
+  // frame. Phase changes and menus remain synchronous for control clarity.
+  if(urgent)flushHud();
+}
+function flushHud(){
+  if(!hudDirty||!state||!me)return;
+  hudDirty=false;
+  const at=performance.now();
+  paintHud();
+  cost.hud.push(performance.now()-at);
+}
+function paintHud(){
+  document.querySelector('.mode').textContent=config.map.title+' · '+modes[state.mode];
   const waiting=state.phase==='lobby';
   $('pause').hidden=state.phase!=='practice'||state.players.length!==1||replay;
   $('pause').textContent=state.paused?'Продолжить':'Пауза';
   $('paused').hidden=!state.paused;
-  if(reset||waiting||me.id!==state.host||state.mode!=='sandbox'||state.phase!=='practice')$('sandbox').hidden=true;
   document.body.classList.toggle('waiting',waiting);
   G.render.canvas.hidden=waiting;
   $('lobby').hidden=!waiting;
@@ -262,7 +303,7 @@ function update(next){
     ? 'Повышенный входящий урон '+secs(me.stats.vulnerable_until)+' с' : '';
   if(marked)$('hint').textContent+=' · '+marked;
   if(vulnerable)$('hint').textContent+=' · '+vulnerable;
-  Gauges.sync(state,me,$('hint').textContent);
+  Gauges.setNotice($('hint').textContent);
   if(me.gauges && me.hp>0 && state.phase==='practice'){
     const alerts=[];
     if(me.kit.confirm>state.tick)alerts.push('Сервер отключит здания на 30 с. Ещё раз X для демонтажа');
@@ -379,7 +420,7 @@ setInterval(()=>{if(performance.now()-lastSent>25)input();},16);
 let lastFrame=0;
 const samples=[],historySeconds=[],benchLog=[];
 const benchmark=query.has('bench');
-const cost={gap:[],decode:[],restore:[],hud:[],render:[],gauges:[],frame:[]};
+const cost={gap:[],decode:[],restore:[],apply:[],hud:[],render:[],gauges:[],frame:[]};
 let lastActive=0;
 function distribution(values){
   if(!values.length)return null;
@@ -401,9 +442,15 @@ function exportStats(){
   setTimeout(()=>URL.revokeObjectURL(link.href),2000);
 }
 function draw(t){
-  const before=performance.now();
-  Gauges.paint(t,state,me,config?.hz,ws?.readyState===WebSocket.OPEN&&!replay);
-  if(state?.phase==='practice')cost.gauges.push(performance.now()-before);
+  flushHud();
+  // The chosen FPS limit applies to both canvases. Gauges still interpolate
+  // from real arrivals and game time, rather than advancing by paint count.
+  if(!lastGaugeFrame||t-lastGaugeFrame>=Scene.frameInterval){
+    const before=performance.now();
+    Gauges.paint(t,state,me,config?.hz,ws?.readyState===WebSocket.OPEN&&!replay);
+    if(state?.phase==='practice')cost.gauges.push(performance.now()-before);
+    lastGaugeFrame=t;
+  }
   if(state && state.phase!=='lobby' && t-lastFrame>=Scene.frameInterval){
     const paintAt=performance.now();
     Scene.paint(config,state,me);

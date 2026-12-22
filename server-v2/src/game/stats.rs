@@ -265,16 +265,14 @@ impl Player {
     }
     pub(super) fn recovery_part(&self, base: f32) -> f32 {
         base * if self.dir != [0., 0.] {
-                1. + self.stats.tonic.moving
-            } else {
-                1.
-            }
-            * if self.deploy.triple && self.barriers.contains(Source::Shift) {
-                3.
-            } else {
-                1.
-            }
-            * (1. + self.kit.regen + self.w(13))
+            1. + self.stats.tonic.moving
+        } else {
+            1.
+        } * if self.deploy.triple && self.barriers.contains(Source::Shift) {
+            3.
+        } else {
+            1.
+        } * (1. + self.kit.regen + self.w(13))
             * (1. - 0.3 * self.w(14))
             * (1. + self.l(10))
     }
@@ -426,9 +424,11 @@ impl Game {
                 p.stats.score.healed += f64::from(row.amount);
             }
             if self.journal.trace.is_some() {
-                self.journal.detail(json!({"tick":self.tick,"kind":"support_heal","owner":row.owner,
+                self.journal.detail(
+                    json!({"tick":self.tick,"kind":"support_heal","owner":row.owner,
                     "executor":row.executor,"target":row.recipient,"target_kind":row.recipient_kind,
-                    "source":row.source,"amount":row.amount}));
+                    "source":row.source,"amount":row.amount}),
+                );
             }
         }
         self.journal.healing = healing;
@@ -447,9 +447,11 @@ impl Game {
                 p.stats.score.absorbed += f64::from(row.amount);
             }
             if self.journal.trace.is_some() {
-                self.journal.detail(json!({"tick":self.tick,"kind":"support_absorbed","owner":provider,
+                self.journal.detail(
+                    json!({"tick":self.tick,"kind":"support_absorbed","owner":provider,
                     "target":row.recipient,"target_kind":row.recipient_kind,"source":row.source,
-                    "amount":row.amount}));
+                    "amount":row.amount}),
+                );
             }
         }
         self.journal.absorption = absorption;

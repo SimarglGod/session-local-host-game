@@ -788,14 +788,8 @@ impl Game {
                     b.building.boost = t + 4 * HZ;
                 }
                 let recipient = b.id;
-                self.journal.credit_heal(
-                    id,
-                    units[i].id,
-                    recipient,
-                    "unit",
-                    "station",
-                    amount,
-                );
+                self.journal
+                    .credit_heal(id, units[i].id, recipient, "unit", "station", amount);
                 units[i].building.work += amount / 100.;
             }
         }
@@ -838,8 +832,14 @@ impl Game {
                             s.building.boost = t + HZ;
                         }
                         let gain = combat::heal(&mut s.hp, s.max_hp, 4. * w(68));
-                        self.journal
-                            .credit_heal(id, interceptor, s.id, "unit", "interceptor", gain);
+                        self.journal.credit_heal(
+                            id,
+                            interceptor,
+                            s.id,
+                            "unit",
+                            "interceptor",
+                            gain,
+                        );
                     }
                     for ally in self
                         .players

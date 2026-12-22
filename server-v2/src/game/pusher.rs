@@ -1219,8 +1219,10 @@ mod tests {
             };
             let path = &table["paths"][read(0) as usize];
             let size = &table["sizes"][read(1) as usize];
-            fronts.push(json!({"start":read(2),"id":path[0],"owner":path[1],"circle":path[2],
-                "origin":path[3],"angle":path[4],"d":size[0],"width":size[1]}));
+            fronts.push(
+                json!({"start":read(2),"id":path[0],"owner":path[1],"circle":path[2],
+                "origin":path[3],"angle":path[4],"d":size[0],"width":size[1]}),
+            );
         }
         let field = message["field"].as_object_mut().unwrap();
         field.remove("front_table");

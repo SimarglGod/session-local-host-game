@@ -496,7 +496,11 @@ mod contact_tests {
             .collect();
         let total: f64 = credits.iter().map(|r| r["amount"].as_f64().unwrap()).sum();
         assert!((total - 92.).abs() < 0.001);
-        assert!(credits.iter().any(|r| r["target"] == 700 && r["owner"] == 3));
+        assert!(
+            credits
+                .iter()
+                .any(|r| r["target"] == 700 && r["owner"] == 3)
+        );
         g.scoreboard();
         for (i, expected) in wanted.into_iter().enumerate() {
             assert!((g.players[&(i as u32 + 1)].stats.score.absorbed - expected).abs() < 0.001);
