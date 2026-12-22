@@ -65,6 +65,7 @@ fs.mkdirSync(out,{recursive:true});
         fs.writeFileSync(join(out,'failure.json'),JSON.stringify({case:c,diagnostic},null,2));
         throw error;
       }
+      assert.ok(await page.evaluate(()=>me.gauges.cap>0&&me.ammo<=me.gauges.cap),'actual HUD magazine capacity');
       data[c.label]=await page.evaluate(()=>visualPaint);
       await page.screenshot({path:join(out,c.label+'.png')});
     }

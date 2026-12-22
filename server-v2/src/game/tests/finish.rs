@@ -1286,7 +1286,9 @@ fn restored_profiles_webgl_replay_uses_actual_server_casts() {
         g.enemies[0].x = 1800.;
         g.enemies[0].y = 2050.;
         g.enemies[0].speed = 0.;
-        g.players.get_mut(&1).unwrap().spawn([2160., 2050.]);
+        let player = g.players.get_mut(&1).unwrap();
+        player.spawn([2160., 2050.]);
+        player.read_gauges(g.tick);
         g.scenario.as_mut().unwrap().attack = Some(0);
         g
     }
@@ -1315,6 +1317,10 @@ fn restored_profiles_webgl_replay_uses_actual_server_casts() {
         let mut g = scene(key);
         g.tick = 1;
         g.act_mobs();
+        for t in 2..=7 {
+            g.tick = t;
+            g.projectiles();
+        }
         capture(&g, key, key, "bullet");
     }
     let mut g = scene("phantom");
@@ -1323,6 +1329,11 @@ fn restored_profiles_webgl_replay_uses_actual_server_casts() {
     capture(&g, "phantom", "phantom-ghost", "spectral");
     g.tick = 1 + (2.6 * HZ as f32).ceil() as u32;
     g.act_mobs();
+    let cast = g.tick;
+    for t in cast + 1..=cast + 6 {
+        g.tick = t;
+        g.projectiles();
+    }
     capture(&g, "phantom", "phantom-solid", "bullet");
     for (key, cue) in [
         ("filter", "dsp_filter"),
