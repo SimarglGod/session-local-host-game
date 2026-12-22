@@ -107,6 +107,90 @@ impl DefenseRoute {
             self.free((a.0 + t * dx, a.1 + t * dy))
         })
     }
+    /// Offline controller: choose ordinary movement using only the public
+    /// snapshot, declared map geometry and a short visible trajectory forecast.
+    pub fn dodge_direction(
+        &self,
+        state: &Value,
+        pos: (f32, f32),
+        desired: (f32, f32),
+        speed: f32,
+    ) -> (f32, f32) {
+        let n = |v: &Value, k: &str| v[k].as_f64().unwrap_or_default() as f32;
+        let now = state["tick"].as_u64().unwrap() as u32;
+        let distance = |a: (f32, f32), b: (f32, f32)| (a.0 - b.0).hypot(a.1 - b.1);
+        let point = |v: &Value| (n(v, "x"), n(v, "y"));
+        let near = |key: &str, radius: f32| -> Vec<&Value> {
+            state[key]
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter(|v| distance(point(v), pos) <= radius + n(v, "r"))
+                .collect()
+        };
+        let shots = near("bullets", 360.);
+        let threats = near("threats", 360.);
+        let enemies = near("enemies", 240.);
+        let mut best = (f32::INFINITY, (0., 0.));
+        for i in 0..=16 {
+            let a = i as f32 * std::f32::consts::TAU / 16.;
+            let dir = if i == 16 {
+                (0., 0.)
+            } else {
+                (a.cos(), a.sin())
+            };
+            let mut end = pos;
+            let mut cost = 0.;
+            for dt in (4..=28).step_by(4) {
+                let step = speed * 4. / 64.;
+                let x = (end.0 + dir.0 * step, end.1);
+                if self.clear(end, x) {
+                    end = x;
+                }
+                let y = (end.0, end.1 + dir.1 * step);
+                if self.clear(end, y) {
+                    end = y;
+                }
+                let at = now + dt;
+                for t in &threats {
+                    let active = t["active"].as_u64().unwrap() as u32;
+                    let fade = t["fade"].as_u64().unwrap() as u32;
+                    let until = active.saturating_sub(at);
+                    if at < fade && until <= 38 {
+                        let space = distance(end, point(t)) - BODY - n(t, "r");
+                        cost += (24. - space).max(0.) * if until == 0 { 14. } else { 0.35 };
+                    }
+                }
+                for b in &shots {
+                    if b["kind"] != "hostile" || at >= b["expires"].as_u64().unwrap() as u32 {
+                        continue;
+                    }
+                    let seconds = dt as f32 / 64.;
+                    let at = (
+                        n(b, "x") + n(b, "vx") * seconds,
+                        n(b, "y") + n(b, "vy") * seconds,
+                    );
+                    let space = distance(end, at) - BODY - n(b, "r");
+                    cost += (18. - space).max(0.) * if space < 0. { 7. } else { 1. };
+                }
+                for enemy in &enemies {
+                    if n(enemy, "hp") > 0. {
+                        let space = distance(end, point(enemy)) - BODY - n(enemy, "r");
+                        cost += (10. - space).max(0.) * 1.5;
+                    }
+                }
+            }
+            cost += distance(end, desired) * 0.25;
+            if dir != (0., 0.) {
+                cost += 1.;
+            }
+            if cost < best.0 {
+                best = (cost, dir);
+            }
+        }
+        best.1
+    }
+
     pub fn waypoint(&self, pos: (f32, f32)) -> Option<(f32, f32)> {
         let cell = self.index(pos);
         let x = cell % self.width;

@@ -873,6 +873,17 @@ fn campaign(
         .map_or(0, |v| v.parse::<u32>().expect("invalid guard variant"));
     assert!(guard_variant <= 2);
     let routed_guard = guard_variant > 0 && map == "twin" && size >= 4;
+    let boss_dodge = std::env::var("SESSION_AUDIT_BOSS_DODGE").as_deref() == Ok("1");
+    let dodge_route = boss_dodge.then(|| {
+        let welcome = g.welcome(1);
+        let info = &welcome["maps"][map];
+        let first = &info["devs"][0];
+        let goal = (
+            first[1].as_f64().unwrap() as f32,
+            first[2].as_f64().unwrap() as f32,
+        );
+        audit_route::DefenseRoute::new(info, goal)
+    });
     let route_map = routed_guard.then(|| g.welcome(1)["maps"][map].clone());
     let defense_routes = route_map.as_ref().map(|info| {
         let goals: Vec<_> = info["devs"]
@@ -1172,11 +1183,48 @@ fn campaign(
                 let dx = mx - x;
                 let dy = my - y;
                 let d = dx.hypot(dy).max(if guard || cleanup { 48. } else { 1. });
+                let (dx, dy) = if wave % 4 == 0
+                    && p.hp > 0.
+                    && let Some(route) = &dodge_route
+                {
+                    if !guard && nearest.is_some() {
+                        let role_row = &view["players"][i];
+                        let range = if role == "context" {
+                            (role_row["aura"].as_f64().unwrap_or(100.) as f32 * 0.72)
+                                .clamp(82., 180.)
+                        } else {
+                            210.
+                        };
+                        let distance = (x - tx).hypot(y - ty).max(1.);
+                        let radial = ((x - tx) / distance, (y - ty) / distance);
+                        let desired = (
+                            tx + radial.0 * range - radial.1 * 35.,
+                            ty + radial.1 * range + radial.0 * 35.,
+                        );
+                        if route.clear((x, y), desired) {
+                            (mx, my) = desired;
+                        }
+                    }
+                    let speed = match role {
+                        "context" => 252.,
+                        "spammer" => 240.,
+                        "autocomplete" => 245.,
+                        // Compiler's channeling has an intentional walk penalty.
+                        "compiler" => 40.,
+                        "orchestrator" => 272.,
+                        "deployer" => 218.,
+                        "pusher" => 232.,
+                        _ => 238.,
+                    };
+                    route.dodge_direction(&view, (x, y), (mx, my), speed)
+                } else {
+                    (dx / d, dy / d)
+                };
                 let builder = matches!(role, "deployer" | "orchestrator");
                 let input = Command::Input {
                     seq,
-                    dx: dx / d,
-                    dy: dy / d,
+                    dx,
+                    dy,
                     angle: (ty - y).atan2(tx - x),
                     cursor: if builder {
                         130.
@@ -1281,6 +1329,7 @@ fn campaign(
         "projects":g.run.projects,"votes":votes,"purchases":purchases,"choices":choices,"objective_hp":goals});
         result["routed_guard"] = json!(routed_guard);
         result["guard_variant"] = json!(guard_variant);
+        result["boss_dodge"] = json!(boss_dodge);
         result["compiler_infinite"] = json!({"offered":infinite_offers,"chosen":infinite_choices});
         if std::env::var_os("SESSION_AUDIT_VOLLEY_SUMMARY").is_some() {
             let cards: serde_json::Map<String, Value> = final_state["players"]

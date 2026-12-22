@@ -2572,7 +2572,7 @@ fn survey_exam_contiguous_groups_on_real_maps() {
 
     let seconds =
         std::env::var("EXAM_ROUTE_SECONDS").map_or(22, |value| value.parse::<u32>().unwrap());
-    assert!((22..=70).contains(&seconds));
+    assert!((22..=180).contains(&seconds));
     let mut cases = vec![];
     for map in ["campus", "twin", "complex"] {
         for (i, class) in CLASSES.iter().enumerate() {
