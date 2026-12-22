@@ -104,6 +104,7 @@ impl Tonic {
 #[derive(Default)]
 pub(super) struct Condition {
     until: u32,
+    drug_boss: bool,
     slow: f32,
     viral: [f32; 3],
     virus_until: u32,
@@ -125,6 +126,13 @@ pub(super) struct Condition {
     weak: f32,
     vulnerable: f32,
 }
+// Linear to a 50% reduction, then approach the per-role limit smoothly.
+// A stronger dose remains valuable without freezing ordinary or boss AI.
+fn drug_reduction(value: f32, boss: bool) -> f32 {
+    let extra = (value - 0.5).max(0.);
+    let tail = if boss { 0.1 } else { 0.3 };
+    value.min(0.5) + tail * extra / (tail + extra)
+}
 impl Condition {
     pub fn interval(&self, t: u32, base: u32) -> u32 {
         (base as f32
@@ -134,7 +142,12 @@ impl Condition {
                 } else {
                     0.
                 })
-            * (1. + self.broad + if t < self.until { self.delay } else { 0. })) as u32
+            * (1. + self.broad)
+            / if t < self.until {
+                1. - drug_reduction(self.delay, self.drug_boss)
+            } else {
+                1.
+            }) as u32
     }
     pub fn healing(&self, t: u32) -> f32 {
         1. / (1. + self.broad)
@@ -169,7 +182,7 @@ impl Condition {
             0.
         }) * (1. - self.virus(t, 0))
             * if t < self.until {
-                1. / (1. + self.weak)
+                1. - drug_reduction(self.weak, self.drug_boss)
             } else {
                 1.
             }
@@ -177,7 +190,7 @@ impl Condition {
     pub fn mobility(&self, t: u32) -> f32 {
         (1. - self.virus(t, 1)) / (1. + self.broad)
             * if t < self.until {
-                1. / (1. + self.slow)
+                1. - drug_reduction(self.slow, self.drug_boss)
             } else {
                 1.
             }
@@ -967,6 +980,7 @@ impl Enemy {
     pub(super) fn drug(&mut self, p: &Player, now: u32, dose: f32) -> f32 {
         let w = |k| p.skill(k) as f32;
         let c = &mut self.condition;
+        c.drug_boss = self.boss;
         let left = c.until.saturating_sub(now);
         if left == 0 {
             c.start = now;
@@ -992,11 +1006,21 @@ impl Enemy {
         c.shield = base * 0.25 * w(30);
         c.healing = base * 0.15 * w(31);
         let rx = 1. + 2. * p.legend(7) as f32;
-        c.delay = base * 0.1 * (w(29) + w(33) * rx);
+        let nerve = if w(24) > 0. && w(25) > 0. {
+            w(33) * rx
+        } else {
+            0.
+        };
+        c.delay = base * 0.1 * (w(29) + nerve);
         let reagents = (24..=31).filter(|&k| w(k) > 0.).count();
+        let tissue = if w(26) > 0. && w(27) > 0. {
+            w(34)
+        } else {
+            0.
+        };
         1. + rx
             * (0.2 * p.legend(7) as f32 * f32::from(reagents >= 2)
-                + w(34) * 0.05 * ((now - c.start) as f32 / HZ as f32).min(4.))
+                + tissue * 0.05 * ((now - c.start) as f32 / HZ as f32).min(4.))
     }
     pub(super) fn mutate_enemy(&mut self, p: &Player, now: u32, rng: &mut StdRng) {
         let w = |k| p.skill(k) as f32;
@@ -1222,6 +1246,187 @@ mod tests {
             g.patcher();
         }
         assert!(g.field.needles.is_empty());
+    }
+
+    fn drug_target(g: &mut Game, key: &str) -> u32 {
+        let idx = campaign::roster()
+            .iter()
+            .position(|t| t.key == key)
+            .unwrap();
+        g.spawn_profile(idx, [1900., 2050.]);
+        let e = &mut g.enemies[0];
+        e.hp = 1000.;
+        e.max_hp = 1000.;
+        e.id
+    }
+
+    #[test]
+    fn patcher_wave_negative_drugs_change_actual_stride_and_hostile_rounds() {
+        for rank in [0, 1, 3, 5] {
+            for amplified in [false, true] {
+                if amplified && rank == 0 {
+                    continue;
+                }
+                let mut g = patcher_fixture();
+                patcher_card(&mut g, 24, rank);
+                patcher_card(&mut g, 25, rank);
+                patcher_card(&mut g, 32, u32::from(amplified));
+                let id = drug_target(&mut g, "reptiloid");
+                injection(&mut g, 1);
+                let amp = if amplified { 1.5 } else { 1. };
+                let expected_speed = 1. - drug_reduction(0.1 * rank as f32 * amp, false);
+                let expected_power = 1. - drug_reduction(0.08 * rank as f32 * amp, false);
+                let before_x = g.enemies[0].x;
+                g.tick += 1;
+                g.act_mobs();
+                let stride = before_x - g.enemies[0].x;
+                assert!(
+                    (stride - g.enemies[0].speed * expected_speed / HZ as f32).abs() < 0.001
+                );
+                fn hit(g: &mut Game, id: u32) -> f32 {
+                    let p = &g.players[&8];
+                    let before = p.hp;
+                    g.bullets.clear();
+                    g.bullets.push(Bullet {
+                        id: 10000,
+                        owner: id,
+                        kind: "hostile",
+                        x: p.x - 20.,
+                        y: p.y,
+                        r: 5.,
+                        vx: 520.,
+                        vy: 0.,
+                        expires: g.tick + HZ,
+                        ignore: None,
+                        flight: spam::Flight {
+                            power: 10.,
+                            ..Default::default()
+                        },
+                    });
+                    g.projectiles();
+                    before - g.players[&8].hp
+                }
+                g.players.get_mut(&8).unwrap().protection.immune_until = 0;
+                let active = hit(&mut g, id);
+                g.tick += 5 * HZ;
+                let expired = hit(&mut g, id);
+                assert!(expired > 0.);
+                assert!((active / expired - expected_power).abs() < 0.001);
+            }
+        }
+        // Very concentrated drugs have different soft limits for ordinary and boss targets.
+        assert!((drug_reduction(0.5, false) - 0.5).abs() < 0.0001);
+        assert!(drug_reduction(100., false) < 0.8);
+        assert!(drug_reduction(100., true) < 0.6);
+        assert!(drug_reduction(5., true) > drug_reduction(1., true));
+    }
+
+    #[test]
+    fn patcher_wave_corrosion_cytotoxin_shield_breaker_and_regen_change_actual_hits() {
+        for rank in [0, 1, 3, 5] {
+            let mut g = patcher_fixture();
+            for card in [26, 27, 30, 31] {
+                patcher_card(&mut g, card, rank);
+            }
+            drug_target(&mut g, "infinity");
+            g.enemies[0].motion.armor = Some(40.);
+            injection(&mut g, 1);
+            let e = &mut g.enemies[0];
+            e.hp = 500.;
+            e.protection.shield = 100.;
+            let armor = 40. * (1. - 0.15 * rank as f32);
+            let base = 1000. * (1. + 0.1 * rank as f32) / (100. + armor);
+            e.impact(g.tick, 8, 10., &mut g.journal);
+            assert!(
+                (100. - e.protection.shield - base * (1. + 0.25 * rank as f32)).abs() < 0.001
+            );
+            assert_eq!(e.hp, 500.);
+            e.protection.shield = 0.;
+            e.impact(g.tick, 8, 10., &mut g.journal);
+            assert!((500. - e.hp - base).abs() < 0.001);
+            let before = e.hp;
+            g.tick += 1;
+            g.act_mobs();
+            let heal = 1000. * 0.035 * (1. - 0.15 * rank as f32) / HZ as f32;
+            assert!((g.enemies[0].hp - before - heal).abs() < 0.001);
+        }
+    }
+
+    #[test]
+    fn patcher_wave_paralysis_is_actual_and_nerve_reaction_changes_real_cast_frequency() {
+        for rank in [0, 1, 3, 5] {
+            let mut g = patcher_fixture();
+            patcher_card(&mut g, 28, rank);
+            // 1000 actual independently seeded projectiles, not a direct RNG probe.
+            let mut paralyzed = 0;
+            for k in 0..1000 {
+                g.enemies.clear();
+                let t = 1 + k * 2 * HZ;
+                drug_target(&mut g, "reptiloid");
+                g.players.get_mut(&8).unwrap().ammo = 20;
+                injection(&mut g, t);
+                paralyzed += u32::from(g.enemies[0].status.stun > 0);
+            }
+            let expected = 100 * rank;
+            assert!(paralyzed.abs_diff(expected) <= if rank == 0 { 0 } else { 65 });
+        }
+        for (rank, nerve) in [
+            (0, false),
+            (1, false),
+            (3, false),
+            (5, false),
+            (0, true),
+            (3, true),
+        ] {
+            let mut g = patcher_fixture();
+            patcher_card(&mut g, 24, u32::from(nerve));
+            patcher_card(&mut g, 25, u32::from(nerve));
+            patcher_card(&mut g, 29, rank);
+            patcher_card(&mut g, 33, u32::from(nerve));
+            let id = drug_target(&mut g, "nudp");
+            injection(&mut g, 1);
+            g.enemies[0].speed = 0.;
+            let mut times = Vec::new();
+            for t in HZ..6 * HZ {
+                g.tick = t;
+                g.bullets.clear();
+                g.act_mobs();
+                if g.bullets.iter().any(|b| b.owner == id) {
+                    times.push(t);
+                    if times.len() == 2 {
+                        break;
+                    }
+                }
+            }
+            let interval = (2.2 * HZ as f32).ceil();
+            let reduction = drug_reduction(0.1 * (rank + u32::from(nerve)) as f32, false);
+            assert_eq!(times.len(), 2);
+            assert_eq!(times[1] - times[0], (interval / (1. - reduction)) as u32);
+        }
+    }
+
+    #[test]
+    fn patcher_wave_tissue_reaction_increases_only_later_direct_injection_damage() {
+        for learned in [false, true] {
+            let mut g = patcher_fixture();
+            patcher_card(&mut g, 26, 1);
+            patcher_card(&mut g, 27, 1);
+            patcher_card(&mut g, 34, u32::from(learned));
+            drug_target(&mut g, "reptiloid");
+            let initial = g.enemies[0].hp;
+            injection(&mut g, 1);
+            let first = initial - g.enemies[0].hp;
+            let before = g.enemies[0].hp;
+            injection(&mut g, 1 + 2 * HZ);
+            let second = before - g.enemies[0].hp;
+            assert!(first > 0.);
+            let multiplier = if learned { 1.1 } else { 1. };
+            assert!((second / first - multiplier).abs() < 0.001);
+            // After the reagent expires the accumulated reaction is gone.
+            let before = g.enemies[0].hp;
+            injection(&mut g, 1 + 7 * HZ);
+            assert!((before - g.enemies[0].hp - first).abs() < 0.001);
+        }
     }
 
     #[test]
