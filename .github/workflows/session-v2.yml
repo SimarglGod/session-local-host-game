@@ -99,6 +99,8 @@ jobs:
           name: Session-v2-Windows-telemetry
           path: |
             tests/_browser/v2/eight-contexts.json
+            tests/_browser/v2/eight-start-failure.json
+            tests/_browser/v2/eight-restart-failure.json
             tests/_browser/patcher-dose/dose-q.json
             tests/_browser/patcher-magazines/reload-hud.json
             tests/_browser/syserror/syserror-hud.json

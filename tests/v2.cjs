@@ -314,30 +314,44 @@ async function eightPages(url,separate=false,shaped=null){
     await Promise.all(pages.map(page=>page.waitForFunction(()=>state.players.length===8&&state.players.every(p=>p.ready&&p.online))));
     const host=pages[(await Promise.all(pages.map(p=>p.isVisible('#start')))).indexOf(true)];
     console.log('Ready:',browsers.length,'processes, eight clients with WebGL2');
-    try {
-      // The button sends a WebSocket command; no navigation is expected.
-      // Under eight software-rendered clients Playwright can time out after
-      // dispatching the real click while waiting for a navigation checkpoint.
-      await host.locator('#start').click({noWaitAfter:true,timeout:15000});
-    } catch(err) {
-      if(err.name!=='TimeoutError')throw err;
-      const started=await host.evaluate(()=>state?.phase==='practice'&&state.players.length===8);
-      if(!started)throw err;
-      console.warn('Start click dispatched; room already in practice despite navigation timeout');
-    }
-    await Promise.all(pages.map(async(page,i)=>{
+    // Arm the eight independent observers before the real Start click.
+    // On a software renderer the click can return much later than the
+    // authoritative phase change; do not make every client wait on that.
+    const entered=Promise.all(pages.map(async(page,i)=>{
       try{
         await page.waitForFunction(role=>state?.phase==='practice' && state.players.length===8 &&
           me?.class===role && me.online && G.render.inst>0,i,ready);
+        await page.keyboard.down('KeyA');
+        await page.waitForFunction(role=>me?.class===role&&me.ack>0,i,ready);
+        await page.keyboard.up('KeyA');
       }catch(err){
         console.error('Client',i,await page.evaluate(()=>({phase:state?.phase,tick:state?.tick,players:state?.players.length,
           status:document.getElementById('status').textContent,mode:G.render.mode,instances:G.render.inst})));
         throw err;
       }
-      await page.keyboard.down('KeyA');
-      await page.waitForFunction(role=>me?.class===role&&me.ack>0,i,ready);
-      await page.keyboard.up('KeyA');
     }));
+    const launch=async()=>{
+      try{
+        await host.locator('#start').click({noWaitAfter:true,timeout:15000});
+      }catch(err){
+        if(err.name!=='TimeoutError')throw err;
+        const started=await host.evaluate(()=>state?.phase==='practice'&&state.players.length===8);
+        if(!started)throw err;
+        console.warn('Start click dispatched; room already in practice despite navigation timeout');
+      }
+    };
+    try{
+      await Promise.all([entered,launch()]);
+    }catch(error){
+      const reports=await Promise.allSettled(pages.map(page=>page.evaluate(()=>({
+        session:state?.session,phase:state?.phase,tick:state?.tick,role:me?.class,id:me?.id,
+        ack:me?.ack,online:state?.players.map(p=>[p.id,p.online]),readyState:ws?.readyState,
+        resumes,status:document.querySelector('#status').textContent,mode:G.render.mode,
+        instances:G.render.inst,recent:historySeconds.slice(-2)
+      }))));
+      fs.writeFileSync(join(out,'eight-start-failure.json'),JSON.stringify({dropped,reports},null,2)+'\n');
+      throw error;
+    }
     let liveSession=await host.evaluate(()=>state.session);
     if(density){
       await host.evaluate(([count,active])=>command('scenario',{case:{
