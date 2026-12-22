@@ -188,23 +188,27 @@ impl Game {
             "without-both" => (true, true),
             _ => return None,
         };
-        let rows: Vec<_> = self.players.values_mut().map(|p| {
-            let before = [
-                p.kit.mutation_damage,
-                p.kit.mutation_rate,
-                p.kit.mutation_haste,
-            ];
-            if damage {
-                p.kit.mutation_damage = 0.;
-            }
-            if cadence {
-                p.kit.mutation_rate = 0.;
-                p.kit.mutation_haste = 0.;
-            }
-            json!({"id":p.id,"class":p.class,"mutations":p.kit.mutations,"before":before,
+        let rows: Vec<_> = self
+            .players
+            .values_mut()
+            .map(|p| {
+                let before = [
+                    p.kit.mutation_damage,
+                    p.kit.mutation_rate,
+                    p.kit.mutation_haste,
+                ];
+                if damage {
+                    p.kit.mutation_damage = 0.;
+                }
+                if cadence {
+                    p.kit.mutation_rate = 0.;
+                    p.kit.mutation_haste = 0.;
+                }
+                json!({"id":p.id,"class":p.class,"mutations":p.kit.mutations,"before":before,
                 "after":[p.kit.mutation_damage,p.kit.mutation_rate,p.kit.mutation_haste],
                 "other":[p.kit.mutation_hp,p.kit.armor,p.kit.regen,p.kit.speed]})
-        }).collect();
+            })
+            .collect();
         Some(json!({"mode":mode,"tick":self.tick,"players":rows}))
     }
 

@@ -23,7 +23,20 @@ $results = @(
     foreach ($group in @($rows | Group-Object -Property session, mode, map, quality)) {
       $all = @($group.Group)
       $active = @($all | Where-Object {$_.phase -eq 'practice' -and $_.visible -and !$_.paused})
-      $eight = @($active | Where-Object {$_.players -eq 8})
+      $rosterEight = @($active | Where-Object {$_.players -eq 8})
+      $knownOnline = @($active | Where-Object {
+        $null -ne $_.onlinePlayers -and $null -ne $_.onlineMin -and
+        $null -ne $_.socketOpen -and $null -ne $_.socketContinuous
+      })
+      $eight = @($knownOnline | Where-Object {
+        $_.players -eq 8 -and $_.onlinePlayers -eq 8 -and $_.onlineMin -eq 8 -and
+        $_.socketOpen -eq $true -and $_.socketContinuous -eq $true
+      })
+      $knownDisconnect = @($knownOnline | Where-Object {
+        $_.players -eq 8 -and ($_.onlinePlayers -lt 8 -or $_.onlineMin -lt 8 -or
+        $_.socketOpen -ne $true -or $_.socketContinuous -ne $true)
+      })
+      $allGap = @($active | Where-Object {$null -ne $_.activeGapMs} | ForEach-Object {$_.activeGapMs})
       $server = @($eight | Where-Object {$null -ne $_.server})
       $gap = @($eight | Where-Object {$null -ne $_.activeGapMs} | ForEach-Object {$_.activeGapMs})
       $sample = $all[0]
@@ -43,10 +56,14 @@ $results = @(
         quality = $sample.quality
         secondsMeasured = Sum-Seconds $all
         secondsVisibleInBattle = Sum-Seconds $active
+        onlineEvidence = if ($knownOnline.Count -eq 0) {'roster-only'} elseif ($knownOnline.Count -lt $active.Count) {'mixed'} else {'online-sampled'}
+        secondsVisibleInBattleRosterEight = Sum-Seconds $rosterEight
+        secondsVisibleInBattleWithKnownDisconnect = Sum-Seconds $knownDisconnect
         secondsVisibleInBattleWithEight = Sum-Seconds $eight
         fpsMedianInEightPlayerWindows = Percentile @($eight | ForEach-Object {$_.fps}) 0.5
         fpsP05InEightPlayerWindows = Percentile @($eight | ForEach-Object {$_.fps}) 0.05
         receiveGapP95InMs = Percentile $gap 0.95
+        receiveGapP95AllVisibleBattleInMs = Percentile $allGap 0.95
         hostP95MedianInMs = Percentile @($server | ForEach-Object {$_.server.tick_p95_us / 1000}) 0.5
         hostP99WorstWindowInMs = Percentile @($server | ForEach-Object {$_.server.tick_p99_us / 1000}) 1
         windowsWithHostDiagnostics = $server.Count

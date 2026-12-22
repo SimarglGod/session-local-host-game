@@ -7112,12 +7112,19 @@ fn offline_positive_mutation_offense_only_changes_exam_damage_and_cadence() {
         g.wave = 35;
         assert!(g.offline_exam_positive_mutation_offense(mode).is_none());
         g.wave = 36;
-        assert!(g.offline_exam_positive_mutation_offense("invalid").is_none());
+        assert!(
+            g.offline_exam_positive_mutation_offense("invalid")
+                .is_none()
+        );
         let report = g.offline_exam_positive_mutation_offense(mode).unwrap();
         assert_eq!(report["players"][0]["before"], json!([2., 3., 4.]));
         let p = &g.players[&1];
         assert_eq!(
-            [p.kit.mutation_damage, p.kit.mutation_rate, p.kit.mutation_haste],
+            [
+                p.kit.mutation_damage,
+                p.kit.mutation_rate,
+                p.kit.mutation_haste
+            ],
             wanted
         );
         assert_eq!(

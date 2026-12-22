@@ -6,6 +6,8 @@ const encoder=new TextEncoder(),decoder=new TextDecoder();
 let decoded=0,packed=0,received=0;
 let ws,config,state,me,seq=0,fire=false,angle=0,lastSent=0,bytes=0,frames=0;
 let reconnectTimer=0,hudDirty=false,lastGaugeFrame=0;
+// Roster slots survive disconnects; benchmark only observed online peers.
+let measuredOnlineMin=null,measuredSocketContinuous=false;
 function reconnect(socket,delay){
   if(ws!==socket)return;
   clearTimeout(reconnectTimer);
@@ -62,6 +64,8 @@ function connect(){
   clearTimeout(reconnectTimer);reconnectTimer=0;
   state=null;
   me=null;
+  measuredSocketContinuous=false;
+  measuredOnlineMin=null;
   hudDirty=false;
   clearInput();
   const socket=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws');
@@ -73,6 +77,7 @@ function connect(){
   };
   socket.onclose=()=>{
     if(ws!==socket)return;
+    measuredSocketContinuous=false;
     clearInput();
     status('Восстанавливаем соединение…');
     reconnect(socket,1100);
@@ -193,6 +198,8 @@ function update(next){
   state=next;
   config.map=config.maps[state.map_id];
   me=state.players.find(p=>p.id===config.id);
+  const online=next.players.filter(p=>p.online).length;
+  const socketOpen=!replay&&ws?.readyState===WebSocket.OPEN&&!!me?.online;
   if(reset||next.paused||next.phase!=='practice')clearInput();
   if(reset){
     seq=0;
@@ -202,6 +209,10 @@ function update(next){
     lastActive=0;
     for(const values of Object.values(cost))values.length=0;
     samples.length=0;
+    measuredOnlineMin=online;
+    // First interval after resuming is conservatively not counted as a
+    // continuously connected window; the lost time stays in disconnect evidence.
+    measuredSocketContinuous=socketOpen&&measuredSession!==next.session;
     if(measuredSession===next.session){
       resumes++;
     }else{
@@ -211,6 +222,9 @@ function update(next){
     }
     decoded=received=packed=frames=bytes=0;
     measuredAt=performance.now();
+  }else{
+    measuredOnlineMin=Math.min(measuredOnlineMin??online,online);
+    measuredSocketContinuous=measuredSocketContinuous&&socketOpen;
   }
   Comms.receive(state,reset);seq=Math.max(seq,me.ack);
   if(state.phase!=='lobby')Gauges.observe(state,me);
@@ -476,10 +490,13 @@ setInterval(()=>{
     const heap=performance.memory?.usedJSHeapSize??null;
     const objects=state.field.units.length+state.field.drones.length+state.field.fronts.length+state.field.echoes.length;
     const ms=Object.fromEntries(Object.entries(cost).map(([k,v])=>[k,distribution(v)]));
+    const onlinePlayers=state.players.filter(p=>p.online).length;
+    const socketOpen=!replay&&ws?.readyState===WebSocket.OPEN&&!!me?.online;
     historySeconds.push({seconds,resumes,ms,at:Date.now(),session:state.session,mode:state.mode,map:state.map_id,
       wave:state.wave,phase:state.phase,host:me?.id===state.host,visible:!document.hidden,
       activeGapMs:lastActive&&state.phase==='practice'&&!state.paused?Math.round(now-lastActive):null,server:timing??null,decodedBytesPerSecond:Math.round(decoded/seconds),packed,received,queue,heap,objects,quality:$('quality').value,tick:state.tick,paused:state.paused,fps:rate,low1:low,
-      bytesPerSecond:traffic,enemies:state.enemies.length,bullets:state.bullets.length,players:state.players.length});
+      bytesPerSecond:traffic,enemies:state.enemies.length,bullets:state.bullets.length,players:state.players.length,
+      onlinePlayers,onlineMin:Math.min(measuredOnlineMin??onlinePlayers,onlinePlayers),socketOpen,socketContinuous:measuredSocketContinuous&&socketOpen});
     if(benchmark){
       benchLog.push(historySeconds.at(-1));
       if(benchLog.length>9000)benchLog.shift();
@@ -495,6 +512,8 @@ setInterval(()=>{
       '\nShift + F3 · сохранить JSON';
   }
   measuredAt=now;
+  measuredOnlineMin=state?.players.filter(p=>p.online).length??null;
+  measuredSocketContinuous=!replay&&ws?.readyState===WebSocket.OPEN&&!!me?.online;
   for(const values of Object.values(cost))values.length=0;
   decoded=received=packed=0;bytes=0;frames=0;
 },1000);

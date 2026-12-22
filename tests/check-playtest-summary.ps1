@@ -7,6 +7,7 @@ try {
   function Row([int]$At, [string]$Phase, [bool]$Visible, [bool]$Paused, [int]$Players, [int]$Fps) {
     return @{
       seconds=1; at=$At; phase=$Phase; visible=$Visible; paused=$Paused; players=$Players; fps=$Fps
+      onlinePlayers=$Players; onlineMin=$Players; socketOpen=$true; socketContinuous=$true
       session=2; mode='campaign'; map='twin'; quality='high'; host=$true; resumes=1; activeGapMs=30
       server=@{tick_p95_us=800;tick_p99_us=1500}
     }
@@ -17,20 +18,40 @@ try {
     (Row 3 'practice' $true $true 8 1),
     (Row 4 'practice' $false $false 8 1),
     (Row 5 'practice' $true $false 7 20),
-    (Row 6 'shop' $true $false 8 3)
+    (Row 6 'shop' $true $false 8 3),
+    (Row 7 'practice' $true $false 8 9),
+    (Row 8 'practice' $true $false 8 8),
+    (Row 9 'practice' $true $false 8 7),
+    (Row 10 'practice' $true $false 8 6)
   )
+  # Same eight slots, but known loss of a peer (including a transient loss)
+  # or the observer's socket invalidates the eight-connected window.
+  $rows[6].onlinePlayers=7; $rows[6].onlineMin=7
+  $rows[7].onlineMin=7
+  $rows[8].socketOpen=$false; $rows[8].socketContinuous=$false
+  $rows[9].socketContinuous=$false
   $report=@{
     build='2.1.3 fixture';hz=64;me=1
     viewport=@(1920,1080);renderer='webgl2';scale=1;fpsLimit=60;benchLog=$rows
   }
   $report | ConvertTo-Json -Depth 8 | Set-Content -Encoding UTF8 (Join-Path $case 'session-2-384.json')
   $data = & (Join-Path $PackageRoot 'review-playtest.ps1') -Reports $case | ConvertFrom-Json
-  if (!$data.fullBench -or $data.secondsMeasured -ne 6 -or $data.secondsVisibleInBattle -ne 3 -or
+  if (!$data.fullBench -or $data.secondsMeasured -ne 10 -or $data.secondsVisibleInBattle -ne 7 -or
+      $data.onlineEvidence -ne 'online-sampled' -or $data.secondsVisibleInBattleRosterEight -ne 6 -or
+      $data.secondsVisibleInBattleWithKnownDisconnect -ne 4 -or
       $data.secondsVisibleInBattleWithEight -ne 2 -or $data.fpsMedianInEightPlayerWindows -ne 56 -or
       $data.windowsWithHostDiagnostics -ne 2 -or $data.hostP99WorstWindowInMs -ne 1.5) {
     throw ('Unexpected review result: ' + ($data | ConvertTo-Json -Depth 6))
   }
-  Write-Host 'PASS packaged reviewer separates two visible eight-player combat windows'
+  $legacyRows=@($rows | ForEach-Object {$r=$_.Clone();foreach ($field in @('onlinePlayers','onlineMin','socketOpen','socketContinuous')) {$r.Remove($field)}; $r})
+  $legacy=$report.Clone(); $legacy.benchLog=$legacyRows
+  $legacy | ConvertTo-Json -Depth 8 | Set-Content -Encoding UTF8 (Join-Path $case 'session-legacy.json')
+  $legacyData=@(& (Join-Path $PackageRoot 'review-playtest.ps1') -Reports $case | ConvertFrom-Json) | Where-Object {$_.report -eq 'session-legacy.json'}
+  if ($legacyData.onlineEvidence -ne 'roster-only' -or $legacyData.secondsVisibleInBattleRosterEight -ne 6 -or
+      $legacyData.secondsVisibleInBattleWithEight -ne 0 -or $legacyData.windowsWithHostDiagnostics -ne 0) {
+    throw ('Legacy roster-only report was counted as verified online: ' + ($legacyData | ConvertTo-Json -Depth 6))
+  }
+  Write-Host 'PASS packaged reviewer separates actual online, disconnected and legacy roster-only windows'
 } finally {
   Remove-Item -LiteralPath $case -Recurse -Force
 }

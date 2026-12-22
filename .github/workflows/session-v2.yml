@@ -116,6 +116,7 @@ jobs:
           name: Session-v2-Windows-telemetry
           path: |
             tests/_browser/v2/eight-contexts.json
+            tests/_browser/v2/online-window-witness.json
             tests/_browser/v2/eight-start-failure.json
             tests/_browser/v2/eight-restart-failure.json
             tests/_browser/v2/eight-restart-witness.json
@@ -222,6 +223,7 @@ jobs:
           name: Session-v2-Linux-telemetry
           path: |
             tests/_browser/v2/eight-processes.json
+            tests/_browser/v2/online-window-witness.json
             tests/_browser/v2/exam-audit.json
             tests/_browser/v2/exam-without-infinite.json
             tests/_browser/v2/exam-without-army-experience.json

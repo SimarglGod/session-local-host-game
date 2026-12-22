@@ -3719,7 +3719,11 @@ fn combined_reflection_prism_diagonals_and_emitter_keep_real_hits_and_one_decomp
             for ((id, raw), (old_id, old_raw)) in hits.iter().zip(before_hits) {
                 assert_eq!(id, old_id);
                 let hp = g.enemies.iter().find(|e| e.id == *id).unwrap().max_hp as f64;
-                let expected = if seen.insert(*id) { hp * 0.005 / 8. } else { 0. };
+                let expected = if seen.insert(*id) {
+                    hp * 0.005 / 8.
+                } else {
+                    0.
+                };
                 assert!((raw - old_raw - expected).abs() < 0.0001);
             }
             for (i, lost) in losses.iter().enumerate() {

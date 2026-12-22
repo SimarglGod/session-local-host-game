@@ -413,6 +413,54 @@ async function network(url){
   for(const c of [...team,resumed])c.ws.close();
   console.log('PASS 8 peers, unique classes, host permissions, resume, stale session, restart and lobby');
 }
+async function onlineMeasurementWindows(url){
+  const browser=await chromium.launch({headless:true,executablePath:process.env.SESSION_CHROMIUM||undefined,
+    args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+  const page=await browser.newPage({viewport:{width:960,height:620},acceptDownloads:true});
+  const peers=[];let resumed;
+  try{
+    const bench=new URL(url);bench.searchParams.set('bench','1');
+    await page.goto(bench.href);
+    await page.waitForFunction(()=>me?.id===1);
+    await page.locator('.slot').nth(0).click();
+    await page.waitForFunction(()=>me.class===0);
+    for(let i=1;i<8;i++){
+      const peer=await connect(url);peers.push(peer);
+      peer.send(1,'select',{class:peer.first.classes[i]});
+      peer.send(1,'ready',{value:true});
+    }
+    await page.click('#ready');
+    await page.waitForFunction(()=>state.players.length===8&&state.players.every(p=>p.online&&p.ready));
+    const ids=await page.evaluate(()=>state.players.map(p=>p.id));
+    await page.click('#start');
+    const sample=async(online,min,after=0)=>{
+      const h=await page.waitForFunction(([online,min,after])=>historySeconds.find(s=>s.at>after&&s.phase==='practice'&&
+        s.visible&&s.players===8&&s.onlinePlayers===online&&s.onlineMin===min&&s.socketOpen&&s.socketContinuous),
+        [online,min,after],{polling:100,timeout:15000});
+      try{return await h.jsonValue();}finally{await h.dispose();}
+    };
+    const before=await sample(8,8);
+    const guest=peers[0];guest.ws.close();
+    await page.waitForFunction(id=>state.players.length===8&&state.players.find(p=>p.id===id)?.online===false,guest.first.id);
+    // Deliberately keep this exact slot offline until a real observer has
+    // measured a window with seven connected peers, not seven slots.
+    const gap=await sample(7,7,before.at);
+    resumed=await connect(url,{v:8,token:guest.first.token});
+    assert.equal(resumed.first.id,guest.first.id);
+    const after=await sample(8,8,gap.at);
+    assert.deepEqual(await page.evaluate(()=>state.players.map(p=>p.id)),ids);
+    const downloaded=page.waitForEvent('download');
+    await page.evaluate(()=>exportStats());
+    const file=await downloaded;
+    const report=JSON.parse(fs.readFileSync(await file.path(),'utf8'));
+    for(const row of [before,gap,after])assert.ok(report.benchLog.some(s=>s.at===row.at&&s.onlinePlayers===row.onlinePlayers&&s.onlineMin===row.onlineMin));
+    fs.writeFileSync(join(out,'online-window-witness.json'),JSON.stringify({ids,before,gap,after},null,2)+'\n');
+    console.log('PASS exported online evidence 8 -> 7 -> 8 with eight unchanged slots');
+  }finally{
+    for(const peer of [...peers,...(resumed?[resumed]:[])])peer.ws.close();
+    await browser.close();
+  }
+}
 async function eightPages(url,separate=false,shaped=null){
   const density=shaped?Number(process.env.SESSION_SHAPED_TARGETS||0):0;
   const active=!!shaped&&process.env.SESSION_SHAPED_ACTIVE==='1';
@@ -581,7 +629,7 @@ async function eightPages(url,separate=false,shaped=null){
           if(start>0&&state.phase!=='practice')throw new Error('active sandbox ended before reconnect');
           const samples=historySeconds.filter(row=>row.server&&row.enemies>=expected&&row.tick>=start&&
             (!start||row.phase==='practice'&&row.bullets>=8));
-          return samples.length>=(start?3:1)&&samples.some(s=>s.packed&&s.fps>0&&s.players===8)
+          return samples.length>=(start?3:1)&&samples.some(s=>s.packed&&s.fps>0&&s.players===8&&s.onlinePlayers===8&&s.onlineMin===8&&s.socketOpen&&s.socketContinuous)
             ? {role:me.class,mode:G.render.mode,resumes,samples}:false;
           },[i,liveSession,active?Math.floor(density*0.8):density,battle?.[i].tick??0],ready);
         }catch(error){
@@ -597,7 +645,7 @@ async function eightPages(url,separate=false,shaped=null){
         try{return await sample.jsonValue();}finally{await sample.dispose();}
       }));
       for(const client of clients){
-        assert.ok(client.samples.length&&client.samples.some(s=>s.packed&&s.fps>0&&s.players===8));
+        assert.ok(client.samples.length&&client.samples.some(s=>s.packed&&s.fps>0&&s.players===8&&s.onlinePlayers===8&&s.onlineMin===8&&s.socketOpen&&s.socketContinuous));
       }
       fs.writeFileSync(join(out,separate?'eight-processes.json':'eight-contexts.json'),JSON.stringify({
         chromium:browsers[0].version(),processes:browsers.length,software:true,
@@ -1443,7 +1491,7 @@ async function visual(url){
         sandboxTargets:Number(process.env.SESSION_SHAPED_TARGETS||0),active:process.env.SESSION_SHAPED_ACTIVE==='1'
       },null,2)+'\n');
     } finally {await link.close();}
-  }]:process.env.SESSION_CONTEXT_DELTAS==='1'?[contextDeltas,deltas,mixedFrontFormats]:process.env.SESSION_EIGHT_PROCESSES==='1'?[cursorDash,observerHud,controlMissiles,controlSources,controlledConductor,inheritedCritical,returnElectric,fullAutomation,lastSignal,rewrittenElectric,autoRepeat,contextAura,contextSupport,contextSoloSupport,contextAbsolute,contextPusher,agentCombat,url=>eightPages(url,true)]:process.env.SESSION_EIGHT_CONTEXTS==='1'?[url=>eightPages(url)]:process.env.SESSION_SPECIALISTS==='1'?[specialists]:process.env.SESSION_MAPS_MODES==='1'?[mapsAndModes]:process.env.SESSION_SERIES_CUE==='1'?[seriesDivisionCue]:[cursorDash,observerHud,controlMissiles,controlSources,controlledConductor,inheritedCritical,returnElectric,fullAutomation,lastSignal,rewrittenElectric,autoRepeat,contextAura,contextSupport,contextSoloSupport,contextAbsolute,contextPusher,agentCombat,network,deltas,contextDeltas,mixedFrontFormats,mixedSession,specialists,mapsAndModes,visual,seriesDivisionCue,url=>eightPages(url,process.env.SESSION_ISOLATE_CLIENTS==='1')];
+  }]:process.env.SESSION_CONTEXT_DELTAS==='1'?[contextDeltas,deltas,mixedFrontFormats]:process.env.SESSION_EIGHT_PROCESSES==='1'?[cursorDash,observerHud,controlMissiles,controlSources,controlledConductor,inheritedCritical,returnElectric,fullAutomation,lastSignal,rewrittenElectric,autoRepeat,contextAura,contextSupport,contextSoloSupport,contextAbsolute,contextPusher,agentCombat,onlineMeasurementWindows,url=>eightPages(url,true)]:process.env.SESSION_EIGHT_CONTEXTS==='1'?[url=>eightPages(url)]:process.env.SESSION_SPECIALISTS==='1'?[specialists]:process.env.SESSION_MAPS_MODES==='1'?[mapsAndModes]:process.env.SESSION_SERIES_CUE==='1'?[seriesDivisionCue]:[cursorDash,observerHud,controlMissiles,controlSources,controlledConductor,inheritedCritical,returnElectric,fullAutomation,lastSignal,rewrittenElectric,autoRepeat,contextAura,contextSupport,contextSoloSupport,contextAbsolute,contextPusher,agentCombat,network,onlineMeasurementWindows,deltas,contextDeltas,mixedFrontFormats,mixedSession,specialists,mapsAndModes,visual,seriesDivisionCue,url=>eightPages(url,process.env.SESSION_ISOLATE_CLIENTS==='1')];
   for(const test of scenarios){
     const [server,url]=await boot();
     try {await test(url);} finally {server.kill();}

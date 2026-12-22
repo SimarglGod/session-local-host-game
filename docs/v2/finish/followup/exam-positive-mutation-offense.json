@@ -1,0 +1,3028 @@
+[
+  {
+    "policy": "baseline",
+    "mode": "natural",
+    "artifact_id": 17548793890,
+    "artifact_sha256": "20bfb7307863fd136cdc76b126cd2a55eaa9e1861f93d33a26b37a8406a6a91c",
+    "source_sha": "4b7b504ff4740d03ef0782caff305addefe0349a",
+    "natural_matches_prior_fields": [
+      "tick",
+      "wave",
+      "phase",
+      "wave_ticks",
+      "purchases",
+      "objective_hp",
+      "projects",
+      "kills"
+    ],
+    "identical_first35": true,
+    "opening_tick": 239229,
+    "opening_hp": 2340000.0,
+    "wave_ticks": [
+      5651,
+      7380,
+      9284,
+      3654,
+      9562,
+      11982,
+      14454,
+      2601,
+      11372,
+      14838,
+      18439,
+      2062,
+      8398,
+      10589,
+      13852,
+      2733,
+      4990,
+      6966,
+      8549,
+      1367,
+      4918,
+      6024,
+      7305,
+      426,
+      4152,
+      5578,
+      6979,
+      232,
+      4547,
+      5800,
+      7357,
+      474,
+      4185,
+      5541,
+      6988,
+      209
+    ],
+    "phase": "won",
+    "objective_hp": [
+      700.0,
+      700.0
+    ],
+    "seconds": 3.21875,
+    "casts": 4,
+    "mutation_offense": {
+      "mode": "natural",
+      "players": [
+        {
+          "after": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "before": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "class": 2,
+          "id": 1,
+          "mutations": 0,
+          "other": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "after": [
+            16.4775333404541,
+            15.971569061279297,
+            15.979568481445312
+          ],
+          "before": [
+            16.4775333404541,
+            15.971569061279297,
+            15.979568481445312
+          ],
+          "class": 0,
+          "id": 2,
+          "mutations": 29192,
+          "other": [
+            16.07756233215332,
+            15.943570137023926,
+            15.725586891174316,
+            7.802797317504883
+          ]
+        },
+        {
+          "after": [
+            0.006000000052154064,
+            0.014000000432133675,
+            0.009999999776482582
+          ],
+          "before": [
+            0.006000000052154064,
+            0.014000000432133675,
+            0.009999999776482582
+          ],
+          "class": 4,
+          "id": 3,
+          "mutations": 33,
+          "other": [
+            0.01600000075995922,
+            0.01600000075995922,
+            0.010000000707805157,
+            0.004999999888241291
+          ]
+        },
+        {
+          "after": [
+            10.217988014221191,
+            10.601959228515625,
+            10.359976768493652
+          ],
+          "before": [
+            10.217988014221191,
+            10.601959228515625,
+            10.359976768493652
+          ],
+          "class": 1,
+          "id": 4,
+          "mutations": 19185,
+          "other": [
+            10.293983459472656,
+            10.51196575164795,
+            10.7339506149292,
+            4.913008213043213
+          ]
+        },
+        {
+          "after": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "before": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "class": 3,
+          "id": 5,
+          "mutations": 0,
+          "other": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "after": [
+            12.5938138961792,
+            12.975785255432129,
+            13.149772644042969
+          ],
+          "before": [
+            12.5938138961792,
+            12.975785255432129,
+            13.149772644042969
+          ],
+          "class": 5,
+          "id": 6,
+          "mutations": 23760,
+          "other": [
+            12.74980354309082,
+            12.935789108276367,
+            12.705805778503418,
+            6.4238972663879395
+          ]
+        },
+        {
+          "after": [
+            0.02200000174343586,
+            0.03400000184774399,
+            0.01600000075995922
+          ],
+          "before": [
+            0.02200000174343586,
+            0.03400000184774399,
+            0.01600000075995922
+          ],
+          "class": 6,
+          "id": 7,
+          "mutations": 51,
+          "other": [
+            0.018000001087784767,
+            0.00800000037997961,
+            0.00800000037997961,
+            0.0060000005178153515
+          ]
+        },
+        {
+          "after": [
+            5.852049350738525,
+            5.984055519104004,
+            6.152063369750977
+          ],
+          "before": [
+            5.852049350738525,
+            5.984055519104004,
+            6.152063369750977
+          ],
+          "class": 7,
+          "id": 8,
+          "mutations": 10704,
+          "other": [
+            5.956053733825684,
+            5.856049537658691,
+            5.820047855377197,
+            3.040030002593994
+          ]
+        }
+      ],
+      "tick": 239229
+    },
+    "by_attack": [
+      {
+        "absorbed_shield": 0.0,
+        "attack": "bullet",
+        "executor_ids": 196,
+        "hits": 392,
+        "largest_hp": 1144.0,
+        "largest_raw": 20.0,
+        "lost_hp": 391820.0,
+        "owner": 2
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "impact",
+        "executor_ids": 1,
+        "hits": 398,
+        "largest_hp": 429.0,
+        "largest_raw": 7.5,
+        "lost_hp": 168606.125,
+        "owner": 2
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "beam",
+        "executor_ids": 1,
+        "hits": 2,
+        "largest_hp": 353.4375,
+        "largest_raw": 75.97894287109375,
+        "lost_hp": 706.8125,
+        "owner": 3
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "impact",
+        "executor_ids": 1,
+        "hits": 2,
+        "largest_hp": 104.5,
+        "largest_raw": 22.697513580322266,
+        "lost_hp": 207.875,
+        "owner": 3
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "auto_missile",
+        "executor_ids": 6,
+        "hits": 6,
+        "largest_hp": 2642.0625,
+        "largest_raw": 76.80000305175781,
+        "lost_hp": 15852.375,
+        "owner": 4
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "barrage",
+        "executor_ids": 85,
+        "hits": 85,
+        "largest_hp": 6605.25,
+        "largest_raw": 192.0,
+        "lost_hp": 552346.90625,
+        "owner": 4
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "drone",
+        "executor_ids": 2,
+        "hits": 2,
+        "largest_hp": 2951.6875,
+        "largest_raw": 85.80000305175781,
+        "lost_hp": 5777.8125,
+        "owner": 4
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "impact",
+        "executor_ids": 1,
+        "hits": 1,
+        "largest_hp": 5266.875,
+        "largest_raw": 159.90000915527344,
+        "lost_hp": 5266.875,
+        "owner": 4
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "missile",
+        "executor_ids": 183,
+        "hits": 183,
+        "largest_hp": 6605.25,
+        "largest_raw": 192.0,
+        "lost_hp": 1191359.46875,
+        "owner": 4
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "impact",
+        "executor_ids": 1,
+        "hits": 47,
+        "largest_hp": 595.375,
+        "largest_raw": 36.0,
+        "lost_hp": 8055.75,
+        "owner": 8
+      }
+    ],
+    "dropped_rows": 0
+  },
+  {
+    "policy": "baseline",
+    "mode": "without-prior-damage",
+    "artifact_id": 17550043337,
+    "artifact_sha256": "99a257976e5016d6b4fc30a344836861c2abc9d07bb3e93b8ee904942736e225",
+    "source_sha": "4b7b504ff4740d03ef0782caff305addefe0349a",
+    "natural_matches_prior_fields": [
+      "tick",
+      "wave",
+      "phase",
+      "wave_ticks",
+      "purchases",
+      "objective_hp",
+      "projects",
+      "kills"
+    ],
+    "identical_first35": true,
+    "opening_tick": 239229,
+    "opening_hp": 2340000.0,
+    "wave_ticks": [
+      5651,
+      7380,
+      9284,
+      3654,
+      9562,
+      11982,
+      14454,
+      2601,
+      11372,
+      14838,
+      18439,
+      2062,
+      8398,
+      10589,
+      13852,
+      2733,
+      4990,
+      6966,
+      8549,
+      1367,
+      4918,
+      6024,
+      7305,
+      426,
+      4152,
+      5578,
+      6979,
+      232,
+      4547,
+      5800,
+      7357,
+      474,
+      4185,
+      5541,
+      6988,
+      708
+    ],
+    "phase": "won",
+    "objective_hp": [
+      700.0,
+      700.0
+    ],
+    "seconds": 11.015625,
+    "casts": 10,
+    "mutation_offense": {
+      "mode": "without-prior-damage",
+      "players": [
+        {
+          "after": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "before": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "class": 2,
+          "id": 1,
+          "mutations": 0,
+          "other": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "after": [
+            0.0,
+            15.971569061279297,
+            15.979568481445312
+          ],
+          "before": [
+            16.4775333404541,
+            15.971569061279297,
+            15.979568481445312
+          ],
+          "class": 0,
+          "id": 2,
+          "mutations": 29192,
+          "other": [
+            16.07756233215332,
+            15.943570137023926,
+            15.725586891174316,
+            7.802797317504883
+          ]
+        },
+        {
+          "after": [
+            0.0,
+            0.014000000432133675,
+            0.009999999776482582
+          ],
+          "before": [
+            0.006000000052154064,
+            0.014000000432133675,
+            0.009999999776482582
+          ],
+          "class": 4,
+          "id": 3,
+          "mutations": 33,
+          "other": [
+            0.01600000075995922,
+            0.01600000075995922,
+            0.010000000707805157,
+            0.004999999888241291
+          ]
+        },
+        {
+          "after": [
+            0.0,
+            10.601959228515625,
+            10.359976768493652
+          ],
+          "before": [
+            10.217988014221191,
+            10.601959228515625,
+            10.359976768493652
+          ],
+          "class": 1,
+          "id": 4,
+          "mutations": 19185,
+          "other": [
+            10.293983459472656,
+            10.51196575164795,
+            10.7339506149292,
+            4.913008213043213
+          ]
+        },
+        {
+          "after": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "before": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "class": 3,
+          "id": 5,
+          "mutations": 0,
+          "other": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "after": [
+            0.0,
+            12.975785255432129,
+            13.149772644042969
+          ],
+          "before": [
+            12.5938138961792,
+            12.975785255432129,
+            13.149772644042969
+          ],
+          "class": 5,
+          "id": 6,
+          "mutations": 23760,
+          "other": [
+            12.74980354309082,
+            12.935789108276367,
+            12.705805778503418,
+            6.4238972663879395
+          ]
+        },
+        {
+          "after": [
+            0.0,
+            0.03400000184774399,
+            0.01600000075995922
+          ],
+          "before": [
+            0.02200000174343586,
+            0.03400000184774399,
+            0.01600000075995922
+          ],
+          "class": 6,
+          "id": 7,
+          "mutations": 51,
+          "other": [
+            0.018000001087784767,
+            0.00800000037997961,
+            0.00800000037997961,
+            0.0060000005178153515
+          ]
+        },
+        {
+          "after": [
+            0.0,
+            5.984055519104004,
+            6.152063369750977
+          ],
+          "before": [
+            5.852049350738525,
+            5.984055519104004,
+            6.152063369750977
+          ],
+          "class": 7,
+          "id": 8,
+          "mutations": 10704,
+          "other": [
+            5.956053733825684,
+            5.856049537658691,
+            5.820047855377197,
+            3.040030002593994
+          ]
+        }
+      ],
+      "tick": 239229
+    },
+    "by_attack": [
+      {
+        "absorbed_shield": 0.0,
+        "attack": "bullet",
+        "executor_ids": 1791,
+        "hits": 2574,
+        "largest_hp": 150.5,
+        "largest_raw": 20.0,
+        "lost_hp": 215652.552734375,
+        "owner": 2
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "impact",
+        "executor_ids": 1,
+        "hits": 2617,
+        "largest_hp": 300.96875,
+        "largest_raw": 40.0,
+        "lost_hp": 97455.33471679688,
+        "owner": 2
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "beam",
+        "executor_ids": 1,
+        "hits": 64,
+        "largest_hp": 860.7109375,
+        "largest_raw": 142.5,
+        "lost_hp": 30771.03125,
+        "owner": 3
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "impact",
+        "executor_ids": 1,
+        "hits": 13,
+        "largest_hp": 842.75,
+        "largest_raw": 182.25331115722656,
+        "lost_hp": 6059.875,
+        "owner": 3
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "auto_missile",
+        "executor_ids": 36,
+        "hits": 36,
+        "largest_hp": 509.86962890625,
+        "largest_raw": 76.80000305175781,
+        "lost_hp": 10827.3427734375,
+        "owner": 4
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "barrage",
+        "executor_ids": 638,
+        "hits": 638,
+        "largest_hp": 1274.6875,
+        "largest_raw": 192.0,
+        "lost_hp": 511563.84765625,
+        "owner": 4
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "drone",
+        "executor_ids": 15,
+        "hits": 15,
+        "largest_hp": 569.625,
+        "largest_raw": 85.80000305175781,
+        "lost_hp": 5507.3671875,
+        "owner": 4
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "impact",
+        "executor_ids": 1,
+        "hits": 13,
+        "largest_hp": 1061.625,
+        "largest_raw": 159.90000915527344,
+        "lost_hp": 7991.5,
+        "owner": 4
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "missile",
+        "executor_ids": 788,
+        "hits": 788,
+        "largest_hp": 1274.6875,
+        "largest_raw": 192.0,
+        "lost_hp": 626291.75,
+        "owner": 4
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "agent",
+        "executor_ids": 10,
+        "hits": 468,
+        "largest_hp": 559.875,
+        "largest_raw": 109.79999542236328,
+        "lost_hp": 224239.59375,
+        "owner": 5
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "plasma",
+        "executor_ids": 1,
+        "hits": 14,
+        "largest_hp": 639.375,
+        "largest_raw": 66.0,
+        "lost_hp": 6684.1956787109375,
+        "owner": 5
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "building",
+        "executor_ids": 9,
+        "hits": 2239,
+        "largest_hp": 261.312744140625,
+        "largest_raw": 23.15369987487793,
+        "lost_hp": 552617.6226806641,
+        "owner": 6
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "impact",
+        "executor_ids": 1,
+        "hits": 1,
+        "largest_hp": 135.43212890625,
+        "largest_raw": 12.0,
+        "lost_hp": 135.43212890625,
+        "owner": 6
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "impact",
+        "executor_ids": 1,
+        "hits": 165,
+        "largest_hp": 478.71875,
+        "largest_raw": 30.0,
+        "lost_hp": 27335.866943359375,
+        "owner": 7
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "rift",
+        "executor_ids": 1,
+        "hits": 64,
+        "largest_hp": 23.03125,
+        "largest_raw": 1.443750023841858,
+        "lost_hp": 947.484375,
+        "owner": 7
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "impact",
+        "executor_ids": 1,
+        "hits": 320,
+        "largest_hp": 303.3671875,
+        "largest_raw": 36.0,
+        "lost_hp": 15919.203125,
+        "owner": 8
+      }
+    ],
+    "dropped_rows": 0
+  },
+  {
+    "policy": "baseline",
+    "mode": "without-prior-cadence",
+    "artifact_id": 17548929376,
+    "artifact_sha256": "c3fdff2aad2cdf9d2a06b6f1f3917a139e3736da5457e838f49743c599cc7c0f",
+    "source_sha": "4b7b504ff4740d03ef0782caff305addefe0349a",
+    "natural_matches_prior_fields": [
+      "tick",
+      "wave",
+      "phase",
+      "wave_ticks",
+      "purchases",
+      "objective_hp",
+      "projects",
+      "kills"
+    ],
+    "identical_first35": true,
+    "opening_tick": 239229,
+    "opening_hp": 2340000.0,
+    "wave_ticks": [
+      5651,
+      7380,
+      9284,
+      3654,
+      9562,
+      11982,
+      14454,
+      2601,
+      11372,
+      14838,
+      18439,
+      2062,
+      8398,
+      10589,
+      13852,
+      2733,
+      4990,
+      6966,
+      8549,
+      1367,
+      4918,
+      6024,
+      7305,
+      426,
+      4152,
+      5578,
+      6979,
+      232,
+      4547,
+      5800,
+      7357,
+      474,
+      4185,
+      5541,
+      6988,
+      519
+    ],
+    "phase": "won",
+    "objective_hp": [
+      700.0,
+      700.0
+    ],
+    "seconds": 8.0625,
+    "casts": 7,
+    "mutation_offense": {
+      "mode": "without-prior-cadence",
+      "players": [
+        {
+          "after": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "before": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "class": 2,
+          "id": 1,
+          "mutations": 0,
+          "other": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "after": [
+            16.4775333404541,
+            0.0,
+            0.0
+          ],
+          "before": [
+            16.4775333404541,
+            15.971569061279297,
+            15.979568481445312
+          ],
+          "class": 0,
+          "id": 2,
+          "mutations": 29192,
+          "other": [
+            16.07756233215332,
+            15.943570137023926,
+            15.725586891174316,
+            7.802797317504883
+          ]
+        },
+        {
+          "after": [
+            0.006000000052154064,
+            0.0,
+            0.0
+          ],
+          "before": [
+            0.006000000052154064,
+            0.014000000432133675,
+            0.009999999776482582
+          ],
+          "class": 4,
+          "id": 3,
+          "mutations": 33,
+          "other": [
+            0.01600000075995922,
+            0.01600000075995922,
+            0.010000000707805157,
+            0.004999999888241291
+          ]
+        },
+        {
+          "after": [
+            10.217988014221191,
+            0.0,
+            0.0
+          ],
+          "before": [
+            10.217988014221191,
+            10.601959228515625,
+            10.359976768493652
+          ],
+          "class": 1,
+          "id": 4,
+          "mutations": 19185,
+          "other": [
+            10.293983459472656,
+            10.51196575164795,
+            10.7339506149292,
+            4.913008213043213
+          ]
+        },
+        {
+          "after": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "before": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "class": 3,
+          "id": 5,
+          "mutations": 0,
+          "other": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "after": [
+            12.5938138961792,
+            0.0,
+            0.0
+          ],
+          "before": [
+            12.5938138961792,
+            12.975785255432129,
+            13.149772644042969
+          ],
+          "class": 5,
+          "id": 6,
+          "mutations": 23760,
+          "other": [
+            12.74980354309082,
+            12.935789108276367,
+            12.705805778503418,
+            6.4238972663879395
+          ]
+        },
+        {
+          "after": [
+            0.02200000174343586,
+            0.0,
+            0.0
+          ],
+          "before": [
+            0.02200000174343586,
+            0.03400000184774399,
+            0.01600000075995922
+          ],
+          "class": 6,
+          "id": 7,
+          "mutations": 51,
+          "other": [
+            0.018000001087784767,
+            0.00800000037997961,
+            0.00800000037997961,
+            0.0060000005178153515
+          ]
+        },
+        {
+          "after": [
+            5.852049350738525,
+            0.0,
+            0.0
+          ],
+          "before": [
+            5.852049350738525,
+            5.984055519104004,
+            6.152063369750977
+          ],
+          "class": 7,
+          "id": 8,
+          "mutations": 10704,
+          "other": [
+            5.956053733825684,
+            5.856049537658691,
+            5.820047855377197,
+            3.040030002593994
+          ]
+        }
+      ],
+      "tick": 239229
+    },
+    "by_attack": [
+      {
+        "absorbed_shield": 0.0,
+        "attack": "bullet",
+        "executor_ids": 675,
+        "hits": 1084,
+        "largest_hp": 2510.47265625,
+        "largest_raw": 20.0,
+        "lost_hp": 1105486.572265625,
+        "owner": 2
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "impact",
+        "executor_ids": 1,
+        "hits": 1110,
+        "largest_hp": 986.2578125,
+        "largest_raw": 7.5,
+        "lost_hp": 559194.9609375,
+        "owner": 2
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "beam",
+        "executor_ids": 1,
+        "hits": 41,
+        "largest_hp": 569.125,
+        "largest_raw": 93.66240692138672,
+        "lost_hp": 17045.828125,
+        "owner": 3
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "impact",
+        "executor_ids": 1,
+        "hits": 13,
+        "largest_hp": 836.125,
+        "largest_raw": 179.73695373535156,
+        "lost_hp": 5826.375,
+        "owner": 3
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "auto_missile",
+        "executor_ids": 24,
+        "hits": 24,
+        "largest_hp": 2952.40625,
+        "largest_raw": 76.80000305175781,
+        "lost_hp": 67617.0625,
+        "owner": 4
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "barrage",
+        "executor_ids": 2,
+        "hits": 2,
+        "largest_hp": 14023.8701171875,
+        "largest_raw": 192.0,
+        "lost_hp": 19800.509765625,
+        "owner": 4
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "drone",
+        "executor_ids": 13,
+        "hits": 13,
+        "largest_hp": 3298.375,
+        "largest_raw": 85.80000305175781,
+        "lost_hp": 40902.125,
+        "owner": 4
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "impact",
+        "executor_ids": 1,
+        "hits": 13,
+        "largest_hp": 6147.0,
+        "largest_raw": 159.90000915527344,
+        "lost_hp": 76231.25,
+        "owner": 4
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "missile",
+        "executor_ids": 44,
+        "hits": 44,
+        "largest_hp": 14023.87109375,
+        "largest_raw": 192.0,
+        "lost_hp": 308845.37109375,
+        "owner": 4
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "agent",
+        "executor_ids": 7,
+        "hits": 174,
+        "largest_hp": 559.875,
+        "largest_raw": 109.79999542236328,
+        "lost_hp": 89841.28125,
+        "owner": 5
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "plasma",
+        "executor_ids": 1,
+        "hits": 8,
+        "largest_hp": 639.3515625,
+        "largest_raw": 66.0,
+        "lost_hp": 2847.9765625,
+        "owner": 5
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "building",
+        "executor_ids": 1,
+        "hits": 4,
+        "largest_hp": 3350.4375,
+        "largest_raw": 21.83837890625,
+        "lost_hp": 10201.21875,
+        "owner": 6
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "impact",
+        "executor_ids": 1,
+        "hits": 72,
+        "largest_hp": 244.625,
+        "largest_raw": 15.0,
+        "lost_hp": 7904.90625,
+        "owner": 7
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "rift",
+        "executor_ids": 1,
+        "hits": 33,
+        "largest_hp": 11.25,
+        "largest_raw": 1.3125,
+        "lost_hp": 311.125,
+        "owner": 7
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "impact",
+        "executor_ids": 1,
+        "hits": 160,
+        "largest_hp": 670.625,
+        "largest_raw": 36.0,
+        "lost_hp": 27943.4375,
+        "owner": 8
+      }
+    ],
+    "dropped_rows": 0
+  },
+  {
+    "policy": "baseline",
+    "mode": "without-both",
+    "artifact_id": 17548484366,
+    "artifact_sha256": "eeef643601ebc614e85c9bbc6066477287625b8067292f505450fcaef6aa3320",
+    "source_sha": "4b7b504ff4740d03ef0782caff305addefe0349a",
+    "natural_matches_prior_fields": [
+      "tick",
+      "wave",
+      "phase",
+      "wave_ticks",
+      "purchases",
+      "objective_hp",
+      "projects",
+      "kills"
+    ],
+    "identical_first35": true,
+    "opening_tick": 239229,
+    "opening_hp": 2340000.0,
+    "wave_ticks": [
+      5651,
+      7380,
+      9284,
+      3654,
+      9562,
+      11982,
+      14454,
+      2601,
+      11372,
+      14838,
+      18439,
+      2062,
+      8398,
+      10589,
+      13852,
+      2733,
+      4990,
+      6966,
+      8549,
+      1367,
+      4918,
+      6024,
+      7305,
+      426,
+      4152,
+      5578,
+      6979,
+      232,
+      4547,
+      5800,
+      7357,
+      474,
+      4185,
+      5541,
+      6988,
+      1099
+    ],
+    "phase": "won",
+    "objective_hp": [
+      700.0,
+      700.0
+    ],
+    "seconds": 17.125,
+    "casts": 15,
+    "mutation_offense": {
+      "mode": "without-both",
+      "players": [
+        {
+          "after": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "before": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "class": 2,
+          "id": 1,
+          "mutations": 0,
+          "other": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "after": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "before": [
+            16.4775333404541,
+            15.971569061279297,
+            15.979568481445312
+          ],
+          "class": 0,
+          "id": 2,
+          "mutations": 29192,
+          "other": [
+            16.07756233215332,
+            15.943570137023926,
+            15.725586891174316,
+            7.802797317504883
+          ]
+        },
+        {
+          "after": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "before": [
+            0.006000000052154064,
+            0.014000000432133675,
+            0.009999999776482582
+          ],
+          "class": 4,
+          "id": 3,
+          "mutations": 33,
+          "other": [
+            0.01600000075995922,
+            0.01600000075995922,
+            0.010000000707805157,
+            0.004999999888241291
+          ]
+        },
+        {
+          "after": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "before": [
+            10.217988014221191,
+            10.601959228515625,
+            10.359976768493652
+          ],
+          "class": 1,
+          "id": 4,
+          "mutations": 19185,
+          "other": [
+            10.293983459472656,
+            10.51196575164795,
+            10.7339506149292,
+            4.913008213043213
+          ]
+        },
+        {
+          "after": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "before": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "class": 3,
+          "id": 5,
+          "mutations": 0,
+          "other": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "after": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "before": [
+            12.5938138961792,
+            12.975785255432129,
+            13.149772644042969
+          ],
+          "class": 5,
+          "id": 6,
+          "mutations": 23760,
+          "other": [
+            12.74980354309082,
+            12.935789108276367,
+            12.705805778503418,
+            6.4238972663879395
+          ]
+        },
+        {
+          "after": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "before": [
+            0.02200000174343586,
+            0.03400000184774399,
+            0.01600000075995922
+          ],
+          "class": 6,
+          "id": 7,
+          "mutations": 51,
+          "other": [
+            0.018000001087784767,
+            0.00800000037997961,
+            0.00800000037997961,
+            0.0060000005178153515
+          ]
+        },
+        {
+          "after": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "before": [
+            5.852049350738525,
+            5.984055519104004,
+            6.152063369750977
+          ],
+          "class": 7,
+          "id": 8,
+          "mutations": 10704,
+          "other": [
+            5.956053733825684,
+            5.856049537658691,
+            5.820047855377197,
+            3.040030002593994
+          ]
+        }
+      ],
+      "tick": 239229
+    },
+    "by_attack": [
+      {
+        "absorbed_shield": 0.0,
+        "attack": "bullet",
+        "executor_ids": 2119,
+        "hits": 2776,
+        "largest_hp": 163.125,
+        "largest_raw": 20.0,
+        "lost_hp": 260169.88104248047,
+        "owner": 2
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "impact",
+        "executor_ids": 1,
+        "hits": 2840,
+        "largest_hp": 294.375,
+        "largest_raw": 40.0,
+        "lost_hp": 130542.83277893066,
+        "owner": 2
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "beam",
+        "executor_ids": 1,
+        "hits": 137,
+        "largest_hp": 860.75,
+        "largest_raw": 142.5,
+        "lost_hp": 73830.41796875,
+        "owner": 3
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "impact",
+        "executor_ids": 1,
+        "hits": 34,
+        "largest_hp": 1765.0625,
+        "largest_raw": 292.2266845703125,
+        "lost_hp": 27445.98828125,
+        "owner": 3
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "auto_missile",
+        "executor_ids": 54,
+        "hits": 54,
+        "largest_hp": 589.21875,
+        "largest_raw": 76.80000305175781,
+        "lost_hp": 22573.1875,
+        "owner": 4
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "barrage",
+        "executor_ids": 104,
+        "hits": 104,
+        "largest_hp": 1473.0703125,
+        "largest_raw": 192.0,
+        "lost_hp": 139871.1015625,
+        "owner": 4
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "drone",
+        "executor_ids": 29,
+        "hits": 29,
+        "largest_hp": 658.28125,
+        "largest_raw": 85.80000305175781,
+        "lost_hp": 13186.3046875,
+        "owner": 4
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "impact",
+        "executor_ids": 1,
+        "hits": 23,
+        "largest_hp": 1135.875,
+        "largest_raw": 159.90000915527344,
+        "lost_hp": 17495.25,
+        "owner": 4
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "missile",
+        "executor_ids": 189,
+        "hits": 189,
+        "largest_hp": 1473.0625,
+        "largest_raw": 192.0,
+        "lost_hp": 231250.3125,
+        "owner": 4
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "agent",
+        "executor_ids": 12,
+        "hits": 2322,
+        "largest_hp": 1063.65625,
+        "largest_raw": 109.79999542236328,
+        "lost_hp": 1219857.986328125,
+        "owner": 5
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "plasma",
+        "executor_ids": 1,
+        "hits": 26,
+        "largest_hp": 639.375,
+        "largest_raw": 66.0,
+        "lost_hp": 14182.4296875,
+        "owner": 5
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "building",
+        "executor_ids": 10,
+        "hits": 436,
+        "largest_hp": 294.1953125,
+        "largest_raw": 25.357200622558594,
+        "lost_hp": 83373.73002624512,
+        "owner": 6
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "impact",
+        "executor_ids": 1,
+        "hits": 11,
+        "largest_hp": 139.25,
+        "largest_raw": 12.0,
+        "lost_hp": 1531.75,
+        "owner": 6
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "impact",
+        "executor_ids": 1,
+        "hits": 376,
+        "largest_hp": 758.3125,
+        "largest_raw": 45.0,
+        "lost_hp": 76706.37817382812,
+        "owner": 7
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "rift",
+        "executor_ids": 1,
+        "hits": 157,
+        "largest_hp": 28.75,
+        "largest_raw": 1.7062499523162842,
+        "lost_hp": 2721.699462890625,
+        "owner": 7
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "impact",
+        "executor_ids": 1,
+        "hits": 427,
+        "largest_hp": 310.59375,
+        "largest_raw": 36.0,
+        "lost_hp": 25260.75,
+        "owner": 8
+      }
+    ],
+    "dropped_rows": 0
+  },
+  {
+    "policy": "budgeted",
+    "mode": "natural",
+    "artifact_id": 17551190168,
+    "artifact_sha256": "69495cf93d0100b091f0dba0c8cea4fa8593dbfa18b0ffeaf19da94530f2f55c",
+    "source_sha": "4b7b504ff4740d03ef0782caff305addefe0349a",
+    "natural_matches_prior_fields": [
+      "tick",
+      "wave",
+      "phase",
+      "wave_ticks",
+      "purchases",
+      "objective_hp",
+      "projects",
+      "kills"
+    ],
+    "identical_first35": true,
+    "opening_tick": 253813,
+    "opening_hp": 2340000.0,
+    "wave_ticks": [
+      5651,
+      7263,
+      9198,
+      4257,
+      9279,
+      12423,
+      14218,
+      4606,
+      11432,
+      14857,
+      18634,
+      2893,
+      8518,
+      10568,
+      13916,
+      2384,
+      5058,
+      6598,
+      8604,
+      3172,
+      5184,
+      6247,
+      7446,
+      2891,
+      4392,
+      5533,
+      6907,
+      3201,
+      4720,
+      5848,
+      7531,
+      3236,
+      4366,
+      5579,
+      7203,
+      1374
+    ],
+    "phase": "won",
+    "objective_hp": [
+      700.0,
+      700.0
+    ],
+    "seconds": 21.421875,
+    "casts": 19,
+    "mutation_offense": {
+      "mode": "natural",
+      "players": [
+        {
+          "after": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "before": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "class": 2,
+          "id": 1,
+          "mutations": 0,
+          "other": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "after": [
+            3.119966983795166,
+            2.981968879699707,
+            3.2499654293060303
+          ],
+          "before": [
+            3.119966983795166,
+            2.981968879699707,
+            3.2499654293060303
+          ],
+          "class": 0,
+          "id": 2,
+          "mutations": 8980,
+          "other": [
+            3.2299656867980957,
+            3.1419668197631836,
+            3.2819674015045166,
+            1.5909831523895264
+          ]
+        },
+        {
+          "after": [
+            0.1359999179840088,
+            0.11599991470575333,
+            0.11999990791082382
+          ],
+          "before": [
+            0.1359999179840088,
+            0.11599991470575333,
+            0.11999990791082382
+          ],
+          "class": 4,
+          "id": 3,
+          "mutations": 401,
+          "other": [
+            0.11599991470575333,
+            0.10399993509054184,
+            0.10199993848800659,
+            0.05399996414780617
+          ]
+        },
+        {
+          "after": [
+            2.4519755840301514,
+            2.5819740295410156,
+            2.6459732055664062
+          ],
+          "before": [
+            2.4519755840301514,
+            2.5819740295410156,
+            2.6459732055664062
+          ],
+          "class": 1,
+          "id": 4,
+          "mutations": 7153,
+          "other": [
+            2.515974760055542,
+            2.525974750518799,
+            2.4439756870269775,
+            1.2779871225357056
+          ]
+        },
+        {
+          "after": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "before": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "class": 3,
+          "id": 5,
+          "mutations": 0,
+          "other": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "after": [
+            3.0519678592681885,
+            2.795971155166626,
+            2.8559703826904297
+          ],
+          "before": [
+            3.0519678592681885,
+            2.795971155166626,
+            2.8559703826904297
+          ],
+          "class": 5,
+          "id": 6,
+          "mutations": 8399,
+          "other": [
+            2.9939687252044678,
+            2.9159696102142334,
+            3.0019686222076416,
+            1.4549849033355713
+          ]
+        },
+        {
+          "after": [
+            0.012000001035630703,
+            0.006000000052154064,
+            0.024000002071261406
+          ],
+          "before": [
+            0.012000001035630703,
+            0.006000000052154064,
+            0.024000002071261406
+          ],
+          "class": 6,
+          "id": 7,
+          "mutations": 51,
+          "other": [
+            0.006000000052154064,
+            0.00800000037997961,
+            0.03200000151991844,
+            0.007000000681728125
+          ]
+        },
+        {
+          "after": [
+            0.32200029492378235,
+            0.3500003516674042,
+            0.34400033950805664
+          ],
+          "before": [
+            0.32200029492378235,
+            0.3500003516674042,
+            0.34400033950805664
+          ],
+          "class": 7,
+          "id": 8,
+          "mutations": 1227,
+          "other": [
+            0.3500003516674042,
+            0.3740004003047943,
+            0.35800036787986755,
+            0.1800001859664917
+          ]
+        }
+      ],
+      "tick": 253813
+    },
+    "by_attack": [
+      {
+        "absorbed_shield": 0.0,
+        "attack": "impact",
+        "executor_ids": 1,
+        "hits": 1,
+        "largest_hp": 230.5625,
+        "largest_raw": 30.000001907348633,
+        "lost_hp": 230.5625,
+        "owner": 1
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "bullet",
+        "executor_ids": 8,
+        "hits": 9,
+        "largest_hp": 489.75,
+        "largest_raw": 25.0,
+        "lost_hp": 3871.25,
+        "owner": 2
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "impact",
+        "executor_ids": 1,
+        "hits": 29,
+        "largest_hp": 164.875,
+        "largest_raw": 7.5,
+        "lost_hp": 1947.25,
+        "owner": 2
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "beam",
+        "executor_ids": 1,
+        "hits": 432,
+        "largest_hp": 659.125,
+        "largest_raw": 214.74180603027344,
+        "lost_hp": 107692.541015625,
+        "owner": 3
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "auto_missile",
+        "executor_ids": 19,
+        "hits": 19,
+        "largest_hp": 2652.224609375,
+        "largest_raw": 120.0,
+        "lost_hp": 49030.904296875,
+        "owner": 4
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "barrage",
+        "executor_ids": 90,
+        "hits": 90,
+        "largest_hp": 6622.875,
+        "largest_raw": 300.0,
+        "lost_hp": 574622.34375,
+        "owner": 4
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "drone",
+        "executor_ids": 65,
+        "hits": 65,
+        "largest_hp": 316.0546875,
+        "largest_raw": 14.300000190734863,
+        "lost_hp": 19755.0625,
+        "owner": 4
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "missile",
+        "executor_ids": 158,
+        "hits": 158,
+        "largest_hp": 13245.78125,
+        "largest_raw": 600.0,
+        "lost_hp": 1133522.724609375,
+        "owner": 4
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "agent",
+        "executor_ids": 23,
+        "hits": 2089,
+        "largest_hp": 187.90625,
+        "largest_raw": 46.20000076293945,
+        "lost_hp": 327809.859375,
+        "owner": 5
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "plasma",
+        "executor_ids": 1,
+        "hits": 39,
+        "largest_hp": 73.21875,
+        "largest_raw": 18.0,
+        "lost_hp": 2595.1796875,
+        "owner": 5
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "impact",
+        "executor_ids": 1,
+        "hits": 1675,
+        "largest_hp": 518.5,
+        "largest_raw": 120.0,
+        "lost_hp": 96160.4375,
+        "owner": 7
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "rift",
+        "executor_ids": 1,
+        "hits": 1056,
+        "largest_hp": 3.4375,
+        "largest_raw": 0.7950000166893005,
+        "lost_hp": 2032.912109375,
+        "owner": 7
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "impact",
+        "executor_ids": 1,
+        "hits": 898,
+        "largest_hp": 29.943359375,
+        "largest_raw": 9.0,
+        "lost_hp": 20728.97265625,
+        "owner": 8
+      }
+    ],
+    "dropped_rows": 0
+  },
+  {
+    "policy": "budgeted",
+    "mode": "without-prior-damage",
+    "artifact_id": 17549882302,
+    "artifact_sha256": "f1e98b393fbc877a82babe29774e3238bfbb37492be30c01b64538f3a5627eb4",
+    "source_sha": "4b7b504ff4740d03ef0782caff305addefe0349a",
+    "natural_matches_prior_fields": [
+      "tick",
+      "wave",
+      "phase",
+      "wave_ticks",
+      "purchases",
+      "objective_hp",
+      "projects",
+      "kills"
+    ],
+    "identical_first35": true,
+    "opening_tick": 253813,
+    "opening_hp": 2340000.0,
+    "wave_ticks": [
+      5651,
+      7263,
+      9198,
+      4257,
+      9279,
+      12423,
+      14218,
+      4606,
+      11432,
+      14857,
+      18634,
+      2893,
+      8518,
+      10568,
+      13916,
+      2384,
+      5058,
+      6598,
+      8604,
+      3172,
+      5184,
+      6247,
+      7446,
+      2891,
+      4392,
+      5533,
+      6907,
+      3201,
+      4720,
+      5848,
+      7531,
+      3236,
+      4366,
+      5579,
+      7203,
+      2532
+    ],
+    "phase": "won",
+    "objective_hp": [
+      700.0,
+      700.0
+    ],
+    "seconds": 39.515625,
+    "casts": 34,
+    "mutation_offense": {
+      "mode": "without-prior-damage",
+      "players": [
+        {
+          "after": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "before": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "class": 2,
+          "id": 1,
+          "mutations": 0,
+          "other": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "after": [
+            0.0,
+            2.981968879699707,
+            3.2499654293060303
+          ],
+          "before": [
+            3.119966983795166,
+            2.981968879699707,
+            3.2499654293060303
+          ],
+          "class": 0,
+          "id": 2,
+          "mutations": 8980,
+          "other": [
+            3.2299656867980957,
+            3.1419668197631836,
+            3.2819674015045166,
+            1.5909831523895264
+          ]
+        },
+        {
+          "after": [
+            0.0,
+            0.11599991470575333,
+            0.11999990791082382
+          ],
+          "before": [
+            0.1359999179840088,
+            0.11599991470575333,
+            0.11999990791082382
+          ],
+          "class": 4,
+          "id": 3,
+          "mutations": 401,
+          "other": [
+            0.11599991470575333,
+            0.10399993509054184,
+            0.10199993848800659,
+            0.05399996414780617
+          ]
+        },
+        {
+          "after": [
+            0.0,
+            2.5819740295410156,
+            2.6459732055664062
+          ],
+          "before": [
+            2.4519755840301514,
+            2.5819740295410156,
+            2.6459732055664062
+          ],
+          "class": 1,
+          "id": 4,
+          "mutations": 7153,
+          "other": [
+            2.515974760055542,
+            2.525974750518799,
+            2.4439756870269775,
+            1.2779871225357056
+          ]
+        },
+        {
+          "after": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "before": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "class": 3,
+          "id": 5,
+          "mutations": 0,
+          "other": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "after": [
+            0.0,
+            2.795971155166626,
+            2.8559703826904297
+          ],
+          "before": [
+            3.0519678592681885,
+            2.795971155166626,
+            2.8559703826904297
+          ],
+          "class": 5,
+          "id": 6,
+          "mutations": 8399,
+          "other": [
+            2.9939687252044678,
+            2.9159696102142334,
+            3.0019686222076416,
+            1.4549849033355713
+          ]
+        },
+        {
+          "after": [
+            0.0,
+            0.006000000052154064,
+            0.024000002071261406
+          ],
+          "before": [
+            0.012000001035630703,
+            0.006000000052154064,
+            0.024000002071261406
+          ],
+          "class": 6,
+          "id": 7,
+          "mutations": 51,
+          "other": [
+            0.006000000052154064,
+            0.00800000037997961,
+            0.03200000151991844,
+            0.007000000681728125
+          ]
+        },
+        {
+          "after": [
+            0.0,
+            0.3500003516674042,
+            0.34400033950805664
+          ],
+          "before": [
+            0.32200029492378235,
+            0.3500003516674042,
+            0.34400033950805664
+          ],
+          "class": 7,
+          "id": 8,
+          "mutations": 1227,
+          "other": [
+            0.3500003516674042,
+            0.3740004003047943,
+            0.35800036787986755,
+            0.1800001859664917
+          ]
+        }
+      ],
+      "tick": 253813
+    },
+    "by_attack": [
+      {
+        "absorbed_shield": 0.0,
+        "attack": "impact",
+        "executor_ids": 1,
+        "hits": 1,
+        "largest_hp": 230.625,
+        "largest_raw": 30.000001907348633,
+        "lost_hp": 230.625,
+        "owner": 1
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "bullet",
+        "executor_ids": 8,
+        "hits": 9,
+        "largest_hp": 118.75,
+        "largest_raw": 25.0,
+        "lost_hp": 939.5,
+        "owner": 2
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "impact",
+        "executor_ids": 1,
+        "hits": 29,
+        "largest_hp": 40.0,
+        "largest_raw": 7.5,
+        "lost_hp": 473.5,
+        "owner": 2
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "beam",
+        "executor_ids": 1,
+        "hits": 1263,
+        "largest_hp": 1268.861328125,
+        "largest_raw": 497.5572509765625,
+        "lost_hp": 436564.91748046875,
+        "owner": 3
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "auto_missile",
+        "executor_ids": 34,
+        "hits": 34,
+        "largest_hp": 823.34375,
+        "largest_raw": 120.0,
+        "lost_hp": 26423.78125,
+        "owner": 4
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "barrage",
+        "executor_ids": 170,
+        "hits": 170,
+        "largest_hp": 2058.328125,
+        "largest_raw": 300.0,
+        "lost_hp": 327576.9609375,
+        "owner": 4
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "drone",
+        "executor_ids": 120,
+        "hits": 120,
+        "largest_hp": 98.4765625,
+        "largest_raw": 14.300000190734863,
+        "lost_hp": 11026.9140625,
+        "owner": 4
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "missile",
+        "executor_ids": 272,
+        "hits": 272,
+        "largest_hp": 4131.83203125,
+        "largest_raw": 600.0,
+        "lost_hp": 595863.78515625,
+        "owner": 4
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "agent",
+        "executor_ids": 45,
+        "hits": 4545,
+        "largest_hp": 187.9375,
+        "largest_raw": 46.20000076293945,
+        "lost_hp": 714704.4389648438,
+        "owner": 5
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "plasma",
+        "executor_ids": 1,
+        "hits": 75,
+        "largest_hp": 73.25,
+        "largest_raw": 18.0,
+        "lost_hp": 5197.6484375,
+        "owner": 5
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "impact",
+        "executor_ids": 1,
+        "hits": 3238,
+        "largest_hp": 512.4375,
+        "largest_raw": 120.0,
+        "lost_hp": 182979.1806640625,
+        "owner": 7
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "rift",
+        "executor_ids": 1,
+        "hits": 2138,
+        "largest_hp": 3.40625,
+        "largest_raw": 0.7950000166893005,
+        "lost_hp": 4043.321044921875,
+        "owner": 7
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "impact",
+        "executor_ids": 1,
+        "hits": 1755,
+        "largest_hp": 26.9296875,
+        "largest_raw": 9.0,
+        "lost_hp": 33975.427001953125,
+        "owner": 8
+      }
+    ],
+    "dropped_rows": 0
+  },
+  {
+    "policy": "budgeted",
+    "mode": "without-prior-cadence",
+    "artifact_id": 17550151348,
+    "artifact_sha256": "df65d5593319245b5c3edaa1cce5605a1049d95bc35c6bf0980024652d920b79",
+    "source_sha": "4b7b504ff4740d03ef0782caff305addefe0349a",
+    "natural_matches_prior_fields": [
+      "tick",
+      "wave",
+      "phase",
+      "wave_ticks",
+      "purchases",
+      "objective_hp",
+      "projects",
+      "kills"
+    ],
+    "identical_first35": true,
+    "opening_tick": 253813,
+    "opening_hp": 2340000.0,
+    "wave_ticks": [
+      5651,
+      7263,
+      9198,
+      4257,
+      9279,
+      12423,
+      14218,
+      4606,
+      11432,
+      14857,
+      18634,
+      2893,
+      8518,
+      10568,
+      13916,
+      2384,
+      5058,
+      6598,
+      8604,
+      3172,
+      5184,
+      6247,
+      7446,
+      2891,
+      4392,
+      5533,
+      6907,
+      3201,
+      4720,
+      5848,
+      7531,
+      3236,
+      4366,
+      5579,
+      7203,
+      1620
+    ],
+    "phase": "won",
+    "objective_hp": [
+      700.0,
+      700.0
+    ],
+    "seconds": 25.265625,
+    "casts": 23,
+    "mutation_offense": {
+      "mode": "without-prior-cadence",
+      "players": [
+        {
+          "after": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "before": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "class": 2,
+          "id": 1,
+          "mutations": 0,
+          "other": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "after": [
+            3.119966983795166,
+            0.0,
+            0.0
+          ],
+          "before": [
+            3.119966983795166,
+            2.981968879699707,
+            3.2499654293060303
+          ],
+          "class": 0,
+          "id": 2,
+          "mutations": 8980,
+          "other": [
+            3.2299656867980957,
+            3.1419668197631836,
+            3.2819674015045166,
+            1.5909831523895264
+          ]
+        },
+        {
+          "after": [
+            0.1359999179840088,
+            0.0,
+            0.0
+          ],
+          "before": [
+            0.1359999179840088,
+            0.11599991470575333,
+            0.11999990791082382
+          ],
+          "class": 4,
+          "id": 3,
+          "mutations": 401,
+          "other": [
+            0.11599991470575333,
+            0.10399993509054184,
+            0.10199993848800659,
+            0.05399996414780617
+          ]
+        },
+        {
+          "after": [
+            2.4519755840301514,
+            0.0,
+            0.0
+          ],
+          "before": [
+            2.4519755840301514,
+            2.5819740295410156,
+            2.6459732055664062
+          ],
+          "class": 1,
+          "id": 4,
+          "mutations": 7153,
+          "other": [
+            2.515974760055542,
+            2.525974750518799,
+            2.4439756870269775,
+            1.2779871225357056
+          ]
+        },
+        {
+          "after": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "before": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "class": 3,
+          "id": 5,
+          "mutations": 0,
+          "other": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "after": [
+            3.0519678592681885,
+            0.0,
+            0.0
+          ],
+          "before": [
+            3.0519678592681885,
+            2.795971155166626,
+            2.8559703826904297
+          ],
+          "class": 5,
+          "id": 6,
+          "mutations": 8399,
+          "other": [
+            2.9939687252044678,
+            2.9159696102142334,
+            3.0019686222076416,
+            1.4549849033355713
+          ]
+        },
+        {
+          "after": [
+            0.012000001035630703,
+            0.0,
+            0.0
+          ],
+          "before": [
+            0.012000001035630703,
+            0.006000000052154064,
+            0.024000002071261406
+          ],
+          "class": 6,
+          "id": 7,
+          "mutations": 51,
+          "other": [
+            0.006000000052154064,
+            0.00800000037997961,
+            0.03200000151991844,
+            0.007000000681728125
+          ]
+        },
+        {
+          "after": [
+            0.32200029492378235,
+            0.0,
+            0.0
+          ],
+          "before": [
+            0.32200029492378235,
+            0.3500003516674042,
+            0.34400033950805664
+          ],
+          "class": 7,
+          "id": 8,
+          "mutations": 1227,
+          "other": [
+            0.3500003516674042,
+            0.3740004003047943,
+            0.35800036787986755,
+            0.1800001859664917
+          ]
+        }
+      ],
+      "tick": 253813
+    },
+    "by_attack": [
+      {
+        "absorbed_shield": 0.0,
+        "attack": "impact",
+        "executor_ids": 1,
+        "hits": 1,
+        "largest_hp": 230.5625,
+        "largest_raw": 30.000001907348633,
+        "lost_hp": 230.5625,
+        "owner": 1
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "bullet",
+        "executor_ids": 25,
+        "hits": 29,
+        "largest_hp": 493.0,
+        "largest_raw": 25.0,
+        "lost_hp": 12755.640625,
+        "owner": 2
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "impact",
+        "executor_ids": 1,
+        "hits": 102,
+        "largest_hp": 168.453125,
+        "largest_raw": 7.5,
+        "lost_hp": 6628.716796875,
+        "owner": 2
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "beam",
+        "executor_ids": 1,
+        "hits": 658,
+        "largest_hp": 683.314453125,
+        "largest_raw": 268.4272766113281,
+        "lost_hp": 162211.9736328125,
+        "owner": 3
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "auto_missile",
+        "executor_ids": 22,
+        "hits": 22,
+        "largest_hp": 2664.359375,
+        "largest_raw": 120.0,
+        "lost_hp": 56591.4609375,
+        "owner": 4
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "barrage",
+        "executor_ids": 39,
+        "hits": 39,
+        "largest_hp": 6683.73388671875,
+        "largest_raw": 300.0,
+        "lost_hp": 241314.3876953125,
+        "owner": 4
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "drone",
+        "executor_ids": 77,
+        "hits": 77,
+        "largest_hp": 318.2265625,
+        "largest_raw": 14.300000190734863,
+        "lost_hp": 23561.38671875,
+        "owner": 4
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "missile",
+        "executor_ids": 175,
+        "hits": 175,
+        "largest_hp": 13321.8125,
+        "largest_raw": 600.0,
+        "lost_hp": 1275776.359375,
+        "owner": 4
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "agent",
+        "executor_ids": 25,
+        "hits": 2695,
+        "largest_hp": 187.90625,
+        "largest_raw": 46.20000076293945,
+        "lost_hp": 424762.8076171875,
+        "owner": 5
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "plasma",
+        "executor_ids": 1,
+        "hits": 47,
+        "largest_hp": 73.21875,
+        "largest_raw": 18.0,
+        "lost_hp": 3160.990234375,
+        "owner": 5
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "impact",
+        "executor_ids": 1,
+        "hits": 1908,
+        "largest_hp": 516.4375,
+        "largest_raw": 120.0,
+        "lost_hp": 108985.62622070312,
+        "owner": 7
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "rift",
+        "executor_ids": 1,
+        "hits": 1267,
+        "largest_hp": 3.4375,
+        "largest_raw": 0.7950000166893005,
+        "lost_hp": 2427.731201171875,
+        "owner": 7
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "impact",
+        "executor_ids": 1,
+        "hits": 911,
+        "largest_hp": 31.0703125,
+        "largest_raw": 9.0,
+        "lost_hp": 21592.3564453125,
+        "owner": 8
+      }
+    ],
+    "dropped_rows": 0
+  },
+  {
+    "policy": "budgeted",
+    "mode": "without-both",
+    "artifact_id": 17549677157,
+    "artifact_sha256": "d52764ebaa7d706c3641a3240092cf0fd1231d9548a69fd9353c1f837918e00a",
+    "source_sha": "4b7b504ff4740d03ef0782caff305addefe0349a",
+    "natural_matches_prior_fields": [
+      "tick",
+      "wave",
+      "phase",
+      "wave_ticks",
+      "purchases",
+      "objective_hp",
+      "projects",
+      "kills"
+    ],
+    "identical_first35": true,
+    "opening_tick": 253813,
+    "opening_hp": 2340000.0,
+    "wave_ticks": [
+      5651,
+      7263,
+      9198,
+      4257,
+      9279,
+      12423,
+      14218,
+      4606,
+      11432,
+      14857,
+      18634,
+      2893,
+      8518,
+      10568,
+      13916,
+      2384,
+      5058,
+      6598,
+      8604,
+      3172,
+      5184,
+      6247,
+      7446,
+      2891,
+      4392,
+      5533,
+      6907,
+      3201,
+      4720,
+      5848,
+      7531,
+      3236,
+      4366,
+      5579,
+      7203,
+      2716
+    ],
+    "phase": "won",
+    "objective_hp": [
+      700.0,
+      700.0
+    ],
+    "seconds": 42.390625,
+    "casts": 37,
+    "mutation_offense": {
+      "mode": "without-both",
+      "players": [
+        {
+          "after": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "before": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "class": 2,
+          "id": 1,
+          "mutations": 0,
+          "other": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "after": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "before": [
+            3.119966983795166,
+            2.981968879699707,
+            3.2499654293060303
+          ],
+          "class": 0,
+          "id": 2,
+          "mutations": 8980,
+          "other": [
+            3.2299656867980957,
+            3.1419668197631836,
+            3.2819674015045166,
+            1.5909831523895264
+          ]
+        },
+        {
+          "after": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "before": [
+            0.1359999179840088,
+            0.11599991470575333,
+            0.11999990791082382
+          ],
+          "class": 4,
+          "id": 3,
+          "mutations": 401,
+          "other": [
+            0.11599991470575333,
+            0.10399993509054184,
+            0.10199993848800659,
+            0.05399996414780617
+          ]
+        },
+        {
+          "after": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "before": [
+            2.4519755840301514,
+            2.5819740295410156,
+            2.6459732055664062
+          ],
+          "class": 1,
+          "id": 4,
+          "mutations": 7153,
+          "other": [
+            2.515974760055542,
+            2.525974750518799,
+            2.4439756870269775,
+            1.2779871225357056
+          ]
+        },
+        {
+          "after": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "before": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "class": 3,
+          "id": 5,
+          "mutations": 0,
+          "other": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "after": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "before": [
+            3.0519678592681885,
+            2.795971155166626,
+            2.8559703826904297
+          ],
+          "class": 5,
+          "id": 6,
+          "mutations": 8399,
+          "other": [
+            2.9939687252044678,
+            2.9159696102142334,
+            3.0019686222076416,
+            1.4549849033355713
+          ]
+        },
+        {
+          "after": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "before": [
+            0.012000001035630703,
+            0.006000000052154064,
+            0.024000002071261406
+          ],
+          "class": 6,
+          "id": 7,
+          "mutations": 51,
+          "other": [
+            0.006000000052154064,
+            0.00800000037997961,
+            0.03200000151991844,
+            0.007000000681728125
+          ]
+        },
+        {
+          "after": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "before": [
+            0.32200029492378235,
+            0.3500003516674042,
+            0.34400033950805664
+          ],
+          "class": 7,
+          "id": 8,
+          "mutations": 1227,
+          "other": [
+            0.3500003516674042,
+            0.3740004003047943,
+            0.35800036787986755,
+            0.1800001859664917
+          ]
+        }
+      ],
+      "tick": 253813
+    },
+    "by_attack": [
+      {
+        "absorbed_shield": 0.0,
+        "attack": "impact",
+        "executor_ids": 1,
+        "hits": 1,
+        "largest_hp": 230.5,
+        "largest_raw": 30.000001907348633,
+        "lost_hp": 230.5,
+        "owner": 1
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "bullet",
+        "executor_ids": 38,
+        "hits": 42,
+        "largest_hp": 119.75,
+        "largest_raw": 25.0,
+        "lost_hp": 4512.6875,
+        "owner": 2
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "impact",
+        "executor_ids": 1,
+        "hits": 159,
+        "largest_hp": 40.875,
+        "largest_raw": 7.5,
+        "lost_hp": 2436.3125,
+        "owner": 2
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "beam",
+        "executor_ids": 1,
+        "hits": 1443,
+        "largest_hp": 1272.837890625,
+        "largest_raw": 493.0899963378906,
+        "lost_hp": 487523.18701171875,
+        "owner": 3
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "auto_missile",
+        "executor_ids": 37,
+        "hits": 37,
+        "largest_hp": 847.6328125,
+        "largest_raw": 120.0,
+        "lost_hp": 29250.6953125,
+        "owner": 4
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "barrage",
+        "executor_ids": 60,
+        "hits": 60,
+        "largest_hp": 2111.484375,
+        "largest_raw": 300.0,
+        "lost_hp": 115540.0625,
+        "owner": 4
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "drone",
+        "executor_ids": 131,
+        "hits": 131,
+        "largest_hp": 101.009765625,
+        "largest_raw": 14.300000190734863,
+        "lost_hp": 12309.12890625,
+        "owner": 4
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "missile",
+        "executor_ids": 287,
+        "hits": 287,
+        "largest_hp": 4222.9765625,
+        "largest_raw": 600.0,
+        "lost_hp": 642090.1328125,
+        "owner": 4
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "agent",
+        "executor_ids": 46,
+        "hits": 5110,
+        "largest_hp": 187.9375,
+        "largest_raw": 46.20000076293945,
+        "lost_hp": 809007.5141601562,
+        "owner": 5
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "plasma",
+        "executor_ids": 1,
+        "hits": 81,
+        "largest_hp": 73.25,
+        "largest_raw": 18.0,
+        "lost_hp": 5630.0703125,
+        "owner": 5
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "impact",
+        "executor_ids": 1,
+        "hits": 3459,
+        "largest_hp": 510.40625,
+        "largest_raw": 120.0,
+        "lost_hp": 194879.50927734375,
+        "owner": 7
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "rift",
+        "executor_ids": 1,
+        "hits": 2314,
+        "largest_hp": 3.3818359375,
+        "largest_raw": 0.7950000166893005,
+        "lost_hp": 4293.369384765625,
+        "owner": 7
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "impact",
+        "executor_ids": 1,
+        "hits": 1602,
+        "largest_hp": 28.6181640625,
+        "largest_raw": 9.0,
+        "lost_hp": 32296.830322265625,
+        "owner": 8
+      }
+    ],
+    "dropped_rows": 0
+  }
+]
