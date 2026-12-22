@@ -93,6 +93,13 @@ jobs:
           $env:SESSION_RIFT_REPLAY = (Resolve-Path tests/_browser/finish-rust/rift-warning-replay.json).Path
           node tests/finish-rift-warning.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
 
+      - name: Verify central server and ten actual barrels including SVG fallback
+        run: |
+          New-Item -ItemType Directory -Force tests/_browser/deployer-visual
+          $env:SESSION_BARREL_REPLAY = (Resolve-Path tests/_browser/finish-rust/deployer-barrel-replay.json).Path
+          $env:SESSION_SERVER_REPLAY = (Resolve-Path tests/_browser/finish-rust/deployer-server-replay.json).Path
+          node tests/finish-deployer-visual.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+
       - name: Verify actual IX warning and unchanged release in WebGL
         run: |
           New-Item -ItemType Directory -Force tests/_browser/exam-radial-warning
@@ -161,6 +168,9 @@ jobs:
             tests/_browser/rift-warning/
             tests/_browser/finish-rust/exam-radial-warning-replay.json
             tests/_browser/exam-radial-warning/
+            tests/_browser/finish-rust/deployer-barrel-replay.json
+            tests/_browser/finish-rust/deployer-server-replay.json
+            tests/_browser/deployer-visual/
             tests/_browser/finish-rust/campaign-income.json
             tests/_browser/finish-rust/shop-natural-milestones.json
             tests/_browser/finish-rust/objective-source-after-death.json
@@ -267,7 +277,7 @@ jobs:
       SESSION_AUDIT_MAX_SECONDS: '7200'
       SESSION_AUDIT_DIAGNOSTICS: '1'
       SESSION_AUDIT_BALANCE_PROFILE: '1'
-      SESSION_AUDIT_BOSS_REPLAY_DIR: ${{ runner.temp }}/teacher-replay
+      SESSION_AUDIT_BOSS_REPLAY_DIR: tests/_browser/teacher-replay
       SESSION_QA_OUTPUT: tests/_browser/natural-teachers
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -293,7 +303,7 @@ jobs:
           name: Session-v2-Natural-Teacher-Visual
           path: |
             tests/_browser/natural-teachers/
-            ${{ runner.temp }}/teacher-replay/
+            tests/_browser/teacher-replay/
           if-no-files-found: warn
 
   shaped-current:

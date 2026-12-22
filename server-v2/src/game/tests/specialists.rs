@@ -965,12 +965,23 @@ fn server_offline_survives_reconstruction_and_shift() {
     g.specialists();
     let b = &g.field.units[0];
     assert_eq!((b.profile, b.level, b.disabled), (8, 3, true));
+    let mut disabled = g.snapshot();
+    disabled["replay_label"] = json!("server-disabled");
     g.tick = 30 * HZ;
     g.specialists();
     assert!(g.field.units[0].disabled);
     g.tick += 1;
     g.specialists();
     assert!(!g.field.units[0].disabled);
+    if let Some(dir) = std::env::var_os("FINISH_EVIDENCE") {
+        let mut online = g.snapshot();
+        online["replay_label"] = json!("server-online");
+        std::fs::write(
+            std::path::PathBuf::from(dir).join("deployer-server-replay.json"),
+            serde_json::to_string_pretty(&json!([g.welcome(1), disabled, online])).unwrap() + "\n",
+        )
+        .unwrap();
+    }
 }
 #[test]
 fn component_break_and_manual_upgrade_do_not_recurse() {

@@ -62,7 +62,7 @@ const Scene = (() => {
     const display=document.getElementById('display');
     document.addEventListener('pointerdown',e=>{if(!display.contains(e.target))display.open=false;});
     window.addEventListener('resize',()=>R.resize());
-    A.dev(); A.st(8,'#ff88be');
+    A.dev(); A.st(8,'#ff88be'); A.barrel(0,'#ff88be');
     ['#ff88be','#fdab76','#d7adff','#71eabc','#81cbff','#ffdb71','#70efff','#bfccdb'].forEach((color,i)=>A.st(i,color));
     A.ag(8,'Т','#ffd462');A.ag(16,'С','#ffe392');
     config.classes.forEach((key,i)=>A.pl(i,names[i],colors[i]));

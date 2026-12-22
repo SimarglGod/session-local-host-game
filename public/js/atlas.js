@@ -101,7 +101,13 @@
         if (!item) continue;
         const [name, img, size, ink] = item;
         if (size) {
-          A.add(name, size, size, (ctx, w, h) => ctx.drawImage(img, 0, 0, w, h));
+          // A barrel must exist even when its optional SVG failed to load.
+          // Replace the reserved procedural slot when its real art arrives.
+          const fallback = name.startsWith('barrel') && A.sprites[name];
+          if (fallback) {
+            A.ctx.clearRect(fallback.x, fallback.y, fallback.w, fallback.h);
+            A.ctx.drawImage(img, fallback.x, fallback.y, fallback.w, fallback.h);
+          } else A.add(name, size, size, (ctx, w, h) => ctx.drawImage(img, 0, 0, w, h));
           continue;
         }
         const s = A.sprites[name];
@@ -309,6 +315,18 @@
       poly(c, [cx + 19, cy, cx, cy + 15, cx - 19, cy, cx, cy - 15]); c.fillStyle = color; c.fill();
       c.lineWidth = 4; c.strokeStyle = '#0d111b'; c.stroke();
       c.fillStyle = '#0d111b'; c.font = '900 17px "Segoe UI", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(letter, cx, cy + 1);
+    });
+  };
+
+  A.barrel = function (kind, color) {
+    return A.add('barrel' + kind, 80, 80, (c, w, h) => {
+      // The procedural geometry points right, just like the authored SVG.
+      // Keep every independent muzzle visible after an individual asset error.
+      const cy=h/2;
+      c.beginPath(); c.roundRect(25,cy-8,w-29,16,5);
+      c.fillStyle='#28334a';c.fill();c.strokeStyle=color;c.lineWidth=3;c.stroke();
+      c.fillStyle='#96a6b8';c.fillRect(w-13,cy-11,9,22);
+      c.fillStyle='#101723';c.fillRect(w-5,cy-6,3,12);
     });
   };
 

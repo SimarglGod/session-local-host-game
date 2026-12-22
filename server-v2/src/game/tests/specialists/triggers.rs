@@ -772,6 +772,17 @@ fn turret_adds_ten_independently_aimed_barrels_in_either_learning_order() {
                 g.field.lines.iter().filter(|l| l.kind == "turret").count(),
                 10
             );
+            if independent && !inverse
+                && let Some(dir) = std::env::var_os("FINISH_EVIDENCE")
+            {
+                let mut snap = g.snapshot();
+                snap["replay_label"] = json!("barrels");
+                std::fs::write(
+                    std::path::PathBuf::from(dir).join("deployer-barrel-replay.json"),
+                    serde_json::to_string_pretty(&json!([g.welcome(1), snap])).unwrap() + "\n",
+                )
+                .unwrap();
+            }
         }
     }
 }
