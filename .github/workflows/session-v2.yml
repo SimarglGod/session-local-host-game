@@ -820,6 +820,52 @@ jobs:
           path: ${{ runner.temp }}/party-continuity/*.json
           if-no-files-found: error
 
+  twin-solo-lane:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[twin-solo-lane]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [1, 2]
+    env:
+      RUSTUP_TOOLCHAIN: '1.94.0-x86_64-unknown-linux-gnu'
+      SESSION_AUDIT_SEED: '211'
+      SESSION_AUDIT_MAP: twin
+      SESSION_AUDIT_MAX_SECONDS: '7200'
+      SESSION_AUDIT_PARTY: '1'
+      SESSION_AUDIT_DIFFICULTY: normal
+      SESSION_AUDIT_DIAGNOSTICS: '1'
+      SESSION_AUDIT_BALANCE_PROFILE: '1'
+      SESSION_AUDIT_PARTY_COUNT: all
+      SESSION_AUDIT_OPENING_PERIOD: '128'
+      SESSION_AUDIT_BOSS_DODGE: '1'
+      SESSION_AUDIT_SOLO_ROUTE: '1'
+      SESSION_AUDIT_TWIN_SOLO_LANE: ${{ matrix.variant }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+      - name: Compare fixed alternating sides, with and without travel time
+        run: |
+          mkdir -p "$RUNNER_TEMP/twin-solo"
+          classes=(context spammer compiler autocomplete orchestrator deployer pusher patcher)
+          for role in "${classes[@]}"; do
+            others=()
+            for other in "${classes[@]}"; do
+              if [ "$other" != "$role" ]; then others+=("$other"); fi
+            done
+            order=$(IFS=,; echo "$role,${others[*]}")
+            SESSION_AUDIT_PARTY_ORDER="$order" cargo run --manifest-path server-v2/Cargo.toml --release --locked --example audit_teams -- "$RUNNER_TEMP/twin-solo/$role.json"
+          done
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        if: always()
+        with:
+          name: Session-v2-Twin-Solo-Lane-${{ matrix.variant }}
+          path: ${{ runner.temp }}/twin-solo/*.json
+          if-no-files-found: warn
+
   solo-class-survey:
     if: github.event_name == 'push' && contains(github.event.head_commit.message, '[solo-class-survey]')
     runs-on: ubuntu-24.04

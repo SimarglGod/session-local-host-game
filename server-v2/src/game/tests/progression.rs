@@ -767,6 +767,72 @@ fn offline_opening_period_preserves_roster_budget_and_live_defaults() {
 }
 
 #[test]
+fn offline_twin_solo_lane_preserves_wave_roster_and_requires_offline_access() {
+    fn start(variant: u8) -> Game {
+        let mut g = Game::default();
+        assert_eq!(
+            g.set_offline_twin_solo_lane(variant),
+            Err("not_offline_lobby")
+        );
+        g.set_offline_campaign_seed(211).unwrap();
+        assert!(g.set_offline_twin_solo_lane(3).is_err());
+        g.set_offline_twin_solo_lane(variant).unwrap();
+        g.set_offline_opening_spawn_period(2 * HZ).unwrap();
+        g.set_offline_opening_party_count(true).unwrap();
+        g.set_offline_party_count_all(true).unwrap();
+        g.join(1).unwrap();
+        g.command(
+            1,
+            g.session,
+            Configure {
+                map: "twin".into(),
+                mode: Mode::Campaign,
+            },
+        )
+        .unwrap();
+        g.command(1, g.session, Difficulty { value: 1 }).unwrap();
+        g.command(
+            1,
+            g.session,
+            Select {
+                class: "context".into(),
+            },
+        )
+        .unwrap();
+        g.command(1, g.session, Ready { value: true }).unwrap();
+        g.command(1, g.session, Start).unwrap();
+        assert!(g.set_offline_twin_solo_lane(0).is_err());
+        g
+    }
+    let base = start(0);
+    let lane = start(1);
+    let mut lead = start(2);
+    assert_eq!(base.run.remaining, 21);
+    assert_eq!(base.run.remaining, lane.run.remaining);
+    assert_eq!(base.run.remaining, lead.run.remaining);
+    assert_eq!(base.run.total, lane.run.total);
+    assert_eq!(base.run.total, lead.run.total);
+    assert_eq!(base.run.budget, lane.run.budget);
+    assert_eq!(base.run.budget, lead.run.budget);
+    assert_eq!(base.enemies[0].art, lane.enemies[0].art);
+    assert_eq!(base.enemies[0].hp, lane.enemies[0].hp);
+    assert_eq!(base.run.pending, lane.run.pending);
+    assert_eq!(lead.run.pending.len(), base.run.pending.len() + 1);
+    assert!(lead.enemies.is_empty());
+    assert!(lane.enemies[0].x > 2240.);
+    lead.tick = 8 * HZ - 1;
+    lead.campaign_attacks();
+    assert!(lead.enemies.is_empty());
+    lead.tick += 1;
+    lead.campaign_attacks();
+    assert_eq!(lead.enemies.len(), 1);
+    assert_eq!(lead.run.pending, base.run.pending);
+    assert_eq!(lead.enemies[0].art, base.enemies[0].art);
+    assert_eq!(lead.enemies[0].hp, base.enemies[0].hp);
+    assert!(lead.enemies[0].x > 2240.);
+}
+
+#[test]
 fn offline_opening_party_count_is_fixed_by_party_and_preserves_live_budget() {
     fn start(size: u32, scaled: bool) -> Game {
         let mut g = Game::default();

@@ -77,6 +77,18 @@ impl Game {
         Ok(())
     }
 
+    /// Optional fixed Twin solo lane pacing, never exposed by the protocol.
+    pub fn set_offline_twin_solo_lane(&mut self, variant: u8) -> Result<()> {
+        if !self.offline_calibration || self.phase != "lobby" {
+            return Err("not_offline_lobby");
+        }
+        if variant > 2 {
+            return Err("invalid_variant");
+        }
+        self.offline_twin_solo_lane = variant;
+        Ok(())
+    }
+
     /// Optional exact objective-hit accounting for the offline campaign survey.
     /// Sources are recorded at creation, not reconstructed from sampled frames.
     pub fn start_offline_objective_trace(&mut self) {

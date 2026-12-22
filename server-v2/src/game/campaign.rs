@@ -69,6 +69,20 @@ impl Game {
             && matches!(self.run.difficulty, 1 | 2)
     }
 
+    fn solo_lane_trial(&self) -> u8 {
+        if self.offline_calibration
+            && self.mode == Mode::Campaign
+            && self.map_id == "twin"
+            && self.players.len() == 1
+            && matches!(self.run.difficulty, 1 | 2)
+            && self.wave % 4 != 0
+        {
+            self.offline_twin_solo_lane
+        } else {
+            0
+        }
+    }
+
     pub(super) fn plan_wave(&mut self) {
         let stage = ((self.wave - 1) / 4) as usize;
         let slot = ((self.wave - 1) % 4) as usize;
@@ -122,7 +136,9 @@ impl Game {
         }
         self.run.remaining = self.run.pending.len() as u32;
         self.run.total = self.run.pending.iter().copied().map(weight).sum();
-        self.deploy();
+        if self.solo_lane_trial() != 2 {
+            self.deploy();
+        }
     }
     fn deploy(&mut self) {
         let stage = (self.wave - 1) / 4;
@@ -151,6 +167,14 @@ impl Game {
                 let i = self
                     .rng
                     .random_range(0..self.objectives.iter().filter(|o| o.critical).count());
+                // Preserve the RNG draw and actual planned enemy types.
+                // Only the offline, fixed solo schedule chooses a known side
+                // for this wave; the next ordinary wave uses the other side.
+                let i = if self.solo_lane_trial() > 0 {
+                    self.wave as usize % 2
+                } else {
+                    i
+                };
                 let o = &self.objectives[i];
                 let angle = self.rng.random_range(0.0..std::f32::consts::TAU);
                 let d = self.rng.random_range(340.0..540.0);
@@ -255,7 +279,9 @@ impl Game {
             HZ
         };
         if age % deployment_period == 0 {
-            let approach = if self.map_id == "twin" && self.wave == 1 && self.run.difficulty > 0 {
+            let approach = if self.solo_lane_trial() == 2 {
+                if self.wave == 1 { 8 * HZ } else { 16 * HZ }
+            } else if self.map_id == "twin" && self.wave == 1 && self.run.difficulty > 0 {
                 6 * HZ
             } else {
                 0
