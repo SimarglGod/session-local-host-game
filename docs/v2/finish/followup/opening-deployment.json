@@ -1,0 +1,1336 @@
+{
+  "commit": "fb061b6cb12433120c5f77fa630360a56331b9aa",
+  "run": 51011040837,
+  "scenarios": [
+    {
+      "seed": 211,
+      "period": 128,
+      "difficulty": 2,
+      "size": 1,
+      "wave": 1,
+      "phase": "lost",
+      "tick": 3625,
+      "objective_hp": [
+        0.0,
+        396.5
+      ],
+      "wave_ticks": [],
+      "kills": [
+        20
+      ],
+      "damage_sources": {
+        "unknown": 172.5,
+        "projectile:ufo": 145.79989349999997,
+        "reptiloid": 119.59999999999994,
+        "threat:antilev": 59.8,
+        "debris": 105.79999999999995
+      },
+      "artifact_sha256": "f72e7c0ab3c8cf887087394776f564422b67ca3967a0ee22dade7a24ce9047a5"
+    },
+    {
+      "seed": 211,
+      "period": 128,
+      "difficulty": 2,
+      "size": 2,
+      "wave": 1,
+      "phase": "lost",
+      "tick": 11425,
+      "objective_hp": [
+        0.0,
+        263.79025
+      ],
+      "wave_ticks": [],
+      "kills": [
+        90,
+        99
+      ],
+      "damage_sources": {
+        "projectile:ufo": 447.1199999999995,
+        "threat:antilev": 29.9,
+        "unknown": 172.5,
+        "debris": 52.19015370000001,
+        "threat:badlaunch": 34.5
+      },
+      "artifact_sha256": "f72e7c0ab3c8cf887087394776f564422b67ca3967a0ee22dade7a24ce9047a5"
+    },
+    {
+      "seed": 211,
+      "period": 128,
+      "difficulty": 2,
+      "size": 4,
+      "wave": 2,
+      "phase": "practice",
+      "tick": 15164,
+      "objective_hp": [
+        278.2801,
+        419.2701
+      ],
+      "wave_ticks": [
+        12243
+      ],
+      "kills": [
+        14,
+        25,
+        67,
+        92
+      ],
+      "damage_sources": {
+        "debris": 13.799999999999999,
+        "projectile:ufo": 155.24999999999997,
+        "threat:badlaunch": 34.5,
+        "unknown": 69.0,
+        "threat:antilev": 29.9
+      },
+      "artifact_sha256": "f72e7c0ab3c8cf887087394776f564422b67ca3967a0ee22dade7a24ce9047a5"
+    },
+    {
+      "seed": 211,
+      "period": 128,
+      "difficulty": 2,
+      "size": 8,
+      "wave": 2,
+      "phase": "practice",
+      "tick": 15164,
+      "objective_hp": [
+        271.1502,
+        459.29
+      ],
+      "wave_ticks": [
+        6905
+      ],
+      "kills": [
+        28,
+        18,
+        77,
+        88,
+        80,
+        95,
+        31,
+        9
+      ],
+      "damage_sources": {
+        "projectile:ufo": 161.45999999999998,
+        "unknown": 103.5,
+        "reptiloid": 4.6
+      },
+      "artifact_sha256": "f72e7c0ab3c8cf887087394776f564422b67ca3967a0ee22dade7a24ce9047a5"
+    },
+    {
+      "seed": 211,
+      "period": 128,
+      "difficulty": 1,
+      "size": 1,
+      "wave": 1,
+      "phase": "lost",
+      "tick": 2382,
+      "objective_hp": [
+        494.6,
+        0.0
+      ],
+      "wave_ticks": [],
+      "kills": [
+        16
+      ],
+      "damage_sources": {
+        "debris": 455.800005,
+        "projectile:ufo": 21.6,
+        "reptiloid": 28.0
+      },
+      "artifact_sha256": "f72e7c0ab3c8cf887087394776f564422b67ca3967a0ee22dade7a24ce9047a5"
+    },
+    {
+      "seed": 211,
+      "period": 128,
+      "difficulty": 1,
+      "size": 2,
+      "wave": 2,
+      "phase": "practice",
+      "tick": 15164,
+      "objective_hp": [
+        192.20016,
+        192.0003
+      ],
+      "wave_ticks": [
+        10867
+      ],
+      "kills": [
+        90,
+        120
+      ],
+      "damage_sources": {
+        "unknown": 154.0,
+        "projectile:ufo": 415.7999999999995,
+        "debris": 16.0,
+        "threat:badlaunch": 30.0
+      },
+      "artifact_sha256": "f72e7c0ab3c8cf887087394776f564422b67ca3967a0ee22dade7a24ce9047a5"
+    },
+    {
+      "seed": 211,
+      "period": 128,
+      "difficulty": 1,
+      "size": 4,
+      "wave": 2,
+      "phase": "practice",
+      "tick": 15164,
+      "objective_hp": [
+        372.8001,
+        437.60004
+      ],
+      "wave_ticks": [
+        10656
+      ],
+      "kills": [
+        15,
+        18,
+        79,
+        90
+      ],
+      "damage_sources": {
+        "projectile:ufo": 129.60000000000005,
+        "unknown": 60.0
+      },
+      "artifact_sha256": "f72e7c0ab3c8cf887087394776f564422b67ca3967a0ee22dade7a24ce9047a5"
+    },
+    {
+      "seed": 211,
+      "period": 128,
+      "difficulty": 1,
+      "size": 8,
+      "wave": 3,
+      "phase": "practice",
+      "tick": 14968,
+      "objective_hp": [
+        483.80002,
+        494.6
+      ],
+      "wave_ticks": [
+        5745,
+        7568
+      ],
+      "kills": [
+        31,
+        8,
+        63,
+        79,
+        81,
+        90,
+        49,
+        7
+      ],
+      "damage_sources": {
+        "projectile:ufo": 21.6
+      },
+      "artifact_sha256": "f72e7c0ab3c8cf887087394776f564422b67ca3967a0ee22dade7a24ce9047a5"
+    },
+    {
+      "seed": 211,
+      "period": 64,
+      "difficulty": 2,
+      "size": 1,
+      "wave": 1,
+      "phase": "lost",
+      "tick": 2178,
+      "objective_hp": [
+        0.0,
+        431.0
+      ],
+      "wave_ticks": [],
+      "kills": [
+        18
+      ],
+      "damage_sources": {
+        "projectile:ufo": 130.40999999999994,
+        "unknown": 172.5,
+        "reptiloid": 137.28990549999992,
+        "threat:antilev": 59.8,
+        "debris": 69.0
+      },
+      "artifact_sha256": "a2250bd3df9eed5c1cf7bed7180da6f1c2096aa7f8198832181ebe62234437f3"
+    },
+    {
+      "seed": 211,
+      "period": 64,
+      "difficulty": 2,
+      "size": 2,
+      "wave": 1,
+      "phase": "lost",
+      "tick": 3283,
+      "objective_hp": [
+        271.1501,
+        0.0
+      ],
+      "wave_ticks": [],
+      "kills": [
+        40,
+        17
+      ],
+      "damage_sources": {
+        "projectile:ufo": 93.14999999999998,
+        "unknown": 241.5,
+        "debris": 252.99999999999977,
+        "threat:antilev": 119.6,
+        "reptiloid": 13.799999999999999,
+        "threat:badlaunch": 7.799847
+      },
+      "artifact_sha256": "a2250bd3df9eed5c1cf7bed7180da6f1c2096aa7f8198832181ebe62234437f3"
+    },
+    {
+      "seed": 211,
+      "period": 64,
+      "difficulty": 2,
+      "size": 4,
+      "wave": 1,
+      "phase": "lost",
+      "tick": 5209,
+      "objective_hp": [
+        0.0,
+        408.46
+      ],
+      "wave_ticks": [],
+      "kills": [
+        26,
+        21,
+        38,
+        47
+      ],
+      "damage_sources": {
+        "debris": 69.0,
+        "unknown": 103.5,
+        "projectile:ufo": 372.59999999999974,
+        "threat:antilev": 29.9,
+        "reptiloid": 4.6,
+        "threat:badlaunch": 11.9400015
+      },
+      "artifact_sha256": "a2250bd3df9eed5c1cf7bed7180da6f1c2096aa7f8198832181ebe62234437f3"
+    },
+    {
+      "seed": 211,
+      "period": 64,
+      "difficulty": 2,
+      "size": 8,
+      "wave": 2,
+      "phase": "practice",
+      "tick": 15164,
+      "objective_hp": [
+        271.1502,
+        459.29
+      ],
+      "wave_ticks": [
+        6905
+      ],
+      "kills": [
+        28,
+        18,
+        77,
+        88,
+        80,
+        95,
+        31,
+        9
+      ],
+      "damage_sources": {
+        "projectile:ufo": 161.45999999999998,
+        "unknown": 103.5,
+        "reptiloid": 4.6
+      },
+      "artifact_sha256": "a2250bd3df9eed5c1cf7bed7180da6f1c2096aa7f8198832181ebe62234437f3"
+    },
+    {
+      "seed": 211,
+      "period": 64,
+      "difficulty": 1,
+      "size": 1,
+      "wave": 1,
+      "phase": "lost",
+      "tick": 1961,
+      "objective_hp": [
+        464.6,
+        0.0
+      ],
+      "wave_ticks": [],
+      "kills": [
+        17
+      ],
+      "damage_sources": {
+        "debris": 408.00005531311,
+        "unknown": 30.0,
+        "projectile:ufo": 59.39999999999999,
+        "reptiloid": 12.0,
+        "threat:antilev": 26.0
+      },
+      "artifact_sha256": "a2250bd3df9eed5c1cf7bed7180da6f1c2096aa7f8198832181ebe62234437f3"
+    },
+    {
+      "seed": 211,
+      "period": 64,
+      "difficulty": 1,
+      "size": 2,
+      "wave": 1,
+      "phase": "lost",
+      "tick": 3973,
+      "objective_hp": [
+        379.20007,
+        0.0
+      ],
+      "wave_ticks": [],
+      "kills": [
+        34,
+        46
+      ],
+      "damage_sources": {
+        "threat:antilev": 26.0,
+        "projectile:ufo": 390.8002812999996,
+        "debris": 120.0,
+        "reptiloid": 24.0,
+        "unknown": 60.0
+      },
+      "artifact_sha256": "a2250bd3df9eed5c1cf7bed7180da6f1c2096aa7f8198832181ebe62234437f3"
+    },
+    {
+      "seed": 211,
+      "period": 64,
+      "difficulty": 1,
+      "size": 4,
+      "wave": 3,
+      "phase": "practice",
+      "tick": 14968,
+      "objective_hp": [
+        47.4002,
+        352.60013
+      ],
+      "wave_ticks": [
+        5585,
+        7631
+      ],
+      "kills": [
+        102,
+        72,
+        95,
+        148
+      ],
+      "damage_sources": {
+        "projectile:ufo": 323.9999999999999,
+        "unknown": 184.0,
+        "threat:antilev": 52.0,
+        "debris": 36.0,
+        "reptiloid": 4.0
+      },
+      "artifact_sha256": "a2250bd3df9eed5c1cf7bed7180da6f1c2096aa7f8198832181ebe62234437f3"
+    },
+    {
+      "seed": 211,
+      "period": 64,
+      "difficulty": 1,
+      "size": 8,
+      "wave": 3,
+      "phase": "practice",
+      "tick": 14968,
+      "objective_hp": [
+        483.80002,
+        494.6
+      ],
+      "wave_ticks": [
+        5745,
+        7568
+      ],
+      "kills": [
+        31,
+        8,
+        63,
+        79,
+        81,
+        90,
+        49,
+        7
+      ],
+      "damage_sources": {
+        "projectile:ufo": 21.6
+      },
+      "artifact_sha256": "a2250bd3df9eed5c1cf7bed7180da6f1c2096aa7f8198832181ebe62234437f3"
+    },
+    {
+      "seed": 211,
+      "period": 96,
+      "difficulty": 2,
+      "size": 1,
+      "wave": 1,
+      "phase": "lost",
+      "tick": 4147,
+      "objective_hp": [
+        232.05002,
+        0.0
+      ],
+      "wave_ticks": [],
+      "kills": [
+        47
+      ],
+      "damage_sources": {
+        "unknown": 276.0,
+        "projectile:ufo": 93.14999999999998,
+        "reptiloid": 36.800000000000004,
+        "threat:antilev": 149.5,
+        "debris": 212.49992045999983
+      },
+      "artifact_sha256": "85879081a8cf228bffe0a51ead813aa21e6bb49fe1222fb81cd9fc56615d2ed3"
+    },
+    {
+      "seed": 211,
+      "period": 96,
+      "difficulty": 2,
+      "size": 2,
+      "wave": 1,
+      "phase": "lost",
+      "tick": 5109,
+      "objective_hp": [
+        0.0,
+        409.38
+      ],
+      "wave_ticks": [],
+      "kills": [
+        36,
+        38
+      ],
+      "damage_sources": {
+        "projectile:ufo": 310.02005499999996,
+        "unknown": 207.0,
+        "debris": 9.2,
+        "threat:antilev": 59.8,
+        "reptiloid": 4.6
+      },
+      "artifact_sha256": "85879081a8cf228bffe0a51ead813aa21e6bb49fe1222fb81cd9fc56615d2ed3"
+    },
+    {
+      "seed": 211,
+      "period": 96,
+      "difficulty": 2,
+      "size": 4,
+      "wave": 2,
+      "phase": "practice",
+      "tick": 15164,
+      "objective_hp": [
+        36.779907,
+        347.51016
+      ],
+      "wave_ticks": [
+        9601
+      ],
+      "kills": [
+        51,
+        40,
+        119,
+        111
+      ],
+      "damage_sources": {
+        "projectile:ufo": 316.7099999999999,
+        "debris": 73.6,
+        "unknown": 151.79999999999998,
+        "threat:antilev": 29.9,
+        "threat:badlaunch": 34.5,
+        "reptiloid": 9.2
+      },
+      "artifact_sha256": "85879081a8cf228bffe0a51ead813aa21e6bb49fe1222fb81cd9fc56615d2ed3"
+    },
+    {
+      "seed": 211,
+      "period": 96,
+      "difficulty": 2,
+      "size": 8,
+      "wave": 2,
+      "phase": "practice",
+      "tick": 15164,
+      "objective_hp": [
+        271.1502,
+        459.29
+      ],
+      "wave_ticks": [
+        6905
+      ],
+      "kills": [
+        28,
+        18,
+        77,
+        88,
+        80,
+        95,
+        31,
+        9
+      ],
+      "damage_sources": {
+        "projectile:ufo": 161.45999999999998,
+        "unknown": 103.5,
+        "reptiloid": 4.6
+      },
+      "artifact_sha256": "85879081a8cf228bffe0a51ead813aa21e6bb49fe1222fb81cd9fc56615d2ed3"
+    },
+    {
+      "seed": 211,
+      "period": 96,
+      "difficulty": 1,
+      "size": 1,
+      "wave": 1,
+      "phase": "lost",
+      "tick": 2155,
+      "objective_hp": [
+        444.0,
+        0.0
+      ],
+      "wave_ticks": [],
+      "kills": [
+        14
+      ],
+      "damage_sources": {
+        "debris": 453.0000153,
+        "unknown": 30.0,
+        "projectile:ufo": 27.0,
+        "reptiloid": 20.0,
+        "threat:antilev": 26.0
+      },
+      "artifact_sha256": "85879081a8cf228bffe0a51ead813aa21e6bb49fe1222fb81cd9fc56615d2ed3"
+    },
+    {
+      "seed": 211,
+      "period": 96,
+      "difficulty": 1,
+      "size": 2,
+      "wave": 1,
+      "phase": "lost",
+      "tick": 6440,
+      "objective_hp": [
+        332.80005,
+        0.0
+      ],
+      "wave_ticks": [],
+      "kills": [
+        45,
+        64
+      ],
+      "damage_sources": {
+        "unknown": 150.0,
+        "projectile:ufo": 345.5999999999998,
+        "debris": 84.0,
+        "reptiloid": 31.6003203,
+        "threat:badlaunch": 30.0,
+        "threat:antilev": 26.0
+      },
+      "artifact_sha256": "85879081a8cf228bffe0a51ead813aa21e6bb49fe1222fb81cd9fc56615d2ed3"
+    },
+    {
+      "seed": 211,
+      "period": 96,
+      "difficulty": 1,
+      "size": 4,
+      "wave": 2,
+      "phase": "practice",
+      "tick": 15164,
+      "objective_hp": [
+        221.60028,
+        462.20004
+      ],
+      "wave_ticks": [
+        7977
+      ],
+      "kills": [
+        42,
+        57,
+        109,
+        84
+      ],
+      "damage_sources": {
+        "projectile:ufo": 286.20000000000005,
+        "threat:badlaunch": 30.0
+      },
+      "artifact_sha256": "85879081a8cf228bffe0a51ead813aa21e6bb49fe1222fb81cd9fc56615d2ed3"
+    },
+    {
+      "seed": 211,
+      "period": 96,
+      "difficulty": 1,
+      "size": 8,
+      "wave": 3,
+      "phase": "practice",
+      "tick": 14968,
+      "objective_hp": [
+        483.80002,
+        494.6
+      ],
+      "wave_ticks": [
+        5745,
+        7568
+      ],
+      "kills": [
+        31,
+        8,
+        63,
+        79,
+        81,
+        90,
+        49,
+        7
+      ],
+      "damage_sources": {
+        "projectile:ufo": 21.6
+      },
+      "artifact_sha256": "85879081a8cf228bffe0a51ead813aa21e6bb49fe1222fb81cd9fc56615d2ed3"
+    },
+    {
+      "seed": 419,
+      "period": 128,
+      "difficulty": 2,
+      "size": 1,
+      "wave": 1,
+      "phase": "lost",
+      "tick": 2325,
+      "objective_hp": [
+        0.0,
+        475.16003
+      ],
+      "wave_ticks": [],
+      "kills": [
+        6
+      ],
+      "damage_sources": {
+        "unknown": 69.0,
+        "projectile:ufo": 24.84,
+        "debris": 389.59963360000046,
+        "reptiloid": 41.400000000000006
+      },
+      "artifact_sha256": "65c130633ddf1774508baf59052445272bad2403923b8ed61962b39ccafdecf0"
+    },
+    {
+      "seed": 419,
+      "period": 128,
+      "difficulty": 2,
+      "size": 2,
+      "wave": 1,
+      "phase": "lost",
+      "tick": 5332,
+      "objective_hp": [
+        0.0,
+        450.32007
+      ],
+      "wave_ticks": [],
+      "kills": [
+        53,
+        19
+      ],
+      "damage_sources": {
+        "unknown": 207.0,
+        "projectile:ufo": 133.37992969999993,
+        "debris": 179.39999999999986,
+        "threat:antilev": 29.9
+      },
+      "artifact_sha256": "65c130633ddf1774508baf59052445272bad2403923b8ed61962b39ccafdecf0"
+    },
+    {
+      "seed": 419,
+      "period": 128,
+      "difficulty": 2,
+      "size": 4,
+      "wave": 2,
+      "phase": "practice",
+      "tick": 15164,
+      "objective_hp": [
+        261.03015,
+        442.73004
+      ],
+      "wave_ticks": [
+        12633
+      ],
+      "kills": [
+        23,
+        21,
+        80,
+        87
+      ],
+      "damage_sources": {
+        "unknown": 103.5,
+        "projectile:ufo": 149.03999999999996,
+        "debris": 13.799999999999999,
+        "threat:antilev": 29.9
+      },
+      "artifact_sha256": "65c130633ddf1774508baf59052445272bad2403923b8ed61962b39ccafdecf0"
+    },
+    {
+      "seed": 419,
+      "period": 128,
+      "difficulty": 2,
+      "size": 8,
+      "wave": 2,
+      "phase": "practice",
+      "tick": 15164,
+      "objective_hp": [
+        347.51016,
+        487.58002
+      ],
+      "wave_ticks": [
+        7168
+      ],
+      "kills": [
+        28,
+        16,
+        84,
+        51,
+        95,
+        54,
+        62,
+        3
+      ],
+      "damage_sources": {
+        "unknown": 34.5,
+        "projectile:ufo": 130.40999999999994
+      },
+      "artifact_sha256": "65c130633ddf1774508baf59052445272bad2403923b8ed61962b39ccafdecf0"
+    },
+    {
+      "seed": 419,
+      "period": 128,
+      "difficulty": 1,
+      "size": 1,
+      "wave": 1,
+      "phase": "lost",
+      "tick": 6003,
+      "objective_hp": [
+        32.6,
+        0.0
+      ],
+      "wave_ticks": [],
+      "kills": [
+        55
+      ],
+      "damage_sources": {
+        "reptiloid": 328.0,
+        "threat:antilev": 130.0,
+        "unknown": 240.0,
+        "debris": 196.0,
+        "projectile:ufo": 73.40001360000001
+      },
+      "artifact_sha256": "65c130633ddf1774508baf59052445272bad2403923b8ed61962b39ccafdecf0"
+    },
+    {
+      "seed": 419,
+      "period": 128,
+      "difficulty": 1,
+      "size": 2,
+      "wave": 2,
+      "phase": "practice",
+      "tick": 15164,
+      "objective_hp": [
+        267.80014,
+        259.60022
+      ],
+      "wave_ticks": [
+        10492
+      ],
+      "kills": [
+        93,
+        131
+      ],
+      "damage_sources": {
+        "unknown": 60.0,
+        "projectile:ufo": 318.5999999999999,
+        "threat:antilev": 78.0,
+        "debris": 16.0
+      },
+      "artifact_sha256": "65c130633ddf1774508baf59052445272bad2403923b8ed61962b39ccafdecf0"
+    },
+    {
+      "seed": 419,
+      "period": 128,
+      "difficulty": 1,
+      "size": 4,
+      "wave": 2,
+      "phase": "practice",
+      "tick": 15164,
+      "objective_hp": [
+        368.8001,
+        456.80005
+      ],
+      "wave_ticks": [
+        11025
+      ],
+      "kills": [
+        29,
+        28,
+        70,
+        73
+      ],
+      "damage_sources": {
+        "reptiloid": 4.0,
+        "unknown": 30.0,
+        "projectile:ufo": 140.40000000000006
+      },
+      "artifact_sha256": "65c130633ddf1774508baf59052445272bad2403923b8ed61962b39ccafdecf0"
+    },
+    {
+      "seed": 419,
+      "period": 128,
+      "difficulty": 1,
+      "size": 8,
+      "wave": 3,
+      "phase": "practice",
+      "tick": 14968,
+      "objective_hp": [
+        456.80005,
+        500.0
+      ],
+      "wave_ticks": [
+        5641,
+        6839
+      ],
+      "kills": [
+        18,
+        8,
+        61,
+        80,
+        72,
+        82,
+        87,
+        4
+      ],
+      "damage_sources": {
+        "projectile:ufo": 43.199999999999996
+      },
+      "artifact_sha256": "65c130633ddf1774508baf59052445272bad2403923b8ed61962b39ccafdecf0"
+    },
+    {
+      "seed": 419,
+      "period": 64,
+      "difficulty": 2,
+      "size": 1,
+      "wave": 1,
+      "phase": "lost",
+      "tick": 2448,
+      "objective_hp": [
+        391.9,
+        0.0
+      ],
+      "wave_ticks": [],
+      "kills": [
+        44
+      ],
+      "damage_sources": {
+        "unknown": 138.0,
+        "projectile:ufo": 136.61999999999995,
+        "threat:antilev": 59.8,
+        "threat:badlaunch": 34.5,
+        "reptiloid": 234.5799412999998,
+        "debris": 4.6
+      },
+      "artifact_sha256": "9a733e16416173c84c9e352c1440e4992bf2c1b219f6c9a13190b7a415b6b424"
+    },
+    {
+      "seed": 419,
+      "period": 64,
+      "difficulty": 2,
+      "size": 2,
+      "wave": 1,
+      "phase": "lost",
+      "tick": 3727,
+      "objective_hp": [
+        0.0,
+        389.37012
+      ],
+      "wave_ticks": [],
+      "kills": [
+        70,
+        23
+      ],
+      "damage_sources": {
+        "unknown": 138.0,
+        "projectile:ufo": 130.40999999999994,
+        "debris": 277.81984419999986,
+        "threat:antilev": 29.9,
+        "threat:badlaunch": 34.5
+      },
+      "artifact_sha256": "9a733e16416173c84c9e352c1440e4992bf2c1b219f6c9a13190b7a415b6b424"
+    },
+    {
+      "seed": 419,
+      "period": 64,
+      "difficulty": 2,
+      "size": 4,
+      "wave": 1,
+      "phase": "lost",
+      "tick": 7079,
+      "objective_hp": [
+        0.0,
+        403.4001
+      ],
+      "wave_ticks": [],
+      "kills": [
+        25,
+        28,
+        71,
+        55
+      ],
+      "damage_sources": {
+        "unknown": 207.0,
+        "projectile:ufo": 343.59996969999986,
+        "debris": 32.2,
+        "reptiloid": 13.799999999999999
+      },
+      "artifact_sha256": "9a733e16416173c84c9e352c1440e4992bf2c1b219f6c9a13190b7a415b6b424"
+    },
+    {
+      "seed": 419,
+      "period": 64,
+      "difficulty": 2,
+      "size": 8,
+      "wave": 2,
+      "phase": "practice",
+      "tick": 15164,
+      "objective_hp": [
+        347.51016,
+        487.58002
+      ],
+      "wave_ticks": [
+        7168
+      ],
+      "kills": [
+        28,
+        16,
+        84,
+        51,
+        95,
+        54,
+        62,
+        3
+      ],
+      "damage_sources": {
+        "unknown": 34.5,
+        "projectile:ufo": 130.40999999999994
+      },
+      "artifact_sha256": "9a733e16416173c84c9e352c1440e4992bf2c1b219f6c9a13190b7a415b6b424"
+    },
+    {
+      "seed": 419,
+      "period": 64,
+      "difficulty": 1,
+      "size": 1,
+      "wave": 1,
+      "phase": "lost",
+      "tick": 2676,
+      "objective_hp": [
+        0.0,
+        384.0
+      ],
+      "wave_ticks": [],
+      "kills": [
+        44
+      ],
+      "damage_sources": {
+        "reptiloid": 328.0,
+        "threat:antilev": 104.0,
+        "unknown": 180.0,
+        "debris": 4.0
+      },
+      "artifact_sha256": "9a733e16416173c84c9e352c1440e4992bf2c1b219f6c9a13190b7a415b6b424"
+    },
+    {
+      "seed": 419,
+      "period": 64,
+      "difficulty": 1,
+      "size": 2,
+      "wave": 1,
+      "phase": "lost",
+      "tick": 3439,
+      "objective_hp": [
+        500.0,
+        0.0
+      ],
+      "wave_ticks": [],
+      "kills": [
+        17,
+        33
+      ],
+      "damage_sources": {
+        "projectile:ufo": 199.80000000000013,
+        "debris": 214.2001686,
+        "unknown": 60.0,
+        "threat:antilev": 26.0
+      },
+      "artifact_sha256": "9a733e16416173c84c9e352c1440e4992bf2c1b219f6c9a13190b7a415b6b424"
+    },
+    {
+      "seed": 419,
+      "period": 64,
+      "difficulty": 1,
+      "size": 4,
+      "wave": 3,
+      "phase": "lost",
+      "tick": 14264,
+      "objective_hp": [
+        0.0,
+        419.0001
+      ],
+      "wave_ticks": [
+        5889,
+        7871
+      ],
+      "kills": [
+        101,
+        45,
+        111,
+        120
+      ],
+      "damage_sources": {
+        "reptiloid": 8.0,
+        "unknown": 240.0,
+        "projectile:ufo": 237.00013230000016,
+        "threat:antilev": 26.0,
+        "threat:badlaunch": 30.0,
+        "debris": 40.0
+      },
+      "artifact_sha256": "9a733e16416173c84c9e352c1440e4992bf2c1b219f6c9a13190b7a415b6b424"
+    },
+    {
+      "seed": 419,
+      "period": 64,
+      "difficulty": 1,
+      "size": 8,
+      "wave": 3,
+      "phase": "practice",
+      "tick": 14968,
+      "objective_hp": [
+        456.80005,
+        500.0
+      ],
+      "wave_ticks": [
+        5641,
+        6839
+      ],
+      "kills": [
+        18,
+        8,
+        61,
+        80,
+        72,
+        82,
+        87,
+        4
+      ],
+      "damage_sources": {
+        "projectile:ufo": 43.199999999999996
+      },
+      "artifact_sha256": "9a733e16416173c84c9e352c1440e4992bf2c1b219f6c9a13190b7a415b6b424"
+    },
+    {
+      "seed": 419,
+      "period": 96,
+      "difficulty": 2,
+      "size": 1,
+      "wave": 1,
+      "phase": "lost",
+      "tick": 2083,
+      "objective_hp": [
+        0.0,
+        475.16003
+      ],
+      "wave_ticks": [],
+      "kills": [
+        6
+      ],
+      "damage_sources": {
+        "unknown": 69.0,
+        "projectile:ufo": 24.84,
+        "debris": 398.7996336000005,
+        "reptiloid": 32.2
+      },
+      "artifact_sha256": "b28cf32814c9860bf4913a2168bc4eb961dfaf402d87b4c637bbd24daa19a7df"
+    },
+    {
+      "seed": 419,
+      "period": 96,
+      "difficulty": 2,
+      "size": 2,
+      "wave": 1,
+      "phase": "lost",
+      "tick": 6094,
+      "objective_hp": [
+        0.0,
+        399.2601
+      ],
+      "wave_ticks": [],
+      "kills": [
+        78,
+        40
+      ],
+      "damage_sources": {
+        "unknown": 207.0,
+        "projectile:ufo": 111.77999999999996,
+        "debris": 252.05988399999978,
+        "threat:antilev": 29.9
+      },
+      "artifact_sha256": "b28cf32814c9860bf4913a2168bc4eb961dfaf402d87b4c637bbd24daa19a7df"
+    },
+    {
+      "seed": 419,
+      "period": 96,
+      "difficulty": 2,
+      "size": 4,
+      "wave": 1,
+      "phase": "lost",
+      "tick": 4327,
+      "objective_hp": [
+        0.0,
+        451.93005
+      ],
+      "wave_ticks": [],
+      "kills": [
+        13,
+        16,
+        10,
+        21
+      ],
+      "damage_sources": {
+        "unknown": 216.2,
+        "projectile:ufo": 167.67,
+        "debris": 69.90001535,
+        "reptiloid": 4.6,
+        "threat:antilev": 89.69999999999999
+      },
+      "artifact_sha256": "b28cf32814c9860bf4913a2168bc4eb961dfaf402d87b4c637bbd24daa19a7df"
+    },
+    {
+      "seed": 419,
+      "period": 96,
+      "difficulty": 2,
+      "size": 8,
+      "wave": 2,
+      "phase": "practice",
+      "tick": 15164,
+      "objective_hp": [
+        347.51016,
+        487.58002
+      ],
+      "wave_ticks": [
+        7168
+      ],
+      "kills": [
+        28,
+        16,
+        84,
+        51,
+        95,
+        54,
+        62,
+        3
+      ],
+      "damage_sources": {
+        "unknown": 34.5,
+        "projectile:ufo": 130.40999999999994
+      },
+      "artifact_sha256": "b28cf32814c9860bf4913a2168bc4eb961dfaf402d87b4c637bbd24daa19a7df"
+    },
+    {
+      "seed": 419,
+      "period": 96,
+      "difficulty": 1,
+      "size": 1,
+      "wave": 1,
+      "phase": "lost",
+      "tick": 3209,
+      "objective_hp": [
+        0.0,
+        366.0
+      ],
+      "wave_ticks": [],
+      "kills": [
+        30
+      ],
+      "damage_sources": {
+        "reptiloid": 376.0,
+        "threat:antilev": 78.0,
+        "unknown": 180.0
+      },
+      "artifact_sha256": "b28cf32814c9860bf4913a2168bc4eb961dfaf402d87b4c637bbd24daa19a7df"
+    },
+    {
+      "seed": 419,
+      "period": 96,
+      "difficulty": 1,
+      "size": 2,
+      "wave": 1,
+      "phase": "lost",
+      "tick": 5301,
+      "objective_hp": [
+        418.40002,
+        0.0
+      ],
+      "wave_ticks": [],
+      "kills": [
+        16,
+        52
+      ],
+      "damage_sources": {
+        "unknown": 90.0,
+        "projectile:ufo": 221.40000000000015,
+        "threat:antilev": 26.0,
+        "debris": 220.20018578,
+        "reptiloid": 24.0
+      },
+      "artifact_sha256": "b28cf32814c9860bf4913a2168bc4eb961dfaf402d87b4c637bbd24daa19a7df"
+    },
+    {
+      "seed": 419,
+      "period": 96,
+      "difficulty": 1,
+      "size": 4,
+      "wave": 2,
+      "phase": "practice",
+      "tick": 15164,
+      "objective_hp": [
+        331.00015,
+        338.8001
+      ],
+      "wave_ticks": [
+        8256
+      ],
+      "kills": [
+        31,
+        63,
+        79,
+        109
+      ],
+      "damage_sources": {
+        "reptiloid": 4.0,
+        "unknown": 90.0,
+        "projectile:ufo": 226.80000000000015,
+        "debris": 4.0
+      },
+      "artifact_sha256": "b28cf32814c9860bf4913a2168bc4eb961dfaf402d87b4c637bbd24daa19a7df"
+    },
+    {
+      "seed": 419,
+      "period": 96,
+      "difficulty": 1,
+      "size": 8,
+      "wave": 3,
+      "phase": "practice",
+      "tick": 14968,
+      "objective_hp": [
+        456.80005,
+        500.0
+      ],
+      "wave_ticks": [
+        5641,
+        6839
+      ],
+      "kills": [
+        18,
+        8,
+        61,
+        80,
+        72,
+        82,
+        87,
+        4
+      ],
+      "damage_sources": {
+        "projectile:ufo": 43.199999999999996
+      },
+      "artifact_sha256": "b28cf32814c9860bf4913a2168bc4eb961dfaf402d87b4c637bbd24daa19a7df"
+    }
+  ]
+}

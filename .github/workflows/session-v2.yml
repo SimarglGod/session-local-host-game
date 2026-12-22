@@ -73,6 +73,7 @@ jobs:
       - run: node tests/finish-patcher-magazines.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - run: node tests/finish-reserve-hud.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - run: node tests/finish-layout.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+      - run: node tests/finish-controls.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - run: node tests/finish-syserror.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - run: node tests/finish-syserror.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки' dblock
       - run: node tests/finish-bezumets.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
@@ -114,6 +115,7 @@ jobs:
             tests/_browser/patcher-magazines/reload-hud.json
             tests/_browser/reserve-hud/
             tests/_browser/layout/
+            tests/_browser/controls/
             tests/_browser/syserror/syserror-hud.json
             tests/_browser/dblock/dblock-hud.json
             tests/_browser/v2/campaign-stage-resume.json
@@ -415,19 +417,20 @@ jobs:
 
 
   small-party-opening:
-    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[opening-audit]')
+    if: github.event_name == 'push' && (contains(github.event.head_commit.message, '[opening-audit]') || contains(github.event.head_commit.message, '[opening-long]'))
     runs-on: ubuntu-24.04
-    timeout-minutes: 18
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         seed: [211, 419]
-        period: [64, 96, 128]
+        period: ${{ fromJSON(contains(github.event.head_commit.message, '[opening-long]') && '[128]' || '[64,96,128]') }}
     env:
       RUSTUP_TOOLCHAIN: '1.94.0-x86_64-unknown-linux-gnu'
       SESSION_AUDIT_SEED: ${{ matrix.seed }}
       SESSION_AUDIT_MAP: twin
-      SESSION_AUDIT_MAX_SECONDS: '240'
+      SESSION_AUDIT_MAX_SECONDS: ${{ contains(github.event.head_commit.message, '[opening-long]') && '1200' || '240' }}
+      OPENING_LONG: ${{ contains(github.event.head_commit.message, '[opening-long]') }}
       SESSION_AUDIT_OBJECTIVES: '1'
       SESSION_AUDIT_OPENING_PERIOD: ${{ matrix.period }}
       SESSION_AUDIT_DIAGNOSTICS: '1'
@@ -441,6 +444,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/opening-audit"
           for difficulty in normal hard; do
             for party in 1 2 4 8; do
+              if [[ "$OPENING_LONG" == "true" ]] && [[ "$difficulty-$party" != "normal-2" && "$difficulty-$party" != "hard-4" ]]; then continue; fi
               SESSION_AUDIT_DIFFICULTY="$difficulty" SESSION_AUDIT_PARTY="$party" cargo run --manifest-path server-v2/Cargo.toml --release --locked --example audit_teams -- "$RUNNER_TEMP/opening-audit/$difficulty-$party.json"
             done
           done

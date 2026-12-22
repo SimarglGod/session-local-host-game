@@ -369,11 +369,12 @@ function aim(e){cursorPixels=Math.hypot(e.clientX-innerWidth/2,e.clientY-innerHe
 window.addEventListener('pointermove',aim);
 window.addEventListener('contextmenu',e=>{if(e.target===G.render.canvas)e.preventDefault();});
 window.addEventListener('mousedown',e=>{
-  if(e.target!==G.render.canvas || state?.paused || !$('chat').hidden)return;
+  if(e.target!==G.render.canvas || state?.paused || !$('chat').hidden || $('display').open || document.querySelector('dialog[open]'))return;
   aim(e);if(e.button===0)fire=true;input(false,e.button===2);
 });
 window.addEventListener('mouseup',e=>{if(!e.button){fire=false;input();}});
 window.addEventListener('blur',()=>{clearInput();input();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){clearInput();input();}});
 setInterval(()=>{if(performance.now()-lastSent>25)input();},16);
 let lastFrame=0;
 const samples=[],historySeconds=[],benchLog=[];

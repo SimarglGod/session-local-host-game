@@ -15,13 +15,15 @@ const Comms=(()=>{
     const el=by('bindings');el.replaceChildren();
     for(const [key,name] of Object.entries(fields)){
       const button=document.createElement('button');
+      button.dataset.action=key;
+      button.setAttribute('aria-label',name+' · '+layout[key].slice(3));
       button.textContent=waiting===key?'Буква…':layout[key].slice(3);
       button.onclick=()=>{waiting=key;clearInput();input();refresh();};
       el.append(name,button);
     }
   }
   refresh();
-  by('display').addEventListener('toggle',()=>{if(!by('display').open){waiting=null;refresh();}});
+  by('display').addEventListener('toggle',()=>{if(by('display').open){clearInput();input();}else{waiting=null;refresh();}});
   function ping(f){
     if(!audio||!Number(sound.value)||audio.state!=='running')return;
     const t=audio.currentTime,osc=audio.createOscillator(),gain=audio.createGain();
@@ -56,6 +58,7 @@ const Comms=(()=>{
       return true;
     }
     if(e.target.matches('input,textarea')&&e.code!=='Escape')return true;
+    if(by('display').open&&e.code!=='Escape')return true;
     if(e.code==='Enter'&&!e.repeat&&!replay&&state&&state.phase!=='lobby'){
       clearInput();input();chat.hidden=false;messages.hidden=!messages.textContent;chat.focus();e.preventDefault();return true;
     }
