@@ -49,20 +49,29 @@ const Gauges=(()=>{
     box(0,0,width,height,'#0e121bef',16);
     box(112,6,486,88,'#1b2230',10);
     box(135,5,440,2,time<lit?paper:ink,1);
-    function ability(x,title,pair,active,stock){
+    function ability(x,title,pair,active,stock,reserves){
       const on=active>s.tick,waiting=pair[1]>s.tick;
       // A reserve may be ready while another charge is recovering.
       const ready=stock?stock[0]>0:!waiting;
       const color=on?amber:ready?ink:muted;
       arc(x,39,23,progress(pair),color);
       text(stock?title+' '+stock.join('/'):title,x,44,13,paper,'center');
+      // One small bar per physically independent charge, not a shared clock.
+      // Ready bars remain filled while later charges continue recovering.
+      if(stock&&Array.isArray(reserves)){
+        const n=Math.max(stock[1],reserves.length),w=64/n;
+        for(let i=0;i<n;i++){
+          const charge=reserves[i-stock[0]],v=i<stock[0]?1:charge?progress(charge):0;
+          rail(x-32+i*w,63,w-2,4,v,i<stock[0]?ink:amber,1,1);
+        }
+      }
       if(ready&&waiting&&!on){
         text('✓ Готово',x,73,13,ink,'center');
         text('+1 '+secs(pair[1]),x,90,11,muted,'center');
       }else text(on?'● '+secs(active):waiting?secs(pair[1]):'✓ Готово',x,83,13,color,'center');
     }
-    ability(56,'ПКМ',g.alt,c===2?g.aux:c===6?s.field.pull?.end:k.active,g.alt_stock);
-    ability(654,'Shift',g.shift,p.boost_until,g.shift_stock);
+    ability(56,'ПКМ',g.alt,c===2?g.aux:c===6?s.field.pull?.end:k.active,g.alt_stock,g.alt_bars);
+    ability(654,'Shift',g.shift,p.boost_until,g.shift_stock,g.shift_bars);
     const badge=(title,number)=>{text(title,132,28,14,ink,'left',302);text(number,578,28,15,paper,'right',145);};
     let foot='',cells=0;
     const loading=bars.length?secs(bars[0][1]):'';

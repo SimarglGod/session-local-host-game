@@ -820,6 +820,9 @@ pub(super) struct Clinic {
     extension_remainder: u32,
 }
 impl Clinic {
+    pub(super) fn pending_charge_deadlines(&self, shift: bool) -> &[u32] {
+        if shift { &self.shifts } else { &self.alts }
+    }
     pub(super) fn charge_hud(&self, now: u32, extra: u32, shift: bool) -> Option<([u32; 2], u32)> {
         if extra == 0 {
             return None;
@@ -2178,6 +2181,13 @@ mod tests {
                     assert_eq!(p.gauges.shift_stock, Some(stock));
                     assert_eq!(p.gauges.alt[1], start + alt);
                     assert_eq!(p.gauges.shift[1], start + shift);
+                    for (cd, bars) in [(alt, &p.gauges.alt_bars), (shift, &p.gauges.shift_bars)] {
+                        assert_eq!(bars.len(), casts as usize);
+                        for (i, bar) in bars.iter().enumerate() {
+                            let cast = start + i as u32;
+                            assert_eq!(*bar, [cast, cast + cd]);
+                        }
+                    }
                 }
             }
             let p = g.players.get_mut(&8).unwrap();

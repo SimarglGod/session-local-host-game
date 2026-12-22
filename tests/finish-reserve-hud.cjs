@@ -50,21 +50,29 @@ fs.mkdirSync(out,{recursive:true});
     await page.keyboard.press('Shift');
     const shift=await page.waitForFunction(()=>me.gauges.shift_stock?.[0]===1&&me.gauges.shift[1]>state.tick&&
       reserveLabels['654/73']==='✓ Готово'&&reserveLabels['654/90']?.startsWith('+1 ')&&
-      {tick:state.tick,stock:me.gauges.shift_stock,labels:{...reserveLabels},due:me.gauges.shift[1]})
+      {tick:state.tick,stock:me.gauges.shift_stock,labels:{...reserveLabels},due:me.gauges.shift[1],bars:me.gauges.shift_bars})
       .then(h=>h.jsonValue());
     await page.mouse.click(830,350,{button:'right'});
     await page.waitForFunction(()=>me.gauges.alt_stock?.[0]===1&&me.kit.active>state.tick&&reserveLabels['56/83']?.startsWith('● '));
     const alt=await page.waitForFunction(()=>me.kit.active<=state.tick&&me.gauges.alt_stock?.[0]===1&&
       me.gauges.alt[1]>state.tick&&reserveLabels['56/73']==='✓ Готово'&&reserveLabels['56/90']?.startsWith('+1 ')&&
-      {tick:state.tick,stock:me.gauges.alt_stock,labels:{...reserveLabels},due:me.gauges.alt[1]},{},{timeout:20000})
+      {tick:state.tick,stock:me.gauges.alt_stock,labels:{...reserveLabels},due:me.gauges.alt[1],bars:me.gauges.alt_bars},{},{timeout:20000})
       .then(h=>h.jsonValue());
     await page.screenshot({path:join(out,'reserve-ready.png')});
     await page.mouse.click(830,350,{button:'right'});
     const empty=await page.waitForFunction(()=>me.gauges.alt_stock?.[0]===0&&me.kit.active>state.tick&&
-      reserveLabels['56/83']?.startsWith('● ')&&{tick:state.tick,stock:me.gauges.alt_stock,labels:{...reserveLabels}}).then(h=>h.jsonValue());
+      reserveLabels['56/83']?.startsWith('● ')&&{tick:state.tick,stock:me.gauges.alt_stock,labels:{...reserveLabels},bars:me.gauges.alt_bars}).then(h=>h.jsonValue());
     assert.equal(empty.stock[0],0);
+    assert.equal(shift.bars.length,1);assert.equal(shift.bars[0][1],shift.due);
+    assert.equal(alt.bars.length,1);assert.equal(alt.bars[0][1],alt.due);
+    assert.equal(empty.bars.length,2);
+    assert.deepEqual(empty.bars[0],alt.bars[0]);
+    assert.ok(empty.bars[1][0]>empty.bars[0][0]&&empty.bars[1][1]>empty.bars[0][1]);
+    const refill=await page.waitForFunction(()=>me.gauges.alt_stock?.[0]===1&&me.gauges.alt_bars?.length===1&&
+      {tick:state.tick,stock:me.gauges.alt_stock,bars:me.gauges.alt_bars}).then(h=>h.jsonValue());
+    assert.deepEqual(refill.bars[0],empty.bars[1]);
     assert.deepEqual(errors,[]);
-    fs.writeFileSync(join(out,'reserve-hud.json'),JSON.stringify({shift,alt,empty},null,2)+'\n');
+    fs.writeFileSync(join(out,'reserve-hud.json'),JSON.stringify({shift,alt,empty,refill},null,2)+'\n');
     console.log('PASS actual reserves are ready while other charge recovers');
   }finally{await browser?.close();server.kill();}
 })().catch(err=>{console.error(err);process.exitCode=1;});

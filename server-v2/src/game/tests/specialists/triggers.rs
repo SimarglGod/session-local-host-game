@@ -2611,6 +2611,14 @@ fn army_secondary_and_swap_have_one_separate_reserve_per_rank() {
             let expected = (rank > 0).then_some([(2 + rank).saturating_sub(t), 1 + rank]);
             assert_eq!(player.gauges.alt_stock, expected);
             assert_eq!(player.gauges.alt[1], 2 + player.ability_ticks(false));
+            if rank > 0 {
+                let bars = &player.gauges.alt_bars;
+                assert_eq!(bars.len(), (t - 1).min(rank + 1) as usize);
+                for (i, bar) in bars.iter().enumerate() {
+                    let start = 2 + i as u32;
+                    assert_eq!(*bar, [start, start + player.ability_ticks(false)]);
+                }
+            }
         }
         let primary = g.players[&1].secondary_until;
         let active = g.players[&1].kit.active;
@@ -2644,6 +2652,14 @@ fn army_secondary_and_swap_have_one_separate_reserve_per_rank() {
             let expected = (rank > 0).then_some([(2 + rank).saturating_sub(t), 1 + rank]);
             assert_eq!(player.gauges.shift_stock, expected);
             assert_eq!(player.gauges.shift[1], 2 + player.ability_ticks(true));
+            if rank > 0 {
+                let bars = &player.gauges.shift_bars;
+                assert_eq!(bars.len(), (t - 1).min(rank + 1) as usize);
+                for (i, bar) in bars.iter().enumerate() {
+                    let start = 2 + i as u32;
+                    assert_eq!(*bar, [start, start + player.ability_ticks(true)]);
+                }
+            }
         }
         let primary = g.players[&1].shift_until;
         let previous = g.players[&1].x;
@@ -4250,6 +4266,15 @@ fn compiler_secondary_and_shift_spend_separate_reserves_and_hud_tracks_them() {
             assert_eq!(p.gauges.shift_stock, stock);
             assert_eq!(p.gauges.alt[1], 2 + p.ability_ticks(false));
             assert_eq!(p.gauges.shift[1], 2 + p.ability_ticks(true));
+            if rank > 0 {
+                for (shift, bars) in [(false, &p.gauges.alt_bars), (true, &p.gauges.shift_bars)] {
+                    assert_eq!(bars.len(), (t - 1).min(rank + 1) as usize);
+                    for (i, bar) in bars.iter().enumerate() {
+                        let start = 2 + i as u32;
+                        assert_eq!(*bar, [start, start + p.ability_ticks(shift)]);
+                    }
+                }
+            }
         }
         let alt_due = g.players[&1].secondary_until;
         let shift_due = g.players[&1].shift_until;

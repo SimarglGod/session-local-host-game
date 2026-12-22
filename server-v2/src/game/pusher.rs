@@ -1881,6 +1881,16 @@ mod tests {
                 assert_eq!(p.gauges.shift_stock, stock);
                 assert_eq!(p.gauges.alt[1], 1 + p.ability_ticks(false));
                 assert_eq!(p.gauges.shift[1], 1 + p.ability_ticks(true));
+                if rank > 0 {
+                    let spent = tick.min(rank + 1);
+                    for (shift, bars) in [(false, &p.gauges.alt_bars), (true, &p.gauges.shift_bars)] {
+                        assert_eq!(bars.len(), spent as usize);
+                        for (i, bar) in bars.iter().enumerate() {
+                            let start = 1 + i as u32;
+                            assert_eq!(*bar, [start, start + p.ability_ticks(shift)]);
+                        }
+                    }
+                }
             }
             let alt_due = g.players[&7].secondary_until;
             let shift_due = g.players[&7].shift_until;
@@ -3484,6 +3494,9 @@ mod tests {
 }
 
 impl Physics {
+    pub(super) fn pending_charge_deadlines(&self, shift: bool) -> &[u32] {
+        if shift { &self.shifts } else { &self.alts }
+    }
     pub(super) fn charge_hud(&self, now: u32, extra: u32, shift: bool) -> Option<([u32; 2], u32)> {
         if extra == 0 {
             return None;

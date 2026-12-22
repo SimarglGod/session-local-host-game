@@ -13,6 +13,9 @@ pub(in crate::game) struct Army {
     rescue: u32,
 }
 impl Army {
+    pub(in crate::game) fn pending_charge_deadlines(&self, shift: bool) -> &[u32] {
+        if shift { &self.shift } else { &self.alt }
+    }
     pub(in crate::game) fn charge_hud(
         &self,
         now: u32,

@@ -50,6 +50,9 @@ pub(in crate::game) struct Deployment {
     confirm_id: u32,
 }
 impl Deployment {
+    pub(in crate::game) fn pending_charge_deadlines(&self, shift: bool) -> &[u32] {
+        if shift { &self.shifts } else { &self.alts }
+    }
     pub(in crate::game) fn charge_hud(
         &self,
         now: u32,
@@ -2550,6 +2553,13 @@ mod tests {
                     assert_eq!(p.gauges.shift_stock, Some(stock));
                     assert_eq!(p.gauges.alt[1], 1 + alt);
                     assert_eq!(p.gauges.shift[1], 1 + shift);
+                    for (cd, bars) in [(alt, &p.gauges.alt_bars), (shift, &p.gauges.shift_bars)] {
+                        assert_eq!(bars.len(), cast as usize);
+                        for (i, bar) in bars.iter().enumerate() {
+                            let start = 1 + i as u32;
+                            assert_eq!(*bar, [start, start + cd]);
+                        }
+                    }
                 }
             }
             g.tick = 1 + shift;
