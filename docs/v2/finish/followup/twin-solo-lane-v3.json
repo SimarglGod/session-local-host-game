@@ -1,0 +1,594 @@
+{
+  "source_sha": "11e5142507487bd27c54335380bdc10a73753f86",
+  "run_id": 51081382810,
+  "rows": [
+    {
+      "seed": 419,
+      "role": "autocomplete",
+      "artifact_id": 17556448474,
+      "artifact_sha256": "7e51da42db328a7b829e4b1c7898aeaa0b4285211379f793dc6707073d051c6f",
+      "wave": 36,
+      "phase": "won",
+      "tick": 106687,
+      "wave_ticks": [
+        3271,
+        4969,
+        5794,
+        1220,
+        4044,
+        4559,
+        5006,
+        923,
+        3967,
+        5067,
+        5991,
+        1129,
+        3696,
+        3995,
+        4924,
+        512,
+        2834,
+        3027,
+        3413,
+        942,
+        2501,
+        2782,
+        3236,
+        974,
+        2151,
+        2530,
+        2849,
+        1637,
+        2249,
+        2719,
+        3265,
+        1712,
+        2158,
+        2521,
+        2927,
+        1193
+      ],
+      "objective_hp": [
+        700.0,
+        700.0
+      ],
+      "purchases": 34,
+      "hp": 715.0,
+      "score": {
+        "dealt": 1151888.0711631775,
+        "defeated": 4706,
+        "placed": 0,
+        "received": 799.0777542591095,
+        "rescues": 0
+      }
+    },
+    {
+      "seed": 419,
+      "role": "compiler",
+      "artifact_id": 17556448474,
+      "artifact_sha256": "7e51da42db328a7b829e4b1c7898aeaa0b4285211379f793dc6707073d051c6f",
+      "wave": 2,
+      "phase": "lost",
+      "tick": 7197,
+      "wave_ticks": [
+        4001
+      ],
+      "objective_hp": [
+        375.80002,
+        385.80008
+      ],
+      "purchases": 1,
+      "hp": 0.0,
+      "score": {
+        "dealt": 2074.0000438690186,
+        "defeated": 85,
+        "placed": 0,
+        "received": 208.2894501686096,
+        "rescues": 0
+      }
+    },
+    {
+      "seed": 419,
+      "role": "context",
+      "artifact_id": 17556448474,
+      "artifact_sha256": "7e51da42db328a7b829e4b1c7898aeaa0b4285211379f793dc6707073d051c6f",
+      "wave": 24,
+      "phase": "lost",
+      "tick": 103060,
+      "wave_ticks": [
+        4096,
+        4768,
+        6400,
+        6635,
+        3512,
+        4475,
+        4794,
+        6147,
+        4612,
+        4998,
+        6025,
+        3677,
+        3500,
+        3995,
+        4653,
+        4313,
+        2618,
+        2925,
+        3548,
+        5531,
+        2345,
+        2728,
+        3488
+      ],
+      "objective_hp": [
+        0.0,
+        500.0
+      ],
+      "purchases": 22,
+      "hp": 640.0,
+      "score": {
+        "absorbed": 351.9077339172363,
+        "dealt": 253705.8811039925,
+        "defeated": 2198,
+        "placed": 0,
+        "received": 1227.9672737121582,
+        "rescues": 0
+      }
+    },
+    {
+      "seed": 419,
+      "role": "deployer",
+      "artifact_id": 17556448474,
+      "artifact_sha256": "7e51da42db328a7b829e4b1c7898aeaa0b4285211379f793dc6707073d051c6f",
+      "wave": 13,
+      "phase": "practice",
+      "tick": 458449,
+      "wave_ticks": [
+        3857,
+        5501,
+        6287,
+        3494,
+        5858,
+        4955,
+        6578,
+        1231,
+        6326,
+        7020,
+        7529,
+        1499
+      ],
+      "objective_hp": [
+        164.64023,
+        380.91956
+      ],
+      "purchases": 10,
+      "hp": 440.0,
+      "score": {
+        "dealt": 66029.68674087524,
+        "defeated": 834,
+        "placed": 126,
+        "received": 187.12083792686465,
+        "rescues": 0
+      }
+    },
+    {
+      "seed": 419,
+      "role": "orchestrator",
+      "artifact_id": 17556448474,
+      "artifact_sha256": "7e51da42db328a7b829e4b1c7898aeaa0b4285211379f793dc6707073d051c6f",
+      "wave": 14,
+      "phase": "practice",
+      "tick": 458253,
+      "wave_ticks": [
+        3471,
+        5326,
+        6564,
+        1998,
+        5683,
+        5354,
+        6283,
+        678,
+        6561,
+        6402,
+        8463,
+        611,
+        4784
+      ],
+      "objective_hp": [
+        399.5045,
+        285.76688
+      ],
+      "purchases": 11,
+      "hp": 490.0,
+      "score": {
+        "dealt": 74196.11332464218,
+        "defeated": 1118,
+        "placed": 1072,
+        "received": 1003.0970165729524,
+        "rescues": 0
+      }
+    },
+    {
+      "seed": 419,
+      "role": "patcher",
+      "artifact_id": 17556448474,
+      "artifact_sha256": "7e51da42db328a7b829e4b1c7898aeaa0b4285211379f793dc6707073d051c6f",
+      "wave": 1,
+      "phase": "lost",
+      "tick": 3316,
+      "wave_ticks": [],
+      "objective_hp": [
+        500.0,
+        278.35507
+      ],
+      "purchases": 0,
+      "hp": 0.0,
+      "score": {
+        "dealt": 829.198000907898,
+        "defeated": 32,
+        "healed": 82.00000762939453,
+        "placed": 0,
+        "received": 234.03397727012631,
+        "rescues": 0
+      }
+    },
+    {
+      "seed": 419,
+      "role": "pusher",
+      "artifact_id": 17556448474,
+      "artifact_sha256": "7e51da42db328a7b829e4b1c7898aeaa0b4285211379f793dc6707073d051c6f",
+      "wave": 36,
+      "phase": "won",
+      "tick": 131109,
+      "wave_ticks": [
+        4048,
+        4834,
+        6407,
+        1249,
+        4957,
+        5696,
+        6696,
+        1173,
+        5246,
+        4941,
+        6006,
+        1835,
+        3923,
+        4566,
+        5870,
+        3286,
+        2409,
+        3205,
+        3385,
+        5264,
+        2658,
+        2773,
+        2991,
+        2524,
+        2233,
+        2507,
+        2862,
+        6615,
+        2250,
+        2772,
+        3338,
+        2983,
+        2201,
+        2519,
+        3082,
+        1805
+      ],
+      "objective_hp": [
+        700.0,
+        700.0
+      ],
+      "purchases": 32,
+      "hp": 696.0,
+      "score": {
+        "absorbed": 505.3672103881836,
+        "dealt": 1147831.3122289148,
+        "defeated": 4888,
+        "placed": 0,
+        "received": 1000.8648009300232,
+        "rescues": 0
+      }
+    },
+    {
+      "seed": 419,
+      "role": "spammer",
+      "artifact_id": 17556448474,
+      "artifact_sha256": "7e51da42db328a7b829e4b1c7898aeaa0b4285211379f793dc6707073d051c6f",
+      "wave": 12,
+      "phase": "lost",
+      "tick": 58258,
+      "wave_ticks": [
+        3902,
+        4883,
+        6285,
+        3514,
+        4912,
+        5580,
+        6568,
+        2025,
+        5697,
+        7923,
+        6888
+      ],
+      "objective_hp": [
+        0.0,
+        197.44756
+      ],
+      "purchases": 12,
+      "hp": 357.03085,
+      "score": {
+        "dealt": 52387.58444213867,
+        "defeated": 866,
+        "placed": 0,
+        "received": 1396.391854763031,
+        "rescues": 0
+      }
+    },
+    {
+      "seed": 211,
+      "role": "autocomplete",
+      "artifact_id": 17555364455,
+      "artifact_sha256": "2c50ec653ab0772a4badd49ce0773aa953b17d492f2d32023597eba6906f5955",
+      "wave": 36,
+      "phase": "won",
+      "tick": 115287,
+      "wave_ticks": [
+        3315,
+        5002,
+        6091,
+        1643,
+        4062,
+        4250,
+        5514,
+        1514,
+        4237,
+        5161,
+        5868,
+        971,
+        3691,
+        3783,
+        4694,
+        1423,
+        2422,
+        2784,
+        3289,
+        1673,
+        2386,
+        2655,
+        3008,
+        2333,
+        2376,
+        2621,
+        2971,
+        2912,
+        2327,
+        2650,
+        3070,
+        3890,
+        2403,
+        2789,
+        2968,
+        2541
+      ],
+      "objective_hp": [
+        700.0,
+        700.0
+      ],
+      "purchases": 33,
+      "hp": 700.0,
+      "score": {
+        "dealt": 1147258.5430374146,
+        "defeated": 4714,
+        "placed": 0,
+        "received": 1140.2147488594055,
+        "rescues": 0
+      }
+    },
+    {
+      "seed": 211,
+      "role": "context",
+      "artifact_id": 17555364455,
+      "artifact_sha256": "2c50ec653ab0772a4badd49ce0773aa953b17d492f2d32023597eba6906f5955",
+      "wave": 8,
+      "phase": "lost",
+      "tick": 47903,
+      "wave_ticks": [
+        3712,
+        4960,
+        5952,
+        9664,
+        4544,
+        5120,
+        7104
+      ],
+      "objective_hp": [
+        0.0,
+        313.23203
+      ],
+      "purchases": 9,
+      "hp": 340.0,
+      "score": {
+        "absorbed": 814.1488218307495,
+        "dealt": 26977.36603164673,
+        "defeated": 518,
+        "placed": 0,
+        "received": 1306.4822313785553,
+        "rescues": 0
+      }
+    },
+    {
+      "seed": 211,
+      "role": "compiler",
+      "artifact_id": 17555364455,
+      "artifact_sha256": "2c50ec653ab0772a4badd49ce0773aa953b17d492f2d32023597eba6906f5955",
+      "wave": 2,
+      "phase": "lost",
+      "tick": 8639,
+      "wave_ticks": [
+        3649
+      ],
+      "objective_hp": [
+        345.80014,
+        434.6
+      ],
+      "purchases": 1,
+      "hp": 0.0,
+      "score": {
+        "dealt": 2041.6250343322752,
+        "defeated": 66,
+        "placed": 0,
+        "received": 162.5000023841858,
+        "rescues": 0
+      }
+    },
+    {
+      "seed": 211,
+      "role": "deployer",
+      "artifact_id": 17555364455,
+      "artifact_sha256": "2c50ec653ab0772a4badd49ce0773aa953b17d492f2d32023597eba6906f5955",
+      "wave": 13,
+      "phase": "practice",
+      "tick": 458449,
+      "wave_ticks": [
+        3537,
+        5163,
+        6289,
+        4265,
+        5246,
+        5763,
+        6392,
+        2034,
+        6578,
+        7873,
+        8677,
+        1470
+      ],
+      "objective_hp": [
+        120.02054,
+        312.2688
+      ],
+      "purchases": 10,
+      "hp": 490.0,
+      "score": {
+        "dealt": 66066.98647451401,
+        "defeated": 949,
+        "placed": 122,
+        "received": 711.3401596546173,
+        "rescues": 0
+      }
+    },
+    {
+      "seed": 211,
+      "role": "orchestrator",
+      "artifact_id": 17555364455,
+      "artifact_sha256": "2c50ec653ab0772a4badd49ce0773aa953b17d492f2d32023597eba6906f5955",
+      "wave": 5,
+      "phase": "lost",
+      "tick": 20339,
+      "wave_ticks": [
+        3589,
+        5459,
+        6462,
+        2211
+      ],
+      "objective_hp": [
+        454.40002,
+        379.00003
+      ],
+      "purchases": 3,
+      "hp": 0.0,
+      "score": {
+        "dealt": 9452.402939796448,
+        "defeated": 173,
+        "placed": 48,
+        "received": 426.5807406902313,
+        "rescues": 0
+      }
+    },
+    {
+      "seed": 211,
+      "role": "patcher",
+      "artifact_id": 17555364455,
+      "artifact_sha256": "2c50ec653ab0772a4badd49ce0773aa953b17d492f2d32023597eba6906f5955",
+      "wave": 2,
+      "phase": "lost",
+      "tick": 8673,
+      "wave_ticks": [
+        3960
+      ],
+      "objective_hp": [
+        81.58176,
+        391.70004
+      ],
+      "purchases": 1,
+      "hp": 0.0,
+      "score": {
+        "dealt": 2122.9036071300507,
+        "defeated": 81,
+        "healed": 167.57901000976562,
+        "placed": 0,
+        "received": 505.0416052341461,
+        "rescues": 0
+      }
+    },
+    {
+      "seed": 211,
+      "role": "pusher",
+      "artifact_id": 17555364455,
+      "artifact_sha256": "2c50ec653ab0772a4badd49ce0773aa953b17d492f2d32023597eba6906f5955",
+      "wave": 6,
+      "phase": "lost",
+      "tick": 31985,
+      "wave_ticks": [
+        3856,
+        5803,
+        6411,
+        6606,
+        5138
+      ],
+      "objective_hp": [
+        203.65392,
+        223.60327
+      ],
+      "purchases": 6,
+      "hp": 0.0,
+      "score": {
+        "absorbed": 56.0,
+        "dealt": 14296.784907497,
+        "defeated": 292,
+        "placed": 0,
+        "received": 1289.286081790924,
+        "rescues": 0
+      }
+    },
+    {
+      "seed": 211,
+      "role": "spammer",
+      "artifact_id": 17555364455,
+      "artifact_sha256": "2c50ec653ab0772a4badd49ce0773aa953b17d492f2d32023597eba6906f5955",
+      "wave": 2,
+      "phase": "lost",
+      "tick": 8523,
+      "wave_ticks": [
+        3657
+      ],
+      "objective_hp": [
+        440.60007,
+        494.6
+      ],
+      "purchases": 1,
+      "hp": 0.0,
+      "score": {
+        "dealt": 2220.999994277954,
+        "defeated": 76,
+        "placed": 0,
+        "received": 129.1818118095398,
+        "rescues": 0
+      }
+    }
+  ]
+}

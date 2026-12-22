@@ -833,6 +833,99 @@ fn offline_twin_solo_lane_preserves_wave_roster_and_requires_offline_access() {
 }
 
 #[test]
+fn live_twin_solo_announces_balanced_sides_and_preserves_both_critical_bases() {
+    fn start(size: u32, difficulty: u8, map: &str, mode: Mode, offline: bool) -> Game {
+        let mut g = Game::default();
+        if offline {
+            g.set_offline_campaign_seed(211).unwrap();
+            g.set_offline_opening_spawn_period(2 * HZ).unwrap();
+            g.set_offline_opening_party_count(true).unwrap();
+            g.set_offline_party_count_all(true).unwrap();
+            g.set_offline_twin_solo_lane(3).unwrap();
+        }
+        for id in 1..=size {
+            g.join(id).unwrap();
+        }
+        g.command(
+            1,
+            1,
+            Configure {
+                map: map.into(),
+                mode,
+            },
+        )
+        .unwrap();
+        g.command(1, 1, Difficulty { value: difficulty }).unwrap();
+        for id in 1..=size {
+            g.command(
+                id,
+                1,
+                Select {
+                    class: CLASSES[id as usize - 1].into(),
+                },
+            )
+            .unwrap();
+            g.command(id, 1, Ready { value: true }).unwrap();
+        }
+        g.command(1, 1, Start).unwrap();
+        g
+    }
+    for difficulty in [1, 2] {
+        let mut live = start(1, difficulty, "twin", Mode::Campaign, false);
+        let mut control = start(1, difficulty, "twin", Mode::Campaign, true);
+        assert_eq!(live.packet(), control.packet());
+        assert_eq!(live.run.remaining, if difficulty == 1 { 21 } else { 25 });
+        assert_eq!(live.objectives.iter().filter(|o| o.critical).count(), 2);
+        let cue = live.run.solo_lane.unwrap();
+        assert_eq!((cue.side, cue.opens_at), (1, 8 * HZ));
+        live.tick = cue.opens_at - 1;
+        control.tick = live.tick;
+        live.campaign_attacks();
+        control.campaign_attacks();
+        assert!(live.enemies.is_empty());
+        assert_eq!(live.packet(), control.packet());
+        live.tick += 1;
+        control.tick += 1;
+        live.campaign_attacks();
+        control.campaign_attacks();
+        assert_eq!(live.packet(), control.packet());
+        assert_eq!(live.enemies.len(), 1);
+        assert!(live.enemies[0].x > 2240.);
+        for (wave, side) in [(2, 0), (3, 1), (4, 0), (5, 0), (6, 1), (7, 0)] {
+            live.wave = wave;
+            live.wave_start = live.tick;
+            live.enemies.clear();
+            live.plan_wave();
+            if wave == 4 {
+                assert!(live.run.solo_lane.is_none());
+                assert!(live.enemies[0].boss);
+            } else {
+                let cue = live.run.solo_lane.unwrap();
+                assert_eq!(cue.side, side);
+                assert_eq!(cue.opens_at, live.tick + 16 * HZ);
+                assert!(live.enemies.is_empty());
+                live.tick = cue.opens_at;
+                live.campaign_attacks();
+                assert_eq!(live.enemies.len(), 1);
+                assert_eq!(live.enemies[0].x > 2240., side == 1);
+            }
+        }
+        assert_eq!(live.objectives.iter().filter(|o| o.critical).count(), 2);
+    }
+    for (size, difficulty, map, mode) in [
+        (2, 1, "twin", Mode::Campaign),
+        (1, 0, "twin", Mode::Campaign),
+        (1, 3, "twin", Mode::Campaign),
+        (1, 1, "campus", Mode::Campaign),
+        (1, 1, "twin", Mode::Endless),
+    ] {
+        let g = start(size, difficulty, map, mode, false);
+        assert!(g.run.solo_lane.is_none());
+        assert!(!g.enemies.is_empty());
+    }
+}
+
+#[test]
 fn offline_opening_party_count_is_fixed_by_party_and_preserves_live_budget() {
     fn start(size: u32, scaled: bool) -> Game {
         let mut g = Game::default();

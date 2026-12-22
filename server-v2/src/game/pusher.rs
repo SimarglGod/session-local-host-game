@@ -2588,11 +2588,7 @@ mod tests {
                 assert!(g.map.free(e.x, e.y, radius));
             }
             let pin = [g.enemies[0].x, g.enemies[0].y];
-            assert!(
-                start[0] - pin[0] >= 25.,
-                "{} did not compress",
-                profile.key
-            );
+            assert!(start[0] - pin[0] >= 25., "{} did not compress", profile.key);
             assert!(pin[0] >= 1740. + radius && pin[0] <= 1744. + radius);
             let deadline = g.field.pull.as_ref().unwrap().end;
             assert_eq!(deadline, 1 + 5 * HZ);

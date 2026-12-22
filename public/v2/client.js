@@ -274,6 +274,12 @@ function paintHud(){
     Math.ceil((config.limit-state.tick+state.wave_start)/config.hz)+' с';
   const bosses=state.enemies.filter(e=>e.boss);
   $('boss').textContent=bosses.length?bosses.map(e=>config.roster.find(t=>t.key===e.art).name+' '+Math.ceil(100*e.hp/e.max_hp)+'%').join(' · '):'Врагов '+(series?state.run.remaining:state.enemies.length);
+  const lane=state.run.solo_lane;
+  if(lane&&state.phase==='practice'&&!bosses.length){
+    const side=lane.side===1?'справа (Б)':'слева (А)';
+    const eta=Math.max(0,Math.ceil((lane.opens_at-state.tick)/config.hz));
+    $('boss').textContent=eta?'Атака '+side+' через '+eta+' с':'Атака '+side+' · Врагов '+state.run.remaining;
+  }
   const targets=state.objectives.filter(o=>o.critical);
   $('minimap').title=state.objectives.map(o=>names[o.kind]+' '+Math.ceil(o.hp)+' / '+o.max_hp).join('\n');
   const total=targets.reduce((hp,o)=>hp+o.hp,0);

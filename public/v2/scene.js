@@ -33,6 +33,13 @@ const Scene = (() => {
     }
     for(const e of s.enemies)dot(e,e.boss?7:4,'#ff746f');
     for(const o of s.objectives)dot(o,o.critical?10:7,o.hp<=0?'#222':o.critical?'#6cbaff':'#8cddcb');
+    if(s.run.solo_lane&&s.phase==='practice'){
+      const target=s.objectives.filter(o=>o.critical)[s.run.solo_lane.side];
+      if(target){
+        mini.strokeStyle='#ffb34e';mini.lineWidth=3;
+        mini.beginPath();mini.arc(target.x*k,target.y*k,14,0,Math.PI*2);mini.stroke();
+      }
+    }
     for(const p of s.players)dot(p,p.id===me.id?7:5,p.hp<=0?'#ffbf56':p.id===me.id?'#fff':colors[p.class]);
     mini.strokeStyle='#ffffff99';mini.lineWidth=2;
     mini.strokeRect((me.x-w/2)*k,(me.y-h/2)*k,w*k,h*k);

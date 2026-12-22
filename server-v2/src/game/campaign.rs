@@ -69,18 +69,27 @@ impl Game {
             && matches!(self.run.difficulty, 1 | 2)
     }
 
-    fn solo_lane_trial(&self) -> u8 {
-        if self.offline_calibration
-            && self.mode == Mode::Campaign
+    fn twin_solo_lane_policy(&self) -> u8 {
+        if self.mode == Mode::Campaign
             && self.map_id == "twin"
             && self.players.len() == 1
             && matches!(self.run.difficulty, 1 | 2)
             && self.wave % 4 != 0
         {
-            self.offline_twin_solo_lane
+            if self.offline_calibration {
+                self.offline_twin_solo_lane
+            } else {
+                // Both bases remain critical. One player gets a fixed,
+                // announced alternating side and time to cross the map.
+                3
+            }
         } else {
             0
         }
+    }
+
+    fn twin_solo_travel_ticks(&self) -> u32 {
+        if self.wave == 1 { 8 * HZ } else { 16 * HZ }
     }
 
     pub(super) fn plan_wave(&mut self) {
@@ -136,7 +145,11 @@ impl Game {
         }
         self.run.remaining = self.run.pending.len() as u32;
         self.run.total = self.run.pending.iter().copied().map(weight).sum();
-        if self.solo_lane_trial() < 2 {
+        self.run.solo_lane = (self.twin_solo_lane_policy() == 3).then(|| progression::SoloLaneCue {
+            side: (self.wave - (self.wave - 1) / 4) as usize % 2,
+            opens_at: self.wave_start + self.twin_solo_travel_ticks(),
+        });
+        if self.twin_solo_lane_policy() < 2 {
             self.deploy();
         }
     }
@@ -168,9 +181,9 @@ impl Game {
                     .rng
                     .random_range(0..self.objectives.iter().filter(|o| o.critical).count());
                 // Preserve the RNG draw and actual planned enemy types.
-                // Only the offline, fixed solo schedule chooses a known side
-                // for this wave; the next ordinary wave uses the other side.
-                let i = match self.solo_lane_trial() {
+                // The fixed solo schedule chooses the announced side for
+                // this wave; the next ordinary wave uses the opposite side.
+                let i = match self.twin_solo_lane_policy() {
                     3 => (self.wave - (self.wave - 1) / 4) as usize % 2,
                     1 | 2 => self.wave as usize % 2,
                     _ => i,
@@ -279,8 +292,8 @@ impl Game {
             HZ
         };
         if age % deployment_period == 0 {
-            let approach = if self.solo_lane_trial() >= 2 {
-                if self.wave == 1 { 8 * HZ } else { 16 * HZ }
+            let approach = if self.twin_solo_lane_policy() >= 2 {
+                self.twin_solo_travel_ticks()
             } else if self.map_id == "twin" && self.wave == 1 && self.run.difficulty > 0 {
                 6 * HZ
             } else {

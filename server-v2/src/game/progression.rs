@@ -52,6 +52,12 @@ pub(super) fn legend_fit(
     (known && !new, new)
 }
 
+#[derive(Serialize, Clone, Copy)]
+pub struct SoloLaneCue {
+    pub side: usize,
+    pub opens_at: u32,
+}
+
 #[derive(Serialize, Default)]
 pub struct Run {
     pub difficulty: u8,
@@ -62,6 +68,8 @@ pub struct Run {
     pub budget: u32,
     pub credited: u32,
     pub remaining: u32,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub solo_lane: Option<SoloLaneCue>,
     #[serde(skip)]
     pub(super) pending: Vec<usize>,
     #[serde(skip)]

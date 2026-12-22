@@ -1,0 +1,906 @@
+{
+  "source_sha": "70a544dc9cc43c724bb13a84348198d9a6d8bc18",
+  "run_id": 51081932304,
+  "profiles": {
+    "C": {
+      "artifact_id": 17557740096,
+      "artifact_sha256": "696e4f1d5c2df43208712a7fb1168fe191f2c3f8ea2249328e45838b575277e6",
+      "machine": "Linux runnervmdxvd2 7.0.0-1020-azure #21~24.04.2-Ubuntu SMP PREEMPT Tue Nov 10 01:36:36 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\nArchitecture:                            x86_64\nCPU op-mode(s):                          32-bit, 64-bit\nAddress sizes:                           48 bits physical, 48 bits virtual\nByte Order:                              Little Endian\nCPU(s):                                  4\nOn-line CPU(s) list:                     0-3\nVendor ID:                               AuthenticAMD\nModel name:                              AMD EPYC 9V45 96-Core Processor\nCPU family:                              26\nModel:                                   2\nThread(s) per core:                      2\nCore(s) per socket:                      2\nSocket(s):                               1\nStepping:                                1\nBogoMIPS:                                5192.24\nFlags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology tsc_reliable nonstop_tsc cpuid extd_apicid aperfmperf tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt aes xsave avx f16c rdrand hypervisor lahf_lm cmp_legacy svm cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw topoext vmmcall fsgsbase bmi1 avx2 smep bmi2 erms invpcid avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves user_shstk avx_vnni avx512_bf16 clzero xsaveerptr rdpru arat npt nrip_save tsc_scale vmcb_clean flushbyasid decodeassists pausefilter pfthreshold v_vmsave_vmload avx512vbmi umip avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg avx512_vpopcntdq rdpid fsrm avx512_vp2intersect\nVirtualization:                          AMD-V\nHypervisor vendor:                       Microsoft\nVirtualization type:                     full\nL1d cache:                               96 KiB (2 instances)\nL1i cache:                               64 KiB (2 instances)\nL2 cache:                                2 MiB (2 instances)\nL3 cache:                                32 MiB (1 instance)\nNUMA node(s):                            1\nNUMA node0 CPU(s):                       0-3\nVulnerability Gather data sampling:      Not affected\nVulnerability Ghostwrite:                Not affected\nVulnerability Indirect target selection: Not affected\nVulnerability Itlb multihit:             Not affected\nVulnerability L1tf:                      Not affected\nVulnerability Mds:                       Not affected\nVulnerability Meltdown:                  Not affected\nVulnerability Mmio stale data:           Not affected\nVulnerability Old microcode:             Not affected\nVulnerability Reg file data sampling:    Not affected\nVulnerability Retbleed:                  Not affected\nVulnerability Spec rstack overflow:      Vulnerable: Safe RET, no microcode\nVulnerability Spec store bypass:         Vulnerable\nVulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization\nVulnerability Spectre v2:                Mitigation; Retpolines; STIBP disabled; RSB filling; PBRSB-eIBRS Not affected; BHI Not affected\nVulnerability Srbds:                     Not affected\nVulnerability Tsa:                       Not affected\nVulnerability Tsx async abort:           Not affected\nVulnerability Vmscape:                   Not affected\n               total        used        free      shared  buff/cache   available\nMem:            15Gi       1.5Gi        12Gi        42Mi       1.5Gi        14Gi\nSwap:          3.0Gi          0B       3.0Gi\n",
+      "data": {
+        "durable_targets": true,
+        "hz": 64,
+        "runs": [
+          {
+            "binary_aftershocks": true,
+            "binary_front_rows": true,
+            "binary_full_fronts": true,
+            "binary_full_shots": true,
+            "bullet_floor": 5000,
+            "bytes_per_second_per_client": 412630,
+            "compression_us": {
+              "max": 324.36,
+              "mean": 70.25111875000002,
+              "over_budget": 0,
+              "p50": 66.79100000000001,
+              "p95": 79.7,
+              "p99": 229.797
+            },
+            "elapsed_s": 2.983563422,
+            "enemy_floor": 500,
+            "events": 80868,
+            "frames": 960,
+            "full_front_frames": 0,
+            "full_shot_frames": 31,
+            "packet_us": {
+              "max": 836.7149999999999,
+              "mean": 167.30133229166663,
+              "over_budget": 0,
+              "p50": 153.812,
+              "p95": 182.466,
+              "p99": 592.465
+            },
+            "peaks": {
+              "aftershocks": 0,
+              "bullets": 4975,
+              "echoes": 0,
+              "fronts": 2
+            },
+            "players": 8,
+            "seconds_simulated": 60,
+            "serialize_us": {
+              "max": 533.506,
+              "mean": 96.94783333333329,
+              "over_budget": 0,
+              "p50": 86.83099999999999,
+              "p95": 112.62,
+              "p99": 362.548
+            },
+            "step_us": {
+              "max": 1414.509,
+              "mean": 733.1040809895804,
+              "over_budget": 0,
+              "p50": 724.465,
+              "p95": 784.926,
+              "p99": 867.862
+            },
+            "tick_us": {
+              "max": 1861.7740000000001,
+              "mean": 774.9958937500015,
+              "over_budget": 0,
+              "p50": 739.798,
+              "p95": 918.918,
+              "p99": 1108.856
+            },
+            "ticks_s": 1287.0515745316038,
+            "uncompressed_bytes_s": 1131543,
+            "wire_formats": [
+              31,
+              929,
+              0,
+              0
+            ]
+          },
+          {
+            "binary_aftershocks": true,
+            "binary_front_rows": true,
+            "binary_full_fronts": true,
+            "binary_full_shots": true,
+            "bullet_floor": 5000,
+            "bytes_per_second_per_client": 412630,
+            "compression_us": {
+              "max": 636.191,
+              "mean": 71.8687114583334,
+              "over_budget": 0,
+              "p50": 67.292,
+              "p95": 81.604,
+              "p99": 232.221
+            },
+            "elapsed_s": 2.999410183,
+            "enemy_floor": 500,
+            "events": 80868,
+            "frames": 960,
+            "full_front_frames": 0,
+            "full_shot_frames": 31,
+            "packet_us": {
+              "max": 1406.876,
+              "mean": 169.5712531249999,
+              "over_budget": 0,
+              "p50": 154.42399999999998,
+              "p95": 194.96500000000015,
+              "p99": 609.7810000000001
+            },
+            "peaks": {
+              "aftershocks": 0,
+              "bullets": 4975,
+              "echoes": 0,
+              "fronts": 2
+            },
+            "players": 8,
+            "seconds_simulated": 60,
+            "serialize_us": {
+              "max": 770.485,
+              "mean": 97.58411458333346,
+              "over_budget": 0,
+              "p50": 86.661,
+              "p95": 120.482,
+              "p99": 364.43100000000004
+            },
+            "step_us": {
+              "max": 1516.582,
+              "mean": 736.6388408854164,
+              "over_budget": 0,
+              "p50": 724.975,
+              "p95": 791.997,
+              "p99": 988.4029999999999
+            },
+            "tick_us": {
+              "max": 2694.982,
+              "mean": 779.0981851562491,
+              "over_budget": 0,
+              "p50": 739.468,
+              "p95": 920.481,
+              "p99": 1253.854
+            },
+            "ticks_s": 1280.2517047399115,
+            "uncompressed_bytes_s": 1131543,
+            "wire_formats": [
+              31,
+              929,
+              0,
+              0
+            ]
+          },
+          {
+            "binary_aftershocks": true,
+            "binary_front_rows": true,
+            "binary_full_fronts": true,
+            "binary_full_shots": true,
+            "bullet_floor": 5000,
+            "bytes_per_second_per_client": 412630,
+            "compression_us": {
+              "max": 367.215,
+              "mean": 72.13126458333326,
+              "over_budget": 0,
+              "p50": 69.06400000000001,
+              "p95": 83.807,
+              "p99": 232.66199999999998
+            },
+            "elapsed_s": 3.011877074,
+            "enemy_floor": 500,
+            "events": 80868,
+            "frames": 960,
+            "full_front_frames": 0,
+            "full_shot_frames": 31,
+            "packet_us": {
+              "max": 932.208,
+              "mean": 171.65498020833323,
+              "over_budget": 0,
+              "p50": 156.78700000000003,
+              "p95": 191.83999999999992,
+              "p99": 587.9680000000001
+            },
+            "peaks": {
+              "aftershocks": 0,
+              "bullets": 4975,
+              "echoes": 0,
+              "fronts": 2
+            },
+            "players": 8,
+            "seconds_simulated": 60,
+            "serialize_us": {
+              "max": 564.8530000000001,
+              "mean": 99.4242187500001,
+              "over_budget": 0,
+              "p50": 87.23100000000001,
+              "p95": 125.95,
+              "p99": 364.591
+            },
+            "step_us": {
+              "max": 2845.0480000000002,
+              "mean": 739.1550617187502,
+              "over_budget": 0,
+              "p50": 723.7940000000001,
+              "p95": 786.428,
+              "p99": 1097.448
+            },
+            "tick_us": {
+              "max": 2845.078,
+              "mean": 782.1349653645825,
+              "over_budget": 0,
+              "p50": 736.362,
+              "p95": 919.129,
+              "p99": 1302.758
+            },
+            "ticks_s": 1274.9524318733866,
+            "uncompressed_bytes_s": 1131543,
+            "wire_formats": [
+              31,
+              929,
+              0,
+              0
+            ]
+          }
+        ],
+        "seed": 211,
+        "talents": [],
+        "warmup_seconds": 2,
+        "wave": 20
+      }
+    },
+    "B": {
+      "artifact_id": 17555668376,
+      "artifact_sha256": "2a5db09dedf46d2e5e9772172f79f7edebfe1b981ff2d187dc6f42da4a23b0ac",
+      "machine": "Linux runnervmdxvd2 7.0.0-1020-azure #21~24.04.2-Ubuntu SMP PREEMPT Tue Nov 10 01:36:36 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\nArchitecture:                            x86_64\nCPU op-mode(s):                          32-bit, 64-bit\nAddress sizes:                           48 bits physical, 57 bits virtual\nByte Order:                              Little Endian\nCPU(s):                                  4\nOn-line CPU(s) list:                     0-3\nVendor ID:                               GenuineIntel\nModel name:                              Intel(R) Xeon(R) 6973P-C\nCPU family:                              6\nModel:                                   173\nThread(s) per core:                      2\nCore(s) per socket:                      2\nSocket(s):                               1\nStepping:                                1\nCPU(s) scaling MHz:                      156%\nCPU max MHz:                             2600.0000\nCPU min MHz:                             800.0000\nBogoMIPS:                                5200.00\nFlags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology tsc_reliable nonstop_tsc cpuid aperfmperf tsc_known_freq pni pclmulqdq vmx ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand hypervisor lahf_lm abm 3dnowprefetch tpr_shadow ept vpid ept_ad fsgsbase tsc_adjust bmi1 hle avx2 smep bmi2 erms invpcid rtm avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves user_shstk avx_vnni avx512_bf16 vnmi avx512vbmi umip waitpkg avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg avx512_vpopcntdq la57 rdpid cldemote movdiri movdir64b fsrm serialize tsxldtrk ibt amx_bf16 avx512_fp16 amx_tile amx_int8 arch_capabilities\nVirtualization:                          VT-x\nHypervisor vendor:                       Microsoft\nVirtualization type:                     full\nL1d cache:                               96 KiB (2 instances)\nL1i cache:                               128 KiB (2 instances)\nL2 cache:                                4 MiB (2 instances)\nL3 cache:                                480 MiB (1 instance)\nNUMA node(s):                            1\nNUMA node0 CPU(s):                       0-3\nVulnerability Gather data sampling:      Not affected\nVulnerability Ghostwrite:                Not affected\nVulnerability Indirect target selection: Mitigation; Aligned branch/return thunks\nVulnerability Itlb multihit:             Not affected\nVulnerability L1tf:                      Not affected\nVulnerability Mds:                       Not affected\nVulnerability Meltdown:                  Not affected\nVulnerability Mmio stale data:           Not affected\nVulnerability Old microcode:             Not affected\nVulnerability Reg file data sampling:    Not affected\nVulnerability Retbleed:                  Vulnerable\nVulnerability Spec rstack overflow:      Not affected\nVulnerability Spec store bypass:         Vulnerable\nVulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization\nVulnerability Spectre v2:                Mitigation; Retpolines; STIBP disabled; RSB filling; PBRSB-eIBRS Not affected; BHI Retpoline\nVulnerability Srbds:                     Not affected\nVulnerability Tsa:                       Not affected\nVulnerability Tsx async abort:           Not affected\nVulnerability Vmscape:                   Not affected\n               total        used        free      shared  buff/cache   available\nMem:            15Gi       1.5Gi        12Gi        43Mi       1.5Gi        14Gi\nSwap:          3.0Gi          0B       3.0Gi\n",
+      "data": {
+        "durable_targets": true,
+        "hz": 64,
+        "runs": [
+          {
+            "binary_aftershocks": true,
+            "binary_front_rows": true,
+            "binary_full_fronts": true,
+            "binary_full_shots": true,
+            "bullet_floor": 2000,
+            "bytes_per_second_per_client": 236991,
+            "compression_us": {
+              "max": 218.269,
+              "mean": 40.659705833333334,
+              "over_budget": 0,
+              "p50": 40.443,
+              "p95": 48.56,
+              "p99": 120.154
+            },
+            "elapsed_s": 1.29743775,
+            "enemy_floor": 300,
+            "events": 26589,
+            "frames": 1200,
+            "full_front_frames": 0,
+            "full_shot_frames": 31,
+            "packet_us": {
+              "max": 471.86800000000005,
+              "mean": 92.2693483333334,
+              "over_budget": 0,
+              "p50": 87.56299999999999,
+              "p95": 103.38299999999998,
+              "p99": 309.28700000000003
+            },
+            "peaks": {
+              "aftershocks": 0,
+              "bullets": 2006,
+              "echoes": 0,
+              "fronts": 0
+            },
+            "players": 4,
+            "seconds_simulated": 60,
+            "serialize_us": {
+              "max": 287.44000000000005,
+              "mean": 51.5043666666666,
+              "over_budget": 0,
+              "p50": 47.069,
+              "p95": 58.851000000000006,
+              "p99": 189.34799999999998
+            },
+            "step_us": {
+              "max": 578.706,
+              "mean": 308.18712421875045,
+              "over_budget": 0,
+              "p50": 302.925,
+              "p95": 354.294,
+              "p99": 372.82
+            },
+            "tick_us": {
+              "max": 824.7769999999999,
+              "mean": 337.09906406249996,
+              "over_budget": 0,
+              "p50": 313.016,
+              "p95": 417.753,
+              "p99": 480.938
+            },
+            "ticks_s": 2959.679568441723,
+            "uncompressed_bytes_s": 599928,
+            "wire_formats": [
+              31,
+              1169,
+              0,
+              0
+            ]
+          },
+          {
+            "binary_aftershocks": true,
+            "binary_front_rows": true,
+            "binary_full_fronts": true,
+            "binary_full_shots": true,
+            "bullet_floor": 2000,
+            "bytes_per_second_per_client": 236991,
+            "compression_us": {
+              "max": 186.031,
+              "mean": 40.839545000000136,
+              "over_budget": 0,
+              "p50": 40.486,
+              "p95": 49.672000000000004,
+              "p99": 122.595
+            },
+            "elapsed_s": 1.319510228,
+            "enemy_floor": 300,
+            "events": 26589,
+            "frames": 1200,
+            "full_front_frames": 0,
+            "full_shot_frames": 31,
+            "packet_us": {
+              "max": 434.05,
+              "mean": 92.68486416666684,
+              "over_budget": 0,
+              "p50": 88.07100000000003,
+              "p95": 105.94,
+              "p99": 308.99499999999995
+            },
+            "peaks": {
+              "aftershocks": 0,
+              "bullets": 2006,
+              "echoes": 0,
+              "fronts": 0
+            },
+            "players": 4,
+            "seconds_simulated": 60,
+            "serialize_us": {
+              "max": 259.974,
+              "mean": 51.74074833333325,
+              "over_budget": 0,
+              "p50": 47.434,
+              "p95": 59.85,
+              "p99": 185.961
+            },
+            "step_us": {
+              "max": 579.295,
+              "mean": 313.80306614583225,
+              "over_budget": 0,
+              "p50": 309.023,
+              "p95": 359.473,
+              "p99": 379.53999999999996
+            },
+            "tick_us": {
+              "max": 791.333,
+              "mean": 342.8448020833339,
+              "over_budget": 0,
+              "p50": 320.717,
+              "p95": 425.04100000000005,
+              "p99": 494.50600000000003
+            },
+            "ticks_s": 2910.1706970626074,
+            "uncompressed_bytes_s": 599928,
+            "wire_formats": [
+              31,
+              1169,
+              0,
+              0
+            ]
+          },
+          {
+            "binary_aftershocks": true,
+            "binary_front_rows": true,
+            "binary_full_fronts": true,
+            "binary_full_shots": true,
+            "bullet_floor": 2000,
+            "bytes_per_second_per_client": 236991,
+            "compression_us": {
+              "max": 185.55,
+              "mean": 40.69357249999996,
+              "over_budget": 0,
+              "p50": 40.46,
+              "p95": 48.018,
+              "p99": 122.304
+            },
+            "elapsed_s": 1.304082873,
+            "enemy_floor": 300,
+            "events": 26589,
+            "frames": 1200,
+            "full_front_frames": 0,
+            "full_shot_frames": 31,
+            "packet_us": {
+              "max": 420.92799999999994,
+              "mean": 92.88526083333335,
+              "over_budget": 0,
+              "p50": 88.28199999999998,
+              "p95": 103.63299999999998,
+              "p99": 306.03899999999993
+            },
+            "peaks": {
+              "aftershocks": 0,
+              "bullets": 2006,
+              "echoes": 0,
+              "fronts": 0
+            },
+            "players": 4,
+            "seconds_simulated": 60,
+            "serialize_us": {
+              "max": 264.116,
+              "mean": 52.08668166666671,
+              "over_budget": 0,
+              "p50": 47.818999999999996,
+              "p95": 59.781000000000006,
+              "p99": 184.42
+            },
+            "step_us": {
+              "max": 565.635,
+              "mean": 309.7326114583342,
+              "over_budget": 0,
+              "p50": 304.51300000000003,
+              "p95": 355.411,
+              "p99": 371.427
+            },
+            "tick_us": {
+              "max": 791.1419999999999,
+              "mean": 338.8382703125001,
+              "over_budget": 0,
+              "p50": 314.649,
+              "p95": 420.386,
+              "p99": 477.77
+            },
+            "ticks_s": 2944.598138281048,
+            "uncompressed_bytes_s": 599928,
+            "wire_formats": [
+              31,
+              1169,
+              0,
+              0
+            ]
+          }
+        ],
+        "seed": 211,
+        "talents": [],
+        "warmup_seconds": 2,
+        "wave": 20
+      }
+    },
+    "A": {
+      "artifact_id": 17555209467,
+      "artifact_sha256": "19fb1a4fef39e429ee10df6ef4f70d7c17a75268e02c9c50abd1f3542905c694",
+      "machine": "Linux runnervmdxvd2 7.0.0-1020-azure #21~24.04.2-Ubuntu SMP PREEMPT Tue Nov 10 01:36:36 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\nArchitecture:                            x86_64\nCPU op-mode(s):                          32-bit, 64-bit\nAddress sizes:                           46 bits physical, 57 bits virtual\nByte Order:                              Little Endian\nCPU(s):                                  4\nOn-line CPU(s) list:                     0-3\nVendor ID:                               GenuineIntel\nModel name:                              Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz\nCPU family:                              6\nModel:                                   106\nThread(s) per core:                      2\nCore(s) per socket:                      2\nSocket(s):                               1\nStepping:                                6\nCPU(s) scaling MHz:                      125%\nCPU max MHz:                             2800.0000\nCPU min MHz:                             800.0000\nBogoMIPS:                                5586.87\nFlags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology tsc_reliable nonstop_tsc cpuid aperfmperf tsc_known_freq pni pclmulqdq vmx ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand hypervisor lahf_lm abm 3dnowprefetch tpr_shadow ept vpid ept_ad fsgsbase tsc_adjust bmi1 hle avx2 smep bmi2 erms invpcid rtm avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves vnmi avx512vbmi umip avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg avx512_vpopcntdq la57 rdpid fsrm arch_capabilities\nVirtualization:                          VT-x\nHypervisor vendor:                       Microsoft\nVirtualization type:                     full\nL1d cache:                               96 KiB (2 instances)\nL1i cache:                               64 KiB (2 instances)\nL2 cache:                                2.5 MiB (2 instances)\nL3 cache:                                48 MiB (1 instance)\nNUMA node(s):                            1\nNUMA node0 CPU(s):                       0-3\nVulnerability Gather data sampling:      Not affected\nVulnerability Ghostwrite:                Not affected\nVulnerability Indirect target selection: Mitigation; Aligned branch/return thunks\nVulnerability Itlb multihit:             Not affected\nVulnerability L1tf:                      Not affected\nVulnerability Mds:                       Not affected\nVulnerability Meltdown:                  Not affected\nVulnerability Mmio stale data:           Vulnerable: Clear CPU buffers attempted, no microcode; SMT Host state unknown\nVulnerability Old microcode:             Not affected\nVulnerability Reg file data sampling:    Not affected\nVulnerability Retbleed:                  Vulnerable\nVulnerability Spec rstack overflow:      Not affected\nVulnerability Spec store bypass:         Vulnerable\nVulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization\nVulnerability Spectre v2:                Mitigation; Retpolines; STIBP disabled; RSB filling; PBRSB-eIBRS Not affected; BHI Retpoline\nVulnerability Srbds:                     Not affected\nVulnerability Tsa:                       Not affected\nVulnerability Tsx async abort:           Not affected\nVulnerability Vmscape:                   Not affected\n               total        used        free      shared  buff/cache   available\nMem:            15Gi       1.3Gi        13Gi        44Mi       1.5Gi        14Gi\nSwap:          3.0Gi          0B       3.0Gi\n",
+      "data": {
+        "durable_targets": true,
+        "hz": 64,
+        "runs": [
+          {
+            "binary_aftershocks": true,
+            "binary_front_rows": true,
+            "binary_full_fronts": true,
+            "binary_full_shots": true,
+            "bullet_floor": 500,
+            "bytes_per_second_per_client": 144283,
+            "compression_us": {
+              "max": 57.859,
+              "mean": 17.817633854166665,
+              "over_budget": 0,
+              "p50": 17.481,
+              "p95": 21.83,
+              "p99": 44.799
+            },
+            "elapsed_s": 0.516195303,
+            "enemy_floor": 100,
+            "events": 4234,
+            "frames": 1920,
+            "full_front_frames": 0,
+            "full_shot_frames": 31,
+            "packet_us": {
+              "max": 148.784,
+              "mean": 39.350921874999955,
+              "over_budget": 0,
+              "p50": 37.50799999999998,
+              "p95": 45.41300000000001,
+              "p99": 126.56300000000002
+            },
+            "peaks": {
+              "aftershocks": 0,
+              "bullets": 508,
+              "echoes": 0,
+              "fronts": 0
+            },
+            "players": 1,
+            "seconds_simulated": 60,
+            "serialize_us": {
+              "max": 109.139,
+              "mean": 21.431392187499977,
+              "over_budget": 0,
+              "p50": 20.09,
+              "p95": 24.175,
+              "p99": 81.45200000000001
+            },
+            "step_us": {
+              "max": 215.298,
+              "mean": 114.33817812500014,
+              "over_budget": 0,
+              "p50": 112.99,
+              "p95": 124.59799999999998,
+              "p99": 134.433
+            },
+            "tick_us": {
+              "max": 285.315,
+              "mean": 134.12653359375,
+              "over_budget": 0,
+              "p50": 140.208,
+              "p95": 161.18,
+              "p99": 199.031
+            },
+            "ticks_s": 7439.044829898422,
+            "uncompressed_bytes_s": 272795,
+            "wire_formats": [
+              1920,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "binary_aftershocks": true,
+            "binary_front_rows": true,
+            "binary_full_fronts": true,
+            "binary_full_shots": true,
+            "bullet_floor": 500,
+            "bytes_per_second_per_client": 144283,
+            "compression_us": {
+              "max": 59.737,
+              "mean": 17.757687500000007,
+              "over_budget": 0,
+              "p50": 17.407,
+              "p95": 21.822,
+              "p99": 44.743
+            },
+            "elapsed_s": 0.516090326,
+            "enemy_floor": 100,
+            "events": 4234,
+            "frames": 1920,
+            "full_front_frames": 0,
+            "full_shot_frames": 31,
+            "packet_us": {
+              "max": 166.42499999999995,
+              "mean": 39.495758333333285,
+              "over_budget": 0,
+              "p50": 37.52000000000001,
+              "p95": 46.42099999999999,
+              "p99": 128.59199999999998
+            },
+            "peaks": {
+              "aftershocks": 0,
+              "bullets": 508,
+              "echoes": 0,
+              "fronts": 0
+            },
+            "players": 1,
+            "seconds_simulated": 60,
+            "serialize_us": {
+              "max": 131.562,
+              "mean": 21.634936979166664,
+              "over_budget": 0,
+              "p50": 20.19,
+              "p95": 25.173000000000002,
+              "p99": 82.40599999999999
+            },
+            "step_us": {
+              "max": 325.528,
+              "mean": 114.22519999999992,
+              "over_budget": 0,
+              "p50": 112.738,
+              "p95": 120.895,
+              "p99": 139.445
+            },
+            "tick_us": {
+              "max": 450.749,
+              "mean": 134.08483046875014,
+              "over_budget": 0,
+              "p50": 141.896,
+              "p95": 159.138,
+              "p99": 236.824
+            },
+            "ticks_s": 7440.557992555744,
+            "uncompressed_bytes_s": 272795,
+            "wire_formats": [
+              1920,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "binary_aftershocks": true,
+            "binary_front_rows": true,
+            "binary_full_fronts": true,
+            "binary_full_shots": true,
+            "bullet_floor": 500,
+            "bytes_per_second_per_client": 144283,
+            "compression_us": {
+              "max": 60.412,
+              "mean": 17.688141145833356,
+              "over_budget": 0,
+              "p50": 17.439999999999998,
+              "p95": 21.409000000000002,
+              "p99": 44.332
+            },
+            "elapsed_s": 0.514397054,
+            "enemy_floor": 100,
+            "events": 4234,
+            "frames": 1920,
+            "full_front_frames": 0,
+            "full_shot_frames": 31,
+            "packet_us": {
+              "max": 150.723,
+              "mean": 39.38205625000002,
+              "over_budget": 0,
+              "p50": 37.57199999999999,
+              "p95": 45.55499999999999,
+              "p99": 125.58000000000003
+            },
+            "peaks": {
+              "aftershocks": 0,
+              "bullets": 508,
+              "echoes": 0,
+              "fronts": 0
+            },
+            "players": 1,
+            "seconds_simulated": 60,
+            "serialize_us": {
+              "max": 90.21199999999999,
+              "mean": 21.588982812500024,
+              "over_budget": 0,
+              "p50": 20.242,
+              "p95": 24.901,
+              "p99": 81.642
+            },
+            "step_us": {
+              "max": 327.13,
+              "mean": 113.83872291666655,
+              "over_budget": 0,
+              "p50": 112.906,
+              "p95": 120.873,
+              "p99": 131.394
+            },
+            "tick_us": {
+              "max": 327.248,
+              "mean": 133.63816718750024,
+              "over_budget": 0,
+              "p50": 140.396,
+              "p95": 158.73,
+              "p99": 196.384
+            },
+            "ticks_s": 7465.050528846924,
+            "uncompressed_bytes_s": 272795,
+            "wire_formats": [
+              1920,
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "seed": 211,
+        "talents": [],
+        "warmup_seconds": 2,
+        "wave": 20
+      }
+    },
+    "D": {
+      "artifact_id": 17554844606,
+      "artifact_sha256": "a14bd40e55daf5bf726abb69880e6f88ee7659ef0a981a97825494f41f823402",
+      "machine": "Linux runnervmdxvd2 7.0.0-1020-azure #21~24.04.2-Ubuntu SMP PREEMPT Tue Nov 10 01:36:36 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\nArchitecture:                            x86_64\nCPU op-mode(s):                          32-bit, 64-bit\nAddress sizes:                           48 bits physical, 48 bits virtual\nByte Order:                              Little Endian\nCPU(s):                                  4\nOn-line CPU(s) list:                     0-3\nVendor ID:                               AuthenticAMD\nModel name:                              AMD EPYC 9V45 96-Core Processor\nCPU family:                              26\nModel:                                   2\nThread(s) per core:                      2\nCore(s) per socket:                      2\nSocket(s):                               1\nStepping:                                1\nBogoMIPS:                                5192.24\nFlags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology tsc_reliable nonstop_tsc cpuid extd_apicid aperfmperf tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt aes xsave avx f16c rdrand hypervisor lahf_lm cmp_legacy svm cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw topoext vmmcall fsgsbase bmi1 avx2 smep bmi2 erms invpcid avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves user_shstk avx_vnni avx512_bf16 clzero xsaveerptr rdpru arat npt nrip_save tsc_scale vmcb_clean flushbyasid decodeassists pausefilter pfthreshold v_vmsave_vmload avx512vbmi umip avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg avx512_vpopcntdq rdpid fsrm avx512_vp2intersect\nVirtualization:                          AMD-V\nHypervisor vendor:                       Microsoft\nVirtualization type:                     full\nL1d cache:                               96 KiB (2 instances)\nL1i cache:                               64 KiB (2 instances)\nL2 cache:                                2 MiB (2 instances)\nL3 cache:                                32 MiB (1 instance)\nNUMA node(s):                            1\nNUMA node0 CPU(s):                       0-3\nVulnerability Gather data sampling:      Not affected\nVulnerability Ghostwrite:                Not affected\nVulnerability Indirect target selection: Not affected\nVulnerability Itlb multihit:             Not affected\nVulnerability L1tf:                      Not affected\nVulnerability Mds:                       Not affected\nVulnerability Meltdown:                  Not affected\nVulnerability Mmio stale data:           Not affected\nVulnerability Old microcode:             Not affected\nVulnerability Reg file data sampling:    Not affected\nVulnerability Retbleed:                  Not affected\nVulnerability Spec rstack overflow:      Vulnerable: Safe RET, no microcode\nVulnerability Spec store bypass:         Vulnerable\nVulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization\nVulnerability Spectre v2:                Mitigation; Retpolines; STIBP disabled; RSB filling; PBRSB-eIBRS Not affected; BHI Not affected\nVulnerability Srbds:                     Not affected\nVulnerability Tsa:                       Not affected\nVulnerability Tsx async abort:           Not affected\nVulnerability Vmscape:                   Not affected\n               total        used        free      shared  buff/cache   available\nMem:            15Gi       1.4Gi        12Gi        43Mi       1.6Gi        14Gi\nSwap:          3.0Gi          0B       3.0Gi\n",
+      "data": {
+        "durable_targets": true,
+        "hz": 64,
+        "runs": [
+          {
+            "binary_aftershocks": true,
+            "binary_front_rows": true,
+            "binary_full_fronts": true,
+            "binary_full_shots": true,
+            "bullet_floor": 10000,
+            "bytes_per_second_per_client": 738590,
+            "compression_us": {
+              "max": 582.252,
+              "mean": 107.81028333333333,
+              "over_budget": 0,
+              "p50": 101.472,
+              "p95": 123.745,
+              "p99": 410.385
+            },
+            "elapsed_s": 6.110368795,
+            "enemy_floor": 1000,
+            "events": 159347,
+            "frames": 960,
+            "full_front_frames": 0,
+            "full_shot_frames": 31,
+            "packet_us": {
+              "max": 1761.9789999999998,
+              "mean": 284.6261291666666,
+              "over_budget": 0,
+              "p50": 258.5479999999998,
+              "p95": 321.231,
+              "p99": 1120.919
+            },
+            "peaks": {
+              "aftershocks": 0,
+              "bullets": 9947,
+              "echoes": 0,
+              "fronts": 2
+            },
+            "players": 8,
+            "seconds_simulated": 60,
+            "serialize_us": {
+              "max": 1179.557,
+              "mean": 176.70532604166655,
+              "over_budget": 0,
+              "p50": 157.41600000000003,
+              "p95": 202.413,
+              "p99": 706.9780000000001
+            },
+            "step_us": {
+              "max": 3516.337,
+              "mean": 1516.2574466145754,
+              "over_budget": 0,
+              "p50": 1501.229,
+              "p95": 1634.999,
+              "p99": 1757.241
+            },
+            "tick_us": {
+              "max": 4160.841,
+              "mean": 1587.479872135419,
+              "over_budget": 0,
+              "p50": 1525.9950000000001,
+              "p95": 1844.8419999999999,
+              "p99": 2290.411
+            },
+            "ticks_s": 628.4399729100148,
+            "uncompressed_bytes_s": 2045964,
+            "wire_formats": [
+              31,
+              929,
+              0,
+              0
+            ]
+          },
+          {
+            "binary_aftershocks": true,
+            "binary_front_rows": true,
+            "binary_full_fronts": true,
+            "binary_full_shots": true,
+            "bullet_floor": 10000,
+            "bytes_per_second_per_client": 738590,
+            "compression_us": {
+              "max": 527.48,
+              "mean": 108.4694656250001,
+              "over_budget": 0,
+              "p50": 101.452,
+              "p95": 126.05900000000001,
+              "p99": 395.89300000000003
+            },
+            "elapsed_s": 6.138645519,
+            "enemy_floor": 1000,
+            "events": 159347,
+            "frames": 960,
+            "full_front_frames": 0,
+            "full_shot_frames": 31,
+            "packet_us": {
+              "max": 1292.725,
+              "mean": 286.6477229166667,
+              "over_budget": 0,
+              "p50": 260.21000000000004,
+              "p95": 322.3230000000001,
+              "p99": 1108.3700000000003
+            },
+            "peaks": {
+              "aftershocks": 0,
+              "bullets": 9947,
+              "echoes": 0,
+              "fronts": 2
+            },
+            "players": 8,
+            "seconds_simulated": 60,
+            "serialize_us": {
+              "max": 847.429,
+              "mean": 178.05470833333317,
+              "over_budget": 0,
+              "p50": 158.918,
+              "p95": 208.232,
+              "p99": 716.633
+            },
+            "step_us": {
+              "max": 3548.204,
+              "mean": 1523.1365942708337,
+              "over_budget": 0,
+              "p50": 1508.049,
+              "p95": 1642.26,
+              "p99": 1814.478
+            },
+            "tick_us": {
+              "max": 3548.2349999999997,
+              "mean": 1594.8742971354154,
+              "over_budget": 0,
+              "p50": 1535.48,
+              "p95": 1862.71,
+              "p99": 2323.52
+            },
+            "ticks_s": 625.545161080672,
+            "uncompressed_bytes_s": 2045964,
+            "wire_formats": [
+              31,
+              929,
+              0,
+              0
+            ]
+          },
+          {
+            "binary_aftershocks": true,
+            "binary_front_rows": true,
+            "binary_full_fronts": true,
+            "binary_full_shots": true,
+            "bullet_floor": 10000,
+            "bytes_per_second_per_client": 738590,
+            "compression_us": {
+              "max": 464.135,
+              "mean": 108.13454895833334,
+              "over_budget": 0,
+              "p50": 102.073,
+              "p95": 128.553,
+              "p99": 388.93199999999996
+            },
+            "elapsed_s": 6.153799501,
+            "enemy_floor": 1000,
+            "events": 159347,
+            "frames": 960,
+            "full_front_frames": 0,
+            "full_shot_frames": 31,
+            "packet_us": {
+              "max": 1283.221,
+              "mean": 290.0001895833333,
+              "over_budget": 0,
+              "p50": 263.48400000000015,
+              "p95": 329.7930000000001,
+              "p99": 1109.432
+            },
+            "peaks": {
+              "aftershocks": 0,
+              "bullets": 9947,
+              "echoes": 0,
+              "fronts": 2
+            },
+            "players": 8,
+            "seconds_simulated": 60,
+            "serialize_us": {
+              "max": 832.575,
+              "mean": 181.69589270833325,
+              "over_budget": 0,
+              "p50": 161.96200000000002,
+              "p95": 208.382,
+              "p99": 714.4
+            },
+            "step_us": {
+              "max": 3490.944,
+              "mean": 1526.2142263020855,
+              "over_budget": 0,
+              "p50": 1508.468,
+              "p95": 1657.1419999999998,
+              "p99": 1796.057
+            },
+            "tick_us": {
+              "max": 3536.973,
+              "mean": 1598.7977117187513,
+              "over_budget": 0,
+              "p50": 1535.608,
+              "p95": 1874.769,
+              "p99": 2315.205
+            },
+            "ticks_s": 624.0047306344634,
+            "uncompressed_bytes_s": 2045964,
+            "wire_formats": [
+              31,
+              929,
+              0,
+              0
+            ]
+          }
+        ],
+        "seed": 211,
+        "talents": [],
+        "warmup_seconds": 2,
+        "wave": 20
+      }
+    }
+  }
+}
