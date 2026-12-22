@@ -279,6 +279,15 @@ impl Player {
         } else {
             self.control.kick = [0.; 2];
         }
+        if self.enemy_drift != [0.; 2] {
+            vx += self.enemy_drift[0] / HZ as f32;
+            vy += self.enemy_drift[1] / HZ as f32;
+            let decay = 0.8_f32.powf(30. / HZ as f32);
+            self.enemy_drift = self.enemy_drift.map(|v| v * decay);
+            if self.enemy_drift.iter().all(|v| v.abs() < 2.) {
+                self.enemy_drift = [0.; 2];
+            }
+        }
         if tick < self.stats.rooted_until {
             (vx, vy) = (0., 0.);
         } else {

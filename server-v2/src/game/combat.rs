@@ -43,6 +43,7 @@ impl Player {
         self.helper = None;
         self.protection.immune_until = tick + 2 * HZ;
         self.dir = [0.; 2];
+        self.enemy_drift = [0.; 2];
         self.fire = false;
         self.interact = false;
     }

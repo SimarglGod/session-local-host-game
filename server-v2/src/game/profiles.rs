@@ -99,6 +99,14 @@ pub(super) struct Brain {
     mate_at: u32,
     intercept: u32,
     grown: f32,
+    tech_objective: u32,
+    tech_shot_at: u32,
+    tech_hits: u32,
+    tech_cool: u32,
+    singular_pull_until: u32,
+    singular_field_until: u32,
+    singular_boom: u32,
+    singular_next_pull: f64,
     recursion_at: u32,
     leak_at: u32,
     leak_hp: f32,
@@ -749,6 +757,9 @@ impl Game {
         let mut duplicate_copies = vec![];
         let mut series_members = vec![];
         let mut recursion_members = vec![];
+        let mut tech_slots = BTreeMap::<u32, u32>::new();
+        let mut singular_pulls = Vec::new();
+        let mut singular_explosions = Vec::new();
         let mut matrices = BTreeMap::new();
         let mut counts = BTreeMap::new();
         for e in &self.enemies {
@@ -766,6 +777,9 @@ impl Game {
             }
             if recursion(e.art) && e.hp > 0. {
                 recursion_members.push([e.x, e.y]);
+            }
+            if e.art == "techz" && e.hp > 0. && e.motion.brain.tech_objective != 0 {
+                *tech_slots.entry(e.motion.brain.tech_objective).or_default() += 1;
             }
             if e.motion.brain.parent != 0 {
                 *counts.entry(e.motion.brain.parent).or_insert(0usize) += 1;
@@ -1023,6 +1037,7 @@ impl Game {
                 .values()
                 .filter(|p| p.hp > 0. && p.online)
                 .min_by(|a, b| distance(a.x, a.y).total_cmp(&distance(b.x, b.y)));
+            let nearest_player_pos = player.map(|p| [p.x, p.y]);
             let focus = player.filter(|p| {
                 distance(p.x, p.y)
                     <= if t.tmode == "dev" {
@@ -1100,6 +1115,130 @@ impl Game {
             let damage = (t.dmg + b.grown) * power * phase_power;
             let mut attached_parasite = false;
             let mut dsp_target = None;
+            if e.art == "techz" {
+                if b.tech_objective != 0 {
+                    let host = self
+                        .objectives
+                        .iter_mut()
+                        .find(|o| o.id == b.tech_objective && o.hp > 0.);
+                    if let Some(host) = host {
+                        if now >= b.tech_shot_at {
+                            b.tech_hits += 1;
+                            if b.tech_hits < t.n("burst", 4.) as u32 {
+                                b.tech_shot_at = now + faster(e.condition.interval(now, ticks(t.n("shot_cd", 1.4))));
+                                if let Some(p) = self.players.values().find(|p| p.online && p.hp > 0.) {
+                                    let angle = (p.y - e.y).atan2(p.x - e.x);
+                                    let speed = t.n("pspd", 230.);
+                                    self.next += 1;
+                                    self.bullets.push(Bullet {
+                                        id: self.next,
+                                        owner: e.id,
+                                        kind: "hostile",
+                                        x: e.x,
+                                        y: e.y,
+                                        r: 5.,
+                                        vx: speed * angle.cos(),
+                                        vy: speed * angle.sin(),
+                                        expires: now + ticks(2.6),
+                                        ignore: None,
+                                        flight: spam::Flight {
+                                            power: t.dmg * 0.7 * (1. + bonus),
+                                            start: now,
+                                            ..Default::default()
+                                        },
+                                    });
+                                }
+                            }
+                        }
+                        if b.tech_hits < t.n("burst", 4.) as u32 {
+                            if now >= b.next_hit {
+                                let amount = host.damage(now, t.dev_dmg * power * e.status.disorientation(now));
+                                self.journal.record(now, "objective_hit", e.id, host.id, [host.x, host.y], amount);
+                                b.next_hit = now + faster(e.condition.interval(now, ticks(t.n("dev_cd", 1.2))));
+                            }
+                            self.field.lines.push(specialists::Line {
+                                source: Some(e.id),
+                                start: pos,
+                                end: [host.x, host.y],
+                                width: 4.,
+                                kind: "techz_attached",
+                                until: now + 1,
+                            });
+                            continue;
+                        }
+                    }
+                    if let Some(count) = tech_slots.get_mut(&b.tech_objective) {
+                        *count = count.saturating_sub(1);
+                    }
+                    b.tech_objective = 0;
+                    b.tech_hits = 0;
+                    b.tech_cool = now + ticks(t.n("cool", 4.));
+                    b.detour = false;
+                    continue;
+                }
+                if now >= b.tech_cool && distance(o.x, o.y) <= o.r + e.r + 1. {
+                    let count = tech_slots.entry(o.id).or_default();
+                    if *count < t.n("max_att", 2.) as u32 {
+                        *count += 1;
+                        b.tech_objective = o.id;
+                        b.tech_hits = 0;
+                        b.tech_shot_at = now + faster(e.condition.interval(now, ticks(t.n("shot_cd", 1.4))));
+                        b.next_hit = now + faster(e.condition.interval(now, ticks(t.n("dev_cd", 1.2))));
+                        b.detour = false;
+                        self.field.lines.push(specialists::Line {
+                            source: Some(e.id),
+                            start: pos,
+                            end: [o.x, o.y],
+                            width: 4.,
+                            kind: "techz_attached",
+                            until: now + 1,
+                        });
+                        continue;
+                    }
+                }
+                if now < b.tech_cool {
+                    dsp_target = nearest_player_pos.map(|point| (point, 0.));
+                }
+            }
+            if e.art == "singularity" {
+                let radius = t.n("pull_r", 270.);
+                if b.singular_field_until > now {
+                    self.field.lines.push(specialists::Line {
+                        source: Some(e.id),
+                        start: pos,
+                        end: pos,
+                        width: radius,
+                        kind: "singularity_pull",
+                        until: now + 1,
+                    });
+                    if f64::from(now) >= b.singular_next_pull {
+                        b.singular_next_pull += 0.1 * f64::from(HZ);
+                        singular_pulls.push((pos, radius, t.n("pull_force", 175.)));
+                    }
+                }
+                if b.singular_pull_until > 0 && now >= b.singular_pull_until {
+                    b.singular_pull_until = 0;
+                    let delay = ticks(t.n("tele", 0.85));
+                    b.singular_boom = now + delay;
+                    ancient_zones.push((e.id, pos, t.n("boom_r", 150.), delay, t.dmg * 1.1));
+                }
+                if b.singular_boom > 0 && now >= b.singular_boom {
+                    b.singular_boom = 0;
+                    singular_explosions.push((e.id, pos, t.n("boom_r", 150.) * 0.8, t.dmg * 0.7, t.dmg * 0.5 * power));
+                    self.field.lines.push(specialists::Line {
+                        source: Some(e.id),
+                        start: pos,
+                        end: pos,
+                        width: t.n("boom_r", 150.),
+                        kind: "singularity_boom",
+                        until: now + HZ / 2,
+                    });
+                    continue;
+                }
+                if b.singular_pull_until > now || b.singular_boom > now {
+                    continue;
+                }
+            }
             if matches!(e.art, "amplifier" | "parasite") {
                 let radius = if e.art == "amplifier" {
                     700.
@@ -1278,6 +1417,12 @@ impl Game {
             }
             let mut stride =
                 e.speed * e.status.speed(now) * e.condition.mobility(now) * (1. + haste);
+            if e.art == "techz" && now < b.tech_cool {
+                stride *= 0.7;
+            }
+            if e.art == "singularity" && (d <= t.n("approach", 300.) || !has_focus) {
+                stride = 0.;
+            }
             let attached =
                 worm_host.is_some() && gap <= 8. && self.map.beam_length(pos, aim, d, 1.) >= d;
             if attached {
@@ -1548,7 +1693,9 @@ impl Game {
                 zones.push((e.id, e.x, e.y, 120., 1, 30.));
                 continue;
             }
-            if now >= b.next_hit && t.flags & 40 == 0 && !imaginary_phased && !attached_parasite {
+            if now >= b.next_hit && t.flags & 40 == 0 && !imaginary_phased && !attached_parasite
+                && !matches!(e.art, "techz" | "singularity")
+            {
                 let p = self
                     .players
                     .values_mut()
@@ -2064,6 +2211,7 @@ impl Game {
                         | "relay"
                         | "dspmodule"
                         | "observer"
+                        | "techz"
                 )
                 && !(phantom && imaginary_phased)
                 && !attached_parasite
@@ -2075,7 +2223,7 @@ impl Game {
                             || d <= t.n("reach", 265.)
                                 && self.map.beam_length(pos, aim, d, 1.) >= d)
                         && (!(syserror || database_lock) || player_velocity.is_some())
-                        && (!matches!(e.art, "function" | "distribution") && !recursion(e.art)
+                        && (!matches!(e.art, "function" | "distribution" | "singularity") && !recursion(e.art)
                             || has_focus
                                 && self.map.beam_length(pos, aim, d, 1.) >= d
                                 && (e.art != "distribution" || d <= t.n("keep", 380.) + 160.))
@@ -2205,16 +2353,6 @@ impl Game {
                             },
                         });
                     }
-                };
-                let mut zone = |x, y| {
-                    zones.push((
-                        e.id,
-                        x,
-                        y,
-                        t.n("rad", t.n("boom_r", 105.)),
-                        ticks(t.n("tele", t.n("charge_t", 1.))),
-                        t.dmg * 1.5,
-                    ))
                 };
                 match e.art {
                     "ginger" | "cursor" | "pointer" | "dbrat" => {
@@ -2561,7 +2699,21 @@ impl Game {
                             ticks(t.n("root_dur", 1.15)),
                         ));
                     }
-                    "singularity" => zone(x, y),
+                    "singularity" => {
+                        let pull = t.n("pull_t", 1.4);
+                        b.singular_pull_until = now + ticks(pull);
+                        b.singular_field_until = now + ticks(pull + 0.3);
+                        b.singular_next_pull = f64::from(now) + 0.1 * f64::from(HZ);
+                        self.field.lines.push(specialists::Line {
+                            source: Some(e.id),
+                            start: pos,
+                            end: pos,
+                            width: t.n("pull_r", 270.),
+                            kind: "singularity_pull",
+                            until: now + 1,
+                        });
+                        continue;
+                    }
                     "impulse" => {
                         volley(
                             1,
@@ -2605,12 +2757,6 @@ impl Game {
                             volley(3, 0.18, t.n("pspd", 300.), 0.);
                         }
                     }
-                    "techz" => volley(
-                        t.n("n", t.n("burst", 3.)) as usize,
-                        0.065,
-                        t.n("pspd", 230.),
-                        0.,
-                    ),
                     "process" if age % ticks(3.9) > ticks(2.4) => {}
                     "reptiloid" | "badlaunch" | "antilev" | "resistor" | "debris"
                     | "many_little" | "memleak" | "dbrow" | "bug" | "dbdup_copy" | "nworm"
@@ -2715,6 +2861,7 @@ impl Game {
                 && !element
                 && !imaginary
                 && !matches!(e.art, "whitenoise" | "function")
+                && !(e.art == "techz" && now < b.tech_cool)
             {
                 continue;
             }
@@ -2798,6 +2945,29 @@ impl Game {
                 e.y = ny.clamp(e.r, self.map.h - e.r);
                 if (imaginary || phantom) && (!imaginary_phased || self.map.free(e.x, e.y, e.r)) {
                     b.imaginary_ground = [e.x, e.y];
+                }
+            }
+        }
+        for ([x, y], radius, force) in singular_pulls {
+            for p in self.players.values_mut().filter(|p| p.online && p.hp > 0.) {
+                let [dx, dy] = [x - p.x, y - p.y];
+                let d = dx.hypot(dy);
+                if d > 1. && d < radius {
+                    let value = force * (1. - d / radius) / d;
+                    p.enemy_drift[0] += dx * value;
+                    p.enemy_drift[1] += dy * value;
+                }
+            }
+        }
+        for (source, [x, y], radius, enemy_damage, player_damage) in singular_explosions {
+            for e in self.enemies.iter_mut().filter(|e| e.hp > 0. && (e.x - x).hypot(e.y - y) < radius + e.r) {
+                e.impact(now, source, enemy_damage, &mut self.journal);
+            }
+            for p in self.players.values_mut().filter(|p| p.hp > 0. && (p.x - x).hypot(p.y - y) < radius + R) {
+                let amount = p.hit(now, player_damage);
+                self.journal.record(now, "player_hit", source, p.id, [p.x, p.y], amount);
+                if p.hp <= 0. {
+                    self.journal.record(now, "down", source, p.id, [p.x, p.y], 0.);
                 }
             }
         }

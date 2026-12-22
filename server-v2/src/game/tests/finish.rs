@@ -20,6 +20,161 @@ fn spawn_named(g: &mut Game, key: &str, pos: [f32; 2]) -> u32 {
 }
 
 #[test]
+fn technical_assignment_attaches_two_to_a_real_objective_then_reworks_without_damage() {
+    let mut g = lab("techz");
+    g.map.rects.clear();
+    for (i, o) in g.objectives.iter_mut().enumerate() {
+        o.hp = if i == 0 { 1000. } else { 0. };
+        o.max_hp = 1000.;
+        o.x = 1800.;
+        o.y = 2050.;
+        o.r = 40.;
+        o.armor = 0.;
+        o.reduction = 0.;
+        o.protection = Default::default();
+    }
+    let at = [1856., 2050.];
+    g.enemies[0].x = at[0];
+    g.enemies[0].y = at[1];
+    let ids = [
+        g.enemies[0].id,
+        spawn_named(&mut g, "techz", at),
+        spawn_named(&mut g, "techz", at),
+    ];
+    g.players.get_mut(&1).unwrap().spawn([2200., 2050.]);
+    let dev = g.objectives[0].id;
+    let scale = g.intensity();
+    let cd = (1.4 * HZ as f32).ceil() as u32;
+    let dev_cd = (1.2 * HZ as f32).ceil() as u32;
+    let detach = 1 + 4 * cd;
+    let mut shots = [0u32; 3];
+    for t in 1..=detach {
+        g.tick = t;
+        g.bullets.clear();
+        g.field.lines.clear();
+        g.act_mobs();
+        let links: Vec<_> = g.field.lines.iter().filter(|l| l.kind == "techz_attached").collect();
+        if t < detach {
+            assert_eq!(links.len(), 2);
+            assert!(links.iter().all(|l| l.end == [1800., 2050.]));
+            assert!(g.enemies[..2].iter().all(|e| [e.x, e.y] == at));
+        } else {
+            assert_eq!(links.len(), 1);
+            assert_eq!(links[0].source, Some(ids[2]));
+        }
+        let expected = 1000. - ((t - 1) / dev_cd).min(4) as f32 * 2. * 14. * scale;
+        assert!((g.objectives[0].hp - expected).abs() < 0.002, "tick {t}");
+        for b in &g.bullets {
+            let i = ids.iter().position(|&id| id == b.owner).unwrap();
+            shots[i] += 1;
+            assert!((b.flight.power - 9.8).abs() < 0.001);
+            assert!((b.vx.hypot(b.vy) - 230.).abs() < 0.001);
+            assert_eq!(b.expires, t + (2.6 * HZ as f32).ceil() as u32);
+        }
+    }
+    assert_eq!(shots, [3, 3, 0]);
+    g.enemies[2].hp = 0.;
+    let hp = g.objectives[0].hp;
+    g.tick = detach + 1;
+    g.field.lines.clear();
+    g.act_mobs();
+    assert!((g.enemies[0].x - at[0] - g.enemies[0].speed * 0.7 / HZ as f32).abs() < 0.001);
+    for t in [detach + 4 * HZ - 1, detach + 4 * HZ] {
+        for e in &mut g.enemies[..2] {
+            e.x = at[0];
+            e.y = at[1];
+        }
+        g.tick = t;
+        g.field.lines.clear();
+        g.act_mobs();
+        let links = g.field.lines.iter().filter(|l| l.kind == "techz_attached").count();
+        assert_eq!(links, if t == detach + 4 * HZ { 2 } else { 0 });
+        assert_eq!(g.objectives.iter().find(|o| o.id == dev).unwrap().hp, hp);
+    }
+}
+
+#[test]
+fn singularity_pulls_actual_movement_then_detonates_and_death_cancels_the_field() {
+    fn scene(blocked: bool, evade: bool, killed: bool) {
+        let mut g = lab("singularity");
+        g.map.rects.clear();
+        let center = [1800., 2050.];
+        g.enemies[0].x = center[0];
+        g.enemies[0].y = center[1];
+        g.enemies[0].speed = 0.;
+        g.enemies[0].hp = 1000.;
+        g.enemies[0].max_hp = 1000.;
+        let id = g.enemies[0].id;
+        let p = g.players.get_mut(&1).unwrap();
+        p.spawn([2000., 2050.]);
+        p.hp = 1000.;
+        p.max_hp = 1000;
+        g.scenario.as_mut().unwrap().attack = Some(1);
+        let cast = if blocked { 21 } else { 1 };
+        if blocked {
+            let c = g.map.cell;
+            g.map.rects.push([1890. / c, 1950. / c, 20. / c, 200. / c]);
+            while g.tick < cast - 1 {
+                g.step();
+                assert!(g.field.lines.iter().all(|l| l.kind != "singularity_pull"));
+                assert!(g.threats.is_empty());
+            }
+            assert_eq!(g.players[&1].x, 2000.);
+            g.map.rects.clear();
+        }
+        while g.tick < cast + HZ {
+            g.step();
+        }
+        assert!(g.field.lines.iter().any(|l| l.kind == "singularity_pull" && l.source == Some(id)));
+        assert!(g.players[&1].x < 1970.);
+        assert!(g.players[&1].enemy_drift[0] < 0.);
+        assert_eq!([g.enemies[0].x, g.enemies[0].y], center);
+        if killed {
+            let drift = g.players[&1].enemy_drift[0].abs();
+            let hp = g.players[&1].hp;
+            g.enemies[0].hp = 0.;
+            for _ in 0..2 * HZ {
+                g.step();
+            }
+            assert!(g.players[&1].enemy_drift[0].abs() < drift);
+            assert!(g.players[&1].hp >= hp);
+            assert!(g.threats.iter().all(|t| t.source != id));
+            return;
+        }
+        let armed = cast + (1.4 * HZ as f32).ceil() as u32;
+        let boom = armed + (0.85 * HZ as f32).ceil() as u32;
+        while g.tick < armed {
+            g.step();
+        }
+        let t = g.threats.iter().find(|t| t.source == id).unwrap();
+        assert_eq!((t.x, t.y, t.r, t.active), (center[0], center[1], 150., boom));
+        assert!(!t.hits_objectives);
+        while g.tick < boom - 1 {
+            g.step();
+        }
+        let p = g.players.get_mut(&1).unwrap();
+        p.x = center[0] + if evade { 250. } else { 65. };
+        p.y = center[1];
+        p.enemy_drift = [0.; 2];
+        let before = p.hp;
+        let armor = p.armor();
+        let hp = g.enemies[0].hp;
+        let objective: Vec<_> = g.objectives.iter().map(|o| o.hp).collect();
+        let scale = g.intensity();
+        g.step();
+        let lost = before - g.players[&1].hp;
+        let expected = if evade { 0. } else { 24. * scale * 100. / (100. + armor) };
+        assert!((lost - expected).abs() < 0.002, "lost {lost}, expected {expected}");
+        assert!((hp - g.enemies[0].hp - 10.5).abs() < 0.001);
+        assert!(g.objectives.iter().map(|o| o.hp).eq(objective));
+        assert!(g.field.lines.iter().any(|l| l.kind == "singularity_boom"));
+    }
+    scene(false, false, false);
+    scene(true, true, false);
+    scene(false, false, true);
+}
+
+#[test]
 fn recursion_has_separate_shot_and_child_clocks_shared_cap_and_two_projectile_generations() {
     let mut g = lab("recursion");
     g.map.rects.clear();

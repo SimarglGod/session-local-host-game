@@ -257,6 +257,8 @@ pub struct Player {
     #[serde(skip)]
     walk_velocity: [f32; 2],
     #[serde(skip)]
+    enemy_drift: [f32; 2],
+    #[serde(skip)]
     fire: bool,
     #[serde(skip)]
     shot: u32,
@@ -402,6 +404,7 @@ impl Player {
             self.helper = None;
             self.stop_input();
             self.dash_ticks = 0;
+            self.enemy_drift = [0.; 2];
             self.control.history.clear();
             self.kit.anchor = None;
             self.kit.progress = 0;

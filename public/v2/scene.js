@@ -298,6 +298,19 @@ const Scene = (() => {
         if(Math.hypot(x-me.x,y-me.y)<=reach+l.width) sprite('ring',x,y,l.width*128/61,'#e0a458',0.62);
         continue;
       }
+      if(l.kind==='techz_attached'){
+        segment(...l.start,...l.end,4,'#ffb74d',0.85);
+        sprite('ring',...l.start,52,'#ffb74d',0.72);
+        continue;
+      }
+      if(l.kind==='singularity_pull'||l.kind==='singularity_boom'){
+        const [x,y]=l.start,boom=l.kind==='singularity_boom';
+        if(Math.hypot(x-me.x,y-me.y)<=reach+l.width){
+          sprite('ring',x,y,l.width*128/61,boom?'#ff8bdf':'#b294ff',0.72);
+          if(!boom) sprite('ring',x,y,l.width*0.55*128/61,'#b294ff',0.42);
+        }
+        continue;
+      }
       if(l.kind==='dsp_amplifier_link'||l.kind==='dsp_parasite'||l.kind==='scheduler_link'){
         segment(...l.start,...l.end,l.width,l.kind==='dsp_parasite'?'#ff8ed4':l.kind==='scheduler_link'?'#ffb74d':'#ffc66d',0.75);
         continue;
