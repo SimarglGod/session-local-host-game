@@ -63,7 +63,7 @@ pub(super) fn cast(
         // point that may already overlap a player. Keep the parallel and
         // offset formations in their separately authored positions.
         let (x, y) = if matches!(kind, 0 | 1 | 4 | 7 | 10 | 11 | 14 | 16 | 18 | 19) {
-            let muzzle = map.distance([e.x, e.y], a, (e.r - 6.).max(0.), 6.);
+            let muzzle = map.distance([e.x, e.y], a, (e.r - 6.).clamp(0., 32.), 6.);
             (e.x + a.cos() * muzzle, e.y + a.sin() * muzzle)
         } else {
             (e.x - offset * s, e.y + offset * c)
