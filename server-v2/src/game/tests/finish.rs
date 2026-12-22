@@ -787,9 +787,7 @@ fn targeted_teacher_zones_behind_cover_require_movement_instead_of_waiting() {
         let point = [2120., 2050.];
         g.players.get_mut(&1).unwrap().spawn(point);
         let c = g.map.cell;
-        g.map
-            .rects
-            .push([1960. / c, 1700. / c, 32. / c, 700. / c]);
+        g.map.rects.push([1960. / c, 1700. / c, 32. / c, 700. / c]);
         g.scenario.as_mut().unwrap().attack = Some(kind);
         g.tick = 1;
         g.campaign_attacks();
