@@ -64,6 +64,7 @@ fn trial(
     let mut compression = Vec::new();
     let mut stream = stream::Stream::default();
     stream.front_tables = true;
+    stream.binary_front_rows = true;
     let mut last = None;
     let mut uncompressed_bytes = 0usize;
     let mut bytes = 0usize;

@@ -35,24 +35,38 @@ function snapshotBytes(buffer){
 }
 // Column order and offsets match stream::bursts. Decode after LZ4.
 function decodeSnapshot(data,decoder){
-  if(data[0]!==5)return JSON.parse(decoder.decode(data));
-  if(data.length<6)throw Error('short shot header');
+  const frontRows=data[0]===6;
+  if(data[0]!==5&&!frontRows)return JSON.parse(decoder.decode(data));
+  const header=frontRows?9:5;
+  if(data.length<=header)throw Error('short shot header');
   const view=new DataView(data.buffer,data.byteOffset,data.byteLength);
-  const n=view.getUint32(1,true),stride=4*n,end=5+5*stride;
-  if(!n||end>=data.length)throw Error('bad shot count');
+  const n=view.getUint32(1,true),stride=4*n,shotEnd=header+5*stride;
+  const rows=frontRows?view.getUint32(5,true):0,rowStride=4*rows,end=shotEnd+3*rowStride;
+  if((!frontRows&&!n)||(frontRows&&!rows)||end>=data.length)throw Error('bad shot count');
   const msg=JSON.parse(decoder.decode(data.subarray(end)));
-  if(msg.op!=='delta'||!Array.isArray(msg.bursts))throw Error('missing shot groups');
+  if(msg.op!=='delta'||(n&&!Array.isArray(msg.bursts)))throw Error('missing shot groups');
   let i=0;
-  for(const g of msg.bursts){
+  for(const g of msg.bursts||[]){
     if(!Number.isSafeInteger(g.count)||g.count<=0||i+g.count>n)throw Error('bad shot group');
     g.shots=new Array(g.count);
     for(let k=0;k<g.count;k++,i++){
-      const p=5+4*i;
+      const p=header+4*i;
       g.shots[k]=[view.getUint32(p,true),view.getFloat32(p+stride,true),view.getFloat32(p+2*stride,true),
         view.getFloat32(p+3*stride,true),view.getFloat32(p+4*stride,true)];
     }
   }
   if(i!==n)throw Error('incomplete shot groups');
+  if(frontRows){
+    const table=msg.field?.front_table;
+    if(!table||table.rows!==undefined||!Array.isArray(table.paths)||!Array.isArray(table.sizes))
+      throw Error('missing binary front table');
+    table.rows=new Array(rows);
+    for(let j=0;j<rows;j++){
+      const p=shotEnd+4*j,path=view.getUint32(p,true),size=view.getUint32(p+rowStride,true);
+      if(path>=table.paths.length||size>=table.sizes.length)throw Error('bad front row');
+      table.rows[j]=[path,size,view.getUint32(p+2*rowStride,true)];
+    }
+  }
   return msg;
 }
 // A full frame is also the recovery path after a skipped watch update.

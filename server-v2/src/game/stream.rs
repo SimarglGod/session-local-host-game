@@ -31,6 +31,7 @@ struct Encoded {
 #[derive(Default)]
 pub struct Stream {
     pub front_tables: bool,
+    pub binary_front_rows: bool,
     serial: u64,
     session: u32,
     tick: u32,
@@ -91,10 +92,14 @@ fn bursts(bullets: &mut Vec<&Bullet>, data: &mut Vec<u8>) -> Vec<Burst> {
         return groups;
     }
     let n = bullets.len();
-    data.reserve(5 + 20 * n);
-    data.push(5);
-    data.extend_from_slice(&(n as u32).to_le_bytes());
-    data.resize(5 + 20 * n, 0);
+    // A front-only header is already present for tag 6.
+    if data.is_empty() {
+        data.push(5);
+        data.extend_from_slice(&[0; 4]);
+    }
+    let header = data.len();
+    data[1..5].copy_from_slice(&(n as u32).to_le_bytes());
+    data.resize(header + 20 * n, 0);
     for (i, b) in bullets.drain(..).enumerate() {
         for (j, word) in [
             b.id,
@@ -106,7 +111,7 @@ fn bursts(bullets: &mut Vec<&Bullet>, data: &mut Vec<u8>) -> Vec<Burst> {
         .into_iter()
         .enumerate()
         {
-            let offset = 5 + 4 * (j * n + i);
+            let offset = header + 4 * (j * n + i);
             data[offset..offset + 4].copy_from_slice(&word.to_le_bytes());
         }
         if groups.last().is_none_or(|g| {
@@ -193,11 +198,39 @@ impl Stream {
             field.compact_geometry();
         }
         let mut data = Vec::new();
+        // Tag 6 preserves tag 5's exact shot columns, followed by three
+        // little-endian u32 columns for path, size and start tick.
+        // Old clients never receive it. The JSON retains paths/sizes.
+        let rows = if self.front_tables && self.binary_front_rows {
+            field
+                .front_table
+                .as_mut()
+                .map(|table| std::mem::take(&mut table.rows))
+                .unwrap_or_default()
+        } else {
+            Vec::new()
+        };
+        if !rows.is_empty() {
+            data.extend_from_slice(&[6, 0, 0, 0, 0]);
+            data.extend_from_slice(&(rows.len() as u32).to_le_bytes());
+        }
         let bursts = if self.front_tables {
             bursts(&mut bullets, &mut data)
         } else {
             Vec::new()
         };
+        if !rows.is_empty() {
+            data.reserve(rows.len() * 12);
+            for row in &rows {
+                data.extend_from_slice(&row.0.to_le_bytes());
+            }
+            for row in &rows {
+                data.extend_from_slice(&row.1.to_le_bytes());
+            }
+            for row in &rows {
+                data.extend_from_slice(&row.2.to_le_bytes());
+            }
+        }
         serde_json::to_writer(
             &mut data,
             &Changes {

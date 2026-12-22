@@ -41,7 +41,8 @@ pub(super) struct Front {
 pub(super) struct FrontTable {
     paths: Vec<(u32, u32, bool, [f32; 2], f32)>,
     sizes: Vec<(f32, f32)>,
-    rows: Vec<(u32, u32, u32)>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub(super) rows: Vec<(u32, u32, u32)>,
 }
 impl FrontTable {
     pub fn encode(fronts: &[&Front]) -> Self {

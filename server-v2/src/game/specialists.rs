@@ -146,7 +146,7 @@ pub(super) struct View<'a> {
     aftershocks: pusher::ActiveFields<'a>,
     fronts: Vec<&'a pusher::Front>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    front_table: Option<pusher::FrontTable>,
+    pub(super) front_table: Option<pusher::FrontTable>,
 }
 impl View<'_> {
     pub fn compact_geometry(&mut self) {

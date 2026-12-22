@@ -207,13 +207,14 @@ jobs:
           if-no-files-found: error
 
   pusher-abba:
-    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[pusher-audit]')
+    if: github.event_name == 'push' && (contains(github.event.head_commit.message, '[pusher-audit]') || contains(github.event.head_commit.message, '[wire-audit]'))
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
       RUSTUP_TOOLCHAIN: '1.94.0-x86_64-unknown-linux-gnu'
       PROFILE_SECONDS: '60'
       PROFILE_PUSHER: '1'
+      WIRE_AUDIT: ${{ contains(github.event.head_commit.message, '[wire-audit]') }}
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
@@ -242,7 +243,7 @@ jobs:
           done
           python3 - <<'PY'
           from pathlib import Path
-          import json
+          import json, os
           paths = sorted(Path('pusher-audit').glob('*/stages.json'))
           assert len(paths) == 4
           base = json.loads(paths[0].read_text())
@@ -250,9 +251,12 @@ jobs:
               trial = json.loads(path.read_text())
               assert trial['points'] == base['points'], path
               assert trial['front_runs'] == base['front_runs'], path
-              for key in ('events', 'frames', 'peaks', 'bytes_per_second_per_client'):
+              keys = ('events', 'frames', 'peaks')
+              if os.environ.get('WIRE_AUDIT') != 'true':
+                  keys += ('bytes_per_second_per_client',)
+              for key in keys:
                   assert trial['report'][key] == base['report'][key], (path, key)
-          print('Same ordered event digest, front population and wire size across all trials')
+          print('Same ordered event digest, front population and frame count across all trials')
           PY
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         if: always()

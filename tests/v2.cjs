@@ -32,6 +32,27 @@ assert.equal(Buffer.from(snapshotBytes(Uint8Array.from([4,6,0,0,0,17,65,1,0]))).
   assert.deepEqual(actual.bullets,shots.map(([id,x,y,vx,vy])=>({id,x,y,vx,vy,owner:1,kind:'bullet',expires:120,r:3})));
   assert.equal(restore(base,{...delta,bursts:[burst,burst]},64),null);
 }
+// A front-only delta and one sharing the shot columns both retain exact
+// path and size indices, maximum start tick, and the original draw order.
+{
+  const paths=[[19,2,false,[30,40],0.5],[20,3,true,[50,60],0]];
+  const sizes=[[1,2],[3,4]],rows=[[1,0,0xffffffff],[0,1,7],[1,0,0xffffffff]];
+  const table={paths,sizes},field={fronts:[],front_table:table};
+  for(const shots of [0,1]){
+    const header=Buffer.alloc(9+20*shots+12*rows.length);header[0]=6;
+    header.writeUInt32LE(shots,1);header.writeUInt32LE(rows.length,5);
+    if(shots){header.writeUInt32LE(42,9);[1.25,2.5,-3.75,4].forEach((v,i)=>header.writeFloatLE(v,13+4*i));}
+    rows.forEach((row,i)=>row.forEach((v,j)=>header.writeUInt32LE(v,9+20*shots+4*(j*rows.length+i))));
+    const msg={op:'delta',field,...(shots?{bursts:[{owner:1,kind:'bullet',expires:20,r:3,count:1}]}:{})};
+    const packet=Buffer.concat([header,encode(msg)]),actual=decodeSnapshot(packet,new TextDecoder());
+    assert.deepEqual(actual.field.front_table,{paths,sizes,rows});
+    if(shots)assert.deepEqual(actual.bursts[0].shots,[[42,1.25,2.5,-3.75,4]]);
+    const broken=Buffer.from(packet);broken.writeUInt32LE(2,9+20*shots);
+    assert.throws(()=>decodeSnapshot(broken,new TextDecoder()),/bad front row/);
+    broken.writeUInt32LE(0xffffffff,5);
+    assert.throws(()=>decodeSnapshot(broken,new TextDecoder()),/bad shot count/);
+  }
+}
 async function connect(url,hello={v:8}){
   const ws=new WebSocket(new URL('/ws',url).href.replace('http:','ws:'));
   ws.binaryType='arraybuffer';
@@ -40,7 +61,8 @@ async function connect(url,hello={v:8}){
   ws.onmessage=e=>{
     if(new Uint8Array(e.data)[0]===4){assert.ok(hello.lz4);ws.packed++;}
     const raw=snapshotBytes(e.data);
-    if(raw[0]===5){assert.ok(hello.binary_shots);ws.binary=(ws.binary||0)+1;}
+    if(raw[0]===5||raw[0]===6){assert.ok(hello.binary_shots);ws.binary=(ws.binary||0)+1;}
+    if(raw[0]===6){assert.ok(hello.binary_front_rows);ws.binaryFront=(ws.binaryFront||0)+1;}
     queue.push(decodeSnapshot(raw,new TextDecoder()));
   };
   await once(ws,'open');
@@ -67,7 +89,7 @@ async function connect(url,hello={v:8}){
 async function deltas(url){
   const restore=require('../public/v2/snapshot.js');
   const full=await connect(url);
-  const peer=await connect(url,{v:8,delta:true,lz4:true,front_tables:true,shot_tables:true,shape_runs:true,binary_shots:true});
+  const peer=await connect(url,{v:8,delta:true,lz4:true,front_tables:true,shot_tables:true,shape_runs:true,binary_shots:true,binary_front_rows:true});
   const pusher=await connect(url);
   try {
     full.send(1,'configure',{map:'campus',mode:'sandbox'});
@@ -133,7 +155,7 @@ async function deltas(url){
     assert.ok(compared>50,'matched full and delta snapshots by id');
     assert.ok(tables>0,'compared a negotiated front table with the full frame');
     assert.ok(retained && expired,'delta retains stationary fields until their expiry tick');
-    assert.ok(deltas>50 && refreshes>0 && missile && linear);assert.ok(peer.ws.packed>30);assert.ok(peer.ws.binary>0);assert.equal(full.ws.packed,0);
+    assert.ok(deltas>50 && refreshes>0 && missile && linear);assert.ok(peer.ws.packed>30);assert.ok(peer.ws.binary>0);assert.ok(peer.ws.binaryFront>0);assert.equal(full.ws.packed,0);
     console.log('PASS full vs delta,',peer.ws.binary,'binary frames,',compared,'matching ids,',tables,'front tables,',deltas,'deltas,',refreshes,'keyframes, missiles and linear motion');
   }finally{peer.ws.close();full.ws.close();pusher.ws.close();}
 }
@@ -185,15 +207,17 @@ async function contextDeltas(url){
   }finally{full.ws.close();peer.ws.close();}
 }
 async function mixedFrontFormats(url){
-  const host=await connect(url,{v:8,delta:true,front_tables:true,shot_tables:true,shape_runs:true,binary_shots:true});
+  const host=await connect(url,{v:8,delta:true,front_tables:true,shot_tables:true,shape_runs:true,binary_shots:true,binary_front_rows:true});
   const old=await connect(url,{v:8,delta:true});
+  const compact=await connect(url,{v:8,delta:true,front_tables:true,shot_tables:true,shape_runs:true,binary_shots:true});
   try {
     host.send(1,'configure',{map:'campus',mode:'sandbox'});
     await old.wait(s=>s.mode==='sandbox');
     host.send(1,'select',{class:'pusher'});
     old.send(1,'select',{class:'context'});
-    for(const c of [host,old])c.send(1,'ready',{value:true});
-    await host.wait(s=>s.players?.length===2 && s.players.every(p=>p.ready));
+    compact.send(1,'select',{class:'compiler'});
+    for(const c of [host,old,compact])c.send(1,'ready',{value:true});
+    await host.wait(s=>s.players?.length===3 && s.players.every(p=>p.ready));
     host.send(1,'start');
     await host.wait(s=>s.phase==='practice');
     for(const talent of ['pusher.wave.004','pusher.wave.006','pusher.wave.007','pusher.boss.004',
@@ -208,8 +232,13 @@ async function mixedFrontFormats(url){
     const table=await host.wait(s=>s.op==='delta'&&s.tick>frame.tick&&s.field.front_table);
     assert.equal(table.players[1].online,false);
     assert.ok(table.field.front_table.rows.length>=12);
-    console.log('PASS legacy delta fallback and front tables after disconnect');
-  }finally{host.ws.close();old.ws.close();}
+    assert.equal(host.ws.binaryFront,undefined);
+    compact.ws.close();
+    const packed=await host.wait(s=>s.op==='delta'&&s.tick>table.tick&&s.field.front_table&&s.players[2].online===false);
+    assert.ok(packed.field.front_table.rows.length>=12);
+    assert.ok(host.ws.binaryFront>0);
+    console.log('PASS raw, compact JSON and binary front tables after each legacy disconnect');
+  }finally{host.ws.close();old.ws.close();compact.ws.close();}
 }
 async function network(url){
   const wrong=await connect(url,{v:7});

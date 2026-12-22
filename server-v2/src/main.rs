@@ -51,6 +51,8 @@ struct Hello {
     shape_runs: bool,
     #[serde(default)]
     binary_shots: bool,
+    #[serde(default)]
+    binary_front_rows: bool,
     token: Option<String>,
 }
 #[derive(Deserialize)]
@@ -63,6 +65,7 @@ struct Envelope {
 enum Request {
     Join(
         Option<String>,
+        bool,
         bool,
         Option<Arc<AtomicU64>>,
         oneshot::Sender<Result<(u32, Value, Snapshots)>>,
@@ -80,6 +83,7 @@ struct Room {
     snapshots: watch::Sender<Frame>,
     stream: Stream,
     legacy_delta: std::collections::HashSet<u32>,
+    legacy_front_rows: std::collections::HashSet<u32>,
     delivered: HashMap<u32, Option<Arc<AtomicU64>>>,
 }
 impl Room {
@@ -92,6 +96,7 @@ impl Room {
             snapshots: watch::channel(Frame::default()).0,
             stream: Stream::default(),
             legacy_delta: Default::default(),
+            legacy_front_rows: Default::default(),
             delivered: HashMap::new(),
         }
     }
@@ -129,12 +134,14 @@ impl Room {
                     .is_some_and(|s| s.load(Ordering::Acquire) == current)
             });
         self.stream.front_tables = self.legacy_delta.is_empty();
+        self.stream.binary_front_rows = self.legacy_front_rows.is_empty();
         self.snapshots
             .send_replace(self.stream.publish(&self.game, all));
     }
     fn leave(&mut self, id: u32) {
         self.delivered.remove(&id);
         self.legacy_delta.remove(&id);
+        self.legacy_front_rows.remove(&id);
         self.game.disconnect(id);
         self.offline.insert(id, Instant::now());
         self.publish();
@@ -233,10 +240,11 @@ async fn simulate(mut rx: mpsc::Receiver<Request>) {
             }
             req=rx.recv()=>match req{
                 None=>break,
-                Some(Request::Join(token,front_tables,progress,tx))=>{
+                Some(Request::Join(token,front_tables,binary_front_rows,progress,tx))=>{
                     let result=room.connect(token);
                     if let Ok((id,_,_))=&result{
                         if progress.is_some() && !front_tables {room.legacy_delta.insert(*id);}
+                        if progress.is_some() && !binary_front_rows {room.legacy_front_rows.insert(*id);}
                         room.delivered.insert(*id,progress);
                     }
                     if let Err(Ok((id,_,_)))=tx.send(result){room.leave(id)}
@@ -285,6 +293,7 @@ async fn handle(mut ws: WebSocket, hub: Hub) {
         .send(Request::Join(
             hello.token,
             hello.front_tables && hello.shot_tables && hello.shape_runs && hello.binary_shots,
+            hello.binary_front_rows,
             progress.clone(),
             tx,
         ))
