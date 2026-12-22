@@ -147,6 +147,9 @@ fn router_redirects_at_most_six_rounds_and_firewall_weakens_real_impacts_once() 
         let b = g.bullets.iter().find(|b| b.id == 10000).unwrap();
         assert_eq!(b.flight.firewall_factor, if active { 0.5 } else { 0. });
         g.bullets.retain(|b| b.id == 10000);
+        // Match the production step: rebuild the enemy collision index after
+        // the fixture added its stationary recipient.
+        g.spatial.rebuild(&g.enemies);
         for t in 12..=40 {
             g.tick = t;
             g.projectiles();
@@ -200,6 +203,33 @@ fn dhcp_buffs_only_nearby_mobs_and_reduces_real_incoming_damage_until_expiry() {
     }
     let b = g.bullets.iter().find(|b| b.owner == near).unwrap();
     assert!((b.flight.power - 10. * 0.45 * 1.25).abs() < 0.001);
+}
+
+#[test]
+fn dhcp_speed_bonus_changes_actual_mob_stride_and_expires() {
+    fn stride(buffed: bool, expired: bool) -> f32 {
+        let mut g = lab("ndhcp");
+        g.map.rects.clear();
+        g.enemies[0].x = if buffed { 1800. } else { 1100. };
+        g.enemies[0].y = 2050.;
+        let idx = campaign::roster()
+            .iter()
+            .position(|t| t.key == "reptiloid")
+            .unwrap();
+        g.spawn_profile(idx, [1950., 2050.]);
+        g.players.get_mut(&1).unwrap().spawn([2160., 2050.]);
+        g.scenario.as_mut().unwrap().attack = Some(1);
+        g.tick = 1;
+        g.act_mobs();
+        let pos = [g.enemies[1].x, g.enemies[1].y];
+        g.tick = if expired { 1 + 5 * HZ } else { 2 };
+        g.act_mobs();
+        (g.enemies[1].x - pos[0]).hypot(g.enemies[1].y - pos[1])
+    }
+    let base = stride(false, false);
+    assert!(base > 0.);
+    assert!((stride(true, false) / base - 1.3).abs() < 0.001);
+    assert!((stride(true, true) / base - 1.).abs() < 0.001);
 }
 
 #[test]

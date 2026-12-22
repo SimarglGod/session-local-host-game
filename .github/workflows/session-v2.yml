@@ -76,6 +76,7 @@ jobs:
       - run: node tests/finish-bezumets.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - run: node tests/finish-imaginary.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - run: node tests/finish-homework-visual.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+      - run: node tests/finish-network-visual.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - name: Verify the shipped rescue HUD with actual game snapshots
         run: |
           New-Item -ItemType Directory -Force tests/_browser/rescue-hud
@@ -112,6 +113,11 @@ jobs:
             tests/_browser/imaginary/solid.png
             tests/_browser/homework/pulse.png
             tests/_browser/homework/homework-webgl.json
+            tests/_browser/network/network-webgl.json
+            tests/_browser/network/ping.png
+            tests/_browser/network/nrouter.png
+            tests/_browser/network/nfirewall.png
+            tests/_browser/network/ndhcp.png
             tests/_browser/finish-rust/teacher-projectile-cover.json
             tests/_browser/finish-rust/teacher-movement-phases.json
             tests/_browser/finish-rust/teacher-zone-behind-cover.json
