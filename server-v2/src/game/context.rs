@@ -1107,6 +1107,104 @@ mod tests {
     }
 
     #[test]
+    fn map_sized_aura_has_uniform_body_damage_and_only_shapes_cancel_shots() {
+        let mut g = crate::game::tests::room("twin", Mode::Sandbox, 8);
+        g.enemies.clear();
+        g.map.rects.clear();
+        let center = [g.map.w / 2., g.map.h / 2.];
+        let points = [
+            [center[0] + 70., center[1]],
+            [100., 100.],
+            [g.map.w - 100., g.map.h - 100.],
+        ];
+        for (i, p) in g.players.values_mut().enumerate() {
+            p.spawn(points[i % points.len()]);
+        }
+        g.players.get_mut(&3).unwrap().spawn(center);
+        g.lab_level(1, 3, "context.shop.004", 285, false).unwrap();
+        for card in [47, 53] {
+            g.lab_level(1, 3, &format!("context.wave.{card:03}"), 1, false)
+                .unwrap();
+        }
+        g.tick = 1;
+        g.abilities();
+        assert!(g.players[&3].aura > center[0].hypot(center[1]));
+        g.support();
+        g.support();
+        for p in g.players.values() {
+            assert_eq!(p.offense(false).ordinary, 1.1);
+        }
+        for pos in points {
+            g.spawn("reptiloid", pos).unwrap();
+        }
+        for e in &mut g.enemies {
+            e.hp = 1000.;
+            e.max_hp = 1000.;
+            e.motion.armor = Some(0.);
+        }
+        g.tick = HZ / 2;
+        g.before_combat();
+        g.abilities();
+        assert!(
+            g.enemies
+                .iter()
+                .all(|e| (1000. - e.hp - 17.6).abs() < 0.001)
+        );
+        for card in [4, 15] {
+            g.lab_level(1, 3, &format!("context.wave.{card:03}"), 1, false)
+                .unwrap();
+        }
+        g.geometry();
+        let orb = g.field.shapes.iter().find(|s| s.orb).unwrap().a;
+        let strip = g.field.shapes.iter().find(|s| !s.orb).unwrap();
+        let bar = [
+            (strip.a[0] + strip.b[0]) / 2.,
+            (strip.a[1] + strip.b[1]) / 2.,
+        ];
+        let away = [center[0] - 500., center[1] + 200.];
+        assert!(
+            g.field
+                .shapes
+                .iter()
+                .all(|s| !s.contains(away[0], away[1], 5.))
+        );
+        for (id, [x, y]) in [(300, orb), (301, bar), (302, away)] {
+            assert!(g.map.free(x, y, 5.));
+            g.bullets.push(Bullet {
+                flight: Default::default(),
+                id,
+                owner: 123,
+                kind: "hostile",
+                r: 5.,
+                x,
+                y,
+                vx: 0.,
+                vy: 0.,
+                expires: 999,
+                ignore: None,
+            });
+        }
+        g.geometry();
+        assert_eq!(g.bullets.len(), 3);
+        g.lab_level(1, 3, "context.wave.011", 1, false).unwrap();
+        g.geometry();
+        assert_eq!(
+            g.bullets.iter().map(|b| b.id).collect::<Vec<_>>(),
+            [301, 302]
+        );
+        g.lab_level(1, 3, "context.wave.022", 1, false).unwrap();
+        g.geometry();
+        assert_eq!(g.bullets.iter().map(|b| b.id).collect::<Vec<_>>(), [302]);
+        g.tick = 3 * HZ;
+        g.support();
+        g.support();
+        for p in g.players.values() {
+            assert_eq!(p.protection.shield, 20.);
+            assert_eq!(p.offense(false).ordinary, 1.1);
+        }
+    }
+
+    #[test]
     fn simultaneous_rings_preserve_every_hit_roll_and_return() {
         let actual = trace(true);
         assert!(actual.0.len() > 150);

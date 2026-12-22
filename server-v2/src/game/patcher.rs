@@ -3297,6 +3297,51 @@ mod tests {
     }
 
     #[test]
+    fn hostile_and_experimental_needles_leave_only_safe_ally_cloud_pulses() {
+        for (experimental, medical) in [(false, false), (false, true), (true, false), (true, true)] {
+            let mut g = patcher_fixture();
+            for id in [17, 27, 43, 103] {
+                patcher_card(&mut g, id, 1);
+            }
+            patcher_card(&mut g, 46, u32::from(medical));
+            let p = g.players.get_mut(&1).unwrap();
+            (p.x, p.y, p.hp) = (1850., 2050., 50.);
+            p.protection.immune_until = 0;
+            let armor = p.armor();
+            let p = g.players.get_mut(&2).unwrap();
+            (p.x, p.y, p.hp) = (1900., 2110., 20.);
+            drug_target(&mut g, "reptiloid");
+            g.spawn("reptiloid", [1900., 2110.]).unwrap();
+            g.enemies[1].hp = 1000.;
+            g.enemies[1].max_hp = 1000.;
+            if experimental {
+                g.players.get_mut(&8).unwrap().secondary = true;
+            }
+            injection(&mut g, 1);
+            assert_eq!(g.field.clouds.len(), 1);
+            let end = g.field.clouds[0].until;
+            while g.tick < end {
+                g.tick += 1;
+                g.patcher();
+            }
+            assert!(g.field.clouds.is_empty());
+            let heal = if medical { 14.4 } else { 0. };
+            let direct = if experimental {
+                54.
+            } else {
+                50. - 1800. / (100. + armor)
+            };
+            assert!((g.players[&1].hp - direct - heal).abs() < 0.001);
+            assert!((g.players[&2].hp - 20. - heal).abs() < 0.001);
+            assert_eq!(g.players[&1].kit.mutations, u32::from(experimental));
+            assert_eq!(g.players[&2].kit.mutations, 0);
+            assert_eq!(g.enemies[0].hp, 982.);
+            assert_eq!(g.enemies[1].hp, 1000.);
+            assert_eq!(g.players[&8].ammo, 29);
+        }
+    }
+
+    #[test]
     fn patcher_wave_short_experiment_uses_actual_reduced_duration_and_cooldown() {
         for learned in [false, true] {
             let mut g = patcher_fixture();
