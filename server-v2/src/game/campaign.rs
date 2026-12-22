@@ -593,7 +593,10 @@ impl Game {
                         continue;
                     }
                     e.motion.contacts.push(p.id);
-                    let amount = p.hit(self.tick, 32. * intensity);
+                    let amount = p.hit(
+                        self.tick,
+                        32. * intensity * e.status.disorientation(self.tick),
+                    );
                     let d = self.map.distance([p.x, p.y], heading, 92., R);
                     p.x += heading.cos() * d;
                     p.y += heading.sin() * d;

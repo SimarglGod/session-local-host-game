@@ -330,7 +330,7 @@ async function eightPages(url,separate=false,shaped=null){
         throw err;
       }
     }));
-    const launch=async()=>{
+    const startRoom=async()=>{
       try{
         await host.locator('#start').click({noWaitAfter:true,timeout:15000});
       }catch(err){
@@ -341,7 +341,7 @@ async function eightPages(url,separate=false,shaped=null){
       }
     };
     try{
-      await Promise.all([entered,launch()]);
+      await Promise.all([entered,startRoom()]);
     }catch(error){
       const reports=await Promise.allSettled(pages.map(page=>page.evaluate(()=>({
         session:state?.session,phase:state?.phase,tick:state?.tick,role:me?.class,id:me?.id,

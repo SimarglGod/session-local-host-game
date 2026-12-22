@@ -2210,13 +2210,19 @@ mod tests {
                 g.lab_level(1, 7, "pusher.wave.043", 1, false).unwrap();
             }
             for p in g.players.values_mut() {
-                p.x = 1800.;
-                p.y = 2050.;
+                p.x = 1450.;
+                p.y = 1800.;
             }
             let p = g.players.get_mut(&1).unwrap();
+            p.x = 1800.;
+            p.y = 2050.;
             p.max_hp = 10000;
             p.hp = 10000.;
-            let idx = campaign::roster().iter().position(|t| t.boss).unwrap();
+            g.wave = 4;
+            let idx = campaign::roster()
+                .iter()
+                .position(|t| t.key == "shizik")
+                .unwrap();
             g.spawn_profile(idx, [2200., 2050.]);
             g.spawn("reptiloid", [2200., 2110.]).unwrap();
             for e in &mut g.enemies {
@@ -2241,7 +2247,7 @@ mod tests {
             g.field.rifts.clear();
             let before = [g.enemies[0].x, g.enemies[0].y];
             g.tick = 2;
-            g.act_mobs();
+            g.campaign_attacks();
             stride.push((before[0] - g.enemies[0].x).hypot(before[1] - g.enemies[0].y));
             g.bullets.clear();
             for t in [2, end] {

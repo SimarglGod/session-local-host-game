@@ -37,7 +37,9 @@ fs.mkdirSync(out,{recursive:true});
         if(e&&sprite===G.atlas.sprites['et'+index]){
           const key=alpha===0.68?'ghost':'solid';
           const ring=Boolean(pendingRing&&pendingRing.x===x&&pendingRing.y===y);
-          imaginaryPaint[key]={tick:state.tick,id:e.id,alpha,color,hp:e.hp,ring,spectral:e.spectral===true};
+          if(!imaginaryPaint[key]&&state.tick>=(key==='ghost'?28:175)){
+            imaginaryPaint[key]={tick:state.tick,id:e.id,alpha,color,hp:e.hp,ring,spectral:e.spectral===true};
+          }
           pendingRing=null;
         }
         return original.call(this,sprite,x,y,w,h,angle,color,alpha,...rest);
