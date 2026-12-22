@@ -19,6 +19,9 @@ enum Policy {
     TwinLane,
     TwinCleanup,
     TwinScreen,
+    Balanced,
+    Defensive,
+    Unfocused,
     WithoutInfiniteCompiler,
     WithoutArmyVolley,
 }
@@ -29,6 +32,9 @@ impl Policy {
             "twin-lane" => Self::TwinLane,
             "twin-cleanup" => Self::TwinCleanup,
             "twin-screen" => Self::TwinScreen,
+            "balanced" => Self::Balanced,
+            "defensive" => Self::Defensive,
+            "unfocused" => Self::Unfocused,
             "without-infinite-compiler" => Self::WithoutInfiniteCompiler,
             "without-army-volley" => Self::WithoutArmyVolley,
             _ => panic!("unknown audit policy: {name}"),
@@ -85,6 +91,9 @@ fn denying_army_volley_cards_uses_other_real_offers_when_available() {
 
 fn choose<'a>(cards: &'a [Value], policy: Policy, score: impl Fn(&str) -> u32) -> &'a str {
     let ids = || cards.iter().map(|k| k.as_str().unwrap());
+    if policy == Policy::Unfocused {
+        return ids().next().unwrap();
+    }
     ids()
         .filter(|&key| !policy.avoids(key))
         .max_by_key(|key| score(key))
@@ -92,6 +101,94 @@ fn choose<'a>(cards: &'a [Value], policy: Policy, score: impl Fn(&str) -> u32) -
         // permitted options were excluded (and record that outcome).
         .or_else(|| ids().max_by_key(|key| score(key)))
         .unwrap()
+}
+
+fn hp_goal(policy: Policy, wave: u32) -> u64 {
+    match policy {
+        Policy::Balanced => 100 + 90 * u64::from(wave),
+        Policy::Defensive => 100 + 140 * u64::from(wave),
+        _ => 400,
+    }
+}
+
+fn support_role(role: &str) -> bool {
+    matches!(role, "context" | "orchestrator" | "deployer" | "patcher")
+}
+
+fn build_priority(policy: Policy, key: &str, role: &str, hp: u64, wave: u32) -> Option<u32> {
+    if !matches!(policy, Policy::Balanced | Policy::Defensive) {
+        return None;
+    }
+    let defensive = policy == Policy::Defensive;
+    let low = hp < hp_goal(policy, wave);
+    let n = key.rsplit('.').next().unwrap().parse::<u32>().unwrap();
+    if key.starts_with("common.shop.") {
+        return Some(match n {
+            5..=8 if low => 160 + n,
+            9..=16 if defensive || low => 130 + n,
+            33..=44 if support_role(role) || defensive => 105 + n / 4,
+            1..=4 | 21..=24 if !defensive => 100 + n,
+            25..=32 if support_role(role) => 105 + n / 4,
+            5..=8 => 95 + n,
+            _ => 80 + n / 4,
+        });
+    }
+    let score = match key {
+        "common.wave.020" | "common.wave.014" if low => 160,
+        "common.boss.003" | "common.boss.014" if low => 160,
+        "common.boss.001" | "common.boss.007" | "common.boss.009" if defensive => 150,
+        "common.wave.012" | "common.wave.013" | "common.wave.019" if defensive => 145,
+        "common.boss.011" | "common.boss.012" | "common.boss.010" if defensive => 145,
+        "context.wave.047" | "context.wave.048" | "context.wave.049" | "context.wave.050"
+        | "context.wave.051" | "context.wave.052" | "context.wave.053"
+        | "orchestrator.wave.022" | "orchestrator.wave.023" | "orchestrator.wave.026"
+        | "orchestrator.wave.028" | "orchestrator.wave.031" | "orchestrator.wave.034"
+        | "deployer.wave.003" | "deployer.wave.004" | "deployer.wave.005"
+        | "patcher.wave.014" | "patcher.wave.015" | "patcher.wave.016" => 135,
+        "common.wave.011" | "common.wave.021" => 30,
+        "common.boss.005" | "common.boss.013" if defensive => 60,
+        "common.boss.005" | "common.boss.013" => 120,
+        _ if key.starts_with(role) => 100,
+        _ => 90,
+    };
+    Some(score)
+}
+
+fn shop_focus(policy: Policy, role: &str, hp: u64, wave: u32, tx: u64) -> &'static str {
+    match policy {
+        Policy::Unfocused => "any",
+        Policy::Defensive => "defense",
+        Policy::Balanced if hp < hp_goal(policy, wave) => "defense",
+        Policy::Balanced if tx % 3 == 2 || support_role(role) => "special",
+        Policy::Balanced => "attack",
+        _ if hp < 400 => "defense",
+        _ => "attack",
+    }
+}
+
+#[test]
+fn build_policies_use_real_offers_and_declared_shop_focus() {
+    let offered = [
+        json!("common.wave.021"),
+        json!("common.wave.020"),
+        json!("context.wave.050"),
+    ];
+    let choice = |p| choose(&offered, p, |k| build_priority(p, k, "context", 100, 20).unwrap_or(0));
+    assert_eq!(choice(Policy::Balanced), "common.wave.020");
+    assert_eq!(choice(Policy::Defensive), "common.wave.020");
+    assert_eq!(choice(Policy::Unfocused), "common.wave.021");
+    assert_eq!(
+        shop_focus(Policy::Balanced, "spammer", 1000, 20, 0),
+        "defense"
+    );
+    assert_eq!(
+        shop_focus(Policy::Balanced, "context", 2500, 20, 0),
+        "special"
+    );
+    assert_eq!(
+        shop_focus(Policy::Baseline, "spammer", 400, 20, 0),
+        "attack"
+    );
 }
 
 fn lane_target(foes: &[Value], goal: (f32, f32), midpoint: f32) -> Option<(f32, f32)> {
@@ -755,6 +852,9 @@ fn campaign(
     assert!((1..=14400).contains(&horizon));
 
     let mut kills = vec![];
+    let balance_profile = std::env::var_os("SESSION_AUDIT_BALANCE_PROFILE").is_some();
+    let mut milestones = Vec::new();
+    let mut phase_ticks: BTreeMap<String, u32> = BTreeMap::new();
     let priority = |k: &str, hp: u64| {
         let n = k.rsplit('.').next().unwrap().parse::<u32>().unwrap();
         match k {
@@ -780,9 +880,18 @@ fn campaign(
             break;
         }
         let wave = g.wave;
+        if balance_profile {
+            *phase_ticks.entry(g.phase.into()).or_default() += 1;
+        }
         if g.phase == "practice" && wave != last_wave {
             last_wave = wave;
             start = g.tick;
+            if balance_profile && matches!(wave, 5 | 12 | 20 | 32 | 36) {
+                let state = g.snapshot();
+                milestones.push(json!({"wave":wave,"tick":g.tick,"players":state["players"],
+                    "objectives":state["objectives"],"choices":choices,"purchases":purchases,
+                    "projects":g.run.projects,"phase_ticks":phase_ticks}));
+            }
             if inspect {
                 let (active, pending, remaining) = g.offline_enemy_census();
                 eprintln!(
@@ -805,8 +914,11 @@ fn campaign(
             for row in view["players"].as_array().unwrap() {
                 let id = row["id"].as_u64().unwrap() as u32;
                 let hp = row["max_hp"].as_u64().unwrap();
+                let role = party[id as usize - 1];
                 let cmd = if let Some(cards) = row["offer"]["choices"].as_array() {
-                    let best = choose(cards, policy, |k| priority(k, hp));
+                    let best = choose(cards, policy, |k| {
+                        build_priority(policy, k, role, hp, wave).unwrap_or_else(|| priority(k, hp))
+                    });
                     infinite_offers += cards.iter().any(|k| k == "compiler.boss.001") as u32;
                     infinite_choices += (best == "compiler.boss.001") as u32;
                     volley_offers +=
@@ -824,7 +936,14 @@ fn campaign(
                             wave,
                             tx: row["last_tx"].as_u64().unwrap() as u32 + 1,
                             price: 150,
-                            focus: if hp < 400 { "defense" } else { "attack" }.into(),
+                            focus: shop_focus(
+                                policy,
+                                role,
+                                hp,
+                                wave,
+                                row["last_tx"].as_u64().unwrap(),
+                            )
+                            .into(),
                         }
                     } else {
                         Command::Continue { wave }
@@ -1095,6 +1214,12 @@ fn campaign(
                 .collect::<Vec<_>>();
             result["authoritative_step"] = json!({"summary":summary,"waves":per_wave,
                 "only_game_step":true,"network_and_browser_included":false});
+        }
+        if balance_profile {
+            result["phase_ticks"] = json!(phase_ticks);
+            result["milestones"] = json!(milestones);
+            result["final_snapshot"] = json!(final_state);
+            result["welcome"] = g.welcome(1);
         }
         if let Some(data) = trace.result() {
             result["exam_trace"] = data;
