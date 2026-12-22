@@ -68,6 +68,33 @@ impl Game {
                 .collect::<Vec<_>>()
         )
     }
+    /// Test a fixed starting HP candidate in the offline campaign example.
+    /// No client command exposes this method, and a live server has no
+    /// offline seed. Only the untouched final examiner at wave opening can
+    /// be changed; the experiment does not adapt to damage or player builds.
+    pub fn offline_exam_fixed_health(&mut self, multiplier: u32) -> Option<Value> {
+        if self.offline_seed == 0
+            || self.mode != Mode::Campaign
+            || self.phase != "practice"
+            || self.wave != 36
+            || self.tick != self.wave_start
+            || ![1, 4, 8].contains(&multiplier)
+        {
+            return None;
+        }
+        let e = self
+            .enemies
+            .iter_mut()
+            .find(|e| e.art == "chistoe_zlo" && e.hp > 0. && e.hp == e.max_hp)?;
+        let original = e.max_hp;
+        e.max_hp *= multiplier as f32;
+        e.hp = e.max_hp;
+        Some(json!({
+            "multiplier": multiplier, "boss": e.id, "tick": self.tick,
+            "original_hp": original, "candidate_hp": e.max_hp,
+        }))
+    }
+
     /// Change one effect for a counterfactual at the beginning of the offline
     /// final exam. This is never decoded as a client command.
     pub fn offline_exam_army_experience(&mut self, mode: &str) -> Option<Value> {

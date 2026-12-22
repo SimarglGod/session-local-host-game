@@ -349,6 +349,7 @@ struct ExamTrace {
     building_damage: BTreeMap<(u64, Option<u64>), SourceDamage>,
     levels: Option<Value>,
     army_experience: Option<Value>,
+    fixed_health: Option<Value>,
 }
 
 impl ExamTrace {
@@ -368,6 +369,16 @@ impl ExamTrace {
         self.opening_hp = boss["hp"].as_f64();
         self.opened_at = Some(g.tick as u64);
         self.levels = Some(g.offline_talent_levels());
+        if let Ok(value) = std::env::var("SESSION_AUDIT_EXAM_FIXED_HEALTH") {
+            let ratio = value.parse::<u32>().expect("invalid fixed HP ratio");
+            let applied = g
+                .offline_exam_fixed_health(ratio)
+                .expect("fixed HP must be applied at the untouched offline exam opening");
+            assert_eq!(applied["boss"].as_u64(), self.boss);
+            assert_eq!(applied["original_hp"].as_f64(), self.opening_hp);
+            self.opening_hp = applied["candidate_hp"].as_f64();
+            self.fixed_health = Some(applied);
+        }
         let mode = std::env::var("SESSION_AUDIT_EXAM_ARMY_EXPERIENCE").ok();
         let mode = mode.as_deref().unwrap_or_else(|| {
             if std::env::var_os("SESSION_AUDIT_EXAM_DISABLE_ARMY_EXPERIENCE").is_some() {
@@ -461,6 +472,7 @@ impl ExamTrace {
         Some(json!({"boss":boss,"opening_sample_hp":self.opening_hp,
             "opening_tick":self.opened_at,"cast_events":self.casts,"per_second":windows,
             "army_experience":self.army_experience,
+            "fixed_health":self.fixed_health,
             "dropped_rows":self.drops,"talents":self.levels,"by_attack":damage,
             "building_by_profile":structures}))
     }

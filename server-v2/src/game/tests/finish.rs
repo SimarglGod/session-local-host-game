@@ -5473,3 +5473,29 @@ fn projects_in_isolation() {
     }
     evidence("project-probes.json", json!(rows));
 }
+
+#[test]
+fn offline_fixed_exam_health_only_changes_an_untouched_campaign_opening() {
+    let mut g = room("campus", Mode::Campaign, 1);
+    g.wave = 36;
+    g.enemies.clear();
+    g.spawn_profile(8, [1800., 2050.]);
+    let hp = g.enemies[0].hp;
+    assert!(g.offline_exam_fixed_health(4).is_none());
+    assert_eq!(g.enemies[0].hp, hp);
+    g.offline_seed = 211;
+    assert!(g.offline_exam_fixed_health(3).is_none());
+    g.tick = g.wave_start + 1;
+    assert!(g.offline_exam_fixed_health(4).is_none());
+    g.tick = g.wave_start;
+    g.enemies[0].hp -= 1.;
+    assert!(g.offline_exam_fixed_health(4).is_none());
+    g.enemies[0].hp = hp;
+    g.wave = 32;
+    assert!(g.offline_exam_fixed_health(4).is_none());
+    g.wave = 36;
+    let data = g.offline_exam_fixed_health(4).unwrap();
+    assert_eq!(data["original_hp"].as_f64(), Some(hp as f64));
+    assert_eq!(g.enemies[0].hp, hp * 4.);
+    assert_eq!(g.enemies[0].max_hp, hp * 4.);
+}
