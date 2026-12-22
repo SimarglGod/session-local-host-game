@@ -2874,6 +2874,104 @@ fn offline_objective_ledger_identifies_projectile_after_its_owner_dies() {
     evidence("objective-source-after-death.json", json!(rows));
 }
 #[test]
+fn resistor_has_its_authored_shield_when_deployed_by_normal_campaign_roster() {
+    let mut rows = vec![];
+    for seed in [211, 419] {
+        let mut g = Game::default();
+        g.set_offline_campaign_seed(seed).unwrap();
+        g.join(1).unwrap();
+        g.command(
+            1,
+            1,
+            Configure {
+                map: "campus".into(),
+                mode: Mode::Campaign,
+            },
+        )
+        .unwrap();
+        g.command(1, 1, Difficulty { value: 1 }).unwrap();
+        g.command(
+            1,
+            1,
+            Select {
+                class: "spammer".into(),
+            },
+        )
+        .unwrap();
+        g.command(1, 1, Ready { value: true }).unwrap();
+        g.command(1, 1, Start).unwrap();
+        // Begin the ordinary stage-V roster through its real planner.
+        // No shield, profile, position, or pending ID is injected.
+        g.wave = 17;
+        g.wave_start = g.tick;
+        g.enemies.clear();
+        g.plan_wave();
+        for _ in 0..24 {
+            if g.enemies.iter().any(|e| e.art == "resistor") {
+                break;
+            }
+            g.tick += HZ;
+            g.campaign_attacks();
+        }
+        let target = g.enemies.iter().find(|e| e.art == "resistor").unwrap();
+        let id = target.id;
+        let start = g.tick;
+        assert_eq!(target.protection.shield, 13.);
+        let at = [target.x, target.y];
+        let hp = target.hp;
+        // Isolate only after the actual campaign spawn for an exact refill
+        // witness, with the original health and protection intact.
+        g.enemies.retain(|e| e.id == id);
+        for _ in 0..2 * HZ {
+            g.tick += 1;
+            g.act_mobs();
+        }
+        let e = &g.enemies[0];
+        assert_eq!(e.hp, hp);
+        assert_eq!(e.protection.shield, 26.);
+        rows.push(json!({"seed":seed,"wave":17,"id":id,"born_at":start,
+            "position":at,"hp":hp,"initial":13,"restored":e.protection.shield}));
+    }
+    evidence("natural-resistor.json", json!(rows));
+}
+
+#[test]
+fn real_campaign_melee_at_every_base_survives_and_attacks_again() {
+    for map in ["campus", "complex", "twin"] {
+        let count = if map == "twin" { 2 } else { 1 };
+        for goal in 0..count {
+            let mut g = room(map, Mode::Campaign, 1);
+            g.enemies.clear();
+            g.run.pending.clear();
+            let at = [g.objectives[goal].x, g.objectives[goal].y];
+            let enemy = spawn_named(&mut g, "reptiloid", at);
+            let player = g.players.get_mut(&1).unwrap();
+            player.spawn(if at[0] > g.map.w / 2. {
+                [100., 100.]
+            } else {
+                [g.map.w - 100., g.map.h - 100.]
+            });
+            let hp = g.enemies[0].hp;
+            let base = g.objectives[goal].hp;
+            for _ in 0..2 * HZ {
+                g.tick += 1;
+                g.act_mobs();
+            }
+            let hits: Vec<_> = g
+                .journal
+                .events
+                .iter()
+                .filter(|e| e.kind == "objective_hit" && e.actor == enemy)
+                .collect();
+            assert!(hits.len() >= 2, "{map} {goal}");
+            assert!(hits.iter().all(|e| e.target == g.objectives[goal].id));
+            assert!(g.objectives[goal].hp < base);
+            assert_eq!(g.enemies[0].hp, hp);
+        }
+    }
+}
+
+#[test]
 fn resistor_absorbs_then_recovers() {
     let mut g = lab("resistor");
     let e = &mut g.enemies[0];

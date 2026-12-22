@@ -1,0 +1,2689 @@
+{
+  "artifact_sha256": "c5a6341999d6ea94ca1a283e31478fe54aa813110950ebe34bc0dfc99a80fdd9",
+  "trials": [
+    {
+      "front_runs": [
+        {
+          "delayed": 214,
+          "delayed_groups": 30,
+          "longest_delayed_group": 17,
+          "records": 277,
+          "tick": 64
+        },
+        {
+          "delayed": 967,
+          "delayed_groups": 184,
+          "longest_delayed_group": 17,
+          "records": 1492,
+          "tick": 128
+        },
+        {
+          "delayed": 1642,
+          "delayed_groups": 480,
+          "longest_delayed_group": 11,
+          "records": 3534,
+          "tick": 192
+        },
+        {
+          "delayed": 1722,
+          "delayed_groups": 867,
+          "longest_delayed_group": 6,
+          "records": 5980,
+          "tick": 256
+        },
+        {
+          "delayed": 1466,
+          "delayed_groups": 1085,
+          "longest_delayed_group": 6,
+          "records": 8520,
+          "tick": 320
+        },
+        {
+          "delayed": 9423,
+          "delayed_groups": 1974,
+          "longest_delayed_group": 20,
+          "records": 19841,
+          "tick": 384
+        },
+        {
+          "delayed": 51022,
+          "delayed_groups": 8009,
+          "longest_delayed_group": 25,
+          "records": 77245,
+          "tick": 448
+        },
+        {
+          "delayed": 137810,
+          "delayed_groups": 28851,
+          "longest_delayed_group": 22,
+          "records": 231015,
+          "tick": 512
+        },
+        {
+          "delayed": 230780,
+          "delayed_groups": 72073,
+          "longest_delayed_group": 20,
+          "records": 505043,
+          "tick": 576
+        },
+        {
+          "delayed": 320960,
+          "delayed_groups": 130648,
+          "longest_delayed_group": 26,
+          "records": 914833,
+          "tick": 640
+        },
+        {
+          "delayed": 399063,
+          "delayed_groups": 186724,
+          "longest_delayed_group": 29,
+          "records": 1406055,
+          "tick": 704
+        },
+        {
+          "delayed": 437350,
+          "delayed_groups": 226027,
+          "longest_delayed_group": 21,
+          "records": 1850096,
+          "tick": 768
+        },
+        {
+          "delayed": 417392,
+          "delayed_groups": 240228,
+          "longest_delayed_group": 26,
+          "records": 2223601,
+          "tick": 832
+        },
+        {
+          "delayed": 412173,
+          "delayed_groups": 227789,
+          "longest_delayed_group": 26,
+          "records": 2271789,
+          "tick": 896
+        },
+        {
+          "delayed": 457194,
+          "delayed_groups": 218282,
+          "longest_delayed_group": 26,
+          "records": 2272714,
+          "tick": 960
+        },
+        {
+          "delayed": 500280,
+          "delayed_groups": 228316,
+          "longest_delayed_group": 28,
+          "records": 2224574,
+          "tick": 1024
+        },
+        {
+          "delayed": 494442,
+          "delayed_groups": 258351,
+          "longest_delayed_group": 21,
+          "records": 2266115,
+          "tick": 1088
+        },
+        {
+          "delayed": 489381,
+          "delayed_groups": 274503,
+          "longest_delayed_group": 26,
+          "records": 2427908,
+          "tick": 1152
+        },
+        {
+          "delayed": 516240,
+          "delayed_groups": 269936,
+          "longest_delayed_group": 25,
+          "records": 2521644,
+          "tick": 1216
+        },
+        {
+          "delayed": 526701,
+          "delayed_groups": 262202,
+          "longest_delayed_group": 25,
+          "records": 2507575,
+          "tick": 1280
+        },
+        {
+          "delayed": 473171,
+          "delayed_groups": 263005,
+          "longest_delayed_group": 21,
+          "records": 2334739,
+          "tick": 1344
+        },
+        {
+          "delayed": 368188,
+          "delayed_groups": 255477,
+          "longest_delayed_group": 19,
+          "records": 2174897,
+          "tick": 1408
+        },
+        {
+          "delayed": 248173,
+          "delayed_groups": 203687,
+          "longest_delayed_group": 14,
+          "records": 1898743,
+          "tick": 1472
+        },
+        {
+          "delayed": 132544,
+          "delayed_groups": 115679,
+          "longest_delayed_group": 22,
+          "records": 1396819,
+          "tick": 1536
+        },
+        {
+          "delayed": 53581,
+          "delayed_groups": 44343,
+          "longest_delayed_group": 12,
+          "records": 787039,
+          "tick": 1600
+        },
+        {
+          "delayed": 14879,
+          "delayed_groups": 10800,
+          "longest_delayed_group": 12,
+          "records": 313065,
+          "tick": 1664
+        },
+        {
+          "delayed": 5366,
+          "delayed_groups": 3823,
+          "longest_delayed_group": 8,
+          "records": 87864,
+          "tick": 1728
+        },
+        {
+          "delayed": 3826,
+          "delayed_groups": 2925,
+          "longest_delayed_group": 20,
+          "records": 32688,
+          "tick": 1792
+        },
+        {
+          "delayed": 2871,
+          "delayed_groups": 1945,
+          "longest_delayed_group": 6,
+          "records": 25161,
+          "tick": 1856
+        },
+        {
+          "delayed": 1865,
+          "delayed_groups": 1029,
+          "longest_delayed_group": 6,
+          "records": 17916,
+          "tick": 1920
+        }
+      ],
+      "points": [
+        {
+          "ammo": 11,
+          "bullets": 10927,
+          "digest": 5456849989529986498,
+          "events": 47647,
+          "fronts": 989,
+          "hp": -0.0,
+          "tick": 64
+        },
+        {
+          "ammo": 1,
+          "bullets": 82599,
+          "digest": 13907301044311286528,
+          "events": 109933,
+          "fronts": 4904,
+          "hp": -0.0,
+          "tick": 128
+        },
+        {
+          "ammo": 11,
+          "bullets": 171007,
+          "digest": 11505829543165304362,
+          "events": 174586,
+          "fronts": 9277,
+          "hp": -0.0,
+          "tick": 192
+        },
+        {
+          "ammo": 34,
+          "bullets": 305506,
+          "digest": 17849727084678814500,
+          "events": 238895,
+          "fronts": 11004,
+          "hp": -0.0,
+          "tick": 256
+        },
+        {
+          "ammo": 6,
+          "bullets": 382779,
+          "digest": 17527703026603561010,
+          "events": 302903,
+          "fronts": 11688,
+          "hp": -0.0,
+          "tick": 320
+        },
+        {
+          "ammo": 4,
+          "bullets": 410695,
+          "digest": 1586351655238609899,
+          "events": 367010,
+          "fronts": 49860,
+          "hp": -0.0,
+          "tick": 384
+        },
+        {
+          "ammo": 2,
+          "bullets": 528772,
+          "digest": 17371528765845962299,
+          "events": 431404,
+          "fronts": 260112,
+          "hp": -0.0,
+          "tick": 448
+        },
+        {
+          "ammo": 16,
+          "bullets": 642347,
+          "digest": 1552455998617804620,
+          "events": 496035,
+          "fronts": 730382,
+          "hp": -0.0,
+          "tick": 512
+        },
+        {
+          "ammo": 6,
+          "bullets": 838839,
+          "digest": 17610075782518824579,
+          "events": 560065,
+          "fronts": 1286423,
+          "hp": -0.0,
+          "tick": 576
+        },
+        {
+          "ammo": 3,
+          "bullets": 902182,
+          "digest": 11576573411344246065,
+          "events": 624074,
+          "fronts": 1913261,
+          "hp": -0.0,
+          "tick": 640
+        },
+        {
+          "ammo": 0,
+          "bullets": 875018,
+          "digest": 17327947302857477592,
+          "events": 688095,
+          "fronts": 2566312,
+          "hp": -0.0,
+          "tick": 704
+        },
+        {
+          "ammo": 8,
+          "bullets": 830411,
+          "digest": 875834282001375093,
+          "events": 752248,
+          "fronts": 3049124,
+          "hp": -0.0,
+          "tick": 768
+        },
+        {
+          "ammo": 26,
+          "bullets": 746278,
+          "digest": 3210414833538756057,
+          "events": 816399,
+          "fronts": 3283601,
+          "hp": -0.0,
+          "tick": 832
+        },
+        {
+          "ammo": 21,
+          "bullets": 604162,
+          "digest": 6851156210453599558,
+          "events": 880403,
+          "fronts": 3322587,
+          "hp": -0.0,
+          "tick": 896
+        },
+        {
+          "ammo": 1,
+          "bullets": 532086,
+          "digest": 3473616128566141873,
+          "events": 944412,
+          "fronts": 3537892,
+          "hp": -0.0,
+          "tick": 960
+        },
+        {
+          "ammo": 4,
+          "bullets": 620224,
+          "digest": 4515287694456636850,
+          "events": 1008422,
+          "fronts": 3657175,
+          "hp": -0.0,
+          "tick": 1024
+        },
+        {
+          "ammo": 1,
+          "bullets": 738156,
+          "digest": 716061031842364751,
+          "events": 1072563,
+          "fronts": 3610718,
+          "hp": -0.0,
+          "tick": 1088
+        },
+        {
+          "ammo": 33,
+          "bullets": 857653,
+          "digest": 6139198059203472109,
+          "events": 1136696,
+          "fronts": 3670604,
+          "hp": -0.0,
+          "tick": 1152
+        },
+        {
+          "ammo": 1,
+          "bullets": 978284,
+          "digest": 8380471179364939004,
+          "events": 1200704,
+          "fronts": 3879522,
+          "hp": -0.0,
+          "tick": 1216
+        },
+        {
+          "ammo": 6,
+          "bullets": 1020285,
+          "digest": 5989345953742446855,
+          "events": 1264712,
+          "fronts": 3951845,
+          "hp": -0.0,
+          "tick": 1280
+        },
+        {
+          "ammo": 16,
+          "bullets": 1019768,
+          "digest": 10551631196863537798,
+          "events": 1328733,
+          "fronts": 3569349,
+          "hp": -0.0,
+          "tick": 1344
+        },
+        {
+          "ammo": 11,
+          "bullets": 1003932,
+          "digest": 13172501420717182765,
+          "events": 1392871,
+          "fronts": 2973537,
+          "hp": -0.0,
+          "tick": 1408
+        },
+        {
+          "ammo": 24,
+          "bullets": 948777,
+          "digest": 9601557116045280511,
+          "events": 1457022,
+          "fronts": 2299453,
+          "hp": -0.0,
+          "tick": 1472
+        },
+        {
+          "ammo": 0,
+          "bullets": 1030251,
+          "digest": 11086443996534884100,
+          "events": 1521029,
+          "fronts": 1547893,
+          "hp": -0.0,
+          "tick": 1536
+        },
+        {
+          "ammo": 12,
+          "bullets": 1073628,
+          "digest": 11250548920515210018,
+          "events": 1585038,
+          "fronts": 835108,
+          "hp": -0.0,
+          "tick": 1600
+        },
+        {
+          "ammo": 0,
+          "bullets": 1058521,
+          "digest": 4914911107644256166,
+          "events": 1649066,
+          "fronts": 332297,
+          "hp": -0.0,
+          "tick": 1664
+        },
+        {
+          "ammo": 1,
+          "bullets": 1007907,
+          "digest": 10501339669545886208,
+          "events": 1713199,
+          "fronts": 98474,
+          "hp": -0.0,
+          "tick": 1728
+        },
+        {
+          "ammo": 17,
+          "bullets": 957325,
+          "digest": 4312758300926731917,
+          "events": 1777337,
+          "fronts": 39691,
+          "hp": -0.0,
+          "tick": 1792
+        },
+        {
+          "ammo": 14,
+          "bullets": 1008418,
+          "digest": 13760361075103195788,
+          "events": 1841344,
+          "fronts": 30782,
+          "hp": -0.0,
+          "tick": 1856
+        },
+        {
+          "ammo": 1,
+          "bullets": 1117754,
+          "digest": 12683902577523529563,
+          "events": 1905354,
+          "fronts": 22537,
+          "hp": -0.0,
+          "tick": 1920
+        }
+      ],
+      "pusher_stages_us": {
+        "aftershocks": {
+          "max": 14.211,
+          "mean": 3.4651359375000026,
+          "over_budget": 0,
+          "p50": 3.966,
+          "p95": 5.218,
+          "p99": 5.589
+        },
+        "fronts": {
+          "max": 55762.478,
+          "mean": 18330.62578489584,
+          "over_budget": 942,
+          "p50": 14293.884,
+          "p95": 41195.233,
+          "p99": 42466.838
+        },
+        "impulses": {
+          "max": 10.256,
+          "mean": 0.36267343749999986,
+          "over_budget": 0,
+          "p50": 0.341,
+          "p95": 0.531,
+          "p99": 0.621
+        },
+        "marks": {
+          "max": 15.524,
+          "mean": 0.8736312499999966,
+          "over_budget": 0,
+          "p50": 0.892,
+          "p95": 1.222,
+          "p99": 1.382
+        },
+        "rifts_and_cleanup": {
+          "max": 57.297,
+          "mean": 6.848073437499997,
+          "over_budget": 0,
+          "p50": 7.472,
+          "p95": 8.923,
+          "p99": 11.477
+        },
+        "setup_and_pull": {
+          "max": 13507.439,
+          "mean": 3587.727927604166,
+          "over_budget": 0,
+          "p50": 4061.985,
+          "p95": 6104.982,
+          "p99": 6402.911
+        }
+      },
+      "report": {
+        "binary_aftershocks": true,
+        "binary_front_rows": true,
+        "binary_full_shots": false,
+        "bullet_floor": 5000,
+        "bytes_per_second_per_client": 122157989,
+        "compression_us": {
+          "max": 24828.993000000002,
+          "mean": 8457.841581249997,
+          "over_budget": 104,
+          "p50": 7486.022999999999,
+          "p95": 19953.146,
+          "p99": 20707.308
+        },
+        "elapsed_s": 134.376357637,
+        "enemy_floor": 500,
+        "events": 1905354,
+        "frames": 480,
+        "full_shot_frames": 0,
+        "packet_us": {
+          "max": 527438.958,
+          "mean": 53341.53202083334,
+          "over_budget": 370,
+          "p50": 41973.522999999994,
+          "p95": 95483.256,
+          "p99": 411718.163
+        },
+        "peaks": {
+          "aftershocks": 4146292,
+          "bullets": 1117754,
+          "echoes": 96086,
+          "fronts": 3981991
+        },
+        "players": 8,
+        "seconds_simulated": 30,
+        "serialize_us": {
+          "max": 522669.103,
+          "mean": 44743.63661666666,
+          "over_budget": 360,
+          "p50": 34616.202,
+          "p95": 76740.26000000001,
+          "p99": 406179.95
+        },
+        "step_us": {
+          "max": 120451.003,
+          "mean": 56433.2450083333,
+          "over_budget": 1635,
+          "p50": 63998.343,
+          "p95": 96335.33399999999,
+          "p99": 103233.18400000001
+        },
+        "tick_us": {
+          "max": 646083.9990000001,
+          "mean": 69937.72172760418,
+          "over_budget": 1650,
+          "p50": 67674.918,
+          "p95": 161028.61399999997,
+          "p99": 192686.648
+        },
+        "ticks_s": 14.288227734127357,
+        "uncompressed_bytes_s": 296522795,
+        "wire_formats": [
+          1,
+          5,
+          28,
+          446
+        ]
+      },
+      "seed": 211,
+      "stages_us": {
+        "abilities_and_automation": {
+          "max": 13659.227,
+          "mean": 4521.138208333336,
+          "over_budget": 0,
+          "p50": 4906.134,
+          "p95": 7136.956,
+          "p99": 10886.252
+        },
+        "compiler": {
+          "max": 15428.109,
+          "mean": 3542.49878958333,
+          "over_budget": 0,
+          "p50": 3917.297,
+          "p95": 6265.943,
+          "p99": 6610.674
+        },
+        "other": {
+          "max": 24257.324000000008,
+          "mean": 5242.00154479166,
+          "over_budget": 23,
+          "p50": 5436.799000000006,
+          "p95": 12962.048999999999,
+          "p99": 15942.515999999989
+        },
+        "patcher": {
+          "max": 1485.431,
+          "mean": 605.425807291667,
+          "over_budget": 0,
+          "p50": 504.591,
+          "p95": 1160.681,
+          "p99": 1269.752
+        },
+        "projectiles": {
+          "max": 34954.451,
+          "mean": 16869.967661979157,
+          "over_budget": 1179,
+          "p50": 18319.484,
+          "p95": 27090.551,
+          "p99": 29545.891
+        },
+        "pusher": {
+          "max": 61265.444,
+          "mean": 21930.29364322917,
+          "over_budget": 1018,
+          "p50": 19421.569,
+          "p95": 46081.11,
+          "p99": 48024.641
+        },
+        "spatial": {
+          "max": 30.135,
+          "mean": 11.50475677083335,
+          "over_budget": 0,
+          "p50": 11.387,
+          "p95": 13.54,
+          "p99": 19.299
+        },
+        "squad": {
+          "max": 11914.619,
+          "mean": 3710.414596354165,
+          "over_budget": 0,
+          "p50": 4079.993,
+          "p95": 6361.817,
+          "p99": 6677.482
+        }
+      }
+    },
+    {
+      "front_runs": [
+        {
+          "delayed": 214,
+          "delayed_groups": 30,
+          "longest_delayed_group": 17,
+          "records": 277,
+          "tick": 64
+        },
+        {
+          "delayed": 967,
+          "delayed_groups": 184,
+          "longest_delayed_group": 17,
+          "records": 1492,
+          "tick": 128
+        },
+        {
+          "delayed": 1642,
+          "delayed_groups": 480,
+          "longest_delayed_group": 11,
+          "records": 3534,
+          "tick": 192
+        },
+        {
+          "delayed": 1722,
+          "delayed_groups": 867,
+          "longest_delayed_group": 6,
+          "records": 5980,
+          "tick": 256
+        },
+        {
+          "delayed": 1466,
+          "delayed_groups": 1085,
+          "longest_delayed_group": 6,
+          "records": 8520,
+          "tick": 320
+        },
+        {
+          "delayed": 9423,
+          "delayed_groups": 1974,
+          "longest_delayed_group": 20,
+          "records": 19841,
+          "tick": 384
+        },
+        {
+          "delayed": 51022,
+          "delayed_groups": 8009,
+          "longest_delayed_group": 25,
+          "records": 77245,
+          "tick": 448
+        },
+        {
+          "delayed": 137810,
+          "delayed_groups": 28851,
+          "longest_delayed_group": 22,
+          "records": 231015,
+          "tick": 512
+        },
+        {
+          "delayed": 230780,
+          "delayed_groups": 72073,
+          "longest_delayed_group": 20,
+          "records": 505043,
+          "tick": 576
+        },
+        {
+          "delayed": 320960,
+          "delayed_groups": 130648,
+          "longest_delayed_group": 26,
+          "records": 914833,
+          "tick": 640
+        },
+        {
+          "delayed": 399063,
+          "delayed_groups": 186724,
+          "longest_delayed_group": 29,
+          "records": 1406055,
+          "tick": 704
+        },
+        {
+          "delayed": 437350,
+          "delayed_groups": 226027,
+          "longest_delayed_group": 21,
+          "records": 1850096,
+          "tick": 768
+        },
+        {
+          "delayed": 417392,
+          "delayed_groups": 240228,
+          "longest_delayed_group": 26,
+          "records": 2223601,
+          "tick": 832
+        },
+        {
+          "delayed": 412173,
+          "delayed_groups": 227789,
+          "longest_delayed_group": 26,
+          "records": 2271789,
+          "tick": 896
+        },
+        {
+          "delayed": 457194,
+          "delayed_groups": 218282,
+          "longest_delayed_group": 26,
+          "records": 2272714,
+          "tick": 960
+        },
+        {
+          "delayed": 500280,
+          "delayed_groups": 228316,
+          "longest_delayed_group": 28,
+          "records": 2224574,
+          "tick": 1024
+        },
+        {
+          "delayed": 494442,
+          "delayed_groups": 258351,
+          "longest_delayed_group": 21,
+          "records": 2266115,
+          "tick": 1088
+        },
+        {
+          "delayed": 489381,
+          "delayed_groups": 274503,
+          "longest_delayed_group": 26,
+          "records": 2427908,
+          "tick": 1152
+        },
+        {
+          "delayed": 516240,
+          "delayed_groups": 269936,
+          "longest_delayed_group": 25,
+          "records": 2521644,
+          "tick": 1216
+        },
+        {
+          "delayed": 526701,
+          "delayed_groups": 262202,
+          "longest_delayed_group": 25,
+          "records": 2507575,
+          "tick": 1280
+        },
+        {
+          "delayed": 473171,
+          "delayed_groups": 263005,
+          "longest_delayed_group": 21,
+          "records": 2334739,
+          "tick": 1344
+        },
+        {
+          "delayed": 368188,
+          "delayed_groups": 255477,
+          "longest_delayed_group": 19,
+          "records": 2174897,
+          "tick": 1408
+        },
+        {
+          "delayed": 248173,
+          "delayed_groups": 203687,
+          "longest_delayed_group": 14,
+          "records": 1898743,
+          "tick": 1472
+        },
+        {
+          "delayed": 132544,
+          "delayed_groups": 115679,
+          "longest_delayed_group": 22,
+          "records": 1396819,
+          "tick": 1536
+        },
+        {
+          "delayed": 53581,
+          "delayed_groups": 44343,
+          "longest_delayed_group": 12,
+          "records": 787039,
+          "tick": 1600
+        },
+        {
+          "delayed": 14879,
+          "delayed_groups": 10800,
+          "longest_delayed_group": 12,
+          "records": 313065,
+          "tick": 1664
+        },
+        {
+          "delayed": 5366,
+          "delayed_groups": 3823,
+          "longest_delayed_group": 8,
+          "records": 87864,
+          "tick": 1728
+        },
+        {
+          "delayed": 3826,
+          "delayed_groups": 2925,
+          "longest_delayed_group": 20,
+          "records": 32688,
+          "tick": 1792
+        },
+        {
+          "delayed": 2871,
+          "delayed_groups": 1945,
+          "longest_delayed_group": 6,
+          "records": 25161,
+          "tick": 1856
+        },
+        {
+          "delayed": 1865,
+          "delayed_groups": 1029,
+          "longest_delayed_group": 6,
+          "records": 17916,
+          "tick": 1920
+        }
+      ],
+      "points": [
+        {
+          "ammo": 11,
+          "bullets": 10927,
+          "digest": 5456849989529986498,
+          "events": 47647,
+          "fronts": 989,
+          "hp": -0.0,
+          "tick": 64
+        },
+        {
+          "ammo": 1,
+          "bullets": 82599,
+          "digest": 13907301044311286528,
+          "events": 109933,
+          "fronts": 4904,
+          "hp": -0.0,
+          "tick": 128
+        },
+        {
+          "ammo": 11,
+          "bullets": 171007,
+          "digest": 11505829543165304362,
+          "events": 174586,
+          "fronts": 9277,
+          "hp": -0.0,
+          "tick": 192
+        },
+        {
+          "ammo": 34,
+          "bullets": 305506,
+          "digest": 17849727084678814500,
+          "events": 238895,
+          "fronts": 11004,
+          "hp": -0.0,
+          "tick": 256
+        },
+        {
+          "ammo": 6,
+          "bullets": 382779,
+          "digest": 17527703026603561010,
+          "events": 302903,
+          "fronts": 11688,
+          "hp": -0.0,
+          "tick": 320
+        },
+        {
+          "ammo": 4,
+          "bullets": 410695,
+          "digest": 1586351655238609899,
+          "events": 367010,
+          "fronts": 49860,
+          "hp": -0.0,
+          "tick": 384
+        },
+        {
+          "ammo": 2,
+          "bullets": 528772,
+          "digest": 17371528765845962299,
+          "events": 431404,
+          "fronts": 260112,
+          "hp": -0.0,
+          "tick": 448
+        },
+        {
+          "ammo": 16,
+          "bullets": 642347,
+          "digest": 1552455998617804620,
+          "events": 496035,
+          "fronts": 730382,
+          "hp": -0.0,
+          "tick": 512
+        },
+        {
+          "ammo": 6,
+          "bullets": 838839,
+          "digest": 17610075782518824579,
+          "events": 560065,
+          "fronts": 1286423,
+          "hp": -0.0,
+          "tick": 576
+        },
+        {
+          "ammo": 3,
+          "bullets": 902182,
+          "digest": 11576573411344246065,
+          "events": 624074,
+          "fronts": 1913261,
+          "hp": -0.0,
+          "tick": 640
+        },
+        {
+          "ammo": 0,
+          "bullets": 875018,
+          "digest": 17327947302857477592,
+          "events": 688095,
+          "fronts": 2566312,
+          "hp": -0.0,
+          "tick": 704
+        },
+        {
+          "ammo": 8,
+          "bullets": 830411,
+          "digest": 875834282001375093,
+          "events": 752248,
+          "fronts": 3049124,
+          "hp": -0.0,
+          "tick": 768
+        },
+        {
+          "ammo": 26,
+          "bullets": 746278,
+          "digest": 3210414833538756057,
+          "events": 816399,
+          "fronts": 3283601,
+          "hp": -0.0,
+          "tick": 832
+        },
+        {
+          "ammo": 21,
+          "bullets": 604162,
+          "digest": 6851156210453599558,
+          "events": 880403,
+          "fronts": 3322587,
+          "hp": -0.0,
+          "tick": 896
+        },
+        {
+          "ammo": 1,
+          "bullets": 532086,
+          "digest": 3473616128566141873,
+          "events": 944412,
+          "fronts": 3537892,
+          "hp": -0.0,
+          "tick": 960
+        },
+        {
+          "ammo": 4,
+          "bullets": 620224,
+          "digest": 4515287694456636850,
+          "events": 1008422,
+          "fronts": 3657175,
+          "hp": -0.0,
+          "tick": 1024
+        },
+        {
+          "ammo": 1,
+          "bullets": 738156,
+          "digest": 716061031842364751,
+          "events": 1072563,
+          "fronts": 3610718,
+          "hp": -0.0,
+          "tick": 1088
+        },
+        {
+          "ammo": 33,
+          "bullets": 857653,
+          "digest": 6139198059203472109,
+          "events": 1136696,
+          "fronts": 3670604,
+          "hp": -0.0,
+          "tick": 1152
+        },
+        {
+          "ammo": 1,
+          "bullets": 978284,
+          "digest": 8380471179364939004,
+          "events": 1200704,
+          "fronts": 3879522,
+          "hp": -0.0,
+          "tick": 1216
+        },
+        {
+          "ammo": 6,
+          "bullets": 1020285,
+          "digest": 5989345953742446855,
+          "events": 1264712,
+          "fronts": 3951845,
+          "hp": -0.0,
+          "tick": 1280
+        },
+        {
+          "ammo": 16,
+          "bullets": 1019768,
+          "digest": 10551631196863537798,
+          "events": 1328733,
+          "fronts": 3569349,
+          "hp": -0.0,
+          "tick": 1344
+        },
+        {
+          "ammo": 11,
+          "bullets": 1003932,
+          "digest": 13172501420717182765,
+          "events": 1392871,
+          "fronts": 2973537,
+          "hp": -0.0,
+          "tick": 1408
+        },
+        {
+          "ammo": 24,
+          "bullets": 948777,
+          "digest": 9601557116045280511,
+          "events": 1457022,
+          "fronts": 2299453,
+          "hp": -0.0,
+          "tick": 1472
+        },
+        {
+          "ammo": 0,
+          "bullets": 1030251,
+          "digest": 11086443996534884100,
+          "events": 1521029,
+          "fronts": 1547893,
+          "hp": -0.0,
+          "tick": 1536
+        },
+        {
+          "ammo": 12,
+          "bullets": 1073628,
+          "digest": 11250548920515210018,
+          "events": 1585038,
+          "fronts": 835108,
+          "hp": -0.0,
+          "tick": 1600
+        },
+        {
+          "ammo": 0,
+          "bullets": 1058521,
+          "digest": 4914911107644256166,
+          "events": 1649066,
+          "fronts": 332297,
+          "hp": -0.0,
+          "tick": 1664
+        },
+        {
+          "ammo": 1,
+          "bullets": 1007907,
+          "digest": 10501339669545886208,
+          "events": 1713199,
+          "fronts": 98474,
+          "hp": -0.0,
+          "tick": 1728
+        },
+        {
+          "ammo": 17,
+          "bullets": 957325,
+          "digest": 4312758300926731917,
+          "events": 1777337,
+          "fronts": 39691,
+          "hp": -0.0,
+          "tick": 1792
+        },
+        {
+          "ammo": 14,
+          "bullets": 1008418,
+          "digest": 13760361075103195788,
+          "events": 1841344,
+          "fronts": 30782,
+          "hp": -0.0,
+          "tick": 1856
+        },
+        {
+          "ammo": 1,
+          "bullets": 1117754,
+          "digest": 12683902577523529563,
+          "events": 1905354,
+          "fronts": 22537,
+          "hp": -0.0,
+          "tick": 1920
+        }
+      ],
+      "pusher_stages_us": {
+        "aftershocks": {
+          "max": 21.923,
+          "mean": 3.4633838541666653,
+          "over_budget": 0,
+          "p50": 3.916,
+          "p95": 5.248,
+          "p99": 5.809
+        },
+        "fronts": {
+          "max": 53362.166,
+          "mean": 18266.60212760418,
+          "over_budget": 942,
+          "p50": 14396.253,
+          "p95": 41087.074,
+          "p99": 42367.902
+        },
+        "impulses": {
+          "max": 2.003,
+          "mean": 0.3516463541666663,
+          "over_budget": 0,
+          "p50": 0.34,
+          "p95": 0.501,
+          "p99": 0.611
+        },
+        "marks": {
+          "max": 17.607,
+          "mean": 0.8109359374999976,
+          "over_budget": 0,
+          "p50": 0.821,
+          "p95": 1.122,
+          "p99": 1.342
+        },
+        "rifts_and_cleanup": {
+          "max": 27.391,
+          "mean": 7.089579166666676,
+          "over_budget": 0,
+          "p50": 8.082,
+          "p95": 8.944,
+          "p99": 11.087
+        },
+        "setup_and_pull": {
+          "max": 30904.32,
+          "mean": 4026.356934374994,
+          "over_budget": 2,
+          "p50": 4838.577,
+          "p95": 6461.585,
+          "p99": 6972.736
+        }
+      },
+      "report": {
+        "binary_aftershocks": true,
+        "binary_front_rows": true,
+        "binary_full_shots": true,
+        "bullet_floor": 5000,
+        "bytes_per_second_per_client": 80424668,
+        "compression_us": {
+          "max": 26866.771,
+          "mean": 8528.794204166665,
+          "over_budget": 105,
+          "p50": 7361.823,
+          "p95": 19664.699,
+          "p99": 20481.226000000002
+        },
+        "elapsed_s": 134.360691653,
+        "enemy_floor": 500,
+        "events": 1905354,
+        "frames": 480,
+        "full_shot_frames": 16,
+        "packet_us": {
+          "max": 277319.77999999997,
+          "mean": 46628.363852083334,
+          "over_budget": 373,
+          "p50": 42200.54500000001,
+          "p95": 93293.14899999999,
+          "p99": 230982.79499999998
+        },
+        "peaks": {
+          "aftershocks": 4146292,
+          "bullets": 1117754,
+          "echoes": 96086,
+          "fronts": 3981991
+        },
+        "players": 8,
+        "seconds_simulated": 30,
+        "serialize_us": {
+          "max": 272774.155,
+          "mean": 37963.54079999999,
+          "over_budget": 363,
+          "p50": 34521.044,
+          "p95": 73789.77,
+          "p99": 226665.40399999998
+        },
+        "step_us": {
+          "max": 112191.179,
+          "mean": 58172.57138958326,
+          "over_budget": 1635,
+          "p50": 65722.322,
+          "p95": 96830.844,
+          "p99": 103483.99699999999
+        },
+        "tick_us": {
+          "max": 395722.395,
+          "mean": 69929.46105260412,
+          "over_budget": 1651,
+          "p50": 70478.867,
+          "p95": 157974.962,
+          "p99": 192140.325
+        },
+        "ticks_s": 14.289893691218806,
+        "uncompressed_bytes_s": 257007249,
+        "wire_formats": [
+          1,
+          5,
+          28,
+          446
+        ]
+      },
+      "seed": 211,
+      "stages_us": {
+        "abilities_and_automation": {
+          "max": 14014.635,
+          "mean": 4847.417153645826,
+          "over_budget": 0,
+          "p50": 5541.488,
+          "p95": 7408.043,
+          "p99": 12246.55
+        },
+        "compiler": {
+          "max": 8324.193,
+          "mean": 4088.09604322917,
+          "over_budget": 0,
+          "p50": 4965.439,
+          "p95": 6663.44,
+          "p99": 7056.753
+        },
+        "other": {
+          "max": 18446.418999999994,
+          "mean": 5313.667127083333,
+          "over_budget": 24,
+          "p50": 5523.360999999997,
+          "p95": 13133.285000000003,
+          "p99": 15797.866000000009
+        },
+        "patcher": {
+          "max": 1842.008,
+          "mean": 604.8734156250001,
+          "over_budget": 0,
+          "p50": 507.135,
+          "p95": 1165.398,
+          "p99": 1271.768
+        },
+        "projectiles": {
+          "max": 36287.673,
+          "mean": 16812.993632291673,
+          "over_budget": 1175,
+          "p50": 18202.062,
+          "p95": 26987.432,
+          "p99": 29463.296
+        },
+        "pusher": {
+          "max": 56900.153,
+          "mean": 22305.20656041666,
+          "over_budget": 1030,
+          "p50": 20129.439,
+          "p95": 46661.845,
+          "p99": 48182.09
+        },
+        "spatial": {
+          "max": 35.233,
+          "mean": 11.779536979166677,
+          "over_budget": 0,
+          "p50": 11.718,
+          "p95": 13.921,
+          "p99": 20.431
+        },
+        "squad": {
+          "max": 8326.048,
+          "mean": 4188.5379203125,
+          "over_budget": 0,
+          "p50": 5034.773,
+          "p95": 6722.318,
+          "p99": 7201.731
+        }
+      }
+    },
+    {
+      "front_runs": [
+        {
+          "delayed": 214,
+          "delayed_groups": 30,
+          "longest_delayed_group": 17,
+          "records": 277,
+          "tick": 64
+        },
+        {
+          "delayed": 967,
+          "delayed_groups": 184,
+          "longest_delayed_group": 17,
+          "records": 1492,
+          "tick": 128
+        },
+        {
+          "delayed": 1642,
+          "delayed_groups": 480,
+          "longest_delayed_group": 11,
+          "records": 3534,
+          "tick": 192
+        },
+        {
+          "delayed": 1722,
+          "delayed_groups": 867,
+          "longest_delayed_group": 6,
+          "records": 5980,
+          "tick": 256
+        },
+        {
+          "delayed": 1466,
+          "delayed_groups": 1085,
+          "longest_delayed_group": 6,
+          "records": 8520,
+          "tick": 320
+        },
+        {
+          "delayed": 9423,
+          "delayed_groups": 1974,
+          "longest_delayed_group": 20,
+          "records": 19841,
+          "tick": 384
+        },
+        {
+          "delayed": 51022,
+          "delayed_groups": 8009,
+          "longest_delayed_group": 25,
+          "records": 77245,
+          "tick": 448
+        },
+        {
+          "delayed": 137810,
+          "delayed_groups": 28851,
+          "longest_delayed_group": 22,
+          "records": 231015,
+          "tick": 512
+        },
+        {
+          "delayed": 230780,
+          "delayed_groups": 72073,
+          "longest_delayed_group": 20,
+          "records": 505043,
+          "tick": 576
+        },
+        {
+          "delayed": 320960,
+          "delayed_groups": 130648,
+          "longest_delayed_group": 26,
+          "records": 914833,
+          "tick": 640
+        },
+        {
+          "delayed": 399063,
+          "delayed_groups": 186724,
+          "longest_delayed_group": 29,
+          "records": 1406055,
+          "tick": 704
+        },
+        {
+          "delayed": 437350,
+          "delayed_groups": 226027,
+          "longest_delayed_group": 21,
+          "records": 1850096,
+          "tick": 768
+        },
+        {
+          "delayed": 417392,
+          "delayed_groups": 240228,
+          "longest_delayed_group": 26,
+          "records": 2223601,
+          "tick": 832
+        },
+        {
+          "delayed": 412173,
+          "delayed_groups": 227789,
+          "longest_delayed_group": 26,
+          "records": 2271789,
+          "tick": 896
+        },
+        {
+          "delayed": 457194,
+          "delayed_groups": 218282,
+          "longest_delayed_group": 26,
+          "records": 2272714,
+          "tick": 960
+        },
+        {
+          "delayed": 500280,
+          "delayed_groups": 228316,
+          "longest_delayed_group": 28,
+          "records": 2224574,
+          "tick": 1024
+        },
+        {
+          "delayed": 494442,
+          "delayed_groups": 258351,
+          "longest_delayed_group": 21,
+          "records": 2266115,
+          "tick": 1088
+        },
+        {
+          "delayed": 489381,
+          "delayed_groups": 274503,
+          "longest_delayed_group": 26,
+          "records": 2427908,
+          "tick": 1152
+        },
+        {
+          "delayed": 516240,
+          "delayed_groups": 269936,
+          "longest_delayed_group": 25,
+          "records": 2521644,
+          "tick": 1216
+        },
+        {
+          "delayed": 526701,
+          "delayed_groups": 262202,
+          "longest_delayed_group": 25,
+          "records": 2507575,
+          "tick": 1280
+        },
+        {
+          "delayed": 473171,
+          "delayed_groups": 263005,
+          "longest_delayed_group": 21,
+          "records": 2334739,
+          "tick": 1344
+        },
+        {
+          "delayed": 368188,
+          "delayed_groups": 255477,
+          "longest_delayed_group": 19,
+          "records": 2174897,
+          "tick": 1408
+        },
+        {
+          "delayed": 248173,
+          "delayed_groups": 203687,
+          "longest_delayed_group": 14,
+          "records": 1898743,
+          "tick": 1472
+        },
+        {
+          "delayed": 132544,
+          "delayed_groups": 115679,
+          "longest_delayed_group": 22,
+          "records": 1396819,
+          "tick": 1536
+        },
+        {
+          "delayed": 53581,
+          "delayed_groups": 44343,
+          "longest_delayed_group": 12,
+          "records": 787039,
+          "tick": 1600
+        },
+        {
+          "delayed": 14879,
+          "delayed_groups": 10800,
+          "longest_delayed_group": 12,
+          "records": 313065,
+          "tick": 1664
+        },
+        {
+          "delayed": 5366,
+          "delayed_groups": 3823,
+          "longest_delayed_group": 8,
+          "records": 87864,
+          "tick": 1728
+        },
+        {
+          "delayed": 3826,
+          "delayed_groups": 2925,
+          "longest_delayed_group": 20,
+          "records": 32688,
+          "tick": 1792
+        },
+        {
+          "delayed": 2871,
+          "delayed_groups": 1945,
+          "longest_delayed_group": 6,
+          "records": 25161,
+          "tick": 1856
+        },
+        {
+          "delayed": 1865,
+          "delayed_groups": 1029,
+          "longest_delayed_group": 6,
+          "records": 17916,
+          "tick": 1920
+        }
+      ],
+      "points": [
+        {
+          "ammo": 11,
+          "bullets": 10927,
+          "digest": 5456849989529986498,
+          "events": 47647,
+          "fronts": 989,
+          "hp": -0.0,
+          "tick": 64
+        },
+        {
+          "ammo": 1,
+          "bullets": 82599,
+          "digest": 13907301044311286528,
+          "events": 109933,
+          "fronts": 4904,
+          "hp": -0.0,
+          "tick": 128
+        },
+        {
+          "ammo": 11,
+          "bullets": 171007,
+          "digest": 11505829543165304362,
+          "events": 174586,
+          "fronts": 9277,
+          "hp": -0.0,
+          "tick": 192
+        },
+        {
+          "ammo": 34,
+          "bullets": 305506,
+          "digest": 17849727084678814500,
+          "events": 238895,
+          "fronts": 11004,
+          "hp": -0.0,
+          "tick": 256
+        },
+        {
+          "ammo": 6,
+          "bullets": 382779,
+          "digest": 17527703026603561010,
+          "events": 302903,
+          "fronts": 11688,
+          "hp": -0.0,
+          "tick": 320
+        },
+        {
+          "ammo": 4,
+          "bullets": 410695,
+          "digest": 1586351655238609899,
+          "events": 367010,
+          "fronts": 49860,
+          "hp": -0.0,
+          "tick": 384
+        },
+        {
+          "ammo": 2,
+          "bullets": 528772,
+          "digest": 17371528765845962299,
+          "events": 431404,
+          "fronts": 260112,
+          "hp": -0.0,
+          "tick": 448
+        },
+        {
+          "ammo": 16,
+          "bullets": 642347,
+          "digest": 1552455998617804620,
+          "events": 496035,
+          "fronts": 730382,
+          "hp": -0.0,
+          "tick": 512
+        },
+        {
+          "ammo": 6,
+          "bullets": 838839,
+          "digest": 17610075782518824579,
+          "events": 560065,
+          "fronts": 1286423,
+          "hp": -0.0,
+          "tick": 576
+        },
+        {
+          "ammo": 3,
+          "bullets": 902182,
+          "digest": 11576573411344246065,
+          "events": 624074,
+          "fronts": 1913261,
+          "hp": -0.0,
+          "tick": 640
+        },
+        {
+          "ammo": 0,
+          "bullets": 875018,
+          "digest": 17327947302857477592,
+          "events": 688095,
+          "fronts": 2566312,
+          "hp": -0.0,
+          "tick": 704
+        },
+        {
+          "ammo": 8,
+          "bullets": 830411,
+          "digest": 875834282001375093,
+          "events": 752248,
+          "fronts": 3049124,
+          "hp": -0.0,
+          "tick": 768
+        },
+        {
+          "ammo": 26,
+          "bullets": 746278,
+          "digest": 3210414833538756057,
+          "events": 816399,
+          "fronts": 3283601,
+          "hp": -0.0,
+          "tick": 832
+        },
+        {
+          "ammo": 21,
+          "bullets": 604162,
+          "digest": 6851156210453599558,
+          "events": 880403,
+          "fronts": 3322587,
+          "hp": -0.0,
+          "tick": 896
+        },
+        {
+          "ammo": 1,
+          "bullets": 532086,
+          "digest": 3473616128566141873,
+          "events": 944412,
+          "fronts": 3537892,
+          "hp": -0.0,
+          "tick": 960
+        },
+        {
+          "ammo": 4,
+          "bullets": 620224,
+          "digest": 4515287694456636850,
+          "events": 1008422,
+          "fronts": 3657175,
+          "hp": -0.0,
+          "tick": 1024
+        },
+        {
+          "ammo": 1,
+          "bullets": 738156,
+          "digest": 716061031842364751,
+          "events": 1072563,
+          "fronts": 3610718,
+          "hp": -0.0,
+          "tick": 1088
+        },
+        {
+          "ammo": 33,
+          "bullets": 857653,
+          "digest": 6139198059203472109,
+          "events": 1136696,
+          "fronts": 3670604,
+          "hp": -0.0,
+          "tick": 1152
+        },
+        {
+          "ammo": 1,
+          "bullets": 978284,
+          "digest": 8380471179364939004,
+          "events": 1200704,
+          "fronts": 3879522,
+          "hp": -0.0,
+          "tick": 1216
+        },
+        {
+          "ammo": 6,
+          "bullets": 1020285,
+          "digest": 5989345953742446855,
+          "events": 1264712,
+          "fronts": 3951845,
+          "hp": -0.0,
+          "tick": 1280
+        },
+        {
+          "ammo": 16,
+          "bullets": 1019768,
+          "digest": 10551631196863537798,
+          "events": 1328733,
+          "fronts": 3569349,
+          "hp": -0.0,
+          "tick": 1344
+        },
+        {
+          "ammo": 11,
+          "bullets": 1003932,
+          "digest": 13172501420717182765,
+          "events": 1392871,
+          "fronts": 2973537,
+          "hp": -0.0,
+          "tick": 1408
+        },
+        {
+          "ammo": 24,
+          "bullets": 948777,
+          "digest": 9601557116045280511,
+          "events": 1457022,
+          "fronts": 2299453,
+          "hp": -0.0,
+          "tick": 1472
+        },
+        {
+          "ammo": 0,
+          "bullets": 1030251,
+          "digest": 11086443996534884100,
+          "events": 1521029,
+          "fronts": 1547893,
+          "hp": -0.0,
+          "tick": 1536
+        },
+        {
+          "ammo": 12,
+          "bullets": 1073628,
+          "digest": 11250548920515210018,
+          "events": 1585038,
+          "fronts": 835108,
+          "hp": -0.0,
+          "tick": 1600
+        },
+        {
+          "ammo": 0,
+          "bullets": 1058521,
+          "digest": 4914911107644256166,
+          "events": 1649066,
+          "fronts": 332297,
+          "hp": -0.0,
+          "tick": 1664
+        },
+        {
+          "ammo": 1,
+          "bullets": 1007907,
+          "digest": 10501339669545886208,
+          "events": 1713199,
+          "fronts": 98474,
+          "hp": -0.0,
+          "tick": 1728
+        },
+        {
+          "ammo": 17,
+          "bullets": 957325,
+          "digest": 4312758300926731917,
+          "events": 1777337,
+          "fronts": 39691,
+          "hp": -0.0,
+          "tick": 1792
+        },
+        {
+          "ammo": 14,
+          "bullets": 1008418,
+          "digest": 13760361075103195788,
+          "events": 1841344,
+          "fronts": 30782,
+          "hp": -0.0,
+          "tick": 1856
+        },
+        {
+          "ammo": 1,
+          "bullets": 1117754,
+          "digest": 12683902577523529563,
+          "events": 1905354,
+          "fronts": 22537,
+          "hp": -0.0,
+          "tick": 1920
+        }
+      ],
+      "pusher_stages_us": {
+        "aftershocks": {
+          "max": 18.968,
+          "mean": 3.561303125000004,
+          "over_budget": 0,
+          "p50": 4.066,
+          "p95": 5.328,
+          "p99": 5.728
+        },
+        "fronts": {
+          "max": 53441.32,
+          "mean": 18273.79521718751,
+          "over_budget": 942,
+          "p50": 14259.926,
+          "p95": 41153.975,
+          "p99": 42387.132
+        },
+        "impulses": {
+          "max": 10.706,
+          "mean": 0.3554135416666689,
+          "over_budget": 0,
+          "p50": 0.35,
+          "p95": 0.5,
+          "p99": 0.601
+        },
+        "marks": {
+          "max": 11.798,
+          "mean": 0.8637328124999976,
+          "over_budget": 0,
+          "p50": 0.891,
+          "p95": 1.222,
+          "p99": 1.403
+        },
+        "rifts_and_cleanup": {
+          "max": 19.78,
+          "mean": 6.901053645833335,
+          "over_budget": 0,
+          "p50": 7.512,
+          "p95": 8.974,
+          "p99": 12.088
+        },
+        "setup_and_pull": {
+          "max": 30198.993,
+          "mean": 3584.725799479167,
+          "over_budget": 1,
+          "p50": 4072.842,
+          "p95": 5776.732,
+          "p99": 6142.304
+        }
+      },
+      "report": {
+        "binary_aftershocks": true,
+        "binary_front_rows": true,
+        "binary_full_shots": true,
+        "bullet_floor": 5000,
+        "bytes_per_second_per_client": 80424668,
+        "compression_us": {
+          "max": 27135.373,
+          "mean": 8591.532697916673,
+          "over_budget": 106,
+          "p50": 7451.128,
+          "p95": 19768.591,
+          "p99": 20592.385000000002
+        },
+        "elapsed_s": 130.960442002,
+        "enemy_floor": 500,
+        "events": 1905354,
+        "frames": 480,
+        "full_shot_frames": 16,
+        "packet_us": {
+          "max": 284372.82800000004,
+          "mean": 46825.092654166634,
+          "over_budget": 372,
+          "p50": 42481.286000000015,
+          "p95": 93118.56600000002,
+          "p99": 232469.36499999993
+        },
+        "peaks": {
+          "aftershocks": 4146292,
+          "bullets": 1117754,
+          "echoes": 96086,
+          "fronts": 3981991
+        },
+        "players": 8,
+        "seconds_simulated": 30,
+        "serialize_us": {
+          "max": 279700.421,
+          "mean": 38094.51571874999,
+          "over_budget": 365,
+          "p50": 34125.506,
+          "p95": 73865.96800000001,
+          "p99": 228376.172
+        },
+        "step_us": {
+          "max": 110870.47799999999,
+          "mean": 56353.69616979171,
+          "over_budget": 1643,
+          "p50": 63888.301999999996,
+          "p95": 94353.809,
+          "p99": 100969.20700000001
+        },
+        "tick_us": {
+          "max": 402721.804,
+          "mean": 68158.29840781241,
+          "over_budget": 1659,
+          "p50": 67601.462,
+          "p95": 157273.918,
+          "p99": 185362.375
+        },
+        "ticks_s": 14.66091569827382,
+        "uncompressed_bytes_s": 257007249,
+        "wire_formats": [
+          1,
+          5,
+          28,
+          446
+        ]
+      },
+      "seed": 211,
+      "stages_us": {
+        "abilities_and_automation": {
+          "max": 13266.086,
+          "mean": 4527.620190104165,
+          "over_budget": 0,
+          "p50": 4947.431,
+          "p95": 7076.552,
+          "p99": 11464.33
+        },
+        "compiler": {
+          "max": 8175.59,
+          "mean": 3520.240174999998,
+          "over_budget": 0,
+          "p50": 3986.282,
+          "p95": 5829.652,
+          "p99": 6278.699
+        },
+        "other": {
+          "max": 18318.977,
+          "mean": 5275.138623437501,
+          "over_budget": 20,
+          "p50": 5458.903000000006,
+          "p95": 13349.883000000009,
+          "p99": 15661.968999999997
+        },
+        "patcher": {
+          "max": 1348.654,
+          "mean": 601.3614703125002,
+          "over_budget": 0,
+          "p50": 501.336,
+          "p95": 1156.965,
+          "p99": 1260.13
+        },
+        "projectiles": {
+          "max": 33247.112,
+          "mean": 16848.8711875,
+          "over_budget": 1181,
+          "p50": 18265.047,
+          "p95": 27073.21,
+          "p99": 29662.925
+        },
+        "pusher": {
+          "max": 56642.508,
+          "mean": 21870.761807291667,
+          "over_budget": 1018,
+          "p50": 19192.454,
+          "p95": 45971.94,
+          "p99": 47355.334
+        },
+        "spatial": {
+          "max": 33.06,
+          "mean": 11.827680208333355,
+          "over_budget": 0,
+          "p50": 11.738,
+          "p95": 13.931,
+          "p99": 21.342
+        },
+        "squad": {
+          "max": 7405.689,
+          "mean": 3697.875035937505,
+          "over_budget": 0,
+          "p50": 4148.446,
+          "p95": 6039.088,
+          "p99": 6564.871
+        }
+      }
+    },
+    {
+      "front_runs": [
+        {
+          "delayed": 214,
+          "delayed_groups": 30,
+          "longest_delayed_group": 17,
+          "records": 277,
+          "tick": 64
+        },
+        {
+          "delayed": 967,
+          "delayed_groups": 184,
+          "longest_delayed_group": 17,
+          "records": 1492,
+          "tick": 128
+        },
+        {
+          "delayed": 1642,
+          "delayed_groups": 480,
+          "longest_delayed_group": 11,
+          "records": 3534,
+          "tick": 192
+        },
+        {
+          "delayed": 1722,
+          "delayed_groups": 867,
+          "longest_delayed_group": 6,
+          "records": 5980,
+          "tick": 256
+        },
+        {
+          "delayed": 1466,
+          "delayed_groups": 1085,
+          "longest_delayed_group": 6,
+          "records": 8520,
+          "tick": 320
+        },
+        {
+          "delayed": 9423,
+          "delayed_groups": 1974,
+          "longest_delayed_group": 20,
+          "records": 19841,
+          "tick": 384
+        },
+        {
+          "delayed": 51022,
+          "delayed_groups": 8009,
+          "longest_delayed_group": 25,
+          "records": 77245,
+          "tick": 448
+        },
+        {
+          "delayed": 137810,
+          "delayed_groups": 28851,
+          "longest_delayed_group": 22,
+          "records": 231015,
+          "tick": 512
+        },
+        {
+          "delayed": 230780,
+          "delayed_groups": 72073,
+          "longest_delayed_group": 20,
+          "records": 505043,
+          "tick": 576
+        },
+        {
+          "delayed": 320960,
+          "delayed_groups": 130648,
+          "longest_delayed_group": 26,
+          "records": 914833,
+          "tick": 640
+        },
+        {
+          "delayed": 399063,
+          "delayed_groups": 186724,
+          "longest_delayed_group": 29,
+          "records": 1406055,
+          "tick": 704
+        },
+        {
+          "delayed": 437350,
+          "delayed_groups": 226027,
+          "longest_delayed_group": 21,
+          "records": 1850096,
+          "tick": 768
+        },
+        {
+          "delayed": 417392,
+          "delayed_groups": 240228,
+          "longest_delayed_group": 26,
+          "records": 2223601,
+          "tick": 832
+        },
+        {
+          "delayed": 412173,
+          "delayed_groups": 227789,
+          "longest_delayed_group": 26,
+          "records": 2271789,
+          "tick": 896
+        },
+        {
+          "delayed": 457194,
+          "delayed_groups": 218282,
+          "longest_delayed_group": 26,
+          "records": 2272714,
+          "tick": 960
+        },
+        {
+          "delayed": 500280,
+          "delayed_groups": 228316,
+          "longest_delayed_group": 28,
+          "records": 2224574,
+          "tick": 1024
+        },
+        {
+          "delayed": 494442,
+          "delayed_groups": 258351,
+          "longest_delayed_group": 21,
+          "records": 2266115,
+          "tick": 1088
+        },
+        {
+          "delayed": 489381,
+          "delayed_groups": 274503,
+          "longest_delayed_group": 26,
+          "records": 2427908,
+          "tick": 1152
+        },
+        {
+          "delayed": 516240,
+          "delayed_groups": 269936,
+          "longest_delayed_group": 25,
+          "records": 2521644,
+          "tick": 1216
+        },
+        {
+          "delayed": 526701,
+          "delayed_groups": 262202,
+          "longest_delayed_group": 25,
+          "records": 2507575,
+          "tick": 1280
+        },
+        {
+          "delayed": 473171,
+          "delayed_groups": 263005,
+          "longest_delayed_group": 21,
+          "records": 2334739,
+          "tick": 1344
+        },
+        {
+          "delayed": 368188,
+          "delayed_groups": 255477,
+          "longest_delayed_group": 19,
+          "records": 2174897,
+          "tick": 1408
+        },
+        {
+          "delayed": 248173,
+          "delayed_groups": 203687,
+          "longest_delayed_group": 14,
+          "records": 1898743,
+          "tick": 1472
+        },
+        {
+          "delayed": 132544,
+          "delayed_groups": 115679,
+          "longest_delayed_group": 22,
+          "records": 1396819,
+          "tick": 1536
+        },
+        {
+          "delayed": 53581,
+          "delayed_groups": 44343,
+          "longest_delayed_group": 12,
+          "records": 787039,
+          "tick": 1600
+        },
+        {
+          "delayed": 14879,
+          "delayed_groups": 10800,
+          "longest_delayed_group": 12,
+          "records": 313065,
+          "tick": 1664
+        },
+        {
+          "delayed": 5366,
+          "delayed_groups": 3823,
+          "longest_delayed_group": 8,
+          "records": 87864,
+          "tick": 1728
+        },
+        {
+          "delayed": 3826,
+          "delayed_groups": 2925,
+          "longest_delayed_group": 20,
+          "records": 32688,
+          "tick": 1792
+        },
+        {
+          "delayed": 2871,
+          "delayed_groups": 1945,
+          "longest_delayed_group": 6,
+          "records": 25161,
+          "tick": 1856
+        },
+        {
+          "delayed": 1865,
+          "delayed_groups": 1029,
+          "longest_delayed_group": 6,
+          "records": 17916,
+          "tick": 1920
+        }
+      ],
+      "points": [
+        {
+          "ammo": 11,
+          "bullets": 10927,
+          "digest": 5456849989529986498,
+          "events": 47647,
+          "fronts": 989,
+          "hp": -0.0,
+          "tick": 64
+        },
+        {
+          "ammo": 1,
+          "bullets": 82599,
+          "digest": 13907301044311286528,
+          "events": 109933,
+          "fronts": 4904,
+          "hp": -0.0,
+          "tick": 128
+        },
+        {
+          "ammo": 11,
+          "bullets": 171007,
+          "digest": 11505829543165304362,
+          "events": 174586,
+          "fronts": 9277,
+          "hp": -0.0,
+          "tick": 192
+        },
+        {
+          "ammo": 34,
+          "bullets": 305506,
+          "digest": 17849727084678814500,
+          "events": 238895,
+          "fronts": 11004,
+          "hp": -0.0,
+          "tick": 256
+        },
+        {
+          "ammo": 6,
+          "bullets": 382779,
+          "digest": 17527703026603561010,
+          "events": 302903,
+          "fronts": 11688,
+          "hp": -0.0,
+          "tick": 320
+        },
+        {
+          "ammo": 4,
+          "bullets": 410695,
+          "digest": 1586351655238609899,
+          "events": 367010,
+          "fronts": 49860,
+          "hp": -0.0,
+          "tick": 384
+        },
+        {
+          "ammo": 2,
+          "bullets": 528772,
+          "digest": 17371528765845962299,
+          "events": 431404,
+          "fronts": 260112,
+          "hp": -0.0,
+          "tick": 448
+        },
+        {
+          "ammo": 16,
+          "bullets": 642347,
+          "digest": 1552455998617804620,
+          "events": 496035,
+          "fronts": 730382,
+          "hp": -0.0,
+          "tick": 512
+        },
+        {
+          "ammo": 6,
+          "bullets": 838839,
+          "digest": 17610075782518824579,
+          "events": 560065,
+          "fronts": 1286423,
+          "hp": -0.0,
+          "tick": 576
+        },
+        {
+          "ammo": 3,
+          "bullets": 902182,
+          "digest": 11576573411344246065,
+          "events": 624074,
+          "fronts": 1913261,
+          "hp": -0.0,
+          "tick": 640
+        },
+        {
+          "ammo": 0,
+          "bullets": 875018,
+          "digest": 17327947302857477592,
+          "events": 688095,
+          "fronts": 2566312,
+          "hp": -0.0,
+          "tick": 704
+        },
+        {
+          "ammo": 8,
+          "bullets": 830411,
+          "digest": 875834282001375093,
+          "events": 752248,
+          "fronts": 3049124,
+          "hp": -0.0,
+          "tick": 768
+        },
+        {
+          "ammo": 26,
+          "bullets": 746278,
+          "digest": 3210414833538756057,
+          "events": 816399,
+          "fronts": 3283601,
+          "hp": -0.0,
+          "tick": 832
+        },
+        {
+          "ammo": 21,
+          "bullets": 604162,
+          "digest": 6851156210453599558,
+          "events": 880403,
+          "fronts": 3322587,
+          "hp": -0.0,
+          "tick": 896
+        },
+        {
+          "ammo": 1,
+          "bullets": 532086,
+          "digest": 3473616128566141873,
+          "events": 944412,
+          "fronts": 3537892,
+          "hp": -0.0,
+          "tick": 960
+        },
+        {
+          "ammo": 4,
+          "bullets": 620224,
+          "digest": 4515287694456636850,
+          "events": 1008422,
+          "fronts": 3657175,
+          "hp": -0.0,
+          "tick": 1024
+        },
+        {
+          "ammo": 1,
+          "bullets": 738156,
+          "digest": 716061031842364751,
+          "events": 1072563,
+          "fronts": 3610718,
+          "hp": -0.0,
+          "tick": 1088
+        },
+        {
+          "ammo": 33,
+          "bullets": 857653,
+          "digest": 6139198059203472109,
+          "events": 1136696,
+          "fronts": 3670604,
+          "hp": -0.0,
+          "tick": 1152
+        },
+        {
+          "ammo": 1,
+          "bullets": 978284,
+          "digest": 8380471179364939004,
+          "events": 1200704,
+          "fronts": 3879522,
+          "hp": -0.0,
+          "tick": 1216
+        },
+        {
+          "ammo": 6,
+          "bullets": 1020285,
+          "digest": 5989345953742446855,
+          "events": 1264712,
+          "fronts": 3951845,
+          "hp": -0.0,
+          "tick": 1280
+        },
+        {
+          "ammo": 16,
+          "bullets": 1019768,
+          "digest": 10551631196863537798,
+          "events": 1328733,
+          "fronts": 3569349,
+          "hp": -0.0,
+          "tick": 1344
+        },
+        {
+          "ammo": 11,
+          "bullets": 1003932,
+          "digest": 13172501420717182765,
+          "events": 1392871,
+          "fronts": 2973537,
+          "hp": -0.0,
+          "tick": 1408
+        },
+        {
+          "ammo": 24,
+          "bullets": 948777,
+          "digest": 9601557116045280511,
+          "events": 1457022,
+          "fronts": 2299453,
+          "hp": -0.0,
+          "tick": 1472
+        },
+        {
+          "ammo": 0,
+          "bullets": 1030251,
+          "digest": 11086443996534884100,
+          "events": 1521029,
+          "fronts": 1547893,
+          "hp": -0.0,
+          "tick": 1536
+        },
+        {
+          "ammo": 12,
+          "bullets": 1073628,
+          "digest": 11250548920515210018,
+          "events": 1585038,
+          "fronts": 835108,
+          "hp": -0.0,
+          "tick": 1600
+        },
+        {
+          "ammo": 0,
+          "bullets": 1058521,
+          "digest": 4914911107644256166,
+          "events": 1649066,
+          "fronts": 332297,
+          "hp": -0.0,
+          "tick": 1664
+        },
+        {
+          "ammo": 1,
+          "bullets": 1007907,
+          "digest": 10501339669545886208,
+          "events": 1713199,
+          "fronts": 98474,
+          "hp": -0.0,
+          "tick": 1728
+        },
+        {
+          "ammo": 17,
+          "bullets": 957325,
+          "digest": 4312758300926731917,
+          "events": 1777337,
+          "fronts": 39691,
+          "hp": -0.0,
+          "tick": 1792
+        },
+        {
+          "ammo": 14,
+          "bullets": 1008418,
+          "digest": 13760361075103195788,
+          "events": 1841344,
+          "fronts": 30782,
+          "hp": -0.0,
+          "tick": 1856
+        },
+        {
+          "ammo": 1,
+          "bullets": 1117754,
+          "digest": 12683902577523529563,
+          "events": 1905354,
+          "fronts": 22537,
+          "hp": -0.0,
+          "tick": 1920
+        }
+      ],
+      "pusher_stages_us": {
+        "aftershocks": {
+          "max": 14.492,
+          "mean": 3.562631250000003,
+          "over_budget": 0,
+          "p50": 4.076,
+          "p95": 5.358,
+          "p99": 5.848
+        },
+        "fronts": {
+          "max": 55241.34,
+          "mean": 18338.91018489584,
+          "over_budget": 941,
+          "p50": 14258.895,
+          "p95": 41307.492,
+          "p99": 42444.138
+        },
+        "impulses": {
+          "max": 10.286,
+          "mean": 0.3483458333333339,
+          "over_budget": 0,
+          "p50": 0.35,
+          "p95": 0.5,
+          "p99": 0.591
+        },
+        "marks": {
+          "max": 9.965,
+          "mean": 0.8450291666666626,
+          "over_budget": 0,
+          "p50": 0.871,
+          "p95": 1.191,
+          "p99": 1.382
+        },
+        "rifts_and_cleanup": {
+          "max": 23.215,
+          "mean": 6.85710364583334,
+          "over_budget": 0,
+          "p50": 7.591,
+          "p95": 8.964,
+          "p99": 10.746
+        },
+        "setup_and_pull": {
+          "max": 14304.534,
+          "mean": 3565.4472984374975,
+          "over_budget": 0,
+          "p50": 4144.541,
+          "p95": 5745.385,
+          "p99": 6080.029
+        }
+      },
+      "report": {
+        "binary_aftershocks": true,
+        "binary_front_rows": true,
+        "binary_full_shots": false,
+        "bullet_floor": 5000,
+        "bytes_per_second_per_client": 122157989,
+        "compression_us": {
+          "max": 24745.932,
+          "mean": 8501.46469791667,
+          "over_budget": 107,
+          "p50": 7551.192,
+          "p95": 19775.666,
+          "p99": 20583.383
+        },
+        "elapsed_s": 134.453006937,
+        "enemy_floor": 500,
+        "events": 1905354,
+        "frames": 480,
+        "full_shot_frames": 0,
+        "packet_us": {
+          "max": 532835.159,
+          "mean": 53965.047581249986,
+          "over_budget": 372,
+          "p50": 42770.130999999994,
+          "p95": 96581.35200000001,
+          "p99": 407616.16
+        },
+        "peaks": {
+          "aftershocks": 4146292,
+          "bullets": 1117754,
+          "echoes": 96086,
+          "fronts": 3981991
+        },
+        "players": 8,
+        "seconds_simulated": 30,
+        "serialize_us": {
+          "max": 528177.1429999999,
+          "mean": 45325.6978395833,
+          "over_budget": 363,
+          "p50": 34859.704,
+          "p95": 77320.497,
+          "p99": 402988.06
+        },
+        "step_us": {
+          "max": 113834.284,
+          "mean": 56311.831577083336,
+          "over_budget": 1638,
+          "p50": 64152.257000000005,
+          "p95": 94719.72600000001,
+          "p99": 101995.338
+        },
+        "tick_us": {
+          "max": 653326.14,
+          "mean": 69977.8390255209,
+          "over_budget": 1653,
+          "p50": 68133.578,
+          "p95": 162393.138,
+          "p99": 192927.603
+        },
+        "ticks_s": 14.280082266212501,
+        "uncompressed_bytes_s": 296522795,
+        "wire_formats": [
+          1,
+          5,
+          28,
+          446
+        ]
+      },
+      "seed": 211,
+      "stages_us": {
+        "abilities_and_automation": {
+          "max": 16183.93,
+          "mean": 4464.987298437508,
+          "over_budget": 1,
+          "p50": 5001.603,
+          "p95": 6871.484,
+          "p99": 11157.327
+        },
+        "compiler": {
+          "max": 8110.242,
+          "mean": 3443.1807687499986,
+          "over_budget": 0,
+          "p50": 3981.455,
+          "p95": 5671.125,
+          "p99": 6147.662
+        },
+        "other": {
+          "max": 18499.192000000003,
+          "mean": 5331.097097395836,
+          "over_budget": 27,
+          "p50": 5546.1159999999945,
+          "p95": 13254.29299999999,
+          "p99": 16110.696999999986
+        },
+        "patcher": {
+          "max": 1493.983,
+          "mean": 605.6460578125,
+          "over_budget": 0,
+          "p50": 507.285,
+          "p95": 1165.908,
+          "p99": 1268.634
+        },
+        "projectiles": {
+          "max": 36599.209,
+          "mean": 16905.949302604164,
+          "over_budget": 1181,
+          "p50": 18324.527,
+          "p95": 27076.045,
+          "p99": 29637.94
+        },
+        "pusher": {
+          "max": 60115.251,
+          "mean": 21916.377583333357,
+          "over_budget": 1021,
+          "p50": 19487.29,
+          "p95": 46079.659,
+          "p99": 47730.622
+        },
+        "spatial": {
+          "max": 32.839,
+          "mean": 11.87343489583333,
+          "over_budget": 0,
+          "p50": 11.768,
+          "p95": 13.951,
+          "p99": 18.508
+        },
+        "squad": {
+          "max": 7702.227,
+          "mean": 3632.7200338541606,
+          "over_budget": 0,
+          "p50": 4133.675,
+          "p95": 5861.209,
+          "p99": 6284.868
+        }
+      }
+    }
+  ]
+}

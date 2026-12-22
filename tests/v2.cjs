@@ -335,7 +335,23 @@ async function network(url){
     }
     c.send(1,'ready',{value:true});
   }
-  await host.wait(s=>s.players?.every(p=>p.ready));
+  const assigned=await host.wait(s=>s.players?.every(p=>p.ready));
+  const hostClass=assigned.players.find(p=>p.id===host.first.id).class;
+  const guestClass=assigned.players.find(p=>p.id===guest.first.id).class;
+  host.send(1,'release');
+  await host.wait(s=>s.players?.find(p=>p.id===host.first.id).class===null);
+  host.send(1,'ready',{value:true});
+  await host.wait(s=>s.code==='select_class');
+  host.send(1,'start');
+  await host.wait(s=>s.code==='not_ready');
+  guest.send(1,'select',{class:guest.first.classes[hostClass]});
+  await host.wait(s=>s.players?.find(p=>p.id===guest.first.id).class===hostClass);
+  host.send(1,'select',{class:host.first.classes[guestClass]});
+  host.send(1,'ready',{value:true});guest.send(1,'ready',{value:true});
+  const exchanged=await host.wait(s=>s.players?.length===8&&s.players.every(p=>p.ready&&p.online));
+  assert.equal(exchanged.players.find(p=>p.id===host.first.id).class,guestClass);
+  assert.equal(exchanged.players.find(p=>p.id===guest.first.id).class,hostClass);
+  assert.deepEqual(exchanged.players.map(p=>p.id),assigned.players.map(p=>p.id));
   guest.send(1,'start');
   await guest.wait(m=>m.code==='host_only');
   host.send(1,'start');

@@ -137,6 +137,7 @@ jobs:
             tests/_browser/finish-rust/campaign-income.json
             tests/_browser/finish-rust/shop-natural-milestones.json
             tests/_browser/finish-rust/objective-source-after-death.json
+            tests/_browser/finish-rust/natural-resistor.json
             tests/_browser/finish-rust/teacher-projectile-cover.json
             tests/_browser/finish-rust/teacher-movement-phases.json
             tests/_browser/finish-rust/teacher-zone-behind-cover.json
@@ -474,7 +475,7 @@ jobs:
           if-no-files-found: error
 
   opening-party-count:
-    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[opening-count]')
+    if: github.event_name == 'push' && (contains(github.event.head_commit.message, '[opening-count]') || contains(github.event.head_commit.message, '[opening-count-long]'))
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
@@ -485,7 +486,8 @@ jobs:
       RUSTUP_TOOLCHAIN: '1.94.0-x86_64-unknown-linux-gnu'
       SESSION_AUDIT_SEED: ${{ matrix.seed }}
       SESSION_AUDIT_MAP: twin
-      SESSION_AUDIT_MAX_SECONDS: '240'
+      SESSION_AUDIT_MAX_SECONDS: ${{ contains(github.event.head_commit.message, '[opening-count-long]') && '1200' || '240' }}
+      PARTY_COUNT_LONG: ${{ contains(github.event.head_commit.message, '[opening-count-long]') }}
       SESSION_AUDIT_OBJECTIVES: '1'
       SESSION_AUDIT_DIAGNOSTICS: '1'
     steps:
@@ -496,6 +498,16 @@ jobs:
       - name: Compare fixed roster scaling with the same executable
         run: |
           mkdir -p "$RUNNER_TEMP/party-count"
+          if [[ "$PARTY_COUNT_LONG" == "true" ]]; then
+            for map in twin campus complex; do
+              for variant in 0-64 1-64 1-128; do
+                for scenario in normal-2 hard-4; do
+                  SESSION_AUDIT_MAP="$map" SESSION_AUDIT_PARTY_COUNT="${variant%-*}" SESSION_AUDIT_OPENING_PERIOD="${variant#*-}" SESSION_AUDIT_DIFFICULTY="${scenario%-*}" SESSION_AUDIT_PARTY="${scenario#*-}" cargo run --manifest-path server-v2/Cargo.toml --release --locked --example audit_teams -- "$RUNNER_TEMP/party-count/$map-$variant-$scenario.json"
+                done
+              done
+            done
+            exit 0
+          fi
           for scaled in 0 1; do
             for difficulty in normal hard; do
               for party in 1 2 4 8; do
