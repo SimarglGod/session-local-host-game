@@ -9,6 +9,7 @@ pub(super) struct Drone {
 }
 pub(super) fn nearest(
     enemies: &[Enemy],
+    now: u32,
     origin: [f32; 2],
     range: f32,
     skip: &[usize],
@@ -16,7 +17,7 @@ pub(super) fn nearest(
     enemies
         .iter()
         .enumerate()
-        .filter(|(i, e)| e.hp > 0. && !skip.contains(i))
+        .filter(|(i, e)| e.hp > 0. && !infection::controlled(e, now) && !skip.contains(i))
         .filter_map(|(i, e)| {
             let d = (e.x - origin[0]).hypot(e.y - origin[1]);
             (d <= range).then_some((i, d))
@@ -52,7 +53,7 @@ impl Game {
             }
             let repeats = p.computer.auto_repeat.remove(&now).unwrap_or_default();
             if launches + repeats > 0
-                && let Some(i) = nearest(&self.enemies, [p.x, p.y], 760., &[])
+                && let Some(i) = nearest(&self.enemies, now, [p.x, p.y], 760., &[])
             {
                 if launches > 0 && p.legend(5) > 0 {
                     for j in 1..=p.skill(2) {
@@ -124,7 +125,7 @@ impl Game {
         for j in 0..count {
             let a = TAU * (j as f32 / count as f32 + now as f32 / (4. * HZ as f32));
             let (x, y) = (p.x + a.cos() * 78., p.y + a.sin() * 78.);
-            let target = nearest(&self.enemies, [x, y], 620., &[]);
+            let target = nearest(&self.enemies, now, [x, y], 620., &[]);
             let angle = target.map_or(a, |i| (self.enemies[i].y - y).atan2(self.enemies[i].x - x));
             self.field.drones.push(Drone { x, y, angle });
             if target.is_none() {

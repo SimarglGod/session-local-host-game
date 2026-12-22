@@ -3779,6 +3779,53 @@ mod tests {
     }
 
     #[test]
+    fn critical_rift_friendly_death_never_rewards_common_enemy_hit_or_kill() {
+        let mut g = crate::game::tests::room("campus", Mode::Sandbox, 7);
+        g.enemies.clear();
+        g.map.rects.clear();
+        g.lab_level(1, 7, "common.wave.001", 10, false).unwrap();
+        g.lab_level(1, 7, "common.wave.008", 1, false).unwrap();
+        g.spawn("reptiloid", [1850., 2050.]).unwrap();
+        let ally = g.enemies[0].id;
+        g.enemies[0].hp = 0.2;
+        g.enemies[0].signal.until = HZ;
+        let p = g.players.get_mut(&7).unwrap();
+        (p.x, p.y, p.hp) = (3200., 2050., 20.);
+        p.shift_until = 1000;
+        p.secondary_until = 2000;
+        Rift::insert(
+            &mut g.field.rifts,
+            Disk {
+                x: 1800.,
+                y: 2050.,
+                r: 1000.,
+            },
+            7,
+        );
+        for t in 1..=1 + HZ / 2 {
+            g.tick = t;
+            g.before_combat();
+            g.pusher();
+            g.after_combat();
+            g.scoreboard();
+        }
+        assert_eq!(g.enemies[0].hp, 0.);
+        let p = &g.players[&7];
+        assert_eq!(p.hp, 20.);
+        assert_eq!((p.shift_until, p.secondary_until), (1000, 2000));
+        assert_eq!(p.stats.score.dealt, 0.);
+        assert_eq!(p.stats.score.defeated, 0);
+        let events: Vec<_> = g
+            .journal
+            .events
+            .iter()
+            .filter(|e| e.target == ally)
+            .map(|e| e.kind)
+            .collect();
+        assert_eq!(events, vec!["ally_hit", "ally_defeated"]);
+    }
+
+    #[test]
     fn exact_union_and_split() {
         let mut list = vec![];
         for x in [0., 0., 100.] {

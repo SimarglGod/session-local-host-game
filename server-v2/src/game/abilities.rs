@@ -221,12 +221,29 @@ impl Enemy {
         if amount <= 0. {
             return;
         }
-        log.record(now, "enemy_hit", owner, self.id, [self.x, self.y], amount);
+        let ally = infection::controlled(self, now);
+        log.record(
+            now,
+            if ally { "ally_hit" } else { "enemy_hit" },
+            owner,
+            self.id,
+            [self.x, self.y],
+            amount,
+        );
         if self.hp == 0. {
             if self.art == "matrixelem" {
                 self.motion.brain.matrix_breaker = owner;
             }
-            log.record(now, "enemy_defeated", owner, self.id, [self.x, self.y], 0.);
+            // Friendly hazard damage must not grant enemy score, lifesteal,
+            // ammunition or kill-triggered cooldown refunds.
+            log.record(
+                now,
+                if ally { "ally_defeated" } else { "enemy_defeated" },
+                owner,
+                self.id,
+                [self.x, self.y],
+                0.,
+            );
         }
     }
 }
@@ -752,7 +769,10 @@ impl Game {
                 let slot = ((key[0] ^ key[1].rotate_left(11) ^ key[2].rotate_left(19) ^ key[3])
                     .wrapping_mul(2654435761)
                     >> 24) as usize;
-                if !b.flight.controlled_missile && empty[slot] == (epoch, key) {
+                // All rockets and drone attacks pass allied controlled bodies.
+                // Keep filtered trajectories out of the unfiltered miss cache.
+                let avoids_allies = rocket || b.kind == "drone" || b.flight.controlled_missile;
+                if !avoids_allies && empty[slot] == (epoch, key) {
                     b.x = x;
                     b.y = y;
                     return true;
@@ -765,7 +785,7 @@ impl Game {
                         e.hp > 0.
                             && Some(e.id) != b.ignore
                             && !b.flight.passed.contains(&e.id)
-                            && (!b.flight.controlled_missile || e.boss || now >= e.signal.until)
+                            && (!avoids_allies || !infection::controlled(e, now))
                     })
                     .filter_map(|i| {
                         let e = &self.enemies[i];
@@ -812,7 +832,7 @@ impl Game {
                         b.end_path(p, &mut self.next, &mut spawned, now);
                     }
                     return false;
-                } else if !b.flight.controlled_missile
+                } else if !avoids_allies
                     && b.ignore.is_none()
                     && b.flight.passed.is_empty()
                 {

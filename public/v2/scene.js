@@ -562,8 +562,8 @@ const Scene = (() => {
         sprite('ring',ev.x,ev.y,ev.amount*128/61,'#ffb375',0.7-progress);
         sprite('disc',ev.x,ev.y,ev.amount*128/62,'#ff9742',(0.7-progress)*0.27);
       }
-      if(progress>=1 || !['enemy_hit','player_hit','heal','rewind'].includes(ev.kind))continue;
-      const color=['heal','rewind'].includes(ev.kind)?'#6af1a0':ev.kind==='player_hit'?'#ff8b89':'#fff0c8';
+      if(progress>=1 || !['enemy_hit','ally_hit','player_hit','heal','rewind'].includes(ev.kind))continue;
+      const color=['heal','rewind'].includes(ev.kind)?'#6af1a0':['player_hit','ally_hit'].includes(ev.kind)?'#ff8b89':'#fff0c8';
       sprite('ring',ev.x,ev.y,34+progress*35,color,0.65*(1-progress));
       if(!low)R.number(String(Math.ceil(ev.amount)),ev.x,ev.y-25-progress*40,18,R.col(color),1-progress);
     }

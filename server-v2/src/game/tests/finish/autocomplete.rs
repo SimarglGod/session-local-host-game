@@ -478,3 +478,55 @@ fn automation_evolution_counts_already_defeated_teachers() {
     }
     evidence("autocomplete-evolution.json", json!(rows));
 }
+
+#[test]
+fn combined_manual_auto_drones_and_electricity_do_not_attack_controlled_ally() {
+    let mut g = fixture();
+    for card in [14, 19, 41, 53, 56, 64] {
+        grant(&mut g, card, 1);
+    }
+    let ally = g.enemies[0].id;
+    (g.enemies[0].x, g.enemies[0].y) = (1855., 2050.);
+    for [x, y] in [
+        [2020., 2050.],
+        [2110., 2050.],
+        [2070., 2130.],
+        [2110., 1970.],
+    ] {
+        g.spawn("reptiloid", [x, y]).unwrap();
+        let e = g.enemies.last_mut().unwrap();
+        e.hp = 10000.;
+        e.max_hp = 10000.;
+        e.motion.armor = Some(0.);
+    }
+    network::control(&mut g.enemies, 0, &g.players[&2], 0);
+    assert_eq!(g.enemies[0].signal.until, 3 * HZ);
+    input(&mut g, 1, true);
+    g.step();
+    input(&mut g, 2, false);
+    for _ in 2..=175 {
+        g.step();
+        assert_eq!(g.enemies[0].id, ally);
+        assert_eq!(g.enemies[0].hp, 1000.);
+    }
+    let report = g.lab_report(1, g.session).unwrap();
+    assert_eq!(report["dropped"], 0);
+    let mut impacts = BTreeMap::<String, usize>::new();
+    for ev in report["events"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|e| e["kind"] == "impact")
+    {
+        assert_ne!(ev["target"], ally);
+        let attack = ev["attack"].as_str().unwrap();
+        *impacts.entry(attack.into()).or_default() += 1;
+    }
+    for source in ["missile", "auto_missile", "drone", "impact", "controlled"] {
+        assert!(impacts.contains_key(source), "{source}: {impacts:?}");
+    }
+    evidence(
+        "autocomplete-combined-allied-immunity.json",
+        json!({"protected":ally,"hp":g.enemies[0].hp,"impacts":impacts,"tick":g.tick}),
+    );
+}

@@ -240,7 +240,7 @@ pub(super) fn control(enemies: &mut [Enemy], i: usize, p: &Player, now: u32) {
     if p.legend(4) > 0 {
         let mut skip = vec![i];
         for _ in 0..2 {
-            if let Some(j) = arsenal::nearest(enemies, origin, 240., &skip) {
+            if let Some(j) = arsenal::nearest(enemies, now, origin, 240., &skip) {
                 skip.push(j);
                 take(&mut enemies[j], p, now);
             }
@@ -258,7 +258,7 @@ pub(super) struct Electricity<'a> {
 impl Electricity<'_> {
     fn zap(&mut self, p: &Player, i: usize, power: f32, from_controlled: bool) {
         let e = &mut self.enemies[i];
-        if from_controlled && !e.boss && e.signal.until > self.now {
+        if infection::controlled(e, self.now) {
             return;
         }
         let scale = 1. + if e.signal.shock > self.now { 0.2 } else { 0. };
@@ -296,15 +296,14 @@ impl Electricity<'_> {
         damage: f32,
         from_controlled: bool,
     ) {
-        let allies: Vec<_> = if from_controlled {
-            self.enemies
-                .iter()
-                .enumerate()
-                .filter_map(|(i, e)| (!e.boss && e.signal.until > self.now).then_some(i))
-                .collect()
-        } else {
-            vec![]
-        };
+        // Every electrical source treats a hypnotized unit as an ally.
+        // nearest also checks the live signal after each proc in this chain.
+        let allies: Vec<_> = self
+            .enemies
+            .iter()
+            .enumerate()
+            .filter_map(|(i, e)| infection::controlled(e, self.now).then_some(i))
+            .collect();
         let mut queue = vec![(start, seed, true); 1 + p.skill(66) as usize];
         while let Some((mut from, root, primary)) = queue.pop() {
             let mut visited = allies.clone();
@@ -314,7 +313,7 @@ impl Electricity<'_> {
                 visited.push(root);
             }
             for _ in 0..3 + p.skill(60) + 2 * p.skill(61) {
-                let Some(j) = arsenal::nearest(self.enemies, from, 190., &visited) else {
+                let Some(j) = arsenal::nearest(self.enemies, self.now, from, 190., &visited) else {
                     break;
                 };
                 visited.push(j);
@@ -387,7 +386,7 @@ impl Game {
             if p.skill(43) > 0 {
                 let mut skip = vec![];
                 for _ in 0..3 {
-                    if let Some(i) = arsenal::nearest(&self.enemies, origin, 180., &skip) {
+                    if let Some(i) = arsenal::nearest(&self.enemies, now, origin, 180., &skip) {
                         control(&mut self.enemies, i, p, now);
                         skip.push(i);
                     }
@@ -404,7 +403,9 @@ impl Game {
                     until: now + HZ / 2,
                 });
                 for e in &mut self.enemies {
-                    if contact(point, origin, [e.x, e.y], e.r + 6.).is_some() {
+                    if !infection::controlled(e, now)
+                        && contact(point, origin, [e.x, e.y], e.r + 6.).is_some()
+                    {
                         e.impact(now, p.id, 42., &mut self.journal);
                     }
                 }
@@ -493,7 +494,7 @@ impl Game {
                 continue;
             }
             e.signal.next = now + (HZ as f32 / (1. + 0.25 * p.skill(49) as f32)).ceil() as u32;
-            let Some(j) = arsenal::nearest(&self.enemies, pos, 720., &team) else {
+            let Some(j) = arsenal::nearest(&self.enemies, now, pos, 720., &team) else {
                 continue;
             };
             let t = &mut self.enemies[j];
