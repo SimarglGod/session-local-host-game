@@ -764,6 +764,44 @@ impl Game {
             }
             b.x = x;
             b.y = y;
+            if b.kind == "hostile"
+                && b.flight.hostile_split_at != 0
+                && now >= b.flight.hostile_split_at
+                && b.flight.generation < 2
+            {
+                b.flight.hostile_split_at = 0;
+                let angle = b.vy.atan2(b.vx);
+                let speed = b.vx.hypot(b.vy) * 0.85;
+                let generation = b.flight.generation + 1;
+                for offset in [-0.35, 0.35] {
+                    let heading = angle + offset;
+                    self.next += 1;
+                    spawned.push(Bullet {
+                        id: self.next,
+                        owner: b.owner,
+                        kind: "hostile",
+                        x,
+                        y,
+                        vx: speed * heading.cos(),
+                        vy: speed * heading.sin(),
+                        r: b.r,
+                        expires: now + (1.2 * HZ as f32).ceil() as u32,
+                        ignore: None,
+                        flight: spam::Flight {
+                            power: b.flight.power * 0.62,
+                            start: now,
+                            generation,
+                            hostile_split_at: if generation < 2 {
+                                now + (0.7 * HZ as f32).ceil() as u32
+                            } else {
+                                0
+                            },
+                            firewall_factor: b.flight.firewall_factor,
+                            ..Default::default()
+                        },
+                    });
+                }
+            }
             true
         });
         self.bullets.extend(spawned);

@@ -20,6 +20,135 @@ fn spawn_named(g: &mut Game, key: &str, pos: [f32; 2]) -> u32 {
 }
 
 #[test]
+fn recursion_has_separate_shot_and_child_clocks_shared_cap_and_two_projectile_generations() {
+    let mut g = lab("recursion");
+    g.map.rects.clear();
+    g.enemies[0].x = 1800.;
+    g.enemies[0].y = 2050.;
+    g.enemies[0].speed = 0.;
+    g.players.get_mut(&1).unwrap().spawn([2350., 2050.]);
+    g.scenario.as_mut().unwrap().attack = Some(1);
+    let source = g.enemies[0].id;
+    g.tick = 1;
+    g.act_mobs();
+    assert_eq!(g.enemies.len(), 1);
+    assert_eq!(g.bullets.len(), 1);
+    assert!((g.bullets[0].flight.power - 7.2).abs() < 0.001);
+    let gap = (0.7 * HZ as f32).ceil() as u32;
+    for t in 2..=1 + 2 * gap {
+        g.tick = t;
+        g.projectiles();
+        let count = if t < 1 + gap { 1 } else if t < 1 + 2 * gap { 3 } else { 7 };
+        assert_eq!(g.bullets.len(), count, "tick {t}");
+    }
+    for generation in 0..=2 {
+        let shots: Vec<_> = g
+            .bullets
+            .iter()
+            .filter(|b| b.flight.generation == generation)
+            .collect();
+        assert_eq!(shots.len(), 1 << generation);
+        for b in shots {
+            assert_eq!(b.owner, source);
+            assert!((b.vx.hypot(b.vy) - 220. * 0.85_f32.powi(generation as i32)).abs() < 0.001);
+            assert!((b.flight.power - 7.2 * 0.62_f32.powi(generation as i32)).abs() < 0.001);
+        }
+    }
+    g.bullets.clear();
+    g.scenario.as_mut().unwrap().attack = None;
+    let shot_at = 1 + (2.6 * HZ as f32).ceil() as u32;
+    g.tick = shot_at - 1;
+    g.act_mobs();
+    assert!(g.bullets.is_empty());
+    g.tick = shot_at;
+    g.act_mobs();
+    assert_eq!(g.bullets.len(), 1);
+    let child_at = 1 + (4.5 * 0.7 * HZ as f32).ceil() as u32;
+    g.tick = child_at - 1;
+    g.act_mobs();
+    assert_eq!(g.enemies.len(), 1);
+    g.tick = child_at;
+    g.act_mobs();
+    assert_eq!(g.enemies.len(), 2);
+    let child = &g.enemies[1];
+    assert_eq!(child.art, "recursion2");
+    assert!((child.r - 10. * 0.68).abs() < 0.001);
+    assert!((child.max_hp - g.mob_hp(22.) * 0.55).abs() < 0.001);
+
+    let mut g = lab("recursion");
+    g.map.rects.clear();
+    g.enemies[0].x = 1800.;
+    g.enemies[0].y = 2050.;
+    for dx in [10., 20., 30., 40.] {
+        spawn_named(&mut g, "recursion", [1800. + dx, 2050.]);
+    }
+    for e in &mut g.enemies {
+        e.speed = 0.;
+    }
+    g.players.get_mut(&1).unwrap().spawn([2350., 2050.]);
+    g.tick = 1;
+    g.act_mobs();
+    assert_eq!(g.enemies.len(), 5);
+    g.tick = child_at;
+    g.act_mobs();
+    assert_eq!(g.enemies.len(), 6);
+    assert_eq!(g.enemies.iter().filter(|e| e.art == "recursion2").count(), 1);
+}
+
+#[test]
+fn scheduler_selects_only_two_recipients_changes_real_volley_power_and_releases_on_death() {
+    let mut g = lab("scheduler");
+    g.map.rects.clear();
+    g.enemies[0].x = 1800.;
+    g.enemies[0].y = 2050.;
+    g.enemies[0].speed = 0.;
+    for dx in [10., 20., 30., 40.] {
+        spawn_named(&mut g, "nudp", [1800. + dx, 2060.]);
+    }
+    g.players.get_mut(&1).unwrap().spawn([2250., 2050.]);
+    g.scenario.as_mut().unwrap().attack = Some(1);
+    g.tick = 1;
+    g.act_mobs();
+    let source = g.enemies[0].id;
+    let mut chosen = Vec::new();
+    for l in &g.field.lines {
+        if l.kind == "scheduler_link" {
+            assert_eq!(l.source, Some(source));
+            let e = g.enemies.iter().find(|e| [e.x, e.y] == l.end).unwrap();
+            chosen.push(e.id);
+        }
+    }
+    assert_eq!(chosen.len(), 2);
+    assert_ne!(chosen[0], chosen[1]);
+    let before: Vec<_> = g.enemies[1..].iter().map(|e| [e.x, e.y]).collect();
+    g.bullets.clear();
+    g.scenario.as_mut().unwrap().attack = None;
+    g.tick = 2;
+    g.act_mobs();
+    for (e, pos) in g.enemies[1..].iter().zip(before) {
+        let stride = (e.x - pos[0]).hypot(e.y - pos[1]);
+        let expected = e.speed * 0.6 * if chosen.contains(&e.id) { 1.25 } else { 1. } / HZ as f32;
+        assert!((stride - expected).abs() < 0.001);
+    }
+    let period = (2.2 * HZ as f32).ceil() as u32;
+    g.tick = 1 + period;
+    g.act_mobs();
+    assert_eq!(g.bullets.len(), 20);
+    for b in &g.bullets {
+        let expected = 4.5 * if chosen.contains(&b.owner) { 1.35 } else { 1. };
+        assert!((b.flight.power - expected).abs() < 0.001);
+    }
+    g.enemies[0].hp = 0.;
+    g.split_mobs();
+    assert!(g.field.lines.iter().all(|l| l.kind != "scheduler_link"));
+    g.bullets.clear();
+    g.tick = 1 + 2 * period;
+    g.act_mobs();
+    assert_eq!(g.bullets.len(), 20);
+    assert!(g.bullets.iter().all(|b| (b.flight.power - 4.5).abs() < 0.001));
+}
+
+#[test]
 fn function_follows_a_two_frequency_curve_and_fires_three_real_rounds() {
     let mut g = lab("function");
     g.map.rects.clear();

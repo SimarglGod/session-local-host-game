@@ -102,6 +102,7 @@ pub(super) struct Brain {
     mate_at: u32,
     intercept: u32,
     grown: f32,
+    recursion_at: u32,
     leak_at: u32,
     leak_hp: f32,
     leak_puddles: u32,
@@ -213,6 +214,9 @@ fn ticks(t: f32) -> u32 {
 }
 fn series(art: &str) -> bool {
     matches!(art, "series" | "series2" | "series3")
+}
+fn recursion(art: &str) -> bool {
+    matches!(art, "recursion" | "recursion2" | "recursion3")
 }
 
 type Spawn = (&'static str, u32, [f32; 2], usize);
@@ -330,7 +334,7 @@ impl Game {
                 let permanent = matches!(art, "graphnode" | "ramus_pair" | "dbtwin_pair");
                 if art == "matrixelem" {
                     motion.brain.phase = angle;
-                } else if !series(art) && !permanent {
+                } else if !series(art) && !recursion(art) && !permanent {
                     motion.brain.expire = self.tick + ticks(t.n("life", 30.));
                 }
                 self.enemies.push(Enemy {
@@ -454,7 +458,7 @@ impl Game {
         let expired_homework: Vec<_> = self
             .enemies
             .iter()
-            .filter(|e| e.hp <= 0. && matches!(e.art, "homework" | "amplifier" | "parasite"))
+            .filter(|e| e.hp <= 0. && matches!(e.art, "homework" | "amplifier" | "parasite" | "scheduler"))
             .map(|e| e.id)
             .collect();
         if !expired_homework.is_empty() {
@@ -466,6 +470,7 @@ impl Game {
                         | "dsp_amplifier"
                         | "dsp_amplifier_link"
                         | "dsp_parasite"
+                        | "scheduler_link"
                 ) || line.source.is_none_or(|id| !expired_homework.contains(&id))
             });
             for e in &mut self.enemies {
@@ -744,6 +749,7 @@ impl Game {
         let mut small_many = vec![];
         let mut duplicate_copies = vec![];
         let mut series_members = vec![];
+        let mut recursion_members = vec![];
         let mut matrices = BTreeMap::new();
         let mut buffs = vec![];
         let mut counts = BTreeMap::new();
@@ -759,6 +765,9 @@ impl Game {
             }
             if series(e.art) && e.hp > 0. {
                 series_members.push([e.x, e.y]);
+            }
+            if recursion(e.art) && e.hp > 0. {
+                recursion_members.push([e.x, e.y]);
             }
             if e.motion.brain.parent != 0 {
                 *counts.entry(e.motion.brain.parent).or_insert(0usize) += 1;
@@ -784,7 +793,7 @@ impl Game {
         let dsp_mates = if self
             .enemies
             .iter()
-            .any(|e| e.hp > 0. && matches!(e.art, "amplifier" | "parasite" | "admin"))
+            .any(|e| e.hp > 0. && matches!(e.art, "amplifier" | "parasite" | "admin" | "scheduler"))
         {
             self.enemies
                 .iter()
@@ -815,6 +824,7 @@ impl Game {
         let mut module_pulses = Vec::new();
         let mut feeds = Vec::new();
         let mut homework_pulses = Vec::new();
+        let mut scheduled_buffs = Vec::new();
         let mut dhcp_pulses = Vec::new();
         let mut link_casts = Vec::new();
         let forced = self.scenario.as_ref().is_some_and(|s| s.attack.is_some());
@@ -1337,10 +1347,12 @@ impl Game {
                         stride = 0.;
                     }
                 }
-            } else if e.art == "admin" || e.art == "parasite" && !attached_parasite {
+            } else if matches!(e.art, "admin" | "scheduler")
+                || e.art == "parasite" && !attached_parasite
+            {
                 if d < keep {
                     angle += TAU / 2.;
-                } else if e.art == "admin" {
+                } else if matches!(e.art, "admin" | "scheduler") {
                     stride = 0.;
                 }
             } else if hold {
@@ -1499,6 +1511,27 @@ impl Game {
                             ticks(0.95),
                             (t.dmg + b.grown) * 0.7,
                         ));
+                    }
+                }
+            }
+            if matches!(e.art, "recursion" | "recursion2") && has_focus {
+                let interval = t.n("cd", 4.5);
+                if b.recursion_at == 0 {
+                    b.recursion_at = now + ticks(interval * 0.7);
+                }
+                if now >= b.recursion_at {
+                    b.recursion_at = now + ticks(interval);
+                    let count = recursion_members
+                        .iter()
+                        .filter(|&&[x, y]| distance(x, y) <= 430.)
+                        .take(6)
+                        .count();
+                    if count < 6 {
+                        let key = if e.art == "recursion" { "recursion2" } else { "recursion3" };
+                        if let Some(at) = child_position(&self.map, pos, profiles()[key].r * 0.68, e.id, 1, 0) {
+                            recursion_members.push(at);
+                            divisions.push(((key, e.id, pos, 1), 0.55, 0.68));
+                        }
                     }
                 }
             }
@@ -1876,6 +1909,7 @@ impl Game {
                     // Legacy starts after 0.5–1s, then uses the full period.
                     "series" | "series2" => now + HZ / 2 + e.id.wrapping_mul(13) % (HZ / 2),
                     "acsource" | "discharge" | "dbtwins" | "dbtwin_pair" | "impulse" => now,
+                    _ if recursion(e.art) => now + ticks(t.n("shot_cd", 2.6) * 0.45),
                     _ => now + ticks(t.n("cd", 1.5) * 0.45),
                 };
             }
@@ -2044,7 +2078,7 @@ impl Game {
                             || d <= t.n("reach", 265.)
                                 && self.map.beam_length(pos, aim, d, 1.) >= d)
                         && (!(syserror || database_lock) || player_velocity.is_some())
-                        && (!matches!(e.art, "function" | "distribution")
+                        && (!matches!(e.art, "function" | "distribution") && !recursion(e.art)
                             || has_focus
                                 && self.map.beam_length(pos, aim, d, 1.) >= d
                                 && (e.art != "distribution" || d <= t.n("keep", 380.) + 160.))
@@ -2067,13 +2101,17 @@ impl Game {
                     continue;
                 }
                 b.fired = true;
-                let cd = t.n(
-                    "cd",
+                let cd = if recursion(e.art) {
+                    t.n("shot_cd", 2.6)
+                } else {
                     t.n(
-                        "period",
-                        t.n("hop_cd", t.n("dash_cd", t.n("shot_cd", t.n("cycle", 3.)))),
-                    ),
-                );
+                        "cd",
+                        t.n(
+                            "period",
+                            t.n("hop_cd", t.n("dash_cd", t.n("shot_cd", t.n("cycle", 3.)))),
+                        ),
+                    )
+                };
                 if integral {
                     b.steer_at = now;
                     b.phase = 0.;
@@ -2250,20 +2288,7 @@ impl Game {
                         t.n("pspd", 270.),
                         0.,
                     ),
-                    "recursion" | "recursion2" | "recursion3" => {
-                        if e.art != "recursion3" {
-                            summon(
-                                if e.art == "recursion" {
-                                    "recursion2"
-                                } else {
-                                    "recursion3"
-                                },
-                                2,
-                                1,
-                            );
-                        }
-                        volley(1, 0., 250., 0.);
-                    }
+                    "recursion" | "recursion2" | "recursion3" => volley(1, 0., 220., 0.),
                     "series" | "series2" => {
                         let key = if e.art == "series" {
                             "series2"
@@ -2353,15 +2378,23 @@ impl Game {
                         t.n("resist", 0.3),
                     )),
                     "scheduler" => {
-                        buffs.push((
-                            e.id,
-                            pos,
-                            t.n("rad", 300.),
-                            ticks(t.n("dur", 4.5)),
-                            t.n("power", t.n("dmg_bonus", 0.35)),
-                            t.n("spd_bonus", t.n("spd_mul", 0.14) % 1.),
-                            false,
-                        ));
+                        let radius = t.n("rad", 300.);
+                        let mut candidates: Vec<_> = dsp_mates
+                            .iter()
+                            .filter(|v| v.0 != e.id && distance(v.1[0], v.1[1]) <= radius)
+                            .map(|v| v.0)
+                            .collect();
+                        for _ in 0..(t.n("n", 2.) as usize).min(candidates.len()) {
+                            let index = rand::Rng::random_range(&mut self.discharge_rng, 0..candidates.len());
+                            scheduled_buffs.push((
+                                e.id,
+                                candidates.swap_remove(index),
+                                pos,
+                                ticks(t.n("dur", 5.)),
+                                t.n("power", 0.35),
+                                t.n("spd_mul", 0.25),
+                            ));
+                        }
                     }
                     "nping" | "dbindex" => {
                         if mark_angle.is_some() {
@@ -2612,6 +2645,7 @@ impl Game {
                         "parasite" => (8., 2.4, 0.6),
                         "function" => (5., 2.8, 0.6),
                         "distribution" => (5., 3., 0.45),
+                        "recursion" | "recursion2" | "recursion3" => (6., 1.6, 0.8),
                         "whitenoise" => (
                             7.,
                             3.,
@@ -2622,6 +2656,9 @@ impl Game {
                     shot.r = radius;
                     shot.expires = now + ticks(life);
                     shot.flight.power *= factor;
+                    if recursion(e.art) {
+                        shot.flight.hostile_split_at = now + ticks(0.7);
+                    }
                     if e.art == "harmonic" {
                         // This profile uses the same authored lateral amplitude,
                         // frequency and forward speed as AC Source.
@@ -2808,6 +2845,27 @@ impl Game {
                 kind: "network_dhcp",
                 until: now + HZ / 2,
             });
+        }
+        for (source, recipient, pos, duration, power, haste) in scheduled_buffs {
+            if let Some(e) = self.enemies.iter_mut().find(|e| e.id == recipient && e.hp > 0.) {
+                let links = &mut e.motion.brain.homework;
+                links.retain(|link| link.source != source);
+                links.push(HomeworkBuff {
+                    source,
+                    until: now + duration,
+                    power,
+                    haste,
+                    rate: 0.,
+                });
+                self.field.lines.push(specialists::Line {
+                    source: Some(source),
+                    start: pos,
+                    end: [e.x, e.y],
+                    width: 3.,
+                    kind: "scheduler_link",
+                    until: now + HZ / 2,
+                });
+            }
         }
         for (source, [x, y], radius, duration, power, haste, rate) in homework_pulses {
             let mut shown = 0;

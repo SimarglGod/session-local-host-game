@@ -298,8 +298,8 @@ const Scene = (() => {
         if(Math.hypot(x-me.x,y-me.y)<=reach+l.width) sprite('ring',x,y,l.width*128/61,'#e0a458',0.62);
         continue;
       }
-      if(l.kind==='dsp_amplifier_link'||l.kind==='dsp_parasite'){
-        segment(...l.start,...l.end,l.width,l.kind==='dsp_parasite'?'#ff8ed4':'#ffc66d',0.75);
+      if(l.kind==='dsp_amplifier_link'||l.kind==='dsp_parasite'||l.kind==='scheduler_link'){
+        segment(...l.start,...l.end,l.width,l.kind==='dsp_parasite'?'#ff8ed4':l.kind==='scheduler_link'?'#ffb74d':'#ffc66d',0.75);
         continue;
       }
       if(l.kind==='dsp_filter'||l.kind==='dsp_relay'||l.kind==='dsp_amplifier'){
