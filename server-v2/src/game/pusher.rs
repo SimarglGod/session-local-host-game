@@ -99,10 +99,18 @@ fn cached_front_contacts<'a>(
     let key = [
         front.origin[0].to_bits(),
         front.origin[1].to_bits(),
-        if front.circle { 0 } else { front.angle.to_bits() },
+        if front.circle {
+            0
+        } else {
+            front.angle.to_bits()
+        },
         last.to_bits(),
         front.d.to_bits(),
-        if front.circle { 0 } else { front.width.to_bits() },
+        if front.circle {
+            0
+        } else {
+            front.width.to_bits()
+        },
         u32::from(front.circle),
     ];
     let hash = key.iter().fold(0x811c9dc5u32, |h, k| {

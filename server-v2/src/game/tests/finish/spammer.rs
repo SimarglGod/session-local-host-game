@@ -1428,7 +1428,15 @@ fn combined_domino_inheritance_explosion_and_fragments_remain_finite() {
     input(&mut g, 2, false, false);
     let mut bullets = std::collections::BTreeMap::new();
     let mut shards = std::collections::BTreeSet::new();
+    let mut blasts = std::collections::BTreeSet::new();
     while g.tick < 215 {
+        blasts.extend(
+            g.journal
+                .events
+                .iter()
+                .filter(|e| e.kind == "blast")
+                .map(|e| e.id),
+        );
         for b in &g.bullets {
             match b.kind {
                 "bullet" => {
@@ -1469,14 +1477,7 @@ fn combined_domino_inheritance_explosion_and_fragments_remain_finite() {
         assert!((impact["armor"].as_f64().unwrap() - 60.).abs() < 0.001);
         assert!((impact["hp"].as_f64().unwrap() - 3.125).abs() < 0.001);
     }
-    assert_eq!(
-        g.journal
-            .events
-            .iter()
-            .filter(|e| e.kind == "blast")
-            .count(),
-        7
-    );
+    assert_eq!(blasts.len(), 7);
     assert!(g.enemies.iter().all(|e| e.hp < 1000.));
 }
 

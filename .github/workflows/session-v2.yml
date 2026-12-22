@@ -584,6 +584,7 @@ jobs:
       SESSION_AUDIT_DIAGNOSTICS: '1'
       SESSION_AUDIT_EXAM_TRACE: '1'
       SESSION_AUDIT_BALANCE_PROFILE: '1'
+      SESSION_AUDIT_OBJECTIVES: '1'
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
