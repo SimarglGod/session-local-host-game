@@ -50,6 +50,8 @@ impl Player {
             self.deploy.charge_hud(now, self.skill(92), false)
         } else if c == 6 {
             self.physics.charge_hud(now, self.skill(54), false)
+        } else if c == 7 {
+            self.clinic.charge_hud(now, self.skill(82), false)
         } else {
             None
         };
@@ -62,6 +64,8 @@ impl Player {
             self.deploy.charge_hud(now, self.skill(99), true)
         } else if c == 6 {
             self.physics.charge_hud(now, self.skill(62), true)
+        } else if c == 7 {
+            self.clinic.charge_hud(now, self.skill(92), true)
         } else {
             None
         };

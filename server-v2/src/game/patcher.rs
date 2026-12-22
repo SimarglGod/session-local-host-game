@@ -477,15 +477,8 @@ impl Game {
                     self.journal
                         .record(now, "rewind", p.id, p.id, [p.x, p.y], p.hp - before);
                 }
-                if std::mem::take(&mut p.secondary) {
-                    let cd = p.ability_ticks(false);
-                    if now >= p.secondary_until {
-                        p.secondary_until = now + cd;
-                        p.activate(now);
-                    } else if p.skill(82) > 0 && p.clinic.alt <= now {
-                        p.clinic.alt = now + cd;
-                        p.activate(now);
-                    }
+                if std::mem::take(&mut p.secondary) && p.clinic_ability(now, false, true) {
+                    p.activate(now);
                 }
                 if let Some(pos) = p.clinic.exit.take() {
                     self.field.clouds.push(Cloud::new(p, pos, now, false, 0));
@@ -796,11 +789,24 @@ pub(super) struct Clinic {
     pub reaction: f32,
     reaction_until: u32,
     pub(super) spare: u32,
-    alt: u32,
-    shift: u32,
+    alts: Vec<u32>,
+    shifts: Vec<u32>,
     trail: Option<[f32; 2]>,
     exit: Option<[f32; 2]>,
     activated: bool,
+}
+impl Clinic {
+    pub(super) fn charge_hud(&self, now: u32, extra: u32, shift: bool) -> Option<([u32; 2], u32)> {
+        if extra == 0 {
+            return None;
+        }
+        let deadlines = if shift { &self.shifts } else { &self.alts };
+        let cap = extra + 1;
+        let pending = deadlines.iter().filter(|&&t| t > now).count() as u32;
+        let stock = cap.saturating_sub(pending);
+        let due = deadlines.iter().copied().find(|&t| t > now).unwrap_or(0);
+        Some(([stock, cap], if stock == 0 { due } else { 0 }))
+    }
 }
 #[derive(Serialize)]
 pub(super) struct Cloud {
@@ -989,8 +995,57 @@ impl Player {
             now + ((6 + self.skill(76)) * HZ) * if self.skill(106) > 0 { 3 } else { 5 } / 5;
         self.clinic.activated = true;
     }
+    fn clinic_ability(&mut self, now: u32, shift: bool, consume: bool) -> bool {
+        let extra = self.skill(if shift { 92 } else { 82 });
+        let cd = self.ability_ticks(shift);
+        let (deadlines, cooldown) = if shift {
+            (&mut self.clinic.shifts, &mut self.shift_until)
+        } else {
+            (&mut self.clinic.alts, &mut self.secondary_until)
+        };
+        deadlines.retain(|&t| t > now);
+        if deadlines.is_empty() && *cooldown > now && !(*cooldown == now + 1 && extra > 0) {
+            deadlines.push(*cooldown);
+        }
+        if deadlines.len() > extra as usize {
+            return false;
+        }
+        if consume {
+            let due = now + cd;
+            let index = deadlines.partition_point(|&t| t <= due);
+            deadlines.insert(index, due);
+            *cooldown = if deadlines.len() > extra as usize {
+                deadlines[0]
+            } else {
+                now + 1
+            };
+        }
+        true
+    }
+
+    pub(super) fn refund_clinic_ability(&mut self, now: u32, shift: bool, amount: u32) {
+        let extra = self.skill(if shift { 92 } else { 82 });
+        let (deadlines, cooldown) = if shift {
+            (&mut self.clinic.shifts, &mut self.shift_until)
+        } else {
+            (&mut self.clinic.alts, &mut self.secondary_until)
+        };
+        deadlines.retain(|&t| t > now);
+        if let Some(first) = deadlines.first_mut() {
+            *first = first.saturating_sub(amount);
+            deadlines.retain(|&t| t > now);
+            *cooldown = if deadlines.len() > extra as usize {
+                deadlines[0]
+            } else {
+                now
+            };
+        } else {
+            *cooldown = cooldown.saturating_sub(amount);
+        }
+    }
+
     pub(super) fn rewind(&mut self, now: u32) -> bool {
-        if now < self.shift_until && (self.skill(92) == 0 || now < self.clinic.shift) {
+        if !self.clinic_ability(now, true, false) {
             return false;
         }
         let Some((x, y)) = self.kit.anchor else {
@@ -1000,6 +1055,10 @@ impl Player {
             return false;
         };
         if hp <= 0. || now > stamp + (4 + self.skill(89)) * HZ + 1 {
+            return false;
+        }
+        // A missing/invalid anchor must not spend any of the reserve.
+        if !self.clinic_ability(now, true, true) {
             return false;
         }
         let full = self.legend(10) > 0;
@@ -1039,11 +1098,6 @@ impl Player {
         }
         if full {
             self.activate(now);
-        }
-        if now >= self.shift_until {
-            self.shift_until = now + self.ability_ticks(true)
-        } else {
-            self.clinic.shift = now + self.ability_ticks(true)
         }
         true
     }
@@ -2023,6 +2077,69 @@ mod tests {
             assert_eq!(g.enemies[1].condition.mutations, 0);
             assert_eq!(g.enemies[2].condition.mutations, count);
             assert_eq!(g.enemies[2].condition.mutation_losses(), losses);
+        }
+    }
+
+    #[test]
+    fn patcher_wave_ability_reserves_match_real_casts_rewind_refund_and_hud() {
+        for rank in 0..=3 {
+            let mut g = patcher_fixture();
+            patcher_card(&mut g, 82, rank);
+            patcher_card(&mut g, 92, rank);
+            let start = 4 * HZ + 1;
+            let (alt, shift) = (12 * HZ, 8 * HZ);
+            let prepare_rewind = |g: &mut Game, t| {
+                let p = g.players.get_mut(&8).unwrap();
+                (p.x, p.y, p.hp) = (1900., 2050., 20.);
+                p.control.history.clear();
+                p.control.history.push_back((t - 4 * HZ, 1850., 2050., 80.));
+                p.clinic.snapshots.clear();
+                p.shift = true;
+            };
+            g.tick = start - 1;
+            g.players.get_mut(&8).unwrap().shift = true;
+            g.patcher();
+            assert!(g.players[&8].clinic.shifts.is_empty());
+            for offset in 0..=rank + 1 {
+                let t = start + offset;
+                prepare_rewind(&mut g, t);
+                g.players.get_mut(&8).unwrap().secondary = true;
+                g.tick = t;
+                g.patcher();
+                let p = g.players.get_mut(&8).unwrap();
+                let casts = (offset + 1).min(rank + 1);
+                assert_eq!(p.kit.active, start + casts - 1 + 6 * HZ);
+                assert_eq!(p.x, if offset <= rank { 1850. } else { 1900. });
+                assert_eq!(p.hp, if offset <= rank { 56. } else { 20. });
+                p.read_gauges(t);
+                if rank > 0 {
+                    let stock = [rank + 1 - casts, rank + 1];
+                    assert_eq!(p.gauges.alt_stock, Some(stock));
+                    assert_eq!(p.gauges.shift_stock, Some(stock));
+                }
+            }
+            let p = g.players.get_mut(&8).unwrap();
+            let now = start + rank + 1;
+            assert_eq!(p.clinic.alts.len(), (rank + 1) as usize);
+            assert_eq!(p.clinic.shifts.len(), (rank + 1) as usize);
+            p.refund_clinic_ability(now, false, HZ);
+            p.refund_clinic_ability(now, true, HZ);
+            assert_eq!(p.clinic.alts[0], start + alt - HZ);
+            assert_eq!(p.clinic.shifts[0], start + shift - HZ);
+            if rank > 0 {
+                assert_eq!(p.clinic.alts[1], start + alt + 1);
+                assert_eq!(p.clinic.shifts[1], start + shift + 1);
+            }
+            let t = start + shift - HZ;
+            g.tick = t;
+            prepare_rewind(&mut g, t);
+            g.patcher();
+            assert_eq!(g.players[&8].x, 1850.);
+            let t = start + alt - HZ;
+            g.tick = t;
+            g.players.get_mut(&8).unwrap().secondary = true;
+            g.patcher();
+            assert_eq!(g.players[&8].kit.active, t + 6 * HZ);
         }
     }
 

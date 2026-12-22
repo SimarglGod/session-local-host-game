@@ -494,6 +494,9 @@ impl Game {
                     } else if p.class == Some(5) {
                         p.refund_deploy_ability(self.tick, true, refund);
                         p.refund_deploy_ability(self.tick, false, refund);
+                    } else if p.class == Some(7) {
+                        p.refund_clinic_ability(self.tick, true, refund);
+                        p.refund_clinic_ability(self.tick, false, refund);
                     } else {
                         p.shift_until = p.shift_until.saturating_sub(refund);
                         p.secondary_until = p.secondary_until.saturating_sub(refund);
