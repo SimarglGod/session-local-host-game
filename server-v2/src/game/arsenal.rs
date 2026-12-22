@@ -49,12 +49,14 @@ impl Game {
             + auto.legend(11)
             + auto.legend(12)
             > 0;
-        let aura = has_drones.then(|| {
-            self.players
-                .values()
-                .find(|p| p.class == Some(2))
-                .map(|p| context::support_profile(p, false))
-        }).flatten();
+        let aura = has_drones
+            .then(|| {
+                self.players
+                    .values()
+                    .find(|p| p.class == Some(2))
+                    .map(|p| context::support_profile(p, false))
+            })
+            .flatten();
         let p = self.players.get_mut(&owner).unwrap();
         if p.skill(14) + p.legend(15) + p.legend(5) + p.skill(71) > 0 {
             p.control.automatic += (1. + 0.75 * p.skill(71) as f64)

@@ -65,9 +65,12 @@ impl AttackSupport {
     }
 
     fn controlled(e: &Enemy) -> Self {
-        Self::Controlled(e.signal.support.as_ref().map_or((0., 0.), |s| {
-            (s.aura.damage, s.clinic.tonic.damage)
-        }))
+        Self::Controlled(
+            e.signal
+                .support
+                .as_ref()
+                .map_or((0., 0.), |s| (s.aura.damage, s.clinic.tonic.damage)),
+        )
     }
 }
 

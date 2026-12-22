@@ -897,8 +897,12 @@ impl Game {
                 && !self.field.drones.is_empty()
                 && let Some(auto) = self.players.values_mut().find(|p| p.class == Some(1))
             {
-                for (slot, (drone, state)) in self.field.drones.iter()
-                    .zip(&mut auto.computer.drone_support).enumerate()
+                for (slot, (drone, state)) in self
+                    .field
+                    .drones
+                    .iter()
+                    .zip(&mut auto.computer.drone_support)
+                    .enumerate()
                 {
                     let tag = arsenal::drone_tag(slot);
                     if !s.healed.contains(&tag)
@@ -1055,8 +1059,12 @@ impl Game {
             if !self.field.drones.is_empty()
                 && let Some(auto) = self.players.values_mut().find(|p| p.class == Some(1))
             {
-                for (slot, (drone, state)) in self.field.drones.iter()
-                    .zip(&mut auto.computer.drone_support).enumerate()
+                for (slot, (drone, state)) in self
+                    .field
+                    .drones
+                    .iter()
+                    .zip(&mut auto.computer.drone_support)
+                    .enumerate()
                 {
                     if arsenal::drone_tag(slot) != target
                         && (drone.x - x).hypot(drone.y - y) <= 180.
@@ -1119,8 +1127,12 @@ impl Game {
                 if !self.field.drones.is_empty()
                     && let Some(auto) = self.players.values_mut().find(|p| p.class == Some(1))
                 {
-                    for (slot, (drone, state)) in self.field.drones.iter()
-                        .zip(&mut auto.computer.drone_support).enumerate()
+                    for (slot, (drone, state)) in self
+                        .field
+                        .drones
+                        .iter()
+                        .zip(&mut auto.computer.drone_support)
+                        .enumerate()
                     {
                         if arsenal::drone_tag(slot) != c.skip
                             && (drone.x - x).hypot(drone.y - y) <= c.radius + 16.
@@ -1859,7 +1871,13 @@ mod tests {
         assert_eq!(treated.damage, 0.1);
         assert_eq!(treated.rate, 0.1);
         assert_eq!(
-            (treated.regen, treated.armor, treated.speed, treated.haste, treated.reload),
+            (
+                treated.regen,
+                treated.armor,
+                treated.speed,
+                treated.haste,
+                treated.reload
+            ),
             (0., 0., 0., 0., 0.)
         );
         g.lab_level(1, 3, "context.wave.047", 1, false).unwrap();
@@ -1903,7 +1921,10 @@ mod tests {
             g.projectiles();
         }
         let trace = g.journal.trace.as_ref().unwrap();
-        let hits: Vec<_> = trace.iter().filter(|r| r["kind"] == "impact" && r["attack"] == "drone").collect();
+        let hits: Vec<_> = trace
+            .iter()
+            .filter(|r| r["kind"] == "impact" && r["attack"] == "drone")
+            .collect();
         assert_eq!(hits.len(), 13);
         for hit in hits {
             let projectile = hit["executor"].as_u64().unwrap() as u32;

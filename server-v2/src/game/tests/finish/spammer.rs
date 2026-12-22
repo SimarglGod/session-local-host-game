@@ -126,11 +126,7 @@ fn full_magazine_multi_barrels_repeats_and_both_reload_events() {
             g.step();
             let p = &g.players[&1];
             paid += previous - p.ammo;
-            let spawned: Vec<_> = g
-                .bullets
-                .iter()
-                .filter(|b| b.flight.start == t)
-                .collect();
+            let spawned: Vec<_> = g.bullets.iter().filter(|b| b.flight.start == t).collect();
             rounds += spawned.iter().filter(|b| b.kind == "bullet").count();
             shards += spawned.iter().filter(|b| b.kind == "shard").count();
             for b in spawned
