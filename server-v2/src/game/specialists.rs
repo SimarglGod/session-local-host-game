@@ -36,6 +36,9 @@ impl Control {
         self.upgrading = None;
     }
 }
+fn zero_mutation(value: &f32) -> bool {
+    *value == 0.
+}
 #[derive(Default, Serialize)]
 pub(super) struct Kit {
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -59,9 +62,13 @@ pub(super) struct Kit {
     pub anchor: Option<(f32, f32)>,
     pub hits: u32,
     pub mutations: u32,
+    #[serde(skip_serializing_if = "zero_mutation")]
     pub mutation_hp: f32,
+    #[serde(skip_serializing_if = "zero_mutation")]
     pub mutation_damage: f32,
+    #[serde(skip_serializing_if = "zero_mutation")]
     pub mutation_rate: f32,
+    #[serde(skip_serializing_if = "zero_mutation")]
     pub mutation_haste: f32,
     pub speed: f32,
     pub regen: f32,
