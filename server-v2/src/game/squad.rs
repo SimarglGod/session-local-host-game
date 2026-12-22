@@ -184,7 +184,11 @@ fn full_army_mass_creation_replaces_exactly_four_regular_ids_without_death() {
             .all(|id| g.field.units.iter().any(|u| u.id == *id))
     );
     assert_eq!(
-        g.journal.events.iter().filter(|e| e.kind == "placed").count(),
+        g.journal
+            .events
+            .iter()
+            .filter(|e| e.kind == "placed")
+            .count(),
         9
     );
     assert!(
