@@ -1814,6 +1814,233 @@ mod tests {
     }
 
     #[test]
+    fn pusher_collision_stun_probability_and_neighbor_attraction_use_real_impulses() {
+        for rank in [0, 1, 3, 5] {
+            let mut g = crate::game::tests::room("campus", Mode::Sandbox, 7);
+            g.enemies.clear();
+            g.map.rects.clear();
+            g.lab_level(1, 7, "pusher.wave.031", 1, false).unwrap();
+            if rank > 0 {
+                g.lab_level(1, 7, "pusher.wave.033", rank, false).unwrap();
+            }
+            let mut stunned = 0;
+            for t in 1..=500 {
+                g.enemies.clear();
+                g.spawn("reptiloid", [2000., 2050.]).unwrap();
+                g.spawn("reptiloid", [2040., 2050.]).unwrap();
+                let a = g.enemies[0].r;
+                let b = g.enemies[1].r;
+                g.enemies[1].x = 2001. + a + b;
+                for e in &mut g.enemies {
+                    e.hp = 10000.;
+                }
+                let id = g.enemies[0].id;
+                let force = Impulse {
+                    vx: 190.,
+                    vy: 0.,
+                    source: 10000 + t,
+                    end: t + HZ / 2,
+                    previous: id,
+                };
+                let p = g.players.get_mut(&7).unwrap();
+                p.physics.forces.insert(id, force);
+                g.tick = t;
+                g.pusher();
+                for e in &g.enemies {
+                    assert_eq!(e.hp, 9980.);
+                    if e.status.stun > t {
+                        stunned += 1;
+                        assert_eq!(e.status.stun, t + HZ / 3);
+                    }
+                }
+            }
+            assert!((stunned as f32 / 1000. - 0.1 * rank as f32).abs() < 0.05);
+        }
+        for learned in [false, true] {
+            let mut g = crate::game::tests::room("campus", Mode::Sandbox, 7);
+            g.enemies.clear();
+            g.map.rects.clear();
+            g.lab_level(1, 7, "pusher.wave.026", 1, false).unwrap();
+            if learned {
+                g.lab_level(1, 7, "pusher.wave.038", 1, false).unwrap();
+            }
+            for x in [2010., 2140., 2400.] {
+                g.spawn("reptiloid", [x, 2050.]).unwrap();
+                g.enemies.last_mut().unwrap().hp = 10000.;
+            }
+            g.tick = 1;
+            let w = Front::new(10000, 7, [2000., 2050.], 0., 1, 40.);
+            g.field.fronts.push(w);
+            g.pusher();
+            assert_eq!(g.enemies[1].x < 2140., learned);
+            assert_eq!(g.enemies[2].x, 2400.);
+        }
+    }
+
+    #[test]
+    fn pusher_slow_and_resonance_damage_apply_to_movement_and_allied_hits() {
+        for rank in [0, 1, 3, 5] {
+            let mut g = crate::game::tests::room("campus", Mode::Sandbox, 7);
+            g.enemies.clear();
+            g.map.rects.clear();
+            for id in [39, 41] {
+                if rank > 0 {
+                    let key = format!("pusher.wave.{id:03}");
+                    g.lab_level(1, 7, &key, rank, false).unwrap();
+                }
+            }
+            g.spawn("reptiloid", [2000., 2050.]).unwrap();
+            g.enemies[0].hp = 10000.;
+            g.tick = 1;
+            let w = Front::new(10000, 7, [2000., 2050.], 0., 1, 40.);
+            g.field.fronts.push(w);
+            g.pusher();
+            let e = &g.enemies[0];
+            let expiry = if rank > 0 { 1 + 2 * HZ } else { 0 };
+            assert_eq!(e.status.slow_until, expiry);
+            let expected = 1. - 0.1 * rank as f32;
+            assert!((e.status.speed(2) - expected).abs() < 0.001);
+            assert_eq!(e.status.speed(1 + 2 * HZ), 1.);
+            let hp = e.hp;
+            g.enemies[0].impact(1, 2, 100., &mut g.journal);
+            assert!((hp - g.enemies[0].hp - 100. * (1. + 0.1 * rank as f32)).abs() < 0.001);
+            g.field.fronts.clear();
+            g.tick = 1 + 12 * HZ;
+            g.pusher();
+            let hp = g.enemies[0].hp;
+            g.enemies[0].impact(g.tick, 2, 100., &mut g.journal);
+            assert_eq!(hp - g.enemies[0].hp, 100.);
+        }
+    }
+
+    #[test]
+    fn pusher_rift_shield_rank_and_recharge_are_measured_at_real_hits() {
+        for rank in [0, 1, 3, 5] {
+            let mut g = crate::game::tests::room("campus", Mode::Sandbox, 7);
+            g.enemies.clear();
+            g.map.rects.clear();
+            for id in [42, 45] {
+                if rank > 0 {
+                    let key = format!("pusher.wave.{id:03}");
+                    g.lab_level(1, 7, &key, rank, false).unwrap();
+                }
+            }
+            g.spawn("reptiloid", [2000., 2050.]).unwrap();
+            g.enemies[0].hp = 10000.;
+            g.enemies[0].max_hp = 10000.;
+            let id = g.enemies[0].id;
+            g.field.resonance.insert(id, (7, 12 * HZ));
+            g.players.get_mut(&7).unwrap().charges = vec![193, 205];
+            g.tick = 1;
+            let w = Front::new(10000, 7, [2000., 2050.], 0., 1, 40.);
+            g.field.fronts.push(w);
+            g.pusher();
+            let due = 193 - (6.4 * rank as f32).round() as u32;
+            assert_eq!(g.players[&7].charges, vec![due, 205]);
+            g.field.fronts.clear();
+            g.field.rifts.clear();
+            let disk = Disk {
+                x: 2000.,
+                y: 2050.,
+                r: 100.,
+            };
+            Rift::insert(&mut g.field.rifts, disk, 7);
+            g.enemies[0].protection.shield = 100.;
+            let hp = g.enemies[0].hp;
+            g.tick = 2;
+            g.pusher();
+            assert_eq!(g.enemies[0].hp, hp);
+            let expected = 30. / HZ as f32 * (1. + 0.5 * rank as f32);
+            assert!((100. - g.enemies[0].protection.shield - expected).abs() < 0.001);
+            assert_eq!(g.players[&7].charges, vec![due, 205]);
+        }
+    }
+
+    #[test]
+    fn pusher_charge_saving_and_kill_refunds_process_actual_attacks() {
+        for rank in [0, 1, 3, 5] {
+            let mut g = crate::game::tests::room("campus", Mode::Sandbox, 7);
+            g.enemies.clear();
+            g.map.rects.clear();
+            if rank > 0 {
+                g.lab_level(1, 7, "pusher.wave.044", rank, false).unwrap();
+            }
+            let mut saved = 0;
+            for t in 1..=1000 {
+                let p = g.players.get_mut(&7).unwrap();
+                p.control.press = true;
+                p.control.cadence = 0.;
+                p.charges.clear();
+                g.tick = t;
+                g.field.fronts.clear();
+                g.pusher();
+                assert_eq!(g.field.fronts.len(), 1);
+                saved += usize::from(g.players[&7].charges.is_empty());
+            }
+            assert!((saved as f32 / 1000. - 0.1 * rank as f32).abs() < 0.05);
+        }
+        for rank in [0, 1, 2, 3] {
+            let mut g = crate::game::tests::room("campus", Mode::Sandbox, 7);
+            g.enemies.clear();
+            g.map.rects.clear();
+            if rank > 0 {
+                g.lab_level(1, 7, "pusher.wave.046", rank, false).unwrap();
+            }
+            g.players.get_mut(&7).unwrap().charges = vec![193, 194, 195, 196];
+            for t in 1..=10 {
+                g.enemies.clear();
+                g.spawn("reptiloid", [2000., 2050.]).unwrap();
+                g.enemies[0].hp = 1.;
+                g.field.fronts.clear();
+                let w = Front::new(10000 + t, 7, [2000., 2050.], 0., t, 40.);
+                g.field.fronts.push(w);
+                g.tick = t;
+                g.pusher();
+                assert_eq!(g.enemies[0].hp, 0.);
+                g.after_combat();
+                let expected = if t < 10 { 4 } else { 4 - rank as usize };
+                assert_eq!(g.players[&7].charges.len(), expected);
+            }
+        }
+    }
+
+    #[test]
+    fn pusher_last_charge_and_extra_reserve_do_not_recur() {
+        for learned in [false, true] {
+            let mut g = crate::game::tests::room("campus", Mode::Sandbox, 7);
+            g.enemies.clear();
+            g.map.rects.clear();
+            if learned {
+                g.lab_level(1, 7, "pusher.wave.047", 1, false).unwrap();
+                g.lab_level(1, 7, "pusher.wave.048", 1, false).unwrap();
+            }
+            let p = g.players.get_mut(&7).unwrap();
+            p.charges = vec![193, 194, 195];
+            p.control.press = true;
+            g.tick = 1;
+            g.pusher();
+            assert_eq!(g.field.fronts.len(), if learned { 4 } else { 1 });
+            let p = g.players.get_mut(&7).unwrap();
+            p.control.press = false;
+            p.charges.sort_unstable();
+            g.field.fronts.clear();
+            g.tick = 195;
+            g.pusher();
+            let p = g.players.get_mut(&7).unwrap();
+            assert_eq!(p.kit.stock, if learned { 5 } else { 4 });
+            p.control.press = true;
+            g.tick += 1;
+            g.pusher();
+            let p = g.players.get_mut(&7).unwrap();
+            assert_eq!(p.charges.len(), usize::from(!learned));
+            p.control.press = false;
+            g.tick += 1;
+            g.pusher();
+            assert_eq!(g.players[&7].kit.stock, if learned { 4 } else { 3 });
+        }
+    }
+
+    #[test]
     fn pusher_wave_cards_schedule_each_extra_front_for_one_charge() {
         let cases = [
             ("pusher.wave.001", 1),
