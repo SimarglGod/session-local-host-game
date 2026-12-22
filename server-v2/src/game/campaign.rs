@@ -170,13 +170,13 @@ impl Game {
             armor: profiles::armor(t.key),
             ..Default::default()
         };
-        if t.key == "imaginary" {
+        if matches!(t.key, "imaginary" | "phantom") {
             motion.brain.initialize_imaginary(self.tick, point);
         } else if t.key == "dbtwins" {
             motion.brain.initialize_twin(self.tick);
         }
         self.enemies.push(Enemy {
-            spectral: t.key == "imaginary",
+            spectral: matches!(t.key, "imaginary" | "phantom"),
             signal: Default::default(),
             status: Default::default(),
             motion,

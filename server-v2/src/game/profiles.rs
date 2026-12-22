@@ -73,6 +73,9 @@ pub(super) struct Brain {
     network_at: u32,
     network_echo_at: u32,
     network_echo_angle: f32,
+    burst_left: u32,
+    burst_at: u32,
+    noise_speed: f32,
     network_buff: u32,
     network_power: f32,
     network_haste: f32,
@@ -121,9 +124,16 @@ impl Brain {
         let config = &profiles()["imaginary"];
         now.saturating_sub(self.born).saturating_sub(1) / ticks(config.n("period", 2.4)) % 2 == 0
     }
+    pub(super) fn phantom_phased(&self, now: u32) -> bool {
+        let period = ticks(profiles()["phantom"].n("period", 2.6));
+        now.saturating_sub(self.born).saturating_sub(1) / period % 2 == 0
+    }
 }
 pub(super) fn imaginary_resistance() -> f32 {
     profiles()["imaginary"].n("resist", 0.5)
+}
+pub(super) fn phantom_resistance() -> f32 {
+    profiles()["phantom"].n("resist", 0.3)
 }
 #[derive(Default)]
 struct Variance {
@@ -726,8 +736,10 @@ impl Game {
             };
             let b = &mut e.motion.brain;
             let imaginary = e.art == "imaginary";
-            let imaginary_phased = imaginary && b.imaginary_phased(now);
-            if imaginary {
+            let phantom = e.art == "phantom";
+            let imaginary_phased = imaginary && b.imaginary_phased(now)
+                || phantom && b.phantom_phased(now);
+            if imaginary || phantom {
                 if e.spectral != imaginary_phased {
                     b.detour = false;
                     b.velocity = [0.; 2];
@@ -987,11 +999,17 @@ impl Game {
             let graph = e.art == "graph" || graph_node;
             let keep = t.n("keep", 0.);
             let twin = matches!(e.art, "dbtwins" | "dbtwin_pair");
-            let hold = row || variable || infinite || matrix || e.art == "graph" || twin;
+            let hold = row
+                || variable
+                || infinite
+                || matrix
+                || e.art == "graph"
+                || twin
+                || matches!(e.art, "impulse" | "harmonic" | "filter" | "relay" | "phantom");
             let (near, far) = if twin {
                 (t.n("rmin", 230.), t.n("rmax", 430.))
             } else if hold {
-                let tolerance = if infinite {
+                let tolerance = if infinite || e.art == "impulse" || phantom {
                     70.
                 } else if matrix {
                     110.
@@ -1021,6 +1039,9 @@ impl Game {
                 b.velocity = [0.; 2];
                 b.detour = false;
             }
+            if phantom && imaginary_phased {
+                stride *= t.n("spd_mul", 1.3);
+            }
             if integral {
                 stride *= 0.75;
             }
@@ -1029,7 +1050,9 @@ impl Game {
                 b.detour = false;
             }
             let side = if e.id % 2 == 0 { 1. } else { -1. };
-            if imaginary && !imaginary_phased {
+            if phantom && imaginary_phased {
+                // In the spectral phase it can traverse walls but cannot attack.
+            } else if imaginary && !imaginary_phased {
                 if d < 220. {
                     angle += TAU / 2.;
                 } else {
@@ -1145,6 +1168,19 @@ impl Game {
                         aim + rand::Rng::random_range(&mut self.discharge_rng, -spread..=spread);
                 }
                 angle = b.steer_angle;
+            } else if e.art == "whitenoise" {
+                if now >= b.steer_at {
+                    let period = t.n("turn_t", 0.45);
+                    b.steer_at = now
+                        + ticks(rand::Rng::random_range(
+                            &mut self.discharge_rng,
+                            period..period * 1.9,
+                        ));
+                    b.steer_angle = rand::Rng::random_range(&mut self.discharge_rng, 0.0..TAU);
+                    b.noise_speed = rand::Rng::random_range(&mut self.discharge_rng, 0.5..1.35);
+                }
+                angle = b.steer_angle;
+                stride *= b.noise_speed;
             } else if matches!(e.art, "bug" | "dbrow" | "function") {
                 angle += match e.art {
                     "function" => (age as f32 / 64.).sin() * 1.25,
@@ -1318,7 +1354,13 @@ impl Game {
                         }
                     } else if !router && shot.kind != "hostile" {
                         // Entering another pulse cannot keep halving the same projectile.
-                        shot.flight.firewall_factor = t.n("weaken", 0.5);
+                        let factor = t.n("weaken", 0.5);
+                        let old = shot.flight.firewall_factor;
+                        shot.flight.firewall_factor = if old > 0. {
+                            old.min(factor)
+                        } else {
+                            factor
+                        };
                     }
                 }
                 self.field.lines.push(specialists::Line {
@@ -1333,6 +1375,93 @@ impl Game {
                     },
                     until: b.network_at,
                 });
+            }
+            if e.art == "filter" && now >= b.network_at {
+                let radius = t.n("rad", 165.);
+                let factor = t.n("weaken", 0.6);
+                b.network_at = now + ticks(t.n("iv", 0.25));
+                let mut absorbed = Vec::new();
+                for shot in self.bullets.iter_mut().rev().filter(|shot| {
+                    shot.kind != "hostile"
+                        && (shot.x - e.x).powi(2) + (shot.y - e.y).powi(2) < radius * radius
+                }) {
+                    let old = shot.flight.firewall_factor;
+                    shot.flight.firewall_factor = if old > 0. {
+                        old.min(factor)
+                    } else {
+                        factor
+                    };
+                    if absorbed.len() < t.n("absorb", 1.) as usize {
+                        absorbed.push(shot.id);
+                    }
+                }
+                if !absorbed.is_empty() {
+                    self.bullets.retain(|shot| !absorbed.contains(&shot.id));
+                }
+                self.field.lines.push(specialists::Line {
+                    source: Some(e.id),
+                    start: pos,
+                    end: pos,
+                    width: radius,
+                    kind: "dsp_filter",
+                    until: b.network_at,
+                });
+            }
+            if e.art == "relay" && now >= b.network_at {
+                b.network_at = now + ticks(t.n("iv", 0.45));
+                let radius = t.n("rad", 230.);
+                let stride = (self.bullets.len() / 300).max(1);
+                let mut copies = Vec::new();
+                for shot in self
+                    .bullets
+                    .iter()
+                    .step_by(stride)
+                    .filter(|shot| {
+                        shot.kind == "hostile"
+                            && shot.owner != e.id
+                            && now < shot.expires
+                            && (shot.x - e.x).powi(2) + (shot.y - e.y).powi(2) < radius * radius
+                    })
+                    .take(t.n("n", 2.) as usize)
+                {
+                    let sign = if shot.id % 2 == 1 { 1. } else { -1. };
+                    let angle = shot.vy.atan2(shot.vx) + t.n("turn", 0.9) * sign;
+                    let speed = shot.vx.hypot(shot.vy) * t.n("mul", 1.05);
+                    let raw = if shot.flight.power > 0. {
+                        shot.flight.power
+                    } else {
+                        12.
+                    };
+                    self.next += 1;
+                    copies.push(Bullet {
+                        id: self.next,
+                        owner: e.id,
+                        kind: "hostile",
+                        x: shot.x,
+                        y: shot.y,
+                        r: shot.r,
+                        vx: speed * angle.cos(),
+                        vy: speed * angle.sin(),
+                        expires: now + (((shot.expires - now) as f32 * 0.8) as u32).max(1),
+                        ignore: None,
+                        flight: spam::Flight {
+                            power: raw * t.n("dmg_mul", 0.8),
+                            start: now,
+                            ..Default::default()
+                        },
+                    });
+                }
+                if !copies.is_empty() {
+                    self.bullets.extend(copies);
+                    self.field.lines.push(specialists::Line {
+                        source: Some(e.id),
+                        start: pos,
+                        end: pos,
+                        width: radius,
+                        kind: "dsp_relay",
+                        until: now + HZ / 4,
+                    });
+                }
             }
             if variable {
                 let elapsed = now - *b.variance.start.get_or_insert(now);
@@ -1456,7 +1585,7 @@ impl Game {
                     "many" => now + ticks(t.n("cd", 4.2)),
                     // Legacy starts after 0.5–1s, then uses the full period.
                     "series" | "series2" => now + HZ / 2 + e.id.wrapping_mul(13) % (HZ / 2),
-                    "acsource" | "discharge" | "dbtwins" | "dbtwin_pair" => now,
+                    "acsource" | "discharge" | "dbtwins" | "dbtwin_pair" | "impulse" => now,
                     _ => now + ticks(t.n("cd", 1.5) * 0.45),
                 };
             }
@@ -1572,12 +1701,41 @@ impl Game {
                     });
                 }
             }
+            if e.art == "impulse" && b.burst_left > 0 && now >= b.burst_at {
+                let angle = aim + rand::Rng::random_range(&mut self.discharge_rng, -0.05..0.05);
+                let speed = t.n("pspd", 330.);
+                self.next += 1;
+                self.bullets.push(Bullet {
+                    id: self.next,
+                    owner: e.id,
+                    kind: "hostile",
+                    r: 7.,
+                    x: e.x,
+                    y: e.y,
+                    vx: speed * angle.cos(),
+                    vy: speed * angle.sin(),
+                    expires: now + ticks(2.6),
+                    ignore: None,
+                    flight: spam::Flight {
+                        power: t.dmg * 0.5 * (1. + network.0),
+                        start: now,
+                        ..Default::default()
+                    },
+                });
+                b.burst_left -= 1;
+                b.burst_at = now + ticks(t.n("gap", 0.11));
+                if b.burst_left == 0 {
+                    b.cast = b.burst_at + e.condition.interval(now, ticks(t.n("cycle", 1.5)));
+                }
+            }
             let twin_beat =
                 !twin || forced || age.saturating_sub(1) % ticks(t.n("period", 2.8)) == 0;
             if !variable
                 && !element
                 && twin_beat
-                && !matches!(e.art, "inductor" | "ancient" | "dbadmin")
+                && !matches!(e.art, "inductor" | "ancient" | "dbadmin" | "filter" | "relay")
+                && !(phantom && imaginary_phased)
+                && !(e.art == "impulse" && b.burst_left > 0)
                 && (b.pulse != 0
                     || now >= b.cast
                         && (!forced || !b.fired)
@@ -2033,7 +2191,49 @@ impl Game {
                         zone(x, y);
                         volley(1, 0., 300., 0.);
                     }
-                    "impulse" | "techz" => volley(
+                    "impulse" => {
+                        volley(
+                            1,
+                            0.,
+                            t.n("pspd", 330.),
+                            rand::Rng::random_range(&mut self.discharge_rng, -0.05..0.05),
+                        );
+                        b.burst_left = t.n("n", 3.) as u32 - 1;
+                        b.burst_at = now + ticks(t.n("gap", 0.11));
+                    }
+                    "harmonic" => {
+                        if self.map.beam_length(pos, aim, d, 2.) >= d {
+                            b.phase += t.n("phase", 0.7);
+                            volley(
+                                t.n("n", 4.) as usize,
+                                t.n("spread", 0.16),
+                                t.n("pspd", 250.),
+                                b.phase.sin() * t.n("amp", 0.6),
+                            );
+                        }
+                    }
+                    "whitenoise" => {
+                        let n = t.n("n", 6.) as usize;
+                        let base = rand::Rng::random_range(&mut self.discharge_rng, 0.0..TAU);
+                        let spread = t.n("spread", 0.9);
+                        for j in 0..n {
+                            let jitter = rand::Rng::random_range(&mut self.discharge_rng, -spread..spread);
+                            let angle = base + j as f32 * TAU / n as f32 + jitter;
+                            let speed = t.n("pspd", 280.)
+                                * rand::Rng::random_range(&mut self.discharge_rng, 0.7..1.3);
+                            volley(1, 0., speed, angle - shot_aim);
+                        }
+                        let delay = t.n("cd", 1.25)
+                            * rand::Rng::random_range(&mut self.discharge_rng, 0.8..1.25);
+                        let period = e.condition.interval(now, ticks(delay));
+                        b.cast = now + e.status.attack_interval(now, period);
+                    }
+                    "phantom" => {
+                        if self.map.beam_length(pos, aim, d, 2.) >= d {
+                            volley(3, 0.18, t.n("pspd", 300.), 0.);
+                        }
+                    }
+                    "techz" => volley(
                         t.n("n", t.n("burst", 3.)) as usize,
                         0.065,
                         t.n("pspd", 230.),
@@ -2067,11 +2267,24 @@ impl Game {
                         "nswitch" => (7., 2.6, 0.5),
                         "nping" => (7., 2.4, 0.5),
                         "dbindex" => (7., 2.6, 0.7),
+                        "impulse" => (7., 2.6, 0.5),
+                        "harmonic" => (7., 3., 0.55),
+                        "phantom" => (8., 2.6, 0.6),
+                        "whitenoise" => (
+                            7.,
+                            3.,
+                            rand::Rng::random_range(&mut self.discharge_rng, 0.5..0.9),
+                        ),
                         _ => continue,
                     };
                     shot.r = radius;
                     shot.expires = now + ticks(life);
                     shot.flight.power *= factor;
+                    if e.art == "harmonic" {
+                        // This profile uses the same authored lateral amplitude,
+                        // frequency and forward speed as AC Source.
+                        shot.flight.ac = true;
+                    }
                     if e.art == "ntcp" {
                         shot.flight.hostile_homing = t.n("turn", 3.4);
                         shot.flight.hostile_target = b.intercept;
@@ -2117,7 +2330,13 @@ impl Game {
                 }
                 angle = b.rush[0];
                 stride = t.n("hop_spd", t.n("dash_spd", stride * t.n("dash_mul", 2.3)));
-            } else if gap <= 1. && near == 0. && !ghost && !element && !imaginary {
+            } else if gap <= 1.
+                && near == 0.
+                && !ghost
+                && !element
+                && !imaginary
+                && e.art != "whitenoise"
+            {
                 continue;
             }
             // A failed straight step must not alternate with a successful step back
@@ -2198,7 +2417,9 @@ impl Game {
             if ghost || self.map.free(nx, ny, e.r) {
                 e.x = nx.clamp(e.r, self.map.w - e.r);
                 e.y = ny.clamp(e.r, self.map.h - e.r);
-                if imaginary && (!imaginary_phased || self.map.free(e.x, e.y, e.r)) {
+                if (imaginary || phantom)
+                    && (!imaginary_phased || self.map.free(e.x, e.y, e.r))
+                {
                     b.imaginary_ground = [e.x, e.y];
                 }
             }

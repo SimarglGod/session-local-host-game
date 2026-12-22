@@ -288,6 +288,12 @@ const Scene = (() => {
         }
         continue;
       }
+      if(l.kind==='dsp_filter'||l.kind==='dsp_relay'){
+        const [x,y]=l.start;
+        if(Math.hypot(x-me.x,y-me.y)<=reach+l.width)
+          sprite('ring',x,y,l.width*128/61,l.kind==='dsp_filter'?'#86b6de':'#9be7ff',0.64);
+        continue;
+      }
       if(l.kind==='network_router'||l.kind==='network_firewall'||l.kind==='network_dhcp'){
         const [x,y]=l.start,router=l.kind==='network_router';
         if(Math.hypot(x-me.x,y-me.y)<=reach+l.width)

@@ -332,6 +332,221 @@ fn network_worm_prefers_live_infrastructure_and_bites_only_in_contact() {
 }
 
 #[test]
+fn impulse_fires_three_separated_rounds_before_its_regular_pause() {
+    let mut g = lab("impulse");
+    g.map.rects.clear();
+    g.enemies[0].x = 1800.;
+    g.enemies[0].y = 2050.;
+    g.players.get_mut(&1).unwrap().spawn([2160., 2050.]);
+    let gap = (0.11 * HZ as f32).ceil() as u32;
+    let next = 1 + 3 * gap + (1.5 * HZ as f32).ceil() as u32;
+    for t in 1..=next {
+        g.tick = t;
+        g.act_mobs();
+        let wanted = if t < 1 + gap {
+            1
+        } else if t < 1 + 2 * gap {
+            2
+        } else if t < next {
+            3
+        } else {
+            4
+        };
+        assert_eq!(g.bullets.len(), wanted, "at {t}");
+    }
+    for b in &g.bullets {
+        assert!((b.vx.hypot(b.vy) - 330.).abs() < 0.001);
+        assert_eq!(b.flight.power, 4.5);
+    }
+}
+
+#[test]
+fn harmonic_rounds_follow_actual_sine_displacement() {
+    let mut g = lab("harmonic");
+    g.map.rects.clear();
+    g.enemies[0].x = 1800.;
+    g.enemies[0].y = 2050.;
+    g.players.get_mut(&1).unwrap().spawn([2160., 2050.]);
+    g.scenario.as_mut().unwrap().attack = Some(0);
+    g.tick = 1;
+    g.act_mobs();
+    assert_eq!(g.bullets.len(), 4);
+    let b = &g.bullets[0];
+    assert!(b.flight.ac);
+    assert!((b.flight.power - 5.5).abs() < 0.001);
+    let start = [b.x, b.y];
+    let (vx, vy) = (b.vx / 250., b.vy / 250.);
+    let id = b.id;
+    for t in 2..=10 {
+        g.tick = t;
+        g.projectiles();
+        let b = g.bullets.iter().find(|b| b.id == id).unwrap();
+        let perpendicular = -(b.x - start[0]) * vy + (b.y - start[1]) * vx;
+        let expected = 26. * ((t - 1) as f32 * std::f32::consts::TAU * 0.55 / HZ as f32).sin();
+        assert!((perpendicular - expected).abs() < 0.002);
+    }
+}
+
+#[test]
+fn filter_removes_one_round_per_pulse_and_weakens_real_remaining_impact() {
+    let mut g = lab("filter");
+    g.map.rects.clear();
+    g.enemies[0].x = 1800.;
+    g.enemies[0].y = 2050.;
+    g.players.get_mut(&1).unwrap().spawn([2150., 2300.]);
+    g.scenario.as_mut().unwrap().attack = Some(0);
+    g.spawn("reptiloid", [2140., 2050.]).unwrap();
+    g.enemies[1].hp = 10000.;
+    for i in 0..5 {
+        g.bullets.push(Bullet {
+            id: 10000 + i,
+            owner: 1,
+            kind: "bullet",
+            x: if i == 4 { 2200. } else { 1900. },
+            y: 2050.,
+            r: 5.,
+            vx: 760.,
+            vy: 0.,
+            expires: 3 * HZ,
+            ignore: None,
+            flight: Default::default(),
+        });
+    }
+    for t in [1, 17] {
+        g.tick = t;
+        g.act_mobs();
+    }
+    assert_eq!(g.bullets.len(), 3);
+    assert_eq!(g.bullets[0].flight.firewall_factor, 0.6);
+    assert_eq!(g.bullets[1].flight.firewall_factor, 0.6);
+    assert_eq!(g.bullets[2].flight.firewall_factor, 0.);
+    assert!(g.field.lines.iter().any(|l| l.kind == "dsp_filter"));
+    g.bullets.retain(|b| b.id == 10000);
+    g.spatial.rebuild(&g.enemies);
+    for t in 18..=44 {
+        g.tick = t;
+        g.projectiles();
+    }
+    assert!(g.bullets.is_empty());
+    assert_eq!(10000. - g.enemies[1].hp, 6.);
+}
+
+#[test]
+fn white_noise_has_seeded_random_motion_and_a_real_radial_volley() {
+    fn run() -> (Vec<[f32; 2]>, Vec<[f32; 2]>) {
+        let mut g = lab("whitenoise");
+        g.map.rects.clear();
+        g.enemies[0].x = 1800.;
+        g.enemies[0].y = 2050.;
+        g.players.get_mut(&1).unwrap().spawn([2300., 2050.]);
+        g.scenario.as_mut().unwrap().attack = Some(0);
+        g.tick = 1;
+        g.act_mobs();
+        assert_eq!(g.bullets.len(), 6);
+        for b in &g.bullets {
+            assert!((196. - 0.001..=364. + 0.001).contains(&b.vx.hypot(b.vy)));
+            assert!((6. - 0.001..=10.8 + 0.001).contains(&b.flight.power));
+        }
+        let velocities: Vec<_> = g.bullets.iter().map(|b| [b.vx, b.vy]).collect();
+        assert!(velocities.iter().any(|v| v[0] < 0.) && velocities.iter().any(|v| v[0] > 0.));
+        let mut positions = vec![[g.enemies[0].x, g.enemies[0].y]];
+        for t in 2..=128 {
+            g.tick = t;
+            g.act_mobs();
+            if t % 16 == 0 {
+                positions.push([g.enemies[0].x, g.enemies[0].y]);
+            }
+        }
+        assert!(positions.windows(3).any(|p| {
+            let a = [p[1][0] - p[0][0], p[1][1] - p[0][1]];
+            let b = [p[2][0] - p[1][0], p[2][1] - p[1][1]];
+            (a[0] * b[1] - a[1] * b[0]).abs() > 5.
+        }));
+        (velocities, positions)
+    }
+    assert_eq!(run(), run());
+}
+
+#[test]
+fn phantom_crosses_wall_in_phase_resists_damage_then_casts_only_solid() {
+    let mut g = lab("phantom");
+    g.map.rects.clear();
+    g.enemies[0].x = 1800.;
+    g.enemies[0].y = 2050.;
+    g.enemies[0].hp = 10000.;
+    g.players.get_mut(&1).unwrap().spawn([2160., 2050.]);
+    g.scenario.as_mut().unwrap().attack = Some(0);
+    let c = g.map.cell;
+    g.map.rects.push([1850. / c, 1800. / c, 20. / c, 500. / c]);
+    let period = (2.6 * HZ as f32).ceil() as u32;
+    g.tick = 1;
+    g.act_mobs();
+    assert!(g.enemies[0].spectral);
+    g.enemies[0].impact(1, 1, 100., &mut g.journal);
+    assert_eq!(10000. - g.enemies[0].hp, 70.);
+    for t in 2..=period {
+        g.tick = t;
+        g.act_mobs();
+        assert!(g.enemies[0].spectral);
+        assert!(g.bullets.is_empty());
+    }
+    assert!(g.enemies[0].x > 1870.);
+    g.tick = period + 1;
+    g.act_mobs();
+    assert!(!g.enemies[0].spectral);
+    assert!(g.map.free(g.enemies[0].x, g.enemies[0].y, g.enemies[0].r));
+    let before = g.enemies[0].hp;
+    g.enemies[0].impact(g.tick, 1, 100., &mut g.journal);
+    assert_eq!(before - g.enemies[0].hp, 100.);
+    assert_eq!(g.bullets.len(), 3);
+}
+
+#[test]
+fn relay_reissues_two_nearby_hostile_rounds_without_replacing_originals() {
+    let mut g = lab("relay");
+    g.map.rects.clear();
+    g.enemies[0].x = 1800.;
+    g.enemies[0].y = 2050.;
+    g.players.get_mut(&1).unwrap().spawn([2160., 2050.]);
+    for i in 0..3 {
+        g.bullets.push(Bullet {
+            id: 10000 + i,
+            owner: 999,
+            kind: "hostile",
+            x: 1800. + 10. * i as f32,
+            y: 2050.,
+            r: 5.,
+            vx: 200.,
+            vy: 0.,
+            expires: 100,
+            ignore: None,
+            flight: spam::Flight {
+                power: 10.,
+                ..Default::default()
+            },
+        });
+    }
+    g.tick = 1;
+    g.act_mobs();
+    assert_eq!(g.bullets.len(), 5);
+    let source = g.enemies[0].id;
+    for (i, b) in g.bullets[3..].iter().enumerate() {
+        assert_eq!(b.owner, source);
+        assert!((b.vx.hypot(b.vy) - 210.).abs() < 0.001);
+        assert!((b.vy.atan2(b.vx) - if i == 0 { -0.9 } else { 0.9 }).abs() < 0.001);
+        assert_eq!(b.flight.power, 8.);
+        assert_eq!(b.expires, 1 + (99. * 0.8) as u32);
+    }
+    assert_eq!(
+        g.bullets[..3]
+            .iter()
+            .filter(|b| b.owner == 999 && b.vx == 200.)
+            .count(),
+        3
+    );
+}
+
+#[test]
 fn roster_in_sandbox() {
     let mut g = room("campus", Mode::Sandbox, 2);
     assert_eq!(g.command(2, g.session, case("many")), Err("host_only"));

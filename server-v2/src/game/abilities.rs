@@ -152,6 +152,7 @@ impl Enemy {
             "imaginary" if self.motion.brain.imaginary_phased(now) => {
                 profiles::imaginary_resistance()
             }
+            "phantom" if self.motion.brain.phantom_phased(now) => profiles::phantom_resistance(),
             "matrix" if self.motion.brain.matrix_links > 0 => profiles::matrix_resistance(),
             _ => 0.,
         };
