@@ -1784,10 +1784,13 @@ mod tests {
             for card in [9, 10, 11, 17, 18, 19] {
                 patcher_card(&mut g, card, 1);
             }
-            g.lab_level(1, 2, "autocomplete.wave.041", 1, false).unwrap();
-            g.lab_level(1, 2, "autocomplete.wave.052", 1, false).unwrap();
+            g.lab_level(1, 2, "autocomplete.wave.041", 1, false)
+                .unwrap();
+            g.lab_level(1, 2, "autocomplete.wave.052", 1, false)
+                .unwrap();
             if missile {
-                g.lab_level(1, 2, "autocomplete.boss.008", 1, false).unwrap();
+                g.lab_level(1, 2, "autocomplete.boss.008", 1, false)
+                    .unwrap();
             }
             g.lab_level(1, 3, "context.wave.047", 1, false).unwrap();
             g.lab_level(1, 3, "context.wave.051", 1, false).unwrap();

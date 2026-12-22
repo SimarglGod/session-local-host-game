@@ -143,8 +143,14 @@ impl Game {
             state.aura = aura;
             if now % HZ == 0 {
                 let gain = combat::heal(&mut e.hp, e.max_hp, aura.regen);
-                self.journal
-                    .credit_heal(provider, provider, e.id, "controlled", "aura_regen", gain);
+                self.journal.credit_heal(
+                    provider,
+                    provider,
+                    e.id,
+                    "controlled",
+                    "aura_regen",
+                    gain,
+                );
             }
             if now % (3 * HZ) == 0 {
                 state

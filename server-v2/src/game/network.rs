@@ -500,14 +500,18 @@ impl Game {
             if e.signal.next > now {
                 continue;
             }
-            let (aura, tonic) = e.signal.support.as_ref().map_or((0., 0.), |s| {
-                (s.aura.damage, s.clinic.tonic.damage)
-            });
-            let rate = e.signal.support.as_ref().map_or(0., |s| {
-                s.aura.rate + s.clinic.tonic.rate
-            });
-            e.signal.next = now
-                + (HZ as f32 / (1. + 0.25 * p.skill(49) as f32 + rate)).ceil() as u32;
+            let (aura, tonic) = e
+                .signal
+                .support
+                .as_ref()
+                .map_or((0., 0.), |s| (s.aura.damage, s.clinic.tonic.damage));
+            let rate = e
+                .signal
+                .support
+                .as_ref()
+                .map_or(0., |s| s.aura.rate + s.clinic.tonic.rate);
+            e.signal.next =
+                now + (HZ as f32 / (1. + 0.25 * p.skill(49) as f32 + rate)).ceil() as u32;
             let Some(j) = arsenal::nearest(&self.enemies, now, pos, 720., &team) else {
                 continue;
             };
