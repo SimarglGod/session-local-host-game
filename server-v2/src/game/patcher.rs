@@ -159,7 +159,13 @@ impl Condition {
         (1. - self.penalty).max(0.2)
     }
     pub fn mutation_losses(&self) -> [f32; 5] {
-        [self.penalty, self.mutation_rate, self.mutation_speed, self.mutation_armor, self.mutation_regen]
+        [
+            self.penalty,
+            self.mutation_rate,
+            self.mutation_speed,
+            self.mutation_armor,
+            self.mutation_regen,
+        ]
     }
     fn inherit(&mut self, n: u32, losses: [f32; 5]) {
         self.mutations += n;
@@ -216,7 +222,8 @@ impl Condition {
             }
     }
     pub fn mobility(&self, t: u32) -> f32 {
-        (1. - self.virus(t, 1)) * (1. - self.mutation_speed).max(0.25)
+        (1. - self.virus(t, 1))
+            * (1. - self.mutation_speed).max(0.25)
             * if t < self.until {
                 1. - drug_reduction(self.slow, self.drug_boss)
             } else {
@@ -430,7 +437,9 @@ impl Game {
                 .min_by(|a, b| rank(a).total_cmp(&rank(b)))
             {
                 e.condition.inherit(n, losses);
-                self.field.weakened.insert(e.id, e.condition.mutation_damage());
+                self.field
+                    .weakened
+                    .insert(e.id, e.condition.mutation_damage());
             }
         }
     }
@@ -1129,7 +1138,8 @@ impl Enemy {
             self.condition.mutations += 1;
             for &kind in &available {
                 if p.legend(14) > 0 || kind == selected {
-                    self.condition.degrade(kind, scale * if kind >= 3 { 0.02 } else { 0.01 });
+                    self.condition
+                        .degrade(kind, scale * if kind >= 3 { 0.02 } else { 0.01 });
                 }
             }
         }
@@ -1850,7 +1860,8 @@ mod tests {
             + p.kit.mutation_rate
             + p.kit.armor
             + p.kit.regen
-            + p.kit.mutation_haste) / 0.002
+            + p.kit.mutation_haste)
+            / 0.002
             + p.kit.speed / 0.001
     }
 
@@ -1898,7 +1909,10 @@ mod tests {
         assert!(c.interval(g.tick, 100) > 100);
         assert!(c.mobility(g.tick) < 1.);
         // Dose is not a mutation multiplier and ordinary expiration cannot undo it.
-        g.players.get_mut(&1).unwrap().expire_drugs(g.tick + 100 * HZ);
+        g.players
+            .get_mut(&1)
+            .unwrap()
+            .expire_drugs(g.tick + 100 * HZ);
         assert!((positive_mass(&g.players[&1]) - 100.).abs() < 0.01);
         assert_eq!(g.enemies[0].condition.mutation_losses(), losses);
     }
@@ -1911,7 +1925,8 @@ mod tests {
                 patcher_card(&mut g, id, rank);
             }
             if legend != 0 {
-                g.lab_level(1, 8, &format!("patcher.boss.{legend:03}"), 1, true).unwrap();
+                g.lab_level(1, 8, &format!("patcher.boss.{legend:03}"), 1, true)
+                    .unwrap();
             }
             let p = g.players.get_mut(&1).unwrap();
             p.x = 1850.;
@@ -1922,7 +1937,12 @@ mod tests {
             injection(&mut g, 1);
             let ally = &g.players[&1];
             let c = &g.enemies[0].condition;
-            (positive_mass(ally), ally.kit.mutations, c.mutation_losses(), c.mutations)
+            (
+                positive_mass(ally),
+                ally.kit.mutations,
+                c.mutation_losses(),
+                c.mutations,
+            )
         }
         let baseline = scene(&[], 0);
         assert!((baseline.0 - 1.).abs() < 0.001);

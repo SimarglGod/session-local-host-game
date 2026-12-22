@@ -2710,10 +2710,16 @@ fn siege_at_each_module() {
     g.command(1, g.session, c).unwrap();
     assert_eq!(g.objectives.len(), 5);
     for i in 1..5 {
-        let o = &mut g.objectives[i];
-        o.hp = 1.;
-        g.enemies[0].x = o.x;
-        g.enemies[0].y = o.y;
+        let at = [g.objectives[i].x, g.objectives[i].y];
+        g.objectives[i].hp = 1.;
+        if i > 1 {
+            // An attachment that has destroyed a module enters its rework
+            // cooldown. Use a fresh actual attacker for each independent module.
+            g.enemies.clear();
+            spawn_named(&mut g, "techz", at);
+        } else {
+            (g.enemies[0].x, g.enemies[0].y) = (at[0], at[1]);
+        }
         for _ in 0..80 {
             g.step();
         }
@@ -2766,6 +2772,9 @@ fn complex_siege_removes_only_the_target_modules_benefit() {
         g.phase = "practice";
         let wallet = g.players[&1].wallet;
         let budget = g.run.budget;
+        g.act_mobs();
+        assert_eq!(g.objectives[pick].hp, 1., "{kind}: before attachment work");
+        g.tick += (1.2 * HZ as f32).ceil() as u32;
         g.act_mobs();
         assert_eq!(g.objectives[pick].hp, 0., "{kind}");
         assert!(

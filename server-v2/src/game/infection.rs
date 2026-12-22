@@ -443,7 +443,8 @@ mod tests {
     }
 
     #[test]
-    fn patcher_wave_mutagenic_strain_and_unstable_organism_use_actual_infection_and_experimental_hits() {
+    fn patcher_wave_mutagenic_strain_and_unstable_organism_use_actual_infection_and_experimental_hits()
+     {
         for mutate in [false, true] {
             let mut g = scene(&[1900., 2010.]);
             g.map.rects.clear();
@@ -499,7 +500,9 @@ mod tests {
                 assert!((stride - expected).abs() < 0.001);
                 let before = g.enemies[0].hp;
                 g.enemies[0].impact(g.tick, 8, 10., &mut g.journal);
-                assert!((before - g.enemies[0].hp - if learned { 11.5 } else { 10. }).abs() < 0.001);
+                assert!(
+                    (before - g.enemies[0].hp - if learned { 11.5 } else { 10. }).abs() < 0.001
+                );
                 fn hit(g: &mut Game) -> f32 {
                     let p = g.players.get_mut(&8).unwrap();
                     p.protection.immune_until = 0;

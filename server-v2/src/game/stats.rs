@@ -297,7 +297,11 @@ impl Player {
             + self.w(fast)
             + 0.35 * self.project(2)
             + 0.15 * self.project(14);
-        ((seconds * HZ) as f32 / (haste * (1. - 0.25 * self.w(slow)) * (1. + self.l(8)) * (1. + self.kit.mutation_haste)))
+        ((seconds * HZ) as f32
+            / (haste
+                * (1. - 0.25 * self.w(slow))
+                * (1. + self.l(8))
+                * (1. + self.kit.mutation_haste)))
             .ceil()
             .max(1.) as u32
     }

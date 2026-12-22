@@ -887,7 +887,9 @@ impl Game {
             if e.art == "resistor" {
                 let (cap, regen, _) = resistor();
                 if e.protection.shield < cap {
-                    e.protection.shield = (e.protection.shield + regen * e.condition.mutation_regeneration() / HZ as f32).min(cap);
+                    e.protection.shield = (e.protection.shield
+                        + regen * e.condition.mutation_regeneration() / HZ as f32)
+                        .min(cap);
                 }
             }
             // The armed charge and its warning share one release tick. Control
