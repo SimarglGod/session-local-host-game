@@ -43,11 +43,70 @@ pub(in crate::game) struct Deployment {
     pub haste: f32,
     pub haste_charge: f32,
     pub triple: bool,
-    extra_shift: u32,
-    extra_alt: u32,
+    shifts: Vec<u32>,
+    alts: Vec<u32>,
     share: f32,
     plans: Vec<(f32, f32, u32, u32)>,
     confirm_id: u32,
+}
+impl Deployment {
+    pub(in crate::game) fn charge_hud(
+        &self,
+        now: u32,
+        extra: u32,
+        shift: bool,
+    ) -> Option<([u32; 2], u32)> {
+        if extra == 0 {
+            return None;
+        }
+        let deadlines = if shift { &self.shifts } else { &self.alts };
+        let cap = extra + 1;
+        let pending = deadlines.iter().filter(|&&t| t > now).count() as u32;
+        let stock = cap.saturating_sub(pending);
+        let due = deadlines.iter().copied().find(|&t| t > now).unwrap_or(0);
+        Some(([stock, cap], if stock == 0 { due } else { 0 }))
+    }
+}
+impl Player {
+    fn deploy_ability(&mut self, now: u32, shift: bool) -> bool {
+        let extra = self.skill(if shift { 99 } else { 92 });
+        let duration = self.ability_ticks(shift);
+        let (deadlines, cooldown, pressed) = if shift {
+            (&mut self.deploy.shifts, &mut self.shift_until, &mut self.shift)
+        } else {
+            (&mut self.deploy.alts, &mut self.secondary_until, &mut self.secondary)
+        };
+        deadlines.retain(|&t| t > now);
+        // Keep the ordinary single-charge cooldown compatible with state restored by the lab.
+        if deadlines.is_empty() && *cooldown > now && !(*cooldown == now + 1 && extra > 0) {
+            deadlines.push(*cooldown);
+        }
+        if !std::mem::take(pressed) || deadlines.len() > extra as usize {
+            return false;
+        }
+        let due = now + duration;
+        let i = deadlines.partition_point(|&t| t <= due);
+        deadlines.insert(i, due);
+        *cooldown = if deadlines.len() > extra as usize { deadlines[0] } else { now + 1 };
+        true
+    }
+
+    pub(in crate::game) fn refund_deploy_ability(&mut self, now: u32, shift: bool, amount: u32) {
+        let extra = self.skill(if shift { 99 } else { 92 });
+        let (deadlines, cooldown) = if shift {
+            (&mut self.deploy.shifts, &mut self.shift_until)
+        } else {
+            (&mut self.deploy.alts, &mut self.secondary_until)
+        };
+        deadlines.retain(|&t| t > now);
+        if let Some(first) = deadlines.first_mut() {
+            *first = first.saturating_sub(amount);
+            deadlines.retain(|&t| t > now);
+            *cooldown = if deadlines.len() > extra as usize { deadlines[0] } else { now };
+        } else {
+            *cooldown = cooldown.saturating_sub(amount);
+        }
+    }
 }
 #[derive(Default)]
 pub(super) struct Building {
@@ -277,28 +336,14 @@ fn controls(
             }
         }
     }
-    if std::mem::take(&mut p.secondary)
-        && (t >= p.secondary_until || p.skill(92) > 0 && t >= p.deploy.extra_alt)
-    {
-        if t >= p.secondary_until {
-            p.secondary_until = t + p.ability_ticks(false)
-        } else {
-            p.deploy.extra_alt = t + p.ability_ticks(false)
-        }
+    if p.deploy_ability(t, false) {
         p.kit.active = t + p.duration(8., "deployer.secondary_duration");
         if p.skill(91) > 0 {
             p.charges.clear();
             p.refresh(t, cap);
         }
     }
-    if std::mem::take(&mut p.shift)
-        && (t >= p.shift_until || p.skill(99) > 0 && t >= p.deploy.extra_shift)
-    {
-        if t >= p.shift_until {
-            p.shift_until = t + p.ability_ticks(true)
-        } else {
-            p.deploy.extra_shift = t + p.ability_ticks(true)
-        }
+    if p.deploy_ability(t, true) {
         let amount = (25. + 5. * units.iter().filter(|u| u.turret).count() as f32)
             * (1. + 0.25 * p.skill(94) as f32);
         p.replenish(Source::Shift, amount * p.shield());
@@ -556,7 +601,7 @@ impl Game {
             } else {
                 0.
             };
-            d.triple = target.id == id && target.boost_until > t && w(96) > 0.;
+            d.triple = target.id == id && w(96) > 0.;
             if target.id != id && (target.x - px).hypot(target.y - py) <= 240. && target.hp > 0. {
                 target.replenish(Source::SharedShift, share * target.shield());
             }
@@ -2302,6 +2347,239 @@ mod tests {
             g.tick = next;
             g.buildings();
             assert!(g.enemies[0].hp < before);
+        }
+    }
+
+    #[test]
+    fn deployer_wave_wall_health_length_regeneration_and_contact_are_actual() {
+        for rank in [0, 1, 3, 5] {
+            let mut g = deployer_fixture();
+            for card in 77..=80 {
+                deployer_card(&mut g, card, rank);
+            }
+            deployer_card(&mut g, 7, 1);
+            g.players.get_mut(&6).unwrap().kit.profile = 7;
+            place_at(&mut g, 1900., 2050., 1);
+            let max = 400. * (1. + 0.3 * rank as f32);
+            assert!((g.field.units[0].hp - max).abs() < 0.001);
+            g.field.units[0].hit(max * 0.5, 2, 999, &mut g.journal);
+            g.spawn("reptiloid", [1900., 2080.]).unwrap();
+            g.enemies[0].hp = 10000.;
+            g.field.lines.clear();
+            g.tick = HZ;
+            g.buildings();
+            let line = g.field.lines.iter().find(|l| l.kind == "wall").unwrap();
+            assert!(((line.end[1] - line.start[1]).abs() - 100. * (1. + 0.25 * rank as f32)).abs() < 0.001);
+            assert!((g.field.units[0].hp - max * (0.5 + 0.02 * rank as f32)).abs() < 0.001);
+            assert_eq!(10000. - g.enemies[0].hp, 20. * rank as f32);
+        }
+    }
+
+    #[test]
+    fn deployer_wave_wall_absorbs_connects_and_reflects_real_rounds() {
+        for (absorb, connect) in [(false, false), (true, false), (true, true)] {
+            let mut g = deployer_fixture();
+            deployer_card(&mut g, 7, 1);
+            deployer_card(&mut g, 81, u32::from(absorb));
+            deployer_card(&mut g, 82, u32::from(connect));
+            g.players.get_mut(&6).unwrap().kit.profile = 7;
+            place_at(&mut g, 1900., 2050., 1);
+            place_at(&mut g, 2080., 2050., 2);
+            incoming_round(&mut g, 10000, 1900., 2080.);
+            incoming_round(&mut g, 10001, 1990., 2050.);
+            g.field.lines.clear();
+            g.tick = 3;
+            g.buildings();
+            assert_eq!(g.bullets.iter().any(|b| b.id == 10000), !absorb);
+            assert_eq!(g.bullets.iter().any(|b| b.id == 10001), !connect);
+            let hp: f32 = g.field.units.iter().map(|u| u.hp).sum();
+            assert_eq!(hp, 800. - 12. * (u32::from(absorb) + u32::from(connect)) as f32);
+        }
+        let mut g = deployer_fixture();
+        deployer_card(&mut g, 7, 1);
+        deployer_card(&mut g, 83, 1);
+        g.players.get_mut(&6).unwrap().kit.profile = 7;
+        place_at(&mut g, 1900., 2050., 1);
+        let mut reflected = 0;
+        for t in 2..258 {
+            g.bullets.clear();
+            g.field.lines.clear();
+            g.field.units[0].hp = 400.;
+            incoming_round(&mut g, 10000 + t, 1900., 2080.);
+            g.tick = t;
+            g.buildings();
+            if let Some(b) = g.bullets.first() {
+                reflected += 1;
+                assert_eq!((b.owner, b.kind, b.vy), (6, "missile", -128.));
+                assert_eq!(g.field.units[0].hp, 400.);
+            } else {
+                assert_eq!(g.field.units[0].hp, 388.);
+            }
+        }
+        assert!((90..=166).contains(&reflected), "{reflected}");
+    }
+
+    #[test]
+    fn deployer_wave_repair_regeneration_and_reserve_use_actual_hp() {
+        for rank in [0, 1, 3, 5] {
+            let mut g = deployer_fixture();
+            deployer_card(&mut g, 84, rank);
+            place_at(&mut g, 1900., 2050., 1);
+            g.field.units[0].hp = 50.;
+            g.players.get_mut(&6).unwrap().interact = true;
+            for t in 2..=HZ + 1 {
+                g.tick = t;
+                g.buildings();
+            }
+            let expected = 50. + 150. * 0.25 * (1. + 0.25 * rank as f32);
+            assert!((g.field.units[0].hp - expected).abs() < 0.002);
+        }
+        for (rank, doubled) in [(0, false), (1, false), (3, true), (5, true)] {
+            let mut g = deployer_fixture();
+            deployer_card(&mut g, 85, rank);
+            deployer_card(&mut g, 86, u32::from(doubled));
+            place_at(&mut g, 1900., 2050., 1);
+            g.field.units[0].hit(75., 2, 999, &mut g.journal);
+            g.tick = 4 * HZ;
+            g.buildings();
+            let healing = 1.5 * rank as f32;
+            assert_eq!(g.field.units[0].hp, 75. + healing);
+            g.tick = 5 * HZ;
+            g.buildings();
+            assert_eq!(g.field.units[0].hp, 75. + healing * if doubled { 3. } else { 2. });
+        }
+        let mut g = deployer_fixture();
+        deployer_card(&mut g, 87, 1);
+        deployer_card(&mut g, 88, 1);
+        place_at(&mut g, 1900., 2050., 1);
+        g.field.units[0].hit(160., 2, 999, &mut g.journal);
+        assert_eq!((g.field.units[0].hp, g.field.units[0].shield), (1., 30.));
+        g.spawn("reptiloid", [2050., 2050.]).unwrap();
+        g.enemies[0].hp = 10000.;
+        for second in 1..=8 {
+            g.tick = second * HZ;
+            g.buildings();
+            assert!(g.field.units[0].disabled);
+            assert_eq!(g.enemies[0].hp, 10000.);
+            assert_eq!(g.field.units[0].hp, 1. + 7.5 * second as f32);
+        }
+        g.tick += 1;
+        g.buildings();
+        assert!(!g.field.units[0].disabled);
+        assert!(g.enemies[0].hp < 10000.);
+        g.field.units[0].hit(999., g.tick, 999, &mut g.journal);
+        assert_eq!(g.field.units[0].hp, 0.);
+    }
+
+    #[test]
+    fn deployer_wave_boost_damage_repair_and_construction_refill_are_actual() {
+        for (rank, doubled) in [(0, false), (1, false), (3, true), (5, true)] {
+            let mut g = deployer_fixture();
+            deployer_card(&mut g, 89, rank);
+            deployer_card(&mut g, 90, rank);
+            deployer_card(&mut g, 91, u32::from(doubled));
+            deployer_card(&mut g, 93, u32::from(doubled));
+            place_at(&mut g, 1900., 2050., 1);
+            g.field.units[0].hp = 75.;
+            g.players.get_mut(&6).unwrap().secondary = true;
+            g.spawn("reptiloid", [2050., 2050.]).unwrap();
+            g.enemies[0].hp = 10000.;
+            g.tick = HZ;
+            g.buildings();
+            let boost = (1. + 0.25 * rank as f32) * if doubled { 2. } else { 1. };
+            assert!((10000. - g.enemies[0].hp - 12. * (1. + boost)).abs() < 0.002);
+            assert_eq!(g.field.units[0].hp, 75. + 7.5 * rank as f32);
+            assert_eq!(g.players[&6].kit.stock, if doubled { 3 } else { 2 });
+            g.field.units[0].cooldown = 0.;
+            g.tick = 9 * HZ;
+            let before = g.enemies[0].hp;
+            let hp = g.field.units[0].hp;
+            g.buildings();
+            assert_eq!(before - g.enemies[0].hp, 12.);
+            assert_eq!(g.field.units[0].hp, hp);
+        }
+    }
+
+    #[test]
+    fn deployer_wave_recharge_reserves_match_real_casts_and_hud() {
+        for rank in 0..=3 {
+            let mut g = deployer_fixture();
+            deployer_card(&mut g, 92, rank);
+            deployer_card(&mut g, 99, rank);
+            let (alt, shift) = (20 * HZ, 12 * HZ);
+            for t in 1..=rank + 2 {
+                let p = g.players.get_mut(&6).unwrap();
+                p.secondary = true;
+                p.shift = true;
+                g.tick = t;
+                g.buildings();
+                let p = g.players.get_mut(&6).unwrap();
+                let cast = t.min(rank + 1);
+                assert_eq!(p.kit.active, cast + 8 * HZ);
+                assert_eq!(p.boost_until, cast + 4 * HZ);
+                p.read_gauges(t);
+                if rank > 0 {
+                    let stock = [rank + 1 - cast, rank + 1];
+                    assert_eq!(p.gauges.alt_stock, Some(stock));
+                    assert_eq!(p.gauges.shift_stock, Some(stock));
+                }
+            }
+            g.tick = 1 + shift;
+            g.players.get_mut(&6).unwrap().shift = true;
+            g.buildings();
+            assert_eq!(g.players[&6].boost_until, 1 + shift + 4 * HZ);
+            g.tick = 1 + alt;
+            g.players.get_mut(&6).unwrap().secondary = true;
+            g.buildings();
+            assert_eq!(g.players[&6].kit.active, 1 + alt + 8 * HZ);
+        }
+    }
+
+    #[test]
+    fn deployer_wave_shift_barriers_armor_and_recovery_follow_real_sources() {
+        for (rank, learned) in [(0, false), (1, true), (3, true), (5, true)] {
+            let mut g = deployer_fixture();
+            deployer_card(&mut g, 94, rank);
+            deployer_card(&mut g, 95, rank);
+            for card in 96..=98 {
+                deployer_card(&mut g, card, u32::from(learned));
+            }
+            place_at(&mut g, 1900., 2050., 1);
+            let ally = g.players.get_mut(&1).unwrap();
+            ally.x = 1900.;
+            ally.y = 2150.;
+            let ally_speed = ally.speed(2);
+            let ally = g.players.get_mut(&2).unwrap();
+            ally.x = 2400.;
+            ally.y = 2050.;
+            let p = g.players.get_mut(&6).unwrap();
+            let armor = p.armor();
+            let regen = p.recovery();
+            p.shift = true;
+            g.tick = 2;
+            g.buildings();
+            let barrier = 30. * (1. + 0.25 * rank as f32);
+            let p = &g.players[&6];
+            assert_eq!(p.protection.shield, barrier);
+            assert_eq!(p.armor(), armor + 10. * rank as f32);
+            assert_eq!(g.field.units[0].shield, if learned { barrier } else { 0. });
+            assert_eq!(g.players[&1].protection.shield, if learned { barrier } else { 0. });
+            assert_eq!(g.players[&2].protection.shield, 0.);
+            assert_eq!(g.players[&1].speed(2), ally_speed);
+            let p = g.players.get_mut(&6).unwrap();
+            p.hp = 50.;
+            p.restore(p.recovery());
+            assert_eq!(p.hp, 50. + regen * if learned { 3. } else { 1. });
+            // The barrier can outlast the four-second acceleration.
+            g.tick = 2 + 4 * HZ;
+            g.buildings();
+            let p = g.players.get_mut(&6).unwrap();
+            assert_eq!(p.armor(), armor);
+            assert_eq!(p.recovery(), regen * if learned { 3. } else { 1. });
+            p.replenish(Source::Reserve, 100.);
+            p.hit(g.tick, barrier * (100. + armor) / 100.);
+            assert_eq!(p.protection.shield, 100.);
+            assert_eq!(p.recovery(), regen);
         }
     }
 

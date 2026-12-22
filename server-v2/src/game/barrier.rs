@@ -29,6 +29,10 @@ pub(super) enum Source {
 pub(super) struct Barriers(BTreeMap<Source, f32>);
 
 impl Barriers {
+    pub(super) fn contains(&self, source: Source) -> bool {
+        self.0.get(&source).is_some_and(|&amount| amount > 0.)
+    }
+
     pub fn empty(&self) -> bool {
         self.0.is_empty()
     }

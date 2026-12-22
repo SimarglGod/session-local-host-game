@@ -46,6 +46,8 @@ impl Player {
                 .charge_hud(now, self.secondary_until, self.skill(70), false)
         } else if c == 4 {
             self.optics.charge_hud(now, self.skill(48), false)
+        } else if c == 5 {
+            self.deploy.charge_hud(now, self.skill(92), false)
         } else if c == 6 {
             self.physics.charge_hud(now, self.skill(54), false)
         } else {
@@ -56,6 +58,8 @@ impl Player {
                 .charge_hud(now, self.shift_until, self.skill(75), true)
         } else if c == 4 {
             self.optics.charge_hud(now, self.skill(56), true)
+        } else if c == 5 {
+            self.deploy.charge_hud(now, self.skill(99), true)
         } else if c == 6 {
             self.physics.charge_hud(now, self.skill(62), true)
         } else {

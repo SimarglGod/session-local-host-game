@@ -253,7 +253,7 @@ impl Player {
                 }
             + self.bonus("common.regen")
             + 5. * self.project(0))
-            * if self.deploy.triple && self.protection.shield > 0. {
+            * if self.deploy.triple && self.barriers.contains(Source::Shift) {
                 3.
             } else {
                 1.
@@ -481,6 +481,9 @@ impl Game {
                     if p.class == Some(6) {
                         p.refund_pusher_ability(self.tick, true, refund);
                         p.refund_pusher_ability(self.tick, false, refund);
+                    } else if p.class == Some(5) {
+                        p.refund_deploy_ability(self.tick, true, refund);
+                        p.refund_deploy_ability(self.tick, false, refund);
                     } else {
                         p.shift_until = p.shift_until.saturating_sub(refund);
                         p.secondary_until = p.secondary_until.saturating_sub(refund);
