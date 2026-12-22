@@ -44,10 +44,21 @@ fs.mkdirSync(out,{recursive:true});
           const key=color===pulse?'pulse':'link';
           if(!homeworkPaint[key]){
             const lines=state.field.lines.filter(l=>l.kind==='homework_'+key);
+            const near=(a,b)=>Math.abs(a-b)<0.001;
+            // Small links are possible when the two mobile sources nearly
+            // meet. Match the actual server endpoints in this render frame;
+            // don't require an unrelated minimum length of ten world units.
+            const expected=lines.find(l=>{
+              if(key==='pulse')return near(x,l.start[0])&&near(y,l.start[1]);
+              const [x0,y0]=l.start,[x1,y1]=l.end;
+              return near(x,(x0+x1)/2)&&near(y,(y0+y1)/2)&&
+                near(w,Math.hypot(x1-x0,y1-y0))&&near(h,l.width);
+            });
             homeworkPaint[key]={
               tick:state.tick,x,y,w,h,alpha,kind:color===pulse?'ring':'segment',
               sprite:color===pulse?sprite===G.atlas.sprites.ring:sprite===G.atlas.sprites.white,
               live:lines.length,until:Math.max(...lines.map(l=>l.until)),
+              expected:expected||null,
             };
             if(homeworkPaint.pulse&&homeworkPaint.link){
               // Freeze the captured draw, without waiting for another driver round trip.
@@ -79,7 +90,10 @@ fs.mkdirSync(out,{recursive:true});
     const active=effect=>effect.tick>=128&&effect.tick<effect.until;
     assert.ok(active(paint.pulse)&&active(paint.link),JSON.stringify(paint));
     assert.ok(paint.pulse.w>470&&paint.pulse.alpha>0);
-    assert.ok(paint.link.w>10&&paint.link.h===3&&paint.link.alpha>0);
+    fs.writeFileSync(join(out,'homework-capture.json'),JSON.stringify({early,paint},null,2)+'\n');
+    assert.ok(paint.link.expected&&paint.link.w>0&&paint.link.h===3&&paint.link.alpha>0,
+      JSON.stringify(paint.link));
+    assert.ok(paint.pulse.expected,JSON.stringify(paint.pulse));
     assert.equal(paint.pulse.live,2);
     assert.equal(paint.link.live,2);
     assert.equal(paint.pulse.until-paint.link.until,16);

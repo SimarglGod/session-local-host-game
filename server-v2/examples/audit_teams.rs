@@ -910,7 +910,10 @@ fn campaign(
         if trace.boss.is_some() {
             if g.tick % HZ == 0
                 && let Some(sample) = g.offline_exam_conditions()
-                && trace.condition_samples.last().and_then(|v| v["tick"].as_u64())
+                && trace
+                    .condition_samples
+                    .last()
+                    .and_then(|v| v["tick"].as_u64())
                     != Some(g.tick as u64)
             {
                 trace.condition_samples.push(sample);
