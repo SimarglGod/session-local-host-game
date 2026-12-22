@@ -296,20 +296,18 @@ impl Game {
             let fraction =
                 (stride * e.status.speed(self.tick) * e.condition.mobility(self.tick) / d).min(1.);
             let (nx, ny) = (e.x + (x - e.x) * fraction, e.y + (y - e.y) * fraction);
-            if let Some(line) = self.field.lines.iter().find(|line| {
-                line.kind == "wall" && contact(line.start, line.end, [nx, ny], e.r + 12.).is_some()
+            if let Some(wall) = self.field.lines.iter().find_map(|line| {
+                if line.kind != "wall" || contact(line.start, line.end, [nx, ny], e.r + 12.).is_none() {
+                    return None;
+                }
+                line.source.filter(|id| {
+                    self.field.units.iter().any(|u| {
+                        u.id == *id && u.turret && u.profile == 7 && !u.disabled && u.hp > 0.
+                    })
+                })
             }) {
                 if self.tick % HZ == 0
-                    && let Some(u) = self
-                        .field
-                        .units
-                        .iter_mut()
-                        .filter(|u| u.turret && u.profile == 7 && !u.disabled)
-                        .min_by(|a, b| {
-                            (a.x - line.start[0])
-                                .hypot(a.y - line.start[1])
-                                .total_cmp(&(b.x - line.start[0]).hypot(b.y - line.start[1]))
-                        })
+                    && let Some(u) = self.field.units.iter_mut().find(|u| u.id == wall)
                 {
                     u.hit(10. * power, self.tick, e.id, &mut self.journal);
                 }

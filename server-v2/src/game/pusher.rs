@@ -1755,6 +1755,71 @@ mod tests {
     }
 
     #[test]
+    fn real_campaign_routes_recover_from_a_push_at_every_gate() {
+        for map in ["campus", "complex", "twin"] {
+            let gates = maps().remove(map).unwrap().esp;
+            for gate in gates {
+                let mut g = crate::game::tests::room(map, Mode::Sandbox, 7);
+                g.enemies.clear();
+                g.lab_level(1, 7, "pusher.wave.026", 1, false).unwrap();
+                g.mode = Mode::Campaign;
+                g.run.difficulty = 1;
+                g.objectives.clear();
+                g.setup_objectives();
+                let index = campaign::roster()
+                    .iter()
+                    .position(|t| t.key == "reptiloid")
+                    .unwrap();
+                g.spawn_profile(index, gate);
+                let radius = g.enemies[0].r;
+                let angle = (0..16)
+                    .map(|j| j as f32 * std::f32::consts::TAU / 16.)
+                    .find(|&a| {
+                        g.map.free(gate[0] - 10. * a.cos(), gate[1] - 10. * a.sin(), 1.)
+                            && g.map.free(gate[0] + 4. * a.cos(), gate[1] + 4. * a.sin(), radius)
+                    })
+                    .unwrap_or_else(|| panic!("{map}: gate {gate:?} has no legal impulse direction"));
+                g.tick = 1;
+                let origin = [gate[0] - 10. * angle.cos(), gate[1] - 10. * angle.sin()];
+                g.field
+                    .fronts
+                    .push(Front::new(10000, 7, origin, angle, 1, 40.));
+                g.pusher();
+                let e = &g.enemies[0];
+                assert!((e.x - gate[0]).hypot(e.y - gate[1]) > 0.1, "{map} {gate:?}");
+                assert!(g.map.free(e.x, e.y, e.r));
+                let id = e.id;
+                g.field.fronts.clear();
+                // Isolate map navigation after the real impulse; no player
+                // is available to distract an enemy from its objective.
+                for p in g.players.values_mut() {
+                    p.hp = 0.;
+                }
+                let mut hit = false;
+                for t in 2..180 * HZ {
+                    g.tick = t;
+                    g.act_mobs();
+                    let e = &g.enemies[0];
+                    assert!(g.map.free(e.x, e.y, e.r), "{map} {gate:?}");
+                    if g.journal
+                        .events
+                        .back()
+                        .is_some_and(|e| e.kind == "objective_hit" && e.actor == id)
+                    {
+                        hit = true;
+                        break;
+                    }
+                }
+                assert!(
+                    hit,
+                    "{map} gate {gate:?} stalled at {:?}",
+                    [g.enemies[0].x, g.enemies[0].y]
+                );
+            }
+        }
+    }
+
+    #[test]
     fn pusher_collision_damage_bowling_and_resonance_have_real_targets() {
         for (impact, rank, bowling, large, mark) in [
             (false, 0, false, false, false),

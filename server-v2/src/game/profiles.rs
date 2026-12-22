@@ -2956,21 +2956,19 @@ impl Game {
                 }
             }
             if !ghost
-                && let Some(l) = self.field.lines.iter().find(|l| {
-                    l.kind == "wall" && contact(l.start, l.end, [nx, ny], e.r + 12.).is_some()
+                && let Some(wall) = self.field.lines.iter().find_map(|l| {
+                    if l.kind != "wall" || contact(l.start, l.end, [nx, ny], e.r + 12.).is_none() {
+                        return None;
+                    }
+                    l.source.filter(|id| {
+                        self.field.units.iter().any(|u| {
+                            u.id == *id && u.turret && u.profile == 7 && !u.disabled && u.hp > 0.
+                        })
+                    })
                 })
             {
                 if now >= b.next_hit
-                    && let Some(u) = self
-                        .field
-                        .units
-                        .iter_mut()
-                        .filter(|u| u.turret && u.profile == 7 && !u.disabled && u.hp > 0.)
-                        .min_by(|a, b| {
-                            (a.x - l.start[0])
-                                .hypot(a.y - l.start[1])
-                                .total_cmp(&(b.x - l.start[0]).hypot(b.y - l.start[1]))
-                        })
+                    && let Some(u) = self.field.units.iter_mut().find(|u| u.id == wall)
                 {
                     u.hit(
                         damage * e.status.disorientation(now),

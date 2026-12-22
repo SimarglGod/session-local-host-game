@@ -863,14 +863,14 @@ impl Game {
         let p = &self.players[&id];
         for i in 0..units.len() {
             let u = &units[i];
-            if !u.turret || u.disabled {
+            if !u.turret || u.disabled || u.hp <= 0. {
                 continue;
             }
             if u.profile == 7 {
                 let d = u.length / 2.;
                 let (sin, cos) = u.angle.sin_cos();
                 self.field.lines.push(Line {
-                    source: None,
+                    source: Some(u.id),
                     start: [u.x - d * sin, u.y + d * cos],
                     end: [u.x + d * sin, u.y - d * cos],
                     width: 24.,
@@ -2454,6 +2454,95 @@ mod tests {
             );
             assert!((g.field.units[0].hp - max * (0.5 + 0.02 * rank as f32)).abs() < 0.001);
             assert_eq!(10000. - g.enemies[0].hp, 20. * rank as f32);
+        }
+    }
+
+    #[test]
+    fn actual_wall_breach_reopens_each_map_without_damaging_neighbor() {
+        for map in ["campus", "complex", "twin"] {
+            let mut g = crate::game::tests::room(map, Mode::Sandbox, 6);
+            g.enemies.clear();
+            let at = [g.objectives[0].x, g.objectives[0].y];
+            let angle = (0..32)
+                .map(|j| j as f32 * std::f32::consts::TAU / 32.)
+                .find(|&a| g.map.beam_length(at, a, 210., 30.) >= 210.)
+                .unwrap_or_else(|| panic!("{map}: no clear objective corridor"));
+            let (sin, cos) = angle.sin_cos();
+            let wall = [at[0] + 110. * cos, at[1] + 110. * sin];
+            let enemy_pos = [at[0] + 165. * cos, at[1] + 165. * sin];
+            let builder = [at[0] + 210. * cos, at[1] + 210. * sin];
+            g.players.get_mut(&6).unwrap().spawn(builder);
+            deployer_card(&mut g, 7, 1);
+            deployer_card(&mut g, 78, 4);
+            g.players.get_mut(&6).unwrap().kit.profile = 7;
+            place_at(&mut g, wall[0], wall[1], 1);
+            assert_eq!(g.field.units.len(), 1, "{map}");
+            let wall_id = g.field.units[0].id;
+            assert_eq!(g.field.units[0].length, 200.);
+            let max_hp = g.field.units[0].max_hp;
+            g.field.units[0].hp = 1.;
+            // The neighboring structure is deliberately outside this
+            // collision. Its HP must not be used for the wall's line.
+            let mut neighbor = Unit::new(
+                700,
+                6,
+                true,
+                [wall[0] + 105. * sin, wall[1] - 105. * cos],
+            );
+            neighbor.profile = 7;
+            neighbor.angle = angle + std::f32::consts::FRAC_PI_2;
+            neighbor.length = 100.;
+            neighbor.hp = max_hp;
+            neighbor.max_hp = max_hp;
+            let neighbor_hp = neighbor.hp;
+            g.field.units.push(neighbor);
+            let index = campaign::roster()
+                .iter()
+                .position(|t| t.key == "reptiloid")
+                .unwrap();
+            g.spawn_profile(index, enemy_pos);
+            let enemy_id = g.enemies[0].id;
+            for p in g.players.values_mut() {
+                p.hp = 0.;
+            }
+            let mut breached = false;
+            for t in 2..30 * HZ {
+                g.tick = t;
+                g.field.lines.clear();
+                g.buildings();
+                g.act_mobs();
+                assert!(
+                    g.map.free(g.enemies[0].x, g.enemies[0].y, g.enemies[0].r),
+                    "{map}"
+                );
+                if g.field.units[0].hp == 0. {
+                    breached = true;
+                }
+                if breached
+                    && g.journal
+                        .events
+                        .iter()
+                        .any(|e| e.kind == "objective_hit" && e.actor == enemy_id)
+                {
+                    break;
+                }
+            }
+            assert!(breached, "{map}: wall never breached");
+            assert_eq!(g.field.units[0].id, wall_id);
+            assert_eq!(g.field.units[1].hp, neighbor_hp, "{map}");
+            assert!(
+                g.journal
+                    .events
+                    .iter()
+                    .any(|e| e.kind == "unit_hit" && e.target == wall_id)
+            );
+            assert!(
+                g.journal
+                    .events
+                    .iter()
+                    .any(|e| e.kind == "objective_hit" && e.actor == enemy_id),
+                "{map}: enemy failed to resume its route"
+            );
         }
     }
 

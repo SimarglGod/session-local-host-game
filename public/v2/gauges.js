@@ -169,5 +169,8 @@ const Gauges=(()=>{
     if(foot)text(foot,132,84,12,foot.includes('⚠')?amber:muted);
     canvas.setAttribute('aria-label',notice);
   }
-  return {observe,setNotice:msg=>{notice=Comms.hints(msg);},paint};
+  function setNotice(msg){notice=Comms.hints(msg);}
+  // Single-frame callers and deterministic gauge fixtures can still supply
+  // both a snapshot and its notice together. Live networking separates them.
+  return {observe,setNotice,sync:(s,p,msg)=>{observe(s,p);setNotice(msg);},paint};
 })();

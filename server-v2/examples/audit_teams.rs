@@ -139,12 +139,25 @@ fn build_priority(policy: Policy, key: &str, role: &str, hp: u64, wave: u32) -> 
         "common.boss.001" | "common.boss.007" | "common.boss.009" if defensive => 150,
         "common.wave.012" | "common.wave.013" | "common.wave.019" if defensive => 145,
         "common.boss.011" | "common.boss.012" | "common.boss.010" if defensive => 145,
-        "context.wave.047" | "context.wave.048" | "context.wave.049" | "context.wave.050"
-        | "context.wave.051" | "context.wave.052" | "context.wave.053"
-        | "orchestrator.wave.022" | "orchestrator.wave.023" | "orchestrator.wave.026"
-        | "orchestrator.wave.028" | "orchestrator.wave.031" | "orchestrator.wave.034"
-        | "deployer.wave.003" | "deployer.wave.004" | "deployer.wave.005"
-        | "patcher.wave.014" | "patcher.wave.015" | "patcher.wave.016" => 135,
+        "context.wave.047"
+        | "context.wave.048"
+        | "context.wave.049"
+        | "context.wave.050"
+        | "context.wave.051"
+        | "context.wave.052"
+        | "context.wave.053"
+        | "orchestrator.wave.022"
+        | "orchestrator.wave.023"
+        | "orchestrator.wave.026"
+        | "orchestrator.wave.028"
+        | "orchestrator.wave.031"
+        | "orchestrator.wave.034"
+        | "deployer.wave.003"
+        | "deployer.wave.004"
+        | "deployer.wave.005"
+        | "patcher.wave.014"
+        | "patcher.wave.015"
+        | "patcher.wave.016" => 135,
         "common.wave.011" | "common.wave.021" => 30,
         "common.boss.005" | "common.boss.013" if defensive => 60,
         "common.boss.005" | "common.boss.013" => 120,
@@ -173,7 +186,11 @@ fn build_policies_use_real_offers_and_declared_shop_focus() {
         json!("common.wave.020"),
         json!("context.wave.050"),
     ];
-    let choice = |p| choose(&offered, p, |k| build_priority(p, k, "context", 100, 20).unwrap_or(0));
+    let choice = |p| {
+        choose(&offered, p, |k| {
+            build_priority(p, k, "context", 100, 20).unwrap_or(0)
+        })
+    };
     assert_eq!(choice(Policy::Balanced), "common.wave.020");
     assert_eq!(choice(Policy::Defensive), "common.wave.020");
     assert_eq!(choice(Policy::Unfocused), "common.wave.021");

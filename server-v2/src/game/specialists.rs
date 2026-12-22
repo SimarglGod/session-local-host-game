@@ -220,6 +220,13 @@ impl Field {
     }
     pub fn cleanup(&mut self, enemies: &[Enemy]) {
         self.lines.retain(|line| {
+            if line.kind == "wall" {
+                return line.source.is_some_and(|id| {
+                    self.units.iter().any(|u| {
+                        u.id == id && u.turret && u.profile == 7 && !u.disabled && u.hp > 0.
+                    })
+                });
+            }
             line.source
                 .is_none_or(|id| enemies.binary_search_by_key(&id, |enemy| enemy.id).is_ok())
         });
