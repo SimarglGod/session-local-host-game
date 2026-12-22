@@ -401,13 +401,14 @@ jobs:
           if-no-files-found: error
 
   exam-fixed-health:
-    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[hp-audit]')
+    if: github.event_name == 'push' && (contains(github.event.head_commit.message, '[hp-audit]') || contains(github.event.head_commit.message, '[guard-hp-audit]'))
     runs-on: ubuntu-24.04
     timeout-minutes: 22
     strategy:
       fail-fast: false
       matrix:
-        ratio: [1, 4, 8]
+        ratio: ${{ fromJSON(contains(github.event.head_commit.message, '[guard-hp-audit]') && '[8,16,32]' || '[1,4,8]') }}
+        policy: ${{ fromJSON(contains(github.event.head_commit.message, '[guard-hp-audit]') && '["baseline","budgeted"]' || '["without-infinite-compiler"]') }}
     env:
       RUSTUP_TOOLCHAIN: '1.94.0-x86_64-unknown-linux-gnu'
       SESSION_AUDIT_SEED: '419'
@@ -417,7 +418,9 @@ jobs:
       SESSION_AUDIT_DIAGNOSTICS: '1'
       SESSION_AUDIT_EXAM_TRACE: '1'
       SESSION_AUDIT_MAX_SECONDS: '7200'
-      SESSION_AUDIT_POLICY: without-infinite-compiler
+      SESSION_AUDIT_POLICY: ${{ matrix.policy }}
+      SESSION_AUDIT_GUARD_ROUTE: ${{ contains(github.event.head_commit.message, '[guard-hp-audit]') && '2' || '0' }}
+      SESSION_AUDIT_BALANCE_PROFILE: '1'
       SESSION_AUDIT_EXAM_FIXED_HEALTH: ${{ matrix.ratio }}
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -432,7 +435,7 @@ jobs:
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         if: always()
         with:
-          name: Session-v2-Exam-Fixed-Health-${{ matrix.ratio }}
+          name: Session-v2-Exam-Fixed-Health-${{ matrix.ratio }}${{ contains(github.event.head_commit.message, '[guard-hp-audit]') && format('-{0}', matrix.policy) || '' }}
           path: ${{ runner.temp }}/exam-fixed-health/*.json
           if-no-files-found: error
 

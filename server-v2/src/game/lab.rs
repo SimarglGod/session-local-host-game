@@ -129,7 +129,7 @@ impl Game {
             || self.phase != "practice"
             || self.wave != 36
             || self.tick != self.wave_start
-            || ![1, 4, 8].contains(&multiplier)
+            || ![1, 4, 8, 16, 32].contains(&multiplier)
         {
             return None;
         }
