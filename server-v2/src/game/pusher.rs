@@ -2371,10 +2371,7 @@ mod tests {
             g.tick = 1;
             g.pusher();
             assert_eq!(g.enemies[0].x, x);
-            assert_eq!(
-                10000. - g.enemies[0].hp,
-                if learned { 84. } else { 60. }
-            );
+            assert_eq!(10000. - g.enemies[0].hp, if learned { 84. } else { 60. });
         }
     }
 
