@@ -314,7 +314,17 @@ async function eightPages(url,separate=false,shaped=null){
     await Promise.all(pages.map(page=>page.waitForFunction(()=>state.players.length===8&&state.players.every(p=>p.ready&&p.online))));
     const host=pages[(await Promise.all(pages.map(p=>p.isVisible('#start')))).indexOf(true)];
     console.log('Ready:',browsers.length,'processes, eight clients with WebGL2');
-    await host.click('#start');
+    try {
+      // The button sends a WebSocket command; no navigation is expected.
+      // Under eight software-rendered clients Playwright can time out after
+      // dispatching the real click while waiting for a navigation checkpoint.
+      await host.locator('#start').click({noWaitAfter:true,timeout:15000});
+    } catch(err) {
+      if(err.name!=='TimeoutError')throw err;
+      const started=await host.evaluate(()=>state?.phase==='practice'&&state.players.length===8);
+      if(!started)throw err;
+      console.warn('Start click dispatched; room already in practice despite navigation timeout');
+    }
     await Promise.all(pages.map(async(page,i)=>{
       try{
         await page.waitForFunction(role=>state?.phase==='practice' && state.players.length===8 &&
