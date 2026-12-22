@@ -1409,6 +1409,78 @@ fn legendary_domino_has_two_nonzero_generations_and_no_third() {
 }
 
 #[test]
+fn combined_domino_inheritance_explosion_and_fragments_remain_finite() {
+    let mut g = lab_gun(true);
+    boss_perk(&mut g, 1);
+    boss_perk(&mut g, 3);
+    grant(&mut g, 20, 5);
+    grant(&mut g, 27, 1);
+    for x in [1950., 2020.] {
+        g.spawn("reptiloid", [x, 2050.]).unwrap();
+    }
+    for e in &mut g.enemies {
+        e.hp = 1000.;
+        e.max_hp = 1000.;
+        e.motion.armor = Some(100.);
+    }
+    input(&mut g, 1, true, false);
+    g.step();
+    input(&mut g, 2, false, false);
+    let mut bullets = std::collections::BTreeMap::new();
+    let mut shards = std::collections::BTreeSet::new();
+    while g.tick < 215 {
+        for b in &g.bullets {
+            match b.kind {
+                "bullet" => {
+                    bullets.insert(b.id, b.flight.generation);
+                }
+                "shard" => {
+                    shards.insert(b.id);
+                }
+                _ => panic!("unexpected projectile kind: {}", b.kind),
+            }
+        }
+        g.step();
+    }
+    assert!(g.bullets.is_empty());
+    assert_eq!(g.players[&1].ammo, 39);
+    assert_eq!(bullets.len(), 7);
+    assert_eq!(bullets.values().filter(|&&n| n == 1).count(), 3);
+    assert_eq!(bullets.values().filter(|&&n| n == 2).count(), 3);
+    assert_eq!(shards.len(), 6);
+    let trace = g.journal.trace.as_ref().unwrap();
+    let contacts: Vec<_> = trace
+        .iter()
+        .filter(|r| r["kind"] == "impact" && r["attack"] == "bullet")
+        .collect();
+    assert_eq!(contacts.len(), 3);
+    for impact in contacts {
+        let executor = impact["executor"].as_u64().unwrap() as u32;
+        let want = [6.25, 3.75, 1.25][bullets[&executor] as usize];
+        assert!((impact["hp"].as_f64().unwrap() - want).abs() < 0.001);
+    }
+    let fragments: Vec<_> = trace
+        .iter()
+        .filter(|r| r["kind"] == "impact" && r["attack"] == "shard")
+        .collect();
+    assert_eq!(fragments.len(), 4);
+    for impact in fragments {
+        assert!(shards.contains(&(impact["executor"].as_u64().unwrap() as u32)));
+        assert!((impact["armor"].as_f64().unwrap() - 60.).abs() < 0.001);
+        assert!((impact["hp"].as_f64().unwrap() - 3.125).abs() < 0.001);
+    }
+    assert_eq!(
+        g.journal
+            .events
+            .iter()
+            .filter(|e| e.kind == "blast")
+            .count(),
+        7
+    );
+    assert!(g.enemies.iter().all(|e| e.hp < 1000.));
+}
+
+#[test]
 fn legendary_shards_inherit_bullet_penetration_without_spawning_more_shards() {
     let mut cases = Vec::new();
     for inherited in [false, true] {

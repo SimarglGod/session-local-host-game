@@ -2364,6 +2364,71 @@ fn plasma_caps_layer_bonus_and_real_damage_per_second() {
 }
 
 #[test]
+fn one_teacher_retains_plasma_across_cap_unlocks_and_actual_cycle_change() {
+    let mut g = fixture(3);
+    g.map.rects.clear();
+    g.wave = 4;
+    g.wave_start = 0;
+    g.spawn_profile(0, [1960., 2050.]);
+    let id = g.enemies[0].id;
+    g.enemies[0].hp = 10000.;
+    g.enemies[0].max_hp = 10000.;
+    g.enemies[0].motion.armor = Some(0.);
+    give(&mut g, "orchestrator.wave.013", 120);
+    give(&mut g, "orchestrator.wave.050", 1);
+    place(&mut g, 0, 100.);
+    finish_volley(&mut g);
+    assert_eq!(g.field.plasma[&id], 50);
+    let pulse = |g: &mut Game, tick, expected: f32| {
+        assert_eq!(g.enemies[0].id, id);
+        assert!(g.tick <= tick);
+        g.tick = tick;
+        let hp = g.enemies[0].hp;
+        g.plasma();
+        assert!((hp - g.enemies[0].hp - expected).abs() < 0.005);
+    };
+    pulse(&mut g, HZ, 10.);
+    give(&mut g, "orchestrator.wave.051", 1);
+    assert_eq!(g.field.plasma[&id], 50);
+    for _ in 0..55 {
+        g.tick += 1;
+        g.specialists();
+        if g.field.plasma[&id] >= 100 {
+            break;
+        }
+    }
+    finish_volley(&mut g);
+    assert_eq!(g.field.plasma[&id], 100);
+    pulse(&mut g, 2 * HZ, 20.);
+    give(&mut g, "orchestrator.wave.053", 1);
+    assert_eq!(g.field.plasma[&id], 100);
+    for _ in 0..55 {
+        g.tick += 1;
+        g.specialists();
+        if g.field.plasma[&id] >= 221 {
+            break;
+        }
+    }
+    finish_volley(&mut g);
+    assert_eq!(g.field.plasma[&id], 221);
+    pulse(&mut g, 3 * HZ, 48.62);
+    g.campaign_attacks();
+    g.tick += 1;
+    g.campaign_attacks();
+    assert!(
+        g.journal
+            .events
+            .iter()
+            .any(|e| e.kind == "formation" && e.amount == 1.)
+    );
+    assert_eq!(g.enemies[0].id, id);
+    assert_eq!(g.field.plasma[&id], 221);
+    pulse(&mut g, 4 * HZ, 48.62);
+    assert_eq!(g.field.plasma[&id], 221);
+    assert!(g.enemies[0].hp > 0.);
+}
+
+#[test]
 fn plasma_blade_and_sabotage_coat_only_their_own_agent_profiles() {
     for (profile, unlock, card, layers) in [
         (1, "orchestrator.wave.001", "orchestrator.wave.055", 1),
