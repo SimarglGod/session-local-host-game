@@ -554,7 +554,10 @@ fn legendary_choice_reserves_build_and_new_directions_without_duplicates() {
             let build = g.catalog.build(
                 CLASSES[p.class.unwrap()],
                 8,
-                p.levels.iter().map(|(key, &value)| (key.as_str(), value)).collect(),
+                p.levels
+                    .iter()
+                    .map(|(key, &value)| (key.as_str(), value))
+                    .collect(),
             );
             let mut available = (0, 0);
             for key in g.catalog.cards.keys().filter(|key| {
@@ -569,7 +572,10 @@ fn legendary_choice_reserves_build_and_new_directions_without_duplicates() {
             let choices = &p.offer.as_ref().unwrap().choices;
             assert_eq!(choices.len(), 5);
             let mut chosen = (0, 0);
-            for key in choices.iter().filter(|key| g.catalog.cards[*key].scope == build.class) {
+            for key in choices
+                .iter()
+                .filter(|key| g.catalog.cards[*key].scope == build.class)
+            {
                 let (known, new) = legend_fit(&g.catalog, &build, key);
                 chosen.0 += usize::from(known);
                 chosen.1 += usize::from(new);
@@ -579,7 +585,10 @@ fn legendary_choice_reserves_build_and_new_directions_without_duplicates() {
                 assert!(chosen.1 > 0, "{seed}/{id}");
             }
             assert_eq!(
-                choices.iter().collect::<std::collections::BTreeSet<_>>().len(),
+                choices
+                    .iter()
+                    .collect::<std::collections::BTreeSet<_>>()
+                    .len(),
                 5
             );
             report.push(json!({"seed":seed,"class":build.class,"available":available,"chosen":chosen,"cards":choices}));
@@ -589,15 +598,22 @@ fn legendary_choice_reserves_build_and_new_directions_without_duplicates() {
     // learned unique card or a paid legendary.
     let p = g.players.get_mut(&1).unwrap();
     p.offer = None;
-    for c in g.catalog.cards.values().filter(|c| {
-        c.source == "boss" && (c.scope == CLASSES[0] || c.scope == "common")
-    }) {
+    for c in g
+        .catalog
+        .cards
+        .values()
+        .filter(|c| c.source == "boss" && (c.scope == CLASSES[0] || c.scope == "common"))
+    {
         p.levels.insert(c.id.clone(), 1);
     }
     g.rewards();
     let offer = &g.players[&1].offer.as_ref().unwrap().choices;
     assert!(!offer.is_empty());
-    assert!(offer.iter().all(|key| g.catalog.cards[key].source == "wave"));
+    assert!(
+        offer
+            .iter()
+            .all(|key| g.catalog.cards[key].source == "wave")
+    );
     if let Some(dir) = std::env::var_os("FINISH_EVIDENCE") {
         std::fs::write(
             std::path::Path::new(&dir).join("legendary-fit.json"),

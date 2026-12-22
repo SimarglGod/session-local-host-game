@@ -90,13 +90,14 @@ fn actual_shop_filters_at_five_natural_build_milestones_for_solo_and_team() {
                                     .unwrap()
                             };
                             let group = |stat: &str| match stat {
-                                "common.primary_rate" | "common.damage" | "common.secondary_haste" => "attack",
+                                "common.primary_rate"
+                                | "common.damage"
+                                | "common.secondary_haste" => "attack",
                                 s if s.starts_with("common.") => "defense",
                                 _ => "special",
                             };
                             for c in g.catalog.cards.values().filter(|c| {
-                                g.catalog.eligible(&c.id, "shop", &build)
-                                    && g.supported(&c.id)
+                                g.catalog.eligible(&c.id, "shop", &build) && g.supported(&c.id)
                             }) {
                                 let stat = g.catalog.shop[&c.id].stat.as_str();
                                 let r = rank(&c.rarity);
@@ -115,7 +116,11 @@ fn actual_shop_filters_at_five_natural_build_milestones_for_solo_and_team() {
                                 .iter()
                                 .zip(eligible)
                                 .map(|(w, ok)| {
-                                    if ok { f64::from(*w) / f64::from(denominator) } else { 0. }
+                                    if ok {
+                                        f64::from(*w) / f64::from(denominator)
+                                    } else {
+                                        0.
+                                    }
                                 })
                                 .collect();
                             let enough = families.len() >= 3;
