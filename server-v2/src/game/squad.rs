@@ -179,8 +179,7 @@ impl Unit {
     }
     fn direct(&mut self, raw: f32, now: u32, source: u32, log: &mut Journal) {
         self.building.last_hit = now;
-        let amount = raw * 100.
-            / (100. + self.armor + self.aura.armor + self.clinic.armor(now));
+        let amount = raw * 100. / (100. + self.armor + self.aura.armor + self.clinic.armor(now));
         let pooled = self
             .building
             .pool

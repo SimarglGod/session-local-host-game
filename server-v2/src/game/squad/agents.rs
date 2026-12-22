@@ -460,6 +460,7 @@ impl Game {
                 }
                 self.field.lines.push(Line {
                     source: None,
+                    wall_partner: None,
                     start,
                     end: center,
                     until: t + 5,

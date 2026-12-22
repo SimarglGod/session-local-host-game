@@ -341,6 +341,7 @@ impl Electricity<'_> {
                 }
                 self.lines.push(Line {
                     source: None,
+                    wall_partner: None,
                     width: 3.,
                     start: from,
                     end: to,
@@ -395,6 +396,7 @@ impl Game {
             if p.skill(40) > 0 {
                 f.lines.push(Line {
                     source: None,
+                    wall_partner: None,
                     width: 6.,
                     start: point,
                     end: origin,
@@ -526,6 +528,7 @@ impl Game {
                 );
                 f.lines.push(Line {
                     source: None,
+                    wall_partner: None,
                     start: pos,
                     end: [t.x, t.y],
                     width: 3.,
@@ -567,6 +570,7 @@ impl Game {
                 for pair in group.windows(2) {
                     electricity.lines.push(Line {
                         source: None,
+                        wall_partner: None,
                         start: pair[0],
                         end: pair[1],
                         width: 3.,

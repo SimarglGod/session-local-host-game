@@ -534,6 +534,7 @@ impl Game {
                         let lane = self.map.distance(corner, exit, 72., b.r);
                         self.field.lines.push(specialists::Line {
                             source: None,
+                            wall_partner: None,
                             start,
                             end: corner,
                             width: 3.,
@@ -542,6 +543,7 @@ impl Game {
                         });
                         self.field.lines.push(specialists::Line {
                             source: None,
+                            wall_partner: None,
                             start: corner,
                             end: [corner[0] + lane * exit.cos(), corner[1] + lane * exit.sin()],
                             width: 5.,

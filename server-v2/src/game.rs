@@ -1212,7 +1212,9 @@ impl Game {
                     if (u.x - t.x).hypot(u.y - t.y) <= t.r + 16. {
                         u.hit(t.damage * intensity, self.tick, t.id, &mut self.journal);
                         if t.player_slow > 0 && !u.turret && u.hp > 0. {
-                            u.stomp_until = u.stomp_until.max(self.tick + u.control_duration(t.player_slow));
+                            u.stomp_until = u
+                                .stomp_until
+                                .max(self.tick + u.control_duration(t.player_slow));
                         }
                     }
                 }

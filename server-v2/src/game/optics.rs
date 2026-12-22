@@ -513,6 +513,7 @@ impl Game {
             {
                 f.lines.push(Line {
                     source: None,
+                    wall_partner: None,
                     start: ray.origin,
                     end,
                     width,
@@ -717,6 +718,7 @@ impl Game {
             if p.legend(14) == 0 || residual_paths.insert(key) {
                 f.lines.push(Line {
                     source: None,
+                    wall_partner: None,
                     start: l.start,
                     end: l.end,
                     width: l.width,

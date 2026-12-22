@@ -1,5 +1,5 @@
-use super::*;
 use super::squad::Unit;
+use super::*;
 use rand::Rng;
 #[derive(Default, Serialize, Clone, Copy)]
 pub(super) struct Tonic {
@@ -405,7 +405,8 @@ fn treat_unit(u: &mut Unit, now: u32, owner: u32, mut f: Formula, log: &mut Jour
     } else {
         0.
     };
-    u.barriers.refresh(&mut u.shield, Source::Injection, f.barrier);
+    u.barriers
+        .refresh(&mut u.shield, Source::Injection, f.barrier);
     u.barriers.refresh(&mut u.shield, Source::Serum, f.serum);
     if f.fracture > 0. {
         u.clinic.fracture = f.fracture;
@@ -883,9 +884,12 @@ impl Game {
             {
                 treat(p, now, id, false, f, &mut self.rng, &mut self.journal);
             }
-            for u in self.field.units.iter_mut().filter(|u| {
-                u.id != target && u.hp > 0. && (u.x - x).hypot(u.y - y) <= 180.
-            }) {
+            for u in self
+                .field
+                .units
+                .iter_mut()
+                .filter(|u| u.id != target && u.hp > 0. && (u.x - x).hypot(u.y - y) <= 180.)
+            {
                 treat_unit(u, now, id, f, &mut self.journal);
             }
         }

@@ -660,6 +660,7 @@ impl Game {
             let due = l.next <= f64::from(now);
             self.field.lines.push(specialists::Line {
                 source: None,
+                wall_partner: None,
                 start: a,
                 end: b,
                 width: l.width,
@@ -866,6 +867,7 @@ impl Game {
                 // An outline marks resistance, not an extra pool of shield HP.
                 self.field.lines.push(specialists::Line {
                     source: None,
+                    wall_partner: None,
                     start: pos,
                     end: pos,
                     width: e.r * 1.65,
@@ -936,6 +938,7 @@ impl Game {
                         b.phase = pulse;
                         self.field.lines.push(specialists::Line {
                             source: None,
+                            wall_partner: None,
                             start: pos,
                             end: pos,
                             width: e.r * 3.2,
@@ -992,6 +995,7 @@ impl Game {
                 } else {
                     self.field.lines.push(specialists::Line {
                         source: None,
+                        wall_partner: None,
                         start: center,
                         end: [center[0] + ux * n as f32, center[1] + uy * n as f32],
                         width: spacing,
@@ -1006,6 +1010,7 @@ impl Game {
                 } else {
                     self.field.lines.push(specialists::Line {
                         source: Some(e.id),
+                        wall_partner: None,
                         start: ray.from,
                         end: ray.to,
                         width: 26.,
@@ -1176,6 +1181,7 @@ impl Game {
                             }
                             self.field.lines.push(specialists::Line {
                                 source: Some(e.id),
+                                wall_partner: None,
                                 start: pos,
                                 end: [host.x, host.y],
                                 width: 4.,
@@ -1207,6 +1213,7 @@ impl Game {
                         b.detour = false;
                         self.field.lines.push(specialists::Line {
                             source: Some(e.id),
+                            wall_partner: None,
                             start: pos,
                             end: [o.x, o.y],
                             width: 4.,
@@ -1225,6 +1232,7 @@ impl Game {
                 if b.singular_field_until > now {
                     self.field.lines.push(specialists::Line {
                         source: Some(e.id),
+                        wall_partner: None,
                         start: pos,
                         end: pos,
                         width: radius,
@@ -1253,6 +1261,7 @@ impl Game {
                     ));
                     self.field.lines.push(specialists::Line {
                         source: Some(e.id),
+                        wall_partner: None,
                         start: pos,
                         end: pos,
                         width: t.n("boom_r", 150.),
@@ -1301,6 +1310,7 @@ impl Game {
                         }
                         self.field.lines.push(specialists::Line {
                             source: Some(e.id),
+                            wall_partner: None,
                             start: pos,
                             end: host.1,
                             width: 3.,
@@ -1325,6 +1335,7 @@ impl Game {
                 if focus.is_some() && now % (HZ / 2) == e.id % (HZ / 2) {
                     self.field.lines.push(specialists::Line {
                         source: Some(e.id),
+                        wall_partner: None,
                         start: pos,
                         end: pos,
                         width: 40. + 150. * (b.attention / threshold) as f32,
@@ -1346,6 +1357,7 @@ impl Game {
                     observer_pulses.push((e.id, ray.from, ray.to, ray.damage));
                     self.field.lines.push(specialists::Line {
                         source: Some(e.id),
+                        wall_partner: None,
                         start: ray.from,
                         end: ray.to,
                         width: 26.,
@@ -1877,6 +1889,7 @@ impl Game {
                 }
                 self.field.lines.push(specialists::Line {
                     source: Some(e.id),
+                    wall_partner: None,
                     start: pos,
                     end: pos,
                     width: radius,
@@ -1908,6 +1921,7 @@ impl Game {
                 }
                 self.field.lines.push(specialists::Line {
                     source: Some(e.id),
+                    wall_partner: None,
                     start: pos,
                     end: pos,
                     width: radius,
@@ -1963,6 +1977,7 @@ impl Game {
                     self.bullets.extend(copies);
                     self.field.lines.push(specialists::Line {
                         source: Some(e.id),
+                        wall_partner: None,
                         start: pos,
                         end: pos,
                         width: radius,
@@ -1984,6 +1999,7 @@ impl Game {
                     }
                     self.field.lines.push(specialists::Line {
                         source: None,
+                        wall_partner: None,
                         start: pos,
                         end: pos,
                         width: e.r * 3.2,
@@ -2105,6 +2121,7 @@ impl Game {
                     b.phase = quarter;
                     self.field.lines.push(specialists::Line {
                         source: None,
+                        wall_partner: None,
                         start: pos,
                         end: pos,
                         width: e.r * 3.,
@@ -2138,6 +2155,7 @@ impl Game {
                 ancient_zones.push((e.id, at, t.n("rad", 120.), delay, t.dmg));
                 self.field.lines.push(specialists::Line {
                     source: None,
+                    wall_partner: None,
                     start: pos,
                     end: pos,
                     width: e.r * 3.2,
@@ -2172,6 +2190,7 @@ impl Game {
                 let n = t.n("n", 4.);
                 self.field.lines.push(specialists::Line {
                     source: None,
+                    wall_partner: None,
                     start: center,
                     end: [center[0] + ux * n, center[1] + uy * n],
                     width: t.n("step", 66.),
@@ -2405,6 +2424,7 @@ impl Game {
                             if delay > 1 {
                                 self.field.lines.push(specialists::Line {
                                     source: Some(e.id),
+                                    wall_partner: None,
                                     start: pos,
                                     end: [x, y],
                                     width: e.r * 2.,
@@ -2495,6 +2515,7 @@ impl Game {
                             // Visual-only division cue: do not add a threat zone.
                             self.field.lines.push(specialists::Line {
                                 source: None,
+                                wall_partner: None,
                                 start: pos,
                                 end: pos,
                                 width: e.r * 2.4,
@@ -2747,6 +2768,7 @@ impl Game {
                         b.singular_next_pull = f64::from(now) + 0.1 * f64::from(HZ);
                         self.field.lines.push(specialists::Line {
                             source: Some(e.id),
+                            wall_partner: None,
                             start: pos,
                             end: pos,
                             width: t.n("pull_r", 270.),
@@ -2960,11 +2982,7 @@ impl Game {
                     if l.kind != "wall" || contact(l.start, l.end, [nx, ny], e.r + 12.).is_none() {
                         return None;
                     }
-                    l.source.filter(|id| {
-                        self.field.units.iter().any(|u| {
-                            u.id == *id && u.turret && u.profile == 7 && !u.disabled && u.hp > 0.
-                        })
-                    })
+                    l.wall_owner(&self.field.units, [e.x, e.y])
                 })
             {
                 if now >= b.next_hit
@@ -3037,6 +3055,7 @@ impl Game {
             }
             self.field.lines.push(specialists::Line {
                 source: Some(source),
+                wall_partner: None,
                 start: [x, y],
                 end: [x, y],
                 width: radius,
@@ -3061,6 +3080,7 @@ impl Game {
                 });
                 self.field.lines.push(specialists::Line {
                     source: Some(source),
+                    wall_partner: None,
                     start: pos,
                     end: [e.x, e.y],
                     width: 3.,
@@ -3091,6 +3111,7 @@ impl Game {
                     if shown < 8 {
                         self.field.lines.push(specialists::Line {
                             source: Some(source),
+                            wall_partner: None,
                             start: [x, y],
                             end: [recipient.x, recipient.y],
                             width: 3.,
@@ -3108,6 +3129,7 @@ impl Game {
             if shown > 0 {
                 self.field.lines.push(specialists::Line {
                     source: Some(source),
+                    wall_partner: None,
                     start: [x, y],
                     end: [x, y],
                     width: radius,

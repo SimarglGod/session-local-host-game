@@ -302,11 +302,7 @@ impl Game {
                 {
                     return None;
                 }
-                line.source.filter(|id| {
-                    self.field.units.iter().any(|u| {
-                        u.id == *id && u.turret && u.profile == 7 && !u.disabled && u.hp > 0.
-                    })
-                })
+                line.wall_owner(&self.field.units, [e.x, e.y])
             }) {
                 if self.tick % HZ == 0
                     && let Some(u) = self.field.units.iter_mut().find(|u| u.id == wall)

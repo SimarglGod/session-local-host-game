@@ -440,6 +440,7 @@ fn graph(units: &mut [Unit], p: &Player, t: u32, lines: &mut Vec<Line>, cache: &
     }
     lines.extend(cache.edges.iter().map(|&(start, end)| Line {
         source: None,
+        wall_partner: None,
         start,
         end,
         width: 1.5,
@@ -875,6 +876,7 @@ impl Game {
                 let (sin, cos) = u.angle.sin_cos();
                 self.field.lines.push(Line {
                     source: Some(u.id),
+                    wall_partner: None,
                     start: [u.x - d * sin, u.y + d * cos],
                     end: [u.x + d * sin, u.y - d * cos],
                     width: 24.,
@@ -884,7 +886,7 @@ impl Game {
             }
             for v in units[..i]
                 .iter()
-                .filter(|v| v.turret && !v.disabled && v.profile == u.profile)
+                .filter(|v| v.turret && !v.disabled && v.hp > 0. && v.profile == u.profile)
             {
                 let dist = u.dist(v.x, v.y);
                 let kind = if u.profile == 2 && w(51) > 0. && dist <= 550. {
@@ -895,7 +897,8 @@ impl Game {
                     continue;
                 };
                 self.field.lines.push(Line {
-                    source: None,
+                    source: (kind == "wall").then_some(u.id),
+                    wall_partner: (kind == "wall").then_some(v.id),
                     start: [u.x, u.y],
                     end: [v.x, v.y],
                     width: if kind == "wall" { 24. } else { 4. },
@@ -911,6 +914,9 @@ impl Game {
             .filter(|l| matches!(l.kind, "link" | "laser_link" | "wall"))
         {
             let wall = l.kind == "wall";
+            if wall && l.wall_owner(units, l.start).is_none() {
+                continue;
+            }
             let dmg = match l.kind {
                 "wall" => 20. * w(80),
                 "link" => 12. * w(27),
@@ -933,6 +939,9 @@ impl Game {
                     if !wall {
                         return self.rng.random_range(0..100) >= 25 * skills[28];
                     }
+                    if l.wall_owner(units, [b.x, b.y]).is_none() {
+                        return true;
+                    }
                     if w(83) > 0. && self.rng.random_bool(0.5) {
                         b.owner = id;
                         b.kind = "missile";
@@ -940,13 +949,12 @@ impl Game {
                         b.vy *= -1.;
                         return true;
                     }
-                    if let Some(a) = units
-                        .iter_mut()
-                        .filter(|a| a.turret && a.profile == 7 && !a.disabled)
-                        .min_by(|a, b2| a.dist(b.x, b.y).total_cmp(&b2.dist(b.x, b.y)))
-                    {
-                        a.hit(12., t, b.id, &mut self.journal);
-                    }
+                    let wall_id = l.wall_owner(units, [b.x, b.y]);
+                    let Some(a) = wall_id.and_then(|id| units.iter_mut().find(|u| u.id == id))
+                    else {
+                        return true;
+                    };
+                    a.hit(12., t, b.id, &mut self.journal);
                     false
                 });
             }
@@ -1152,7 +1160,8 @@ fn shoot_volley(
     }
     u.barrel_angles.clear();
     u.building.last_shot = t;
-    let damage = base * u.building.effect
+    let damage = base
+        * u.building.effect
         * (1. + 0.02 * p.legend(8) as f32 * u.building.chain as f32 / HZ as f32);
     for j in 0..n {
         if u.profile == 2 && j as usize >= targets.len()
@@ -1200,6 +1209,7 @@ fn shoot_volley(
             };
             lines.push(Line {
                 source: None,
+                wall_partner: None,
                 start: [u.x - sin * off, u.y + cos * off],
                 end,
                 width: 3.,
@@ -2567,6 +2577,33 @@ mod tests {
             g.field.lines.clear();
             g.tick = 3;
             g.buildings();
+            g.field.cleanup(&g.enemies);
+            assert_eq!(
+                g.field.lines.iter().filter(|l| l.kind == "wall").count(),
+                if connect { 3 } else { 2 }
+            );
+            if connect {
+                let partner = g
+                    .field
+                    .lines
+                    .iter()
+                    .find(|l| l.wall_partner.is_some())
+                    .unwrap();
+                let left = g.field.units[0].id;
+                let right = g.field.units[1].id;
+                assert_eq!(
+                    partner.wall_owner(&g.field.units, [1910., 2050.]),
+                    Some(left)
+                );
+                assert_eq!(
+                    partner.wall_owner(&g.field.units, [2070., 2050.]),
+                    Some(right)
+                );
+                let hp = g.field.units[1].hp;
+                g.field.units[1].hp = 0.;
+                assert!(partner.wall_owner(&g.field.units, [1990., 2050.]).is_none());
+                g.field.units[1].hp = hp;
+            }
             assert_eq!(g.bullets.iter().any(|b| b.id == 10000), !absorb);
             assert_eq!(g.bullets.iter().any(|b| b.id == 10001), !connect);
             let hp: f32 = g.field.units.iter().map(|u| u.hp).sum();

@@ -78,11 +78,37 @@ pub(super) struct Kit {
 pub(super) struct Line {
     #[serde(skip)]
     pub source: Option<u32>,
+    // A connected wall exists only while both physical endpoints are alive.
+    #[serde(skip)]
+    pub wall_partner: Option<u32>,
     pub start: [f32; 2],
     pub end: [f32; 2],
     pub width: f32,
     pub kind: &'static str,
     pub until: u32,
+}
+impl Line {
+    pub(super) fn wall_owner(&self, units: &[squad::Unit], point: [f32; 2]) -> Option<u32> {
+        if self.kind != "wall" {
+            return None;
+        }
+        let live = |id| {
+            units.iter().find(|u| {
+                u.id == id && u.turret && u.profile == 7 && !u.disabled && u.hp > 0.
+            })
+        };
+        let first = live(self.source?)?;
+        let Some(id) = self.wall_partner else {
+            return Some(first.id);
+        };
+        let second = live(id)?;
+        let d = |u: &squad::Unit| (u.x - point[0]).hypot(u.y - point[1]);
+        Some(if d(first) <= d(second) {
+            first.id
+        } else {
+            second.id
+        })
+    }
 }
 #[derive(Default, Serialize)]
 pub(super) struct Field {
@@ -221,11 +247,7 @@ impl Field {
     pub fn cleanup(&mut self, enemies: &[Enemy]) {
         self.lines.retain(|line| {
             if line.kind == "wall" {
-                return line.source.is_some_and(|id| {
-                    self.units.iter().any(|u| {
-                        u.id == id && u.turret && u.profile == 7 && !u.disabled && u.hp > 0.
-                    })
-                });
+                return line.wall_owner(&self.units, line.start).is_some();
             }
             line.source
                 .is_none_or(|id| enemies.binary_search_by_key(&id, |enemy| enemy.id).is_ok())
