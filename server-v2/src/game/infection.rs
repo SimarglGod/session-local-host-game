@@ -17,6 +17,7 @@ pub(super) struct Outbreak {
     end: u32,
     power: f32,
     replicate: bool,
+    mutation_returns: u32,
 }
 impl Outbreak {
     pub(super) fn count(owner: &Player, rng: &mut StdRng) -> u32 {
@@ -34,6 +35,7 @@ impl Outbreak {
             end: now + (4 + owner.level("patcher.wave.060")) * HZ,
             power,
             replicate,
+            mutation_returns: 0,
         }
     }
     fn hit(&mut self, owner: &Player, now: u32, e: &mut Enemy, log: &mut Journal) {
@@ -45,7 +47,11 @@ impl Outbreak {
             let rng = log
                 .crit_rng
                 .get_or_insert_with(|| StdRng::seed_from_u64(912));
+            let before = e.condition.mutations;
             e.mutate_enemy(owner, now, rng);
+            if owner.legend(6) > 0 {
+                self.mutation_returns += e.condition.mutations - before;
+            }
         }
         let mult = if e.condition.mutations > 0 {
             1. + 0.5 * owner.skill(73) as f32
@@ -57,6 +63,7 @@ impl Outbreak {
     pub fn launch(owner: &Player, now: u32, e: &mut Enemy, log: &mut Journal, dose: f32) -> Self {
         let power = 2.
             * dose
+            * patcher::potency(owner, 0.)
             * (1. - 0.25 * owner.skill(104) as f32)
             * (1. + owner.skill(105) as f32)
             * (1. + 2. * owner.skill(107) as f32)
@@ -76,6 +83,7 @@ impl Game {
             return;
         }
         let mut copies = vec![];
+        let mut returns = BTreeMap::<u32, u32>::new();
         let index: BTreeMap<_, _> = self
             .enemies
             .iter()
@@ -84,6 +92,9 @@ impl Game {
             .collect();
         self.field.outbreaks.retain_mut(|v| {
             let owner = &self.players[&v.owner];
+            if v.mutation_returns > 0 {
+                *returns.entry(v.owner).or_default() += std::mem::take(&mut v.mutation_returns);
+            }
             if now >= v.end {
                 if owner.level("patcher.wave.067") > 0 {
                     for id in v.active.keys() {
@@ -186,9 +197,22 @@ impl Game {
                     copies.push(copy);
                 }
             }
+            if v.mutation_returns > 0 {
+                *returns.entry(v.owner).or_default() += std::mem::take(&mut v.mutation_returns);
+            }
             !v.active.is_empty() || !v.clouds.is_empty()
         });
+        for v in &mut copies {
+            if v.mutation_returns > 0 {
+                *returns.entry(v.owner).or_default() += std::mem::take(&mut v.mutation_returns);
+            }
+        }
         self.field.outbreaks.extend(copies);
+        for (id, count) in returns {
+            if let Some(owner) = self.players.get_mut(&id) {
+                owner.mutation_returns(now, count, &mut self.rng, &mut self.journal);
+            }
+        }
         for v in &self.field.outbreaks {
             for id in v.active.keys() {
                 *self.field.infections.entry(*id).or_default() += 1;
@@ -550,7 +574,8 @@ mod tests {
             card(&mut g, 54, 1);
             if id != 0 {
                 // local variable kept distinct from the card helper
-                g.lab_level(1, 8, &format!("patcher.wave.{id:03}"), 1, false).unwrap();
+                g.lab_level(1, 8, &format!("patcher.wave.{id:03}"), 1, false)
+                    .unwrap();
             }
             fire_at(&mut g, 1);
             let first = g.field.outbreaks[0].end - 4 * HZ;
@@ -564,6 +589,48 @@ mod tests {
             let expected = if range >= 140. { power } else { 0. };
             assert!((10000. - g.enemies[2].hp - expected).abs() < 0.002);
         }
+    }
+
+    #[test]
+    fn patcher_legend_dominant_strain_grows_from_each_actual_distinct_carrier() {
+        let mut g = scene(&[1900., 1920., 1940., 1960., 1980., 2000.]);
+        g.map.rects.clear();
+        g.lab_level(1, 8, "patcher.boss.011", 1, true).unwrap();
+        card(&mut g, 62, 3);
+        fire_at(&mut g, 1);
+        assert_eq!(g.field.outbreaks.len(), 1);
+        g.spread();
+        assert_eq!(g.field.outbreaks[0].seen.len(), 6);
+        for (i, e) in g.enemies.iter().enumerate() {
+            let expected = 2. * (1. + 0.005 * i as f32) + if i == 0 { 9. } else { 0. };
+            assert!((10000. - e.hp - expected).abs() < 0.002);
+        }
+    }
+
+    #[test]
+    fn patcher_legend_self_improvement_counts_real_mutagenic_virus_events_without_recursion() {
+        let mut g = scene(&[1900., 2010.]);
+        g.map.rects.clear();
+        card(&mut g, 54, 1);
+        card(&mut g, 69, 1);
+        g.lab_level(1, 8, "patcher.boss.006", 1, true).unwrap();
+        for k in 0..200 {
+            let start = 1 + k * HZ;
+            g.players.get_mut(&8).unwrap().kit.active = start + HZ;
+            g.players.get_mut(&8).unwrap().kit.hits = 0;
+            for e in &mut g.enemies {
+                e.hp = 10000.;
+            }
+            fire_at(&mut g, start);
+            g.spread();
+            let before = g.players[&8].kit.mutations;
+            g.spread();
+            assert_eq!(g.players[&8].kit.mutations, before);
+            g.field.outbreaks.clear();
+        }
+        let count = g.enemies.iter().map(|e| e.condition.mutations).sum::<u32>();
+        assert_eq!(count, 600);
+        assert!((g.players[&8].kit.mutations as f32 / count as f32 - 0.25).abs() < 0.07);
     }
 
     #[test]
