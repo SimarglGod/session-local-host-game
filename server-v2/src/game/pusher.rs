@@ -300,19 +300,21 @@ impl ActiveFields<'_> {
         }
         data.push(7);
         data.extend_from_slice(&(n as u32).to_le_bytes());
-        data.reserve(16 * n);
-        for col in 0..4 {
-            for a in self.0.clone() {
-                let word = match col {
-                    0 => a.pos[0].to_bits(),
-                    1 => a.pos[1].to_bits(),
-                    2 => a.source,
-                    _ => a.end,
-                };
-                data.extend_from_slice(&word.to_le_bytes());
-            }
+        let start = data.len();
+        let stride = 4 * n;
+        data.resize(start + 4 * stride, 0);
+        let (xs, rest) = data[start..].split_at_mut(stride);
+        let (ys, rest) = rest.split_at_mut(stride);
+        let (sources, ends) = rest.split_at_mut(stride);
+        // All four columns are filled in one traversal of the live queue.
+        // Consume only the borrowed cursor, preserving the underlying fields.
+        for (i, a) in self.0.by_ref().enumerate() {
+            let at = i * 4;
+            xs[at..at + 4].copy_from_slice(&a.pos[0].to_le_bytes());
+            ys[at..at + 4].copy_from_slice(&a.pos[1].to_le_bytes());
+            sources[at..at + 4].copy_from_slice(&a.source.to_le_bytes());
+            ends[at..at + 4].copy_from_slice(&a.end.to_le_bytes());
         }
-        let _ = self.0.nth(n - 1);
     }
 }
 impl Aftershock {

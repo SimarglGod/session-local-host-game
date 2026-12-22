@@ -87,19 +87,19 @@ struct Burst {
 // Negotiated delta layout: tag 5, shot count (u32), then five little
 // endian columns (id, x, y, vx, vy), then the JSON delta. Store exact
 // f32 bits. Equal velocities in a volley compress across adjacent IDs.
-fn bursts(bullets: &mut Vec<&Bullet>, data: &mut Vec<u8>) -> Vec<Burst> {
+fn bursts(bullets: &mut Vec<&Bullet>, data: &mut Vec<u8>, start: usize) -> Vec<Burst> {
     let mut groups = Vec::<Burst>::new();
     if bullets.len() < 32 {
         return groups;
     }
     let n = bullets.len();
     // A front-only header is already present for tag 6.
-    if data.is_empty() {
+    if data.len() == start {
         data.push(5);
         data.extend_from_slice(&[0; 4]);
     }
     let header = data.len();
-    data[1..5].copy_from_slice(&(n as u32).to_le_bytes());
+    data[start + 1..start + 5].copy_from_slice(&(n as u32).to_le_bytes());
     data.resize(header + 20 * n, 0);
     for (i, b) in bullets.drain(..).enumerate() {
         for (j, word) in [
@@ -195,14 +195,14 @@ impl Stream {
         }
         gone.extend(previous);
         let mut field = g.field.view(self.tick, g.tick);
-        let mut aftershocks = Vec::new();
+        let mut data = Vec::new();
         if self.binary_aftershocks {
-            field.aftershocks.binary_prefix(&mut aftershocks);
+            field.aftershocks.binary_prefix(&mut data);
         }
+        let start = data.len();
         if self.front_tables {
             field.compact_geometry();
         }
-        let mut data = Vec::new();
         // Tag 6 preserves tag 5's exact shot columns, followed by three
         // little-endian u32 columns for path, size and start tick.
         // Old clients never receive it. The JSON retains paths/sizes.
@@ -220,7 +220,7 @@ impl Stream {
             data.extend_from_slice(&(rows.len() as u32).to_le_bytes());
         }
         let bursts = if self.front_tables {
-            bursts(&mut bullets, &mut data)
+            bursts(&mut bullets, &mut data, start)
         } else {
             Vec::new()
         };
@@ -278,14 +278,8 @@ impl Stream {
             },
         )
         .unwrap();
-        if aftershocks.is_empty() {
-            data
-        } else {
-            // Tag 7 wraps raw JSON, tag 5 or tag 6; the remaining packet
-            // keeps its original base and snapshot IDs.
-            aftershocks.extend_from_slice(&data);
-            aftershocks
-        }
+        // Tag 7 wraps the nested JSON/tag5/tag6 packet in the same buffer.
+        data
     }
     pub fn encode(&mut self, g: &Game) -> Frame {
         self.publish(g, false)
