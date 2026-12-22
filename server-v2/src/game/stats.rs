@@ -77,6 +77,12 @@ pub(super) struct Stats {
     pub completed: u32,
     pub slow_until: u32,
     #[serde(skip_serializing_if = "is_zero")]
+    pub marked_until: u32,
+    #[serde(skip_serializing_if = "is_zero")]
+    pub vulnerable_until: u32,
+    #[serde(skip)]
+    pub vulnerability: f32,
+    #[serde(skip_serializing_if = "is_zero")]
     pub suppressed_until: u32,
     #[serde(skip_serializing_if = "is_zero")]
     pub rooted_until: u32,

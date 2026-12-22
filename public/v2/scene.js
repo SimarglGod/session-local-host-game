@@ -288,6 +288,12 @@ const Scene = (() => {
         }
         continue;
       }
+      if(l.kind==='network_router'||l.kind==='network_firewall'||l.kind==='network_dhcp'){
+        const [x,y]=l.start,router=l.kind==='network_router';
+        if(Math.hypot(x-me.x,y-me.y)<=reach+l.width)
+          sprite('ring',x,y,l.width*128/61,router?'#ba68c8':l.kind==='network_dhcp'?'#81c784':'#ef8766',0.58);
+        continue;
+      }
       if(l.kind==='matrix_shell'){
         const [x,y]=l.start;
         if(Math.hypot(x-me.x,y-me.y)<=reach+l.width)
@@ -482,6 +488,8 @@ const Scene = (() => {
     for(const p of s.players){
       const fade=p.hp<=0?0.28:p.online?1:0.55;
       if(p.protection.shield>0||p.protection.immune_until>s.tick)sprite('ring',p.x,p.y,62,'#89e0ff',0.85);
+      if(p.stats?.marked_until>s.tick)sprite('ring',p.x,p.y,78,'#ffb360',0.8);
+      if(p.stats?.vulnerable_until>s.tick)sprite('warn',p.x,p.y-40,25,'#ff827d',0.86);
       if(p.dash_ticks)sprite('glow',p.x,p.y,89,colors[p.class],0.7);
       if(p.id===me.id) sprite('ring',p.x,p.y,49,'#ffffff',0.95);
       sprite('pl'+p.class,p.x,p.y,40,null,fade);

@@ -31,6 +31,9 @@ pub(super) struct Flight {
     pub redirects: u32,
     pub pierces: u32,
     pub hostile_turn_at: u32,
+    pub hostile_homing: f32,
+    pub hostile_target: u32,
+    pub firewall_factor: f32,
 }
 #[derive(Default)]
 pub(super) struct Status {

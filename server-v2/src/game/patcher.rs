@@ -830,6 +830,13 @@ impl Player {
 
     pub(super) fn expire_drugs(&mut self, now: u32) {
         self.stats.tonic.expire(now);
+        if self.stats.marked_until <= now {
+            self.stats.marked_until = 0;
+        }
+        if self.stats.vulnerable_until <= now {
+            self.stats.vulnerable_until = 0;
+            self.stats.vulnerability = 0.;
+        }
         if self.clinic.reaction_until <= now {
             self.clinic.reaction = 0.;
         }
@@ -852,12 +859,17 @@ impl Player {
             && (self.stats.slow_until > now
                 || self.stats.dough_until > now
                 || self.stats.suppressed_until > now
-                || self.stats.rooted_until > now)
+                || self.stats.rooted_until > now
+                || self.stats.marked_until > now
+                || self.stats.vulnerable_until > now)
         {
             self.stats.slow_until = 0;
             self.stats.dough_until = 0;
             self.stats.suppressed_until = 0;
             self.stats.rooted_until = 0;
+            self.stats.marked_until = 0;
+            self.stats.vulnerable_until = 0;
+            self.stats.vulnerability = 0.;
             if f.purge > 0. && self.clinic.purge_ready <= now {
                 purge = f.purge * (self.max_hp as f32 - self.hp).max(0.);
                 self.clinic.purge_ready = now + 2 * HZ;

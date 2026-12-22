@@ -70,6 +70,14 @@ pub(super) struct Brain {
     pub(super) matrix_breaker: u32,
     expire: u32,
     next_hit: u32,
+    network_at: u32,
+    network_echo_at: u32,
+    network_echo_angle: f32,
+    network_buff: u32,
+    network_power: f32,
+    network_haste: f32,
+    network_resist: f32,
+    worm_host: u32,
     cast: u32,
     phase: f32,
     pulse: u32,
@@ -95,6 +103,13 @@ pub(super) struct Brain {
     variance: Variance,
 }
 impl Brain {
+    pub(super) fn network_resistance(&self, now: u32) -> f32 {
+        if now < self.network_buff {
+            self.network_resist
+        } else {
+            0.
+        }
+    }
     pub(super) fn initialize_twin(&mut self, now: u32) {
         self.born = now;
     }
@@ -702,6 +717,7 @@ impl Game {
             Vec::new()
         };
         let mut homework_pulses = Vec::new();
+        let mut dhcp_pulses = Vec::new();
         let mut link_casts = Vec::new();
         let forced = self.scenario.as_ref().is_some_and(|s| s.attack.is_some());
         for e in self.enemies.iter_mut().filter(|e| !e.boss && e.hp > 0.) {
@@ -891,7 +907,40 @@ impl Game {
                     }
             });
             b.intercept = focus.map_or(0, |p| p.id);
-            let (x, y, r) = focus.map_or((o.x, o.y, o.r), |p| (p.x, p.y, R));
+            let worm_host = if e.art == "nworm" {
+                let host = self
+                    .field
+                    .units
+                    .iter()
+                    .position(|u| u.id == b.worm_host && u.hp > 0.)
+                    .or_else(|| {
+                        self.field
+                            .units
+                            .iter()
+                            .enumerate()
+                            .filter(|(_, u)| u.hp > 0.)
+                            .min_by(|(_, a), (_, c)| {
+                                distance(a.x, a.y).total_cmp(&distance(c.x, c.y))
+                            })
+                            .map(|(i, _)| i)
+                    });
+                let new_id = host.map_or(0, |i| self.field.units[i].id);
+                if new_id != b.worm_host {
+                    b.worm_host = new_id;
+                    b.next_hit = now + ticks(t.n("bite_cd", 1.2));
+                    b.detour = false;
+                }
+                host
+            } else {
+                None
+            };
+            let (x, y, r) = worm_host.map_or_else(
+                || focus.map_or((o.x, o.y, o.r), |p| (p.x, p.y, R)),
+                |i| {
+                    let u = &self.field.units[i];
+                    (u.x, u.y, 16.)
+                },
+            );
             let player_velocity = focus.map(|p| p.walk_velocity);
             let much_velocity =
                 (e.art == "much").then(|| focus.map(|p| p.walk_velocity).unwrap_or_default());
@@ -905,9 +954,15 @@ impl Game {
             } else {
                 (0., 0.)
             };
-            let (bonus, haste) = b.homework.iter().fold(generic, |(power, speed), link| {
-                (power.max(link.power), speed.max(link.haste))
-            });
+            let network = if now < b.network_buff {
+                (b.network_power, b.network_haste)
+            } else {
+                (0., 0.)
+            };
+            let (bonus, haste) = b.homework.iter().fold(
+                (generic.0.max(network.0), generic.1.max(network.1)),
+                |(power, speed), link| (power.max(link.power), speed.max(link.haste)),
+            );
             let power = scale
                 * e.condition.output(now)
                 * (1. - e.status.suppressed)
@@ -959,6 +1014,14 @@ impl Game {
             }
             let mut stride =
                 e.speed * e.status.speed(now) * e.condition.mobility(now) * (1. + haste);
+            let attached = worm_host.is_some()
+                && gap <= 8.
+                && self.map.beam_length(pos, aim, d, 1.) >= d;
+            if attached {
+                stride = 0.;
+                b.velocity = [0.; 2];
+                b.detour = false;
+            }
             if integral {
                 stride *= 0.75;
             }
@@ -1136,7 +1199,17 @@ impl Game {
                     .filter(|u| u.hp > 0. && !u.disabled && distance(u.x, u.y) <= e.r + 17.)
                     .min_by(|a, b| distance(a.x, a.y).total_cmp(&distance(b.x, b.y)));
                 let mut period = 0;
-                if let Some(u) = u
+                if let Some(i) = worm_host {
+                    if attached {
+                        self.field.units[i].hit(
+                            damage * t.n("bite", 0.8),
+                            now,
+                            e.id,
+                            &mut self.journal,
+                        );
+                        period = ticks(t.n("bite_cd", 1.2));
+                    }
+                } else if let Some(u) = u
                     && p.as_ref()
                         .is_none_or(|p| distance(p.x, p.y) > distance(u.x, u.y))
                 {
@@ -1148,24 +1221,39 @@ impl Game {
                     );
                     period = ticks(0.8);
                 } else if let Some(p) = p {
-                    let amount = p.hit(now, damage * e.status.disorientation(now));
+                    let bite = if e.art == "nworm" { t.n("bite", 0.8) } else { 1. };
+                    let amount = p.hit(now, damage * e.status.disorientation(now) * bite);
                     self.journal
                         .record(now, "player_hit", e.id, p.id, [p.x, p.y], amount);
                     if p.hp <= 0. {
                         self.journal.record(now, "down", e.id, p.id, [p.x, p.y], 0.);
                     }
-                    period = ticks(0.8);
+                    period = ticks(if e.art == "nworm" {
+                        t.n("bite_cd", 1.2)
+                    } else {
+                        0.8
+                    });
                 } else if distance(o.x, o.y) <= o.r + e.r + 1. {
                     let o = &mut self.objectives[oi];
                     let amount = o.damage(
                         now,
                         power
                             * e.status.disorientation(now)
-                            * if t.dev_dmg > 0. { 0.6 * t.dev_dmg } else { 4. },
+                            * if e.art == "nworm" {
+                                t.dmg * t.n("bite", 0.8)
+                            } else if t.dev_dmg > 0. {
+                                0.6 * t.dev_dmg
+                            } else {
+                                4.
+                            },
                     );
                     self.journal
                         .record(now, "objective_hit", e.id, o.id, [o.x, o.y], amount);
-                    period = ticks(t.n("dev_cd", 1.));
+                    period = ticks(if e.art == "nworm" {
+                        t.n("bite_cd", 1.2)
+                    } else {
+                        t.n("dev_cd", 1.)
+                    });
                 }
                 if period > 0 {
                     b.next_hit = now
@@ -1188,6 +1276,60 @@ impl Game {
                     }
                 }
                 b.fired = true;
+            }
+            if matches!(e.art, "nrouter" | "nfirewall") && now >= b.network_at {
+                let router = e.art == "nrouter";
+                let radius = t.n("rad", if router { 210. } else { 190. });
+                let interval = t.n("iv", 0.15);
+                b.network_at = now + ticks(interval);
+                let mut redirected = 0;
+                for shot in &mut self.bullets {
+                    if router && redirected >= 6 {
+                        break;
+                    }
+                    if (shot.x - e.x).powi(2) + (shot.y - e.y).powi(2) >= radius * radius {
+                        continue;
+                    }
+                    if router && shot.kind == "hostile" && redirected < 6 {
+                        if let Some(target) = self
+                            .players
+                            .values()
+                            .filter(|p| p.online && p.hp > 0.)
+                            .min_by(|a, c| {
+                                (a.x - shot.x)
+                                    .hypot(a.y - shot.y)
+                                    .total_cmp(&(c.x - shot.x).hypot(c.y - shot.y))
+                                    .then(a.id.cmp(&c.id))
+                            })
+                        {
+                            let desired = (target.y - shot.y).atan2(target.x - shot.x);
+                            let heading = shot.vy.atan2(shot.vx);
+                            let delta = desired - heading;
+                            let turn = delta.sin().atan2(delta.cos());
+                            let limit = t.n("turn", 3.2) * interval;
+                            let angle = heading + turn.clamp(-limit, limit);
+                            let speed = shot.vx.hypot(shot.vy);
+                            (shot.vx, shot.vy) = (angle.cos() * speed, angle.sin() * speed);
+                            shot.flight.changed = now;
+                            redirected += 1;
+                        }
+                    } else if !router && shot.kind != "hostile" {
+                        // Entering another pulse cannot keep halving the same projectile.
+                        shot.flight.firewall_factor = t.n("weaken", 0.5);
+                    }
+                }
+                self.field.lines.push(specialists::Line {
+                    source: Some(e.id),
+                    start: pos,
+                    end: pos,
+                    width: radius,
+                    kind: if router {
+                        "network_router"
+                    } else {
+                        "network_firewall"
+                    },
+                    until: b.network_at,
+                });
             }
             if variable {
                 let elapsed = now - *b.variance.start.get_or_insert(now);
@@ -1400,6 +1542,33 @@ impl Game {
             if b.pulse > now && !pgadmin {
                 continue;
             }
+            if e.art == "nswitch" && b.network_echo_at != 0 && now >= b.network_echo_at {
+                b.network_echo_at = 0;
+                let n = t.n("n", 4.) as usize;
+                for j in 0..n {
+                    let a = b.network_echo_angle
+                        - t.n("spread", 0.2) * (j as f32 - (n - 1) as f32 / 2.);
+                    let speed = t.n("pspd", 270.);
+                    self.next += 1;
+                    self.bullets.push(Bullet {
+                        id: self.next,
+                        owner: e.id,
+                        kind: "hostile",
+                        r: 7.,
+                        x: e.x,
+                        y: e.y,
+                        vx: speed * a.cos(),
+                        vy: speed * a.sin(),
+                        expires: now + ticks(2.6),
+                        ignore: None,
+                        flight: spam::Flight {
+                            power: t.dmg * 0.5 * (1. + network.0),
+                            start: now,
+                            ..Default::default()
+                        },
+                    });
+                }
+            }
             let twin_beat =
                 !twin || forced || age.saturating_sub(1) % ticks(t.n("period", 2.8)) == 0;
             if !variable
@@ -1465,10 +1634,38 @@ impl Game {
                         calls.push((key, e.id, pos, n.min(cap - kids)));
                     }
                 };
+                let mark_angle = if matches!(e.art, "nping" | "dbindex") {
+                    let chosen = self
+                        .players
+                        .values_mut()
+                        .filter(|p| p.online && p.hp > 0. && p.stats.marked_until <= now)
+                        .min_by(|a, c| {
+                            distance(a.x, a.y)
+                                .total_cmp(&distance(c.x, c.y))
+                                .then(a.id.cmp(&c.id))
+                        });
+                    chosen.map(|p| {
+                        p.stats.marked_until = now + ticks(t.n("mark_dur", 5.5));
+                        p.stats.vulnerable_until = now + ticks(t.n("vuln_dur", 4.5));
+                        p.stats.vulnerability = t.n("vuln", 0.25);
+                        self.journal.record(
+                            now,
+                            "network_mark",
+                            e.id,
+                            p.id,
+                            [p.x, p.y],
+                            p.stats.vulnerability,
+                        );
+                        (p.y - e.y).atan2(p.x - e.x)
+                    })
+                } else {
+                    None
+                };
+                let shot_aim = mark_angle.unwrap_or(aim);
                 let first_shot = self.bullets.len();
                 let mut volley = |n: usize, arc: f32, speed: f32, offset: f32| {
                     for j in 0..n {
-                        let a = aim
+                        let a = shot_aim
                             + offset
                             + if arc >= TAU {
                                 TAU * j as f32 / n as f32
@@ -1496,6 +1693,7 @@ impl Game {
                                 ac: e.art == "acsource",
                                 power: (t.dmg + b.grown)
                                     * phase_power
+                                    * (1. + network.0)
                                     * match e.art {
                                         "acsource" => 0.55,
                                         "capacitor" => 0.8,
@@ -1661,7 +1859,16 @@ impl Game {
                         t.n("dmg_mul", 1.35) - 1.,
                         t.n("spd_mul", 1.14) - 1.,
                     )),
-                    "scheduler" | "ndhcp" | "amplifier" | "dspmodule" => {
+                    "ndhcp" => dhcp_pulses.push((
+                        e.id,
+                        pos,
+                        t.n("rad", 330.),
+                        ticks(t.n("dur", 5.)),
+                        t.n("dmg_bonus", 0.25),
+                        t.n("spd_bonus", 0.3),
+                        t.n("resist", 0.3),
+                    )),
+                    "scheduler" | "amplifier" | "dspmodule" => {
                         buffs.push((
                             e.id,
                             pos,
@@ -1671,6 +1878,40 @@ impl Game {
                             t.n("spd_bonus", t.n("spd_mul", 0.14) % 1.),
                             e.art == "dspmodule",
                         ));
+                    }
+                    "nping" | "dbindex" => {
+                        if mark_angle.is_some() {
+                            volley(1, 0., t.n("pspd", 330.), 0.);
+                        }
+                    }
+                    "ntcp" => volley(t.n("n", 2.) as usize, 0.22, t.n("pspd", 250.), 0.),
+                    "nudp" => volley(
+                        t.n("n", 5.) as usize,
+                        t.n("spread", 0.12),
+                        t.n("pspd", 520.),
+                        0.,
+                    ),
+                    "nrouter" => {
+                        if self.map.beam_length(pos, aim, d, 2.) >= d {
+                            volley(1, 0., t.n("pspd", 230.), 0.);
+                        }
+                    }
+                    "nfirewall" => {
+                        if self.map.beam_length(pos, aim, d, 2.) >= d {
+                            volley(t.n("n", 3.) as usize, 0.18, t.n("pspd", 240.), 0.);
+                        }
+                    }
+                    "nswitch" => {
+                        volley(
+                            t.n("n", 4.) as usize,
+                            t.n("spread", 0.2),
+                            t.n("pspd", 270.),
+                            0.,
+                        );
+                        let delay = ticks(t.n("dup_t", 0.35));
+                        b.network_echo_at = now + delay;
+                        b.network_echo_angle = aim;
+                        b.cast += delay;
                     }
                     "acsource" => {
                         b.phase += 0.85;
@@ -1813,6 +2054,25 @@ impl Game {
                             0.
                         },
                     ),
+                }
+                for shot in &mut self.bullets[first_shot..] {
+                    let (radius, life, factor) = match e.art {
+                        "ntcp" => (7., 4., 0.65),
+                        "nudp" => (5., 1.8, 0.45),
+                        "nrouter" => (8., 3., 0.5),
+                        "nfirewall" => (7., 2.8, 0.45),
+                        "nswitch" => (7., 2.6, 0.5),
+                        "nping" => (7., 2.4, 0.5),
+                        "dbindex" => (7., 2.6, 0.7),
+                        _ => continue,
+                    };
+                    shot.r = radius;
+                    shot.expires = now + ticks(life);
+                    shot.flight.power *= factor;
+                    if e.art == "ntcp" {
+                        shot.flight.hostile_homing = t.n("turn", 3.4);
+                        shot.flight.hostile_target = b.intercept;
+                    }
                 }
                 if integral {
                     for shot in &mut self.bullets[first_shot..] {
@@ -1961,6 +2221,29 @@ impl Game {
                     b.haste = h;
                 }
             }
+        }
+        for (source, [x, y], radius, duration, power, haste, resist) in dhcp_pulses {
+            for e in self.enemies.iter_mut().filter(|e| {
+                e.id != source
+                    && e.hp > 0.
+                    && !e.boss
+                    && now >= e.signal.until
+                    && (e.x - x).hypot(e.y - y) <= radius
+            }) {
+                let b = &mut e.motion.brain;
+                b.network_buff = now + duration;
+                b.network_power = power;
+                b.network_haste = haste;
+                b.network_resist = resist;
+            }
+            self.field.lines.push(specialists::Line {
+                source: Some(source),
+                start: [x, y],
+                end: [x, y],
+                width: radius,
+                kind: "network_dhcp",
+                until: now + HZ / 2,
+            });
         }
         for (source, [x, y], radius, duration, power, haste) in homework_pulses {
             let mut shown = 0;

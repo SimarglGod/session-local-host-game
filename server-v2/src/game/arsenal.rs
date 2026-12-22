@@ -198,8 +198,13 @@ impl Bullet {
         )
     }
     pub(super) fn power_multiplier(&self) -> f32 {
-        if self.flight.power > 0. {
+        let power = if self.flight.power > 0. {
             self.flight.power
+        } else {
+            1.
+        };
+        power * if self.flight.firewall_factor > 0. {
+            self.flight.firewall_factor
         } else {
             1.
         }

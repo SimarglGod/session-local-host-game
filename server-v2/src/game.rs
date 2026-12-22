@@ -316,6 +316,11 @@ impl Player {
         } else {
             amount
         };
+        let amount = amount * if now < self.stats.vulnerable_until {
+            1. + self.stats.vulnerability
+        } else {
+            1.
+        };
         let amount = amount
             * (1. + 0.5 * self.w(21))
             * (1. - 0.30 * self.l(9))

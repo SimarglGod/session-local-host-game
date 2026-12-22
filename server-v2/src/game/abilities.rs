@@ -155,6 +155,7 @@ impl Enemy {
             "matrix" if self.motion.brain.matrix_links > 0 => profiles::matrix_resistance(),
             _ => 0.,
         };
+        let resistance = resistance.max(self.motion.brain.network_resistance(now));
         let base = damage
             * (1. - resistance)
             * self.condition.incoming(now)
@@ -491,6 +492,33 @@ impl Game {
                             until: now + 1,
                         });
                     }
+                }
+            }
+            if b.kind == "hostile" && b.flight.hostile_homing > 0. {
+                let alive = |p: &&Player| p.online && p.hp > 0.;
+                let target = self
+                    .players
+                    .get(&b.flight.hostile_target)
+                    .filter(alive)
+                    .or_else(|| {
+                        self.players.values().filter(alive).min_by(|a, c| {
+                            (a.x - b.x)
+                                .hypot(a.y - b.y)
+                                .total_cmp(&(c.x - b.x).hypot(c.y - b.y))
+                                .then(a.id.cmp(&c.id))
+                        })
+                    });
+                if let Some(target) = target {
+                    b.flight.hostile_target = target.id;
+                    let desired = (target.y - b.y).atan2(target.x - b.x);
+                    let heading = b.vy.atan2(b.vx);
+                    let delta = desired - heading;
+                    let turn = delta.sin().atan2(delta.cos());
+                    let limit = b.flight.hostile_homing / HZ as f32;
+                    let angle = heading + turn.clamp(-limit, limit);
+                    let speed = b.vx.hypot(b.vy);
+                    (b.vx, b.vy) = (angle.cos() * speed, angle.sin() * speed);
+                    b.flight.changed = now;
                 }
             }
             while first_live < self.enemies.len() && self.enemies[first_live].hp <= 0. {

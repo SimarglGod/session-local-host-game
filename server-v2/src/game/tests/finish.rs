@@ -11,6 +11,295 @@ fn lab(key: &str) -> Game {
     g
 }
 #[test]
+fn tcp_turns_towards_moved_target_but_udp_stays_ballistic() {
+    for (key, count, speed, life, power) in [
+        ("ntcp", 2, 250., 4., 11. * 0.65),
+        ("nudp", 5, 520., 1.8, 10. * 0.45),
+    ] {
+        let mut g = lab(key);
+        g.map.rects.clear();
+        g.enemies[0].x = 1800.;
+        g.enemies[0].y = 2050.;
+        g.players.get_mut(&1).unwrap().spawn([2160., 2050.]);
+        g.scenario.as_mut().unwrap().attack = Some(1);
+        g.tick = 1;
+        g.act_mobs();
+        assert_eq!(g.bullets.len(), count, "{key}");
+        let v = [g.bullets[0].vx, g.bullets[0].vy];
+        for b in &g.bullets {
+            assert!((b.vx.hypot(b.vy) - speed).abs() < 0.001);
+            assert!((b.flight.power - power).abs() < 0.001);
+            assert_eq!(b.expires, 1 + (life * HZ as f32).ceil() as u32);
+        }
+        let p = g.players.get_mut(&1).unwrap();
+        p.x = 2160.;
+        p.y = 2350.;
+        g.tick = 2;
+        g.projectiles();
+        let b = &g.bullets[0];
+        let angle = b.vy.atan2(b.vx) - v[1].atan2(v[0]);
+        if key == "ntcp" {
+            assert!((angle - 3.4 / HZ as f32).abs() < 0.001);
+            assert_eq!(b.flight.hostile_target, 1);
+            assert_eq!(b.flight.changed, 2);
+        } else {
+            assert_eq!([b.vx, b.vy], v);
+            assert_eq!(b.flight.changed, 0);
+        }
+    }
+}
+
+#[test]
+fn switch_duplicates_the_same_volley_after_real_delay() {
+    let mut g = lab("nswitch");
+    g.map.rects.clear();
+    g.enemies[0].x = 1800.;
+    g.enemies[0].y = 2050.;
+    g.players.get_mut(&1).unwrap().spawn([2160., 2050.]);
+    g.scenario.as_mut().unwrap().attack = Some(1);
+    g.tick = 1;
+    g.act_mobs();
+    assert_eq!(g.bullets.len(), 4);
+    let first: Vec<_> = g.bullets.iter().map(|b| [b.vx, b.vy]).collect();
+    g.players.get_mut(&1).unwrap().spawn([2160., 2300.]);
+    let due = 1 + (0.35 * HZ as f32).ceil() as u32;
+    for t in 2..due {
+        g.tick = t;
+        g.act_mobs();
+        assert_eq!(g.bullets.len(), 4);
+    }
+    g.tick = due;
+    g.act_mobs();
+    assert_eq!(g.bullets.len(), 8);
+    for (b, v) in g.bullets[4..].iter().zip(first.iter().rev()) {
+        assert!((b.vx - v[0]).abs() < 0.001);
+        assert!((b.vy - v[1]).abs() < 0.001);
+        assert_eq!(b.flight.start, due);
+        assert_eq!(b.flight.power, 5.5);
+    }
+    g.enemies[0].hp = 0.;
+    g.step();
+    assert!(g.enemies.is_empty());
+}
+
+#[test]
+fn router_redirects_at_most_six_rounds_and_firewall_weakens_real_impacts_once() {
+    let mut g = lab("nrouter");
+    g.map.rects.clear();
+    g.enemies[0].x = 1800.;
+    g.enemies[0].y = 2050.;
+    g.players.get_mut(&1).unwrap().spawn([2160., 2050.]);
+    g.scenario.as_mut().unwrap().attack = Some(1);
+    for i in 0..8 {
+        g.bullets.push(Bullet {
+            id: 10000 + i,
+            owner: 999,
+            kind: "hostile",
+            x: if i == 7 { 1500. } else { 1800. },
+            y: 2050.,
+            r: 5.,
+            vx: 0.,
+            vy: 100.,
+            expires: 3 * HZ,
+            ignore: None,
+            flight: Default::default(),
+        });
+    }
+    g.tick = 1;
+    g.act_mobs();
+    for b in &g.bullets[..6] {
+        assert!(b.vx > 0. && b.vy < 100.);
+        assert!((b.vx.hypot(b.vy) - 100.).abs() < 0.001);
+        assert!((b.vy.atan2(b.vx) - (std::f32::consts::FRAC_PI_2 - 0.48)).abs() < 0.001);
+    }
+    assert!(g.bullets[6..8].iter().all(|b| b.vx == 0. && b.vy == 100.));
+    assert!(g.field.lines.iter().any(|l| l.kind == "network_router"));
+
+    for active in [false, true] {
+        let mut g = lab("nfirewall");
+        g.map.rects.clear();
+        g.enemies[0].x = 1800.;
+        g.enemies[0].y = 2050.;
+        g.players.get_mut(&1).unwrap().spawn([2120., 2300.]);
+        g.scenario.as_mut().unwrap().attack = Some(1);
+        if !active {
+            g.enemies[0].status.stun = 3 * HZ;
+        }
+        g.spawn("reptiloid", [2140., 2050.]).unwrap();
+        g.enemies[1].hp = 10000.;
+        g.bullets.push(Bullet {
+            id: 10000,
+            owner: 1,
+            kind: "bullet",
+            x: 1900.,
+            y: 2050.,
+            r: 5.,
+            vx: 760.,
+            vy: 0.,
+            expires: 3 * HZ,
+            ignore: None,
+            flight: Default::default(),
+        });
+        for t in [1, 11] {
+            g.tick = t;
+            g.act_mobs();
+        }
+        let b = g.bullets.iter().find(|b| b.id == 10000).unwrap();
+        assert_eq!(b.flight.firewall_factor, if active { 0.5 } else { 0. });
+        g.bullets.retain(|b| b.id == 10000);
+        for t in 12..=40 {
+            g.tick = t;
+            g.projectiles();
+        }
+        assert!(g.bullets.is_empty());
+        assert_eq!(10000. - g.enemies[1].hp, if active { 5. } else { 10. });
+    }
+}
+
+#[test]
+fn dhcp_buffs_only_nearby_mobs_and_reduces_real_incoming_damage_until_expiry() {
+    let mut g = lab("ndhcp");
+    g.map.rects.clear();
+    g.enemies[0].x = 1800.;
+    g.enemies[0].y = 2050.;
+    g.players.get_mut(&1).unwrap().spawn([2300., 2050.]);
+    g.scenario.as_mut().unwrap().attack = Some(1);
+    let idx = campaign::roster().iter().position(|t| t.key == "nudp").unwrap();
+    g.spawn_profile(idx, [1950., 2050.]);
+    g.spawn("reptiloid", [2400., 2350.]).unwrap();
+    g.spawn_profile(0, [1880., 2250.]);
+    for e in &mut g.enemies {
+        e.hp = 10000.;
+        e.max_hp = 10000.;
+    }
+    g.tick = 1;
+    g.act_mobs();
+    let near = g.enemies[1].id;
+    let end = 1 + 5 * HZ;
+    for i in 1..4 {
+        let before = g.enemies[i].hp;
+        g.enemies[i].impact(2, 1, 100., &mut g.journal);
+        let loss = before - g.enemies[i].hp;
+        // The boss may have native armor, so compare its own unbuffed repeat.
+        let before = g.enemies[i].hp;
+        g.enemies[i].impact(end, 1, 100., &mut g.journal);
+        let control = before - g.enemies[i].hp;
+        assert!((loss - control * if i == 1 { 0.7 } else { 1. }).abs() < 0.002);
+    }
+    g.bullets.clear();
+    g.scenario.as_mut().unwrap().attack = None;
+    for t in 2..=2 + 3 * HZ {
+        g.tick = t;
+        g.act_mobs();
+        if g.bullets.iter().any(|b| b.owner == near) {
+            break;
+        }
+    }
+    let b = g.bullets.iter().find(|b| b.owner == near).unwrap();
+    assert!((b.flight.power - 10. * 0.45 * 1.25).abs() < 0.001);
+}
+
+#[test]
+fn ping_and_index_mark_distinct_players_and_vulnerability_expires() {
+    for (key, mult, mark_seconds, vuln_seconds) in [
+        ("nping", 1.25, 5.5, 4.5),
+        ("dbindex", 1.30, 6., 5.),
+    ] {
+        let mut g = room("campus", Mode::Sandbox, 2);
+        g.command(1, g.session, case(key)).unwrap();
+        g.map.rects.clear();
+        g.enemies[0].x = 1800.;
+        g.enemies[0].y = 2050.;
+        g.players.get_mut(&1).unwrap().spawn([2160., 2050.]);
+        g.players.get_mut(&2).unwrap().spawn([2280., 2050.]);
+        g.scenario.as_mut().unwrap().attack = Some(1);
+        g.tick = 1;
+        g.act_mobs();
+        let mark_end = 1 + (mark_seconds * HZ as f32).ceil() as u32;
+        let vuln_end = 1 + (vuln_seconds * HZ as f32).ceil() as u32;
+        assert_eq!(g.players[&1].stats.marked_until, mark_end);
+        assert_eq!(g.players[&1].stats.vulnerable_until, vuln_end);
+        assert_eq!(g.players[&2].stats.marked_until, 0);
+        let p = g.players.get_mut(&1).unwrap();
+        let first = p.hit(2, 10.);
+        let second = p.hit(vuln_end, 10.);
+        assert!((first - second * mult).abs() < 0.001);
+        g.bullets.clear();
+        g.scenario.as_mut().unwrap().attack = None;
+        for t in 2..mark_end {
+            g.tick = t;
+            g.act_mobs();
+            if g.players[&2].stats.marked_until > 0 {
+                break;
+            }
+        }
+        assert!(g.tick < mark_end);
+        assert!(g.players[&2].stats.marked_until > g.tick);
+        assert_eq!(g.players[&1].stats.marked_until, mark_end);
+    }
+}
+
+#[test]
+fn network_worm_prefers_live_infrastructure_and_bites_only_in_contact() {
+    let mut g = room("campus", Mode::Sandbox, 6);
+    g.command(1, g.session, case("nworm")).unwrap();
+    g.map.rects.clear();
+    for p in g.players.values_mut() {
+        p.spawn([1600., 1800.]);
+    }
+    let p = g.players.get_mut(&6).unwrap();
+    p.spawn([1800., 2050.]);
+    p.angle = 0.;
+    p.control.cursor = 100.;
+    p.control.press = true;
+    g.tick = 1;
+    g.squad();
+    g.players.get_mut(&6).unwrap().control.press = false;
+    assert_eq!(g.field.units.len(), 1);
+    let hp = g.field.units[0].hp;
+    g.enemies[0].x = 1880.;
+    g.enemies[0].y = 2050.;
+    g.players.get_mut(&1).unwrap().spawn([1880., 2060.]);
+    let player_hp = g.players[&1].hp;
+    let due = 1 + (1.2 * HZ as f32).ceil() as u32;
+    for t in 1..due {
+        g.tick = t;
+        g.act_mobs();
+        assert_eq!(g.field.units[0].hp, hp);
+    }
+    g.tick = due;
+    g.act_mobs();
+    let loss = 12. * 0.8 * g.intensity();
+    assert!((hp - g.field.units[0].hp - loss).abs() < 0.001);
+    assert_eq!(g.players[&1].hp, player_hp);
+
+    let start = g.enemies[0].x;
+    g.field.units[0].x += 200.;
+    g.tick += 1;
+    g.act_mobs();
+    assert!(g.enemies[0].x > start);
+    assert!((hp - g.field.units[0].hp - loss).abs() < 0.001);
+    // Losing the host returns the worm to its normal siege target.
+    g.field.units.clear();
+    let x = g.enemies[0].x;
+    let y = g.enemies[0].y;
+    let o = g.objectives.iter_mut().find(|o| o.critical).unwrap();
+    o.x = x + 20.;
+    o.y = y;
+    let before = o.hp;
+    for p in g.players.values_mut() {
+        p.spawn([1400., 1600.]);
+    }
+    let start = g.tick + 1;
+    for t in start..start + 2 * HZ {
+        g.tick = t;
+        g.act_mobs();
+    }
+    let after = g.objectives.iter().find(|o| o.critical).unwrap().hp;
+    assert!(after < before);
+}
+
+#[test]
 fn roster_in_sandbox() {
     let mut g = room("campus", Mode::Sandbox, 2);
     assert_eq!(g.command(2, g.session, case("many")), Err("host_only"));
