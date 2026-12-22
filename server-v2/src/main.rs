@@ -53,6 +53,8 @@ struct Hello {
     binary_shots: bool,
     #[serde(default)]
     binary_front_rows: bool,
+    #[serde(default)]
+    binary_aftershocks: bool,
     token: Option<String>,
 }
 #[derive(Deserialize)]
@@ -65,6 +67,7 @@ struct Envelope {
 enum Request {
     Join(
         Option<String>,
+        bool,
         bool,
         bool,
         Option<Arc<AtomicU64>>,
@@ -84,6 +87,7 @@ struct Room {
     stream: Stream,
     legacy_delta: std::collections::HashSet<u32>,
     legacy_front_rows: std::collections::HashSet<u32>,
+    legacy_aftershocks: std::collections::HashSet<u32>,
     delivered: HashMap<u32, Option<Arc<AtomicU64>>>,
 }
 impl Room {
@@ -97,11 +101,24 @@ impl Room {
             stream: Stream::default(),
             legacy_delta: Default::default(),
             legacy_front_rows: Default::default(),
+            legacy_aftershocks: Default::default(),
             delivered: HashMap::new(),
         }
     }
 
+    #[cfg(test)]
     fn connect(&mut self, token: Option<String>) -> Result<(u32, Value, Snapshots)> {
+        self.connect_with_formats(token, false, false, false, None)
+    }
+
+    fn connect_with_formats(
+        &mut self,
+        token: Option<String>,
+        front_tables: bool,
+        binary_front_rows: bool,
+        binary_aftershocks: bool,
+        progress: Option<Arc<AtomicU64>>,
+    ) -> Result<(u32, Value, Snapshots)> {
         let (token, id) = if let Some(token) = token {
             let id = *self.tokens.get(&token).ok_or("expired")?;
             let player = self.game.players.get_mut(&id).ok_or("expired")?;
@@ -121,7 +138,18 @@ impl Room {
         };
         let mut welcome = self.game.welcome(id);
         welcome["token"] = json!(token);
-        self.delivered.insert(id, None);
+        if progress.is_some() && !front_tables {
+            self.legacy_delta.insert(id);
+        }
+        if progress.is_some() && !binary_front_rows {
+            self.legacy_front_rows.insert(id);
+        }
+        // Full packets also use the aftershock wrapper, so even a
+        // full-only legacy client must downgrade the room before joining.
+        if !binary_aftershocks {
+            self.legacy_aftershocks.insert(id);
+        }
+        self.delivered.insert(id, progress);
         self.publish();
         Ok((id, welcome, self.snapshots.subscribe()))
     }
@@ -135,6 +163,7 @@ impl Room {
             });
         self.stream.front_tables = self.legacy_delta.is_empty();
         self.stream.binary_front_rows = self.legacy_front_rows.is_empty();
+        self.stream.binary_aftershocks = self.legacy_aftershocks.is_empty();
         self.snapshots
             .send_replace(self.stream.publish(&self.game, all));
     }
@@ -142,6 +171,7 @@ impl Room {
         self.delivered.remove(&id);
         self.legacy_delta.remove(&id);
         self.legacy_front_rows.remove(&id);
+        self.legacy_aftershocks.remove(&id);
         self.game.disconnect(id);
         self.offline.insert(id, Instant::now());
         self.publish();
@@ -240,13 +270,8 @@ async fn simulate(mut rx: mpsc::Receiver<Request>) {
             }
             req=rx.recv()=>match req{
                 None=>break,
-                Some(Request::Join(token,front_tables,binary_front_rows,progress,tx))=>{
-                    let result=room.connect(token);
-                    if let Ok((id,_,_))=&result{
-                        if progress.is_some() && !front_tables {room.legacy_delta.insert(*id);}
-                        if progress.is_some() && !binary_front_rows {room.legacy_front_rows.insert(*id);}
-                        room.delivered.insert(*id,progress);
-                    }
+                Some(Request::Join(token,front_tables,binary_front_rows,binary_aftershocks,progress,tx))=>{
+                    let result=room.connect_with_formats(token,front_tables,binary_front_rows,binary_aftershocks,progress);
                     if let Err(Ok((id,_,_)))=tx.send(result){room.leave(id)}
                 }
                 Some(Request::Report(id,session,tx))=>{let _=tx.send(room.game.lab_report(id,session));}
@@ -294,6 +319,7 @@ async fn handle(mut ws: WebSocket, hub: Hub) {
             hello.token,
             hello.front_tables && hello.shot_tables && hello.shape_runs && hello.binary_shots,
             hello.binary_front_rows,
+            hello.binary_aftershocks,
             progress.clone(),
             tx,
         ))

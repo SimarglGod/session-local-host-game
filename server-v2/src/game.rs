@@ -1221,6 +1221,9 @@ impl Game {
         self.full_packet(0)
     }
     fn full_packet(&self, snapshot_id: u64) -> Vec<u8> {
+        self.full_packet_wire(snapshot_id, false)
+    }
+    fn full_packet_wire(&self, snapshot_id: u64, binary_aftershocks: bool) -> Vec<u8> {
         #[derive(Serialize)]
         struct Full<'a> {
             #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -1249,37 +1252,46 @@ impl Game {
             field: specialists::View<'a>,
             events: Vec<&'a Event>,
         }
-        serde_json::to_vec(&Full {
-            messages: &self.messages,
-            snapshot_id,
-            op: "full",
-            v: PROTOCOL,
-            session: self.session,
-            tick: self.tick,
-            phase: self.phase,
-            host: self.host,
-            players: self.players.values().collect(),
-            map_id: &self.map_id,
-            mode: self.mode,
-            wave: self.wave,
-            paused: self.paused,
-            diagnostics: self.diagnostics,
-            wave_start: self.wave_start,
-            objectives: &self.objectives,
-            enemies: &self.enemies,
-            bullets: &self.bullets,
-            threats: &self.threats,
-            sweeps: &self.sweeps,
-            run: &self.run,
-            field: self.field.view(0, self.tick),
-            events: self
-                .journal
-                .events
-                .iter()
-                .filter(|e| snapshot_id == 0 || self.tick - e.tick <= HZ / 2)
-                .collect(),
-        })
-        .unwrap()
+        let mut field = self.field.view(0, self.tick);
+        let mut data = Vec::new();
+        if binary_aftershocks {
+            field.aftershocks.binary_prefix(&mut data);
+        }
+        serde_json::to_writer(
+            &mut data,
+            &Full {
+                messages: &self.messages,
+                snapshot_id,
+                op: "full",
+                v: PROTOCOL,
+                session: self.session,
+                tick: self.tick,
+                phase: self.phase,
+                host: self.host,
+                players: self.players.values().collect(),
+                map_id: &self.map_id,
+                mode: self.mode,
+                wave: self.wave,
+                paused: self.paused,
+                diagnostics: self.diagnostics,
+                wave_start: self.wave_start,
+                objectives: &self.objectives,
+                enemies: &self.enemies,
+                bullets: &self.bullets,
+                threats: &self.threats,
+                sweeps: &self.sweeps,
+                run: &self.run,
+                field,
+                events: self
+                    .journal
+                    .events
+                    .iter()
+                    .filter(|e| snapshot_id == 0 || self.tick - e.tick <= HZ / 2)
+                    .collect(),
+            },
+        )
+        .unwrap();
+        data
     }
     pub fn snapshot(&self) -> Value {
         serde_json::from_slice(&self.packet()).unwrap()

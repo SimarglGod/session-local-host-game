@@ -35,6 +35,25 @@ function snapshotBytes(buffer){
 }
 // Column order and offsets match stream::bursts. Decode after LZ4.
 function decodeSnapshot(data,decoder){
+  // Tag 7 wraps four exact aftershock columns, then an ordinary full or
+  // delta packet. Never infer lifetimes, IDs, positions or event order.
+  if(data[0]===7){
+    if(data.length<6)throw Error('short aftershock header');
+    const view=new DataView(data.buffer,data.byteOffset,data.byteLength);
+    const count=view.getUint32(1,true),stride=4*count,end=5+4*stride;
+    if(!count||end>=data.length||data[end]===7)throw Error('bad aftershock count');
+    const msg=decodeSnapshot(data.subarray(end),decoder);
+    if(!['full','delta'].includes(msg.op)||!Array.isArray(msg.field?.aftershocks)||msg.field.aftershocks.length)
+      throw Error('missing aftershock field');
+    const fields=new Array(count);
+    for(let i=0;i<count;i++){
+      const p=5+4*i,x=view.getFloat32(p,true),y=view.getFloat32(p+stride,true);
+      if(!Number.isFinite(x)||!Number.isFinite(y))throw Error('bad aftershock position');
+      fields[i]={pos:[x,y],source:view.getUint32(p+2*stride,true),end:view.getUint32(p+3*stride,true)};
+    }
+    msg.field.aftershocks=fields;
+    return msg;
+  }
   const frontRows=data[0]===6;
   if(data[0]!==5&&!frontRows)return JSON.parse(decoder.decode(data));
   const header=frontRows?9:5;

@@ -65,8 +65,9 @@ fn trial(
     let mut stream = stream::Stream::default();
     stream.front_tables = true;
     stream.binary_front_rows = std::env::var("PROFILE_BINARY_FRONT_ROWS").as_deref() != Ok("0");
+    stream.binary_aftershocks = std::env::var("PROFILE_BINARY_AFTERSHOCKS").as_deref() != Ok("0");
     let mut last = None;
-    let mut formats = [0u32; 3];
+    let mut formats = [0u32; 4];
     let mut uncompressed_bytes = 0usize;
     let mut bytes = 0usize;
     let [cx, cy] = g.center();
@@ -144,6 +145,7 @@ fn trial(
             formats[match raw[0] {
                 5 => 1,
                 6 => 2,
+                7 => 3,
                 _ => 0,
             }] += 1;
             uncompressed_bytes += raw.len();
@@ -164,7 +166,7 @@ fn trial(
     json!({"players":players,"enemy_floor":enemies,"bullet_floor":bullets,"seconds_simulated":seconds,
         "peaks":{"fronts":fronts,"aftershocks":shocks,"echoes":echoes,"bullets":shots},
         "elapsed_s":elapsed,"frames":encoding.len(),"ticks_s":g.tick as f64/elapsed,"events":g.journal.seq,
-        "wire_formats":formats,"binary_front_rows":stream.binary_front_rows,
+        "wire_formats":formats,"binary_front_rows":stream.binary_front_rows,"binary_aftershocks":stream.binary_aftershocks,
         "uncompressed_bytes_s":uncompressed_bytes/seconds as usize,"bytes_per_second_per_client":bytes/seconds as usize,
         "serialize_us":stats(packing),"compression_us":stats(compression),"step_us":stats(sim),"tick_us":stats(full),"packet_us":stats(encoding)})
 }

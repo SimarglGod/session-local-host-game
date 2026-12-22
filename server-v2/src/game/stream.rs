@@ -32,6 +32,7 @@ struct Encoded {
 pub struct Stream {
     pub front_tables: bool,
     pub binary_front_rows: bool,
+    pub binary_aftershocks: bool,
     serial: u64,
     session: u32,
     tick: u32,
@@ -194,6 +195,10 @@ impl Stream {
         }
         gone.extend(previous);
         let mut field = g.field.view(self.tick, g.tick);
+        let mut aftershocks = Vec::new();
+        if self.binary_aftershocks {
+            field.aftershocks.binary_prefix(&mut aftershocks);
+        }
         if self.front_tables {
             field.compact_geometry();
         }
@@ -273,7 +278,14 @@ impl Stream {
             },
         )
         .unwrap();
-        data
+        if aftershocks.is_empty() {
+            data
+        } else {
+            // Tag 7 wraps raw JSON, tag 5 or tag 6; the remaining packet
+            // keeps its original base and snapshot IDs.
+            aftershocks.extend_from_slice(&data);
+            aftershocks
+        }
     }
     pub fn encode(&mut self, g: &Game) -> Frame {
         self.publish(g, false)
@@ -299,7 +311,7 @@ impl Stream {
             None
         };
         if delta.is_none() || !all_delivered {
-            full = Bytes::from(g.full_packet(self.serial + 1));
+            full = Bytes::from(g.full_packet_wire(self.serial + 1, self.binary_aftershocks));
         }
         let delta = delta.filter(|d| full.is_empty() || d.len() < full.len());
         self.serial += 1;

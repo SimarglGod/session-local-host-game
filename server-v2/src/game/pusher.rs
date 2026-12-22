@@ -290,6 +290,31 @@ impl Serialize for ActiveFields<'_> {
         serializer.collect_seq(self.0.clone())
     }
 }
+impl ActiveFields<'_> {
+    /// Lossless transport of four columns. Keep simulation storage and
+    /// ordering intact; only consume this borrowed serialization cursor.
+    pub(super) fn binary_prefix(&mut self, data: &mut Vec<u8>) {
+        let n = self.0.len();
+        if n < 12 {
+            return;
+        }
+        data.push(7);
+        data.extend_from_slice(&(n as u32).to_le_bytes());
+        data.reserve(16 * n);
+        for col in 0..4 {
+            for a in self.0.clone() {
+                let word = match col {
+                    0 => a.pos[0].to_bits(),
+                    1 => a.pos[1].to_bits(),
+                    2 => a.source,
+                    _ => a.end,
+                };
+                data.extend_from_slice(&word.to_le_bytes());
+            }
+        }
+        let _ = self.0.nth(n - 1);
+    }
+}
 impl Aftershock {
     // Chronological ring buffer. Expiration advances the head without
     // shifting all surviving fields or making a contiguous snapshot copy.
@@ -1181,6 +1206,45 @@ mod tests {
                 .collect();
             assert_eq!(ids, (4.max(tick + 1)..=capacity + 3).collect::<Vec<_>>());
         }
+    }
+
+    #[test]
+    fn binary_aftershock_columns_preserve_wrapped_queue_bits_and_order() {
+        let field = |born| Aftershock {
+            source: born ^ 0x80000000,
+            end: born + AFTER_LIFE,
+            pos: [born as f32 * -0.123, born as f32 * 0.456],
+        };
+        let mut fields = VecDeque::with_capacity(32);
+        fields.extend((1..=32).map(field));
+        fields.drain(..10);
+        fields.extend((33..=42).map(field));
+        assert!(!fields.as_slices().1.is_empty());
+        for tick in [0, 15, 42] {
+            let mut active = Aftershock::since(&fields, tick);
+            let expected: Vec<_> = active
+                .0
+                .clone()
+                .map(|a| [a.pos[0].to_bits(), a.pos[1].to_bits(), a.source, a.end])
+                .collect();
+            let mut bytes = vec![];
+            active.binary_prefix(&mut bytes);
+            if expected.len() < 12 {
+                assert!(bytes.is_empty());
+                assert_eq!(active.0.len(), expected.len());
+                continue;
+            }
+            assert_eq!(active.0.len(), 0);
+            assert_eq!(bytes[0], 7);
+            let word = |at| u32::from_le_bytes(bytes[at..at + 4].try_into().unwrap());
+            assert_eq!(word(1) as usize, expected.len());
+            for (i, row) in expected.iter().enumerate() {
+                for (col, value) in row.iter().enumerate() {
+                    assert_eq!(word(5 + (col * expected.len() + i) * 4), *value);
+                }
+            }
+        }
+        assert_eq!(fields.len(), 32);
     }
 
     #[test]

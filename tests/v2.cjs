@@ -53,6 +53,23 @@ assert.equal(Buffer.from(snapshotBytes(Uint8Array.from([4,6,0,0,0,17,65,1,0]))).
     assert.throws(()=>decodeSnapshot(broken,new TextDecoder()),/bad shot count/);
   }
 }
+// Verify exact four-column aftershock wrapper for both full and delta.
+{
+  const fields=[{pos:[-1.25,2.5],source:0xffffffff,end:71},{pos:[3.75,4.5],source:41,end:72}];
+  const prefix=Buffer.alloc(5+16*fields.length);prefix[0]=7;prefix.writeUInt32LE(fields.length,1);
+  fields.forEach((f,i)=>{
+    const at=5+4*i,stride=4*fields.length;
+    prefix.writeFloatLE(f.pos[0],at);prefix.writeFloatLE(f.pos[1],at+stride);
+    prefix.writeUInt32LE(f.source,at+2*stride);prefix.writeUInt32LE(f.end,at+3*stride);
+  });
+  for(const op of ['full','delta']){
+    const packet=Buffer.concat([prefix,encode({op,field:{aftershocks:[]}})]);
+    assert.deepEqual(decodeSnapshot(packet,new TextDecoder()),{op,field:{aftershocks:fields}});
+    const damaged=Buffer.from(packet);damaged.writeUInt32LE(0xffffffff,1);
+    assert.throws(()=>decodeSnapshot(damaged,new TextDecoder()),/bad aftershock count/);
+  }
+  assert.throws(()=>decodeSnapshot(Buffer.concat([prefix,encode({op:'full',field:{aftershocks:fields}})]),new TextDecoder()),/missing aftershock field/);
+}
 async function connect(url,hello={v:8}){
   const ws=new WebSocket(new URL('/ws',url).href.replace('http:','ws:'));
   ws.binaryType='arraybuffer';
@@ -60,10 +77,16 @@ async function connect(url,hello={v:8}){
   ws.packed=0;
   ws.onmessage=e=>{
     if(new Uint8Array(e.data)[0]===4){assert.ok(hello.lz4);ws.packed++;}
-    const raw=snapshotBytes(e.data);
+    let raw=snapshotBytes(e.data);
+    const packet=raw;
+    if(raw[0]===7){
+      assert.ok(hello.binary_aftershocks);ws.binaryAfter=(ws.binaryAfter||0)+1;
+      const count=new DataView(raw.buffer,raw.byteOffset,raw.byteLength).getUint32(1,true);
+      raw=raw.subarray(5+16*count);
+    }
     if(raw[0]===5||raw[0]===6){assert.ok(hello.binary_shots);ws.binary=(ws.binary||0)+1;}
     if(raw[0]===6){assert.ok(hello.binary_front_rows);ws.binaryFront=(ws.binaryFront||0)+1;}
-    queue.push(decodeSnapshot(raw,new TextDecoder()));
+    queue.push(decodeSnapshot(packet,new TextDecoder()));
   };
   await once(ws,'open');
   const wait=async match=>{
@@ -88,9 +111,9 @@ async function connect(url,hello={v:8}){
 }
 async function deltas(url){
   const restore=require('../public/v2/snapshot.js');
-  const full=await connect(url);
-  const peer=await connect(url,{v:8,delta:true,lz4:true,front_tables:true,shot_tables:true,shape_runs:true,binary_shots:true,binary_front_rows:true});
-  const pusher=await connect(url);
+  const full=await connect(url,{v:8,binary_aftershocks:true});
+  const peer=await connect(url,{v:8,delta:true,lz4:true,front_tables:true,shot_tables:true,shape_runs:true,binary_shots:true,binary_front_rows:true,binary_aftershocks:true});
+  const pusher=await connect(url,{v:8,binary_aftershocks:true});
   try {
     full.send(1,'configure',{map:'campus',mode:'sandbox'});
     await peer.wait(s=>s.mode==='sandbox');
@@ -112,7 +135,7 @@ async function deltas(url){
     }
     let reference=await full.wait(s=>s.session===2 && s.players[2].levels['pusher.wave.001']===8);
     let retained=false,expired=false,tables=0,compared=0;
-    const canonical=s=>({...s,bullets:s.bullets.map(b=>({...b,x:Math.fround(b.x),y:Math.fround(b.y),vx:Math.fround(b.vx),vy:Math.fround(b.vy)}))});
+    const canonical=s=>({...s,field:{...s.field,aftershocks:s.field.aftershocks.map(a=>({...a,pos:a.pos.map(Math.fround)}))},bullets:s.bullets.map(b=>({...b,x:Math.fround(b.x),y:Math.fround(b.y),vx:Math.fround(b.vx),vy:Math.fround(b.vy)}))});
     let deltas=0,steps=0,refreshes=0,missile=false,linear=false;
     while(base.tick<280){
       if(steps%8===0){
@@ -154,6 +177,7 @@ async function deltas(url){
     assert.ok(base.diagnostics?.tick_p99_us>=base.diagnostics?.tick_p95_us);
     assert.ok(compared>50,'matched full and delta snapshots by id');
     assert.ok(tables>0,'compared a negotiated front table with the full frame');
+    assert.ok(full.ws.binaryAfter>0&&peer.ws.binaryAfter>0,"full and delta aftershock columns used");
     assert.ok(retained && expired,'delta retains stationary fields until their expiry tick');
     assert.ok(deltas>50 && refreshes>0 && missile && linear);assert.ok(peer.ws.packed>30);assert.ok(peer.ws.binary>0);assert.ok(peer.ws.binaryFront>0);assert.equal(full.ws.packed,0);
     console.log('PASS full vs delta,',peer.ws.binary,'binary frames,',compared,'matching ids,',tables,'front tables,',deltas,'deltas,',refreshes,'keyframes, missiles and linear motion');
@@ -207,7 +231,7 @@ async function contextDeltas(url){
   }finally{full.ws.close();peer.ws.close();}
 }
 async function mixedFrontFormats(url){
-  const host=await connect(url,{v:8,delta:true,front_tables:true,shot_tables:true,shape_runs:true,binary_shots:true,binary_front_rows:true});
+  const host=await connect(url,{v:8,delta:true,front_tables:true,shot_tables:true,shape_runs:true,binary_shots:true,binary_front_rows:true,binary_aftershocks:true});
   const old=await connect(url,{v:8,delta:true});
   const compact=await connect(url,{v:8,delta:true,front_tables:true,shot_tables:true,shape_runs:true,binary_shots:true});
   try {
@@ -220,7 +244,7 @@ async function mixedFrontFormats(url){
     await host.wait(s=>s.players?.length===3 && s.players.every(p=>p.ready));
     host.send(1,'start');
     await host.wait(s=>s.phase==='practice');
-    for(const talent of ['pusher.wave.004','pusher.wave.006','pusher.wave.007','pusher.boss.004',
+    for(const talent of ['pusher.wave.013','pusher.wave.004','pusher.wave.006','pusher.wave.007','pusher.boss.004',
         ...Array(12).fill('pusher.wave.001')]){
       host.send(2,'grant',{player:host.first.id,talent});
     }
@@ -237,7 +261,16 @@ async function mixedFrontFormats(url){
     const packed=await host.wait(s=>s.op==='delta'&&s.tick>table.tick&&s.field.front_table&&s.players[2].online===false);
     assert.ok(packed.field.front_table.rows.length>=12);
     assert.ok(host.ws.binaryFront>0);
-    console.log('PASS raw, compact JSON and binary front tables after each legacy disconnect');
+    await host.wait(s=>s.field?.aftershocks?.length>=12&&host.ws.binaryAfter>0);
+    // A full-only legacy reconnect must be negotiated before its very
+    // first full packet, including existing active aftershocks.
+    const rejoined=await connect(url,{v:8,token:old.first.token});
+    try{
+      const recovery=await rejoined.wait(s=>s.op==='full'&&s.field.aftershocks.length>=12);
+      assert.equal(recovery.players[1].online,true);
+      assert.equal(rejoined.ws.binaryAfter,undefined);
+    }finally{rejoined.ws.close();}
+    console.log('PASS raw, compact JSON and binary front/aftershock tables with legacy reconnect');
   }finally{host.ws.close();old.ws.close();compact.ws.close();}
 }
 async function network(url){
@@ -504,9 +537,22 @@ async function eightPages(url,separate=false,shaped=null){
         closedConnections:cut,recovered,disconnectsBeforeCut:baseline,disconnectsAfterCut:dropped
       },null,2)+'\n');
     }
-    await host.waitForFunction(session=>me && state?.session===session && me.id===state.host &&
-      ws.readyState===WebSocket.OPEN && state.players.length===8 &&
-      state.players.every(p=>p.online),liveSession,ready);
+    try{
+      await host.waitForFunction(session=>me && state?.session===session && me.id===state.host &&
+        ws.readyState===WebSocket.OPEN && state.players.length===8 &&
+        state.players.every(p=>p.online),liveSession,ready);
+    }catch(error){
+      const reports=await Promise.allSettled(pages.map(page=>page.evaluate(()=>({
+        session:state?.session,phase:state?.phase,tick:state?.tick,role:me?.class,id:me?.id,
+        host:state?.host,online:state?.players.map(p=>[p.id,p.online]),
+        readyState:ws?.readyState,resumes,status:document.querySelector('#status').textContent,
+        recent:historySeconds.slice(-6).map(s=>({tick:s.tick,fps:s.fps,queue:s.queue,gap:s.activeGapMs,server:s.server}))
+      }))));
+      const details={stage:'pre-restart',expected:liveSession,dropped,reports};
+      fs.writeFileSync(join(out,'eight-restart-failure.json'),JSON.stringify(details,null,2)+'\n');
+      console.error('Eight-client pre-restart state:',JSON.stringify(details));
+      throw error;
+    }
     if(active)await host.evaluate(()=>clearInterval(window.sustainBattle));
     if(process.env.SESSION_DROP_RESTART_ONCE==='1'){
       await host.evaluate(()=>{

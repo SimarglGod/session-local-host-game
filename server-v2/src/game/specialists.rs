@@ -143,7 +143,7 @@ pub(super) struct View<'a> {
     #[serde(skip_serializing_if = "Vec::is_empty")]
     shape_runs: Vec<ShapeRun>,
     echoes: Vec<&'a context::Echo>,
-    aftershocks: pusher::ActiveFields<'a>,
+    pub(super) aftershocks: pusher::ActiveFields<'a>,
     fronts: Vec<&'a pusher::Front>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(super) front_table: Option<pusher::FrontTable>,
