@@ -3502,3 +3502,37 @@ fn army_shop_movement_charge_and_secondary_duration_change_real_actions() {
         }
     }
 }
+
+#[test]
+fn compiler_decomposition_is_one_max_health_component_per_target_not_per_ray() {
+    for max in [10000., 20000.] {
+        for extra in [0, 2] {
+            for learned in [false, true] {
+                let mut g = fixture(4);
+                g.map.rects.clear();
+                give(&mut g, "compiler.wave.046", extra);
+                if learned {
+                    give(&mut g, "compiler.boss.002", 1);
+                }
+                enemy(&mut g, 1850.);
+                g.enemies[0].max_hp = max;
+                g.enemies[0].hp = max;
+                g.players.get_mut(&1).unwrap().kit.active = HZ + 1;
+                let bonus = if learned { max * 0.005 / 8. } else { 0. };
+                for tick in 1..=HZ {
+                    g.tick = tick;
+                    let hp = g.enemies[0].hp;
+                    g.specialists();
+                    let expected = if (tick - 1) % (HZ / 8) == 0 {
+                        50. * (1 + extra) as f32 + bonus
+                    } else {
+                        0.
+                    };
+                    assert!((hp - g.enemies[0].hp - expected).abs() < 0.002);
+                }
+                let base = 8. * 50. * (1 + extra) as f32;
+                assert!((max - g.enemies[0].hp - base - 8. * bonus).abs() < 0.005);
+            }
+        }
+    }
+}

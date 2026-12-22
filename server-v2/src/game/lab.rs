@@ -39,6 +39,7 @@ impl Game {
             return Err("in_progress");
         }
         self.offline_seed = seed;
+        self.offline_calibration = true;
         Ok(())
     }
 
@@ -70,10 +71,10 @@ impl Game {
     }
     /// Test a fixed starting HP candidate in the offline campaign example.
     /// No client command exposes this method, and a live server has no
-    /// offline seed. Only the untouched final examiner at wave opening can
+    /// explicit offline calibration flag. Only the untouched examiner can
     /// be changed; the experiment does not adapt to damage or player builds.
     pub fn offline_exam_fixed_health(&mut self, multiplier: u32) -> Option<Value> {
-        if self.offline_seed == 0
+        if !self.offline_calibration
             || self.mode != Mode::Campaign
             || self.phase != "practice"
             || self.wave != 36
@@ -98,7 +99,7 @@ impl Game {
     /// Change one effect for a counterfactual at the beginning of the offline
     /// final exam. This is never decoded as a client command.
     pub fn offline_exam_army_experience(&mut self, mode: &str) -> Option<Value> {
-        if self.offline_seed == 0
+        if !self.offline_calibration
             || self.phase != "practice"
             || self.wave != 36
             || !self

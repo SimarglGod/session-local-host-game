@@ -5483,7 +5483,11 @@ fn offline_fixed_exam_health_only_changes_an_untouched_campaign_opening() {
     let hp = g.enemies[0].hp;
     assert!(g.offline_exam_fixed_health(4).is_none());
     assert_eq!(g.enemies[0].hp, hp);
-    g.offline_seed = 211;
+    let mut offline = Game::default();
+    assert!(!offline.offline_calibration);
+    offline.set_offline_campaign_seed(211).unwrap();
+    assert!(offline.offline_calibration);
+    g.offline_calibration = offline.offline_calibration;
     assert!(g.offline_exam_fixed_health(3).is_none());
     g.tick = g.wave_start + 1;
     assert!(g.offline_exam_fixed_health(4).is_none());
