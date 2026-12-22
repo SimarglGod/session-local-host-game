@@ -35,6 +35,33 @@ fn fixture() -> Game {
 }
 
 #[test]
+fn later_hasted_rocket_returns_before_an_older_charge() {
+    let mut g = fixture();
+    let p = g.players.get_mut(&2).unwrap();
+    p.control.press = true;
+    p.last_input = 1;
+    g.tick = 1;
+    g.abilities();
+    let old = g.players[&2].charges[0];
+    let p = g.players.get_mut(&2).unwrap();
+    p.stats.tonic.reload = 1.;
+    p.control.cadence = 0.;
+    p.last_input = 2;
+    g.tick = 2;
+    g.abilities();
+    let new = 2 + 3 * HZ;
+    assert!(new < old);
+    assert_eq!(g.players[&2].charges, vec![new, old]);
+    assert_eq!(g.players[&2].missiles, 1);
+    g.players.get_mut(&2).unwrap().control.press = false;
+    for (tick, stock) in [(new - 1, 1), (new, 2), (old, 3)] {
+        g.tick = tick;
+        g.abilities();
+        assert_eq!(g.players[&2].missiles, stock);
+    }
+}
+
+#[test]
 fn manual_volley_counts_paid_charges_and_actual_damage() {
     let mut rows = vec![];
     for (id, level, shots, hp_loss) in [

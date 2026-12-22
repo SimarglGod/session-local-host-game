@@ -292,8 +292,14 @@ impl Player {
         self.kit.stock = max.saturating_sub(self.charges.len());
         self.kit.next_charge = self.charges.first().copied().unwrap_or_default();
     }
+    pub(super) fn queue_charge(&mut self, due: u32) {
+        // Timed haste can make a later expenditure recover first. Keep
+        // actual deadlines ordered for HUDs and next-charge refunds.
+        let index = self.charges.partition_point(|&t| t <= due);
+        self.charges.insert(index, due);
+    }
     pub(super) fn spend(&mut self, now: u32, seconds: u32, max: usize) {
-        self.charges.push(now + self.charge_ticks(seconds));
+        self.queue_charge(now + self.charge_ticks(seconds));
         self.refresh(now, max);
     }
     // Preserve fractional cadence rather than rounding every cooldown to whole ticks.

@@ -611,8 +611,10 @@ impl Game {
                     u.building.work +=
                         combat::heal(&mut target.hp, target.max_hp as f32, amount) / 100.;
                     if t % (3 * HZ) == 0 && w(55) > 0. {
-                        target
-                            .replenish(Source::Station, 10. * u.building.effect * target.shield());
+                        target.replenish(
+                            Source::Station,
+                            10. * w(55) * u.building.effect * target.shield(),
+                        );
                     }
                 }
             }
@@ -1698,6 +1700,601 @@ mod tests {
                 let damage = 12. * 1.1 * if learned { 1.15 } else { 1. };
                 assert!((10000. - g.enemies[0].hp - damage).abs() < 0.002);
             }
+        }
+    }
+
+    #[test]
+    fn deployer_wave_turret_damage_penetration_and_suppression_hit_real_targets() {
+        for rank in [0, 1, 3, 5] {
+            for shield in [false, true] {
+                let mut g = deployer_fixture();
+                deployer_card(&mut g, 33, rank);
+                deployer_card(&mut g, 36, rank);
+                place_at(&mut g, 1900., 2050., 1);
+                g.spawn("reptiloid", [2100., 2050.]).unwrap();
+                let e = &mut g.enemies[0];
+                e.hp = 10000.;
+                e.motion.armor = Some(100.);
+                e.protection.shield = if shield { 10000. } else { 0. };
+                g.tick = 2;
+                g.buildings();
+                let penetration = (0.25 * rank as f32).min(1.);
+                let armor = 100. * (1. - penetration);
+                let base = 12. * (1. + 0.3 * rank as f32);
+                let wanted = base * 100. / (100. + armor);
+                let e = &g.enemies[0];
+                if shield {
+                    assert_eq!(e.hp, 10000.);
+                    let lost = 10000. - e.protection.shield;
+                    assert!((lost - wanted * (1. + 0.25 * rank as f32)).abs() < 0.002);
+                } else {
+                    assert!((10000. - e.hp - wanted).abs() < 0.002);
+                }
+            }
+        }
+        let mut steps = vec![];
+        for learned in [false, true] {
+            let mut g = crate::game::tests::room("campus", Mode::Sandbox, 6);
+            g.enemies.clear();
+            g.map.rects.clear();
+            let p = g.players.get_mut(&6).unwrap();
+            p.x = 1800.;
+            p.y = 2050.;
+            p.angle = 0.;
+            deployer_card(&mut g, 38, u32::from(learned));
+            place_at(&mut g, 1900., 2050., 1);
+            let idx = campaign::roster()
+                .iter()
+                .position(|t| t.key == "reptiloid")
+                .unwrap();
+            g.spawn_profile(idx, [2100., 2050.]);
+            g.enemies[0].hp = 10000.;
+            g.tick = 2;
+            g.buildings();
+            assert_eq!(g.enemies[0].status.slow_until, if learned { 2 + HZ } else { 0 });
+            let pos = [g.enemies[0].x, g.enemies[0].y];
+            g.tick = 3;
+            g.act_mobs();
+            steps.push((g.enemies[0].x - pos[0]).hypot(g.enemies[0].y - pos[1]));
+        }
+        assert!(steps[0] > 0.);
+        assert!((steps[1] / steps[0] - 0.8).abs() < 0.001);
+    }
+
+    fn artillery_fixture() -> Game {
+        let mut g = deployer_fixture();
+        deployer_card(&mut g, 1, 1);
+        g.players.get_mut(&6).unwrap().kit.profile = 1;
+        place_at(&mut g, 1900., 2050., 1);
+        g
+    }
+
+    fn shoot_and_resolve_strikes(g: &mut Game, expected: usize) {
+        g.tick = 2;
+        g.buildings();
+        assert_eq!(g.field.strikes.len(), expected);
+        if expected > 0 {
+            let until = g.field.strikes[0].until;
+            assert_eq!(until, 2 + HZ / 2);
+            g.tick = until - 1;
+            g.buildings();
+            assert_eq!(g.field.strikes.len(), expected);
+            g.tick = until;
+            g.buildings();
+            assert!(g.field.strikes.is_empty());
+        }
+    }
+
+    #[test]
+    fn deployer_wave_artillery_rank_area_and_extra_rounds_affect_actual_impact() {
+        for rank in [0, 1, 3, 7] {
+            let mut g = artillery_fixture();
+            for card in [39, 40, 41] {
+                deployer_card(&mut g, card, rank);
+            }
+            g.spawn("reptiloid", [2100., 2050.]).unwrap();
+            let radius = 90. * (1. + 0.25 * rank as f32).sqrt();
+            g.spawn("reptiloid", [2100., 2050. + radius + 18.]).unwrap();
+            g.spawn("reptiloid", [2100., 2050. + radius + 20.]).unwrap();
+            for e in &mut g.enemies {
+                e.hp = 10000.;
+            }
+            shoot_and_resolve_strikes(&mut g, 1 + rank as usize);
+            let wanted = 80. * (1. + 0.3 * rank as f32) * (1. + rank as f32);
+            assert!((10000. - g.enemies[0].hp - wanted).abs() < 0.002);
+            assert!((10000. - g.enemies[1].hp - wanted).abs() < 0.002);
+            assert_eq!(g.enemies[2].hp, 10000.);
+        }
+    }
+
+    #[test]
+    fn deployer_wave_artillery_wall_boss_carpet_and_split_have_real_damage() {
+        for learned in [false, true] {
+            let mut g = artillery_fixture();
+            deployer_card(&mut g, 42, u32::from(learned));
+            let c = g.map.cell;
+            g.map.rects.push([2000. / c, 1800. / c, 20. / c, 500. / c]);
+            g.spawn("reptiloid", [2100., 2050.]).unwrap();
+            g.enemies[0].hp = 10000.;
+            shoot_and_resolve_strikes(&mut g, usize::from(learned));
+            assert_eq!(10000. - g.enemies[0].hp, if learned { 80. } else { 0. });
+        }
+        for learned in [false, true] {
+            let mut g = artillery_fixture();
+            deployer_card(&mut g, 43, u32::from(learned));
+            g.spawn("shizik", [2100., 2050.]).unwrap();
+            g.enemies[0].hp = 10000.;
+            shoot_and_resolve_strikes(&mut g, 1);
+            assert_eq!(10000. - g.enemies[0].hp, if learned { 160. } else { 80. });
+        }
+        for learned in [false, true] {
+            let mut g = artillery_fixture();
+            deployer_card(&mut g, 44, u32::from(learned));
+            g.spawn("reptiloid", [2100., 2050.]).unwrap();
+            g.spawn("reptiloid", [2221.5, 2050.]).unwrap();
+            for e in &mut g.enemies {
+                e.hp = 10000.;
+            }
+            shoot_and_resolve_strikes(&mut g, if learned { 4 } else { 1 });
+            assert_eq!(10000. - g.enemies[0].hp, 80.);
+            assert_eq!(10000. - g.enemies[1].hp, if learned { 80. } else { 0. });
+        }
+        for learned in [false, true] {
+            let mut g = artillery_fixture();
+            deployer_card(&mut g, 41, 1);
+            deployer_card(&mut g, 45, u32::from(learned));
+            g.spawn("reptiloid", [2100., 2050.]).unwrap();
+            g.spawn("reptiloid", [2350., 2050.]).unwrap();
+            for e in &mut g.enemies {
+                e.hp = 10000.;
+            }
+            shoot_and_resolve_strikes(&mut g, 2);
+            assert_eq!(10000. - g.enemies[0].hp, if learned { 80. } else { 160. });
+            assert_eq!(10000. - g.enemies[1].hp, if learned { 80. } else { 0. });
+        }
+    }
+
+    fn laser_fixture() -> Game {
+        let mut g = deployer_fixture();
+        deployer_card(&mut g, 2, 1);
+        g.players.get_mut(&6).unwrap().kit.profile = 2;
+        place_at(&mut g, 1900., 2050., 1);
+        g
+    }
+
+    #[test]
+    fn deployer_wave_laser_rank_targets_piercing_and_twin_beams_hit_real_targets() {
+        for rank in [0, 1, 3, 7] {
+            let mut g = laser_fixture();
+            deployer_card(&mut g, 46, rank);
+            deployer_card(&mut g, 47, rank);
+            for i in 0..8 {
+                g.spawn("reptiloid", [2100. + 30. * i as f32, 2050.])
+                    .unwrap();
+                g.enemies.last_mut().unwrap().hp = 10000.;
+            }
+            g.tick = 2;
+            g.buildings();
+            let wanted = 5. * (1. + 0.3 * rank as f32);
+            for (i, e) in g.enemies.iter().enumerate() {
+                let damage = if i <= rank as usize { wanted } else { 0. };
+                assert!((10000. - e.hp - damage).abs() < 0.001);
+            }
+        }
+        for pierce in [false, true] {
+            for double in [false, true] {
+                let mut g = laser_fixture();
+                deployer_card(&mut g, 48, u32::from(pierce));
+                deployer_card(&mut g, 50, u32::from(double));
+                for x in [2100., 2200., 2350.] {
+                    g.spawn("reptiloid", [x, 2050.]).unwrap();
+                    g.enemies.last_mut().unwrap().hp = 10000.;
+                }
+                g.tick = 2;
+                g.buildings();
+                let damage = if double { 10. } else { 5. };
+                for (i, e) in g.enemies.iter().enumerate() {
+                    let wanted = if i == 0 || pierce { damage } else { 0. };
+                    assert_eq!(10000. - e.hp, wanted);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn deployer_wave_laser_heat_and_grid_modify_real_damage() {
+        for rank in [0, 1, 3, 5] {
+            let mut g = laser_fixture();
+            deployer_card(&mut g, 49, rank);
+            g.spawn("reptiloid", [2100., 2050.]).unwrap();
+            g.enemies[0].hp = 10000.;
+            g.enemies[0].motion.armor = Some(100.);
+            for tick in [2, 16, 30, 44] {
+                let before = g.enemies[0].hp;
+                g.field.units[0].cooldown = 0.;
+                g.tick = tick;
+                g.buildings();
+                let hits = 1 + (tick - 2) / 14;
+                let reduction = 0.2 * rank as f32 * hits as f32;
+                assert!((g.enemies[0].condition.laser - reduction).abs() < 0.001);
+                let expected = 500. / (200. - reduction);
+                assert!((before - g.enemies[0].hp - expected).abs() < 0.001);
+            }
+        }
+        for learned in [false, true] {
+            let mut g = laser_fixture();
+            deployer_card(&mut g, 51, u32::from(learned));
+            place_at(&mut g, 2120., 2050., 2);
+            for u in &mut g.field.units {
+                u.cooldown = 100.;
+            }
+            g.spawn("reptiloid", [2010., 2050.]).unwrap();
+            g.enemies[0].hp = 10000.;
+            g.field.lines.clear();
+            g.tick = HZ;
+            g.buildings();
+            assert_eq!(10000. - g.enemies[0].hp, if learned { 25. } else { 0. });
+            assert_eq!(
+                g.field.lines.iter().filter(|l| l.kind == "laser_link").count(),
+                usize::from(learned)
+            );
+        }
+    }
+
+    #[test]
+    fn deployer_wave_station_radius_heal_emergency_and_barrier_change_actual_recipients() {
+        for rank in [0, 1, 3, 5] {
+            for emergency in [false, true] {
+                let mut g = deployer_fixture();
+                deployer_card(&mut g, 3, 1);
+                deployer_card(&mut g, 52, rank);
+                deployer_card(&mut g, 53, rank);
+                deployer_card(&mut g, 54, u32::from(emergency));
+                deployer_card(&mut g, 55, rank);
+                g.players.get_mut(&6).unwrap().kit.profile = 3;
+                place_at(&mut g, 1900., 2050., 1);
+                let radius = 240. * (1. + 0.25 * rank as f32).sqrt();
+                let p = g.players.get_mut(&1).unwrap();
+                p.x = 1900. + radius - 1.;
+                p.y = 2050.;
+                p.hp = 20.;
+                let p = g.players.get_mut(&2).unwrap();
+                p.x = 1900. + radius + 1.;
+                p.y = 2050.;
+                p.hp = 20.;
+                g.players.get_mut(&6).unwrap().kit.profile = 0;
+                place_at(&mut g, 2120., 2050., 2);
+                g.field.units[1].hp = 20.;
+                g.tick = 3 * HZ;
+                g.buildings();
+                let mult = (1. + 0.2 * rank as f32) * if emergency { 2. } else { 1. };
+                assert!((g.players[&1].hp - 20. - 5. * mult).abs() < 0.001);
+                assert_eq!(g.players[&2].hp, 20.);
+                assert!((g.players[&1].protection.shield - 10. * rank as f32).abs() < 0.001);
+                assert_eq!(g.players[&2].protection.shield, 0.);
+                assert!((g.field.units[1].hp - 20. - 3. * mult).abs() < 0.001);
+            }
+        }
+    }
+
+    #[test]
+    fn deployer_wave_station_rescue_and_completed_repair_have_real_effect() {
+        for learned in [false, true] {
+            let mut g = deployer_fixture();
+            deployer_card(&mut g, 3, 1);
+            deployer_card(&mut g, 56, u32::from(learned));
+            g.players.get_mut(&6).unwrap().kit.profile = 3;
+            place_at(&mut g, 1900., 2050., 1);
+            for (id, x) in [(1, 1900.), (2, 2000.)] {
+                let p = g.players.get_mut(&id).unwrap();
+                p.x = x;
+                p.y = 2050.;
+                p.hit(2, 10000.);
+            }
+            g.tick = 2;
+            g.station_rescue();
+            let alive = [1, 2].iter().filter(|&&id| g.players[&id].hp > 0.).count();
+            assert_eq!(alive, usize::from(learned));
+            assert_eq!(g.field.units[0].disabled, learned);
+            g.tick = 3;
+            g.station_rescue();
+            let alive = [1, 2].iter().filter(|&&id| g.players[&id].hp > 0.).count();
+            assert_eq!(alive, usize::from(learned));
+        }
+
+        for learned in [false, true] {
+            let mut g = deployer_fixture();
+            deployer_card(&mut g, 3, 1);
+            deployer_card(&mut g, 57, u32::from(learned));
+            g.players.get_mut(&6).unwrap().kit.profile = 3;
+            place_at(&mut g, 1900., 2050., 1);
+            g.players.get_mut(&6).unwrap().kit.profile = 0;
+            place_at(&mut g, 2120., 2050., 2);
+            g.field.units[1].hp = 149.;
+            g.tick = HZ;
+            g.buildings();
+            assert_eq!(g.field.units[1].hp, 150.);
+            g.spawn("reptiloid", [2300., 2050.]).unwrap();
+            g.enemies[0].hp = 10000.;
+            g.tick = HZ + 1;
+            g.buildings();
+            assert_eq!(10000. - g.enemies[0].hp, if learned { 24. } else { 12. });
+            g.field.units[1].cooldown = 0.;
+            g.tick = 5 * HZ;
+            let before = g.enemies[0].hp;
+            g.buildings();
+            assert_eq!(before - g.enemies[0].hp, 12.);
+        }
+    }
+
+    #[test]
+    fn deployer_wave_generator_power_area_and_frequency_change_actual_shield() {
+        for rank in [0, 1, 3, 7] {
+            let mut g = deployer_fixture();
+            deployer_card(&mut g, 4, 1);
+            for card in 58..=60 {
+                deployer_card(&mut g, card, rank);
+            }
+            let radius = 260. * (1. + 0.25 * rank as f32).sqrt();
+            let p = g.players.get_mut(&1).unwrap();
+            p.x = 1900. + radius - 1.;
+            p.y = 2050.;
+            p.max_hp = 10000;
+            p.hp = 10000.;
+            let p = g.players.get_mut(&2).unwrap();
+            p.x = 1900. + radius + 1.;
+            p.y = 2050.;
+            g.players.get_mut(&6).unwrap().kit.profile = 4;
+            place_at(&mut g, 1900., 2050., 1);
+            let expected = 20. * (1. + 0.2 * rank as f32);
+            assert!((g.players[&1].protection.shield - expected).abs() < 0.001);
+            assert_eq!(g.players[&2].protection.shield, 0.);
+            let p = g.players.get_mut(&1).unwrap();
+            let raw = expected * (1. + p.armor() / 100.) + 1.;
+            p.hit(2, raw);
+            assert_eq!(p.protection.shield, 0.);
+            let due = 1 + (3. * HZ as f32 / (1. + 0.2 * rank as f32)) as u32;
+            g.tick = due - 1;
+            g.buildings();
+            assert_eq!(g.players[&1].protection.shield, 0.);
+            g.tick = due;
+            g.buildings();
+            assert!((g.players[&1].protection.shield - expected).abs() < 0.001);
+        }
+    }
+
+    #[test]
+    fn deployer_wave_generator_infrastructure_armor_pool_and_break_speed_are_actual() {
+        for (armor, buildings, pool, speed) in [
+            (0, false, false, false),
+            (1, true, true, false),
+            (3, true, false, true),
+            (5, true, true, true),
+        ] {
+            let mut g = deployer_fixture();
+            deployer_card(&mut g, 4, 1);
+            deployer_card(&mut g, 61, u32::from(buildings));
+            deployer_card(&mut g, 62, armor);
+            deployer_card(&mut g, 63, u32::from(pool));
+            deployer_card(&mut g, 64, u32::from(speed));
+            let p = g.players.get_mut(&1).unwrap();
+            p.x = 1900.;
+            p.y = 2200.;
+            let base_armor = p.armor();
+            let p = g.players.get_mut(&2).unwrap();
+            p.x = 1900.;
+            p.y = 2300.;
+            place_at(&mut g, 2020., 2050., 1);
+            g.players.get_mut(&6).unwrap().kit.profile = 4;
+            place_at(&mut g, 1900., 2050., 2);
+            assert_eq!(g.field.units[0].shield, if buildings { 20. } else { 0. });
+            let p = g.players.get_mut(&1).unwrap();
+            assert_eq!(p.armor(), base_armor + 10. * armor as f32);
+            // Deplete the finite shared pool from a different recipient.
+            if pool {
+                let p = g.players.get_mut(&2).unwrap();
+                p.hit(3, 20.);
+                assert_eq!(p.protection.shield, 20.);
+            }
+            let p = g.players.get_mut(&1).unwrap();
+            let before = p.hp;
+            let raw = 40.;
+            let expected = raw * 100. / (100. + base_armor + 10. * armor as f32);
+            p.hit(3, raw);
+            assert_eq!(p.protection.shield, 0.);
+            assert!((before - p.hp - (expected - 20.)).abs() < 0.001);
+            assert_eq!(p.stats.adrenaline, if speed { 3 + 2 * HZ } else { 0 });
+            p.dir = [1., 0.];
+            p.last_input = 4;
+            let x = p.x;
+            g.tick = 4;
+            g.abilities();
+            let stride = SPEED[0] / HZ as f32 * if speed { 1. + 0.6 / 2.3 } else { 1. };
+            assert!((g.players[&1].x - x - stride).abs() < 0.001);
+        }
+    }
+
+    fn incoming_round(g: &mut Game, id: u32, x: f32, y: f32) {
+        g.bullets.push(Bullet {
+            id,
+            owner: 999,
+            kind: "hostile",
+            x,
+            y,
+            r: 4.,
+            vx: 0.,
+            vy: 128.,
+            expires: 10 * HZ,
+            flight: Default::default(),
+            ignore: None,
+        });
+    }
+
+    #[test]
+    fn deployer_wave_interceptor_frequency_radius_and_channels_remove_actual_rounds() {
+        for rank in [0, 1, 3, 5] {
+            let mut g = deployer_fixture();
+            deployer_card(&mut g, 5, 1);
+            for card in 65..=67 {
+                deployer_card(&mut g, card, rank);
+            }
+            g.players.get_mut(&6).unwrap().kit.profile = 5;
+            place_at(&mut g, 1900., 2050., 1);
+            let radius = 210. * (1. + 0.25 * rank as f32).sqrt();
+            for i in 0..=rank + 1 {
+                incoming_round(&mut g, 10000 + i, 1900. + radius - 1., 2050.);
+            }
+            incoming_round(&mut g, 20000, 1900. + radius + 1., 2050.);
+            g.tick = 2;
+            g.buildings();
+            assert_eq!(g.bullets.len(), 2);
+            assert!(g.bullets.iter().any(|b| b.id == 20000));
+            let due = 2 + (HZ as f32 / (2. * (1. + 0.2 * rank as f32))).ceil() as u32;
+            g.tick = due - 1;
+            g.buildings();
+            assert_eq!(g.bullets.len(), 2);
+            g.tick = due;
+            g.buildings();
+            assert_eq!(g.bullets.len(), 1);
+            assert_eq!(g.bullets[0].id, 20000);
+        }
+    }
+
+    #[test]
+    fn deployer_wave_interception_heals_and_boosts_real_turret_damage() {
+        for (rank, boost) in [(0, false), (1, false), (3, true), (5, true)] {
+            let mut g = deployer_fixture();
+            deployer_card(&mut g, 5, 1);
+            deployer_card(&mut g, 68, rank);
+            deployer_card(&mut g, 70, u32::from(boost));
+            let p = g.players.get_mut(&1).unwrap();
+            p.x = 1900.;
+            p.y = 2150.;
+            p.hp = 50.;
+            g.players.get_mut(&6).unwrap().kit.profile = 5;
+            place_at(&mut g, 1900., 2050., 1);
+            g.players.get_mut(&6).unwrap().kit.profile = 0;
+            place_at(&mut g, 2020., 2050., 2);
+            g.field.units[1].hp = 100.;
+            incoming_round(&mut g, 10000, 1900., 2050.);
+            g.tick = 3;
+            g.buildings();
+            assert!(g.bullets.is_empty());
+            assert_eq!(g.players[&1].hp, 50. + 4. * rank as f32);
+            assert_eq!(g.field.units[1].hp, 100. + 4. * rank as f32);
+            g.spawn("reptiloid", [2150., 2050.]).unwrap();
+            g.enemies[0].hp = 10000.;
+            g.tick = 4;
+            g.buildings();
+            assert_eq!(10000. - g.enemies[0].hp, if boost { 24. } else { 12. });
+            let before = g.enemies[0].hp;
+            g.field.units[1].cooldown = 0.;
+            g.tick = 3 + HZ;
+            g.buildings();
+            assert_eq!(before - g.enemies[0].hp, 12.);
+        }
+    }
+
+    #[test]
+    fn deployer_wave_network_interceptor_protects_remote_connected_building() {
+        for learned in [false, true] {
+            let mut g = deployer_fixture();
+            g.players.get_mut(&6).unwrap().x = 2100.;
+            deployer_card(&mut g, 5, 1);
+            deployer_card(&mut g, 4, 1);
+            deployer_card(&mut g, 22, 1);
+            deployer_card(&mut g, 69, u32::from(learned));
+            g.players.get_mut(&6).unwrap().kit.profile = 5;
+            place_at(&mut g, 1900., 2050., 1);
+            g.players.get_mut(&6).unwrap().kit.profile = 4;
+            place_at(&mut g, 2120., 2050., 2);
+            g.players.get_mut(&6).unwrap().kit.profile = 0;
+            place_at(&mut g, 2340., 2050., 3);
+            incoming_round(&mut g, 10000, 2340., 2050.);
+            g.tick = 4;
+            g.buildings();
+            assert_eq!(g.bullets.is_empty(), learned);
+        }
+    }
+
+    #[test]
+    fn deployer_wave_node_rank_radius_double_effect_and_ability_recharge_are_actual() {
+        for (rank, doubled) in [(0, false), (1, false), (3, true), (5, true)] {
+            let mut g = deployer_fixture();
+            deployer_card(&mut g, 6, 1);
+            for card in [71, 72, 74, 75] {
+                deployer_card(&mut g, card, rank);
+            }
+            deployer_card(&mut g, 76, u32::from(doubled));
+            let radius = 300. * (1. + 0.25 * rank as f32).sqrt();
+            let p = g.players.get_mut(&1).unwrap();
+            p.x = 1900. + radius - 1.;
+            p.y = 2050.;
+            let p = g.players.get_mut(&2).unwrap();
+            p.x = 1900. + radius + 1.;
+            p.y = 2050.;
+            g.players.get_mut(&6).unwrap().kit.profile = 6;
+            place_at(&mut g, 1900., 2050., 1);
+            let boost = (1. + 0.2 * rank as f32) * if doubled { 2. } else { 1. };
+            let strength = boost * (1. + 0.15 * boost);
+            g.spawn("reptiloid", [2100., 2200.]).unwrap();
+            g.enemies[0].hp = 10000.;
+            g.before_combat();
+            g.enemies[0].impact(1, 1, 10., &mut g.journal);
+            assert!((10000. - g.enemies[0].hp - 10. * (1. + 0.1 * strength)).abs() < 0.001);
+            let before = g.enemies[0].hp;
+            g.enemies[0].impact(1, 2, 10., &mut g.journal);
+            assert_eq!(before - g.enemies[0].hp, 10.);
+            let haste = 1. + 0.15 * rank as f32 * strength;
+            let p = g.players.get_mut(&1).unwrap();
+            p.secondary = true;
+            p.last_input = 2;
+            g.tick = 2;
+            g.abilities();
+            let due = 2 + (10. * HZ as f32 / haste).ceil() as u32;
+            assert_eq!(g.players[&1].secondary_until, due);
+            g.players.get_mut(&6).unwrap().kit.profile = 0;
+            place_at(&mut g, 2020., 2050., 3);
+            let due = 3 + (20. * HZ as f32 / haste).ceil() as u32;
+            let mut deadlines = vec![due, 1 + 20 * HZ];
+            deadlines.sort_unstable();
+            assert_eq!(g.players[&6].charges, deadlines);
+            assert_eq!(g.players[&6].kit.next_charge, deadlines[0]);
+            g.tick = deadlines[0] - 1;
+            g.buildings();
+            assert_eq!(g.players[&6].kit.stock, 1);
+            g.tick = deadlines[0];
+            g.buildings();
+            assert_eq!(g.players[&6].kit.stock, 2);
+            assert_eq!(g.players[&6].kit.next_charge, deadlines[1]);
+        }
+    }
+
+    #[test]
+    fn deployer_wave_node_attack_cadence_changes_actual_second_hit() {
+        for rank in [0, 1, 3, 5] {
+            let mut g = deployer_fixture();
+            deployer_card(&mut g, 6, 1);
+            deployer_card(&mut g, 73, rank);
+            g.players.get_mut(&6).unwrap().kit.profile = 6;
+            place_at(&mut g, 1900., 2050., 1);
+            g.players.get_mut(&6).unwrap().kit.profile = 0;
+            place_at(&mut g, 2020., 2050., 2);
+            g.spawn("reptiloid", [2150., 2050.]).unwrap();
+            g.enemies[0].hp = 10000.;
+            g.tick = 3;
+            g.buildings();
+            let before = g.enemies[0].hp;
+            let rate = 1.5 * (1. + 0.15 * rank as f32);
+            let next = 3 + (g.field.units[1].cooldown * HZ as f32 / rate).ceil() as u32;
+            for t in 4..next {
+                g.tick = t;
+                g.buildings();
+                assert_eq!(g.enemies[0].hp, before);
+            }
+            g.tick = next;
+            g.buildings();
+            assert!(g.enemies[0].hp < before);
         }
     }
 

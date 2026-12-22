@@ -130,7 +130,7 @@ impl Player {
             if self.charges.len() < max {
                 while self.charges.len() < max && self.due(now, 2. * self.rate()) {
                     if self.skill(6) == 0 || rng.random_range(0..100) >= 10 * self.skill(6) {
-                        self.charges.push(now + self.rocket_delay());
+                        self.queue_charge(now + self.rocket_delay());
                     }
                     self.computer.manual += 1;
                     if self.computer.manual % 5 == 0
