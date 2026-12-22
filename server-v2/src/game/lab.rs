@@ -57,6 +57,22 @@ impl Game {
         Ok(())
     }
 
+    /// Optional exact objective-hit accounting for the offline campaign survey.
+    /// Sources are recorded at creation, not reconstructed from sampled frames.
+    pub fn start_offline_objective_trace(&mut self) {
+        self.journal.offline_objectives = Some(ObjectiveJournal {
+            actors: self.enemies.iter().map(|e| (e.id, e.art)).collect(),
+            rows: Vec::new(),
+        });
+    }
+
+    pub fn drain_offline_objective_trace(&mut self) -> Vec<Value> {
+        self.journal
+            .offline_objectives
+            .as_mut()
+            .map_or_else(Vec::new, |trace| std::mem::take(&mut trace.rows))
+    }
+
     /// Engine-only diagnostics for the offline campaign example; not a network command.
     pub fn start_offline_combat_trace(&mut self) {
         self.journal.trace = Some(Default::default());

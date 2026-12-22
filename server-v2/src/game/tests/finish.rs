@@ -2816,6 +2816,64 @@ fn first_hostile_contact() {
     assert_eq!(g.objectives[0].hp, DEV_MAX);
 }
 #[test]
+fn offline_objective_ledger_identifies_projectile_after_its_owner_dies() {
+    fn shot(trace: bool) -> (Game, u32, u32, f32) {
+        let mut g = lab("ufo");
+        let (x, y) = (g.objectives[0].x, g.objectives[0].y);
+        g.map.rects.clear();
+        g.players.get_mut(&1).unwrap().spawn([x + 300., y]);
+        g.objectives[0].armor = 20.;
+        g.objectives[0].reduction = 0.1;
+        g.objectives[0].protection.shield = 3.;
+        let hp = g.objectives[0].hp;
+        if trace {
+            g.start_offline_objective_trace();
+        }
+        let owner = g.enemies[0].id;
+        g.next += 1;
+        let projectile = g.next;
+        g.bullets.push(Bullet {
+            owner,
+            id: projectile,
+            kind: "hostile",
+            x: x - 130.,
+            y,
+            r: 5.,
+            vx: 270. * HZ as f32,
+            vy: 0.,
+            ignore: None,
+            expires: 1000,
+            flight: spam::Flight {
+                power: 20.,
+                ..Default::default()
+            },
+        });
+        g.enemies.clear();
+        g.projectiles();
+        assert!(g.bullets.is_empty());
+        assert_eq!(g.players[&1].hp, 100.);
+        assert_eq!(g.objectives[0].protection.shield, 0.);
+        (g, owner, projectile, hp)
+    }
+    let (control, _, _, _) = shot(false);
+    let (mut measured, owner, projectile, hp) = shot(true);
+    assert_eq!(control.packet(), measured.packet());
+    let rows = measured.drain_offline_objective_trace();
+    assert_eq!(rows.len(), 1);
+    let row = &rows[0];
+    assert_eq!(row["source"], "projectile:ufo");
+    assert_eq!(row["owner"], owner);
+    assert_eq!(row["actor"], projectile);
+    assert_eq!(row["target"], measured.objectives[0].id);
+    assert_eq!(row["shield_lost"], 3.);
+    let lost = hp - measured.objectives[0].hp;
+    assert!((row["hp_lost"].as_f64().unwrap() - f64::from(lost)).abs() < 0.001);
+    let expected = 20. * measured.intensity() * 0.6 * 0.9 * 100. / 120. - 3.;
+    assert!((lost - expected).abs() < 0.001);
+    assert!(measured.drain_offline_objective_trace().is_empty());
+    evidence("objective-source-after-death.json", json!(rows));
+}
+#[test]
 fn resistor_absorbs_then_recovers() {
     let mut g = lab("resistor");
     let e = &mut g.enemies[0];

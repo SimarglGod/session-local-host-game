@@ -342,6 +342,7 @@ impl Game {
                 } else if !series(art) && !recursion(art) && !permanent {
                     motion.brain.expire = self.tick + ticks(t.n("life", 30.));
                 }
+                self.journal.note_enemy(self.next, art);
                 self.enemies.push(Enemy {
                     spectral: false,
                     id: self.next,
@@ -1157,15 +1158,13 @@ impl Game {
                         }
                         if b.tech_hits < t.n("burst", 4.) as u32 {
                             if now >= b.next_hit {
-                                let amount = host
-                                    .damage(now, t.dev_dmg * power * e.status.disorientation(now));
-                                self.journal.record(
+                                self.journal.damage_objective(
                                     now,
-                                    "objective_hit",
+                                    "attached",
                                     e.id,
-                                    host.id,
-                                    [host.x, host.y],
-                                    amount,
+                                    e.id,
+                                    host,
+                                    t.dev_dmg * power * e.status.disorientation(now),
                                 );
                                 b.next_hit = now
                                     + faster(e.condition.interval(now, ticks(t.n("dev_cd", 1.2))));
@@ -1773,8 +1772,12 @@ impl Game {
                     });
                 } else if distance(o.x, o.y) <= o.r + e.r + 1. {
                     let o = &mut self.objectives[oi];
-                    let amount = o.damage(
+                    self.journal.damage_objective(
                         now,
+                        "siege",
+                        e.id,
+                        e.id,
+                        o,
                         power
                             * e.status.disorientation(now)
                             * if e.art == "nworm" {
@@ -1785,8 +1788,6 @@ impl Game {
                                 4.
                             },
                     );
-                    self.journal
-                        .record(now, "objective_hit", e.id, o.id, [o.x, o.y], amount);
                     period = ticks(if e.art == "nworm" {
                         t.n("bite_cd", 1.2)
                     } else {

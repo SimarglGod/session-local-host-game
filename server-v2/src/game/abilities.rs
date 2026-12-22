@@ -665,9 +665,8 @@ impl Game {
                     && ot < ut
                     && ot < at
                 {
-                    let amount = o.damage(now, dmg * 0.6);
                     self.journal
-                        .record(now, "objective_hit", b.id, o.id, [o.x, o.y], amount);
+                        .damage_objective(now, "projectile", b.id, b.owner, o, dmg * 0.6);
                     return false;
                 }
                 if let Some((t, u)) = unit

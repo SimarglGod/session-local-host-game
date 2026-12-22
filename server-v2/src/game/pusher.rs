@@ -1122,7 +1122,8 @@ impl Game {
                 }
                 for o in &mut self.objectives {
                     if o.critical && field.contains(o.x, o.y, o.r) {
-                        o.damage(now, damage * 0.1);
+                        self.journal
+                            .damage_objective(now, "rift", p.id, p.id, o, damage * 0.1);
                     }
                 }
                 danger.push((field.parts.clone(), damage * 0.2));
@@ -3430,6 +3431,7 @@ mod tests {
             assert_eq!(area >= 36., radius >= 600.);
             assert_eq!(area >= 64., radius >= 800.);
             let damage = g.players[&owner].rift_power(area) / HZ as f32;
+            g.start_offline_objective_trace();
             g.pusher();
             let near = |actual: f32, expected: f32| {
                 assert!(
@@ -3441,6 +3443,15 @@ mod tests {
             let danger = if radius >= 800. { 1. } else { 0. };
             near(ally_hp - g.enemies[0].hp, damage * 0.2 * danger);
             near(base - g.objectives[0].hp, damage * 0.1 * danger);
+            let rows = g.drain_offline_objective_trace();
+            assert_eq!(rows.len(), usize::from(radius >= 800.));
+            if let Some(row) = rows.first() {
+                assert_eq!(row["source"], "pusher");
+                assert_eq!(row["owner"], owner);
+                assert_eq!(row["attack"], "rift");
+                near(row["hp_lost"].as_f64().unwrap() as f32, damage * 0.1);
+                assert!(row["event"].is_null());
+            }
             assert_eq!(ordinary, g.objectives[1].hp);
             for (i, id) in [owner, 1].into_iter().enumerate() {
                 let p = &g.players[&id];

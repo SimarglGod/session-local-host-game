@@ -224,7 +224,7 @@ struct ObjectiveTrace {
     trace_players: bool,
 }
 impl ObjectiveTrace {
-    fn sample(&mut self, snapshot: &Value) {
+    fn sample(&mut self, snapshot: &Value, mut objective_hits: Vec<Value>) {
         let wave = snapshot["wave"].as_u64().unwrap();
         let tick = snapshot["tick"].as_u64().unwrap();
         for row in snapshot["enemies"].as_array().into_iter().flatten() {
@@ -250,7 +250,6 @@ impl ObjectiveTrace {
                 }
             }
         }
-        let mut damaged = false;
         for event in snapshot["events"].as_array().into_iter().flatten() {
             let id = event["id"].as_u64().unwrap();
             if id <= self.previous_id {
@@ -278,14 +277,15 @@ impl ObjectiveTrace {
                     );
                 }
             }
-            if event["kind"] != "objective_hit"
-                || event["amount"].as_f64().unwrap_or_default() <= 0.
-            {
+        }
+        let mut damaged = false;
+        for mut hit in objective_hits.drain(..) {
+            if hit["amount"].as_f64().unwrap_or_default() <= 0. {
                 continue;
             }
             damaged = true;
-            self.hits.push(json!({"event":id,"wave_at_sample":wave,"tick":event["tick"],
-                "source":source,"actor":event["actor"],"target":event["target"],"amount":event["amount"]}));
+            hit["wave_at_sample"] = json!(wave);
+            self.hits.push(hit);
         }
         if damaged || tick % (4 * HZ as u64) == 0 || snapshot["phase"] == "lost" {
             let goals: Vec<_> = snapshot["objectives"].as_array().into_iter().flatten()
@@ -696,6 +696,9 @@ fn campaign(
         trace_players,
         ..Default::default()
     });
+    if objective_trace.is_some() {
+        g.start_offline_objective_trace();
+    }
     let mut census_gap = None;
     let inspect = std::env::var_os("SESSION_AUDIT_WAVE_CENSUS").is_some();
     let horizon = std::env::var("SESSION_AUDIT_MAX_SECONDS").map_or(3600u32, |s| {
@@ -909,7 +912,7 @@ fn campaign(
             && (g.tick % (HZ / 2) == 0 || g.phase == "lost")
             && trace.samples.last().and_then(|v| v["tick"].as_u64()) != Some(g.tick as u64)
         {
-            trace.sample(&g.snapshot());
+            trace.sample(&g.snapshot(), g.drain_offline_objective_trace());
         }
         if trace.boss.is_some() {
             if g.tick % HZ == 0
@@ -1005,7 +1008,13 @@ fn campaign(
                 "remaining":remaining,"first_gap":census_gap,"wave_started":start,"horizon_seconds":horizon,
                 "enemies":final_state["enemies"].as_array().unwrap().iter().take(6).collect::<Vec<_>>()});
         }
-        if let Some(steps) = objective_trace {
+        if let Some(mut steps) = objective_trace {
+            let pending = g.drain_offline_objective_trace();
+            if !pending.is_empty()
+                || steps.samples.last().and_then(|v| v["tick"].as_u64()) != Some(g.tick as u64)
+            {
+                steps.sample(&final_state, pending);
+            }
             result["objective_trace"] =
                 json!({"period_ticks":HZ/2,"hits":steps.hits,"samples":steps.samples});
             if steps.trace_players {

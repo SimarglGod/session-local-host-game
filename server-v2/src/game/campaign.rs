@@ -175,6 +175,7 @@ impl Game {
         } else if t.key == "dbtwins" {
             motion.brain.initialize_twin(self.tick);
         }
+        self.journal.note_enemy(self.next, t.key);
         self.enemies.push(Enemy {
             spectral: matches!(t.key, "imaginary" | "phantom"),
             signal: Default::default(),

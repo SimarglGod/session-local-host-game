@@ -136,6 +136,7 @@ jobs:
             tests/_browser/finish-rust/legendary-fit.json
             tests/_browser/finish-rust/campaign-income.json
             tests/_browser/finish-rust/shop-natural-milestones.json
+            tests/_browser/finish-rust/objective-source-after-death.json
             tests/_browser/finish-rust/teacher-projectile-cover.json
             tests/_browser/finish-rust/teacher-movement-phases.json
             tests/_browser/finish-rust/teacher-zone-behind-cover.json

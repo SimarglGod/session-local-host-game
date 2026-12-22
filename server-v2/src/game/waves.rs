@@ -37,6 +37,63 @@ impl Objective {
     }
 }
 
+impl Journal {
+    pub(super) fn note_enemy(&mut self, id: u32, art: &'static str) {
+        if let Some(trace) = &mut self.offline_objectives {
+            trace.actors.insert(id, art);
+        }
+    }
+
+    /// The damage and ordinary event are unchanged; only opted-in offline
+    /// surveys retain the authoritative source and before/after health layers.
+    pub(super) fn damage_objective(
+        &mut self,
+        tick: u32,
+        attack: &'static str,
+        executor: u32,
+        owner: u32,
+        target: &mut Objective,
+        raw: f32,
+    ) {
+        let before = (target.hp, target.protection.shield);
+        let amount = target.damage(tick, raw);
+        // Preserve the live event stream: the critical friendly rift was
+        // previously unjournaled and is recorded only in this offline ledger.
+        if attack != "rift" {
+            self.record(
+                tick,
+                "objective_hit",
+                executor,
+                target.id,
+                [target.x, target.y],
+                amount,
+            );
+        }
+        if let Some(trace) = &mut self.offline_objectives {
+            let art = if attack == "rift" {
+                Some("pusher")
+            } else {
+                trace.actors.get(&owner).copied()
+            };
+            let source = art.map(|art| {
+                if attack == "projectile" {
+                    format!("projectile:{art}")
+                } else {
+                    art.to_string()
+                }
+            });
+            trace.rows.push(json!({
+                "event":(attack != "rift").then_some(self.seq),"tick":tick,
+                "actor":executor,"owner":owner,
+                "source":source,"art":art,"attack":attack,"target":target.id,
+                "raw":raw,"armor":target.armor,"reduction":target.reduction,
+                "amount":amount,"hp_lost":before.0-target.hp,
+                "shield_lost":before.1-target.protection.shield
+            }));
+        }
+    }
+}
+
 impl Game {
     // Keep the prototype's power and service rates until campaign calibration.
     pub(super) fn auxiliary_effects(&mut self) {
@@ -129,6 +186,7 @@ impl Game {
             return Err("blocked");
         }
         self.next += 1;
+        self.journal.note_enemy(self.next, art);
         self.enemies.push(Enemy {
             spectral: false,
             signal: Default::default(),
@@ -206,16 +264,18 @@ impl Game {
             }
             if dist <= e.r + o.r {
                 if self.tick % e.condition.interval(self.tick, HZ) == 0 {
-                    let amount = o.damage(
+                    self.journal.damage_objective(
                         self.tick,
+                        "contact",
+                        e.id,
+                        e.id,
+                        o,
                         (if e.role == "siege" { 7. } else { 4. })
                             * power
                             * e.condition.output(self.tick)
                             * (1. - e.status.suppressed)
                             * self.field.weakened.get(&e.id).copied().unwrap_or(1.),
                     );
-                    self.journal
-                        .record(self.tick, "objective_hit", e.id, o.id, [o.x, o.y], amount);
                 }
                 continue;
             }

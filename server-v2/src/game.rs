@@ -502,8 +502,15 @@ struct Event {
 }
 
 #[derive(Default)]
+struct ObjectiveJournal {
+    actors: BTreeMap<u32, &'static str>,
+    rows: Vec<Value>,
+}
+
+#[derive(Default)]
 struct Journal {
     trace: Option<std::collections::VecDeque<Value>>,
+    offline_objectives: Option<ObjectiveJournal>,
     offline_buildings: Option<std::collections::BTreeSet<u32>>,
     dropped: u64,
     inputs: Vec<Value>,
