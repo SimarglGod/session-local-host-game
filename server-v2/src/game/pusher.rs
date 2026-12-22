@@ -1667,6 +1667,153 @@ mod tests {
     }
 
     #[test]
+    fn pusher_singularity_area_force_duration_and_damage_use_real_targets() {
+        for rank in [0, 1, 3, 5] {
+            let mut g = crate::game::tests::room("campus", Mode::Sandbox, 7);
+            g.enemies.clear();
+            g.map.rects.clear();
+            for id in [49, 50, 51, 52] {
+                if rank > 0 {
+                    let key = format!("pusher.wave.{id:03}");
+                    g.lab_level(1, 7, &key, rank, false).unwrap();
+                }
+            }
+            let p = g.players.get_mut(&7).unwrap();
+            p.x = 1800.;
+            p.y = 2050.;
+            p.angle = 0.;
+            p.control.cursor = 200.;
+            p.secondary = true;
+            g.spawn("reptiloid", [2100., 2050.]).unwrap();
+            g.enemies[0].hp = 10000.;
+            g.enemies[0].max_hp = 10000.;
+            g.tick = 1;
+            g.pusher();
+            let q = g.field.pull.as_ref().unwrap();
+            assert!((q.r - 220. * (1. + 0.3 * rank as f32).sqrt()).abs() < 0.001);
+            assert_eq!(q.end, 1 + (5 + rank) * HZ);
+            let due = q.end;
+            let expected = 180. * (1. + 0.3 * rank as f32) / HZ as f32;
+            assert!((2100. - g.enemies[0].x - expected).abs() < 0.001);
+            for t in 2..=HZ {
+                g.tick = t;
+                g.pusher();
+            }
+            assert_eq!(g.enemies[0].hp, 10000. - 10. * rank as f32);
+            g.tick = due - 1;
+            g.pusher();
+            assert!(g.field.pull.is_some());
+            g.tick = due;
+            g.pusher();
+            assert!(g.field.pull.is_none());
+        }
+    }
+
+    #[test]
+    fn pusher_singularity_marks_collapses_and_changes_area_for_live_targets() {
+        for learned in [false, true] {
+            let mut g = crate::game::tests::room("campus", Mode::Sandbox, 7);
+            g.enemies.clear();
+            g.map.rects.clear();
+            if learned {
+                for id in [53, 55, 56, 57] {
+                    let key = format!("pusher.wave.{id:03}");
+                    g.lab_level(1, 7, &key, 1, false).unwrap();
+                }
+            }
+            let p = g.players.get_mut(&7).unwrap();
+            p.x = 1800.;
+            p.y = 2050.;
+            p.angle = 0.;
+            p.control.cursor = 200.;
+            p.secondary = true;
+            for x in [2060., 2120., 2400.] {
+                g.spawn("reptiloid", [x, 2050.]).unwrap();
+            }
+            for e in &mut g.enemies {
+                e.hp = 10000.;
+                e.max_hp = 10000.;
+            }
+            g.tick = 1;
+            g.pusher();
+            let radius = 220. * if learned { 1.1_f32.sqrt() } else { 1. };
+            assert!((g.field.pull.as_ref().unwrap().r - radius).abs() < 0.001);
+            let force = 180. * if learned { 2. - 60. / radius } else { 1. };
+            assert!((2060. - g.enemies[0].x - force / HZ as f32).abs() < 0.001);
+            let id = g.enemies[0].id;
+            g.enemies[1].hp = 0.;
+            for t in 2..=HZ {
+                g.tick = t;
+                g.pusher();
+            }
+            let radius = 220. * if learned { 1.05_f32.sqrt() } else { 1. };
+            assert!((g.field.pull.as_ref().unwrap().r - radius).abs() < 0.001);
+            let level = g.field.resonance.get(&id).map(|v| v.0);
+            assert_eq!(level, learned.then_some(1));
+            assert_eq!(g.enemies[2].x, 2400.);
+            let end = g.field.pull.as_ref().unwrap().end;
+            g.tick = end;
+            g.pusher();
+            assert!(g.field.pull.is_none());
+            assert_eq!(g.enemies[0].hp, if learned { 9880. } else { 10000. });
+            assert_eq!(g.enemies[2].hp, 10000.);
+            let level = g.field.resonance.get(&id).map(|v| v.0);
+            assert_eq!(level, learned.then_some(1));
+        }
+    }
+
+    #[test]
+    fn pusher_secondary_shift_reserves_are_independent_and_report_actual_stock() {
+        for rank in [0, 1, 2, 3] {
+            let mut g = crate::game::tests::room("campus", Mode::Sandbox, 7);
+            g.enemies.clear();
+            if rank > 0 {
+                g.lab_level(1, 7, "pusher.wave.054", rank, false).unwrap();
+                g.lab_level(1, 7, "pusher.wave.062", rank, false).unwrap();
+            }
+            for tick in 1..=5 {
+                g.tick = tick;
+                let p = g.players.get_mut(&7).unwrap();
+                p.secondary = true;
+                p.shift = true;
+                let prior = p.boost_until;
+                g.pusher();
+                let p = g.players.get_mut(&7).unwrap();
+                assert_eq!(p.boost_until > prior, tick <= 1 + rank);
+                let stock = (rank > 0).then_some([(1 + rank).saturating_sub(tick), 1 + rank]);
+                p.read_gauges(tick);
+                assert_eq!(p.gauges.alt_stock, stock);
+                assert_eq!(p.gauges.shift_stock, stock);
+            }
+            let alt_due = g.players[&7].secondary_until;
+            let shift_due = g.players[&7].shift_until;
+            for (shift, due) in [(true, shift_due), (false, alt_due)] {
+                for t in [due - 1, due, due + 1] {
+                    g.tick = t;
+                    let p = g.players.get_mut(&7).unwrap();
+                    let previous = if shift {
+                        p.boost_until
+                    } else {
+                        g.field.pull.as_ref().map_or(0, |q| q.end)
+                    };
+                    if shift {
+                        p.shift = true;
+                    } else {
+                        p.secondary = true;
+                    }
+                    g.pusher();
+                    let current = if shift {
+                        g.players[&7].boost_until
+                    } else {
+                        g.field.pull.as_ref().map_or(0, |q| q.end)
+                    };
+                    assert_eq!(current > previous, t == due || t == due + 1 && rank > 0);
+                }
+            }
+        }
+    }
+
+    #[test]
     fn pusher_wave_cards_schedule_each_extra_front_for_one_charge() {
         let cases = [
             ("pusher.wave.001", 1),
@@ -2054,6 +2201,21 @@ mod tests {
 }
 
 impl Physics {
+    pub(super) fn charge_hud(&self, now: u32, extra: u32, shift: bool) -> Option<([u32; 2], u32)> {
+        if extra == 0 {
+            return None;
+        }
+        let deadlines = if shift { &self.shifts } else { &self.alts };
+        let mut pending = 0;
+        let mut next = u32::MAX;
+        for due in deadlines.iter().copied().filter(|&due| due > now) {
+            pending += 1;
+            next = next.min(due);
+        }
+        let cap = extra + 1;
+        let stock = cap.saturating_sub(pending);
+        Some(([stock, cap], if stock == 0 { next } else { 0 }))
+    }
     pub fn new_wave(&mut self) {
         self.scratch = Vec::new();
         self.seen.clear();
