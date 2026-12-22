@@ -1178,6 +1178,313 @@ mod tests {
         }
     }
 
+    fn patcher_fixture() -> Game {
+        let mut g = crate::game::tests::room("campus", Mode::Sandbox, 8);
+        g.enemies.clear();
+        g.map.rects.clear();
+        for p in g.players.values_mut() {
+            p.x = 1600.;
+            p.y = 1800.;
+        }
+        let p = g.players.get_mut(&8).unwrap();
+        p.x = 1800.;
+        p.y = 2050.;
+        p.angle = 0.;
+        g
+    }
+
+    fn patcher_card(g: &mut Game, id: u32, rank: u32) {
+        if rank > 0 {
+            let key = format!("patcher.wave.{id:03}");
+            g.lab_level(1, 8, &key, rank, false).unwrap();
+        }
+    }
+
+    fn injection(g: &mut Game, start: u32) {
+        g.players.get_mut(&8).unwrap().control.press = true;
+        g.tick = start;
+        g.patcher();
+        g.players.get_mut(&8).unwrap().control.press = false;
+        for t in start + 1..start + HZ {
+            g.tick = t;
+            g.patcher();
+        }
+        assert!(g.field.needles.is_empty());
+    }
+
+    #[test]
+    fn patcher_wave_salvo_and_penetration_spend_each_actual_needle() {
+        for (card, extra) in [(1, 1), (2, 2), (3, 4)] {
+            for rank in [0, 1, 7, 1000] {
+                let mut g = patcher_fixture();
+                patcher_card(&mut g, card, rank);
+                g.spawn("reptiloid", [1810., 2050.]).unwrap();
+                g.enemies[0].hp = 10000.;
+                let count = (1 + extra * rank).min(30);
+                injection(&mut g, 1);
+                assert_eq!(g.players[&8].control.syringes, count);
+                assert_eq!(g.players[&8].ammo, 30 - count);
+                assert_eq!(10000. - g.enemies[0].hp, 9. * count as f32);
+            }
+        }
+
+        for (rank, wall, phase) in [
+            (0, false, false),
+            (1, false, false),
+            (3, false, false),
+            (5, false, false),
+            (0, true, false),
+            (0, true, true),
+            (3, true, true),
+        ] {
+            let mut g = patcher_fixture();
+            patcher_card(&mut g, 4, rank);
+            patcher_card(&mut g, 5, u32::from(phase));
+            if wall {
+                let c = g.map.cell;
+                g.map.rects.push([1850. / c, 1800. / c, 20. / c, 500. / c]);
+            }
+            for i in 0..6 {
+                g.spawn("reptiloid", [1900. + i as f32 * 60., 2050.]).unwrap();
+                g.enemies.last_mut().unwrap().hp = 10000.;
+            }
+            injection(&mut g, 1);
+            let count = if !wall || phase { rank + 1 } else { 0 };
+            for (i, e) in g.enemies.iter().enumerate() {
+                let damage = if i < count as usize { 9. } else { 0. };
+                assert_eq!(10000. - e.hp, damage);
+            }
+            assert_eq!(g.players[&8].ammo, 29);
+        }
+    }
+
+    #[test]
+    fn patcher_wave_ammo_chances_use_real_shots_and_empty_magazines() {
+        for card in [6, 7] {
+            for rank in [0, 1, 3, 5] {
+                let mut g = patcher_fixture();
+                patcher_card(&mut g, card, rank);
+                let mut procs = 0;
+                for i in 0..1000 {
+                    let p = g.players.get_mut(&8).unwrap();
+                    p.ammo = if card == 6 { 30 } else { 1 };
+                    p.reload = 0;
+                    p.control.press = true;
+                    g.tick = 1 + i * 2 * HZ;
+                    g.patcher();
+                    let p = &g.players[&8];
+                    assert_eq!(p.control.syringes, i + 1);
+                    procs += usize::from(if card == 6 { p.ammo == 30 } else { p.reload == 0 });
+                    if card == 7 {
+                        assert_eq!(p.ammo, if p.reload == 0 { 30 } else { 0 });
+                    }
+                    g.field.needles.clear();
+                }
+                assert!((procs as f32 / 1000. - 0.1 * rank as f32).abs() < 0.05);
+                if rank == 0 {
+                    assert_eq!(procs, 0);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn patcher_wave_defensive_injections_change_actual_regen_armor_and_barrier() {
+        for rank in [0, 1, 3, 5] {
+            let mut g = patcher_fixture();
+            for card in [9, 10, 11] {
+                patcher_card(&mut g, card, rank);
+            }
+            let p = g.players.get_mut(&1).unwrap();
+            p.x = 1850.;
+            p.y = 2050.;
+            p.hp = 20.;
+            let armor = p.armor();
+            injection(&mut g, 1);
+            let p = &g.players[&1];
+            assert_eq!(p.hp, 24.);
+            assert_eq!(p.protection.shield, 15. * rank as f32);
+            assert!((p.armor() - armor - 6. * rank as f32).abs() < 0.001);
+            g.step();
+            let p = g.players.get_mut(&1).unwrap();
+            assert!((p.hp - 24. - REGEN[0] - 2. * rank as f32).abs() < 0.001);
+            let before = p.hp;
+            p.hit(HZ + 1, 10.);
+            if rank > 0 {
+                let expected = 1000. / (100. + armor + 6. * rank as f32);
+                assert_eq!(p.hp, before);
+                assert!((p.protection.shield - 15. * rank as f32 + expected).abs() < 0.001);
+            } else {
+                assert!((before - p.hp - 1000. / (100. + armor)).abs() < 0.001);
+            }
+        }
+    }
+
+    #[test]
+    fn patcher_wave_antidote_and_immunity_cure_and_shorten_actual_statuses() {
+        for (cleanse, rank) in [(false, 0), (true, 0), (true, 1), (true, 2), (true, 3)] {
+            let mut g = patcher_fixture();
+            patcher_card(&mut g, 12, u32::from(cleanse));
+            patcher_card(&mut g, 13, rank);
+            let p = g.players.get_mut(&1).unwrap();
+            p.x = 1850.;
+            p.y = 2050.;
+            p.hp = 20.;
+            p.stats.slow_until = 5 * HZ;
+            p.stats.dough_until = 5 * HZ;
+            p.stats.suppressed_until = 5 * HZ;
+            p.stats.rooted_until = 5 * HZ;
+            p.kit.mutations = 3;
+            injection(&mut g, 1);
+            let p = &g.players[&1];
+            for t in [
+                p.stats.slow_until,
+                p.stats.dough_until,
+                p.stats.suppressed_until,
+                p.stats.rooted_until,
+            ] {
+                assert_eq!(t, if cleanse { 0 } else { 5 * HZ });
+            }
+            assert_eq!(p.kit.mutations, 3);
+            if cleanse {
+                g.mode = Mode::Campaign;
+                g.tick = HZ + 1;
+                g.bullets.push(Bullet {
+                    id: 10000,
+                    owner: 999,
+                    kind: "hostile",
+                    x: p.x + 5.,
+                    y: p.y,
+                    r: 7.,
+                    vx: -128.,
+                    vy: 0.,
+                    expires: 2 * HZ,
+                    flight: Default::default(),
+                    ignore: None,
+                });
+                g.projectiles();
+                let duration = (2. * HZ as f32 * (1. - 0.3 * rank as f32).max(0.1)).round() as u32;
+                assert_eq!(g.players[&1].stats.slow_until, HZ + 1 + duration);
+            }
+        }
+    }
+
+    #[test]
+    fn patcher_wave_emergency_health_reserve_and_missing_hp_cooldown_are_actual() {
+        for (card, initial, wanted) in [
+            (0, 39., 43.),
+            (14, 39., 47.),
+            (14, 40., 44.),
+            (15, 98., 100.),
+            (16, 20., 40.),
+        ] {
+            let mut g = patcher_fixture();
+            patcher_card(&mut g, card, u32::from(card > 0));
+            let p = g.players.get_mut(&1).unwrap();
+            p.x = 1850.;
+            p.y = 2050.;
+            p.hp = initial;
+            injection(&mut g, 1);
+            assert_eq!(g.players[&1].hp, wanted);
+            assert_eq!(g.players[&1].protection.shield, if card == 15 { 2. } else { 0. });
+            if card == 16 {
+                g.players.get_mut(&1).unwrap().hp = 20.;
+                injection(&mut g, 2 * HZ);
+                assert_eq!(g.players[&1].hp, 24.);
+                g.players.get_mut(&1).unwrap().hp = 20.;
+                injection(&mut g, 6 * HZ);
+                assert_eq!(g.players[&1].hp, 40.);
+            }
+        }
+    }
+
+    #[test]
+    fn patcher_wave_stimulants_modify_real_hits_movement_cadence_and_recovery() {
+        for (rank, enhanced, extended) in [
+            (0, false, false),
+            (1, false, false),
+            (3, true, false),
+            (5, true, true),
+        ] {
+            let mut g = patcher_fixture();
+            for card in 17..=21 {
+                patcher_card(&mut g, card, rank);
+            }
+            patcher_card(&mut g, 22, u32::from(enhanced));
+            patcher_card(&mut g, 23, u32::from(extended));
+            let p = g.players.get_mut(&1).unwrap();
+            p.x = 1850.;
+            p.y = 2050.;
+            p.hp = 20.;
+            let p = g.players.get_mut(&6).unwrap();
+            p.x = 1900.;
+            p.y = 2050.;
+            injection(&mut g, 1);
+            let mult = rank as f32 * if enhanced { 1.5 } else { 1. };
+            let now = HZ + 1;
+            g.tick = now;
+            g.before_combat();
+            g.spawn("reptiloid", [2050., 2200.]).unwrap();
+            g.enemies[0].hp = 10000.;
+            g.enemies[0].impact(now, 1, 10., &mut g.journal);
+            assert!((10000. - g.enemies[0].hp - 10. * (1. + 0.1 * mult)).abs() < 0.001);
+
+            let p = g.players.get_mut(&1).unwrap();
+            let x = p.x;
+            p.dir = [1., 0.];
+            p.last_input = now;
+            p.secondary = true;
+            p.control.press = true;
+            g.abilities();
+            let p = g.players.get_mut(&1).unwrap();
+            let stride = SPEED[0] / HZ as f32 * (1. + 0.1 * mult);
+            assert!((p.x - x - stride).abs() < 0.001);
+            let haste = 1. + 0.15 * mult;
+            let alt = (10. * HZ as f32 / haste).ceil() as u32;
+            assert_eq!(p.secondary_until, now + alt);
+            p.dir = [0., 0.];
+            assert_eq!(g.bullets.len(), 1);
+            let rate = 8. * (1. + 0.1 * mult);
+            let next_shot = (f64::from(now) - 1. + 1e-6 + HZ as f64 / rate as f64).ceil() as u32;
+            for t in now + 1..=next_shot {
+                g.tick = t;
+                g.players.get_mut(&1).unwrap().last_input = t;
+                g.abilities();
+                assert_eq!(g.bullets.len(), if t < next_shot { 1 } else { 2 });
+            }
+            let p = g.players.get_mut(&1).unwrap();
+            p.control.press = false;
+            p.ammo = 1;
+            p.control.cadence = 0.;
+            p.control.press = true;
+            g.tick += 1;
+            p.last_input = g.tick;
+            g.abilities();
+            assert_eq!(g.players[&1].ammo, 0);
+            let expected = (96. / haste).ceil() as u32;
+            assert_eq!(g.players[&1].reload, expected);
+
+            let p = g.players.get_mut(&6).unwrap();
+            p.control.cursor = 100.;
+            p.angle = 0.;
+            p.control.press = true;
+            g.tick += 1;
+            g.squad();
+            let due = g.tick + (20. * HZ as f32 / haste).ceil() as u32;
+            assert_eq!(g.players[&6].charges, vec![due]);
+            if rank > 0 {
+                let p = g.players.get_mut(&1).unwrap();
+                let end = p.stats.tonic.expires[3];
+                let hit = end - if extended { 12 * HZ } else { 6 * HZ };
+                assert!((1..=16).contains(&hit));
+                p.expire_drugs(end - 1);
+                assert!((p.stats.tonic.damage - 0.1 * mult).abs() < 0.001);
+                p.expire_drugs(end);
+                assert_eq!(p.stats.tonic.damage, 0.);
+            }
+        }
+    }
+
     #[test]
     fn additive_drug_potency_and_multiplicative_dose() {
         let mut g = super::super::tests::room("campus", Mode::Sandbox, 8);
