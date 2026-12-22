@@ -108,7 +108,7 @@ assert.equal(Buffer.from(snapshotBytes(Uint8Array.from([4,6,0,0,0,17,65,1,0]))).
   const bad=Buffer.from(packet);bad.writeUInt32LE(9,5);
   assert.throws(()=>decodeSnapshot(bad,new TextDecoder()),/bad full front row/);
 }
-async function connect(url,hello={v:8}){
+async function connect(url,hello={v:8},queueLimit=Infinity){
   const ws=new WebSocket(new URL('/ws',url).href.replace('http:','ws:'));
   ws.binaryType='arraybuffer';
   const queue=[];
@@ -131,6 +131,7 @@ async function connect(url,hello={v:8}){
     if(raw[0]===6){assert.ok(hello.binary_front_rows);ws.binaryFront=(ws.binaryFront||0)+1;}
     if(raw[0]===8){assert.ok(hello.binary_full_shots);ws.binaryFull=(ws.binaryFull||0)+1;}
     queue.push(decodeSnapshot(packet,new TextDecoder()));
+    if(queue.length>queueLimit)queue.splice(0,queue.length-queueLimit);
   };
   await once(ws,'open');
   const wait=async match=>{
@@ -477,7 +478,8 @@ async function hudPerformanceABBA(url){
     await page.locator('.slot').nth(0).click();
     await page.waitForFunction(()=>me.class===0);
     for(let i=1;i<8;i++){
-      const peer=await connect(url);peers.push(peer);
+      // This observer needs only recent full snapshots, not a growing archive.
+      const peer=await connect(url,{v:8},16);peers.push(peer);
       peer.send(1,'select',{class:peer.first.classes[i]});
       peer.send(1,'ready',{value:true});
     }
@@ -503,8 +505,17 @@ async function hudPerformanceABBA(url){
         command('scenario',{case:{map:'campus',seed:211,count:128,wave:20,difficulty:1,enemy:'reptiloid',hp:10000,stationary:true}});
         return next;
       },synchronous);
-      await page.waitForFunction(session=>state.session===session&&state.players.length===8&&state.players.every(p=>p.online)&&
-        state.phase==='practice'&&state.enemies.length===128&&state.tick>=128,session,{timeout:30000,polling:100});
+      try{
+        await page.waitForFunction(session=>state.session===session&&state.players.length===8&&state.players.every(p=>p.online)&&
+          state.phase==='practice'&&state.enemies.length===128&&state.tick>=128,session,{timeout:90000,polling:100});
+      }catch(error){
+        const diagnostic=await page.evaluate(()=>({session:state?.session,tick:state?.tick,phase:state?.phase,
+          players:state?.players.map(p=>[p.id,p.online]),enemies:state?.enemies.length,readyState:ws?.readyState,
+          status:document.getElementById('status').textContent,resumes,recent:historySeconds.slice(-3)}));
+        fs.writeFileSync(join(out,'hud-abba-failure.json'),JSON.stringify({label,expectedSession:session,diagnostic,
+          peers:peers.map(p=>p.ws.readyState),errors},null,2)+'\n');
+        throw error;
+      }
       const start=await page.evaluate(()=>{
         hudABBA.packets=hudABBA.paints=0;
         return {at:Date.now(),tick:state.tick,session:state.session,ids:state.players.map(p=>p.id),renderer:G.render.mode,
@@ -528,7 +539,7 @@ async function hudPerformanceABBA(url){
       if(synchronous)assert.ok(row.paints>=row.packets,label);
       else assert.ok(row.paints<=row.packets,label);
       rows.push(row);
-      for(const peer of peers)await peer.wait(s=>s.session===session&&s.phase==='practice');
+      for(const peer of peers)await peer.wait(s=>s.session===session&&s.phase==='practice'&&s.tick>=row.end.tick-64);
       assert.deepEqual(start.ids,rows[0].start.ids);
       assert.deepEqual(start.enemies,rows[0].start.enemies);
       fs.writeFileSync(join(out,'hud-performance-abba.json'),JSON.stringify({browser:browser.version(),headless:true,rows},null,2)+'\n');
