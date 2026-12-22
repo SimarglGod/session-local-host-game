@@ -49,15 +49,15 @@ const Gauges=(()=>{
     box(0,0,width,height,'#0e121bef',16);
     box(112,6,486,88,'#1b2230',10);
     box(135,5,440,2,time<lit?paper:ink,1);
-    function ability(x,title,pair,active){
+    function ability(x,title,pair,active,stock){
       const on=active>s.tick,waiting=pair[1]>s.tick;
       const color=on?amber:waiting?muted:ink;
       arc(x,39,23,progress(pair),color);
-      text(title,x,44,13,paper,'center');
+      text(stock?title+' '+stock.join('/'):title,x,44,13,paper,'center');
       text(on?'● '+secs(active):waiting?secs(pair[1]):'✓ Готово',x,83,13,color,'center');
     }
-    ability(56,'ПКМ',g.alt,c===2?g.aux:c===6?s.field.pull?.end:k.active);
-    ability(654,'Shift',g.shift,p.boost_until);
+    ability(56,'ПКМ',g.alt,c===2?g.aux:c===6?s.field.pull?.end:k.active,g.alt_stock);
+    ability(654,'Shift',g.shift,p.boost_until,g.shift_stock);
     const badge=(title,number)=>{text(title,132,28,14,ink,'left',302);text(number,578,28,15,paper,'right',145);};
     let foot='',cells=0;
     const loading=bars.length?secs(bars[0][1]):'';

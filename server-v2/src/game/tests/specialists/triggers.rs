@@ -2593,3 +2593,70 @@ fn army_secondary_gives_each_player_its_reserve_and_does_not_copy_copies() {
         assert_eq!(g.field.units.iter().filter(|u| u.until == 0).count(), 1);
     }
 }
+
+#[test]
+fn army_secondary_and_swap_have_one_separate_reserve_per_rank() {
+    for rank in [0, 1, 2, 3] {
+        let mut g = fixture(3);
+        g.map.rects.clear();
+        give(&mut g, "orchestrator.wave.070", rank);
+        for t in 2..=6 {
+            g.tick = t;
+            let previous = g.players[&1].kit.active;
+            g.players.get_mut(&1).unwrap().secondary = true;
+            g.specialists();
+            assert_eq!(g.players[&1].kit.active > previous, t <= 2 + rank);
+            let player = g.players.get_mut(&1).unwrap();
+            player.read_gauges(t);
+            let expected = (rank > 0).then_some([(2 + rank).saturating_sub(t), 1 + rank]);
+            assert_eq!(player.gauges.alt_stock, expected);
+        }
+        let primary = g.players[&1].secondary_until;
+        let active = g.players[&1].kit.active;
+        g.tick = primary - 1;
+        g.players.get_mut(&1).unwrap().secondary = true;
+        g.specialists();
+        assert_eq!(g.players[&1].kit.active, active);
+        g.tick = primary;
+        g.players.get_mut(&1).unwrap().secondary = true;
+        g.specialists();
+        assert!(g.players[&1].kit.active > active);
+        // Only the first spent reserve has recovered one tick after the base.
+        g.tick += 1;
+        let active = g.players[&1].kit.active;
+        g.players.get_mut(&1).unwrap().secondary = true;
+        g.specialists();
+        assert_eq!(g.players[&1].kit.active > active, rank > 0);
+
+        let mut g = fixture(3);
+        g.map.rects.clear();
+        give(&mut g, "orchestrator.wave.075", rank);
+        place(&mut g, 0, 100.);
+        for t in 2..=6 {
+            g.tick = t;
+            let previous = g.players[&1].x;
+            g.players.get_mut(&1).unwrap().shift = true;
+            g.specialists();
+            assert_eq!((g.players[&1].x - previous).abs() > 80., t <= 2 + rank);
+            let player = g.players.get_mut(&1).unwrap();
+            player.read_gauges(t);
+            let expected = (rank > 0).then_some([(2 + rank).saturating_sub(t), 1 + rank]);
+            assert_eq!(player.gauges.shift_stock, expected);
+        }
+        let primary = g.players[&1].shift_until;
+        let previous = g.players[&1].x;
+        g.tick = primary - 1;
+        g.players.get_mut(&1).unwrap().shift = true;
+        g.specialists();
+        assert_eq!(g.players[&1].x, previous);
+        g.tick = primary;
+        g.players.get_mut(&1).unwrap().shift = true;
+        g.specialists();
+        assert!((g.players[&1].x - previous).abs() > 80.);
+        g.tick += 1;
+        let previous = g.players[&1].x;
+        g.players.get_mut(&1).unwrap().shift = true;
+        g.specialists();
+        assert_eq!((g.players[&1].x - previous).abs() > 80., rank > 0);
+    }
+}

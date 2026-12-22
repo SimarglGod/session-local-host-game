@@ -5,12 +5,40 @@ pub(in crate::game) struct Army {
     pub guard: Option<u32>,
     pub redirect: f32,
     pub kills: u32,
-    shift: u32,
-    alt: u32,
+    shift: Vec<u32>,
+    alt: Vec<u32>,
     overflow: u32,
     sacrifice: u32,
     respawn: u32,
     rescue: u32,
+}
+impl Army {
+    pub(in crate::game) fn charge_hud(
+        &self,
+        now: u32,
+        base: u32,
+        extra: u32,
+        swap: bool,
+    ) -> Option<([u32; 2], u32)> {
+        if extra == 0 {
+            return None;
+        }
+        let reserve = if swap { &self.shift } else { &self.alt };
+        let deadlines = reserve
+            .iter()
+            .copied()
+            .chain(std::iter::once(base))
+            .filter(|&due| due > now);
+        let mut pending = 0;
+        let mut next = u32::MAX;
+        for due in deadlines {
+            pending += 1;
+            next = next.min(due);
+        }
+        let cap = extra + 1;
+        let stock = cap.saturating_sub(pending);
+        Some(([stock, cap], if stock == 0 { next } else { 0 }))
+    }
 }
 #[derive(Default)]
 pub(super) struct Agent {
@@ -152,13 +180,15 @@ pub(super) fn orders(
             units.push(a);
         }
     }
+    p.army.alt.retain(|&due| due > t);
     if std::mem::take(&mut p.secondary)
-        && (t >= p.secondary_until || p.skill(70) > 0 && t >= p.army.alt)
+        && (t >= p.secondary_until || p.army.alt.len() < p.skill(70) as usize)
     {
+        let due = t + p.ability_ticks(false);
         if t >= p.secondary_until {
-            p.secondary_until = t + p.ability_ticks(false)
+            p.secondary_until = due;
         } else {
-            p.army.alt = t + p.ability_ticks(false)
+            p.army.alt.push(due);
         }
         if p.skill(69) > 0 {
             p.charges.clear();
@@ -189,7 +219,9 @@ pub(super) fn orders(
             }
         }
     }
-    if !std::mem::take(&mut p.shift) || t < p.shift_until && (p.skill(75) == 0 || t < p.army.shift)
+    p.army.shift.retain(|&due| due > t);
+    if !std::mem::take(&mut p.shift)
+        || t < p.shift_until && p.army.shift.len() >= p.skill(75) as usize
     {
         return;
     }
@@ -227,10 +259,11 @@ pub(super) fn orders(
             a.y = p.y;
         }
     }
+    let due = t + p.ability_ticks(true);
     if t >= p.shift_until {
-        p.shift_until = t + p.ability_ticks(true)
+        p.shift_until = due;
     } else {
-        p.army.shift = t + p.ability_ticks(true)
+        p.army.shift.push(due);
     }
 }
 fn plasma_cap(p: &Player) -> u32 {

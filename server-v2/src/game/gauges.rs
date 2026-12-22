@@ -10,6 +10,10 @@ pub(super) struct Gauges {
     pub limit: f32,
     pub alt: [u32; 2],
     pub shift: [u32; 2],
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub alt_stock: Option<[u32; 2]>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub shift_stock: Option<[u32; 2]>,
     pub primary: [u32; 2],
 }
 fn clock(pair: &mut [u32; 2], end: u32, now: u32) {
@@ -37,6 +41,18 @@ impl Player {
         } else {
             0
         };
+        let alt_ui = if c == 3 {
+            self.army
+                .charge_hud(now, self.secondary_until, self.skill(70), false)
+        } else {
+            None
+        };
+        let shift_ui = if c == 3 {
+            self.army
+                .charge_hud(now, self.shift_until, self.skill(75), true)
+        } else {
+            None
+        };
         let g = &mut self.gauges;
         g.limit = limit;
         g.cap = cap;
@@ -48,8 +64,18 @@ impl Player {
             4 => preparation,
             _ => 0,
         };
-        clock(&mut g.alt, self.secondary_until, now);
-        clock(&mut g.shift, self.shift_until, now);
+        g.alt_stock = alt_ui.map(|(stock, _)| stock);
+        g.shift_stock = shift_ui.map(|(stock, _)| stock);
+        clock(
+            &mut g.alt,
+            alt_ui.map_or(self.secondary_until, |(_, next)| next),
+            now,
+        );
+        clock(
+            &mut g.shift,
+            shift_ui.map_or(self.shift_until, |(_, next)| next),
+            now,
+        );
         clock(&mut g.primary, self.primary_until, now);
         let loading = (self.reload > 0).then_some(now + self.reload);
         let spare = (double_ampoule && self.clinic.spare > now).then_some(self.clinic.spare);

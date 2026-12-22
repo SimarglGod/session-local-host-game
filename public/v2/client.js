@@ -238,9 +238,12 @@ function update(next){
     profiles[k.profile]+' · '+orders[k.order]+' · '+unitCount+'/'+(k.slots||5)+' · Заряды '+stock,'Энергия '+Math.round(k.power*100)+'%',
     k.progress?'Улучшение '+Math.floor(100*k.progress/(3*config.hz))+'%':(k.moving?'Перенос':structures[k.profile])+' · '+unitCount+'/'+(k.slots||8)+' · Заряды '+stock,
     'Волны '+stock,'Шприцы '+magazine+' · '+k.hits+'/5'];
-  const statusKey=(label,end,active)=>secs(active)>0?label+' ● '+secs(active):ability(label,end);
+  const statusKey=(label,end,active,stock,pair)=>stock
+    ? label+' '+stock.join('/')+(secs(active)>0?' ● '+secs(active):stock[0]?'':' · '+secs(pair[1])+' с')
+    : secs(active)>0?label+' ● '+secs(active):ability(label,end);
   $('hint').textContent=me.hp<=0?'Наблюдение':resource[me.class]+'   /   '+
-    statusKey('ПКМ',me.secondary_until,k.active)+'   /   '+statusKey('Shift',me.shift_until,me.boost_until)+'   /   Tab';
+    statusKey('ПКМ',me.secondary_until,k.active,me.gauges?.alt_stock,me.gauges?.alt)+'   /   '+
+    statusKey('Shift',me.shift_until,me.boost_until,me.gauges?.shift_stock,me.gauges?.shift)+'   /   Tab';
   if(me.class===5&&k.offline>state.tick)$('hint').textContent+=' · Сеть отключена на '+secs(k.offline)+' с';
   if(me.class===5&&k.confirm>state.tick)$('hint').textContent='Сервер отключит здания на 30 с. Ещё раз X для демонтажа';
   if(me.hp<=0&&me.levels?.['orchestrator.boss.014'])$('hint').textContent+=' · X пожертвовать агентом';
