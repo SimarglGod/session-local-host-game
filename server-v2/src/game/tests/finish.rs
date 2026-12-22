@@ -728,6 +728,105 @@ fn all_teacher_projectile_families_hit_in_open_space_but_stop_on_a_wall() {
 }
 
 #[test]
+fn teacher_movement_phases_follow_distinct_paths_and_respect_body_clearance() {
+    fn path(key: &str, phase: u32, wall: bool) -> Vec<[f32; 2]> {
+        let mut g = lab(key);
+        g.map.rects.clear();
+        let start = [1800., 2050.];
+        [g.enemies[0].x, g.enemies[0].y] = start;
+        let r = g.enemies[0].r;
+        g.players.get_mut(&1).unwrap().spawn([2110., 2050.]);
+        let case = g.scenario.as_mut().unwrap();
+        case.attack = Some(0);
+        case.phase = phase;
+        if wall {
+            let c = g.map.cell;
+            let x = start[0] + r + 4.;
+            g.map.rects.push([x / c, 1700. / c, 24. / c, 700. / c]);
+        }
+        let mut samples = vec![start];
+        for t in 1..=144 {
+            g.tick = t;
+            g.campaign_attacks();
+            let e = &g.enemies[0];
+            assert!(g.map.free(e.x, e.y, r), "{key} phase {phase} tick {t}");
+            if wall {
+                assert!(e.x < start[0] + r + 4., "{key} crossed cover");
+            }
+            if matches!(t, 24 | 48 | 80 | 104 | 144) {
+                samples.push([e.x, e.y]);
+            }
+        }
+        samples
+    }
+
+    let mut rows = vec![];
+    for profile in campaign::roster().iter().take(7) {
+        let a = path(profile.key, 0, false);
+        let b = path(profile.key, 1, false);
+        let difference = a
+            .iter()
+            .zip(&b)
+            .map(|(p, q)| (p[0] - q[0]).hypot(p[1] - q[1]))
+            .fold(0., f32::max);
+        assert!(difference > 3., "{} phases repeated the path", profile.key);
+        let cover = path(profile.key, 1, true);
+        rows.push(json!({"teacher":profile.key,"phase0":a,"phase1":b,
+            "phase1_with_wall":cover,"max_phase_difference":difference}));
+    }
+    evidence("teacher-movement-phases.json", json!(rows));
+}
+
+#[test]
+fn targeted_teacher_zones_behind_cover_require_movement_instead_of_waiting() {
+    fn trial(key: &str, kind: u32, move_sideways: bool) -> (f32, u32, f32) {
+        let mut g = lab(key);
+        g.map.rects.clear();
+        [g.enemies[0].x, g.enemies[0].y] = [1800., 2050.];
+        let source = g.enemies[0].id;
+        let point = [2120., 2050.];
+        g.players.get_mut(&1).unwrap().spawn(point);
+        let c = g.map.cell;
+        g.map
+            .rects
+            .push([1960. / c, 1700. / c, 32. / c, 700. / c]);
+        g.scenario.as_mut().unwrap().attack = Some(kind);
+        g.tick = 1;
+        g.campaign_attacks();
+        g.threats
+            .retain(|t| t.source == source && [t.x, t.y] == point);
+        assert_eq!(g.threats.len(), 1, "{key}: target behind solid cover");
+        let active = g.threats[0].active;
+        g.bullets.clear();
+        g.scenario.as_mut().unwrap().stationary = true;
+        let hp = g.players[&1].hp;
+        while g.tick < active {
+            if move_sideways {
+                let p = g.players.get_mut(&1).unwrap();
+                p.last_input = g.tick;
+                p.dir = [0., if p.y - point[1] < 130. { 1. } else { 0. }];
+            }
+            g.step();
+        }
+        (hp - g.players[&1].hp, active, g.players[&1].y - point[1])
+    }
+
+    let mut rows = vec![];
+    for (i, profile) in campaign::roster().iter().take(9).enumerate() {
+        let kind = if i == 8 { 9 } else { 0 };
+        let still = trial(profile.key, kind, false);
+        let dodge = trial(profile.key, kind, true);
+        assert!(still.0 > 0., "{}", profile.key);
+        assert_eq!(dodge.0, 0., "{}", profile.key);
+        assert_eq!(still.1, dodge.1, "{}", profile.key);
+        assert!(dodge.2 >= 125., "{}", profile.key);
+        rows.push(json!({"teacher":profile.key,"active":still.1,
+            "idle_hp_loss":still.0,"dodge_hp_loss":dodge.0,"side_distance":dodge.2}));
+    }
+    evidence("teacher-zone-behind-cover.json", json!(rows));
+}
+
+#[test]
 fn exam_cross_allows_each_class_to_escape_along_real_map_walls() {
     fn scene(map: &str, player: u32, evade: bool) -> Value {
         let mut g = room(map, Mode::Sandbox, 8);
