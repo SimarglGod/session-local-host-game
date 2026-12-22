@@ -533,7 +533,9 @@ impl Game {
         }
         let mut seeds = vec![];
         let mut shares = vec![];
+        let mut ally_sprays = vec![];
         self.field.needles.retain_mut(|s| {
+            let spray_allies = self.players[&s.owner].skill(40) > 0;
             let d = s.remaining.min(720. / HZ as f32);
             let start = [s.x, s.y];
             let length = if self.players[&s.owner].level("patcher.wave.005") > 0 {
@@ -569,6 +571,9 @@ impl Game {
                     if s.share {
                         shares.push((p.id, p.x, p.y, s.formula));
                     }
+                    if spray_allies {
+                        ally_sprays.push((s.owner, [p.x, p.y], p.id, s.dose));
+                    }
 
                     treat(
                         p,
@@ -594,12 +599,12 @@ impl Game {
                 if src.skill(40) > 0 {
                     self.field
                         .clouds
-                        .push(Cloud::new(src, [e.x, e.y], now, true, e.id));
+                        .push(Cloud::new(src, [e.x, e.y], now, true, e.id).with_dose(s.dose));
                 }
                 if src.skill(43) > 0 {
                     self.field
                         .clouds
-                        .push(Cloud::new(src, [e.x, e.y], now, false, 0));
+                        .push(Cloud::new(src, [e.x, e.y], now, false, 0).with_dose(s.dose));
                 }
                 let first = s.pierced.is_empty();
                 s.pierced.push(e.id);
@@ -683,10 +688,15 @@ impl Game {
             if !keep && self.players[&s.owner].skill(43) > 0 {
                 self.field
                     .clouds
-                    .push(Cloud::new(&self.players[&s.owner], end, now, false, 0));
+                    .push(Cloud::new(&self.players[&s.owner], end, now, false, 0).with_dose(s.dose));
             }
             keep
         });
+        for (owner, pos, target, dose) in ally_sprays {
+            self.field.clouds.push(
+                Cloud::new(&self.players[&owner], pos, now, true, target).with_dose(dose),
+            );
+        }
         for (target, x, y, f) in shares {
             for p in self
                 .players
@@ -729,7 +739,9 @@ impl Game {
                 for p in self
                     .players
                     .values_mut()
-                    .filter(|p| p.hp > 0. && (p.x - x).hypot(p.y - y) <= c.radius + R)
+                    .filter(|p| {
+                        p.hp > 0. && p.id != c.skip && (p.x - x).hypot(p.y - y) <= c.radius + R
+                    })
                 {
                     treat(p, now, id, false, f, &mut self.rng, &mut self.journal);
                 }
@@ -792,6 +804,10 @@ impl Cloud {
             spray,
             skip,
         }
+    }
+    fn with_dose(mut self, dose: f32) -> Self {
+        self.dose *= dose;
+        self
     }
 }
 fn potency(p: &Player, extra: f32) -> f32 {
@@ -1424,6 +1440,247 @@ mod tests {
             let before = g.enemies[0].hp;
             injection(&mut g, 1 + 7 * HZ);
             assert!((before - g.enemies[0].hp - first).abs() < 0.001);
+        }
+    }
+
+    #[test]
+    fn patcher_wave_adrenaline_regeneration_and_motor_synergies_restore_actual_hp() {
+        for (card, learned, moving) in [
+            (35, false, false),
+            (35, true, false),
+            (37, false, false),
+            (37, true, false),
+            (37, false, true),
+            (37, true, true),
+        ] {
+            let mut g = patcher_fixture();
+            patcher_card(&mut g, 18, 1);
+            patcher_card(&mut g, if card == 35 { 9 } else { 19 }, 1);
+            patcher_card(&mut g, card, u32::from(learned));
+            let p = g.players.get_mut(&1).unwrap();
+            p.x = 1850.;
+            p.y = 2050.;
+            p.hp = 20.;
+            injection(&mut g, 1);
+            assert_eq!(g.players[&1].hp, 24.);
+            g.tick = 2 * HZ - 1;
+            let p = g.players.get_mut(&1).unwrap();
+            p.dir = if moving { [0., 1.] } else { [0., 0.] };
+            p.last_input = g.tick;
+            g.step();
+            let regen = if card == 35 {
+                REGEN[0] + if learned { 4. } else { 2. }
+            } else {
+                REGEN[0] * if learned && moving { 1.5 } else { 1. }
+            };
+            assert!((g.players[&1].hp - 24. - regen).abs() < 0.001);
+        }
+    }
+
+    #[test]
+    fn patcher_wave_battle_serum_and_protective_reaction_use_real_barriers_and_hits() {
+        for (card, learned) in [(36, false), (36, true), (39, false), (39, true)] {
+            let mut g = patcher_fixture();
+            patcher_card(&mut g, 10, 1);
+            patcher_card(&mut g, if card == 36 { 17 } else { 11 }, 1);
+            patcher_card(&mut g, card, u32::from(learned));
+            let p = g.players.get_mut(&1).unwrap();
+            p.x = 1850.;
+            p.y = 2050.;
+            let base_armor = p.armor();
+            injection(&mut g, 1);
+            let p = g.players.get_mut(&1).unwrap();
+            p.protection.immune_until = 0;
+            assert_eq!(p.armor(), base_armor + 6.);
+            let shield = if card == 36 {
+                if learned { 10. } else { 0. }
+            } else {
+                15.
+            };
+            assert_eq!(p.protection.shield, shield);
+            let before = p.hp;
+            p.hit(HZ + 1, 25.);
+            let expected = 2500. / (100. + base_armor + 6.) - shield;
+            assert!((before - p.hp - expected).abs() < 0.001);
+            assert_eq!(p.protection.shield, 0.);
+            let bonus = if card == 39 && learned { 10. } else { 0. };
+            assert_eq!(p.armor(), base_armor + 6. + bonus);
+            let before = p.hp;
+            p.hit(HZ + 2, 10.);
+            assert!((before - p.hp - 1000. / (100. + base_armor + 6. + bonus)).abs() < 0.001);
+            p.expire_drugs(4 * HZ + 1);
+            assert_eq!(p.armor(), base_armor + 6.);
+        }
+    }
+
+    #[test]
+    fn patcher_wave_adaptive_organism_heals_only_on_actual_cleanse_and_respects_cooldown() {
+        for learned in [false, true] {
+            let mut g = patcher_fixture();
+            patcher_card(&mut g, 9, 1);
+            patcher_card(&mut g, 12, 1);
+            patcher_card(&mut g, 38, u32::from(learned));
+            let bonus = if learned { 4. } else { 0. };
+            for (seconds, status, expected) in [
+                (0, true, bonus),
+                (1, true, 0.),
+                (2, true, bonus),
+                (4, false, 0.),
+            ] {
+                let p = g.players.get_mut(&1).unwrap();
+                p.x = 1850.;
+                p.y = 2050.;
+                p.hp = 20.;
+                p.max_hp = 100;
+                p.stats.slow_until = if status { 10 * HZ } else { 0 };
+                injection(&mut g, 1 + seconds * HZ);
+                let p = &g.players[&1];
+                assert_eq!(p.stats.slow_until, 0);
+                assert!((p.hp - 24. - expected).abs() < 0.001);
+            }
+        }
+    }
+
+    #[test]
+    fn patcher_wave_spray_transfers_real_drugs_to_nearby_targets_without_new_direct_hits() {
+        for (learned, area, strength) in [
+            (false, 0, 0),
+            (true, 0, 0),
+            (true, 1, 1),
+            (true, 3, 7),
+        ] {
+            let mut g = patcher_fixture();
+            patcher_card(&mut g, 27, 1);
+            patcher_card(&mut g, 17, 1);
+            patcher_card(&mut g, 40, u32::from(learned));
+            patcher_card(&mut g, 41, area);
+            patcher_card(&mut g, 42, strength);
+            drug_target(&mut g, "reptiloid");
+            for y in [2130., 2200.] {
+                g.spawn("reptiloid", [1900., y]).unwrap();
+                g.enemies.last_mut().unwrap().hp = 1000.;
+            }
+            let p = g.players.get_mut(&1).unwrap();
+            p.x = 1900.;
+            p.y = 2130.;
+            p.hp = 20.;
+            injection(&mut g, 1);
+            assert!((1000. - g.enemies[0].hp - 9.9).abs() < 0.001);
+            for e in &g.enemies[1..] {
+                assert_eq!(e.hp, 1000.);
+            }
+            let amp = if learned { 0.5 * (1. + 0.25 * strength as f32) } else { 0. };
+            assert!((g.players[&1].hp - 20. - 4. * amp).abs() < 0.001);
+            assert!((g.players[&1].stats.tonic.damage - 0.1 * amp).abs() < 0.001);
+            for (i, e) in g.enemies[1..].iter_mut().enumerate() {
+                e.impact(g.tick, 8, 10., &mut g.journal);
+                let covered = learned
+                    && (if i == 0 { 80. } else { 150. }) <= 120. * (1. + 0.25 * area as f32).sqrt() + e.r;
+                let expected = 10. * (1. + if covered { 0.1 * amp } else { 0. });
+                assert!((1000. - e.hp - expected).abs() < 0.001);
+            }
+            assert!(g.field.clouds.is_empty());
+        }
+        // An allied primary is an actual syringe hit as well. It is not treated
+        // a second time by its own spray; an off-axis ally receives only spray.
+        let mut g = patcher_fixture();
+        patcher_card(&mut g, 40, 1);
+        for (id, y) in [(1, 2050.), (2, 2130.)] {
+            let p = g.players.get_mut(&id).unwrap();
+            p.x = 1900.;
+            p.y = y;
+            p.hp = 20.;
+        }
+        injection(&mut g, 1);
+        assert_eq!(g.players[&1].hp, 24.);
+        assert_eq!(g.players[&2].hp, 22.);
+    }
+
+    #[test]
+    fn patcher_wave_aerosol_duration_density_and_medical_mist_use_actual_pulses() {
+        for (cloud, duration, density, medical) in [
+            (false, 0, 0, false),
+            (true, 0, 0, false),
+            (true, 0, 0, true),
+            (true, 1, 1, true),
+            (true, 5, 5, true),
+        ] {
+            let mut g = patcher_fixture();
+            patcher_card(&mut g, 43, u32::from(cloud));
+            patcher_card(&mut g, 44, duration);
+            patcher_card(&mut g, 45, density);
+            patcher_card(&mut g, 46, u32::from(medical));
+            patcher_card(&mut g, 27, 1);
+            drug_target(&mut g, "reptiloid");
+            g.spawn("reptiloid", [1900., 2110.]).unwrap();
+            g.enemies.last_mut().unwrap().hp = 1000.;
+            let p = g.players.get_mut(&1).unwrap();
+            p.x = 1900.;
+            p.y = 2110.;
+            p.hp = 20.;
+            p.max_hp = 1000;
+            injection(&mut g, 1);
+            assert_eq!(g.field.clouds.len(), usize::from(cloud));
+            let amp = 0.6 * (1. + 0.2 * density as f32);
+            assert_eq!(g.enemies[1].hp, 1000.);
+            g.enemies[1].impact(g.tick, 8, 10., &mut g.journal);
+            let expected = 10. * (1. + if cloud { 0.1 * amp } else { 0. });
+            assert!((1000. - g.enemies[1].hp - expected).abs() < 0.001);
+            if cloud {
+                let end = g.field.clouds[0].until;
+                let start = end - (3 + duration) * HZ;
+                assert!((1..=16).contains(&start));
+                assert_eq!(g.field.clouds[0].radius, 80.);
+                while g.tick < end {
+                    g.tick += 1;
+                    g.patcher();
+                }
+                assert!(g.field.clouds.is_empty());
+            }
+            let heal = if medical { 4. * amp * 2. * (3 + duration) as f32 } else { 0. };
+            assert!((g.players[&1].hp - 20. - heal).abs() < 0.001);
+        }
+    }
+
+    #[test]
+    fn patcher_wave_trail_and_direct_dose_modify_real_coverage_and_hit_strength() {
+        for learned in [false, true] {
+            let mut g = patcher_fixture();
+            patcher_card(&mut g, 43, 1);
+            patcher_card(&mut g, 46, 1);
+            patcher_card(&mut g, 47, u32::from(learned));
+            let ally = g.players.get_mut(&1).unwrap();
+            ally.x = 1800.;
+            ally.y = 2100.;
+            ally.hp = 20.;
+            g.tick = 1;
+            g.patcher();
+            g.players.get_mut(&8).unwrap().x = 1874.;
+            g.tick += 1;
+            g.patcher();
+            assert!(g.field.clouds.is_empty());
+            g.players.get_mut(&8).unwrap().x = 1875.;
+            g.tick += 1;
+            g.patcher();
+            assert_eq!(g.field.clouds.len(), usize::from(learned));
+            assert!((g.players[&1].hp - 20. - if learned { 2.4 } else { 0. }).abs() < 0.001);
+            assert_eq!(g.players[&8].control.syringes, 0);
+        }
+        for rank in [0, 1, 7] {
+            let mut g = patcher_fixture();
+            patcher_card(&mut g, 17, 1);
+            patcher_card(&mut g, 27, 1);
+            patcher_card(&mut g, 48, rank);
+            let p = g.players.get_mut(&1).unwrap();
+            p.x = 1850.;
+            p.y = 2050.;
+            p.hp = 20.;
+            drug_target(&mut g, "reptiloid");
+            injection(&mut g, 1);
+            let dose = 1. + 0.2 * rank as f32;
+            assert!((g.players[&1].hp - 20. - 4. * dose).abs() < 0.001);
+            assert!((g.players[&1].stats.tonic.damage - 0.1 * dose).abs() < 0.001);
+            assert!((1000. - g.enemies[0].hp - 9. * (1. + 0.1 * dose)).abs() < 0.001);
         }
     }
 

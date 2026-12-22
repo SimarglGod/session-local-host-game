@@ -246,13 +246,13 @@ impl Player {
         (REGEN[self.class.unwrap()]
             + self.stats.aura.regen
             + self.stats.tonic.regen
-                * if self.dir != [0., 0.] {
-                    1. + self.stats.tonic.moving
-                } else {
-                    1.
-                }
             + self.bonus("common.regen")
             + 5. * self.project(0))
+            * if self.dir != [0., 0.] {
+                1. + self.stats.tonic.moving
+            } else {
+                1.
+            }
             * if self.deploy.triple && self.barriers.contains(Source::Shift) {
                 3.
             } else {
