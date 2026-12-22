@@ -11,7 +11,10 @@ fn lab(key: &str) -> Game {
     g
 }
 fn spawn_named(g: &mut Game, key: &str, pos: [f32; 2]) -> u32 {
-    let i = campaign::roster().iter().position(|t| t.key == key).unwrap();
+    let i = campaign::roster()
+        .iter()
+        .position(|t| t.key == key)
+        .unwrap();
     g.spawn_profile(i, pos);
     g.enemies.last().unwrap().id
 }
@@ -44,7 +47,12 @@ fn amplifier_changes_actual_stride_volley_power_and_cadence_then_releases() {
             g.bullets.clear();
             g.tick = t;
             g.act_mobs();
-            if let Some(power) = g.bullets.iter().find(|b| b.owner == shooter).map(|b| b.flight.power) {
+            if let Some(power) = g
+                .bullets
+                .iter()
+                .find(|b| b.owner == shooter)
+                .map(|b| b.flight.power)
+            {
                 times.push(t);
                 if times.len() == 1 {
                     shot = power;
@@ -52,7 +60,12 @@ fn amplifier_changes_actual_stride_volley_power_and_cadence_then_releases() {
                 if times.len() == 2 {
                     g.enemies[0].hp = 0.;
                     g.split_mobs();
-                    assert!(g.field.lines.iter().all(|l| !matches!(l.kind, "dsp_amplifier" | "dsp_amplifier_link")));
+                    assert!(
+                        g.field
+                            .lines
+                            .iter()
+                            .all(|l| !matches!(l.kind, "dsp_amplifier" | "dsp_amplifier_link"))
+                    );
                 }
                 if times.len() == 4 {
                     after = power;
@@ -68,7 +81,10 @@ fn amplifier_changes_actual_stride_volley_power_and_cadence_then_releases() {
     assert!((amplified.0 / base.0 - 1.15).abs() < 0.001);
     assert!((amplified.2 / base.2 - 1.35).abs() < 0.001);
     assert_eq!(base.1[1] - base.1[0], (2.2 * HZ as f32).ceil() as u32);
-    assert_eq!(amplified.1[1] - amplified.1[0], ((2.2 * HZ as f32).ceil() / 1.3).ceil() as u32);
+    assert_eq!(
+        amplified.1[1] - amplified.1[0],
+        ((2.2 * HZ as f32).ceil() / 1.3).ceil() as u32
+    );
     assert_eq!(amplified.1[3] - amplified.1[2], base.1[1] - base.1[0]);
     assert!((amplified.3 - base.3).abs() < 0.001);
 }
@@ -105,9 +121,20 @@ fn parasite_attaches_drains_a_live_host_and_death_releases_its_damage_penalty() 
         let before = p.hp;
         g.bullets.clear();
         g.bullets.push(Bullet {
-            id: 10000, owner: id, kind: "hostile", x: p.x - 20., y: p.y,
-            r: 5., vx: 520., vy: 0., expires: g.tick + HZ, ignore: None,
-            flight: spam::Flight { power: 10., ..Default::default() },
+            id: 10000,
+            owner: id,
+            kind: "hostile",
+            x: p.x - 20.,
+            y: p.y,
+            r: 5.,
+            vx: 520.,
+            vy: 0.,
+            expires: g.tick + HZ,
+            ignore: None,
+            flight: spam::Flight {
+                power: 10.,
+                ..Default::default()
+            },
         });
         g.projectiles();
         before - g.players[&1].hp
@@ -160,7 +187,71 @@ fn administrators_share_local_module_cap_and_modules_shield_and_follow() {
     assert_eq!([g.enemies[4].x, g.enemies[4].y], start);
     g.tick = 1 + 14 * HZ;
     g.act_mobs();
-    assert!(g.enemies.iter().filter(|e| e.art == "dspmodule").all(|e| e.hp == 0.));
+    assert!(
+        g.enemies
+            .iter()
+            .filter(|e| e.art == "dspmodule")
+            .all(|e| e.hp == 0.)
+    );
+}
+
+#[test]
+fn observer_builds_attention_in_line_of_sight_then_strikes_with_beam_fan_and_prediction() {
+    for blocked in [false, true] {
+        let mut g = lab("observer");
+        g.map.rects.clear();
+        let source = g.enemies[0].id;
+        g.enemies[0].x = 1800.;
+        g.enemies[0].y = 2050.;
+        g.enemies[0].speed = 0.;
+        let p = g.players.get_mut(&1).unwrap();
+        p.spawn([2160., 2050.]);
+        p.walk_velocity = [100., 50.];
+        p.max_hp = 1000;
+        p.hp = 1000.;
+        let cell = g.map.cell;
+        if blocked {
+            g.map.rects.push([1980. / cell, 1950. / cell, 20. / cell, 200. / cell]);
+        }
+        let start = if blocked { HZ } else { 0 };
+        let cast = start + 6 * HZ;
+        for t in 1..cast {
+            if blocked && t == HZ + 1 {
+                g.map.rects.clear();
+            }
+            g.tick = t;
+            g.act_mobs();
+            assert!(g.bullets.is_empty());
+            assert!(g.threats.is_empty());
+            assert_eq!(g.players[&1].hp, 1000.);
+        }
+        g.tick = cast;
+        g.act_mobs();
+        assert_eq!(g.bullets.len(), 5);
+        for b in &g.bullets {
+            assert_eq!(b.owner, source);
+            assert!((b.vx.hypot(b.vy) - 300.).abs() < 0.001);
+            assert_eq!(b.flight.power, 6.5);
+        }
+        let area = g.threats.first().unwrap();
+        assert_eq!((area.x, area.y, area.r, area.active), (2200., 2070., 105., cast + HZ));
+        assert_eq!(area.source, source);
+        assert!(!area.hits_objectives);
+        let hit = 1000. - g.players[&1].hp;
+        assert!(hit > 0.);
+        g.bullets.clear();
+        for t in cast + 1..=cast + HZ {
+            g.tick = t;
+            if blocked {
+                g.players.get_mut(&1).unwrap().y = 2250.;
+            }
+            g.act_mobs();
+        }
+        let expected = if blocked { hit } else { hit * 4. };
+        assert!((1000. - g.players[&1].hp - expected).abs() < 0.002);
+        assert!(g.bullets.is_empty());
+        assert_eq!(g.threats.len(), 1);
+    }
 }
 
 #[test]

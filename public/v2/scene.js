@@ -288,6 +288,16 @@ const Scene = (() => {
         }
         continue;
       }
+      if(l.kind==='dsp_observer_ray'){
+        segment(...l.start,...l.end,l.width,'#e0a458',0.32);
+        segment(...l.start,...l.end,4,'#ffe0a6',0.95);
+        continue;
+      }
+      if(l.kind==='dsp_observer_attention'){
+        const [x,y]=l.start;
+        if(Math.hypot(x-me.x,y-me.y)<=reach+l.width) sprite('ring',x,y,l.width*128/61,'#e0a458',0.62);
+        continue;
+      }
       if(l.kind==='dsp_amplifier_link'||l.kind==='dsp_parasite'){
         segment(...l.start,...l.end,l.width,l.kind==='dsp_parasite'?'#ff8ed4':'#ffc66d',0.75);
         continue;

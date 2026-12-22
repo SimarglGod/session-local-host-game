@@ -95,6 +95,9 @@ pub(super) struct Brain {
     parasite_host: u32,
     parasite_feed: u32,
     parasite_weak: Vec<(u32, u32, f32)>,
+    attention: f64,
+    observer_cool: u32,
+    observer_ray: Option<ObserverRay>,
     mate: Option<[f32; 2]>,
     mate_at: u32,
     intercept: u32,
@@ -110,7 +113,12 @@ pub(super) struct Brain {
 }
 impl Brain {
     pub(super) fn parasite_factor(&self, now: u32) -> f32 {
-        1. - self.parasite_weak.iter().filter(|v| now < v.1).map(|v| v.2).fold(0., f32::max)
+        1. - self
+            .parasite_weak
+            .iter()
+            .filter(|v| now < v.1)
+            .map(|v| v.2)
+            .fold(0., f32::max)
     }
     pub(super) fn network_resistance(&self, now: u32) -> f32 {
         if now < self.network_buff {
@@ -140,6 +148,13 @@ pub(super) fn imaginary_resistance() -> f32 {
 }
 pub(super) fn phantom_resistance() -> f32 {
     profiles()["phantom"].n("resist", 0.3)
+}
+struct ObserverRay {
+    from: [f32; 2],
+    to: [f32; 2],
+    next: f64,
+    until: u32,
+    damage: f32,
 }
 #[derive(Default)]
 struct Variance {
@@ -248,7 +263,11 @@ impl Game {
                 .map_or(0, |e| if e.boss { e.id } else { e.motion.brain.teacher });
             for j in 0..count {
                 let angle = (TAU * j as f32 / count as f32 + parent as f32).rem_euclid(TAU);
-                let admin_module = art == "dspmodule" && self.enemies.iter().any(|e| e.id == parent && e.art == "admin");
+                let admin_module = art == "dspmodule"
+                    && self
+                        .enemies
+                        .iter()
+                        .any(|e| e.id == parent && e.art == "admin");
                 let at = if admin_module {
                     module_position(&self.map, [x, y], parent, self.tick)
                 } else if art == "matrixelem" {
@@ -437,15 +456,24 @@ impl Game {
             .collect();
         if !expired_homework.is_empty() {
             self.field.lines.retain(|line| {
-                !matches!(line.kind, "homework_pulse" | "homework_link" | "dsp_amplifier" | "dsp_amplifier_link" | "dsp_parasite")
-                    || line.source.is_none_or(|id| !expired_homework.contains(&id))
+                !matches!(
+                    line.kind,
+                    "homework_pulse"
+                        | "homework_link"
+                        | "dsp_amplifier"
+                        | "dsp_amplifier_link"
+                        | "dsp_parasite"
+                ) || line.source.is_none_or(|id| !expired_homework.contains(&id))
             });
             for e in &mut self.enemies {
                 e.motion
                     .brain
                     .homework
                     .retain(|b| !expired_homework.contains(&b.source));
-                e.motion.brain.parasite_weak.retain(|v| !expired_homework.contains(&v.0));
+                e.motion
+                    .brain
+                    .parasite_weak
+                    .retain(|v| !expired_homework.contains(&v.0));
             }
         }
         for e in self.enemies.iter().filter(|e| e.hp <= 0.) {
@@ -701,6 +729,8 @@ impl Game {
         let scale = self.intensity();
         let mut zones = vec![];
         let mut following_zones = vec![];
+        let mut observer_zones = vec![];
+        let mut observer_pulses = vec![];
         let mut stomps = vec![];
         let mut suppression_zones = vec![];
         let mut ancient_zones = vec![];
@@ -748,18 +778,34 @@ impl Game {
         } else {
             Vec::new()
         };
-        let dsp_mates = if self.enemies.iter().any(|e| {
-            e.hp > 0. && matches!(e.art, "amplifier" | "parasite" | "admin")
-        }) {
-            self.enemies.iter().filter(|e| e.hp > 0. && !e.boss)
-                .map(|e| (e.id, [e.x, e.y], e.art)).collect::<Vec<_>>()
+        let dsp_mates = if self
+            .enemies
+            .iter()
+            .any(|e| e.hp > 0. && matches!(e.art, "amplifier" | "parasite" | "admin"))
+        {
+            self.enemies
+                .iter()
+                .filter(|e| e.hp > 0. && !e.boss)
+                .map(|e| (e.id, [e.x, e.y], e.art))
+                .collect::<Vec<_>>()
         } else {
             Vec::new()
         };
-        let mut modules: Vec<_> = dsp_mates.iter().filter(|v| v.2 == "dspmodule")
-            .map(|v| v.1).collect();
-        let module_parents = if self.enemies.iter().any(|e| e.hp > 0. && e.art == "dspmodule") {
-            self.enemies.iter().filter(|e| e.hp > 0.).map(|e| (e.id, [e.x, e.y])).collect::<BTreeMap<_,_>>()
+        let mut modules: Vec<_> = dsp_mates
+            .iter()
+            .filter(|v| v.2 == "dspmodule")
+            .map(|v| v.1)
+            .collect();
+        let module_parents = if self
+            .enemies
+            .iter()
+            .any(|e| e.hp > 0. && e.art == "dspmodule")
+        {
+            self.enemies
+                .iter()
+                .filter(|e| e.hp > 0.)
+                .map(|e| (e.id, [e.x, e.y]))
+                .collect::<BTreeMap<_, _>>()
         } else {
             BTreeMap::new()
         };
@@ -927,6 +973,24 @@ impl Game {
                     });
                 }
             }
+            if let Some(ray) = b.observer_ray.as_mut() {
+                if now >= ray.until {
+                    b.observer_ray = None;
+                } else {
+                    self.field.lines.push(specialists::Line {
+                        source: Some(e.id),
+                        start: ray.from,
+                        end: ray.to,
+                        width: 26.,
+                        kind: "dsp_observer_ray",
+                        until: now + 1,
+                    });
+                    if f64::from(now) >= ray.next {
+                        ray.next += 0.15 * f64::from(HZ);
+                        observer_pulses.push((e.id, ray.from, ray.to, ray.damage));
+                    }
+                }
+            }
             if now < e.signal.until || now < e.status.stun {
                 continue;
             }
@@ -1032,13 +1096,25 @@ impl Game {
             let mut attached_parasite = false;
             let mut dsp_target = None;
             if matches!(e.art, "amplifier" | "parasite") {
-                let radius = if e.art == "amplifier" { 700. } else { t.n("attach_r", 330.) };
-                let nearest = || dsp_mates.iter()
-                    .filter(|v| v.0 != e.id && distance(v.1[0], v.1[1]) <= radius)
-                    .min_by(|a, c| distance(a.1[0], a.1[1]).total_cmp(&distance(c.1[0], c.1[1]))
-                        .then(a.0.cmp(&c.0)));
+                let radius = if e.art == "amplifier" {
+                    700.
+                } else {
+                    t.n("attach_r", 330.)
+                };
+                let nearest = || {
+                    dsp_mates
+                        .iter()
+                        .filter(|v| v.0 != e.id && distance(v.1[0], v.1[1]) <= radius)
+                        .min_by(|a, c| {
+                            distance(a.1[0], a.1[1])
+                                .total_cmp(&distance(c.1[0], c.1[1]))
+                                .then(a.0.cmp(&c.0))
+                        })
+                };
                 if e.art == "parasite" {
-                    let host = dsp_mates.iter().find(|v| v.0 == b.parasite_host)
+                    let host = dsp_mates
+                        .iter()
+                        .find(|v| v.0 == b.parasite_host)
                         .or_else(nearest);
                     let new_id = host.map_or(0, |v| v.0);
                     if new_id != b.parasite_host {
@@ -1070,6 +1146,73 @@ impl Game {
                 dsp_target = module_parents.get(&b.parent).map(|&point| (point, 70.));
                 module_pulses.push((e.id, pos));
             }
+            if e.art == "observer" {
+                let threshold = f64::from(ticks(t.n("att_t", 6.)));
+                let visible = focus.is_some()
+                    && d < t.n("see", 560.)
+                    && self.map.beam_length(pos, aim, d, 1.) >= d;
+                b.attention = (b.attention + if visible { 1. } else { -0.4 }).clamp(0., threshold);
+                if focus.is_some() && now % (HZ / 2) == e.id % (HZ / 2) {
+                    self.field.lines.push(specialists::Line {
+                        source: Some(e.id),
+                        start: pos,
+                        end: pos,
+                        width: 40. + 150. * (b.attention / threshold) as f32,
+                        kind: "dsp_observer_attention",
+                        until: now + HZ / 2,
+                    });
+                }
+                if visible && b.attention >= threshold && now >= b.observer_cool {
+                    b.attention = threshold * 0.45;
+                    b.observer_cool =
+                        now + faster(e.condition.interval(now, ticks(t.n("strike_cd", 4.))));
+                    let ray = ObserverRay {
+                        from: pos,
+                        to: [x, y],
+                        next: f64::from(now) + 0.15 * f64::from(HZ),
+                        until: now + ticks(0.6),
+                        damage: damage * 0.85,
+                    };
+                    observer_pulses.push((e.id, ray.from, ray.to, ray.damage));
+                    self.field.lines.push(specialists::Line {
+                        source: Some(e.id),
+                        start: ray.from,
+                        end: ray.to,
+                        width: 26.,
+                        kind: "dsp_observer_ray",
+                        until: now + 1,
+                    });
+                    b.observer_ray = Some(ray);
+                    for i in 0..5 {
+                        let angle = aim + (i as f32 - 2.) * 0.16;
+                        let speed = t.n("pspd", 300.);
+                        self.next += 1;
+                        self.bullets.push(Bullet {
+                            id: self.next,
+                            owner: e.id,
+                            kind: "hostile",
+                            r: 8.,
+                            x: e.x,
+                            y: e.y,
+                            vx: speed * angle.cos(),
+                            vy: speed * angle.sin(),
+                            expires: now + ticks(2.6),
+                            ignore: None,
+                            flight: spam::Flight {
+                                power: t.dmg * 0.5 * (1. + bonus),
+                                start: now,
+                                ..Default::default()
+                            },
+                        });
+                    }
+                    let velocity = player_velocity.unwrap_or_default();
+                    observer_zones.push((
+                        e.id,
+                        [x + 0.4 * velocity[0], y + 0.4 * velocity[1]],
+                        t.dmg * 0.8 * (1. + bonus),
+                    ));
+                }
+            }
             let row = series(e.art);
             let variable = e.art == "randomvar";
             let infinite = e.art == "infinity";
@@ -1091,9 +1234,19 @@ impl Game {
                 || twin
                 || matches!(
                     e.art,
-                    "impulse" | "harmonic" | "filter" | "relay" | "phantom" | "amplifier" | "parasite" | "admin"
+                    "impulse"
+                        | "harmonic"
+                        | "filter"
+                        | "relay"
+                        | "phantom"
+                        | "amplifier"
+                        | "parasite"
+                        | "admin"
+                        | "observer"
                 );
-            let (near, far) = if twin {
+            let (near, far) = if e.art == "observer" {
+                (keep - 70., keep + 150.)
+            } else if twin {
                 (t.n("rmin", 230.), t.n("rmax", 430.))
             } else if hold {
                 let tolerance = if infinite || e.art == "impulse" || phantom {
@@ -1820,7 +1973,8 @@ impl Game {
                 b.burst_left -= 1;
                 b.burst_at = now + ticks(t.n("gap", 0.11));
                 if b.burst_left == 0 {
-                    b.cast = b.burst_at + faster(e.condition.interval(now, ticks(t.n("cycle", 1.5))));
+                    b.cast =
+                        b.burst_at + faster(e.condition.interval(now, ticks(t.n("cycle", 1.5))));
                 }
             }
             let twin_beat =
@@ -1830,7 +1984,13 @@ impl Game {
                 && twin_beat
                 && !matches!(
                     e.art,
-                    "inductor" | "ancient" | "dbadmin" | "filter" | "relay" | "dspmodule"
+                    "inductor"
+                        | "ancient"
+                        | "dbadmin"
+                        | "filter"
+                        | "relay"
+                        | "dspmodule"
+                        | "observer"
                 )
                 && !(phantom && imaginary_phased)
                 && !attached_parasite
@@ -2099,7 +2259,10 @@ impl Game {
                         }
                     }
                     "admin" => {
-                        let local = modules.iter().filter(|&&[x, y]| distance(x, y) <= t.n("mod_r", 420.)).count();
+                        let local = modules
+                            .iter()
+                            .filter(|&&[x, y]| distance(x, y) <= t.n("mod_r", 420.))
+                            .count();
                         if local < t.n("max_mod", 3.) as usize {
                             if let Some(at) = module_position(&self.map, pos, e.id, now) {
                                 modules.push(at);
@@ -2301,10 +2464,6 @@ impl Game {
                         ));
                     }
                     "singularity" => zone(x, y),
-                    "observer" => {
-                        zone(x, y);
-                        volley(1, 0., 300., 0.);
-                    }
                     "impulse" => {
                         volley(
                             1,
@@ -2608,7 +2767,11 @@ impl Game {
                             start: [x, y],
                             end: [recipient.x, recipient.y],
                             width: 3.,
-                            kind: if rate > 0. { "dsp_amplifier_link" } else { "homework_link" },
+                            kind: if rate > 0. {
+                                "dsp_amplifier_link"
+                            } else {
+                                "homework_link"
+                            },
                             until: now + HZ / 4,
                         });
                         shown += 1;
@@ -2621,7 +2784,11 @@ impl Game {
                     start: [x, y],
                     end: [x, y],
                     width: radius,
-                    kind: if rate > 0. { "dsp_amplifier" } else { "homework_pulse" },
+                    kind: if rate > 0. {
+                        "dsp_amplifier"
+                    } else {
+                        "homework_pulse"
+                    },
                     until: now + HZ / 2,
                 });
             }
@@ -2643,15 +2810,50 @@ impl Game {
         }
         for (source, host) in feeds {
             let config = &profiles()["parasite"];
-            let Some(i) = self.enemies.iter().position(|e| e.id == host && e.hp > 0.) else { continue };
-            let drain = config.n("drain", 4.).max(self.enemies[i].max_hp * config.n("drain_share", 0.015));
+            let Some(i) = self.enemies.iter().position(|e| e.id == host && e.hp > 0.) else {
+                continue;
+            };
+            let drain = config
+                .n("drain", 4.)
+                .max(self.enemies[i].max_hp * config.n("drain_share", 0.015));
             self.enemies[i].impact(now, source, drain, &mut self.journal);
             let links = &mut self.enemies[i].motion.brain.parasite_weak;
             links.retain(|v| v.0 != source);
-            links.push((source, now + ticks(config.n("weaken_dur", 3.)), config.n("weaken", 0.25)));
-            if let Some(e) = self.enemies.iter_mut().find(|e| e.id == source && e.hp > 0.) {
+            links.push((
+                source,
+                now + ticks(config.n("weaken_dur", 3.)),
+                config.n("weaken", 0.25),
+            ));
+            if let Some(e) = self
+                .enemies
+                .iter_mut()
+                .find(|e| e.id == source && e.hp > 0.)
+            {
                 e.hp = (e.hp + drain * 0.6).min(e.max_hp);
             }
+        }
+        for (source, a, b, damage) in observer_pulses {
+            for p in self.players.values_mut().filter(|p| p.online && p.hp > 0.) {
+                if contact(a, b, [p.x, p.y], R + 13.).is_some() {
+                    let lost = p.hit(now, damage);
+                    self.journal.record(now, "player_hit", source, p.id, [p.x, p.y], lost);
+                    if p.hp <= 0. {
+                        self.journal.record(now, "down", source, p.id, [p.x, p.y], 0.);
+                    }
+                }
+            }
+            for u in self.field.units.iter_mut().filter(|u| u.hp > 0.) {
+                if contact(a, b, [u.x, u.y], 16. + 13.).is_some() {
+                    u.hit(damage, now, source, &mut self.journal);
+                }
+            }
+        }
+        for (source, [x, y], damage) in observer_zones {
+            self.warn_from(source, x, y, 105., HZ);
+            let area = self.threats.last_mut().unwrap();
+            area.damage = damage;
+            area.hits_objectives = false;
+            area.fade = area.active + 1;
         }
         for (id, x, y, r, delay, damage) in zones {
             self.warn_from(id, x, y, r, delay);
