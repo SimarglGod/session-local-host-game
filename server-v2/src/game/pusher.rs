@@ -1775,10 +1775,14 @@ mod tests {
                 let angle = (0..16)
                     .map(|j| j as f32 * std::f32::consts::TAU / 16.)
                     .find(|&a| {
-                        g.map.free(gate[0] - 10. * a.cos(), gate[1] - 10. * a.sin(), 1.)
-                            && g.map.free(gate[0] + 4. * a.cos(), gate[1] + 4. * a.sin(), radius)
+                        g.map
+                            .free(gate[0] - 10. * a.cos(), gate[1] - 10. * a.sin(), 1.)
+                            && g.map
+                                .free(gate[0] + 4. * a.cos(), gate[1] + 4. * a.sin(), radius)
                     })
-                    .unwrap_or_else(|| panic!("{map}: gate {gate:?} has no legal impulse direction"));
+                    .unwrap_or_else(|| {
+                        panic!("{map}: gate {gate:?} has no legal impulse direction")
+                    });
                 g.tick = 1;
                 let origin = [gate[0] - 10. * angle.cos(), gate[1] - 10. * angle.sin()];
                 g.field

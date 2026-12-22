@@ -1,0 +1,56 @@
+{
+  "before": {
+    "tick": 28,
+    "x": 2020,
+    "y": 2160,
+    "profile": 0,
+    "session": 2
+  },
+  "menu": {
+    "tick": 60,
+    "x": 2020,
+    "y": 2160,
+    "profile": 0,
+    "paused": false,
+    "session": 2
+  },
+  "help": {
+    "actor": 2,
+    "body": "",
+    "point": [
+      1967,
+      2287
+    ],
+    "seq": 2,
+    "tick": 68
+  },
+  "stopped": {
+    "ammo": 39,
+    "tick": 82
+  },
+  "notice": "V · Артиллерия    Q · Перенести    X · Демонтаж",
+  "coalesced": {
+    "before": 0,
+    "after": 1,
+    "same": true,
+    "tick": 140
+  },
+  "stale": {
+    "same": true,
+    "ready": 1,
+    "reconnect": 0
+  },
+  "bindings": {
+    "KeyW": "KeyW",
+    "KeyA": "KeyA",
+    "KeyS": "KeyS",
+    "KeyD": "KeyD",
+    "KeyE": "KeyE",
+    "KeyR": "KeyR",
+    "KeyQ": "KeyV",
+    "KeyV": "KeyQ",
+    "KeyX": "KeyX",
+    "KeyH": "KeyH",
+    "KeyC": "KeyC"
+  }
+}

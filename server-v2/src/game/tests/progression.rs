@@ -804,7 +804,7 @@ fn offline_opening_party_count_is_fixed_by_party_and_preserves_live_budget() {
 }
 
 #[test]
-fn live_opening_scales_only_normal_hard_parties_of_two_to_four() {
+fn live_roster_scales_only_normal_hard_parties_of_two_to_four() {
     for (size, difficulty, count, period) in [
         (1, 1, 78, HZ),
         (2, 1, 34, 2 * HZ),
@@ -851,16 +851,21 @@ fn live_opening_scales_only_normal_hard_parties_of_two_to_four() {
         g.tick = period;
         g.campaign_attacks();
         assert!(g.run.pending.len() < pending);
-        // Later ordinary waves keep their previous authored count.
+        // Later ordinary waves retain the same party-size scale, but not
+        // the slower opening cadence.
         g.wave = 5;
         g.enemies.clear();
         g.plan_wave();
         assert_eq!(
             g.run.remaining,
-            match difficulty {
-                0 => 25,
-                1 => 140,
-                2 => 168,
+            match (size, difficulty) {
+                (_, 0) => 25,
+                (2, 1) => 61,
+                (3, 1) => 79,
+                (4, 1) => 94,
+                (4, 2) => 113,
+                (_, 1) => 140,
+                (_, 2) => 168,
                 _ => 210,
             }
         );

@@ -2483,12 +2483,8 @@ mod tests {
             g.field.units[0].hp = 1.;
             // The neighboring structure is deliberately outside this
             // collision. Its HP must not be used for the wall's line.
-            let mut neighbor = Unit::new(
-                700,
-                6,
-                true,
-                [wall[0] + 105. * sin, wall[1] - 105. * cos],
-            );
+            let mut neighbor =
+                Unit::new(700, 6, true, [wall[0] + 105. * sin, wall[1] - 105. * cos]);
             neighbor.profile = 7;
             neighbor.angle = angle + std::f32::consts::FRAC_PI_2;
             neighbor.length = 100.;

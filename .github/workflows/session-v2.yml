@@ -538,13 +538,13 @@ jobs:
           if-no-files-found: error
 
   balance-builds:
-    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[build-audit]')
+    if: github.event_name == 'push' && (contains(github.event.head_commit.message, '[build-audit]') || contains(github.event.head_commit.message, '[budget-build-audit]'))
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        policy: [baseline, balanced, defensive, unfocused]
+        policy: ${{ fromJSON(contains(github.event.head_commit.message, '[budget-build-audit]') && '["baseline","budgeted"]' || '["baseline","balanced","defensive","unfocused"]') }}
     env:
       RUSTUP_TOOLCHAIN: '1.94.0-x86_64-unknown-linux-gnu'
       SESSION_AUDIT_SEED: '419'
@@ -566,12 +566,12 @@ jobs:
           cargo test --manifest-path server-v2/Cargo.toml --release --locked --example audit_teams build_policies
           cargo run --manifest-path server-v2/Cargo.toml --release --locked --example audit_teams -- "$RUNNER_TEMP/build-audit/trial.json"
       - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6.0.0
-        if: matrix.policy == 'baseline'
+        if: matrix.policy == 'baseline' && contains(github.event.head_commit.message, '[build-audit]')
         with:
           node-version: '24.20.0'
           package-manager-cache: false
       - name: Render the actual natural IX scoreboard
-        if: matrix.policy == 'baseline'
+        if: matrix.policy == 'baseline' && contains(github.event.head_commit.message, '[build-audit]')
         run: |
           cargo build --manifest-path server-v2/Cargo.toml --release --locked
           npm ci --prefix tests --ignore-scripts

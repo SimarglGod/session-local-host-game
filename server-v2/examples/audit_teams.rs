@@ -20,6 +20,7 @@ enum Policy {
     TwinCleanup,
     TwinScreen,
     Balanced,
+    Budgeted,
     Defensive,
     Unfocused,
     WithoutInfiniteCompiler,
@@ -33,6 +34,7 @@ impl Policy {
             "twin-cleanup" => Self::TwinCleanup,
             "twin-screen" => Self::TwinScreen,
             "balanced" => Self::Balanced,
+            "budgeted" => Self::Budgeted,
             "defensive" => Self::Defensive,
             "unfocused" => Self::Unfocused,
             "without-infinite-compiler" => Self::WithoutInfiniteCompiler,
@@ -105,7 +107,7 @@ fn choose<'a>(cards: &'a [Value], policy: Policy, score: impl Fn(&str) -> u32) -
 
 fn hp_goal(policy: Policy, wave: u32) -> u64 {
     match policy {
-        Policy::Balanced => 100 + 90 * u64::from(wave),
+        Policy::Balanced | Policy::Budgeted => 100 + 90 * u64::from(wave),
         Policy::Defensive => 100 + 140 * u64::from(wave),
         _ => 400,
     }
@@ -116,7 +118,7 @@ fn support_role(role: &str) -> bool {
 }
 
 fn build_priority(policy: Policy, key: &str, role: &str, hp: u64, wave: u32) -> Option<u32> {
-    if !matches!(policy, Policy::Balanced | Policy::Defensive) {
+    if !matches!(policy, Policy::Balanced | Policy::Budgeted | Policy::Defensive) {
         return None;
     }
     let defensive = policy == Policy::Defensive;
@@ -171,12 +173,30 @@ fn shop_focus(policy: Policy, role: &str, hp: u64, wave: u32, tx: u64) -> &'stat
     match policy {
         Policy::Unfocused => "any",
         Policy::Defensive => "defense",
+        Policy::Budgeted if wave <= 3 && hp < 250 => "defense",
+        Policy::Budgeted if wave <= 3 => "attack",
+        Policy::Budgeted if hp < hp_goal(policy, wave) && tx % 2 == 0 => "defense",
+        Policy::Budgeted if support_role(role) && tx % 3 == 2 => "special",
+        Policy::Budgeted => "attack",
         Policy::Balanced if hp < hp_goal(policy, wave) => "defense",
         Policy::Balanced if tx % 3 == 2 || support_role(role) => "special",
         Policy::Balanced => "attack",
         _ if hp < 400 => "defense",
         _ => "attack",
     }
+}
+
+fn shop_price(policy: Policy, wave: u32, wallet: u64) -> Option<u32> {
+    let desired = if policy == Policy::Budgeted {
+        match wave {
+            1..=4 => 150,
+            5..=12 => 300,
+            _ => 500,
+        }
+    } else {
+        150
+    };
+    (wallet >= u64::from(desired)).then_some(desired)
 }
 
 #[test]
@@ -194,6 +214,9 @@ fn build_policies_use_real_offers_and_declared_shop_focus() {
     assert_eq!(choice(Policy::Balanced), "common.wave.020");
     assert_eq!(choice(Policy::Defensive), "common.wave.020");
     assert_eq!(choice(Policy::Unfocused), "common.wave.021");
+    assert_eq!(shop_price(Policy::Budgeted, 5, 150), None);
+    assert_eq!(shop_price(Policy::Budgeted, 6, 300), Some(300));
+    assert_eq!(shop_price(Policy::Budgeted, 13, 500), Some(500));
     assert_eq!(
         shop_focus(Policy::Balanced, "spammer", 1000, 20, 0),
         "defense"
@@ -947,12 +970,12 @@ fn campaign(
                         talent: best.into(),
                     }
                 } else if g.phase == "shop" && row["confirmed"] == false {
-                    if row["wallet"].as_u64().unwrap() >= 150 {
+                    if let Some(price) = shop_price(policy, wave, row["wallet"].as_u64().unwrap()) {
                         purchases += 1;
                         Command::Buy {
                             wave,
                             tx: row["last_tx"].as_u64().unwrap() as u32 + 1,
-                            price: 150,
+                            price,
                             focus: shop_focus(
                                 policy,
                                 role,

@@ -63,9 +63,8 @@ impl Game {
         balance().scale[self.run.difficulty as usize][2]
             * (1. + 0.035 * ((self.wave - 1) / 4) as f32)
     }
-    fn live_small_party_opening(&self) -> bool {
+    fn live_small_party_count(&self) -> bool {
         self.mode == Mode::Campaign
-            && self.wave <= 3
             && (2..=4).contains(&self.players.len())
             && matches!(self.run.difficulty, 1 | 2)
     }
@@ -96,17 +95,20 @@ impl Game {
             let scale_opening = if self.offline_calibration {
                 self.offline_opening_party_count
             } else {
-                self.live_small_party_opening()
+                self.live_small_party_count()
             };
-            let scale_later = self.offline_calibration && self.offline_party_count_all;
-            let count_scale = if self.mode == Mode::Campaign
-                && (scale_later || scale_opening && stage == 0)
-            {
-                let hp = balance().extra_player;
-                party / 8. * ((1. + 7. * hp) / (1. + (party - 1.) * hp)).sqrt()
+            let scale_later = if self.offline_calibration {
+                self.offline_party_count_all
             } else {
-                1.
+                self.live_small_party_count()
             };
+            let count_scale =
+                if self.mode == Mode::Campaign && (scale_later || scale_opening && stage == 0) {
+                    let hp = balance().extra_player;
+                    party / 8. * ((1. + 7. * hp) / (1. + (party - 1.) * hp)).sqrt()
+                } else {
+                    1.
+                };
             let count = (balance().counts[stage.min(8)][slot] as f32
                 * balance().scale[self.run.difficulty as usize][0]
                 * count_scale)
@@ -247,7 +249,7 @@ impl Game {
             && self.wave <= 3
         {
             self.offline_opening_spawn_period
-        } else if !self.offline_calibration && self.live_small_party_opening() {
+        } else if !self.offline_calibration && self.live_small_party_count() && self.wave <= 3 {
             2 * HZ
         } else {
             HZ

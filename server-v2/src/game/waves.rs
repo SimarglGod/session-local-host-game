@@ -297,7 +297,9 @@ impl Game {
                 (stride * e.status.speed(self.tick) * e.condition.mobility(self.tick) / d).min(1.);
             let (nx, ny) = (e.x + (x - e.x) * fraction, e.y + (y - e.y) * fraction);
             if let Some(wall) = self.field.lines.iter().find_map(|line| {
-                if line.kind != "wall" || contact(line.start, line.end, [nx, ny], e.r + 12.).is_none() {
+                if line.kind != "wall"
+                    || contact(line.start, line.end, [nx, ny], e.r + 12.).is_none()
+                {
                     return None;
                 }
                 line.source.filter(|id| {
