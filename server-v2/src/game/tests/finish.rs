@@ -1299,7 +1299,12 @@ fn restored_profiles_webgl_replay_uses_actual_server_casts() {
             "spectral" => assert!(g.enemies[0].spectral),
             "shield" => assert!(g.enemies.iter().any(|e| e.protection.shield > 0.)),
             "threat" => assert!(g.threats.iter().any(|t| t.active > g.tick)),
-            line => assert!(g.field.lines.iter().any(|l| l.kind == line && l.until > g.tick)),
+            line => assert!(
+                g.field
+                    .lines
+                    .iter()
+                    .any(|l| l.kind == line && l.until > g.tick)
+            ),
         }
         let mut snap = g.snapshot();
         snap["replay_label"] = json!(label);
@@ -1398,7 +1403,10 @@ fn restored_profiles_webgl_replay_uses_actual_server_casts() {
     g.tick = 1 + (1.4 * HZ as f32).ceil() as u32;
     g.act_mobs();
     capture(&g, "singularity", "singularity-warning", "threat");
-    evidence("restored-profiles-replay.json", json!({"cases":cases,"replay":frames}));
+    evidence(
+        "restored-profiles-replay.json",
+        json!({"cases":cases,"replay":frames}),
+    );
 }
 
 #[test]
