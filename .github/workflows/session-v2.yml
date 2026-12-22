@@ -103,6 +103,12 @@ jobs:
           node tests/finish-rescue-hud.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
 
       - run: node tests/v2.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+      - name: Compare synchronous and coalesced HUD on the actual Windows build
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[hud-abba]')
+        env:
+          SESSION_HUD_ABBA: '1'
+          SESSION_QA_OUTPUT: tests/_browser/hud-abba
+        run: node tests/v2.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - run: Get-FileHash -Algorithm SHA256 Session-v2-win64.zip
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
@@ -117,6 +123,7 @@ jobs:
           path: |
             tests/_browser/v2/eight-contexts.json
             tests/_browser/v2/online-window-witness.json
+            tests/_browser/hud-abba/hud-performance-abba.json
             tests/_browser/v2/eight-start-failure.json
             tests/_browser/v2/eight-restart-failure.json
             tests/_browser/v2/eight-restart-witness.json
@@ -188,6 +195,12 @@ jobs:
       - run: npm ci --prefix tests --ignore-scripts
       - run: node tests/node_modules/playwright/cli.js install chromium --only-shell --with-deps
       - run: node tests/v2.cjs server-v2/target/release/session-server .
+      - name: Compare synchronous and coalesced HUD on Linux
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[hud-abba]')
+        env:
+          SESSION_HUD_ABBA: '1'
+          SESSION_QA_OUTPUT: tests/_browser/hud-abba
+        run: node tests/v2.cjs server-v2/target/release/session-server .
       - name: Recover eight clients after dropping the first restart
         run: node tests/v2.cjs server-v2/target/release/session-server .
         env:
@@ -224,6 +237,7 @@ jobs:
           path: |
             tests/_browser/v2/eight-processes.json
             tests/_browser/v2/online-window-witness.json
+            tests/_browser/hud-abba/hud-performance-abba.json
             tests/_browser/v2/exam-audit.json
             tests/_browser/v2/exam-without-infinite.json
             tests/_browser/v2/exam-without-army-experience.json

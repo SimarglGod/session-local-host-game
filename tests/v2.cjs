@@ -461,6 +461,85 @@ async function onlineMeasurementWindows(url){
     await browser.close();
   }
 }
+// Compare actual packet-driven HUD work against the previous synchronous
+// paint policy on the same shipped client and the same eight-player scene.
+// Only one client renders here; the other seven are real network peers.
+async function hudPerformanceABBA(url){
+  const browser=await chromium.launch({headless:true,executablePath:process.env.SESSION_CHROMIUM||undefined,
+    args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+  const page=await browser.newPage({viewport:{width:1920,height:1080}});
+  const peers=[],errors=[],rows=[];
+  try{
+    page.on('pageerror',e=>errors.push(e.message));
+    await page.goto(url+'?bench');
+    await page.selectOption('#modeChoice','sandbox');
+    await page.waitForFunction(()=>state?.mode==='sandbox');
+    await page.locator('.slot').nth(0).click();
+    await page.waitForFunction(()=>me.class===0);
+    for(let i=1;i<8;i++){
+      const peer=await connect(url);peers.push(peer);
+      peer.send(1,'select',{class:peer.first.classes[i]});
+      peer.send(1,'ready',{value:true});
+    }
+    await page.click('#ready');
+    await page.waitForFunction(()=>state.players.length===8&&state.players.every(p=>p.online&&p.ready));
+    await page.selectOption('#quality','high');
+    await page.click('#start');
+    await page.waitForFunction(()=>state?.phase==='practice'&&me.online&&G.render.mode==='webgl2');
+    await page.evaluate(()=>{
+      const previousUpdate=update,previousPaint=paintHud;
+      window.hudABBA={sync:false,packets:0,paints:0};
+      update=function(next){
+        hudABBA.packets++;
+        previousUpdate(next);
+        if(hudABBA.sync)flushHud();
+      };
+      paintHud=function(){hudABBA.paints++;return previousPaint();};
+    });
+    for(const [label,synchronous] of [['1-sync',true],['2-coalesced',false],['3-coalesced',false],['4-sync',true]]){
+      const session=await page.evaluate(sync=>{
+        hudABBA.sync=sync;
+        const next=state.session+1;
+        command('scenario',{case:{map:'campus',seed:211,count:128,wave:20,difficulty:1,enemy:'reptiloid',hp:10000,stationary:true}});
+        return next;
+      },synchronous);
+      await page.waitForFunction(session=>state.session===session&&state.players.length===8&&state.players.every(p=>p.online)&&
+        state.phase==='practice'&&state.enemies.length===128&&state.tick>=128,session,{timeout:30000,polling:100});
+      const start=await page.evaluate(()=>{
+        hudABBA.packets=hudABBA.paints=0;
+        return {at:Date.now(),tick:state.tick,session:state.session,ids:state.players.map(p=>p.id),renderer:G.render.mode,
+          viewport:[innerWidth,innerHeight],quality:$('quality').value,scale:G.render.renderScale,
+          enemies:state.enemies.map(e=>[e.id,e.art,e.x,e.y,e.max_hp])};
+      });
+      // Fixed server-tick span; export actual elapsed time and full sampled
+      // windows rather than pretending the software GPU is a target PC.
+      await page.waitForFunction(t=>state.tick>=t+768,start.tick,{timeout:60000,polling:100});
+      const row=await page.evaluate(({start,label,synchronous})=>{
+        const windows=benchLog.filter(s=>s.session===start.session&&s.at>start.at+1000&&s.phase==='practice'&&
+          s.visible&&s.onlinePlayers===8&&s.onlineMin===8&&s.socketOpen&&s.socketContinuous);
+        return {label,synchronous,start,end:{tick:state.tick,at:Date.now(),session:state.session,connected:state.players.filter(p=>p.online).length,
+          enemies:state.enemies.length,resumes},packets:hudABBA.packets,paints:hudABBA.paints,windows};
+      },{start,label,synchronous});
+      assert.equal(row.end.session,start.session);
+      assert.equal(row.end.connected,8);
+      assert.equal(row.end.resumes,0);
+      assert.equal(row.end.enemies,128);
+      assert.ok(row.packets>0&&row.paints>0&&row.windows.length>=5,label);
+      if(synchronous)assert.ok(row.paints>=row.packets,label);
+      else assert.ok(row.paints<=row.packets,label);
+      rows.push(row);
+      for(const peer of peers)await peer.wait(s=>s.session===session&&s.phase==='practice');
+      assert.deepEqual(start.ids,rows[0].start.ids);
+      assert.deepEqual(start.enemies,rows[0].start.enemies);
+      fs.writeFileSync(join(out,'hud-performance-abba.json'),JSON.stringify({browser:browser.version(),headless:true,rows},null,2)+'\n');
+    }
+    assert.deepEqual(errors,[]);
+    console.log('PASS actual eight-slot HUD ABBA at High 1080p software render');
+  }finally{
+    for(const peer of peers)peer.ws.close();
+    await browser.close();
+  }
+}
 async function eightPages(url,separate=false,shaped=null){
   const density=shaped?Number(process.env.SESSION_SHAPED_TARGETS||0):0;
   const active=!!shaped&&process.env.SESSION_SHAPED_ACTIVE==='1';
@@ -1482,7 +1561,7 @@ async function visual(url){
   const contextAbsolute=url=>require('./finish-context-legends.cjs').contextLegends(url,join(out,'context-absolute.json'),[15]);
   const contextPusher=url=>require('./finish-context-pusher.cjs').contextPusher(url,join(out,'context-pusher.json'));
   const agentCombat=url=>require('./finish-orchestrator-combat.cjs').orchestratorCombat(url,join(out,'orchestrator-combat.json'));
-  const scenarios=process.env.SESSION_SHAPED_LINK==='1'?[async url=>{
+  const scenarios=process.env.SESSION_HUD_ABBA==='1'?[hudPerformanceABBA]:process.env.SESSION_SHAPED_LINK==='1'?[async url=>{
     const link=await require('./finish-shaped-link.cjs').shapedLink(url);
     try {
       await eightPages(link.url,true,link);
