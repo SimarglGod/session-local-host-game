@@ -2535,15 +2535,25 @@ fn army_secondary_coats_only_during_its_real_window() {
         g.players.get_mut(&1).unwrap().secondary = true;
         g.specialists();
         assert_eq!(g.field.units.len(), 2);
-        finish_volley(&mut g);
+        // An escort first steps out of the protected player's collision circle.
+        // Advance the actual unit step, not just already airborne shots.
+        for t in 3..=39 {
+            g.tick = t;
+            g.specialists();
+        }
         let id = g.enemies[0].id;
         assert_eq!(g.enemies[0].hp, 9976.);
         assert_eq!(g.field.plasma.get(&id).copied(), learned.then_some(2));
         g.field.plasma.clear();
-        g.tick = g.players[&1].kit.active;
-        g.specialists();
-        assert_eq!(g.field.units.len(), 1);
-        finish_volley(&mut g);
+        let expiry = g.players[&1].kit.active;
+        for t in expiry..expiry + HZ {
+            g.tick = t;
+            g.specialists();
+            assert_eq!(g.field.units.len(), 1);
+            if g.enemies[0].hp < 9976. {
+                break;
+            }
+        }
         assert_eq!(g.enemies[0].hp, 9964.);
         assert!(g.field.plasma.is_empty());
     }
@@ -2570,7 +2580,10 @@ fn army_secondary_gives_each_player_its_reserve_and_does_not_copy_copies() {
             let hp = if u.id == first { 100. } else { 100. * factor };
             assert!((u.hp - hp).abs() < 0.001);
         }
-        finish_volley(&mut g);
+        for t in 3..=39 {
+            g.tick = t;
+            g.specialists();
+        }
         let expected = 12. * (1. + temporary as f32 * factor);
         assert!((10000. - g.enemies[0].hp - expected).abs() < 0.025);
         g.tick = g.players[&1].secondary_until;
