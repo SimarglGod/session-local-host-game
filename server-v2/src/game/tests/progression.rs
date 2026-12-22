@@ -695,7 +695,7 @@ fn campaign_income_is_weighted_and_equal_even_for_downed_players() {
 
 #[test]
 fn offline_opening_period_preserves_roster_budget_and_live_defaults() {
-    fn start(period: Option<u32>, size: u32) -> Game {
+    fn start(period: Option<u32>, size: u32, difficulty: u8) -> Game {
         let mut g = Game::default();
         assert_eq!(
             g.set_offline_opening_spawn_period(HZ * 2),
@@ -718,6 +718,8 @@ fn offline_opening_period_preserves_roster_budget_and_live_defaults() {
             },
         )
         .unwrap();
+        g.command(1, g.session, Difficulty { value: difficulty })
+            .unwrap();
         for id in 1..=size {
             g.command(
                 id,
@@ -733,9 +735,9 @@ fn offline_opening_period_preserves_roster_budget_and_live_defaults() {
         assert!(g.set_offline_opening_spawn_period(HZ * 2).is_err());
         g
     }
-    for size in [1, 8] {
-        let mut live = start(None, size);
-        let mut slow = start(Some(HZ * 2), size);
+    for (size, difficulty, extra) in [(1, 0, 3), (1, 1, 1), (8, 0, 0), (8, 1, 0)] {
+        let mut live = start(None, size, difficulty);
+        let mut slow = start(Some(HZ * 2), size, difficulty);
         assert_eq!(live.run.pending, slow.run.pending);
         assert_eq!(live.run.total, slow.run.total);
         assert_eq!(live.run.budget, slow.run.budget);
@@ -744,10 +746,7 @@ fn offline_opening_period_preserves_roster_budget_and_live_defaults() {
             live.step();
             slow.step();
         }
-        assert_eq!(
-            live.run.pending.len() + usize::from(size <= 4),
-            slow.run.pending.len()
-        );
+        assert_eq!(live.run.pending.len() + extra, slow.run.pending.len());
         assert_eq!(live.run.budget, slow.run.budget);
         assert_eq!(live.run.total, slow.run.total);
     }
