@@ -1141,15 +1141,24 @@ fn campaign(
                         desired
                     } else {
                         let cached = &mut pursuit[i];
-                        if cached.as_ref().is_none_or(|(goal, _)| {
-                            (goal.0 - tx).hypot(goal.1 - ty) > 100.
-                        }) {
+                        if cached
+                            .as_ref()
+                            .is_none_or(|(goal, _)| (goal.0 - tx).hypot(goal.1 - ty) > 100.)
+                        {
                             *cached = Some((
                                 (tx, ty),
-                                audit_route::DefenseRoute::new(route_map.as_ref().unwrap(), (tx, ty)),
+                                audit_route::DefenseRoute::new(
+                                    route_map.as_ref().unwrap(),
+                                    (tx, ty),
+                                ),
                             ));
                         }
-                        cached.as_ref().unwrap().1.waypoint((x, y)).unwrap_or((tx, ty))
+                        cached
+                            .as_ref()
+                            .unwrap()
+                            .1
+                            .waypoint((x, y))
+                            .unwrap_or((tx, ty))
                     };
                 }
                 let dx = mx - x;

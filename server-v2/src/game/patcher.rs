@@ -2976,8 +2976,10 @@ mod tests {
             assert_eq!(g.enemies[2].condition.mutation_losses(), losses);
         }
         assert!(
-            g.journal.events.iter().any(|e| e.kind == "formation"
-                && e.actor == boss && e.amount == 1.)
+            g.journal
+                .events
+                .iter()
+                .any(|e| e.kind == "formation" && e.actor == boss && e.amount == 1.)
         );
         let p = &g.players[&8];
         assert_eq!((p.x, p.y, p.hp, p.ammo), (1800., 2050., 56., 30));

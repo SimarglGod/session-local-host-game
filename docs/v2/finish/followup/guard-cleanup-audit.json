@@ -1,0 +1,1304 @@
+[
+  {
+    "tick": 254009,
+    "wave": 36,
+    "phase": "won",
+    "wave_ticks": [
+      5984,
+      7405,
+      9620,
+      4040,
+      9842,
+      12086,
+      15641,
+      3532,
+      11115,
+      15338,
+      18614,
+      3600,
+      8410,
+      10243,
+      14601,
+      2386,
+      5383,
+      7418,
+      8850,
+      2141,
+      5540,
+      6590,
+      7581,
+      1705,
+      4308,
+      5685,
+      6935,
+      1656,
+      4469,
+      6003,
+      7682,
+      1494,
+      4173,
+      5846,
+      6997,
+      1096
+    ],
+    "purchases": 256,
+    "objective_hp": [
+      700.0,
+      700.0
+    ],
+    "projects": [
+      1,
+      6,
+      11,
+      2,
+      7,
+      14,
+      13,
+      10,
+      12
+    ],
+    "kills": [
+      3454,
+      167,
+      1872,
+      1564,
+      1251,
+      6802,
+      2258,
+      34
+    ],
+    "policy": "baseline",
+    "guard": 1,
+    "artifact_id": 17549241292,
+    "artifact_sha256": "396f25a3487b083dbcc474a0a6d59b7af0075e4c596888d03a7634ef33d177dc",
+    "source_sha": "68a530b27f6fdf2346010bd8d78550885de0d962",
+    "exam_seconds": 17.015625,
+    "final_sample": {
+      "goals": [
+        {
+          "enemies_r300": 0,
+          "hp": 700.0,
+          "id": 1,
+          "players_r300": [
+            1,
+            5
+          ],
+          "point": [
+            640.0,
+            1620.0
+          ]
+        },
+        {
+          "enemies_r300": 0,
+          "hp": 700.0,
+          "id": 2,
+          "players_r300": [
+            2,
+            6
+          ],
+          "point": [
+            3840.0,
+            1620.0
+          ]
+        }
+      ],
+      "phase": "practice",
+      "tick": 253952,
+      "wave": 36
+    },
+    "final_remaining": 0,
+    "matches_prior": [
+      "tick",
+      "wave",
+      "phase",
+      "wave_ticks",
+      "purchases",
+      "objective_hp",
+      "projects",
+      "kills"
+    ]
+  },
+  {
+    "tick": 459627,
+    "wave": 7,
+    "phase": "practice",
+    "wave_ticks": [
+      5984,
+      7405,
+      9594,
+      4206,
+      10108,
+      13042
+    ],
+    "purchases": 32,
+    "objective_hp": [
+      456.23306,
+      489.2
+    ],
+    "projects": [
+      1
+    ],
+    "kills": [
+      211,
+      45,
+      229,
+      320,
+      260,
+      287,
+      250,
+      19
+    ],
+    "policy": "budgeted",
+    "guard": 1,
+    "artifact_id": 17548039331,
+    "artifact_sha256": "b6eaa5dc6470d30c306bef2700f2636b03ebb994c2d2f7220dd51a5447af7ba0",
+    "source_sha": "68a530b27f6fdf2346010bd8d78550885de0d962",
+    "exam_seconds": null,
+    "final_sample": {
+      "goals": [
+        {
+          "enemies_r300": 0,
+          "hp": 456.23306,
+          "id": 1,
+          "players_r300": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "point": [
+            640.0,
+            1620.0
+          ]
+        },
+        {
+          "enemies_r300": 0,
+          "hp": 489.2,
+          "id": 2,
+          "players_r300": [
+            2,
+            4,
+            6,
+            8
+          ],
+          "point": [
+            3840.0,
+            1620.0
+          ]
+        }
+      ],
+      "phase": "practice",
+      "tick": 459520,
+      "wave": 7
+    },
+    "final_remaining": 3,
+    "matches_prior": [
+      "tick",
+      "wave",
+      "phase",
+      "wave_ticks",
+      "purchases",
+      "objective_hp",
+      "projects",
+      "kills"
+    ]
+  },
+  {
+    "tick": 239438,
+    "wave": 36,
+    "phase": "won",
+    "wave_ticks": [
+      5651,
+      7380,
+      9284,
+      3654,
+      9562,
+      11982,
+      14454,
+      2601,
+      11372,
+      14838,
+      18439,
+      2062,
+      8398,
+      10589,
+      13852,
+      2733,
+      4990,
+      6966,
+      8549,
+      1367,
+      4918,
+      6024,
+      7305,
+      426,
+      4152,
+      5578,
+      6979,
+      232,
+      4547,
+      5800,
+      7357,
+      474,
+      4185,
+      5541,
+      6988,
+      209
+    ],
+    "purchases": 256,
+    "objective_hp": [
+      700.0,
+      700.0
+    ],
+    "projects": [
+      1,
+      13,
+      6,
+      7,
+      2,
+      14,
+      11,
+      10,
+      12
+    ],
+    "kills": [
+      3574,
+      435,
+      667,
+      2814,
+      1232,
+      5309,
+      3345,
+      29
+    ],
+    "policy": "baseline",
+    "guard": 2,
+    "artifact_id": 17548637689,
+    "artifact_sha256": "8303036654ccc89815576f1488e6fd8d17d2a39d20ab1a40c66dd167728e5667",
+    "source_sha": "68a530b27f6fdf2346010bd8d78550885de0d962",
+    "exam_seconds": 3.21875,
+    "final_sample": {
+      "goals": [
+        {
+          "enemies_r300": 0,
+          "hp": 700.0,
+          "id": 1,
+          "players_r300": [
+            1,
+            5
+          ],
+          "point": [
+            640.0,
+            1620.0
+          ]
+        },
+        {
+          "enemies_r300": 0,
+          "hp": 700.0,
+          "id": 2,
+          "players_r300": [
+            2,
+            6
+          ],
+          "point": [
+            3840.0,
+            1620.0
+          ]
+        }
+      ],
+      "phase": "practice",
+      "tick": 239360,
+      "wave": 36
+    },
+    "final_remaining": 0,
+    "final_players": [
+      {
+        "id": 1,
+        "class_id": 2,
+        "max_hp": 590,
+        "mutations": 0,
+        "damage_mutation": 0,
+        "rate_mutation": 0,
+        "offense": 5.3999996,
+        "rate": 4.17
+      },
+      {
+        "id": 2,
+        "class_id": 0,
+        "max_hp": 27324,
+        "mutations": 29192,
+        "damage_mutation": 16.477533,
+        "rate_mutation": 15.971569,
+        "offense": 62.919117,
+        "rate": 86.89443
+      },
+      {
+        "id": 3,
+        "class_id": 4,
+        "max_hp": 569,
+        "mutations": 33,
+        "damage_mutation": 0.006,
+        "rate_mutation": 0.014,
+        "offense": 4.651744,
+        "rate": 4.2182407
+      },
+      {
+        "id": 4,
+        "class_id": 1,
+        "max_hp": 5095,
+        "mutations": 19235,
+        "damage_mutation": 10.245986,
+        "rate_mutation": 10.633957,
+        "offense": 34.750095,
+        "rate": 45.488773
+      },
+      {
+        "id": 5,
+        "class_id": 3,
+        "max_hp": 640,
+        "mutations": 0,
+        "damage_mutation": 0,
+        "rate_mutation": 0,
+        "offense": 4.6349998,
+        "rate": 4.48
+      },
+      {
+        "id": 6,
+        "class_id": 5,
+        "max_hp": 8112,
+        "mutations": 23760,
+        "damage_mutation": 12.593814,
+        "rate_mutation": 12.975785,
+        "offense": 73.40659,
+        "rate": 55.90314
+      },
+      {
+        "id": 7,
+        "class_id": 6,
+        "max_hp": 658,
+        "mutations": 51,
+        "damage_mutation": 0.022000002,
+        "rate_mutation": 0.034,
+        "offense": 12.484752,
+        "rate": 3.8671603
+      },
+      {
+        "id": 8,
+        "class_id": 7,
+        "max_hp": 4006,
+        "mutations": 10926,
+        "damage_mutation": 5.972055,
+        "rate_mutation": 6.0960608,
+        "offense": 16.732931,
+        "rate": 30.51306
+      }
+    ],
+    "exam_attack": [
+      {
+        "absorbed_shield": 0.0,
+        "attack": "bullet",
+        "executor_ids": 196,
+        "hits": 392,
+        "largest_hp": 1144.0,
+        "largest_raw": 20.0,
+        "lost_hp": 391820.0,
+        "owner": 2
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "impact",
+        "executor_ids": 1,
+        "hits": 398,
+        "largest_hp": 429.0,
+        "largest_raw": 7.5,
+        "lost_hp": 168606.125,
+        "owner": 2
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "beam",
+        "executor_ids": 1,
+        "hits": 2,
+        "largest_hp": 353.4375,
+        "largest_raw": 75.97894287109375,
+        "lost_hp": 706.8125,
+        "owner": 3
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "impact",
+        "executor_ids": 1,
+        "hits": 2,
+        "largest_hp": 104.5,
+        "largest_raw": 22.697513580322266,
+        "lost_hp": 207.875,
+        "owner": 3
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "auto_missile",
+        "executor_ids": 6,
+        "hits": 6,
+        "largest_hp": 2642.0625,
+        "largest_raw": 76.80000305175781,
+        "lost_hp": 15852.375,
+        "owner": 4
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "barrage",
+        "executor_ids": 85,
+        "hits": 85,
+        "largest_hp": 6605.25,
+        "largest_raw": 192.0,
+        "lost_hp": 552346.90625,
+        "owner": 4
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "drone",
+        "executor_ids": 2,
+        "hits": 2,
+        "largest_hp": 2951.6875,
+        "largest_raw": 85.80000305175781,
+        "lost_hp": 5777.8125,
+        "owner": 4
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "impact",
+        "executor_ids": 1,
+        "hits": 1,
+        "largest_hp": 5266.875,
+        "largest_raw": 159.90000915527344,
+        "lost_hp": 5266.875,
+        "owner": 4
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "missile",
+        "executor_ids": 183,
+        "hits": 183,
+        "largest_hp": 6605.25,
+        "largest_raw": 192.0,
+        "lost_hp": 1191359.46875,
+        "owner": 4
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "impact",
+        "executor_ids": 1,
+        "hits": 47,
+        "largest_hp": 595.375,
+        "largest_raw": 36.0,
+        "lost_hp": 8055.75,
+        "owner": 8
+      }
+    ],
+    "exam_conditions": [
+      {
+        "armor_factor": 1.0,
+        "exposed": 0.0,
+        "hp": 2340000.0,
+        "incoming": 1.0,
+        "mutation_damage_factor": 1.0,
+        "mutation_losses": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mutations": 0,
+        "resonance": 0.0,
+        "tick": 239229
+      },
+      {
+        "armor_factor": 1.0,
+        "exposed": 0.0,
+        "hp": 2340000.0,
+        "incoming": 1.0,
+        "mutation_damage_factor": 1.0,
+        "mutation_losses": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mutations": 0,
+        "resonance": 0.0,
+        "tick": 239232
+      },
+      {
+        "armor_factor": 1.0,
+        "exposed": 0.0,
+        "hp": 2340000.0,
+        "incoming": 1.0,
+        "mutation_damage_factor": 1.0,
+        "mutation_losses": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mutations": 0,
+        "resonance": 0.0,
+        "tick": 239296
+      },
+      {
+        "armor_factor": 1.0,
+        "exposed": 0.0,
+        "hp": 1925371.5,
+        "incoming": 1.0,
+        "mutation_damage_factor": 1.0,
+        "mutation_losses": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mutations": 0,
+        "resonance": 0.0,
+        "tick": 239360
+      },
+      {
+        "armor_factor": 0.12535910308361053,
+        "exposed": 0.0,
+        "hp": 1181592.625,
+        "incoming": 1.0,
+        "mutation_damage_factor": 0.7487786412239075,
+        "mutation_losses": [
+          0.25122135877609253,
+          0.20261526107788086,
+          0.20261526107788086,
+          0.3973119854927063,
+          0.0
+        ],
+        "mutations": 79,
+        "resonance": 0.0,
+        "tick": 239424
+      }
+    ],
+    "exam_opening_hp": 2340000.0
+  },
+  {
+    "tick": 255187,
+    "wave": 36,
+    "phase": "won",
+    "wave_ticks": [
+      5651,
+      7263,
+      9198,
+      4257,
+      9279,
+      12423,
+      14218,
+      4606,
+      11432,
+      14857,
+      18634,
+      2893,
+      8518,
+      10568,
+      13916,
+      2384,
+      5058,
+      6598,
+      8604,
+      3172,
+      5184,
+      6247,
+      7446,
+      2891,
+      4392,
+      5533,
+      6907,
+      3201,
+      4720,
+      5848,
+      7531,
+      3236,
+      4366,
+      5579,
+      7203,
+      1374
+    ],
+    "purchases": 112,
+    "objective_hp": [
+      700.0,
+      700.0
+    ],
+    "projects": [
+      2,
+      10,
+      1,
+      6,
+      7,
+      14,
+      4,
+      13,
+      12
+    ],
+    "kills": [
+      5040,
+      129,
+      785,
+      2807,
+      1752,
+      5557,
+      1418,
+      45
+    ],
+    "policy": "budgeted",
+    "guard": 2,
+    "artifact_id": 17549165368,
+    "artifact_sha256": "5f4311e329a0f4b923b02fc3493cb0c2fccf2b33949c96449d65b41f82ae6755",
+    "source_sha": "68a530b27f6fdf2346010bd8d78550885de0d962",
+    "exam_seconds": 21.421875,
+    "final_sample": {
+      "goals": [
+        {
+          "enemies_r300": 0,
+          "hp": 700.0,
+          "id": 1,
+          "players_r300": [
+            1,
+            5
+          ],
+          "point": [
+            640.0,
+            1620.0
+          ]
+        },
+        {
+          "enemies_r300": 0,
+          "hp": 700.0,
+          "id": 2,
+          "players_r300": [
+            2,
+            6
+          ],
+          "point": [
+            3840.0,
+            1620.0
+          ]
+        }
+      ],
+      "phase": "practice",
+      "tick": 254976,
+      "wave": 36
+    },
+    "final_remaining": 0,
+    "final_players": [
+      {
+        "id": 1,
+        "class_id": 2,
+        "max_hp": 1287,
+        "mutations": 0,
+        "damage_mutation": 0,
+        "rate_mutation": 0,
+        "offense": 6.987,
+        "rate": 2.3000002
+      },
+      {
+        "id": 2,
+        "class_id": 0,
+        "max_hp": 13362,
+        "mutations": 8980,
+        "damage_mutation": 3.119967,
+        "rate_mutation": 2.9819689,
+        "offense": 20.418556,
+        "rate": 21.104435
+      },
+      {
+        "id": 3,
+        "class_id": 4,
+        "max_hp": 1915,
+        "mutations": 409,
+        "damage_mutation": 0.13999991,
+        "rate_mutation": 0.119999915,
+        "offense": 2.3142,
+        "rate": 3.0911999
+      },
+      {
+        "id": 4,
+        "class_id": 1,
+        "max_hp": 14303,
+        "mutations": 7283,
+        "damage_mutation": 2.491975,
+        "rate_mutation": 2.661973,
+        "offense": 20.092825,
+        "rate": 13.732399
+      },
+      {
+        "id": 5,
+        "class_id": 3,
+        "max_hp": 1664,
+        "mutations": 0,
+        "damage_mutation": 0,
+        "rate_mutation": 0,
+        "offense": 3.6975,
+        "rate": 2.68
+      },
+      {
+        "id": 6,
+        "class_id": 5,
+        "max_hp": 6127,
+        "mutations": 8399,
+        "damage_mutation": 3.0519679,
+        "rate_mutation": 2.7959712,
+        "offense": 15.543348,
+        "rate": 12.830383
+      },
+      {
+        "id": 7,
+        "class_id": 6,
+        "max_hp": 6156,
+        "mutations": 63,
+        "damage_mutation": 0.024000002,
+        "rate_mutation": 0.006,
+        "offense": 3.928064,
+        "rate": 4.6276
+      },
+      {
+        "id": 8,
+        "class_id": 7,
+        "max_hp": 4683,
+        "mutations": 1581,
+        "damage_mutation": 0.49000064,
+        "rate_mutation": 0.55800074,
+        "offense": 3.0247014,
+        "rate": 4.985603
+      }
+    ],
+    "exam_attack": [
+      {
+        "absorbed_shield": 0.0,
+        "attack": "impact",
+        "executor_ids": 1,
+        "hits": 1,
+        "largest_hp": 230.5625,
+        "largest_raw": 30.000001907348633,
+        "lost_hp": 230.5625,
+        "owner": 1
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "bullet",
+        "executor_ids": 8,
+        "hits": 9,
+        "largest_hp": 489.75,
+        "largest_raw": 25.0,
+        "lost_hp": 3871.25,
+        "owner": 2
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "impact",
+        "executor_ids": 1,
+        "hits": 29,
+        "largest_hp": 164.875,
+        "largest_raw": 7.5,
+        "lost_hp": 1947.25,
+        "owner": 2
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "beam",
+        "executor_ids": 1,
+        "hits": 432,
+        "largest_hp": 659.125,
+        "largest_raw": 214.74180603027344,
+        "lost_hp": 107692.541015625,
+        "owner": 3
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "auto_missile",
+        "executor_ids": 19,
+        "hits": 19,
+        "largest_hp": 2652.224609375,
+        "largest_raw": 120.0,
+        "lost_hp": 49030.904296875,
+        "owner": 4
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "barrage",
+        "executor_ids": 90,
+        "hits": 90,
+        "largest_hp": 6622.875,
+        "largest_raw": 300.0,
+        "lost_hp": 574622.34375,
+        "owner": 4
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "drone",
+        "executor_ids": 65,
+        "hits": 65,
+        "largest_hp": 316.0546875,
+        "largest_raw": 14.300000190734863,
+        "lost_hp": 19755.0625,
+        "owner": 4
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "missile",
+        "executor_ids": 158,
+        "hits": 158,
+        "largest_hp": 13245.78125,
+        "largest_raw": 600.0,
+        "lost_hp": 1133522.724609375,
+        "owner": 4
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "agent",
+        "executor_ids": 23,
+        "hits": 2089,
+        "largest_hp": 187.90625,
+        "largest_raw": 46.20000076293945,
+        "lost_hp": 327809.859375,
+        "owner": 5
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "plasma",
+        "executor_ids": 1,
+        "hits": 39,
+        "largest_hp": 73.21875,
+        "largest_raw": 18.0,
+        "lost_hp": 2595.1796875,
+        "owner": 5
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "impact",
+        "executor_ids": 1,
+        "hits": 1675,
+        "largest_hp": 518.5,
+        "largest_raw": 120.0,
+        "lost_hp": 96160.4375,
+        "owner": 7
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "rift",
+        "executor_ids": 1,
+        "hits": 1056,
+        "largest_hp": 3.4375,
+        "largest_raw": 0.7950000166893005,
+        "lost_hp": 2032.912109375,
+        "owner": 7
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "impact",
+        "executor_ids": 1,
+        "hits": 898,
+        "largest_hp": 29.943359375,
+        "largest_raw": 9.0,
+        "lost_hp": 20728.97265625,
+        "owner": 8
+      }
+    ],
+    "exam_conditions": [
+      {
+        "armor_factor": 1.0,
+        "exposed": 0.0,
+        "hp": 2340000.0,
+        "incoming": 1.0,
+        "mutation_damage_factor": 1.0,
+        "mutation_losses": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mutations": 0,
+        "resonance": 0.0,
+        "tick": 253813
+      },
+      {
+        "armor_factor": 1.0,
+        "exposed": 0.0,
+        "hp": 2340000.0,
+        "incoming": 1.0,
+        "mutation_damage_factor": 1.0,
+        "mutation_losses": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mutations": 0,
+        "resonance": 0.0,
+        "tick": 253824
+      },
+      {
+        "armor_factor": 1.0,
+        "exposed": 0.0,
+        "hp": 2340000.0,
+        "incoming": 1.0,
+        "mutation_damage_factor": 1.0,
+        "mutation_losses": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mutations": 0,
+        "resonance": 0.0,
+        "tick": 253888
+      },
+      {
+        "armor_factor": 0.4332777261734009,
+        "exposed": 0.0,
+        "hp": 2214008.0,
+        "incoming": 1.0,
+        "mutation_damage_factor": 0.8179070949554443,
+        "mutation_losses": [
+          0.18209290504455566,
+          0.18209290504455566,
+          0.18209290504455566,
+          0.33239179849624634,
+          0.0
+        ],
+        "mutations": 20,
+        "resonance": 0.0,
+        "tick": 253952
+      },
+      {
+        "armor_factor": 0.23634640872478485,
+        "exposed": 0.0,
+        "hp": 2057773.25,
+        "incoming": 1.0,
+        "mutation_damage_factor": 0.6050063967704773,
+        "mutation_losses": [
+          0.3949936032295227,
+          0.3949936032295227,
+          0.3949936032295227,
+          0.6358298659324646,
+          0.0
+        ],
+        "mutations": 50,
+        "resonance": 0.10000000149011612,
+        "tick": 254016
+      },
+      {
+        "armor_factor": 0.17812059819698334,
+        "exposed": 0.0,
+        "hp": 1924684.625,
+        "incoming": 1.0,
+        "mutation_damage_factor": 0.5255968570709229,
+        "mutation_losses": [
+          0.47440314292907715,
+          0.47440314292907715,
+          0.47440314292907715,
+          0.7255460619926453,
+          0.0
+        ],
+        "mutations": 64,
+        "resonance": 0.10000000149011612,
+        "tick": 254080
+      },
+      {
+        "armor_factor": 0.10533973574638367,
+        "exposed": 0.0,
+        "hp": 1843750.75,
+        "incoming": 1.0,
+        "mutation_damage_factor": 0.40473246574401855,
+        "mutation_losses": [
+          0.5952675342559814,
+          0.5952675342559814,
+          0.5952675342559814,
+          0.8376891613006592,
+          0.0
+        ],
+        "mutations": 90,
+        "resonance": 0.10000000149011612,
+        "tick": 254144
+      },
+      {
+        "armor_factor": 0.08434887230396271,
+        "exposed": 0.0,
+        "hp": 1770715.125,
+        "incoming": 1.0,
+        "mutation_damage_factor": 0.3623725175857544,
+        "mutation_losses": [
+          0.6376274824142456,
+          0.6376274824142456,
+          0.6376274824142456,
+          0.870032548904419,
+          0.0
+        ],
+        "mutations": 101,
+        "resonance": 0.10000000149011612,
+        "tick": 254208
+      },
+      {
+        "armor_factor": 0.04988357797265053,
+        "exposed": 0.0,
+        "hp": 1620357.625,
+        "incoming": 1.0,
+        "mutation_damage_factor": 0.27904272079467773,
+        "mutation_losses": [
+          0.7209572792053223,
+          0.7209572792053223,
+          0.7209572792053223,
+          0.9231377840042114,
+          0.0
+        ],
+        "mutations": 127,
+        "resonance": 0.10000000149011612,
+        "tick": 254272
+      },
+      {
+        "armor_factor": 0.039943255484104156,
+        "exposed": 0.0,
+        "hp": 1530778.625,
+        "incoming": 1.0,
+        "mutation_damage_factor": 0.24983757734298706,
+        "mutation_losses": [
+          0.7501624226570129,
+          0.75,
+          0.75,
+          0.9384541511535645,
+          0.0
+        ],
+        "mutations": 138,
+        "resonance": 0.0,
+        "tick": 254336
+      },
+      {
+        "armor_factor": 0.023622335866093636,
+        "exposed": 0.0,
+        "hp": 1398634.125,
+        "incoming": 1.0,
+        "mutation_damage_factor": 0.20000000298023224,
+        "mutation_losses": [
+          0.800000011920929,
+          0.75,
+          0.75,
+          0.9636019468307495,
+          0.0
+        ],
+        "mutations": 164,
+        "resonance": 0.10000000149011612,
+        "tick": 254400
+      },
+      {
+        "armor_factor": 0.018536821007728577,
+        "exposed": 0.0,
+        "hp": 1371024.625,
+        "incoming": 1.0,
+        "mutation_damage_factor": 0.20000000298023224,
+        "mutation_losses": [
+          0.800000011920929,
+          0.75,
+          0.75,
+          0.9714378714561462,
+          0.0
+        ],
+        "mutations": 176,
+        "resonance": 0.10000000149011612,
+        "tick": 254464
+      },
+      {
+        "armor_factor": 0.01096257008612156,
+        "exposed": 0.0,
+        "hp": 1168237.375,
+        "incoming": 1.0,
+        "mutation_damage_factor": 0.20000000298023224,
+        "mutation_losses": [
+          0.800000011920929,
+          0.75,
+          0.75,
+          0.9831085205078125,
+          0.0
+        ],
+        "mutations": 202,
+        "resonance": 0.0,
+        "tick": 254528
+      },
+      {
+        "armor_factor": 0.007934664376080036,
+        "exposed": 0.0,
+        "hp": 1138915.375,
+        "incoming": 1.0,
+        "mutation_damage_factor": 0.20000000298023224,
+        "mutation_losses": [
+          0.800000011920929,
+          0.75,
+          0.75,
+          0.9877740144729614,
+          0.0
+        ],
+        "mutations": 218,
+        "resonance": 0.10000000149011612,
+        "tick": 254592
+      },
+      {
+        "armor_factor": 0.004985750652849674,
+        "exposed": 0.0,
+        "hp": 949659.3125,
+        "incoming": 1.0,
+        "mutation_damage_factor": 0.20000000298023224,
+        "mutation_losses": [
+          0.800000011920929,
+          0.75,
+          0.75,
+          0.992317795753479,
+          0.0
+        ],
+        "mutations": 241,
+        "resonance": 0.10000000149011612,
+        "tick": 254656
+      },
+      {
+        "armor_factor": 0.003261940088123083,
+        "exposed": 0.0,
+        "hp": 903982.9375,
+        "incoming": 1.0,
+        "mutation_damage_factor": 0.20000000298023224,
+        "mutation_losses": [
+          0.800000011920929,
+          0.75,
+          0.75,
+          0.99497389793396,
+          0.0
+        ],
+        "mutations": 262,
+        "resonance": 0.10000000149011612,
+        "tick": 254720
+      },
+      {
+        "armor_factor": 0.0022675057407468557,
+        "exposed": 0.0,
+        "hp": 718768.8125,
+        "incoming": 1.0,
+        "mutation_damage_factor": 0.20000000298023224,
+        "mutation_losses": [
+          0.800000011920929,
+          0.75,
+          0.75,
+          0.9965061545372009,
+          0.0
+        ],
+        "mutations": 280,
+        "resonance": 0.0,
+        "tick": 254784
+      },
+      {
+        "armor_factor": 0.0014246714999899268,
+        "exposed": 0.0,
+        "hp": 650792.0,
+        "incoming": 1.0,
+        "mutation_damage_factor": 0.20000000298023224,
+        "mutation_losses": [
+          0.800000011920929,
+          0.75,
+          0.75,
+          0.9978048205375671,
+          0.0
+        ],
+        "mutations": 303,
+        "resonance": 0.10000000149011612,
+        "tick": 254848
+      },
+      {
+        "armor_factor": 0.001031183754093945,
+        "exposed": 0.0,
+        "hp": 566514.0,
+        "incoming": 1.0,
+        "mutation_damage_factor": 0.20000000298023224,
+        "mutation_losses": [
+          0.800000011920929,
+          0.75,
+          0.75,
+          0.9984111189842224,
+          0.0
+        ],
+        "mutations": 319,
+        "resonance": 0.10000000149011612,
+        "tick": 254912
+      },
+      {
+        "armor_factor": 0.0006222227239049971,
+        "exposed": 0.0,
+        "hp": 379193.0625,
+        "incoming": 1.0,
+        "mutation_damage_factor": 0.20000000298023224,
+        "mutation_losses": [
+          0.800000011920929,
+          0.75,
+          0.75,
+          0.9990412592887878,
+          0.0
+        ],
+        "mutations": 344,
+        "resonance": 0.0,
+        "tick": 254976
+      },
+      {
+        "armor_factor": 0.0004595589416567236,
+        "exposed": 0.0,
+        "hp": 332826.15625,
+        "incoming": 1.0,
+        "mutation_damage_factor": 0.20000000298023224,
+        "mutation_losses": [
+          0.800000011920929,
+          0.75,
+          0.75,
+          0.9992918968200684,
+          0.0
+        ],
+        "mutations": 359,
+        "resonance": 0.10000000149011612,
+        "tick": 255040
+      },
+      {
+        "armor_factor": 0.0002610743686091155,
+        "exposed": 0.0,
+        "hp": 125886.1953125,
+        "incoming": 1.0,
+        "mutation_damage_factor": 0.20000000298023224,
+        "mutation_losses": [
+          0.800000011920929,
+          0.75,
+          0.75,
+          0.9995977282524109,
+          0.0
+        ],
+        "mutations": 387,
+        "resonance": 0.10000000149011612,
+        "tick": 255104
+      },
+      {
+        "armor_factor": 0.00020482866966631263,
+        "exposed": 0.0,
+        "hp": 92343.390625,
+        "incoming": 1.0,
+        "mutation_damage_factor": 0.20000000298023224,
+        "mutation_losses": [
+          0.800000011920929,
+          0.75,
+          0.75,
+          0.9996843934059143,
+          0.0
+        ],
+        "mutations": 399,
+        "resonance": 0.0,
+        "tick": 255168
+      }
+    ],
+    "exam_opening_hp": 2340000.0
+  }
+]
