@@ -808,6 +808,51 @@ jobs:
           path: ${{ runner.temp }}/party-continuity/*.json
           if-no-files-found: error
 
+  solo-class-survey:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[solo-class-survey]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        map: [campus, complex, twin]
+    env:
+      RUSTUP_TOOLCHAIN: '1.94.0-x86_64-unknown-linux-gnu'
+      SESSION_AUDIT_SEED: '211'
+      SESSION_AUDIT_MAP: ${{ matrix.map }}
+      SESSION_AUDIT_MAX_SECONDS: '7200'
+      SESSION_AUDIT_PARTY: '1'
+      SESSION_AUDIT_DIFFICULTY: normal
+      SESSION_AUDIT_DIAGNOSTICS: '1'
+      SESSION_AUDIT_BALANCE_PROFILE: '1'
+      SESSION_AUDIT_PARTY_COUNT: all
+      SESSION_AUDIT_OPENING_PERIOD: '128'
+      SESSION_AUDIT_BOSS_DODGE: '1'
+      SESSION_AUDIT_SOLO_ROUTE: '1'
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+      - name: Test every class as a natural solo player
+        run: |
+          mkdir -p "$RUNNER_TEMP/solo-class"
+          classes=(context spammer compiler autocomplete orchestrator deployer pusher patcher)
+          for role in "${classes[@]}"; do
+            others=()
+            for other in "${classes[@]}"; do
+              if [ "$other" != "$role" ]; then others+=("$other"); fi
+            done
+            order=$(IFS=,; echo "$role,${others[*]}")
+            SESSION_AUDIT_PARTY_ORDER="$order" cargo run --manifest-path server-v2/Cargo.toml --release --locked --example audit_teams -- "$RUNNER_TEMP/solo-class/$role.json"
+          done
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        if: always()
+        with:
+          name: Session-v2-Solo-Class-${{ matrix.map }}
+          path: ${{ runner.temp }}/solo-class/*.json
+          if-no-files-found: warn
+
   small-party-dodge:
     if: github.event_name == 'push' && contains(github.event.head_commit.message, '[small-party-dodge]')
     runs-on: ubuntu-24.04

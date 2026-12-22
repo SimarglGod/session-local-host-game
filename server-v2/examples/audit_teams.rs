@@ -922,6 +922,9 @@ fn campaign(
         .map_or(0, |v| v.parse::<u32>().expect("invalid guard variant"));
     assert!(guard_variant <= 2);
     let routed_guard = guard_variant > 0 && map == "twin" && size >= 4;
+    let solo_route = map == "twin"
+        && size == 1
+        && std::env::var("SESSION_AUDIT_SOLO_ROUTE").as_deref() == Ok("1");
     let boss_dodge = std::env::var("SESSION_AUDIT_BOSS_DODGE").as_deref() == Ok("1");
     let dodge_route = boss_dodge.then(|| {
         let welcome = g.welcome(1);
@@ -933,7 +936,7 @@ fn campaign(
         );
         audit_route::DefenseRoute::new(info, goal)
     });
-    let route_map = routed_guard.then(|| g.welcome(1)["maps"][map].clone());
+    let route_map = (routed_guard || solo_route).then(|| g.welcome(1)["maps"][map].clone());
     let defense_routes = route_map.as_ref().map(|info| {
         let goals: Vec<_> = info["devs"]
             .as_array()
@@ -1154,7 +1157,7 @@ fn campaign(
                 // In the diagnostic variant, retain two guards per lane.
                 // Other players may engage a teacher, unless their own base
                 // is threatened. The baseline aiming and movement is unchanged.
-                let lane_enemy = routed_guard
+                let lane_enemy = (routed_guard || solo_route)
                     .then(|| lane_target(foes, (ox, oy), (goals[0].0 + goals[1].0) / 2.))
                     .flatten();
                 let threatened = lane_enemy.is_some_and(|(x, y)| (x - ox).hypot(y - oy) < 720.);
@@ -1168,7 +1171,7 @@ fn campaign(
                     && (i < 2
                         || (4..6).contains(&i)
                         || !cleanup && (threatened || wave % 4 != 0 && g.run.remaining > 2));
-                let (tx, ty) = if guard || cleanup {
+                let (tx, ty) = if guard || cleanup || solo_route {
                     lane_enemy.or(nearest)
                 } else {
                     screen.or(lane).or(nearest)
@@ -1230,9 +1233,19 @@ fn campaign(
                             .unwrap_or((tx, ty))
                     };
                 }
+                if solo_route && wave % 4 != 0 {
+                    let route = &defense_routes.as_ref().unwrap()[side];
+                    if !route.clear((x, y), (mx, my)) {
+                        (mx, my) = route.waypoint((x, y)).unwrap_or((ox, oy));
+                    }
+                }
                 let dx = mx - x;
                 let dy = my - y;
-                let d = dx.hypot(dy).max(if guard || cleanup { 48. } else { 1. });
+                let d = dx.hypot(dy).max(if guard || cleanup || solo_route {
+                    48.
+                } else {
+                    1.
+                });
                 let (dx, dy) = if wave % 4 == 0
                     && p.hp > 0.
                     && let Some(route) = &dodge_route
@@ -1383,6 +1396,7 @@ fn campaign(
         result["routed_guard"] = json!(routed_guard);
         result["guard_variant"] = json!(guard_variant);
         result["boss_dodge"] = json!(boss_dodge);
+        result["solo_route"] = json!(solo_route);
         result["compiler_infinite"] = json!({"offered":infinite_offers,"chosen":infinite_choices});
         if std::env::var_os("SESSION_AUDIT_VOLLEY_SUMMARY").is_some() {
             let cards: serde_json::Map<String, Value> = final_state["players"]
