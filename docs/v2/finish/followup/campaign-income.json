@@ -1,0 +1,182 @@
+[
+  {
+    "budget": 150,
+    "wallet": 150,
+    "wave": 1
+  },
+  {
+    "budget": 150,
+    "wallet": 300,
+    "wave": 2
+  },
+  {
+    "budget": 200,
+    "wallet": 500,
+    "wave": 3
+  },
+  {
+    "budget": 0,
+    "wallet": 500,
+    "wave": 4
+  },
+  {
+    "budget": 150,
+    "wallet": 650,
+    "wave": 5
+  },
+  {
+    "budget": 150,
+    "wallet": 800,
+    "wave": 6
+  },
+  {
+    "budget": 200,
+    "wallet": 1000,
+    "wave": 7
+  },
+  {
+    "budget": 0,
+    "wallet": 1000,
+    "wave": 8
+  },
+  {
+    "budget": 150,
+    "wallet": 1150,
+    "wave": 9
+  },
+  {
+    "budget": 150,
+    "wallet": 1300,
+    "wave": 10
+  },
+  {
+    "budget": 200,
+    "wallet": 1500,
+    "wave": 11
+  },
+  {
+    "budget": 0,
+    "wallet": 1500,
+    "wave": 12
+  },
+  {
+    "budget": 150,
+    "wallet": 1650,
+    "wave": 13
+  },
+  {
+    "budget": 150,
+    "wallet": 1800,
+    "wave": 14
+  },
+  {
+    "budget": 200,
+    "wallet": 2000,
+    "wave": 15
+  },
+  {
+    "budget": 0,
+    "wallet": 2000,
+    "wave": 16
+  },
+  {
+    "budget": 150,
+    "wallet": 2150,
+    "wave": 17
+  },
+  {
+    "budget": 150,
+    "wallet": 2300,
+    "wave": 18
+  },
+  {
+    "budget": 200,
+    "wallet": 2500,
+    "wave": 19
+  },
+  {
+    "budget": 0,
+    "wallet": 2500,
+    "wave": 20
+  },
+  {
+    "budget": 150,
+    "wallet": 2650,
+    "wave": 21
+  },
+  {
+    "budget": 150,
+    "wallet": 2800,
+    "wave": 22
+  },
+  {
+    "budget": 200,
+    "wallet": 3000,
+    "wave": 23
+  },
+  {
+    "budget": 0,
+    "wallet": 3000,
+    "wave": 24
+  },
+  {
+    "budget": 150,
+    "wallet": 3150,
+    "wave": 25
+  },
+  {
+    "budget": 150,
+    "wallet": 3300,
+    "wave": 26
+  },
+  {
+    "budget": 200,
+    "wallet": 3500,
+    "wave": 27
+  },
+  {
+    "budget": 0,
+    "wallet": 3500,
+    "wave": 28
+  },
+  {
+    "budget": 150,
+    "wallet": 3650,
+    "wave": 29
+  },
+  {
+    "budget": 150,
+    "wallet": 3800,
+    "wave": 30
+  },
+  {
+    "budget": 200,
+    "wallet": 4000,
+    "wave": 31
+  },
+  {
+    "budget": 0,
+    "wallet": 4000,
+    "wave": 32
+  },
+  {
+    "budget": 150,
+    "wallet": 4150,
+    "wave": 33
+  },
+  {
+    "budget": 150,
+    "wallet": 4300,
+    "wave": 34
+  },
+  {
+    "budget": 200,
+    "wallet": 4500,
+    "wave": 35
+  },
+  {
+    "budget": 0,
+    "wallet": 4500,
+    "wave": 36
+  }
+]

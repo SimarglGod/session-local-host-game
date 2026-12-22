@@ -201,7 +201,6 @@ impl Player {
     }
 }
 
-
 #[cfg(test)]
 mod tests {
     use super::*;

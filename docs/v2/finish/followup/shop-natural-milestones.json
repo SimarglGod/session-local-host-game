@@ -1,0 +1,12422 @@
+[
+  {
+    "class": "spammer",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      173,
+      56,
+      11,
+      0,
+      0
+    ],
+    "focus": "any",
+    "price": 150,
+    "size": 1,
+    "trials": 240
+  },
+  {
+    "class": "spammer",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 150,
+    "size": 1,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 150,
+    "size": 1,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 150,
+    "size": 1,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      129,
+      89,
+      22,
+      0
+    ],
+    "focus": "any",
+    "price": 300,
+    "size": 1,
+    "trials": 240
+  },
+  {
+    "class": "spammer",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 300,
+    "size": 1,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 300,
+    "size": 1,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 300,
+    "size": 1,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      106,
+      134,
+      0
+    ],
+    "focus": "any",
+    "price": 500,
+    "size": 1,
+    "trials": 240
+  },
+  {
+    "class": "spammer",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "attack",
+    "price": 500,
+    "size": 1,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 500,
+    "size": 1,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "special",
+    "price": 500,
+    "size": 1,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      172,
+      54,
+      14,
+      0,
+      0
+    ],
+    "focus": "any",
+    "price": 150,
+    "size": 1,
+    "trials": 240
+  },
+  {
+    "class": "spammer",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 150,
+    "size": 1,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 150,
+    "size": 1,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 150,
+    "size": 1,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      121,
+      100,
+      19,
+      0
+    ],
+    "focus": "any",
+    "price": 300,
+    "size": 1,
+    "trials": 240
+  },
+  {
+    "class": "spammer",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 300,
+    "size": 1,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 300,
+    "size": 1,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "special",
+    "price": 300,
+    "size": 1,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      95,
+      145,
+      0
+    ],
+    "focus": "any",
+    "price": 500,
+    "size": 1,
+    "trials": 240
+  },
+  {
+    "class": "spammer",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 500,
+    "size": 1,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 500,
+    "size": 1,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "special",
+    "price": 500,
+    "size": 1,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      177,
+      54,
+      9,
+      0,
+      0
+    ],
+    "focus": "any",
+    "price": 150,
+    "size": 1,
+    "trials": 240
+  },
+  {
+    "class": "spammer",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 150,
+    "size": 1,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 150,
+    "size": 1,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 150,
+    "size": 1,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      111,
+      105,
+      24,
+      0
+    ],
+    "focus": "any",
+    "price": 300,
+    "size": 1,
+    "trials": 240
+  },
+  {
+    "class": "spammer",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 300,
+    "size": 1,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 300,
+    "size": 1,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 300,
+    "size": 1,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      107,
+      133,
+      0
+    ],
+    "focus": "any",
+    "price": 500,
+    "size": 1,
+    "trials": 240
+  },
+  {
+    "class": "spammer",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 500,
+    "size": 1,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "defense",
+    "price": 500,
+    "size": 1,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "special",
+    "price": 500,
+    "size": 1,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      180,
+      49,
+      11,
+      0,
+      0
+    ],
+    "focus": "any",
+    "price": 150,
+    "size": 1,
+    "trials": 240
+  },
+  {
+    "class": "spammer",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 150,
+    "size": 1,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 150,
+    "size": 1,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 150,
+    "size": 1,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      119,
+      98,
+      23,
+      0
+    ],
+    "focus": "any",
+    "price": 300,
+    "size": 1,
+    "trials": 240
+  },
+  {
+    "class": "spammer",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 300,
+    "size": 1,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 300,
+    "size": 1,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 300,
+    "size": 1,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      110,
+      130,
+      0
+    ],
+    "focus": "any",
+    "price": 500,
+    "size": 1,
+    "trials": 240
+  },
+  {
+    "class": "spammer",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 500,
+    "size": 1,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 500,
+    "size": 1,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 500,
+    "size": 1,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      186,
+      43,
+      11,
+      0,
+      0
+    ],
+    "focus": "any",
+    "price": 150,
+    "size": 1,
+    "trials": 240
+  },
+  {
+    "class": "spammer",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 150,
+    "size": 1,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 150,
+    "size": 1,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 150,
+    "size": 1,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      117,
+      100,
+      23,
+      0
+    ],
+    "focus": "any",
+    "price": 300,
+    "size": 1,
+    "trials": 240
+  },
+  {
+    "class": "spammer",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 300,
+    "size": 1,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 300,
+    "size": 1,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 300,
+    "size": 1,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      93,
+      147,
+      0
+    ],
+    "focus": "any",
+    "price": 500,
+    "size": 1,
+    "trials": 240
+  },
+  {
+    "class": "spammer",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "attack",
+    "price": 500,
+    "size": 1,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "defense",
+    "price": 500,
+    "size": 1,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "special",
+    "price": 500,
+    "size": 1,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      173,
+      56,
+      11,
+      0,
+      0
+    ],
+    "focus": "any",
+    "price": 150,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "spammer",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      129,
+      89,
+      22,
+      0
+    ],
+    "focus": "any",
+    "price": 300,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "spammer",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      106,
+      134,
+      0
+    ],
+    "focus": "any",
+    "price": 500,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "spammer",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "attack",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "special",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "autocomplete",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      167,
+      64,
+      9,
+      0,
+      0
+    ],
+    "focus": "any",
+    "price": 150,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "autocomplete",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "autocomplete",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "autocomplete",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "autocomplete",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      119,
+      97,
+      24,
+      0
+    ],
+    "focus": "any",
+    "price": 300,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "autocomplete",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "autocomplete",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "autocomplete",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "autocomplete",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      98,
+      142,
+      0
+    ],
+    "focus": "any",
+    "price": 500,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "autocomplete",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "attack",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "autocomplete",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "defense",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "autocomplete",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "context",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      169,
+      61,
+      10,
+      0,
+      0
+    ],
+    "focus": "any",
+    "price": 150,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "context",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "context",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "context",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "context",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      133,
+      85,
+      22,
+      0
+    ],
+    "focus": "any",
+    "price": 300,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "context",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "context",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "context",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "context",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      87,
+      153,
+      0
+    ],
+    "focus": "any",
+    "price": 500,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "context",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "attack",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "context",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "defense",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "context",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "special",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "orchestrator",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      184,
+      43,
+      13,
+      0,
+      0
+    ],
+    "focus": "any",
+    "price": 150,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "orchestrator",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "orchestrator",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "orchestrator",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "orchestrator",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      125,
+      87,
+      28,
+      0
+    ],
+    "focus": "any",
+    "price": 300,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "orchestrator",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "orchestrator",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "orchestrator",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "orchestrator",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      98,
+      142,
+      0
+    ],
+    "focus": "any",
+    "price": 500,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "orchestrator",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "attack",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "orchestrator",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "orchestrator",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "special",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "compiler",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      175,
+      57,
+      8,
+      0,
+      0
+    ],
+    "focus": "any",
+    "price": 150,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "compiler",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "compiler",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "compiler",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "compiler",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      123,
+      99,
+      18,
+      0
+    ],
+    "focus": "any",
+    "price": 300,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "compiler",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "compiler",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "compiler",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "special",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "compiler",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      79,
+      161,
+      0
+    ],
+    "focus": "any",
+    "price": 500,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "compiler",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "attack",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "compiler",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "compiler",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "special",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "deployer",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      153,
+      69,
+      18,
+      0,
+      0
+    ],
+    "focus": "any",
+    "price": 150,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "deployer",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "deployer",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "deployer",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "deployer",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      126,
+      95,
+      19,
+      0
+    ],
+    "focus": "any",
+    "price": 300,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "deployer",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "deployer",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "deployer",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "deployer",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      88,
+      152,
+      0
+    ],
+    "focus": "any",
+    "price": 500,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "deployer",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "attack",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "deployer",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "defense",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "deployer",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "special",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "pusher",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      166,
+      64,
+      10,
+      0,
+      0
+    ],
+    "focus": "any",
+    "price": 150,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "pusher",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "pusher",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "pusher",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "pusher",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      122,
+      101,
+      17,
+      0
+    ],
+    "focus": "any",
+    "price": 300,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "pusher",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "pusher",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "pusher",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "pusher",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      92,
+      148,
+      0
+    ],
+    "focus": "any",
+    "price": 500,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "pusher",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "attack",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "pusher",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "defense",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "pusher",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "patcher",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      166,
+      64,
+      10,
+      0,
+      0
+    ],
+    "focus": "any",
+    "price": 150,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "patcher",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "patcher",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "patcher",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "patcher",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      121,
+      98,
+      21,
+      0
+    ],
+    "focus": "any",
+    "price": 300,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "patcher",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "patcher",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "patcher",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "patcher",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      106,
+      134,
+      0
+    ],
+    "focus": "any",
+    "price": 500,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "patcher",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "attack",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "patcher",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "defense",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "patcher",
+    "completed": 0,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      174,
+      56,
+      10,
+      0,
+      0
+    ],
+    "focus": "any",
+    "price": 150,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "spammer",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      116,
+      92,
+      32,
+      0
+    ],
+    "focus": "any",
+    "price": 300,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "spammer",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      102,
+      138,
+      0
+    ],
+    "focus": "any",
+    "price": 500,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "spammer",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "defense",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "special",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "autocomplete",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      171,
+      63,
+      6,
+      0,
+      0
+    ],
+    "focus": "any",
+    "price": 150,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "autocomplete",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "autocomplete",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "autocomplete",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "autocomplete",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      132,
+      88,
+      20,
+      0
+    ],
+    "focus": "any",
+    "price": 300,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "autocomplete",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "autocomplete",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "autocomplete",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "autocomplete",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      89,
+      151,
+      0
+    ],
+    "focus": "any",
+    "price": 500,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "autocomplete",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "attack",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "autocomplete",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "defense",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "autocomplete",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "context",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      170,
+      61,
+      9,
+      0,
+      0
+    ],
+    "focus": "any",
+    "price": 150,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "context",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "context",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "context",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "context",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      129,
+      89,
+      22,
+      0
+    ],
+    "focus": "any",
+    "price": 300,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "context",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "context",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "context",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "context",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      79,
+      161,
+      0
+    ],
+    "focus": "any",
+    "price": 500,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "context",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "attack",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "context",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "context",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "orchestrator",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      168,
+      61,
+      11,
+      0,
+      0
+    ],
+    "focus": "any",
+    "price": 150,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "orchestrator",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "orchestrator",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "orchestrator",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "orchestrator",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      121,
+      96,
+      23,
+      0
+    ],
+    "focus": "any",
+    "price": 300,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "orchestrator",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "orchestrator",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "orchestrator",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "orchestrator",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      79,
+      161,
+      0
+    ],
+    "focus": "any",
+    "price": 500,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "orchestrator",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "attack",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "orchestrator",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "defense",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "orchestrator",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "special",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "compiler",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      162,
+      66,
+      12,
+      0,
+      0
+    ],
+    "focus": "any",
+    "price": 150,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "compiler",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "compiler",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "compiler",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "compiler",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      114,
+      96,
+      30,
+      0
+    ],
+    "focus": "any",
+    "price": 300,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "compiler",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "compiler",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "compiler",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "compiler",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      92,
+      148,
+      0
+    ],
+    "focus": "any",
+    "price": 500,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "compiler",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "attack",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "compiler",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "defense",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "compiler",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "deployer",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      156,
+      67,
+      17,
+      0,
+      0
+    ],
+    "focus": "any",
+    "price": 150,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "deployer",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "deployer",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "deployer",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "deployer",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      112,
+      96,
+      32,
+      0
+    ],
+    "focus": "any",
+    "price": 300,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "deployer",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "deployer",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "deployer",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "deployer",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      105,
+      135,
+      0
+    ],
+    "focus": "any",
+    "price": 500,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "deployer",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "deployer",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "defense",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "deployer",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "pusher",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      171,
+      59,
+      10,
+      0,
+      0
+    ],
+    "focus": "any",
+    "price": 150,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "pusher",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "pusher",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "pusher",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "pusher",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      111,
+      106,
+      23,
+      0
+    ],
+    "focus": "any",
+    "price": 300,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "pusher",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "pusher",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "defense",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "pusher",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "pusher",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      93,
+      147,
+      0
+    ],
+    "focus": "any",
+    "price": 500,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "pusher",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "pusher",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "pusher",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "special",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "patcher",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      170,
+      61,
+      9,
+      0,
+      0
+    ],
+    "focus": "any",
+    "price": 150,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "patcher",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "patcher",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "patcher",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "patcher",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      119,
+      98,
+      23,
+      0
+    ],
+    "focus": "any",
+    "price": 300,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "patcher",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "attack",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "patcher",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "patcher",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "patcher",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      96,
+      144,
+      0
+    ],
+    "focus": "any",
+    "price": 500,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "patcher",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "patcher",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "defense",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "patcher",
+    "completed": 5,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "special",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      160,
+      70,
+      10,
+      0,
+      0
+    ],
+    "focus": "any",
+    "price": 150,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "spammer",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      118,
+      100,
+      22,
+      0
+    ],
+    "focus": "any",
+    "price": 300,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "spammer",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      87,
+      153,
+      0
+    ],
+    "focus": "any",
+    "price": 500,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "spammer",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "special",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "autocomplete",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      169,
+      57,
+      14,
+      0,
+      0
+    ],
+    "focus": "any",
+    "price": 150,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "autocomplete",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "autocomplete",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "autocomplete",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "autocomplete",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      111,
+      106,
+      23,
+      0
+    ],
+    "focus": "any",
+    "price": 300,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "autocomplete",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "autocomplete",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "autocomplete",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "autocomplete",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      87,
+      153,
+      0
+    ],
+    "focus": "any",
+    "price": 500,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "autocomplete",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "autocomplete",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "autocomplete",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "special",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "context",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      166,
+      63,
+      11,
+      0,
+      0
+    ],
+    "focus": "any",
+    "price": 150,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "context",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "context",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "context",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "context",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      129,
+      90,
+      21,
+      0
+    ],
+    "focus": "any",
+    "price": 300,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "context",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "context",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "defense",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "context",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "context",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      90,
+      150,
+      0
+    ],
+    "focus": "any",
+    "price": 500,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "context",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "context",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "defense",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "context",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "special",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "orchestrator",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      172,
+      54,
+      14,
+      0,
+      0
+    ],
+    "focus": "any",
+    "price": 150,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "orchestrator",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "orchestrator",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "orchestrator",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "orchestrator",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      115,
+      97,
+      28,
+      0
+    ],
+    "focus": "any",
+    "price": 300,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "orchestrator",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "orchestrator",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "orchestrator",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "special",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "orchestrator",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      109,
+      131,
+      0
+    ],
+    "focus": "any",
+    "price": 500,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "orchestrator",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "attack",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "orchestrator",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "defense",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "orchestrator",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "special",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "compiler",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      167,
+      60,
+      13,
+      0,
+      0
+    ],
+    "focus": "any",
+    "price": 150,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "compiler",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "compiler",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "compiler",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "compiler",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      114,
+      103,
+      23,
+      0
+    ],
+    "focus": "any",
+    "price": 300,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "compiler",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "compiler",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "compiler",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "compiler",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      100,
+      140,
+      0
+    ],
+    "focus": "any",
+    "price": 500,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "compiler",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "attack",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "compiler",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "defense",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "compiler",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "special",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "deployer",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      187,
+      43,
+      10,
+      0,
+      0
+    ],
+    "focus": "any",
+    "price": 150,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "deployer",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "deployer",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "deployer",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "deployer",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      127,
+      87,
+      26,
+      0
+    ],
+    "focus": "any",
+    "price": 300,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "deployer",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "deployer",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "defense",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "deployer",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "deployer",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      95,
+      145,
+      0
+    ],
+    "focus": "any",
+    "price": 500,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "deployer",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "deployer",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "defense",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "deployer",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "special",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "pusher",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      165,
+      66,
+      9,
+      0,
+      0
+    ],
+    "focus": "any",
+    "price": 150,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "pusher",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "pusher",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "pusher",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "pusher",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      123,
+      93,
+      24,
+      0
+    ],
+    "focus": "any",
+    "price": 300,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "pusher",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "pusher",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "pusher",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "pusher",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      101,
+      139,
+      0
+    ],
+    "focus": "any",
+    "price": 500,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "pusher",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "attack",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "pusher",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "defense",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "pusher",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "special",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "patcher",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      174,
+      52,
+      14,
+      0,
+      0
+    ],
+    "focus": "any",
+    "price": 150,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "patcher",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "patcher",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "patcher",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "patcher",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      108,
+      108,
+      24,
+      0
+    ],
+    "focus": "any",
+    "price": 300,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "patcher",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "patcher",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "patcher",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "patcher",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      92,
+      148,
+      0
+    ],
+    "focus": "any",
+    "price": 500,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "patcher",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "patcher",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "defense",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "patcher",
+    "completed": 12,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      179,
+      43,
+      18,
+      0,
+      0
+    ],
+    "focus": "any",
+    "price": 150,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "spammer",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      128,
+      92,
+      20,
+      0
+    ],
+    "focus": "any",
+    "price": 300,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "spammer",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "attack",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "special",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      105,
+      135,
+      0
+    ],
+    "focus": "any",
+    "price": 500,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "spammer",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "defense",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "autocomplete",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      160,
+      67,
+      13,
+      0,
+      0
+    ],
+    "focus": "any",
+    "price": 150,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "autocomplete",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "autocomplete",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "autocomplete",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "autocomplete",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      129,
+      90,
+      21,
+      0
+    ],
+    "focus": "any",
+    "price": 300,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "autocomplete",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "autocomplete",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "autocomplete",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "autocomplete",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      96,
+      144,
+      0
+    ],
+    "focus": "any",
+    "price": 500,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "autocomplete",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "autocomplete",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "defense",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "autocomplete",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "context",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      166,
+      62,
+      12,
+      0,
+      0
+    ],
+    "focus": "any",
+    "price": 150,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "context",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "context",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "context",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "context",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      113,
+      107,
+      20,
+      0
+    ],
+    "focus": "any",
+    "price": 300,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "context",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "context",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "context",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "context",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      114,
+      126,
+      0
+    ],
+    "focus": "any",
+    "price": 500,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "context",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "context",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "defense",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "context",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "orchestrator",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      157,
+      65,
+      18,
+      0,
+      0
+    ],
+    "focus": "any",
+    "price": 150,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "orchestrator",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "orchestrator",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "orchestrator",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "orchestrator",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      118,
+      98,
+      24,
+      0
+    ],
+    "focus": "any",
+    "price": 300,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "orchestrator",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "orchestrator",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "orchestrator",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "orchestrator",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      96,
+      144,
+      0
+    ],
+    "focus": "any",
+    "price": 500,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "orchestrator",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "attack",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "orchestrator",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "defense",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "orchestrator",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "special",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "compiler",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      172,
+      59,
+      9,
+      0,
+      0
+    ],
+    "focus": "any",
+    "price": 150,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "compiler",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "compiler",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "compiler",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "compiler",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      108,
+      108,
+      24,
+      0
+    ],
+    "focus": "any",
+    "price": 300,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "compiler",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "compiler",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "compiler",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "compiler",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      100,
+      140,
+      0
+    ],
+    "focus": "any",
+    "price": 500,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "compiler",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "attack",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "compiler",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "defense",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "compiler",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "special",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "deployer",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      167,
+      65,
+      8,
+      0,
+      0
+    ],
+    "focus": "any",
+    "price": 150,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "deployer",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "deployer",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "deployer",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "deployer",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      126,
+      89,
+      25,
+      0
+    ],
+    "focus": "any",
+    "price": 300,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "deployer",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "deployer",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "deployer",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "deployer",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      102,
+      138,
+      0
+    ],
+    "focus": "any",
+    "price": 500,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "deployer",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "attack",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "deployer",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "deployer",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "special",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "pusher",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      160,
+      64,
+      16,
+      0,
+      0
+    ],
+    "focus": "any",
+    "price": 150,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "pusher",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "pusher",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "pusher",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "pusher",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      136,
+      84,
+      20,
+      0
+    ],
+    "focus": "any",
+    "price": 300,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "pusher",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "pusher",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "pusher",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "pusher",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      105,
+      135,
+      0
+    ],
+    "focus": "any",
+    "price": 500,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "pusher",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "attack",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "pusher",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "defense",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "pusher",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "patcher",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      168,
+      60,
+      12,
+      0,
+      0
+    ],
+    "focus": "any",
+    "price": 150,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "patcher",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "patcher",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "patcher",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "patcher",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      121,
+      102,
+      17,
+      0
+    ],
+    "focus": "any",
+    "price": 300,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "patcher",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "patcher",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "patcher",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "special",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "patcher",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      84,
+      156,
+      0
+    ],
+    "focus": "any",
+    "price": 500,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "patcher",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "patcher",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "patcher",
+    "completed": 20,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "special",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      167,
+      63,
+      10,
+      0,
+      0
+    ],
+    "focus": "any",
+    "price": 150,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "spammer",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      102,
+      112,
+      26,
+      0
+    ],
+    "focus": "any",
+    "price": 300,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "spammer",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "defense",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      93,
+      147,
+      0
+    ],
+    "focus": "any",
+    "price": 500,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "spammer",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "attack",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "defense",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "spammer",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "autocomplete",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      149,
+      75,
+      16,
+      0,
+      0
+    ],
+    "focus": "any",
+    "price": 150,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "autocomplete",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "autocomplete",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "autocomplete",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "autocomplete",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      122,
+      98,
+      20,
+      0
+    ],
+    "focus": "any",
+    "price": 300,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "autocomplete",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "autocomplete",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "autocomplete",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "autocomplete",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      104,
+      136,
+      0
+    ],
+    "focus": "any",
+    "price": 500,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "autocomplete",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "attack",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "autocomplete",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "defense",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "autocomplete",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "special",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "context",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      159,
+      71,
+      10,
+      0,
+      0
+    ],
+    "focus": "any",
+    "price": 150,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "context",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "context",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "context",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "context",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      122,
+      95,
+      23,
+      0
+    ],
+    "focus": "any",
+    "price": 300,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "context",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "context",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "context",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "context",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      90,
+      150,
+      0
+    ],
+    "focus": "any",
+    "price": 500,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "context",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "attack",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "context",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "context",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "orchestrator",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      155,
+      74,
+      11,
+      0,
+      0
+    ],
+    "focus": "any",
+    "price": 150,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "orchestrator",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "orchestrator",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "orchestrator",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "orchestrator",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      128,
+      88,
+      24,
+      0
+    ],
+    "focus": "any",
+    "price": 300,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "orchestrator",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "orchestrator",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "orchestrator",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "orchestrator",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      94,
+      146,
+      0
+    ],
+    "focus": "any",
+    "price": 500,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "orchestrator",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "attack",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "orchestrator",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "orchestrator",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "special",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "compiler",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      180,
+      51,
+      9,
+      0,
+      0
+    ],
+    "focus": "any",
+    "price": 150,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "compiler",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "compiler",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "compiler",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "compiler",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      122,
+      92,
+      26,
+      0
+    ],
+    "focus": "any",
+    "price": 300,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "compiler",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "compiler",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "compiler",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "compiler",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      95,
+      145,
+      0
+    ],
+    "focus": "any",
+    "price": 500,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "compiler",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "compiler",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "defense",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "compiler",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "special",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "deployer",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      166,
+      57,
+      17,
+      0,
+      0
+    ],
+    "focus": "any",
+    "price": 150,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "deployer",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "deployer",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "deployer",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "deployer",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      124,
+      90,
+      26,
+      0
+    ],
+    "focus": "any",
+    "price": 300,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "deployer",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "deployer",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "deployer",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "deployer",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      105,
+      135,
+      0
+    ],
+    "focus": "any",
+    "price": 500,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "deployer",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "deployer",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "defense",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "deployer",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "special",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "pusher",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      153,
+      70,
+      17,
+      0,
+      0
+    ],
+    "focus": "any",
+    "price": 150,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "pusher",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "pusher",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "pusher",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "pusher",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      111,
+      107,
+      22,
+      0
+    ],
+    "focus": "any",
+    "price": 300,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "pusher",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "pusher",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "pusher",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "pusher",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      89,
+      151,
+      0
+    ],
+    "focus": "any",
+    "price": 500,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "pusher",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "attack",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "pusher",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "defense",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "pusher",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "patcher",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      171,
+      60,
+      9,
+      0,
+      0
+    ],
+    "focus": "any",
+    "price": 150,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "patcher",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "patcher",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "patcher",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.7,
+      0.25,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "first": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 150,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "patcher",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      118,
+      96,
+      26,
+      0
+    ],
+    "focus": "any",
+    "price": 300,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "patcher",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "attack",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "patcher",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "defense",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "patcher",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.5,
+      0.4,
+      0.1,
+      0.0
+    ],
+    "first": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "focus": "special",
+    "price": 300,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "patcher",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      90,
+      150,
+      0
+    ],
+    "focus": "any",
+    "price": 500,
+    "size": 8,
+    "trials": 240
+  },
+  {
+    "class": "patcher",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "attack",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "patcher",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "defense",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  },
+  {
+    "class": "patcher",
+    "completed": 32,
+    "enough": true,
+    "expected": [
+      0.0,
+      0.0,
+      0.4,
+      0.6,
+      0.0
+    ],
+    "first": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "focus": "special",
+    "price": 500,
+    "size": 8,
+    "trials": 1
+  }
+]

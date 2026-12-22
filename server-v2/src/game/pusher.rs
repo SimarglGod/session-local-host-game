@@ -1883,7 +1883,8 @@ mod tests {
                 assert_eq!(p.gauges.shift[1], 1 + p.ability_ticks(true));
                 if rank > 0 {
                     let spent = tick.min(rank + 1);
-                    for (shift, bars) in [(false, &p.gauges.alt_bars), (true, &p.gauges.shift_bars)] {
+                    for (shift, bars) in [(false, &p.gauges.alt_bars), (true, &p.gauges.shift_bars)]
+                    {
                         assert_eq!(bars.len(), spent as usize);
                         for (i, bar) in bars.iter().enumerate() {
                             let start = 1 + i as u32;

@@ -179,3 +179,27 @@ fn actual_shop_filters_at_five_natural_build_milestones_for_solo_and_team() {
     assert_eq!(rows.len(), 540);
     evidence("shop-natural-milestones.json", json!(rows));
 }
+
+#[test]
+fn insufficient_shop_families_never_commit_a_transaction() {
+    // Fault-inject only the test catalog, not the live card pool. Verify a
+    // valid focus with fewer than three distinct families, then an empty
+    // focus. No payment, partial offer or transaction ID may be committed.
+    let mut g = room("twin", Mode::Campaign, 1);
+    g.phase = "shop";
+    let p = g.players.get_mut(&1).unwrap();
+    p.wallet = 600;
+    p.offer = None;
+    let before = g.next;
+    g.catalog
+        .cards
+        .retain(|key, _| key == "common.shop.001" || key == "common.shop.002");
+    for focus in ["attack", "defense", "special"] {
+        assert_eq!(g.buy(1, g.wave, 1, 150, focus), Err("pool"));
+        let p = &g.players[&1];
+        assert_eq!(p.wallet, 600);
+        assert_eq!(p.last_tx, 0);
+        assert!(p.offer.is_none());
+        assert_eq!(g.next, before);
+    }
+}

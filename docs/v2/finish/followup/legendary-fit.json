@@ -1,0 +1,2434 @@
+[
+  {
+    "available": [
+      10,
+      1
+    ],
+    "cards": [
+      "spammer.boss.013",
+      "spammer.boss.015",
+      "spammer.boss.005",
+      "spammer.boss.008",
+      "common.boss.011"
+    ],
+    "chosen": [
+      3,
+      1
+    ],
+    "class": "spammer",
+    "seed": 1
+  },
+  {
+    "available": [
+      5,
+      10
+    ],
+    "cards": [
+      "autocomplete.boss.007",
+      "autocomplete.boss.006",
+      "autocomplete.boss.014",
+      "common.boss.004",
+      "common.boss.008"
+    ],
+    "chosen": [
+      2,
+      1
+    ],
+    "class": "autocomplete",
+    "seed": 1
+  },
+  {
+    "available": [
+      8,
+      3
+    ],
+    "cards": [
+      "context.boss.006",
+      "context.boss.008",
+      "context.boss.007",
+      "context.boss.015",
+      "common.boss.003"
+    ],
+    "chosen": [
+      3,
+      1
+    ],
+    "class": "context",
+    "seed": 1
+  },
+  {
+    "available": [
+      12,
+      2
+    ],
+    "cards": [
+      "orchestrator.boss.007",
+      "orchestrator.boss.013",
+      "orchestrator.boss.008",
+      "common.boss.002",
+      "common.boss.001"
+    ],
+    "chosen": [
+      2,
+      1
+    ],
+    "class": "orchestrator",
+    "seed": 1
+  },
+  {
+    "available": [
+      9,
+      4
+    ],
+    "cards": [
+      "compiler.boss.014",
+      "compiler.boss.002",
+      "compiler.boss.009",
+      "common.boss.012",
+      "common.boss.011"
+    ],
+    "chosen": [
+      2,
+      1
+    ],
+    "class": "compiler",
+    "seed": 1
+  },
+  {
+    "available": [
+      9,
+      5
+    ],
+    "cards": [
+      "deployer.boss.013",
+      "deployer.boss.008",
+      "deployer.boss.003",
+      "deployer.boss.002",
+      "common.boss.011"
+    ],
+    "chosen": [
+      3,
+      1
+    ],
+    "class": "deployer",
+    "seed": 1
+  },
+  {
+    "available": [
+      12,
+      3
+    ],
+    "cards": [
+      "pusher.boss.013",
+      "pusher.boss.008",
+      "pusher.boss.004",
+      "pusher.boss.007",
+      "common.boss.001"
+    ],
+    "chosen": [
+      3,
+      1
+    ],
+    "class": "pusher",
+    "seed": 1
+  },
+  {
+    "available": [
+      12,
+      2
+    ],
+    "cards": [
+      "patcher.boss.003",
+      "patcher.boss.001",
+      "patcher.boss.011",
+      "patcher.boss.009",
+      "common.boss.015"
+    ],
+    "chosen": [
+      3,
+      1
+    ],
+    "class": "patcher",
+    "seed": 1
+  },
+  {
+    "available": [
+      10,
+      1
+    ],
+    "cards": [
+      "spammer.boss.012",
+      "spammer.boss.003",
+      "spammer.boss.005",
+      "common.boss.014",
+      "common.boss.003"
+    ],
+    "chosen": [
+      2,
+      1
+    ],
+    "class": "spammer",
+    "seed": 2
+  },
+  {
+    "available": [
+      10,
+      5
+    ],
+    "cards": [
+      "autocomplete.boss.007",
+      "autocomplete.boss.011",
+      "autocomplete.boss.005",
+      "autocomplete.boss.010",
+      "common.boss.001"
+    ],
+    "chosen": [
+      3,
+      1
+    ],
+    "class": "autocomplete",
+    "seed": 2
+  },
+  {
+    "available": [
+      7,
+      4
+    ],
+    "cards": [
+      "context.boss.015",
+      "context.boss.006",
+      "context.boss.007",
+      "context.boss.001",
+      "common.boss.002"
+    ],
+    "chosen": [
+      3,
+      1
+    ],
+    "class": "context",
+    "seed": 2
+  },
+  {
+    "available": [
+      12,
+      2
+    ],
+    "cards": [
+      "orchestrator.boss.006",
+      "orchestrator.boss.010",
+      "orchestrator.boss.004",
+      "common.boss.002",
+      "common.boss.010"
+    ],
+    "chosen": [
+      2,
+      1
+    ],
+    "class": "orchestrator",
+    "seed": 2
+  },
+  {
+    "available": [
+      8,
+      5
+    ],
+    "cards": [
+      "compiler.boss.001",
+      "compiler.boss.008",
+      "compiler.boss.009",
+      "common.boss.009",
+      "common.boss.011"
+    ],
+    "chosen": [
+      2,
+      1
+    ],
+    "class": "compiler",
+    "seed": 2
+  },
+  {
+    "available": [
+      8,
+      6
+    ],
+    "cards": [
+      "deployer.boss.013",
+      "deployer.boss.005",
+      "deployer.boss.001",
+      "deployer.boss.008",
+      "common.boss.003"
+    ],
+    "chosen": [
+      3,
+      1
+    ],
+    "class": "deployer",
+    "seed": 2
+  },
+  {
+    "available": [
+      12,
+      3
+    ],
+    "cards": [
+      "pusher.boss.007",
+      "pusher.boss.013",
+      "pusher.boss.004",
+      "pusher.boss.012",
+      "common.boss.011"
+    ],
+    "chosen": [
+      2,
+      2
+    ],
+    "class": "pusher",
+    "seed": 2
+  },
+  {
+    "available": [
+      7,
+      2
+    ],
+    "cards": [
+      "patcher.boss.003",
+      "patcher.boss.010",
+      "patcher.boss.012",
+      "common.boss.014",
+      "common.boss.010"
+    ],
+    "chosen": [
+      2,
+      1
+    ],
+    "class": "patcher",
+    "seed": 2
+  },
+  {
+    "available": [
+      11,
+      1
+    ],
+    "cards": [
+      "spammer.boss.006",
+      "spammer.boss.007",
+      "spammer.boss.005",
+      "common.boss.009",
+      "common.boss.011"
+    ],
+    "chosen": [
+      2,
+      1
+    ],
+    "class": "spammer",
+    "seed": 3
+  },
+  {
+    "available": [
+      4,
+      11
+    ],
+    "cards": [
+      "autocomplete.boss.007",
+      "autocomplete.boss.006",
+      "autocomplete.boss.015",
+      "common.boss.004",
+      "common.boss.002"
+    ],
+    "chosen": [
+      2,
+      1
+    ],
+    "class": "autocomplete",
+    "seed": 3
+  },
+  {
+    "available": [
+      7,
+      4
+    ],
+    "cards": [
+      "context.boss.015",
+      "context.boss.001",
+      "context.boss.004",
+      "common.boss.002",
+      "common.boss.007"
+    ],
+    "chosen": [
+      2,
+      1
+    ],
+    "class": "context",
+    "seed": 3
+  },
+  {
+    "available": [
+      12,
+      2
+    ],
+    "cards": [
+      "orchestrator.boss.011",
+      "orchestrator.boss.015",
+      "orchestrator.boss.004",
+      "orchestrator.boss.010",
+      "common.boss.013"
+    ],
+    "chosen": [
+      3,
+      1
+    ],
+    "class": "orchestrator",
+    "seed": 3
+  },
+  {
+    "available": [
+      9,
+      5
+    ],
+    "cards": [
+      "compiler.boss.006",
+      "compiler.boss.012",
+      "compiler.boss.009",
+      "compiler.boss.005",
+      "common.boss.008"
+    ],
+    "chosen": [
+      3,
+      1
+    ],
+    "class": "compiler",
+    "seed": 3
+  },
+  {
+    "available": [
+      12,
+      2
+    ],
+    "cards": [
+      "deployer.boss.008",
+      "deployer.boss.002",
+      "deployer.boss.015",
+      "common.boss.005",
+      "common.boss.010"
+    ],
+    "chosen": [
+      2,
+      1
+    ],
+    "class": "deployer",
+    "seed": 3
+  },
+  {
+    "available": [
+      12,
+      3
+    ],
+    "cards": [
+      "pusher.boss.010",
+      "pusher.boss.013",
+      "pusher.boss.015",
+      "pusher.boss.007",
+      "common.boss.014"
+    ],
+    "chosen": [
+      3,
+      1
+    ],
+    "class": "pusher",
+    "seed": 3
+  },
+  {
+    "available": [
+      12,
+      2
+    ],
+    "cards": [
+      "patcher.boss.006",
+      "patcher.boss.010",
+      "patcher.boss.012",
+      "patcher.boss.014",
+      "common.boss.007"
+    ],
+    "chosen": [
+      3,
+      1
+    ],
+    "class": "patcher",
+    "seed": 3
+  },
+  {
+    "available": [
+      11,
+      1
+    ],
+    "cards": [
+      "spammer.boss.003",
+      "spammer.boss.009",
+      "spammer.boss.005",
+      "common.boss.013",
+      "common.boss.011"
+    ],
+    "chosen": [
+      2,
+      1
+    ],
+    "class": "spammer",
+    "seed": 4
+  },
+  {
+    "available": [
+      7,
+      8
+    ],
+    "cards": [
+      "autocomplete.boss.008",
+      "autocomplete.boss.007",
+      "autocomplete.boss.003",
+      "common.boss.014",
+      "common.boss.005"
+    ],
+    "chosen": [
+      2,
+      1
+    ],
+    "class": "autocomplete",
+    "seed": 4
+  },
+  {
+    "available": [
+      7,
+      4
+    ],
+    "cards": [
+      "context.boss.001",
+      "context.boss.003",
+      "context.boss.002",
+      "context.boss.015",
+      "common.boss.003"
+    ],
+    "chosen": [
+      3,
+      1
+    ],
+    "class": "context",
+    "seed": 4
+  },
+  {
+    "available": [
+      12,
+      2
+    ],
+    "cards": [
+      "orchestrator.boss.007",
+      "orchestrator.boss.015",
+      "orchestrator.boss.008",
+      "common.boss.009",
+      "common.boss.007"
+    ],
+    "chosen": [
+      2,
+      1
+    ],
+    "class": "orchestrator",
+    "seed": 4
+  },
+  {
+    "available": [
+      10,
+      4
+    ],
+    "cards": [
+      "compiler.boss.011",
+      "compiler.boss.010",
+      "compiler.boss.003",
+      "common.boss.007",
+      "common.boss.012"
+    ],
+    "chosen": [
+      2,
+      1
+    ],
+    "class": "compiler",
+    "seed": 4
+  },
+  {
+    "available": [
+      8,
+      6
+    ],
+    "cards": [
+      "deployer.boss.013",
+      "deployer.boss.009",
+      "deployer.boss.001",
+      "common.boss.011",
+      "common.boss.005"
+    ],
+    "chosen": [
+      2,
+      1
+    ],
+    "class": "deployer",
+    "seed": 4
+  },
+  {
+    "available": [
+      13,
+      2
+    ],
+    "cards": [
+      "pusher.boss.008",
+      "pusher.boss.011",
+      "pusher.boss.015",
+      "common.boss.001",
+      "common.boss.014"
+    ],
+    "chosen": [
+      2,
+      1
+    ],
+    "class": "pusher",
+    "seed": 4
+  },
+  {
+    "available": [
+      6,
+      0
+    ],
+    "cards": [
+      "patcher.boss.012",
+      "patcher.boss.005",
+      "patcher.boss.007",
+      "common.boss.004",
+      "common.boss.009"
+    ],
+    "chosen": [
+      2,
+      0
+    ],
+    "class": "patcher",
+    "seed": 4
+  },
+  {
+    "available": [
+      9,
+      2
+    ],
+    "cards": [
+      "spammer.boss.015",
+      "spammer.boss.008",
+      "spammer.boss.011",
+      "spammer.boss.009",
+      "common.boss.008"
+    ],
+    "chosen": [
+      3,
+      1
+    ],
+    "class": "spammer",
+    "seed": 5
+  },
+  {
+    "available": [
+      4,
+      11
+    ],
+    "cards": [
+      "autocomplete.boss.009",
+      "autocomplete.boss.006",
+      "autocomplete.boss.005",
+      "autocomplete.boss.011",
+      "common.boss.010"
+    ],
+    "chosen": [
+      2,
+      2
+    ],
+    "class": "autocomplete",
+    "seed": 5
+  },
+  {
+    "available": [
+      7,
+      4
+    ],
+    "cards": [
+      "context.boss.006",
+      "context.boss.011",
+      "context.boss.004",
+      "common.boss.002",
+      "common.boss.003"
+    ],
+    "chosen": [
+      2,
+      1
+    ],
+    "class": "context",
+    "seed": 5
+  },
+  {
+    "available": [
+      14,
+      0
+    ],
+    "cards": [
+      "orchestrator.boss.010",
+      "orchestrator.boss.009",
+      "orchestrator.boss.007",
+      "common.boss.002",
+      "common.boss.006"
+    ],
+    "chosen": [
+      3,
+      0
+    ],
+    "class": "orchestrator",
+    "seed": 5
+  },
+  {
+    "available": [
+      9,
+      5
+    ],
+    "cards": [
+      "compiler.boss.005",
+      "compiler.boss.008",
+      "compiler.boss.013",
+      "common.boss.008",
+      "common.boss.006"
+    ],
+    "chosen": [
+      2,
+      1
+    ],
+    "class": "compiler",
+    "seed": 5
+  },
+  {
+    "available": [
+      9,
+      5
+    ],
+    "cards": [
+      "deployer.boss.004",
+      "deployer.boss.005",
+      "deployer.boss.003",
+      "deployer.boss.002",
+      "common.boss.010"
+    ],
+    "chosen": [
+      3,
+      1
+    ],
+    "class": "deployer",
+    "seed": 5
+  },
+  {
+    "available": [
+      12,
+      3
+    ],
+    "cards": [
+      "pusher.boss.006",
+      "pusher.boss.007",
+      "pusher.boss.015",
+      "common.boss.006",
+      "common.boss.010"
+    ],
+    "chosen": [
+      2,
+      1
+    ],
+    "class": "pusher",
+    "seed": 5
+  },
+  {
+    "available": [
+      12,
+      2
+    ],
+    "cards": [
+      "patcher.boss.009",
+      "patcher.boss.013",
+      "patcher.boss.011",
+      "common.boss.004",
+      "common.boss.002"
+    ],
+    "chosen": [
+      2,
+      1
+    ],
+    "class": "patcher",
+    "seed": 5
+  },
+  {
+    "available": [
+      10,
+      2
+    ],
+    "cards": [
+      "spammer.boss.002",
+      "spammer.boss.007",
+      "spammer.boss.011",
+      "common.boss.006",
+      "common.boss.002"
+    ],
+    "chosen": [
+      2,
+      1
+    ],
+    "class": "spammer",
+    "seed": 6
+  },
+  {
+    "available": [
+      4,
+      11
+    ],
+    "cards": [
+      "autocomplete.boss.001",
+      "autocomplete.boss.007",
+      "autocomplete.boss.003",
+      "autocomplete.boss.004",
+      "common.boss.010"
+    ],
+    "chosen": [
+      2,
+      2
+    ],
+    "class": "autocomplete",
+    "seed": 6
+  },
+  {
+    "available": [
+      7,
+      4
+    ],
+    "cards": [
+      "context.boss.001",
+      "context.boss.006",
+      "context.boss.011",
+      "common.boss.009",
+      "common.boss.003"
+    ],
+    "chosen": [
+      2,
+      1
+    ],
+    "class": "context",
+    "seed": 6
+  },
+  {
+    "available": [
+      12,
+      2
+    ],
+    "cards": [
+      "orchestrator.boss.001",
+      "orchestrator.boss.013",
+      "orchestrator.boss.004",
+      "orchestrator.boss.010",
+      "common.boss.012"
+    ],
+    "chosen": [
+      3,
+      1
+    ],
+    "class": "orchestrator",
+    "seed": 6
+  },
+  {
+    "available": [
+      10,
+      4
+    ],
+    "cards": [
+      "compiler.boss.003",
+      "compiler.boss.001",
+      "compiler.boss.014",
+      "compiler.boss.002",
+      "common.boss.005"
+    ],
+    "chosen": [
+      3,
+      1
+    ],
+    "class": "compiler",
+    "seed": 6
+  },
+  {
+    "available": [
+      12,
+      2
+    ],
+    "cards": [
+      "deployer.boss.014",
+      "deployer.boss.011",
+      "deployer.boss.015",
+      "deployer.boss.008",
+      "common.boss.005"
+    ],
+    "chosen": [
+      3,
+      1
+    ],
+    "class": "deployer",
+    "seed": 6
+  },
+  {
+    "available": [
+      13,
+      2
+    ],
+    "cards": [
+      "pusher.boss.008",
+      "pusher.boss.001",
+      "pusher.boss.012",
+      "pusher.boss.009",
+      "common.boss.007"
+    ],
+    "chosen": [
+      3,
+      1
+    ],
+    "class": "pusher",
+    "seed": 6
+  },
+  {
+    "available": [
+      12,
+      2
+    ],
+    "cards": [
+      "patcher.boss.013",
+      "patcher.boss.006",
+      "patcher.boss.012",
+      "common.boss.015",
+      "common.boss.001"
+    ],
+    "chosen": [
+      2,
+      1
+    ],
+    "class": "patcher",
+    "seed": 6
+  },
+  {
+    "available": [
+      10,
+      1
+    ],
+    "cards": [
+      "spammer.boss.013",
+      "spammer.boss.012",
+      "spammer.boss.005",
+      "spammer.boss.006",
+      "common.boss.014"
+    ],
+    "chosen": [
+      3,
+      1
+    ],
+    "class": "spammer",
+    "seed": 7
+  },
+  {
+    "available": [
+      8,
+      7
+    ],
+    "cards": [
+      "autocomplete.boss.006",
+      "autocomplete.boss.004",
+      "autocomplete.boss.009",
+      "common.boss.014",
+      "common.boss.002"
+    ],
+    "chosen": [
+      2,
+      1
+    ],
+    "class": "autocomplete",
+    "seed": 7
+  },
+  {
+    "available": [
+      6,
+      5
+    ],
+    "cards": [
+      "context.boss.001",
+      "context.boss.006",
+      "context.boss.004",
+      "context.boss.015",
+      "common.boss.015"
+    ],
+    "chosen": [
+      3,
+      1
+    ],
+    "class": "context",
+    "seed": 7
+  },
+  {
+    "available": [
+      12,
+      2
+    ],
+    "cards": [
+      "orchestrator.boss.013",
+      "orchestrator.boss.001",
+      "orchestrator.boss.004",
+      "orchestrator.boss.014",
+      "common.boss.006"
+    ],
+    "chosen": [
+      2,
+      1
+    ],
+    "class": "orchestrator",
+    "seed": 7
+  },
+  {
+    "available": [
+      10,
+      4
+    ],
+    "cards": [
+      "compiler.boss.001",
+      "compiler.boss.012",
+      "compiler.boss.009",
+      "compiler.boss.010",
+      "common.boss.001"
+    ],
+    "chosen": [
+      3,
+      1
+    ],
+    "class": "compiler",
+    "seed": 7
+  },
+  {
+    "available": [
+      8,
+      6
+    ],
+    "cards": [
+      "deployer.boss.008",
+      "deployer.boss.005",
+      "deployer.boss.015",
+      "common.boss.015",
+      "common.boss.001"
+    ],
+    "chosen": [
+      2,
+      1
+    ],
+    "class": "deployer",
+    "seed": 7
+  },
+  {
+    "available": [
+      13,
+      2
+    ],
+    "cards": [
+      "pusher.boss.007",
+      "pusher.boss.005",
+      "pusher.boss.015",
+      "pusher.boss.013",
+      "common.boss.001"
+    ],
+    "chosen": [
+      3,
+      1
+    ],
+    "class": "pusher",
+    "seed": 7
+  },
+  {
+    "available": [
+      12,
+      2
+    ],
+    "cards": [
+      "patcher.boss.013",
+      "patcher.boss.014",
+      "patcher.boss.011",
+      "common.boss.014",
+      "common.boss.015"
+    ],
+    "chosen": [
+      2,
+      1
+    ],
+    "class": "patcher",
+    "seed": 7
+  },
+  {
+    "available": [
+      10,
+      2
+    ],
+    "cards": [
+      "spammer.boss.002",
+      "spammer.boss.013",
+      "spammer.boss.011",
+      "common.boss.009",
+      "common.boss.007"
+    ],
+    "chosen": [
+      2,
+      1
+    ],
+    "class": "spammer",
+    "seed": 8
+  },
+  {
+    "available": [
+      10,
+      5
+    ],
+    "cards": [
+      "autocomplete.boss.002",
+      "autocomplete.boss.003",
+      "autocomplete.boss.015",
+      "common.boss.012",
+      "common.boss.011"
+    ],
+    "chosen": [
+      2,
+      1
+    ],
+    "class": "autocomplete",
+    "seed": 8
+  },
+  {
+    "available": [
+      7,
+      4
+    ],
+    "cards": [
+      "context.boss.001",
+      "context.boss.006",
+      "context.boss.007",
+      "common.boss.004",
+      "common.boss.011"
+    ],
+    "chosen": [
+      2,
+      1
+    ],
+    "class": "context",
+    "seed": 8
+  },
+  {
+    "available": [
+      12,
+      2
+    ],
+    "cards": [
+      "orchestrator.boss.013",
+      "orchestrator.boss.006",
+      "orchestrator.boss.008",
+      "orchestrator.boss.015",
+      "common.boss.011"
+    ],
+    "chosen": [
+      3,
+      1
+    ],
+    "class": "orchestrator",
+    "seed": 8
+  },
+  {
+    "available": [
+      10,
+      4
+    ],
+    "cards": [
+      "compiler.boss.005",
+      "compiler.boss.014",
+      "compiler.boss.003",
+      "common.boss.015",
+      "common.boss.006"
+    ],
+    "chosen": [
+      2,
+      1
+    ],
+    "class": "compiler",
+    "seed": 8
+  },
+  {
+    "available": [
+      8,
+      6
+    ],
+    "cards": [
+      "deployer.boss.008",
+      "deployer.boss.013",
+      "deployer.boss.014",
+      "deployer.boss.002",
+      "common.boss.012"
+    ],
+    "chosen": [
+      3,
+      1
+    ],
+    "class": "deployer",
+    "seed": 8
+  },
+  {
+    "available": [
+      12,
+      3
+    ],
+    "cards": [
+      "pusher.boss.014",
+      "pusher.boss.009",
+      "pusher.boss.004",
+      "pusher.boss.006",
+      "common.boss.007"
+    ],
+    "chosen": [
+      3,
+      1
+    ],
+    "class": "pusher",
+    "seed": 8
+  },
+  {
+    "available": [
+      4,
+      2
+    ],
+    "cards": [
+      "patcher.boss.003",
+      "patcher.boss.010",
+      "patcher.boss.012",
+      "common.boss.011",
+      "common.boss.007"
+    ],
+    "chosen": [
+      2,
+      1
+    ],
+    "class": "patcher",
+    "seed": 8
+  },
+  {
+    "available": [
+      10,
+      2
+    ],
+    "cards": [
+      "spammer.boss.012",
+      "spammer.boss.003",
+      "spammer.boss.011",
+      "common.boss.008",
+      "common.boss.002"
+    ],
+    "chosen": [
+      2,
+      1
+    ],
+    "class": "spammer",
+    "seed": 9
+  },
+  {
+    "available": [
+      7,
+      8
+    ],
+    "cards": [
+      "autocomplete.boss.004",
+      "autocomplete.boss.008",
+      "autocomplete.boss.003",
+      "common.boss.010",
+      "common.boss.011"
+    ],
+    "chosen": [
+      2,
+      1
+    ],
+    "class": "autocomplete",
+    "seed": 9
+  },
+  {
+    "available": [
+      6,
+      5
+    ],
+    "cards": [
+      "context.boss.001",
+      "context.boss.008",
+      "context.boss.011",
+      "context.boss.007",
+      "common.boss.009"
+    ],
+    "chosen": [
+      2,
+      2
+    ],
+    "class": "context",
+    "seed": 9
+  },
+  {
+    "available": [
+      12,
+      2
+    ],
+    "cards": [
+      "orchestrator.boss.009",
+      "orchestrator.boss.005",
+      "orchestrator.boss.004",
+      "orchestrator.boss.001",
+      "common.boss.006"
+    ],
+    "chosen": [
+      3,
+      1
+    ],
+    "class": "orchestrator",
+    "seed": 9
+  },
+  {
+    "available": [
+      8,
+      6
+    ],
+    "cards": [
+      "compiler.boss.004",
+      "compiler.boss.010",
+      "compiler.boss.014",
+      "common.boss.001",
+      "common.boss.003"
+    ],
+    "chosen": [
+      2,
+      1
+    ],
+    "class": "compiler",
+    "seed": 9
+  },
+  {
+    "available": [
+      8,
+      6
+    ],
+    "cards": [
+      "deployer.boss.010",
+      "deployer.boss.009",
+      "deployer.boss.011",
+      "deployer.boss.003",
+      "common.boss.015"
+    ],
+    "chosen": [
+      2,
+      2
+    ],
+    "class": "deployer",
+    "seed": 9
+  },
+  {
+    "available": [
+      13,
+      2
+    ],
+    "cards": [
+      "pusher.boss.005",
+      "pusher.boss.008",
+      "pusher.boss.004",
+      "pusher.boss.013",
+      "common.boss.013"
+    ],
+    "chosen": [
+      3,
+      1
+    ],
+    "class": "pusher",
+    "seed": 9
+  },
+  {
+    "available": [
+      7,
+      2
+    ],
+    "cards": [
+      "patcher.boss.001",
+      "patcher.boss.005",
+      "patcher.boss.011",
+      "patcher.boss.013",
+      "common.boss.004"
+    ],
+    "chosen": [
+      2,
+      1
+    ],
+    "class": "patcher",
+    "seed": 9
+  },
+  {
+    "available": [
+      10,
+      1
+    ],
+    "cards": [
+      "spammer.boss.011",
+      "spammer.boss.009",
+      "spammer.boss.005",
+      "spammer.boss.001",
+      "common.boss.001"
+    ],
+    "chosen": [
+      2,
+      1
+    ],
+    "class": "spammer",
+    "seed": 10
+  },
+  {
+    "available": [
+      5,
+      10
+    ],
+    "cards": [
+      "autocomplete.boss.006",
+      "autocomplete.boss.004",
+      "autocomplete.boss.002",
+      "common.boss.014",
+      "common.boss.001"
+    ],
+    "chosen": [
+      2,
+      1
+    ],
+    "class": "autocomplete",
+    "seed": 10
+  },
+  {
+    "available": [
+      6,
+      5
+    ],
+    "cards": [
+      "context.boss.015",
+      "context.boss.008",
+      "context.boss.007",
+      "context.boss.006",
+      "common.boss.006"
+    ],
+    "chosen": [
+      3,
+      1
+    ],
+    "class": "context",
+    "seed": 10
+  },
+  {
+    "available": [
+      12,
+      2
+    ],
+    "cards": [
+      "orchestrator.boss.002",
+      "orchestrator.boss.011",
+      "orchestrator.boss.008",
+      "common.boss.003",
+      "common.boss.009"
+    ],
+    "chosen": [
+      2,
+      1
+    ],
+    "class": "orchestrator",
+    "seed": 10
+  },
+  {
+    "available": [
+      10,
+      4
+    ],
+    "cards": [
+      "compiler.boss.008",
+      "compiler.boss.010",
+      "compiler.boss.003",
+      "common.boss.006",
+      "common.boss.010"
+    ],
+    "chosen": [
+      2,
+      1
+    ],
+    "class": "compiler",
+    "seed": 10
+  },
+  {
+    "available": [
+      13,
+      2
+    ],
+    "cards": [
+      "deployer.boss.002",
+      "deployer.boss.011",
+      "deployer.boss.015",
+      "deployer.boss.007",
+      "common.boss.015"
+    ],
+    "chosen": [
+      2,
+      2
+    ],
+    "class": "deployer",
+    "seed": 10
+  },
+  {
+    "available": [
+      12,
+      3
+    ],
+    "cards": [
+      "pusher.boss.014",
+      "pusher.boss.003",
+      "pusher.boss.012",
+      "pusher.boss.004",
+      "common.boss.001"
+    ],
+    "chosen": [
+      2,
+      2
+    ],
+    "class": "pusher",
+    "seed": 10
+  },
+  {
+    "available": [
+      7,
+      2
+    ],
+    "cards": [
+      "patcher.boss.004",
+      "patcher.boss.003",
+      "patcher.boss.011",
+      "patcher.boss.010",
+      "common.boss.001"
+    ],
+    "chosen": [
+      3,
+      1
+    ],
+    "class": "patcher",
+    "seed": 10
+  },
+  {
+    "available": [
+      11,
+      1
+    ],
+    "cards": [
+      "spammer.boss.012",
+      "spammer.boss.009",
+      "spammer.boss.005",
+      "common.boss.013",
+      "common.boss.008"
+    ],
+    "chosen": [
+      2,
+      1
+    ],
+    "class": "spammer",
+    "seed": 11
+  },
+  {
+    "available": [
+      6,
+      9
+    ],
+    "cards": [
+      "autocomplete.boss.007",
+      "autocomplete.boss.008",
+      "autocomplete.boss.014",
+      "common.boss.003",
+      "common.boss.009"
+    ],
+    "chosen": [
+      2,
+      1
+    ],
+    "class": "autocomplete",
+    "seed": 11
+  },
+  {
+    "available": [
+      6,
+      5
+    ],
+    "cards": [
+      "context.boss.015",
+      "context.boss.001",
+      "context.boss.004",
+      "common.boss.015",
+      "common.boss.002"
+    ],
+    "chosen": [
+      2,
+      1
+    ],
+    "class": "context",
+    "seed": 11
+  },
+  {
+    "available": [
+      12,
+      2
+    ],
+    "cards": [
+      "orchestrator.boss.001",
+      "orchestrator.boss.012",
+      "orchestrator.boss.004",
+      "common.boss.001",
+      "common.boss.006"
+    ],
+    "chosen": [
+      2,
+      1
+    ],
+    "class": "orchestrator",
+    "seed": 11
+  },
+  {
+    "available": [
+      8,
+      5
+    ],
+    "cards": [
+      "compiler.boss.012",
+      "compiler.boss.006",
+      "compiler.boss.014",
+      "compiler.boss.010",
+      "common.boss.010"
+    ],
+    "chosen": [
+      3,
+      1
+    ],
+    "class": "compiler",
+    "seed": 11
+  },
+  {
+    "available": [
+      9,
+      5
+    ],
+    "cards": [
+      "deployer.boss.008",
+      "deployer.boss.010",
+      "deployer.boss.011",
+      "common.boss.004",
+      "common.boss.003"
+    ],
+    "chosen": [
+      2,
+      1
+    ],
+    "class": "deployer",
+    "seed": 11
+  },
+  {
+    "available": [
+      12,
+      3
+    ],
+    "cards": [
+      "pusher.boss.010",
+      "pusher.boss.003",
+      "pusher.boss.004",
+      "common.boss.010",
+      "common.boss.012"
+    ],
+    "chosen": [
+      2,
+      1
+    ],
+    "class": "pusher",
+    "seed": 11
+  },
+  {
+    "available": [
+      4,
+      2
+    ],
+    "cards": [
+      "patcher.boss.003",
+      "patcher.boss.005",
+      "patcher.boss.012",
+      "patcher.boss.004",
+      "common.boss.011"
+    ],
+    "chosen": [
+      3,
+      1
+    ],
+    "class": "patcher",
+    "seed": 11
+  },
+  {
+    "available": [
+      10,
+      2
+    ],
+    "cards": [
+      "spammer.boss.003",
+      "spammer.boss.015",
+      "spammer.boss.005",
+      "spammer.boss.009",
+      "common.boss.009"
+    ],
+    "chosen": [
+      3,
+      1
+    ],
+    "class": "spammer",
+    "seed": 12
+  },
+  {
+    "available": [
+      3,
+      12
+    ],
+    "cards": [
+      "autocomplete.boss.007",
+      "autocomplete.boss.001",
+      "autocomplete.boss.012",
+      "common.boss.001",
+      "common.boss.012"
+    ],
+    "chosen": [
+      2,
+      1
+    ],
+    "class": "autocomplete",
+    "seed": 12
+  },
+  {
+    "available": [
+      7,
+      4
+    ],
+    "cards": [
+      "context.boss.015",
+      "context.boss.003",
+      "context.boss.004",
+      "common.boss.006",
+      "common.boss.007"
+    ],
+    "chosen": [
+      2,
+      1
+    ],
+    "class": "context",
+    "seed": 12
+  },
+  {
+    "available": [
+      14,
+      0
+    ],
+    "cards": [
+      "orchestrator.boss.005",
+      "orchestrator.boss.010",
+      "orchestrator.boss.013",
+      "common.boss.011",
+      "common.boss.001"
+    ],
+    "chosen": [
+      3,
+      0
+    ],
+    "class": "orchestrator",
+    "seed": 12
+  },
+  {
+    "available": [
+      9,
+      4
+    ],
+    "cards": [
+      "compiler.boss.007",
+      "compiler.boss.012",
+      "compiler.boss.009",
+      "compiler.boss.002",
+      "common.boss.003"
+    ],
+    "chosen": [
+      3,
+      1
+    ],
+    "class": "compiler",
+    "seed": 12
+  },
+  {
+    "available": [
+      9,
+      5
+    ],
+    "cards": [
+      "deployer.boss.006",
+      "deployer.boss.010",
+      "deployer.boss.011",
+      "common.boss.004",
+      "common.boss.013"
+    ],
+    "chosen": [
+      2,
+      1
+    ],
+    "class": "deployer",
+    "seed": 12
+  },
+  {
+    "available": [
+      13,
+      2
+    ],
+    "cards": [
+      "pusher.boss.004",
+      "pusher.boss.002",
+      "pusher.boss.012",
+      "pusher.boss.011",
+      "common.boss.004"
+    ],
+    "chosen": [
+      3,
+      1
+    ],
+    "class": "pusher",
+    "seed": 12
+  },
+  {
+    "available": [
+      7,
+      2
+    ],
+    "cards": [
+      "patcher.boss.004",
+      "patcher.boss.003",
+      "patcher.boss.011",
+      "common.boss.005",
+      "common.boss.004"
+    ],
+    "chosen": [
+      2,
+      1
+    ],
+    "class": "patcher",
+    "seed": 12
+  },
+  {
+    "available": [
+      9,
+      2
+    ],
+    "cards": [
+      "spammer.boss.015",
+      "spammer.boss.012",
+      "spammer.boss.005",
+      "spammer.boss.002",
+      "common.boss.013"
+    ],
+    "chosen": [
+      3,
+      1
+    ],
+    "class": "spammer",
+    "seed": 13
+  },
+  {
+    "available": [
+      4,
+      11
+    ],
+    "cards": [
+      "autocomplete.boss.009",
+      "autocomplete.boss.007",
+      "autocomplete.boss.015",
+      "autocomplete.boss.005",
+      "common.boss.014"
+    ],
+    "chosen": [
+      2,
+      2
+    ],
+    "class": "autocomplete",
+    "seed": 13
+  },
+  {
+    "available": [
+      7,
+      4
+    ],
+    "cards": [
+      "context.boss.010",
+      "context.boss.006",
+      "context.boss.007",
+      "common.boss.009",
+      "common.boss.003"
+    ],
+    "chosen": [
+      2,
+      1
+    ],
+    "class": "context",
+    "seed": 13
+  },
+  {
+    "available": [
+      12,
+      2
+    ],
+    "cards": [
+      "orchestrator.boss.006",
+      "orchestrator.boss.011",
+      "orchestrator.boss.008",
+      "common.boss.010",
+      "common.boss.013"
+    ],
+    "chosen": [
+      2,
+      1
+    ],
+    "class": "orchestrator",
+    "seed": 13
+  },
+  {
+    "available": [
+      8,
+      6
+    ],
+    "cards": [
+      "compiler.boss.005",
+      "compiler.boss.008",
+      "compiler.boss.009",
+      "compiler.boss.007",
+      "common.boss.010"
+    ],
+    "chosen": [
+      2,
+      2
+    ],
+    "class": "compiler",
+    "seed": 13
+  },
+  {
+    "available": [
+      9,
+      5
+    ],
+    "cards": [
+      "deployer.boss.007",
+      "deployer.boss.005",
+      "deployer.boss.014",
+      "deployer.boss.008",
+      "common.boss.014"
+    ],
+    "chosen": [
+      3,
+      1
+    ],
+    "class": "deployer",
+    "seed": 13
+  },
+  {
+    "available": [
+      12,
+      3
+    ],
+    "cards": [
+      "pusher.boss.014",
+      "pusher.boss.003",
+      "pusher.boss.015",
+      "common.boss.005",
+      "common.boss.003"
+    ],
+    "chosen": [
+      2,
+      1
+    ],
+    "class": "pusher",
+    "seed": 13
+  },
+  {
+    "available": [
+      12,
+      2
+    ],
+    "cards": [
+      "patcher.boss.002",
+      "patcher.boss.013",
+      "patcher.boss.012",
+      "common.boss.012",
+      "common.boss.009"
+    ],
+    "chosen": [
+      2,
+      1
+    ],
+    "class": "patcher",
+    "seed": 13
+  },
+  {
+    "available": [
+      10,
+      1
+    ],
+    "cards": [
+      "spammer.boss.003",
+      "spammer.boss.007",
+      "spammer.boss.011",
+      "spammer.boss.012",
+      "common.boss.005"
+    ],
+    "chosen": [
+      3,
+      1
+    ],
+    "class": "spammer",
+    "seed": 14
+  },
+  {
+    "available": [
+      7,
+      8
+    ],
+    "cards": [
+      "autocomplete.boss.004",
+      "autocomplete.boss.007",
+      "autocomplete.boss.002",
+      "common.boss.007",
+      "common.boss.015"
+    ],
+    "chosen": [
+      2,
+      1
+    ],
+    "class": "autocomplete",
+    "seed": 14
+  },
+  {
+    "available": [
+      6,
+      5
+    ],
+    "cards": [
+      "context.boss.006",
+      "context.boss.008",
+      "context.boss.007",
+      "common.boss.002",
+      "common.boss.008"
+    ],
+    "chosen": [
+      2,
+      1
+    ],
+    "class": "context",
+    "seed": 14
+  },
+  {
+    "available": [
+      12,
+      2
+    ],
+    "cards": [
+      "orchestrator.boss.003",
+      "orchestrator.boss.006",
+      "orchestrator.boss.008",
+      "orchestrator.boss.001",
+      "common.boss.015"
+    ],
+    "chosen": [
+      3,
+      1
+    ],
+    "class": "orchestrator",
+    "seed": 14
+  },
+  {
+    "available": [
+      9,
+      4
+    ],
+    "cards": [
+      "compiler.boss.010",
+      "compiler.boss.007",
+      "compiler.boss.003",
+      "common.boss.013",
+      "common.boss.002"
+    ],
+    "chosen": [
+      2,
+      1
+    ],
+    "class": "compiler",
+    "seed": 14
+  },
+  {
+    "available": [
+      9,
+      6
+    ],
+    "cards": [
+      "deployer.boss.012",
+      "deployer.boss.002",
+      "deployer.boss.014",
+      "deployer.boss.003",
+      "common.boss.010"
+    ],
+    "chosen": [
+      2,
+      2
+    ],
+    "class": "deployer",
+    "seed": 14
+  },
+  {
+    "available": [
+      12,
+      3
+    ],
+    "cards": [
+      "pusher.boss.002",
+      "pusher.boss.003",
+      "pusher.boss.004",
+      "common.boss.014",
+      "common.boss.001"
+    ],
+    "chosen": [
+      2,
+      1
+    ],
+    "class": "pusher",
+    "seed": 14
+  },
+  {
+    "available": [
+      12,
+      2
+    ],
+    "cards": [
+      "patcher.boss.001",
+      "patcher.boss.002",
+      "patcher.boss.011",
+      "patcher.boss.010",
+      "common.boss.015"
+    ],
+    "chosen": [
+      3,
+      1
+    ],
+    "class": "patcher",
+    "seed": 14
+  },
+  {
+    "available": [
+      11,
+      1
+    ],
+    "cards": [
+      "spammer.boss.001",
+      "spammer.boss.002",
+      "spammer.boss.011",
+      "common.boss.014",
+      "common.boss.012"
+    ],
+    "chosen": [
+      2,
+      1
+    ],
+    "class": "spammer",
+    "seed": 15
+  },
+  {
+    "available": [
+      7,
+      8
+    ],
+    "cards": [
+      "autocomplete.boss.006",
+      "autocomplete.boss.004",
+      "autocomplete.boss.011",
+      "autocomplete.boss.003",
+      "common.boss.010"
+    ],
+    "chosen": [
+      2,
+      2
+    ],
+    "class": "autocomplete",
+    "seed": 15
+  },
+  {
+    "available": [
+      7,
+      4
+    ],
+    "cards": [
+      "context.boss.008",
+      "context.boss.003",
+      "context.boss.007",
+      "context.boss.002",
+      "common.boss.013"
+    ],
+    "chosen": [
+      2,
+      2
+    ],
+    "class": "context",
+    "seed": 15
+  },
+  {
+    "available": [
+      12,
+      2
+    ],
+    "cards": [
+      "orchestrator.boss.011",
+      "orchestrator.boss.001",
+      "orchestrator.boss.004",
+      "common.boss.012",
+      "common.boss.003"
+    ],
+    "chosen": [
+      2,
+      1
+    ],
+    "class": "orchestrator",
+    "seed": 15
+  },
+  {
+    "available": [
+      8,
+      6
+    ],
+    "cards": [
+      "compiler.boss.004",
+      "compiler.boss.011",
+      "compiler.boss.013",
+      "compiler.boss.005",
+      "common.boss.008"
+    ],
+    "chosen": [
+      3,
+      1
+    ],
+    "class": "compiler",
+    "seed": 15
+  },
+  {
+    "available": [
+      9,
+      6
+    ],
+    "cards": [
+      "deployer.boss.008",
+      "deployer.boss.006",
+      "deployer.boss.003",
+      "deployer.boss.014",
+      "common.boss.011"
+    ],
+    "chosen": [
+      2,
+      2
+    ],
+    "class": "deployer",
+    "seed": 15
+  },
+  {
+    "available": [
+      12,
+      3
+    ],
+    "cards": [
+      "pusher.boss.009",
+      "pusher.boss.011",
+      "pusher.boss.004",
+      "common.boss.011",
+      "common.boss.006"
+    ],
+    "chosen": [
+      2,
+      1
+    ],
+    "class": "pusher",
+    "seed": 15
+  },
+  {
+    "available": [
+      7,
+      2
+    ],
+    "cards": [
+      "patcher.boss.002",
+      "patcher.boss.005",
+      "patcher.boss.011",
+      "common.boss.002",
+      "common.boss.015"
+    ],
+    "chosen": [
+      2,
+      1
+    ],
+    "class": "patcher",
+    "seed": 15
+  },
+  {
+    "available": [
+      9,
+      2
+    ],
+    "cards": [
+      "spammer.boss.009",
+      "spammer.boss.015",
+      "spammer.boss.011",
+      "spammer.boss.007",
+      "common.boss.002"
+    ],
+    "chosen": [
+      3,
+      1
+    ],
+    "class": "spammer",
+    "seed": 16
+  },
+  {
+    "available": [
+      5,
+      10
+    ],
+    "cards": [
+      "autocomplete.boss.007",
+      "autocomplete.boss.004",
+      "autocomplete.boss.014",
+      "autocomplete.boss.001",
+      "common.boss.009"
+    ],
+    "chosen": [
+      3,
+      1
+    ],
+    "class": "autocomplete",
+    "seed": 16
+  },
+  {
+    "available": [
+      6,
+      5
+    ],
+    "cards": [
+      "context.boss.003",
+      "context.boss.005",
+      "context.boss.011",
+      "context.boss.007",
+      "common.boss.009"
+    ],
+    "chosen": [
+      2,
+      2
+    ],
+    "class": "context",
+    "seed": 16
+  },
+  {
+    "available": [
+      12,
+      2
+    ],
+    "cards": [
+      "orchestrator.boss.007",
+      "orchestrator.boss.012",
+      "orchestrator.boss.004",
+      "orchestrator.boss.008",
+      "common.boss.013"
+    ],
+    "chosen": [
+      2,
+      2
+    ],
+    "class": "orchestrator",
+    "seed": 16
+  },
+  {
+    "available": [
+      10,
+      3
+    ],
+    "cards": [
+      "compiler.boss.001",
+      "compiler.boss.010",
+      "compiler.boss.007",
+      "compiler.boss.003",
+      "common.boss.002"
+    ],
+    "chosen": [
+      3,
+      1
+    ],
+    "class": "compiler",
+    "seed": 16
+  },
+  {
+    "available": [
+      9,
+      5
+    ],
+    "cards": [
+      "deployer.boss.009",
+      "deployer.boss.007",
+      "deployer.boss.003",
+      "common.boss.009",
+      "common.boss.011"
+    ],
+    "chosen": [
+      2,
+      1
+    ],
+    "class": "deployer",
+    "seed": 16
+  },
+  {
+    "available": [
+      13,
+      2
+    ],
+    "cards": [
+      "pusher.boss.014",
+      "pusher.boss.002",
+      "pusher.boss.015",
+      "pusher.boss.004",
+      "common.boss.002"
+    ],
+    "chosen": [
+      3,
+      1
+    ],
+    "class": "pusher",
+    "seed": 16
+  },
+  {
+    "available": [
+      11,
+      0
+    ],
+    "cards": [
+      "patcher.boss.014",
+      "patcher.boss.004",
+      "patcher.boss.011",
+      "common.boss.004",
+      "common.boss.007"
+    ],
+    "chosen": [
+      3,
+      0
+    ],
+    "class": "patcher",
+    "seed": 16
+  }
+]
