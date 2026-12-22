@@ -418,7 +418,11 @@ impl Player {
             * (1. + self.skill(79) as f32)
     }
     pub(super) fn refund_pusher_ability(&mut self, now: u32, shift: bool, amount: u32) {
-        let extra = if shift { self.skill(62) } else { self.skill(54) };
+        let extra = if shift {
+            self.skill(62)
+        } else {
+            self.skill(54)
+        };
         let (deadlines, cooldown) = if shift {
             (&mut self.physics.shifts, &mut self.shift_until)
         } else {
@@ -2733,7 +2737,15 @@ mod tests {
                 g.lab_level(1, 7, "pusher.boss.005", 1, false).unwrap();
             }
             for x in [1800., 2005.] {
-                Rift::insert(&mut g.field.rifts, Disk { x, y: 2050., r: 100. }, 7);
+                Rift::insert(
+                    &mut g.field.rifts,
+                    Disk {
+                        x,
+                        y: 2050.,
+                        r: 100.,
+                    },
+                    7,
+                );
             }
             assert_eq!(g.field.rifts.len(), 2);
             g.tick = HZ;
@@ -2904,7 +2916,8 @@ mod tests {
                 g.lab_level(1, 7, "pusher.boss.014", 1, false).unwrap();
             }
             for i in 0..12 {
-                g.spawn("reptiloid", [1810. + 25. * i as f32, 2050.]).unwrap();
+                g.spawn("reptiloid", [1810. + 25. * i as f32, 2050.])
+                    .unwrap();
                 g.enemies.last_mut().unwrap().hp = 10000.;
             }
             g.field
@@ -2915,7 +2928,12 @@ mod tests {
                 g.pusher();
             }
             for (i, e) in g.enemies.iter().enumerate() {
-                let expected = 40. * if learned { 1. + 0.1 * i.min(10) as f32 } else { 1. };
+                let expected = 40.
+                    * if learned {
+                        1. + 0.1 * i.min(10) as f32
+                    } else {
+                        1.
+                    };
                 assert!((10000. - e.hp - expected).abs() < 0.001);
             }
         }
