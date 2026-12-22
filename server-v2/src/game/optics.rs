@@ -21,12 +21,7 @@ pub(super) struct Optics {
     pub touching: BTreeSet<u32>,
 }
 impl Optics {
-    pub(super) fn charge_hud(
-        &self,
-        now: u32,
-        extra: u32,
-        shift: bool,
-    ) -> Option<([u32; 2], u32)> {
+    pub(super) fn charge_hud(&self, now: u32, extra: u32, shift: bool) -> Option<([u32; 2], u32)> {
         if extra == 0 {
             return None;
         }

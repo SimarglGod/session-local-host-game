@@ -4252,7 +4252,11 @@ fn compiler_secondary_and_shift_spend_separate_reserves_and_hud_tracks_them() {
         for (is_shift, due) in [(true, shift_due), (false, alt_due)] {
             let until = |g: &Game| {
                 let p = &g.players[&1];
-                if is_shift { p.boost_until } else { p.kit.active }
+                if is_shift {
+                    p.boost_until
+                } else {
+                    p.kit.active
+                }
             };
             for t in [due - 1, due, due + 1] {
                 g.tick = t;
@@ -4290,10 +4294,7 @@ fn compiler_secondary_repeats_once_without_spending_another_charge() {
             g.specialists();
         }
         assert_eq!(g.players[&1].secondary_until, due);
-        assert_eq!(
-            g.players[&1].kit.active,
-            end + if learned { 96 } else { 0 }
-        );
+        assert_eq!(g.players[&1].kit.active, end + if learned { 96 } else { 0 });
         assert_eq!(10000. - g.enemies[0].hp, if learned { 1200. } else { 600. });
     }
 }
