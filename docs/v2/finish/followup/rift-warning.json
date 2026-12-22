@@ -1,0 +1,50 @@
+{
+  "sha": "17d50abf1e56c0205fbb90511827dab28c636df6",
+  "run": 51033157713,
+  "artifact_id": 17535629388,
+  "artifact_sha256": "47a1ddb9e188e5662135a7d802e50170f4092ee669ffb6d9496c4f94a1dde258",
+  "frames": [
+    {
+      "label": "warning",
+      "tick": 1,
+      "rift": {
+        "danger_at": 33,
+        "owner": 7,
+        "parts": [
+          {
+            "r": 997.269,
+            "x": 1800.0,
+            "y": 2050.0
+          }
+        ],
+        "size": 99.45454
+      },
+      "player": {
+        "id": 7,
+        "hp": 96.0,
+        "max_hp": 96
+      }
+    },
+    {
+      "label": "active",
+      "tick": 33,
+      "rift": {
+        "danger_at": 33,
+        "owner": 7,
+        "parts": [
+          {
+            "r": 913.629,
+            "x": 1800.0,
+            "y": 2050.0
+          }
+        ],
+        "size": 83.4718
+      },
+      "player": {
+        "id": 7,
+        "hp": 95.19331,
+        "max_hp": 96
+      }
+    }
+  ]
+}

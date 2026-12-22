@@ -93,9 +93,9 @@ impl Line {
             return None;
         }
         let live = |id| {
-            units.iter().find(|u| {
-                u.id == id && u.turret && u.profile == 7 && !u.disabled && u.hp > 0.
-            })
+            units
+                .iter()
+                .find(|u| u.id == id && u.turret && u.profile == 7 && !u.disabled && u.hp > 0.)
         };
         let first = live(self.source?)?;
         let Some(id) = self.wall_partner else {

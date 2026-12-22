@@ -1,0 +1,21 @@
+[
+  {
+    "absorbed_incoming": 52.5,
+    "buffer": 582.4000244140625,
+    "healed_once": 42.30000305175781,
+    "max_hp": 2912,
+    "overkill_limited_hit": 150.0,
+    "reverse": false,
+    "second_hit": 273.0
+  },
+  {
+    "absorbed_incoming": 52.5,
+    "buffer": 582.4000244140625,
+    "healed_once": 42.30000305175781,
+    "max_hp": 2912,
+    "overkill_limited_hit": 150.0,
+    "reverse": true,
+    "second_hit": 273.0
+  }
+]
+
