@@ -1153,6 +1153,125 @@ mod tests {
     }
 
     #[test]
+    fn pusher_shop_width_range_and_recharge_have_actual_combat_effects() {
+        let series = [
+            [0.15, 0.30, 0.50, 0.85],
+            [0.15, 0.25, 0.40, 0.65],
+            [0.10, 0.20, 0.35, 0.60],
+            [1., 2., 3., 4.],
+        ];
+        for (group, values) in series.iter().enumerate() {
+            for (rarity, amount) in values.iter().enumerate() {
+                for rank in [0, 1, 7] {
+                    let owner = 7;
+                    let mut g = crate::game::tests::room("campus", Mode::Sandbox, owner as usize);
+                    g.enemies.clear();
+                    g.map.rects.clear();
+                    g.map.w = 10000.;
+                    let id = group * 4 + rarity + 1;
+                    if rank > 0 {
+                        let key = format!("pusher.shop.{id:03}");
+                        g.lab_level(1, owner, &key, rank, false).unwrap();
+                    }
+                    let b = *amount * rank as f32;
+                    let p = g.players.get_mut(&owner).unwrap();
+                    p.x = 1800.;
+                    p.y = 2050.;
+                    p.angle = 0.;
+                    p.control.press = true;
+                    if group <= 1 {
+                        g.spawn("reptiloid", [2000., 2050.]).unwrap();
+                        let e = &mut g.enemies[0];
+                        e.hp = 10000.;
+                        e.max_hp = 10000.;
+                        if group == 0 {
+                            e.y += e.r + 97.;
+                        } else {
+                            e.x = 1800. + 430. + e.r + 30.;
+                        }
+                    }
+                    g.tick = 1;
+                    g.pusher();
+                    let p = g.players.get_mut(&owner).unwrap();
+                    p.control.press = false;
+                    let cap = 4 + if group == 3 { b as usize } else { 0 };
+                    assert_eq!(p.kit.stock, cap - 1);
+                    let haste = 1. + if group == 2 { b } else { 0. };
+                    let due = 1 + ((3 * HZ) as f32 / haste).ceil() as u32;
+                    assert_eq!(p.charges, vec![due]);
+                    if group <= 1 {
+                        let front = &g.field.fronts[0];
+                        let factor = if group == 0 { 1. + b } else { 1. };
+                        let width = (58. + front.d * 0.16) * factor;
+                        assert!((front.width - width).abs() < 0.001);
+                        for tick in 2..=400 {
+                            g.tick = tick;
+                            g.pusher();
+                        }
+                        let hp = if rank > 0 { 9960. } else { 10000. };
+                        assert_eq!(g.enemies[0].hp, hp);
+                    } else {
+                        for tick in [due - 1, due] {
+                            g.tick = tick;
+                            g.pusher();
+                            let p = &g.players[&owner];
+                            assert_eq!(p.kit.stock, cap - usize::from(tick < due));
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn pusher_shop_rift_damage_and_area_use_actual_resonance_rupture() {
+        for group in [0, 1] {
+            for (rarity, amount) in [0.15, 0.30, 0.50, 0.85].iter().enumerate() {
+                for rank in [0, 1, 7] {
+                    let owner = 7;
+                    let mut g = crate::game::tests::room("campus", Mode::Sandbox, owner as usize);
+                    g.enemies.clear();
+                    g.map.rects.clear();
+                    let id = 17 + group * 4 + rarity;
+                    if rank > 0 {
+                        let key = format!("pusher.shop.{id:03}");
+                        g.lab_level(1, owner, &key, rank, false).unwrap();
+                    }
+                    let p = g.players.get_mut(&owner).unwrap();
+                    p.x = 1800.;
+                    p.y = 2050.;
+                    p.angle = 0.;
+                    p.control.press = true;
+                    g.spawn("reptiloid", [2000., 2050.]).unwrap();
+                    let e = &mut g.enemies[0];
+                    e.hp = 10000.;
+                    e.max_hp = 10000.;
+                    let id = e.id;
+                    g.field.resonance.insert(id, (7, 12 * HZ));
+                    let b = *amount * rank as f32;
+                    for tick in 1..=64 {
+                        g.tick = tick;
+                        g.pusher();
+                        g.players.get_mut(&owner).unwrap().control.press = false;
+                        if g.field.rifts.is_empty() {
+                            continue;
+                        }
+                        let size = 1. + if group == 1 { b } else { 0. };
+                        let radius = 100. * size.sqrt();
+                        let event = g.journal.events.iter().find(|e| e.kind == "rift").unwrap();
+                        assert!((event.amount - radius).abs() < 0.002);
+                        let factor = if group == 0 { 1. + b } else { 1. };
+                        let raw = 30. * (1. + 0.1 * (size - 1.)) * factor;
+                        assert!((10000. - g.enemies[0].hp - 40. - raw / HZ as f32).abs() < 0.001);
+                        break;
+                    }
+                    assert!(!g.field.rifts.is_empty());
+                }
+            }
+        }
+    }
+
+    #[test]
     fn pusher_wave_cards_schedule_each_extra_front_for_one_charge() {
         let cases = [
             ("pusher.wave.001", 1),
