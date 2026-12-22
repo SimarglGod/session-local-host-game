@@ -211,7 +211,9 @@ fn observer_builds_attention_in_line_of_sight_then_strikes_with_beam_fan_and_pre
         p.hp = 1000.;
         let cell = g.map.cell;
         if blocked {
-            g.map.rects.push([1980. / cell, 1950. / cell, 20. / cell, 200. / cell]);
+            g.map
+                .rects
+                .push([1980. / cell, 1950. / cell, 20. / cell, 200. / cell]);
         }
         let start = if blocked { HZ } else { 0 };
         let cast = start + 6 * HZ;
@@ -234,7 +236,10 @@ fn observer_builds_attention_in_line_of_sight_then_strikes_with_beam_fan_and_pre
             assert_eq!(b.flight.power, 6.5);
         }
         let area = g.threats.first().unwrap();
-        assert_eq!((area.x, area.y, area.r, area.active), (2200., 2070., 105., cast + HZ));
+        assert_eq!(
+            (area.x, area.y, area.r, area.active),
+            (2200., 2070., 105., cast + HZ)
+        );
         assert_eq!(area.source, source);
         assert!(!area.hits_objectives);
         let hit = 1000. - g.players[&1].hp;

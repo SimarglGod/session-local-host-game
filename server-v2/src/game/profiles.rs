@@ -2836,9 +2836,11 @@ impl Game {
             for p in self.players.values_mut().filter(|p| p.online && p.hp > 0.) {
                 if contact(a, b, [p.x, p.y], R + 13.).is_some() {
                     let lost = p.hit(now, damage);
-                    self.journal.record(now, "player_hit", source, p.id, [p.x, p.y], lost);
+                    self.journal
+                        .record(now, "player_hit", source, p.id, [p.x, p.y], lost);
                     if p.hp <= 0. {
-                        self.journal.record(now, "down", source, p.id, [p.x, p.y], 0.);
+                        self.journal
+                            .record(now, "down", source, p.id, [p.x, p.y], 0.);
                     }
                 }
             }

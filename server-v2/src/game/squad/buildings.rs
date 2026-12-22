@@ -2370,10 +2370,10 @@ mod tests {
     fn deployer_wave_wall_health_length_regeneration_and_contact_are_actual() {
         for rank in [0, 1, 3, 5] {
             let mut g = deployer_fixture();
+            deployer_card(&mut g, 7, 1);
             for card in 77..=80 {
                 deployer_card(&mut g, card, rank);
             }
-            deployer_card(&mut g, 7, 1);
             g.players.get_mut(&6).unwrap().kit.profile = 7;
             place_at(&mut g, 1900., 2050., 1);
             let max = 400. * (1. + 0.3 * rank as f32);
@@ -2419,6 +2419,7 @@ mod tests {
         }
         let mut g = deployer_fixture();
         deployer_card(&mut g, 7, 1);
+        deployer_card(&mut g, 81, 1);
         deployer_card(&mut g, 83, 1);
         g.players.get_mut(&6).unwrap().kit.profile = 7;
         place_at(&mut g, 1900., 2050., 1);
