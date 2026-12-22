@@ -2732,8 +2732,14 @@ mod tests {
             assert_eq!(p.hp, 50. + heal);
             assert_eq!(p.protection.shield, if learned { 22. } else { 0. });
             let before = p.hp;
+            let armor = p.armor();
+            let expected = if learned {
+                4000. / (100. + armor) - 22.
+            } else {
+                (8000. / (100. + armor)).min(before)
+            };
             p.hit(HZ + 1, 80.);
-            assert_eq!(before - p.hp, if learned { 18. } else { 50. });
+            assert!((before - p.hp - expected).abs() < 0.001);
             assert_eq!(p.protection.shield, 0.);
         }
     }
