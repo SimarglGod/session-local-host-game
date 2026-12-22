@@ -2262,7 +2262,11 @@ fn duplicate_population_uses_the_local_cap_without_paid_or_permanent_copies() {
     let mut g = lab("dbduplicate");
     g.map.rects.clear();
     [g.enemies[0].x, g.enemies[0].y] = [1800., 2050.];
-    g.spawn("dbduplicate", [1850., 2050.]).unwrap();
+    let index = campaign::roster()
+        .iter()
+        .position(|e| e.key == "dbduplicate")
+        .unwrap();
+    g.spawn_profile(index, [1850., 2050.]);
     g.players.get_mut(&1).unwrap().spawn([2160., 2050.]);
     let expected_health = g.mob_hp(24.) * 0.55;
     let period = (4.6 * HZ as f32).ceil() as u32;
