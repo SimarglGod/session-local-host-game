@@ -3186,3 +3186,237 @@ fn army_fusion_triples_real_hit_and_does_not_merge_a_third_agent() {
         assert_eq!(g.enemies[0].hp, if learned { 9952. } else { 9964. });
     }
 }
+
+#[test]
+fn army_recursive_kill_birth_has_own_deadline_and_no_grandchildren() {
+    fn kill(g: &mut Game) {
+        g.enemies.clear();
+        let x = g.field.units[0].x + 80.;
+        enemy(g, x);
+        g.enemies[0].y = g.field.units[0].y;
+        g.enemies[0].hp = 1.;
+        for _ in 0..2 * HZ {
+            g.tick += 1;
+            g.specialists();
+            if g.enemies[0].hp == 0. {
+                return;
+            }
+        }
+        panic!("no actual agent kill");
+    }
+
+    for learned in [false, true] {
+        let mut g = fixture(3);
+        g.map.rects.clear();
+        if learned {
+            give(&mut g, "orchestrator.boss.001", 1);
+        }
+        place(&mut g, 0, 100.);
+        kill(&mut g);
+        assert_eq!(g.field.units.len(), 1 + usize::from(learned));
+        let first = g.tick;
+        if learned {
+            let child = &g.field.units[1];
+            assert_eq!(child.hp, 50.);
+            assert_eq!(child.until, first + 10 * HZ);
+        }
+        g.field.units.truncate(1);
+        kill(&mut g);
+        assert!(g.tick < first + 5 * HZ);
+        assert_eq!(g.field.units.len(), 1);
+        g.tick = first + 5 * HZ;
+        kill(&mut g);
+        assert_eq!(g.field.units.len(), 1 + usize::from(learned));
+        if learned {
+            g.field.units.remove(0);
+            let expires = g.field.units[0].until;
+            g.enemies.clear();
+            let x = g.field.units[0].x + 80.;
+            enemy(&mut g, x);
+            g.enemies[0].y = g.field.units[0].y;
+            let hp = g.enemies[0].hp;
+            for _ in 0..HZ {
+                g.tick += 1;
+                g.specialists();
+                if g.enemies[0].hp < hp {
+                    break;
+                }
+            }
+            assert_eq!(hp - g.enemies[0].hp, 6.);
+            kill(&mut g);
+            assert_eq!(g.field.units.len(), 1);
+            assert_eq!(g.field.units[0].until, expires);
+            g.tick = expires;
+            g.specialists();
+            assert!(g.field.units.is_empty());
+        }
+    }
+}
+
+#[test]
+fn army_escort_bonus_does_not_stack_and_both_sides_deal_real_damage() {
+    fn escort(learned: bool, agents: usize) -> Game {
+        let mut g = army_module_fixture("orchestrator.boss.012", u32::from(learned));
+        g.map.rects.clear();
+        for _ in 1..agents {
+            place(&mut g, 0, 100.);
+        }
+        for _ in 0..2 {
+            g.players.get_mut(&1).unwrap().control.action = Some(Action::Cycle);
+            g.specialists();
+        }
+        enemy(&mut g, 2020.);
+        g
+    }
+
+    let mut outcomes = vec![];
+    for (learned, agents) in [(false, 1), (true, 1), (true, 2)] {
+        let mut g = escort(learned, agents);
+        g.spatial.rebuild(&g.enemies);
+        g.players.get_mut(&2).unwrap().fire = true;
+        g.tick = 2;
+        g.army_support();
+        g.before_combat();
+        g.abilities();
+        assert_eq!(g.bullets.iter().filter(|b| b.owner == 2).count(), 1);
+        for t in 2..18 {
+            g.tick = t;
+            g.projectiles();
+        }
+        outcomes.push(10000. - g.enemies[0].hp);
+        g = escort(learned, agents);
+        for t in 2..39 {
+            g.tick = t;
+            g.specialists();
+        }
+        let expected = 12. * agents as f32 * if learned { 1.3 } else { 1. };
+        assert!((10000. - g.enemies[0].hp - expected).abs() < 0.003);
+    }
+    assert!(outcomes[0] > 0.);
+    assert!((outcomes[1] - outcomes[0] * 1.3).abs() < 0.003);
+    assert_eq!(outcomes[1], outcomes[2]);
+}
+
+#[test]
+fn army_mass_swap_preserves_orders_and_real_five_second_damage_window() {
+    for learned in [false, true] {
+        let mut g = fixture(3);
+        g.map.rects.clear();
+        if learned {
+            give(&mut g, "orchestrator.boss.013", 1);
+        }
+        place(&mut g, 0, 100.);
+        place(&mut g, 0, 300.);
+        let first = g.field.units[0].id;
+        let second = g.field.units[1].id;
+        let old_second = g.field.units[1].x;
+        let order = g.players[&1].kit.order;
+        g.players.get_mut(&1).unwrap().control.cursor = 100.;
+        g.tick = 2;
+        g.players.get_mut(&1).unwrap().shift = true;
+        g.specialists();
+        let pos = g.players[&1].x;
+        assert_eq!(g.players[&1].kit.order, order);
+        assert!((pos - 1900.).abs() < 5.);
+        let u = g.field.units.iter().find(|u| u.id == second).unwrap();
+        assert!((u.x - if learned { pos } else { old_second }).abs() < 5.);
+        assert_eq!(g.field.units.len(), 2);
+        g.field.units.retain(|u| u.id == first);
+        g.field.units[0].x = pos + 65.;
+        let target = pos + 125.;
+        enemy(&mut g, target);
+        g.tick = 3;
+        g.specialists();
+        finish_volley(&mut g);
+        assert_eq!(g.enemies[0].hp, if learned { 9976. } else { 9988. });
+        let hp = g.enemies[0].hp;
+        g.tick = 2 + 5 * HZ;
+        for _ in 0..HZ {
+            g.specialists();
+            if g.enemies[0].hp < hp {
+                break;
+            }
+            g.tick += 1;
+        }
+        assert_eq!(hp - g.enemies[0].hp, 12.);
+    }
+}
+
+#[test]
+fn army_absolute_control_doubles_support_and_attacks_only_while_active() {
+    for learned in [false, true] {
+        let mut g = fixture(3);
+        g.map.rects.clear();
+        give(&mut g, "orchestrator.wave.022", 1);
+        if learned {
+            give(&mut g, "orchestrator.boss.015", 1);
+        }
+        place(&mut g, 0, 100.);
+        g.tick = 2;
+        g.players.get_mut(&1).unwrap().secondary = true;
+        g.specialists();
+        // Keep one regular agent to measure its cadence, without counting the
+        // actual temporary escorts of the ordinary secondary.
+        g.field.units.retain(|u| u.until == 0);
+        assert_eq!(g.field.units.len(), 1);
+        enemy(&mut g, 1960.);
+        g.tick = HZ;
+        g.players.get_mut(&1).unwrap().hp = 30.;
+        g.army_support();
+        assert_eq!(g.players[&1].hp, if learned { 38. } else { 34. });
+        g.specialists();
+        finish_volley(&mut g);
+        assert_eq!(g.enemies[0].hp, if learned { 9976. } else { 9988. });
+        let hp = g.enemies[0].hp;
+        g.tick = g.players[&1].kit.active;
+        g.players.get_mut(&1).unwrap().hp = 30.;
+        // The next whole-second support pulse is outside the active window.
+        g.tick = g.tick.div_ceil(HZ) * HZ;
+        g.army_support();
+        assert_eq!(g.players[&1].hp, 34.);
+        for _ in 0..HZ {
+            g.specialists();
+            if g.enemies[0].hp < hp {
+                break;
+            }
+            g.tick += 1;
+        }
+        assert_eq!(hp - g.enemies[0].hp, 12.);
+    }
+}
+
+#[test]
+fn army_superagent_deals_threefold_damage_and_each_personal_helper_tracks_its_player() {
+    for learned in [false, true] {
+        let mut g = fixture(3);
+        g.map.rects.clear();
+        if learned {
+            give(&mut g, "orchestrator.boss.010", 1);
+        }
+        place(&mut g, 0, 100.);
+        // All bodies get the same unobstructed shot at the same target.
+        for u in &mut g.field.units {
+            [u.x, u.y] = [1900., 2050.];
+        }
+        enemy(&mut g, 1960.);
+        g.tick += 1;
+        g.specialists();
+        finish_volley(&mut g);
+        assert_eq!(g.enemies[0].hp, if learned { 9952. } else { 9988. });
+
+        let mut g = army_module_fixture("orchestrator.wave.022", 0);
+        if learned {
+            give(&mut g, "orchestrator.boss.011", 1);
+        }
+        g.tick += 1;
+        g.specialists();
+        let mut escorts: Vec<_> = g
+            .field
+            .units
+            .iter()
+            .filter_map(|u| serde_json::to_value(u).unwrap()["escort"].as_u64())
+            .collect();
+        escorts.sort_unstable();
+        assert_eq!(escorts, if learned { vec![1, 2] } else { vec![] });
+    }
+}
