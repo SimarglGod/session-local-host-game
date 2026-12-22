@@ -2041,6 +2041,156 @@ mod tests {
     }
 
     #[test]
+    fn pusher_shift_kick_duration_barrier_and_persistence_drive_real_movement() {
+        let cases = [
+            (0, false, false),
+            (1, false, false),
+            (3, true, false),
+            (5, true, true),
+        ];
+        for (rank, extra, persist) in cases {
+            let mut g = crate::game::tests::room("campus", Mode::Sandbox, 7);
+            g.enemies.clear();
+            g.map.rects.clear();
+            for id in [58, 59, 60] {
+                if rank > 0 {
+                    let key = format!("pusher.wave.{id:03}");
+                    g.lab_level(1, 7, &key, rank, false).unwrap();
+                }
+            }
+            if extra {
+                g.lab_level(1, 7, "pusher.wave.001", 2, false).unwrap();
+                g.lab_level(1, 7, "pusher.wave.063", 1, false).unwrap();
+            }
+            if persist {
+                g.lab_level(1, 7, "pusher.wave.064", 1, false).unwrap();
+            }
+            let p = g.players.get_mut(&7).unwrap();
+            p.x = 1800.;
+            p.y = 2050.;
+            p.angle = 0.;
+            p.shift = true;
+            p.control.press = true;
+            g.tick = 1;
+            g.pusher();
+            let p = g.players.get_mut(&7).unwrap();
+            p.control.press = false;
+            let kick = 7. * (1. + 0.25 * rank as f32) * if extra { 3. } else { 1. };
+            assert_eq!(p.control.kick, [-kick, 0.]);
+            assert_eq!(p.boost_until, 1 + (3 + rank) * HZ);
+            let due = p.boost_until;
+            assert_eq!(p.protection.shield, 30. * rank as f32);
+            g.tick = 2;
+            g.abilities();
+            let p = &g.players[&7];
+            let wanted = kick.min(3. * SPEED[6] / HZ as f32);
+            assert!((1800. - p.x - wanted).abs() < 0.001);
+            let remaining = kick * if persist { 1. } else { 0.96 };
+            assert!((p.control.kick[0] + remaining).abs() < 0.001);
+            g.tick = due;
+            g.abilities();
+            assert_eq!(g.players[&7].control.kick, [0., 0.]);
+        }
+    }
+
+    #[test]
+    fn pusher_motion_power_scales_actual_hits_and_interception_reflects_or_heals() {
+        for (learned, kick) in [(false, 0.), (true, 0.), (true, 5.5), (true, 12.)] {
+            let mut g = crate::game::tests::room("campus", Mode::Sandbox, 7);
+            g.enemies.clear();
+            g.map.rects.clear();
+            if learned {
+                g.lab_level(1, 7, "pusher.wave.065", 1, false).unwrap();
+            }
+            let p = g.players.get_mut(&7).unwrap();
+            p.x = 1800.;
+            p.y = 2050.;
+            p.angle = 0.;
+            p.control.kick = [-kick, 0.];
+            p.boost_until = HZ;
+            p.control.press = true;
+            g.spawn("reptiloid", [1810., 2050.]).unwrap();
+            g.enemies[0].hp = 10000.;
+            g.tick = 1;
+            g.pusher();
+            let expected = 40. * if learned { 1. + (kick / 11.).min(1.) } else { 1. };
+            assert_eq!(10000. - g.enemies[0].hp, expected);
+        }
+
+        for (rank, open, reflect, heal, shift) in [
+            (0, false, false, false, false),
+            (0, true, false, false, false),
+            (1, true, false, false, false),
+            (3, true, true, false, false),
+            (5, true, false, true, false),
+            (0, false, false, false, true),
+        ] {
+            let mut g = crate::game::tests::room("campus", Mode::Sandbox, 7);
+            g.enemies.clear();
+            g.map.rects.clear();
+            if open {
+                g.lab_level(1, 7, "pusher.wave.066", 1, false).unwrap();
+            }
+            if rank > 0 {
+                g.lab_level(1, 7, "pusher.wave.067", rank, false).unwrap();
+            }
+            if reflect {
+                g.lab_level(1, 7, "pusher.wave.068", 1, false).unwrap();
+            }
+            if heal {
+                g.lab_level(1, 7, "pusher.wave.069", 1, false).unwrap();
+            }
+            if shift {
+                g.lab_level(1, 7, "pusher.wave.061", 1, false).unwrap();
+            }
+            let p = g.players.get_mut(&7).unwrap();
+            p.max_hp = 10000;
+            p.hp = 10.;
+            p.boost_until = if shift { HZ } else { 0 };
+            for i in 0..1000 {
+                g.bullets.push(Bullet {
+                    id: 10000 + i,
+                    owner: 999,
+                    kind: "hostile",
+                    x: 2005.,
+                    y: 2050.,
+                    r: 4.,
+                    vx: -100.,
+                    vy: 0.,
+                    expires: HZ,
+                    flight: Default::default(),
+                    ignore: None,
+                });
+            }
+            g.tick = 1;
+            let w = Front::new(9999, 7, [2000., 2050.], 0., 1, 40.);
+            g.field.fronts.push(w);
+            g.pusher();
+            let remaining = g.bullets.iter().filter(|b| b.kind == "hostile").count();
+            let removed = 1000 - remaining;
+            if shift {
+                assert_eq!(removed, 1000);
+            } else if open {
+                let chance = 0.25 + 0.1 * rank as f32;
+                assert!((removed as f32 / 1000. - chance).abs() < 0.05);
+            } else {
+                assert_eq!(removed, 0);
+            }
+            let reflected = g.bullets.iter().filter(|b| b.kind == "reflected").count();
+            assert_eq!(reflected, if reflect || shift { removed } else { 0 });
+            assert!(g.bullets.iter().filter(|b| b.kind == "reflected").all(|b| {
+                b.owner == 7 && b.vx == 100. && b.flight.power == 4.
+            }));
+            let expected_hp = 10. + if heal { 2. * removed as f32 } else { 0. };
+            assert_eq!(g.players[&7].hp, expected_hp);
+            g.tick = 2;
+            g.pusher();
+            let survivors = g.bullets.iter().filter(|b| b.kind == "hostile").count();
+            assert_eq!(survivors, remaining);
+        }
+    }
+
+    #[test]
     fn pusher_wave_cards_schedule_each_extra_front_for_one_charge() {
         let cases = [
             ("pusher.wave.001", 1),
