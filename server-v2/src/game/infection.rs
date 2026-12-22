@@ -1,5 +1,6 @@
 //! Independent, finite game effects. The snapshot contains only counts per target.
 use super::*;
+use rand::Rng;
 use std::collections::{BTreeMap, BTreeSet};
 
 pub(super) fn controlled(e: &Enemy, tick: u32) -> bool {
@@ -18,6 +19,12 @@ pub(super) struct Outbreak {
     replicate: bool,
 }
 impl Outbreak {
+    pub(super) fn count(owner: &Player, rng: &mut StdRng) -> u32 {
+        let strain = u32::from(
+            rng.random_range(0..100) < 20 * owner.level("patcher.wave.061"),
+        );
+        (1 + strain) * (1 + 2 * owner.level("patcher.wave.065"))
+    }
     fn new(owner: &Player, now: u32, e: &Enemy, power: f32, replicate: bool) -> Self {
         Self {
             owner: owner.id,
@@ -232,6 +239,172 @@ mod tests {
             g.tick = tick;
             g.patcher();
             g.players.get_mut(&8).unwrap().control.press = false;
+        }
+    }
+
+    fn card(g: &mut Game, id: u32, rank: u32) {
+        if rank > 0 {
+            g.lab_level(1, 8, &format!("patcher.wave.{id:03}"), rank, false)
+                .unwrap();
+        }
+    }
+
+    fn fire_at(g: &mut Game, start: u32) {
+        let p = g.players.get_mut(&8).unwrap();
+        (p.x, p.y, p.angle) = (1800., 2050., 0.);
+        p.ammo = 30;
+        p.reload = 0;
+        p.control.press = true;
+        for tick in start..start + 24 {
+            g.tick = tick;
+            g.patcher();
+            g.players.get_mut(&8).unwrap().control.press = false;
+        }
+    }
+
+    #[test]
+    fn patcher_wave_fifth_every_and_experimental_syringes_create_independent_real_outbreaks() {
+        for (fifth, every, experimental) in [
+            (false, false, false),
+            (true, false, false),
+            (false, true, false),
+            (false, false, true),
+            (true, true, true),
+        ] {
+            let mut g = scene(&[1900.]);
+            g.map.rects.clear();
+            card(&mut g, 53, u32::from(fifth));
+            card(&mut g, 54, u32::from(every));
+            card(&mut g, 55, u32::from(experimental));
+            for shot in 1..=10 {
+                g.enemies[0].hp = 10000.;
+                let start = 1 + (shot - 1) * HZ;
+                // The card is conditional on the real active experimental mode.
+                g.players.get_mut(&8).unwrap().kit.active = if experimental && shot % 2 == 0 {
+                    start + HZ
+                } else {
+                    0
+                };
+                fire_at(&mut g, start);
+                let count = usize::from(every)
+                    + usize::from(fifth && shot % 5 == 0)
+                    + usize::from(experimental && shot % 2 == 0);
+                assert_eq!(g.field.outbreaks.len(), count, "shot {shot}");
+                assert!((10000. - g.enemies[0].hp - 9. - 2. * count as f32).abs() < 0.001);
+                assert!(g.field.outbreaks.iter().all(|v| v.seen.len() == 1));
+                g.field.outbreaks.clear();
+            }
+        }
+    }
+
+    #[test]
+    fn patcher_wave_extra_strain_probability_multiplies_actual_independent_viruses() {
+        for rank in [0, 1, 3, 5] {
+            for multiple in [false, true] {
+                let mut g = scene(&[1900.]);
+                g.map.rects.clear();
+                card(&mut g, 54, 1);
+                card(&mut g, 61, rank);
+                card(&mut g, 65, u32::from(multiple));
+                let base = if multiple { 3 } else { 1 };
+                let mut extra = 0;
+                for k in 0..400 {
+                    g.enemies[0].hp = 10000.;
+                    fire_at(&mut g, 1 + k * HZ);
+                    let count = g.field.outbreaks.len();
+                    assert!(count == base || count == 2 * base);
+                    assert_eq!(10000. - g.enemies[0].hp, 9. + 2. * count as f32);
+                    extra += u32::from(count == 2 * base);
+                    g.field.outbreaks.clear();
+                }
+                assert!(extra.abs_diff(80 * rank) <= if rank == 0 || rank == 5 { 0 } else { 32 });
+            }
+        }
+    }
+
+    #[test]
+    fn patcher_wave_infected_aerosol_launches_once_per_cloud_and_target() {
+        for learned in [false, true] {
+            let mut g = scene(&[1900., 1900.]);
+            g.map.rects.clear();
+            g.enemies[1].y = 2110.;
+            card(&mut g, 43, 1);
+            card(&mut g, 56, u32::from(learned));
+            fire_at(&mut g, 1);
+            assert_eq!(g.field.outbreaks.len(), if learned { 2 } else { 0 });
+            let expected = if learned { 1.2 } else { 0. };
+            assert!((10000. - g.enemies[0].hp - 9. - expected).abs() < 0.002);
+            assert!((10000. - g.enemies[1].hp - expected).abs() < 0.002);
+            for t in 25..=4 * HZ {
+                g.tick = t;
+                g.patcher();
+                assert_eq!(g.field.outbreaks.len(), if learned { 2 } else { 0 });
+            }
+            assert!(g.field.clouds.is_empty());
+            assert!((10000. - g.enemies[1].hp - expected).abs() < 0.002);
+        }
+    }
+
+    #[test]
+    fn patcher_wave_virus_damage_range_cadence_and_lifetime_are_actual() {
+        for rank in [0, 1, 3, 5] {
+            let mut g = scene(&[1900., 2060.]);
+            g.map.rects.clear();
+            card(&mut g, 54, 1);
+            for id in [57, 58, 59, 60] {
+                card(&mut g, id, rank);
+            }
+            let p = g.players.get_mut(&8).unwrap();
+            (p.x, p.y, p.angle) = (1800., 2050., 0.);
+            let mut first = None;
+            let mut second = None;
+            let mut end = None;
+            for t in 1..=10 * HZ {
+                g.tick = t;
+                g.players.get_mut(&8).unwrap().control.press = t == 1;
+                g.patcher();
+                g.spread();
+                if first.is_none() && !g.field.outbreaks.is_empty() {
+                    first = Some(t);
+                }
+                if second.is_none() && g.enemies[1].hp < 10000. {
+                    second = Some(t);
+                }
+                if first.is_some() && end.is_none() && g.field.outbreaks.is_empty() {
+                    end = Some(t);
+                }
+            }
+            let first = first.unwrap();
+            let power = 2. * (1. + 0.2 * rank as f32);
+            assert!((10000. - g.enemies[0].hp - 9. - power).abs() < 0.002);
+            assert_eq!(end, Some(first + (4 + rank) * HZ));
+            if rank == 0 {
+                assert!(second.is_none());
+                assert_eq!(g.enemies[1].hp, 10000.);
+            } else {
+                let delay = (0.15 * HZ as f64 / (1. + 0.25 * rank as f64)).ceil() as u32;
+                assert_eq!(second, Some(first + delay));
+                assert!((10000. - g.enemies[1].hp - power).abs() < 0.002);
+            }
+        }
+    }
+
+    #[test]
+    fn patcher_wave_mass_transmission_hits_more_actual_distinct_targets_each_pulse() {
+        for rank in [0, 1, 3, 7] {
+            let mut g = scene(&[1900., 1910., 1920., 1930., 1940., 1950., 1960., 1970., 1980., 1990.]);
+            g.map.rects.clear();
+            card(&mut g, 54, 1);
+            card(&mut g, 62, rank);
+            fire_at(&mut g, 1);
+            let start = g.field.outbreaks[0].end - 4 * HZ;
+            g.tick = start + (0.15 * HZ as f64).ceil() as u32;
+            g.spread();
+            let count = g.enemies[1..].iter().filter(|e| e.hp < 10000.).count();
+            assert_eq!(count, (2 + rank).min(9) as usize);
+            assert!(g.enemies[1..=count].iter().all(|e| e.hp == 9998.));
+            g.spread();
+            assert_eq!(g.enemies[1..].iter().filter(|e| e.hp < 10000.).count(), count);
         }
     }
 

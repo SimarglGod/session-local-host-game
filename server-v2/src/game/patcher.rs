@@ -618,11 +618,7 @@ impl Game {
                     ) + u32::from(s.fifth) * src.level("patcher.wave.053")
                         + u32::from(s.experimental) * src.level("patcher.wave.055");
                     for _ in 0..n {
-                        let count = 1
-                            + 2 * src.level("patcher.wave.065")
-                            + u32::from(
-                                self.rng.random_range(0..100) < 20 * src.level("patcher.wave.061"),
-                            );
+                        let count = infection::Outbreak::count(src, &mut self.rng);
                         for _ in 0..count {
                             seeds.push(infection::Outbreak::launch(
                                 src,
@@ -725,13 +721,15 @@ impl Game {
                 e.drug(src, now, c.dose);
                 if !c.spray && src.skill(56) > 0 && !c.seen.contains(&e.id) {
                     c.seen.push(e.id);
-                    seeds.push(infection::Outbreak::launch(
-                        src,
-                        now,
-                        e,
-                        &mut self.journal,
-                        c.dose,
-                    ));
+                    for _ in 0..infection::Outbreak::count(src, &mut self.rng) {
+                        seeds.push(infection::Outbreak::launch(
+                            src,
+                            now,
+                            e,
+                            &mut self.journal,
+                            c.dose,
+                        ));
+                    }
                 }
             }
             if c.spray || src.skill(46) > 0 {
@@ -1685,6 +1683,70 @@ mod tests {
             assert!((g.players[&1].hp - 20. - 4. * dose).abs() < 0.001);
             assert!((g.players[&1].stats.tonic.damage - 0.1 * dose).abs() < 0.001);
             assert!((1000. - g.enemies[0].hp - 9. * (1. + 0.1 * dose)).abs() < 0.001);
+        }
+    }
+
+    #[test]
+    fn patcher_wave_repeated_real_injections_stack_to_rank_cap_then_expire() {
+        for rank in [0, 1, 3, 5] {
+            let mut g = patcher_fixture();
+            patcher_card(&mut g, 10, 1);
+            patcher_card(&mut g, 27, 1);
+            patcher_card(&mut g, 51, rank);
+            let ally = g.players.get_mut(&1).unwrap();
+            ally.x = 1850.;
+            ally.y = 2050.;
+            let base_armor = ally.armor();
+            drug_target(&mut g, "reptiloid");
+            for k in 0..13 {
+                let t = 1 + k * HZ;
+                g.enemies[0].hp = 1000.;
+                injection(&mut g, t);
+                let stack = k.min(2 * rank) as f32;
+                let amp = 1. + 0.1 * stack;
+                assert!((g.players[&1].armor() - base_armor - 6. * amp).abs() < 0.001);
+                assert!((1000. - g.enemies[0].hp - 9. * (1. + 0.1 * amp)).abs() < 0.001);
+            }
+            let t = 20 * HZ;
+            g.players.get_mut(&1).unwrap().expire_drugs(t);
+            assert_eq!(g.players[&1].armor(), base_armor);
+            g.enemies[0].hp = 1000.;
+            injection(&mut g, t);
+            assert!((g.players[&1].armor() - base_armor - 6.).abs() < 0.001);
+            assert!((1000. - g.enemies[0].hp - 9.9).abs() < 0.001);
+        }
+    }
+
+    #[test]
+    fn patcher_wave_rapid_real_injections_extend_positive_and_negative_deadlines() {
+        for learned in [false, true] {
+            let mut g = patcher_fixture();
+            patcher_card(&mut g, 10, 1);
+            patcher_card(&mut g, 27, 1);
+            patcher_card(&mut g, 52, u32::from(learned));
+            let ally = g.players.get_mut(&1).unwrap();
+            ally.x = 1850.;
+            ally.y = 2050.;
+            drug_target(&mut g, "reptiloid");
+            let mut positive = Vec::new();
+            let mut negative = Vec::new();
+            for t in 1..=64 {
+                g.tick = t;
+                g.players.get_mut(&8).unwrap().control.press = (t - 1) % 16 == 0;
+                g.patcher();
+                let end = g.players[&1].stats.tonic.expires[2];
+                if end > 0 && positive.last() != Some(&end) {
+                    positive.push(end);
+                }
+                let end = g.enemies[0].condition.until;
+                if end > 0 && negative.last() != Some(&end) {
+                    negative.push(end);
+                }
+            }
+            for deadlines in [positive, negative] {
+                assert_eq!(deadlines.len(), 4);
+                assert!(deadlines.windows(2).all(|d| d[1] - d[0] == if learned { HZ / 2 } else { 16 }));
+            }
         }
     }
 
