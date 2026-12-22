@@ -751,3 +751,54 @@ fn offline_opening_period_preserves_roster_budget_and_live_defaults() {
         assert_eq!(live.run.total, slow.run.total);
     }
 }
+
+#[test]
+fn offline_opening_party_count_is_fixed_by_party_and_preserves_live_budget() {
+    fn start(size: u32, scaled: bool) -> Game {
+        let mut g = Game::default();
+        assert_eq!(
+            g.set_offline_opening_party_count(true),
+            Err("not_offline_lobby")
+        );
+        g.set_offline_campaign_seed(211).unwrap();
+        g.set_offline_opening_party_count(scaled).unwrap();
+        for id in 1..=size {
+            g.join(id).unwrap();
+        }
+        g.command(
+            1,
+            g.session,
+            Configure {
+                map: "twin".into(),
+                mode: Mode::Campaign,
+            },
+        )
+        .unwrap();
+        g.command(1, g.session, Difficulty { value: 1 }).unwrap();
+        for id in 1..=size {
+            g.command(
+                id,
+                g.session,
+                Select {
+                    class: CLASSES[id as usize - 1].into(),
+                },
+            )
+            .unwrap();
+            g.command(id, g.session, Ready { value: true }).unwrap();
+        }
+        g.command(1, g.session, Start).unwrap();
+        assert!(g.set_offline_opening_party_count(false).is_err());
+        g
+    }
+    for (size, count) in [(1, 21), (2, 34), (4, 53), (8, 78)] {
+        let live = start(size, false);
+        let scaled = start(size, true);
+        assert_eq!(live.run.remaining, 78);
+        assert_eq!(scaled.run.remaining, count);
+        assert_eq!(live.run.budget, 150);
+        assert_eq!(scaled.run.budget, 150);
+        if size == 8 {
+            assert_eq!(live.packet(), scaled.packet());
+        }
+    }
+}

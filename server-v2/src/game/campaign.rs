@@ -82,9 +82,25 @@ impl Game {
                 .filter(|(_, t)| !t.boss && (self.mode == Mode::Endless || t.fam <= stage))
                 .map(|(i, _)| i)
                 .collect();
+            let party = self.players.len().clamp(1, 8) as f32;
+            // Geometric mean between linear enemy count per player and
+            // equal total enemy HP per player, using the existing HP scale.
+            // No current DPS/health measurement or adaptive difficulty.
+            let count_scale = if self.offline_calibration
+                && self.offline_opening_party_count
+                && self.mode == Mode::Campaign
+                && stage == 0
+            {
+                let hp = balance().extra_player;
+                party / 8. * ((1. + 7. * hp) / (1. + (party - 1.) * hp)).sqrt()
+            } else {
+                1.
+            };
             let count = (balance().counts[stage.min(8)][slot] as f32
-                * balance().scale[self.run.difficulty as usize][0])
-                .round() as usize;
+                * balance().scale[self.run.difficulty as usize][0]
+                * count_scale)
+                .round()
+                .max(1.) as usize;
             for _ in 0..count {
                 self.run
                     .pending

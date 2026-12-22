@@ -472,3 +472,40 @@ jobs:
           name: Session-v2-Opening-${{ matrix.seed }}-${{ matrix.period }}
           path: ${{ runner.temp }}/opening-audit/*.json
           if-no-files-found: error
+
+  opening-party-count:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[opening-count]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [211, 419]
+    env:
+      RUSTUP_TOOLCHAIN: '1.94.0-x86_64-unknown-linux-gnu'
+      SESSION_AUDIT_SEED: ${{ matrix.seed }}
+      SESSION_AUDIT_MAP: twin
+      SESSION_AUDIT_MAX_SECONDS: '240'
+      SESSION_AUDIT_OBJECTIVES: '1'
+      SESSION_AUDIT_DIAGNOSTICS: '1'
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+      - name: Compare fixed roster scaling with the same executable
+        run: |
+          mkdir -p "$RUNNER_TEMP/party-count"
+          for scaled in 0 1; do
+            for difficulty in normal hard; do
+              for party in 1 2 4 8; do
+                SESSION_AUDIT_PARTY_COUNT="$scaled" SESSION_AUDIT_DIFFICULTY="$difficulty" SESSION_AUDIT_PARTY="$party" cargo run --manifest-path server-v2/Cargo.toml --release --locked --example audit_teams -- "$RUNNER_TEMP/party-count/$scaled-$difficulty-$party.json"
+              done
+            done
+          done
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        if: always()
+        with:
+          name: Session-v2-Party-Count-${{ matrix.seed }}
+          path: ${{ runner.temp }}/party-count/*.json
+          if-no-files-found: error

@@ -700,6 +700,10 @@ fn campaign(
         s.parse().expect("invalid opening deployment period")
     });
     g.set_offline_opening_spawn_period(opening_period).unwrap();
+    g.set_offline_opening_party_count(
+        std::env::var("SESSION_AUDIT_PARTY_COUNT").as_deref() == Ok("1"),
+    )
+    .unwrap();
     for id in 1..=size as u32 {
         g.join(id).unwrap();
     }
@@ -1193,6 +1197,7 @@ fn main() {
         s.parse().expect("invalid opening deployment period")
     });
     let report = json!({"seed":seed,"policy":policy_name,"party_order":party,"hz":HZ,
-        "offline_opening_spawn_period":opening_period,"runs":rows});
+        "offline_opening_spawn_period":opening_period,
+        "offline_opening_party_count":std::env::var("SESSION_AUDIT_PARTY_COUNT").as_deref()==Ok("1"),"runs":rows});
     std::fs::write(path, serde_json::to_string_pretty(&report).unwrap() + "\n").unwrap();
 }

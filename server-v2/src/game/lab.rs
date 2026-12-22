@@ -57,6 +57,16 @@ impl Game {
         Ok(())
     }
 
+    /// Comparison only; the live campaign keeps its current roster until
+    /// small-party pressure and full-run cadence have been measured.
+    pub fn set_offline_opening_party_count(&mut self, enabled: bool) -> Result<()> {
+        if !self.offline_calibration || self.phase != "lobby" {
+            return Err("not_offline_lobby");
+        }
+        self.offline_opening_party_count = enabled;
+        Ok(())
+    }
+
     /// Optional exact objective-hit accounting for the offline campaign survey.
     /// Sources are recorded at creation, not reconstructed from sampled frames.
     pub fn start_offline_objective_trace(&mut self) {
