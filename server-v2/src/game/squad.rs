@@ -648,5 +648,4 @@ mod contact_tests {
             }
         }
     }
-
 }

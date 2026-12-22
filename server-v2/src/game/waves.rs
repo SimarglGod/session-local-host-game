@@ -263,12 +263,10 @@ impl Game {
                 continue;
             }
             if dist <= e.r + o.r
-                && self.map.beam_length(
-                    [e.x, e.y],
-                    (o.y - e.y).atan2(o.x - e.x),
-                    dist,
-                    1.,
-                ) >= dist
+                && self
+                    .map
+                    .beam_length([e.x, e.y], (o.y - e.y).atan2(o.x - e.x), dist, 1.)
+                    >= dist
             {
                 if self.tick % e.condition.interval(self.tick, HZ) == 0 {
                     self.journal.damage_objective(
