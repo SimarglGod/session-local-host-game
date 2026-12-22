@@ -178,7 +178,7 @@ impl Stream {
                     e.x,
                     e.y,
                     e.hp,
-                    e.protection.shield,
+                    e.protection.total_shield(),
                     e.protection.immune_until,
                 ));
             }

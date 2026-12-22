@@ -309,30 +309,37 @@ impl Impacts<'_> {
         // The general offense bonus is applied inside armored_hit. The rocket
         // keeps its compatible missile effects, but the controlled attacker
         // gets only the share granted by Command Inheritance, even on retarget.
-        let inherited_offense = if b.flight.controlled_missile {
-            0.5 * p.skill(52) as f32
-        } else {
-            1.
-        };
-        target.armored_hit_shared(
-            self.now,
-            p.id,
-            damage,
-            if spam { 0.08 * p.skill(20) as f32 } else { 0. },
-            (
-                if b.homing() {
-                    0.5 * p.skill(13) as f32
-                } else if spam {
-                    0.2 * p.skill(19) as f32
-                } else {
-                    0.
-                },
-                b.kind,
-                b.id,
-            ),
-            inherited_offense,
-            self.log,
+        let origin = (
+            if b.homing() {
+                0.5 * p.skill(13) as f32
+            } else if spam {
+                0.2 * p.skill(19) as f32
+            } else {
+                0.
+            },
+            b.kind,
+            b.id,
         );
+        if b.flight.controlled_missile {
+            target.armored_hit_controlled(
+                self.now,
+                p,
+                damage,
+                origin,
+                b.flight.controlled_local,
+                self.log,
+            );
+        } else {
+            target.armored_hit_shared(
+                self.now,
+                p.id,
+                damage,
+                if spam { 0.08 * p.skill(20) as f32 } else { 0. },
+                origin,
+                1.,
+                self.log,
+            );
+        }
         // Only a primary bullet can create fragments. They are processed next tick.
         if b.kind == "bullet" && p.legend(3) > 0 && b.flight.generation < 2 {
             let generation = b.flight.generation + 1;

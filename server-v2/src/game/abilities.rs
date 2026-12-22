@@ -143,6 +143,36 @@ impl Enemy {
         };
         self.armored_hit_power(now, p.id, damage, penetration, origin, 1., power, log);
     }
+    pub(super) fn armored_hit_controlled(
+        &mut self,
+        now: u32,
+        p: &Player,
+        damage: f32,
+        origin: (f32, &str, u32),
+        local: (f32, f32),
+        log: &mut Journal,
+    ) {
+        let (aura, tonic) = local;
+        let inherited = 0.5 * p.skill(52) as f32;
+        let power = ((aura > 0. || tonic > 0.) && log.power.contains_key(&p.id)).then(|| {
+            p.offense_for(
+                log.early,
+                if aura > 0. { 0. } else { p.stats.aura.damage },
+                if tonic > 0. { 0. } else { p.stats.tonic.damage },
+            )
+        });
+        self.armored_hit_power(
+            now,
+            p.id,
+            damage * (1. + aura) * (1. + tonic),
+            0.,
+            origin,
+            inherited,
+            power,
+            log,
+        );
+    }
+
     fn armored_hit_power(
         &mut self,
         now: u32,
@@ -188,11 +218,21 @@ impl Enemy {
         } else {
             damage
         };
-        let armor = (armor - self.condition.plasma_armor - self.condition.laser).max(0.)
+        let support_armor = if infection::controlled(self, now) {
+            self.signal
+                .support
+                .as_ref()
+                .map_or(0., |s| s.aura.armor + s.clinic.armor(now))
+        } else {
+            0.
+        };
+        let armor = (armor + support_armor - self.condition.plasma_armor - self.condition.laser)
+            .max(0.)
             * (1. - self.condition.heat_armor.clamp(0., 1.))
             * (1. - penetration.clamp(0., 1.))
             * self.condition.armor(now);
-        let before = self.protection.shield;
+        let before = self.protection.total_shield();
+        let local_before = self.protection.ally_shield;
         let hp = self.hp;
         let resistance = match self.art {
             "resistor" => profiles::resistor().2,
@@ -215,8 +255,20 @@ impl Enemy {
                 .max(0.)
                 .min((before * (1. + armor / 100.) - base).max(0.));
         let amount = self.protection.damage(&mut self.hp, now, effective, armor);
+        let spent = local_before - self.protection.ally_shield;
+        if spent > 0.
+            && let Some(s) = &mut self.signal.support
+        {
+            s.barriers.spend(&mut self.protection.ally_shield, spent);
+            for (source, amount) in s.barriers.take_spent() {
+                log.credit_shield(source, self.signal.owner, self.id, "controlled", amount);
+            }
+            if self.protection.ally_shield == 0. {
+                s.clinic.shield_broken(now);
+            }
+        }
         if log.trace.is_some() {
-            log.detail(json!({"tick":now,"owner":owner,"attack":attack,"executor":executor,"target":self.id,"kind":"impact","raw":raw,"modified":base,"resistance":resistance,"shield_before":before,"armor":armor,"penetration":penetration,"shield_bonus":bonus,"shield":before-self.protection.shield,"hp":hp-self.hp}));
+            log.detail(json!({"tick":now,"owner":owner,"attack":attack,"executor":executor,"target":self.id,"kind":"impact","raw":raw,"modified":base,"resistance":resistance,"shield_before":before,"armor":armor,"penetration":penetration,"shield_bonus":bonus,"shield":before-self.protection.total_shield(),"hp":hp-self.hp}));
         }
         if amount <= 0. {
             return;

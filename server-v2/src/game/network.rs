@@ -36,6 +36,8 @@ pub(super) struct Signal {
     pub next: u32,
     pub shock: u32,
     pub no_spawn: bool,
+    pub owner: u32,
+    pub support: Option<Box<patcher::ControlledClinic>>,
 }
 #[derive(Serialize)]
 pub(super) struct Field {
@@ -229,6 +231,11 @@ impl Player {
     }
 }
 fn take(e: &mut Enemy, p: &Player, now: u32) {
+    if e.signal.until <= now || e.signal.owner != p.id {
+        e.signal.support = None;
+        e.protection.ally_shield = 0.;
+    }
+    e.signal.owner = p.id;
     e.signal.until = now + (3 + p.skill(46)) * HZ / if e.elite { 2 } else { 1 };
 }
 pub(super) fn control(enemies: &mut [Enemy], i: usize, p: &Player, now: u32) {
@@ -493,7 +500,14 @@ impl Game {
             if e.signal.next > now {
                 continue;
             }
-            e.signal.next = now + (HZ as f32 / (1. + 0.25 * p.skill(49) as f32)).ceil() as u32;
+            let (aura, tonic) = e.signal.support.as_ref().map_or((0., 0.), |s| {
+                (s.aura.damage, s.clinic.tonic.damage)
+            });
+            let rate = e.signal.support.as_ref().map_or(0., |s| {
+                s.aura.rate + s.clinic.tonic.rate
+            });
+            e.signal.next = now
+                + (HZ as f32 / (1. + 0.25 * p.skill(49) as f32 + rate)).ceil() as u32;
             let Some(j) = arsenal::nearest(&self.enemies, now, pos, 720., &team) else {
                 continue;
             };
@@ -517,14 +531,14 @@ impl Game {
                 let shot = self.bullets.last_mut().expect("missile appended");
                 shot.ignore = Some(source);
                 shot.flight.controlled_missile = true;
+                shot.flight.controlled_local = (aura, tonic);
             } else {
-                t.armored_hit_shared(
+                t.armored_hit_controlled(
                     now,
-                    p.id,
+                    p,
                     power,
-                    0.,
                     (0., "controlled", source),
-                    0.5 * p.skill(52) as f32,
+                    (aura, tonic),
                     &mut self.journal,
                 );
                 f.lines.push(Line {

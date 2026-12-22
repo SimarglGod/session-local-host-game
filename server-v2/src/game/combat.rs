@@ -1,26 +1,43 @@
 use super::{Game, HZ, Player};
-use serde::Serialize;
+use serde::{Serialize, Serializer, ser::SerializeStruct};
 
 pub(super) const REVIVE: u32 = HZ * 5 / 2;
 pub(super) const REACH: f32 = 70.;
 
-#[derive(Default, Serialize)]
+#[derive(Default)]
 pub struct Protection {
     pub shield: f32,
     pub immune_until: u32,
+    // Temporary allied reserve, separate from a creature's natural shield.
+    pub(super) ally_shield: f32,
+}
+impl Serialize for Protection {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        let mut state = serializer.serialize_struct("Protection", 2)?;
+        state.serialize_field("shield", &self.total_shield())?;
+        state.serialize_field("immune_until", &self.immune_until)?;
+        state.end()
+    }
 }
 impl Protection {
+    pub(super) fn total_shield(&self) -> f32 {
+        self.shield + self.ally_shield
+    }
+
     /// Health and shields are reconciled on the server. Returns actual damage without overkill.
     pub fn damage(&mut self, hp: &mut f32, tick: u32, raw: f32, armor: f32) -> f32 {
         if tick < self.immune_until || *hp <= 0. {
             return 0.;
         }
         let amount = raw.max(0.) * 100. / (100. + armor.max(0.));
-        let blocked = self.shield.min(amount);
+        let ally = self.ally_shield.min(amount);
+        self.ally_shield -= ally;
+        let remaining = amount - ally;
+        let blocked = self.shield.min(remaining);
         self.shield -= blocked;
-        let lost = (*hp).min(amount - blocked);
+        let lost = (*hp).min(remaining - blocked);
         *hp -= lost;
-        lost + blocked
+        lost + blocked + ally
     }
 }
 
@@ -127,6 +144,7 @@ mod tests {
         let mut defense = Protection {
             shield: 50000.,
             immune_until: 50,
+            ..Default::default()
         };
         assert_eq!(defense.damage(&mut hp, 49, 100., 0.), 0.);
         assert_eq!(defense.damage(&mut hp, 50, 100000., 100.), 50000.);

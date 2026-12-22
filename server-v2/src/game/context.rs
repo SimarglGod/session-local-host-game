@@ -129,6 +129,29 @@ impl Game {
                 p.replenish(Source::Aura, p.stats.aura.shield * p.shield());
             }
         }
+        for e in self
+            .enemies
+            .iter_mut()
+            .filter(|e| e.hp > 0. && infection::controlled(e, now))
+        {
+            let aura = inside(e.x, e.y);
+            // Do not allocate a state for ordinary unbuffed enemies.
+            if (e.x - x).hypot(e.y - y) > r && e.signal.support.is_none() {
+                continue;
+            }
+            let state = e.signal.support.get_or_insert_with(Default::default);
+            state.aura = aura;
+            if now % HZ == 0 {
+                let gain = combat::heal(&mut e.hp, e.max_hp, aura.regen);
+                self.journal
+                    .credit_heal(provider, provider, e.id, "controlled", "aura_regen", gain);
+            }
+            if now % (3 * HZ) == 0 {
+                state
+                    .barriers
+                    .refresh(&mut e.protection.ally_shield, Source::Aura, aura.shield);
+            }
+        }
         for u in &mut self.field.units {
             u.aura = inside(u.x, u.y);
             if now % HZ == 0 {

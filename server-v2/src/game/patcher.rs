@@ -385,6 +385,69 @@ impl UnitClinic {
         }
     }
 }
+/// Positive treatments belong to the live controlled recipient, not the
+/// controller. The temporary reserve never changes its natural shield.
+#[derive(Default)]
+pub(super) struct ControlledClinic {
+    pub clinic: UnitClinic,
+    pub aura: context::Support,
+    pub barriers: Barriers,
+}
+fn treat_controlled(e: &mut Enemy, now: u32, owner: u32, mut f: Formula, log: &mut Journal) {
+    if e.hp <= 0. || !infection::controlled(e, now) {
+        return;
+    }
+    let ratio = e.hp / e.max_hp;
+    let state = e.signal.support.get_or_insert_with(Default::default);
+    let mut purge = 0.;
+    if f.cleanse
+        && (e.status.slow_until > now || e.status.stun > now || e.status.disorient_until > now)
+    {
+        e.status.slow_until = 0;
+        e.status.stun = 0;
+        e.status.disorient_until = 0;
+        if f.purge > 0. && state.clinic.purge_ready <= now {
+            state.clinic.purge_ready = now + 2 * HZ;
+            purge = f.purge * (e.max_hp - e.hp).max(0.);
+        }
+    }
+    let rescue = if f.missing && now >= state.clinic.rescue && ratio < 1. {
+        state.clinic.rescue = now + 5 * HZ;
+        0.2 * (e.max_hp - e.hp)
+    } else {
+        0.
+    };
+    state
+        .barriers
+        .refresh(&mut e.protection.ally_shield, Source::Injection, f.barrier);
+    state
+        .barriers
+        .refresh(&mut e.protection.ally_shield, Source::Serum, f.serum);
+    if f.fracture > 0. {
+        state.clinic.fracture = f.fracture;
+    }
+    f.tonic.reload = 0.;
+    f.tonic.haste = 0.;
+    if f.duration > 0 {
+        state.clinic.tonic.update(now, f, 1.);
+    }
+    let amount = (purge + rescue + f.heal * if f.critical && ratio < 0.4 { 2. } else { 1. })
+        * if f.legendary { 3. - 2. * ratio } else { 1. };
+    let gain = combat::heal(&mut e.hp, e.max_hp, amount);
+    if f.excess {
+        state.barriers.bank(
+            &mut e.protection.ally_shield,
+            Source::HealthReserve,
+            amount - gain,
+            0.5 * e.max_hp,
+        );
+    }
+    if gain > 0. {
+        log.record(now, "heal", owner, e.id, [e.x, e.y], gain);
+        log.credit_heal(owner, owner, e.id, "controlled", "injection", gain);
+    }
+}
+
 fn treat_unit(u: &mut Unit, now: u32, owner: u32, mut f: Formula, log: &mut Journal) {
     if u.hp <= 0. {
         return;
@@ -490,6 +553,30 @@ impl Game {
             .values()
             .find(|p| p.class == Some(7))
             .map(|p| p.id);
+        for e in &mut self.enemies {
+            if !infection::controlled(e, now) {
+                if e.signal.support.take().is_some() {
+                    e.protection.ally_shield = 0.;
+                }
+                continue;
+            }
+            if let Some(state) = &mut e.signal.support {
+                state.clinic.tonic.expire(now);
+                if now % HZ == 0 && e.hp > 0. {
+                    let gain = combat::heal(&mut e.hp, e.max_hp, state.clinic.tonic.regen);
+                    if let Some(owner) = provider {
+                        self.journal.credit_heal(
+                            owner,
+                            owner,
+                            e.id,
+                            "controlled",
+                            "tonic_regen",
+                            gain,
+                        );
+                    }
+                }
+            }
+        }
         for u in &mut self.field.units {
             u.clinic.tonic.expire(now);
             if now % HZ == 0 && u.hp > 0. && u.clinic.tonic.regen > 0. {
@@ -692,13 +779,12 @@ impl Game {
             let end = [s.x + s.angle.cos() * length, s.y + s.angle.sin() * length];
             let hit = self
                 .enemies
-                .iter_mut()
-                .filter(|e| {
-                    e.hp > 0.
-                        && !s.pierced.contains(&e.id)
-                        && (s.hostile || !infection::controlled(e, now))
+                .iter()
+                .enumerate()
+                .filter(|(_, e)| {
+                    e.hp > 0. && !s.pierced.contains(&e.id) && !infection::controlled(e, now)
                 })
-                .filter_map(|e| contact(start, end, [e.x, e.y], e.r + 3.).map(|t| (t, e)))
+                .filter_map(|(i, e)| contact(start, end, [e.x, e.y], e.r + 3.).map(|t| (t, i)))
                 .min_by(|a, b| a.0.total_cmp(&b.0));
             let stop = hit.as_ref().map_or(1., |h| h.0);
             for p in self
@@ -764,7 +850,38 @@ impl Game {
                     treat_unit(u, now, s.owner, s.formula, &mut self.journal);
                 }
             }
-            if let Some((_, e)) = hit {
+            for e in self
+                .enemies
+                .iter_mut()
+                .filter(|e| e.hp > 0. && infection::controlled(e, now))
+            {
+                if !s.healed.contains(&e.id)
+                    && contact(start, end, [e.x, e.y], e.r + 3.).is_some_and(|t| t <= stop)
+                {
+                    s.healed.push(e.id);
+                    if s.hostile {
+                        e.armored_hit_shared(
+                            now,
+                            s.owner,
+                            s.direct,
+                            0.,
+                            (0., "needle", s.owner),
+                            0.,
+                            &mut self.journal,
+                        );
+                        continue;
+                    }
+                    if s.share {
+                        shares.push((e.id, e.x, e.y, s.formula));
+                    }
+                    if spray_allies {
+                        ally_sprays.push((s.owner, [e.x, e.y], e.id, s.dose));
+                    }
+                    treat_controlled(e, now, s.owner, s.formula, &mut self.journal);
+                }
+            }
+            if let Some((_, i)) = hit {
+                let e = &mut self.enemies[i];
                 let src = &self.players[&s.owner];
                 let reaction = e.drug(src, now, s.dose * (1. + 0.2 * src.skill(48) as f32));
                 if !e.boss
@@ -892,6 +1009,14 @@ impl Game {
             {
                 treat_unit(u, now, id, f, &mut self.journal);
             }
+            for e in self.enemies.iter_mut().filter(|e| {
+                e.id != target
+                    && e.hp > 0.
+                    && infection::controlled(e, now)
+                    && (e.x - x).hypot(e.y - y) <= 180.
+            }) {
+                treat_controlled(e, now, id, f, &mut self.journal);
+            }
         }
         self.field.clouds.retain_mut(|c| {
             if now >= c.until {
@@ -934,6 +1059,14 @@ impl Game {
                     u.hp > 0. && u.id != c.skip && (u.x - x).hypot(u.y - y) <= c.radius + 16.
                 }) {
                     treat_unit(u, now, id, f, &mut self.journal);
+                }
+                for e in self.enemies.iter_mut().filter(|e| {
+                    e.hp > 0.
+                        && e.id != c.skip
+                        && infection::controlled(e, now)
+                        && (e.x - x).hypot(e.y - y) <= c.radius + e.r
+                }) {
+                    treat_controlled(e, now, id, f, &mut self.journal);
                 }
             }
             !c.spray
@@ -1640,6 +1773,111 @@ mod tests {
             let p = g.players.get_mut(&id).unwrap();
             (p.x, p.y) = (1800., y);
             p.control.press = false;
+        }
+    }
+
+    #[test]
+    fn controlled_recipient_receives_own_injection_aura_and_finite_shield() {
+        for missile in [false, true] {
+            let mut g = patcher_fixture();
+            g.map.rects.clear();
+            for card in [9, 10, 11, 17, 18, 19] {
+                patcher_card(&mut g, card, 1);
+            }
+            g.lab_level(1, 2, "autocomplete.wave.041", 1, false).unwrap();
+            g.lab_level(1, 2, "autocomplete.wave.052", 1, false).unwrap();
+            if missile {
+                g.lab_level(1, 2, "autocomplete.boss.008", 1, false).unwrap();
+            }
+            g.lab_level(1, 3, "context.wave.047", 1, false).unwrap();
+            g.lab_level(1, 3, "context.wave.051", 1, false).unwrap();
+            let c = g.players.get_mut(&3).unwrap();
+            (c.x, c.y) = (1900., 2050.);
+            let id = drug_target(&mut g, "reptiloid");
+            let e = &mut g.enemies[0];
+            e.hp = 50.;
+            e.max_hp = 100.;
+            e.protection.shield = 10.;
+            e.motion.armor = Some(0.);
+            network::control(&mut g.enemies, 0, &g.players[&2], 1);
+            injection(&mut g, 2);
+            let e = &g.enemies[0];
+            assert_eq!(e.hp, 54.);
+            assert_eq!(e.protection.shield, 10.);
+            assert_eq!(e.protection.ally_shield, 15.);
+            assert_eq!(g.snapshot()["enemies"][0]["protection"]["shield"], 25.);
+            assert_eq!(e.signal.support.as_ref().unwrap().clinic.tonic.damage, 0.1);
+            let healed: f32 = g
+                .journal
+                .healing
+                .iter()
+                .filter(|h| h.recipient == id)
+                .map(|h| h.amount)
+                .sum();
+            assert_eq!(healed, 4.);
+            g.enemies[0].impact(g.tick, 7, 10.6, &mut g.journal);
+            assert!((g.enemies[0].protection.ally_shield - 5.).abs() < 0.001);
+            assert_eq!(g.enemies[0].protection.shield, 10.);
+            assert_eq!(g.enemies[0].hp, 54.);
+            let absorbed: f32 = g
+                .journal
+                .absorption
+                .iter()
+                .filter(|s| s.recipient == id)
+                .map(|s| s.amount)
+                .sum();
+            assert!((absorbed - 10.).abs() < 0.001);
+
+            g.players.get_mut(&2).unwrap().stats.tonic.damage = 0.5;
+            g.spawn("reptiloid", [2050., 2050.]).unwrap();
+            g.enemies[1].hp = 10000.;
+            g.enemies[1].max_hp = 10000.;
+            g.enemies[1].motion.armor = Some(0.);
+            g.support();
+            g.before_combat();
+            let now = g.tick;
+            g.commands();
+            assert_eq!(g.enemies[0].signal.next, now + 53);
+            if missile {
+                assert_eq!(g.bullets.len(), 1);
+                for _ in 0..32 {
+                    g.tick += 1;
+                    g.spatial.rebuild(&g.enemies);
+                    g.projectiles();
+                }
+            }
+            assert!((10000. - g.enemies[1].hp - 29.04).abs() < 0.001);
+            g.tick = 2 * HZ;
+            g.unit_clinic_step();
+            assert_eq!(g.enemies[0].hp, 56.);
+            let deadline = g.enemies[0].signal.until;
+            g.tick = deadline;
+            g.unit_clinic_step();
+            assert!(g.enemies[0].signal.support.is_none());
+            assert_eq!(g.enemies[0].protection.ally_shield, 0.);
+            assert_eq!(g.enemies[0].protection.shield, 10.);
+            assert_eq!(g.enemies[0].hp, 56.);
+            assert_eq!(g.snapshot()["enemies"][0]["protection"]["shield"], 10.);
+        }
+    }
+
+    #[test]
+    fn controlled_recipient_friendly_needle_never_applies_enemy_mutation() {
+        for experimental in [false, true] {
+            let mut g = patcher_fixture();
+            g.map.rects.clear();
+            patcher_card(&mut g, 103, 1);
+            drug_target(&mut g, "reptiloid");
+            g.enemies[0].hp = 50.;
+            g.enemies[0].max_hp = 100.;
+            g.enemies[0].motion.armor = Some(0.);
+            network::control(&mut g.enemies, 0, &g.players[&2], 1);
+            if experimental {
+                g.players.get_mut(&8).unwrap().secondary = true;
+            }
+            injection(&mut g, 2);
+            assert_eq!(g.enemies[0].hp, if experimental { 54. } else { 32. });
+            assert_eq!(g.enemies[0].condition.mutations, 0);
         }
     }
 
