@@ -2610,6 +2610,8 @@ impl Game {
                         "harmonic" => (7., 3., 0.55),
                         "phantom" => (8., 2.6, 0.6),
                         "parasite" => (8., 2.4, 0.6),
+                        "function" => (5., 2.8, 0.6),
+                        "distribution" => (5., 3., 0.45),
                         "whitenoise" => (
                             7.,
                             3.,

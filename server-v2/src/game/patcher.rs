@@ -1345,7 +1345,7 @@ mod tests {
     }
 
     #[test]
-    fn patcher_wave_paralysis_is_actual_and_nerve_reaction_changes_real_cast_frequency() {
+    fn patcher_wave_paralysis_is_actual_for_all_ranks() {
         for rank in [0, 1, 3, 5] {
             let mut g = patcher_fixture();
             patcher_card(&mut g, 28, rank);
@@ -1362,6 +1362,10 @@ mod tests {
             let expected = 100 * rank;
             assert!(paralyzed.abs_diff(expected) <= if rank == 0 { 0 } else { 65 });
         }
+    }
+
+    #[test]
+    fn patcher_wave_destabilizer_and_nerve_reaction_change_real_cast_frequency() {
         for (rank, nerve) in [
             (0, false),
             (1, false),
@@ -1379,7 +1383,9 @@ mod tests {
             injection(&mut g, 1);
             g.enemies[0].speed = 0.;
             let mut times = Vec::new();
-            for t in HZ..6 * HZ {
+            // The first volley itself has a warmup. Rank five then doubles the
+            // full 2.2-second interval; the second shot can be after six seconds.
+            for t in HZ..8 * HZ {
                 g.tick = t;
                 g.bullets.clear();
                 g.act_mobs();
@@ -1392,7 +1398,7 @@ mod tests {
             }
             let interval = (2.2 * HZ as f32).ceil();
             let reduction = drug_reduction(0.1 * (rank + u32::from(nerve)) as f32, false);
-            assert_eq!(times.len(), 2);
+            assert_eq!(times.len(), 2, "rank {rank}, nerve {nerve}, times {times:?}");
             assert_eq!(times[1] - times[0], (interval / (1. - reduction)) as u32);
         }
     }
