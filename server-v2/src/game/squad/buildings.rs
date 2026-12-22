@@ -1575,7 +1575,10 @@ mod tests {
                 assert!((u.hp - max).abs() < 0.002);
                 u.hp -= 40.;
             }
-            assert_eq!(g.field.units[0].component == g.field.units[1].component, linked);
+            assert_eq!(
+                g.field.units[0].component == g.field.units[1].component,
+                linked
+            );
             g.spawn("reptiloid", [2000., 2050.]).unwrap();
             g.enemies[0].hp = 10000.;
             g.field.lines.clear();

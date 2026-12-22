@@ -1245,7 +1245,8 @@ mod tests {
                 g.map.rects.push([1850. / c, 1800. / c, 20. / c, 500. / c]);
             }
             for i in 0..6 {
-                g.spawn("reptiloid", [1900. + i as f32 * 60., 2050.]).unwrap();
+                g.spawn("reptiloid", [1900. + i as f32 * 60., 2050.])
+                    .unwrap();
                 g.enemies.last_mut().unwrap().hp = 10000.;
             }
             injection(&mut g, 1);
@@ -1274,7 +1275,11 @@ mod tests {
                     g.patcher();
                     let p = &g.players[&8];
                     assert_eq!(p.control.syringes, i + 1);
-                    procs += usize::from(if card == 6 { p.ammo == 30 } else { p.reload == 0 });
+                    procs += usize::from(if card == 6 {
+                        p.ammo == 30
+                    } else {
+                        p.reload == 0
+                    });
                     if card == 7 {
                         assert_eq!(p.ammo, if p.reload == 0 { 30 } else { 0 });
                     }
@@ -1386,7 +1391,10 @@ mod tests {
             p.hp = initial;
             injection(&mut g, 1);
             assert_eq!(g.players[&1].hp, wanted);
-            assert_eq!(g.players[&1].protection.shield, if card == 15 { 2. } else { 0. });
+            assert_eq!(
+                g.players[&1].protection.shield,
+                if card == 15 { 2. } else { 0. }
+            );
             if card == 16 {
                 g.players.get_mut(&1).unwrap().hp = 20.;
                 injection(&mut g, 2 * HZ);
