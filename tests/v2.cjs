@@ -642,6 +642,23 @@ async function eightPages(url,separate=false,shaped=null){
       throw error;
     }
     if(active)await host.evaluate(()=>clearInterval(window.sustainBattle));
+    // Capture the actual applied practice snapshot in each client before
+    // dispatching restart. The UI click may block on a shared software GPU
+    // long enough for an unattended training round to end. Polling only
+    // afterwards can miss an otherwise valid practice transition.
+    await Promise.all(pages.map((page,role)=>page.evaluate(([session,role])=>{
+      const original=update;
+      window.restartWitness=null;
+      update=function(next){
+        original(next);
+        if(state?.session===session&&state.phase==='practice'&&me?.class===role&&
+          state.players.length===8&&state.players.every(p=>p.online)){
+          window.restartWitness={session:state.session,tick:state.tick,phase:state.phase,
+            role:me.class,id:me.id,online:state.players.map(p=>[p.id,p.online])};
+          update=original;
+        }
+      };
+    },[liveSession+1,role])));
     if(process.env.SESSION_DROP_RESTART_ONCE==='1'){
       await host.evaluate(()=>{
         const original=WebSocket.prototype.send;
@@ -688,9 +705,16 @@ async function eightPages(url,separate=false,shaped=null){
       if(process.env.SESSION_DROP_RESTART_ONCE==='1'){
         assert.equal(await host.evaluate(()=>window.droppedRestartOnce),true);
       }
-      await Promise.all(pages.map((page,i)=>page.waitForFunction(([role,session])=>state?.session===session &&
-        state.phase==='practice' && me?.class===role && state.players.length===8 &&
-        state.players.every(p=>p.online),[i,liveSession+1],ready)));
+      const witnesses=await Promise.all(pages.map(async(page,i)=>{
+        const handle=await page.waitForFunction(([role,session])=>
+          window.restartWitness?.session===session&&window.restartWitness.role===role&&
+          state?.session===session&&me?.class===role&&me.online&&
+          ws.readyState===WebSocket.OPEN&&state.players.length===8&&
+          state.players.every(p=>p.online)?window.restartWitness:false,[i,liveSession+1],ready);
+        try{return await handle.jsonValue();}finally{await handle.dispose();}
+      }));
+      assert.equal(new Set(witnesses.map(w=>w.id)).size,8);
+      fs.writeFileSync(join(out,'eight-restart-witness.json'),JSON.stringify(witnesses,null,2)+'\n');
     }catch(error){
       // A software renderer stall, a rejected restart and a reconnect
       // failure look alike without a snapshot from each independent client.
@@ -698,6 +722,7 @@ async function eightPages(url,separate=false,shaped=null){
         session:state?.session,phase:state?.phase,tick:state?.tick,role:me?.class,id:me?.id,
         host:state?.host,online:state?.players.map(p=>[p.id,p.online]),
         readyState:ws?.readyState,resumes,status:document.querySelector('#status').textContent,
+        restartWitness:window.restartWitness,
         recent:historySeconds.slice(-2).map(s=>({tick:s.tick,fps:s.fps,queue:s.queue,gap:s.activeGapMs})),
       }))));
       const details={expected:liveSession+1,dropped,reports};
