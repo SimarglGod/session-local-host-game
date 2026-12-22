@@ -2660,3 +2660,134 @@ fn army_secondary_and_swap_have_one_separate_reserve_per_rank() {
         assert_eq!((g.players[&1].x - previous).abs() > 80., rank > 0);
     }
 }
+
+#[test]
+fn army_secondary_restores_spent_deployments_and_only_active_fire_accelerates() {
+    for learned in [false, true] {
+        let mut g = fixture(3);
+        if learned {
+            give(&mut g, "orchestrator.wave.069", 1);
+            give(&mut g, "orchestrator.wave.071", 1);
+        }
+        place(&mut g, 0, 100.);
+        place(&mut g, 0, 120.);
+        assert_eq!(g.players[&1].kit.stock, 1);
+        g.tick = 2;
+        g.players.get_mut(&1).unwrap().secondary = true;
+        g.specialists();
+        assert_eq!(g.players[&1].kit.stock, if learned { 3 } else { 1 });
+        assert_eq!(g.players[&1].charges.len(), if learned { 0 } else { 2 });
+        // Isolate one ordinary assault agent while keeping the real cast window.
+        g.field.units.retain(|u| u.until == 0);
+        g.field.units.truncate(1);
+        enemy(&mut g, 1960.);
+        let mut hits = vec![];
+        for t in 3..200 {
+            g.tick = t;
+            let hp = g.enemies[0].hp;
+            g.specialists();
+            if g.enemies[0].hp < hp {
+                assert_eq!(hp - g.enemies[0].hp, 12.);
+                hits.push(t);
+            }
+        }
+        assert!(hits.len() >= 4);
+        let allowed = if learned { 28..=29 } else { 42..=43 };
+        let steady = hits
+            .windows(2)
+            .all(|pair| allowed.contains(&(pair[1] - pair[0])));
+        assert!(steady, "{hits:?}");
+    }
+}
+
+#[test]
+fn army_swap_distance_and_barrier_and_healing_use_actual_shift() {
+    for (rank, distance, works) in [
+        (0, 560., true),
+        (0, 561., false),
+        (1, 700., true),
+        (1, 701., false),
+        (3, 980., true),
+        (3, 981., false),
+        (5, 1260., true),
+        (5, 1261., false),
+    ] {
+        let mut g = fixture(3);
+        g.map.rects.clear();
+        give(&mut g, "orchestrator.wave.072", rank);
+        place(&mut g, 0, 100.);
+        let old = g.players[&1].x;
+        g.field.units[0].x = old + distance;
+        g.tick = 2;
+        g.players.get_mut(&1).unwrap().shift = true;
+        g.specialists();
+        assert_eq!(g.players[&1].x, if works { old + distance } else { old });
+        assert_eq!(g.players[&1].shift_until > g.tick, works);
+    }
+    for (shield, heal) in [(0, 0), (1, 1), (3, 2), (5, 3)] {
+        let mut g = fixture(3);
+        give(&mut g, "orchestrator.wave.073", shield);
+        give(&mut g, "orchestrator.wave.074", heal);
+        place(&mut g, 0, 100.);
+        g.players.get_mut(&1).unwrap().hp = 30.;
+        g.field.units[0].hp = 20.;
+        g.tick = 2;
+        g.players.get_mut(&1).unwrap().shift = true;
+        g.specialists();
+        let p = &g.players[&1];
+        assert_eq!(p.protection.shield, 40. * shield as f32);
+        assert_eq!(p.hp, (30. + 22.5 * heal as f32).min(90.));
+        assert_eq!(g.field.units[0].hp, 20. + 25. * heal as f32);
+    }
+}
+
+#[test]
+fn swap_copy_expires_and_empty_army_escape_stops_at_solid_cover() {
+    for learned in [false, true] {
+        let mut g = fixture(3);
+        if learned {
+            give(&mut g, "orchestrator.wave.076", 1);
+        }
+        place(&mut g, 0, 100.);
+        let old = g.players[&1].x;
+        g.tick = 2;
+        g.players.get_mut(&1).unwrap().shift = true;
+        g.specialists();
+        assert_eq!(g.field.units.len(), if learned { 2 } else { 1 });
+        if learned {
+            let copy = g.field.units.iter().find(|u| u.until > 0).unwrap();
+            assert!((copy.x - old).abs() <= 5.);
+            assert_eq!(copy.until, 2 + 6 * HZ);
+        }
+        g.tick = 2 + 6 * HZ;
+        g.specialists();
+        assert_eq!(g.field.units.len(), 1);
+    }
+    for (learned, blocked) in [(false, false), (true, false), (true, true)] {
+        let mut g = fixture(3);
+        g.map.rects.clear();
+        if learned {
+            give(&mut g, "orchestrator.wave.077", 1);
+        }
+        if blocked {
+            wall(&mut g, 1940.);
+        }
+        let old = g.players[&1].x;
+        let wanted = if learned {
+            g.map.distance([old, 2050.], 0., 200., R)
+        } else {
+            0.
+        };
+        g.tick = 2;
+        g.players.get_mut(&1).unwrap().shift = true;
+        g.specialists();
+        assert_eq!(g.players[&1].x - old, wanted);
+        assert_eq!(g.players[&1].shift_until > g.tick, learned);
+        if learned {
+            assert_eq!(wanted, if blocked { 124. } else { 200. });
+            let p = g.players.get_mut(&1).unwrap();
+            assert_eq!(p.hit(2 + HZ / 4 - 1, 10.), 0.);
+            assert!(p.hit(2 + HZ / 4, 10.) > 0.);
+        }
+    }
+}
