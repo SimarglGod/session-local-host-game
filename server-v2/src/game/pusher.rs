@@ -3570,6 +3570,81 @@ mod tests {
     }
 
     #[test]
+    fn twelve_wave_charge_and_echoes_spread_two_rifts_only_once_per_target() {
+        let mut g = crate::game::tests::room("campus", Mode::Sandbox, 7);
+        g.enemies.clear();
+        g.map.rects.clear();
+        g.players.get_mut(&7).unwrap().spawn([1800., 2050.]);
+        g.lab_level(1, 7, "pusher.wave.015", 5, false).unwrap();
+        g.lab_level(1, 7, "pusher.wave.020", 1, false).unwrap();
+        for pos in [[1900., 2050.], [2110., 2050.], [2000., 2165.]] {
+            g.spawn("reptiloid", pos).unwrap();
+        }
+        for e in &mut g.enemies {
+            e.hp = 10000.;
+            e.max_hp = 10000.;
+            e.motion.armor = Some(0.);
+        }
+        let ids: Vec<_> = g.enemies.iter().map(|e| e.id).collect();
+        // Two separate real charges prepare two targets; the third target
+        // is outside the wave geometry and will only receive propagation.
+        for t in 1..145 {
+            g.tick = t;
+            let p = g.players.get_mut(&7).unwrap();
+            p.angle = 0.;
+            p.control.press = matches!(t, 1 | 65);
+            g.pusher();
+        }
+        assert_eq!(g.field.resonance[&ids[0]].0, 2);
+        assert_eq!(g.field.resonance[&ids[1]].0, 2);
+        assert!(!g.field.resonance.contains_key(&ids[2]));
+        assert!(g.field.fronts.is_empty());
+        assert!(g.field.rifts.is_empty());
+        g.lab_level(1, 7, "pusher.wave.001", 11, false).unwrap();
+        g.lab_level(1, 7, "pusher.wave.007", 1, false).unwrap();
+        let mut peak = 0;
+        for t in 145..=400 {
+            g.tick = t;
+            g.players.get_mut(&7).unwrap().control.press = t == 145;
+            g.pusher();
+            if t == 145 {
+                assert_eq!(g.players[&7].charges.len(), 3);
+                assert_eq!(g.field.fronts.iter().filter(|w| !w.echo).count(), 12);
+            }
+            peak = peak.max(g.field.rifts.len());
+        }
+        assert_eq!(peak, 2);
+        let rifts: Vec<_> = g
+            .journal
+            .events
+            .iter()
+            .filter(|e| e.kind == "rift")
+            .map(|e| e.target)
+            .collect();
+        assert_eq!(rifts, ids[..2]);
+        for id in &ids[..2] {
+            for (damage, count) in [(40., 12), (14., 12)] {
+                let hits = g
+                    .journal
+                    .events
+                    .iter()
+                    .filter(|e| {
+                        e.tick >= 145
+                            && e.kind == "enemy_hit"
+                            && e.target == *id
+                            && (e.amount - damage).abs() < 0.001
+                    })
+                    .count();
+                assert_eq!(hits, count);
+            }
+            assert!(!g.field.resonance.contains_key(id));
+        }
+        assert_eq!(g.field.resonance[&ids[2]].0, 1);
+        assert_eq!(g.field.front_count(), 0);
+        assert!(g.field.rifts.is_empty());
+    }
+
+    #[test]
     fn pusher_echo_cards_keep_damage_cadence_and_source_resonance() {
         let cases = [
             (false, 0, 0),

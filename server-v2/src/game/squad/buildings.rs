@@ -1464,6 +1464,73 @@ mod tests {
     }
 
     #[test]
+    fn actual_server_destruction_disables_old_and_new_guns_for_full_thirty_seconds() {
+        let mut g = deployer_fixture();
+        deployer_card(&mut g, 8, 3);
+        for card in [5, 14] {
+            g.lab_level(1, 6, &format!("deployer.boss.{card:03}"), 1, false)
+                .unwrap();
+        }
+        place_at(&mut g, 1900., 2050., 1);
+        let old = g.field.units[0].id;
+        g.players.get_mut(&6).unwrap().kit.profile = 8;
+        place_at(&mut g, 2050., 2050., 2);
+        let server = g.field.units[1].id;
+        g.field.units[1].level = 3;
+        g.tick = 3;
+        g.field.units[1].hit(100000., g.tick, 1, &mut g.journal);
+        g.building_deaths();
+        g.field.units.retain(|u| u.hp > 0.);
+        let deadline = 3 + 30 * HZ;
+        assert_eq!(g.players[&6].kit.offline, deadline);
+        assert_eq!(g.field.units.len(), 1);
+        // Rebuild using the real blueprint; the remaining gun and the new
+        // gun must not become functional merely because a server exists.
+        g.players.get_mut(&6).unwrap().kit.profile = 0;
+        place_at(&mut g, 2050., 2050., 4);
+        let rebuilt = &g.field.units[1];
+        assert_ne!(rebuilt.id, server);
+        assert_eq!((rebuilt.profile, rebuilt.level), (8, 3));
+        place_at(&mut g, 1900., 2170., 5);
+        let new = g.field.units[2].id;
+        assert_eq!(g.field.units[2].profile, 0);
+        assert!(g.field.units.iter().all(|u| u.disabled));
+        g.spawn("reptiloid", [2100., 2110.]).unwrap();
+        g.enemies[0].hp = 10000.;
+        g.enemies[0].max_hp = 10000.;
+        g.enemies[0].motion.armor = Some(0.);
+        g.journal.trace = Some(Default::default());
+        g.players.get_mut(&6).unwrap().shift = true;
+        for t in 6..deadline {
+            g.tick = t;
+            g.buildings();
+            assert_eq!(g.players[&6].kit.offline, deadline);
+            assert_eq!(g.enemies[0].hp, 10000.);
+            assert!(g.field.units.iter().all(|u| u.disabled));
+            assert!(g.field.units.iter().all(|u| u.component == 0));
+        }
+        g.tick = deadline;
+        g.buildings();
+        assert!(g.field.units.iter().all(|u| !u.disabled));
+        let hits: Vec<_> = g
+            .journal
+            .trace
+            .as_ref()
+            .unwrap()
+            .iter()
+            .filter(|r| r["kind"] == "impact" && r["attack"] == "building")
+            .collect();
+        assert_eq!(hits.len(), 2);
+        assert_eq!(hits[0]["executor"], old);
+        assert_eq!(hits[1]["executor"], new);
+        for hit in hits {
+            assert_eq!(hit["tick"], deadline);
+            assert!((hit["hp"].as_f64().unwrap() - 26.4).abs() < 0.002);
+        }
+        assert!((10000. - g.enemies[0].hp - 52.8).abs() < 0.002);
+    }
+
+    #[test]
     fn deployer_wave_profiles_unlock_through_selection_and_real_placement() {
         for profile in 1..=7 {
             let mut g = deployer_fixture();
