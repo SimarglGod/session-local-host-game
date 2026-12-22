@@ -98,7 +98,10 @@ impl Game {
             } else {
                 self.live_small_party_opening()
             };
-            let count_scale = if scale_opening && self.mode == Mode::Campaign && stage == 0 {
+            let scale_later = self.offline_calibration && self.offline_party_count_all;
+            let count_scale = if self.mode == Mode::Campaign
+                && (scale_later || scale_opening && stage == 0)
+            {
                 let hp = balance().extra_player;
                 party / 8. * ((1. + 7. * hp) / (1. + (party - 1.) * hp)).sqrt()
             } else {

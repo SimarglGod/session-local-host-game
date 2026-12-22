@@ -67,6 +67,16 @@ impl Game {
         Ok(())
     }
 
+    /// Compare the same fixed party-size count factor on later ordinary
+    /// stages. The network server never sets this experimental flag.
+    pub fn set_offline_party_count_all(&mut self, enabled: bool) -> Result<()> {
+        if !self.offline_calibration || self.phase != "lobby" {
+            return Err("not_offline_lobby");
+        }
+        self.offline_party_count_all = enabled;
+        Ok(())
+    }
+
     /// Optional exact objective-hit accounting for the offline campaign survey.
     /// Sources are recorded at creation, not reconstructed from sampled frames.
     pub fn start_offline_objective_trace(&mut self) {

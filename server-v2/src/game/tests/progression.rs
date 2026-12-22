@@ -867,3 +867,58 @@ fn live_opening_scales_only_normal_hard_parties_of_two_to_four() {
         assert_eq!(g.run.budget, 150);
     }
 }
+
+#[test]
+fn offline_party_count_continuity_keeps_boss_rosters_and_rewards() {
+    for size in [1, 2, 3, 4, 8] {
+        let run = |all| {
+            let mut g = Game::default();
+            g.set_offline_campaign_seed(419).unwrap();
+            g.set_offline_opening_party_count(true).unwrap();
+            g.set_offline_party_count_all(all).unwrap();
+            for id in 1..=size {
+                g.join(id).unwrap();
+            }
+            g.command(
+                1,
+                1,
+                Configure {
+                    map: "campus".into(),
+                    mode: Mode::Campaign,
+                },
+            )
+            .unwrap();
+            g.command(1, 1, Difficulty { value: 1 }).unwrap();
+            for id in 1..=size {
+                g.command(
+                    id,
+                    1,
+                    Select {
+                        class: CLASSES[id as usize - 1].into(),
+                    },
+                )
+                .unwrap();
+                g.command(id, 1, Ready { value: true }).unwrap();
+            }
+            g.command(1, 1, Start).unwrap();
+            assert!(g.set_offline_party_count_all(false).is_err());
+            g.wave = 5;
+            g.enemies.clear();
+            g.plan_wave();
+            let count = g.run.remaining;
+            assert_eq!(g.run.budget, 150);
+            g.wave = 8;
+            g.enemies.clear();
+            g.plan_wave();
+            assert_eq!(g.run.remaining, 1);
+            assert_eq!(g.run.budget, 0);
+            assert!(g.enemies[0].boss);
+            (count, g.enemies[0].max_hp)
+        };
+        let (old, hp) = run(false);
+        let (candidate, revised_hp) = run(true);
+        assert_eq!(old, 140);
+        assert_eq!(hp, revised_hp);
+        assert_eq!(candidate < old, size < 8);
+    }
+}
