@@ -2313,3 +2313,127 @@ fn plasma_caps_layer_bonus_and_real_damage_per_second() {
         assert!((hp - g.enemies[0].hp - loss).abs() < 0.005);
     }
 }
+
+#[test]
+fn plasma_blade_and_sabotage_coat_only_their_own_agent_profiles() {
+    for (profile, unlock, card, layers) in [
+        (1, "orchestrator.wave.001", "orchestrator.wave.055", 1),
+        (3, "orchestrator.wave.003", "orchestrator.wave.056", 2),
+    ] {
+        for (learned, selected) in [(false, profile), (true, profile), (true, 0)] {
+            let mut g = fixture(3);
+            give(&mut g, unlock, 1);
+            if learned {
+                give(&mut g, card, 1);
+            }
+            enemy(&mut g, 1950.);
+            place(&mut g, selected, 100.);
+            finish_volley(&mut g);
+            let want = if learned && selected == profile { layers } else { 0 };
+            let count = g.field.plasma.get(&g.enemies[0].id).copied().unwrap_or(0);
+            assert_eq!(count, want);
+            let damage = match selected {
+                1 => 45.,
+                3 => 15.,
+                _ => 12.,
+            };
+            assert_eq!(g.enemies[0].hp, 10000. - damage);
+        }
+    }
+}
+
+#[test]
+fn plasma_armor_erosion_and_shield_bonus_change_actual_damage_separately() {
+    for rank in [0, 1, 3, 5] {
+        let mut g = fixture(3);
+        give(&mut g, "orchestrator.wave.013", 49);
+        give(&mut g, "orchestrator.wave.050", 1);
+        give(&mut g, "orchestrator.wave.057", rank);
+        enemy(&mut g, 1960.);
+        g.enemies[0].motion.armor = Some(20.);
+        place(&mut g, 0, 100.);
+        finish_volley(&mut g);
+        assert_eq!(g.field.plasma[&g.enemies[0].id], 50);
+        g.tick = HZ - 1;
+        g.plasma();
+        let hp = g.enemies[0].hp;
+        g.enemies[0].impact(g.tick, 1, 40., &mut g.journal);
+        let armor = (20. - 5. * rank as f32).max(0.);
+        let expected = 4000. / (100. + armor);
+        assert!((hp - g.enemies[0].hp - expected).abs() < 0.005);
+    }
+    for (rank, initial_shield) in [(0, 100.), (1, 100.), (3, 100.), (5, 100.), (5, 0.)] {
+        let mut g = fixture(3);
+        give(&mut g, "orchestrator.wave.013", 9);
+        give(&mut g, "orchestrator.wave.050", 1);
+        give(&mut g, "orchestrator.wave.058", rank);
+        enemy(&mut g, 1960.);
+        place(&mut g, 0, 100.);
+        finish_volley(&mut g);
+        assert_eq!(g.field.plasma[&g.enemies[0].id], 10);
+        let hp = g.enemies[0].hp;
+        g.enemies[0].protection.shield = initial_shield;
+        g.tick = HZ;
+        g.plasma();
+        if initial_shield == 0. {
+            assert_eq!(hp - g.enemies[0].hp, 2.);
+        } else {
+            assert_eq!(g.enemies[0].hp, hp);
+            assert_eq!(
+                initial_shield - g.enemies[0].protection.shield,
+                2. * (1. + 0.5 * rank as f32)
+            );
+        }
+    }
+}
+
+#[test]
+fn plasma_penetrates_only_when_learned_and_real_death_transfers_once() {
+    for learned in [false, true] {
+        let mut g = fixture(3);
+        g.map.rects.clear();
+        give(&mut g, "orchestrator.wave.050", 1);
+        if learned {
+            give(&mut g, "orchestrator.wave.059", 1);
+        }
+        for x in [1960., 2020., 2080.] {
+            enemy(&mut g, x);
+        }
+        place(&mut g, 0, 100.);
+        finish_volley(&mut g);
+        for (i, e) in g.enemies.iter().enumerate() {
+            let hit = i == 0 || learned;
+            assert_eq!(e.hp, if hit { 9988. } else { 10000. });
+            assert_eq!(g.field.plasma.get(&e.id).copied(), hit.then_some(1));
+        }
+    }
+    for learned in [false, true] {
+        let mut g = fixture(3);
+        give(&mut g, "orchestrator.wave.013", 4);
+        give(&mut g, "orchestrator.wave.050", 1);
+        if learned {
+            give(&mut g, "orchestrator.wave.060", 1);
+        }
+        for x in [1960., 2020., 2130.] {
+            enemy(&mut g, x);
+        }
+        place(&mut g, 0, 100.);
+        finish_volley(&mut g);
+        let ids: Vec<_> = g.enemies.iter().map(|e| e.id).collect();
+        assert_eq!(g.field.plasma[&ids[0]], 5);
+        g.enemies[0].hp = 0.5;
+        g.tick = HZ;
+        g.plasma();
+        assert_eq!(g.enemies[0].hp, 0.);
+        let wanted = if learned {
+            [(ids[1], 5)].into_iter().collect()
+        } else {
+            BTreeMap::new()
+        };
+        assert_eq!(g.field.plasma, wanted);
+        g.tick += 1;
+        g.plasma();
+        assert_eq!(g.field.plasma, wanted);
+        assert_eq!(g.enemies[2].hp, 10000.);
+    }
+}
