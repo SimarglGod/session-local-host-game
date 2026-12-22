@@ -3636,6 +3636,100 @@ fn army_shop_movement_charge_and_secondary_duration_change_real_actions() {
 }
 
 #[test]
+fn combined_reflection_prism_diagonals_and_emitter_keep_real_hits_and_one_decomposition() {
+    let mut baseline = None;
+    for decomposition in [false, true] {
+        let mut g = fixture(4);
+        g.map.rects.clear();
+        wall(&mut g, 2100.);
+        for card in [1, 2, 9, 15, 19, 20, 38] {
+            give(&mut g, &format!("compiler.wave.{card:03}"), 1);
+        }
+        if decomposition {
+            give(&mut g, "compiler.boss.002", 1);
+        }
+        for (x, y, hp) in [
+            (1950., 2050., 10000.),
+            (1700., 2050., 20000.),
+            (1900., 2150., 10000.),
+            (
+                1950. + 100. * 0.4f32.cos(),
+                2050. + 100. * 0.4f32.sin(),
+                20000.,
+            ),
+        ] {
+            enemy(&mut g, x);
+            let e = g.enemies.last_mut().unwrap();
+            e.y = y;
+            e.hp = hp;
+            e.max_hp = hp;
+            e.motion.armor = Some(0.);
+        }
+        let p = g.players.get_mut(&1).unwrap();
+        p.control.cursor = 150.;
+        p.angle = 0.;
+        p.fire = true;
+        g.journal.trace = Some(Default::default());
+        g.specialists();
+        let trace = g.journal.trace.as_ref().unwrap();
+        let hits: Vec<_> = trace
+            .iter()
+            .filter(|r| r["kind"] == "impact" && r["attack"] == "beam")
+            .map(|r| {
+                (
+                    r["target"].as_u64().unwrap() as u32,
+                    r["raw"].as_f64().unwrap(),
+                )
+            })
+            .collect();
+        assert!(g.field.lines.len() > 8 && g.field.lines.len() <= 64);
+        for line in &g.field.lines {
+            let dx = line.end[0] - line.start[0];
+            let dy = line.end[1] - line.start[1];
+            let distance = dx.hypot(dy);
+            assert!(distance <= 760.01);
+            let steps = (distance / 4.).ceil().max(1.) as u32;
+            for i in 0..=steps {
+                let f = i as f32 / steps as f32;
+                assert!(g.map.free(
+                    line.start[0] + f * dx,
+                    line.start[1] + f * dy,
+                    line.width / 2. - 0.02
+                ));
+            }
+        }
+        let geometry = serde_json::to_value(&g.field.lines).unwrap();
+        let losses: Vec<_> = g.enemies.iter().map(|e| e.max_hp - e.hp).collect();
+        if !decomposition {
+            let contains = |i: usize, factor: f64| {
+                hits.iter().any(|&(id, raw)| {
+                    id == g.enemies[i].id && (raw - 10.078125 * factor).abs() < 0.0001
+                })
+            };
+            assert!(contains(0, 1.) && contains(0, 0.6));
+            assert!(contains(1, 0.8));
+            assert!(contains(2, 1.));
+            assert!(contains(3, 0.2));
+            baseline = Some((geometry, hits, losses));
+        } else {
+            let (before_paths, before_hits, before_losses) = baseline.as_ref().unwrap();
+            assert_eq!(&geometry, before_paths);
+            assert_eq!(hits.len(), before_hits.len());
+            let mut seen = std::collections::BTreeSet::new();
+            for ((id, raw), (old_id, old_raw)) in hits.iter().zip(before_hits) {
+                assert_eq!(id, old_id);
+                let hp = g.enemies.iter().find(|e| e.id == *id).unwrap().max_hp as f64;
+                let expected = if seen.insert(*id) { hp * 0.005 / 8. } else { 0. };
+                assert!((raw - old_raw - expected).abs() < 0.0001);
+            }
+            for (i, lost) in losses.iter().enumerate() {
+                assert!((lost - before_losses[i] - g.enemies[i].max_hp * 0.005 / 8.).abs() < 0.01);
+            }
+        }
+    }
+}
+
+#[test]
 fn compiler_decomposition_is_one_max_health_component_per_target_not_per_ray() {
     for max in [10000., 20000.] {
         for extra in [0, 2] {
