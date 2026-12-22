@@ -110,6 +110,9 @@ pub(super) struct Condition {
     pub mutations: u32,
     pub plasma_armor: f32,
     pub laser: f32,
+    // Temperature lowers the target's armor, not just the laser's own
+    // penetration. It is refreshed by the optics step while the target is hot.
+    pub heat_armor: f32,
     pub sabotage: (u32, f32),
     pub penalty: f32,
     pub broad: f32,

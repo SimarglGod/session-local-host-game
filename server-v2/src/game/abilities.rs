@@ -142,6 +142,7 @@ impl Enemy {
             damage
         };
         let armor = (armor - self.condition.plasma_armor - self.condition.laser).max(0.)
+            * (1. - self.condition.heat_armor.clamp(0., 1.))
             * (1. - penetration.clamp(0., 1.))
             * self.condition.armor(now);
         let before = self.protection.shield;

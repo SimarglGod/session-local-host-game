@@ -3797,3 +3797,233 @@ fn compiler_emitters_converge_and_all_direction_cards_hit_their_own_targets() {
         }
     }
 }
+
+#[test]
+fn compiler_heat_reaches_real_threshold_then_ally_damage_uses_lower_armor() {
+    for (learned, melting, cooling) in [
+        (false, 0, 0),
+        (true, 0, 0),
+        (true, 1, 1),
+        (true, 3, 3),
+        (true, 5, 5),
+    ] {
+        let mut g = fixture(4);
+        g.map.rects.clear();
+        give(&mut g, "compiler.wave.038", 1);
+        if learned {
+            give(&mut g, "compiler.wave.021", 1);
+        }
+        give(&mut g, "compiler.wave.024", melting);
+        give(&mut g, "compiler.wave.023", cooling);
+        enemy(&mut g, 2010.);
+        g.enemies[0].motion.armor = Some(100.);
+        let id = g.enemies[0].id;
+        g.players.get_mut(&1).unwrap().fire = true;
+        for t in 1..=5 * HZ {
+            g.tick = t;
+            g.specialists();
+        }
+        let heat = g.field.heat.get(&id).copied().unwrap_or_default();
+        assert_eq!(heat, if learned { 100. } else { 0. });
+        let remaining_armor = if learned {
+            100. * (1. - 0.4 * (1. + 0.2 * melting as f32))
+        } else {
+            100.
+        };
+        let hp = g.enemies[0].hp;
+        g.enemies[0].impact(g.tick, 2, 100., &mut g.journal);
+        assert!((hp - g.enemies[0].hp - 10000. / (100. + remaining_armor)).abs() < 0.002);
+        let hp = g.enemies[0].hp;
+        g.tick += 1;
+        g.specialists();
+        let raw = if learned { 25. } else { 20. };
+        assert!((hp - g.enemies[0].hp - raw * 100. / (100. + remaining_armor)).abs() < 0.002);
+        g.players.get_mut(&1).unwrap().fire = false;
+        for _ in 0..HZ {
+            g.tick += 1;
+            g.specialists();
+        }
+        let heat = g.field.heat.get(&id).copied().unwrap_or_default();
+        if learned {
+            let expected = 100. - 25. / (1. + 0.25 * cooling as f32);
+            assert!((heat - expected).abs() < 0.005);
+        } else {
+            assert_eq!(heat, 0.);
+        }
+        let hp = g.enemies[0].hp;
+        g.enemies[0].impact(g.tick, 2, 100., &mut g.journal);
+        assert_eq!(hp - g.enemies[0].hp, 50.);
+    }
+}
+
+#[test]
+fn compiler_heating_speed_and_hot_shield_and_hot_damage_are_independent() {
+    for rank in [0, 1, 3, 5] {
+        let mut g = fixture(4);
+        g.map.rects.clear();
+        give(&mut g, "compiler.wave.038", 1);
+        give(&mut g, "compiler.wave.021", 1);
+        give(&mut g, "compiler.wave.022", rank);
+        enemy(&mut g, 2010.);
+        let id = g.enemies[0].id;
+        g.players.get_mut(&1).unwrap().fire = true;
+        for t in 1..=HZ {
+            g.tick = t;
+            g.specialists();
+        }
+        let expected = 20. * (1. + 0.2 * rank as f32);
+        assert!((g.field.heat[&id] - expected).abs() < 0.002);
+    }
+    for (shield, double) in [(0, false), (1, false), (3, false), (5, false), (0, true)] {
+        let mut g = fixture(4);
+        g.map.rects.clear();
+        give(&mut g, "compiler.wave.038", 1);
+        give(&mut g, "compiler.wave.021", 1);
+        give(&mut g, "compiler.wave.025", shield);
+        if double {
+            give(&mut g, "compiler.wave.028", 1);
+        }
+        enemy(&mut g, 2010.);
+        g.players.get_mut(&1).unwrap().fire = true;
+        for t in 1..=5 * HZ {
+            g.tick = t;
+            g.specialists();
+        }
+        g.enemies[0].protection.shield = 1000.;
+        let hp = g.enemies[0].hp;
+        g.tick += 1;
+        g.specialists();
+        let raw = if double { 50. } else { 25. };
+        let loss = raw * (1. + 0.5 * shield as f32);
+        assert_eq!(1000. - g.enemies[0].protection.shield, loss);
+        assert_eq!(g.enemies[0].hp, hp);
+        g.enemies[0].protection.shield = 0.;
+        g.tick += HZ / 8;
+        g.specialists();
+        assert_eq!(hp - g.enemies[0].hp, raw);
+    }
+}
+
+#[test]
+fn compiler_maximum_heat_spreads_only_nearby_and_shock_triggers_once_per_crossing() {
+    for learned in [false, true] {
+        let mut g = fixture(4);
+        g.map.rects.clear();
+        give(&mut g, "compiler.wave.038", 1);
+        give(&mut g, "compiler.wave.021", 1);
+        if learned {
+            give(&mut g, "compiler.wave.026", 1);
+            give(&mut g, "compiler.wave.027", 1);
+        }
+        for y in [2050., 2140., 2200.] {
+            enemy(&mut g, 2010.);
+            g.enemies.last_mut().unwrap().y = y;
+        }
+        g.players.get_mut(&1).unwrap().fire = true;
+        for t in 1..5 * HZ {
+            g.tick = t;
+            g.specialists();
+        }
+        let hp = g.enemies[0].hp;
+        g.tick = 5 * HZ;
+        g.specialists();
+        assert_eq!(hp - g.enemies[0].hp, if learned { 80. } else { 0. });
+        let id = g.enemies[1].id;
+        for t in 5 * HZ + 1..=6 * HZ {
+            g.tick = t;
+            g.specialists();
+        }
+        assert_eq!(
+            g.field.heat.get(&id).copied().unwrap_or_default(),
+            if learned { 10.15625 } else { 0. }
+        );
+        assert!(!g.field.heat.contains_key(&g.enemies[2].id));
+        let loss = hp - g.enemies[0].hp;
+        assert_eq!(loss, 8. * 25. + if learned { 80. } else { 0. });
+        // A genuine second crossing, after cooling by one tick, may shock again.
+        g.players.get_mut(&1).unwrap().fire = false;
+        g.tick += 1;
+        g.specialists();
+        g.players.get_mut(&1).unwrap().fire = true;
+        let hp = g.enemies[0].hp;
+        for _ in 0..2 {
+            g.tick += 1;
+            g.specialists();
+        }
+        let expected = 10.078125 + if learned { 80. } else { 0. };
+        assert!((hp - g.enemies[0].hp - expected).abs() < 0.002);
+    }
+}
+
+#[test]
+fn compiler_thermal_zone_width_duration_damage_and_heat_match_actual_effects() {
+    for rank in [0, 1, 3, 5] {
+        for warmed in [false, true] {
+            let mut g = fixture(4);
+            g.map.rects.clear();
+            give(&mut g, "compiler.wave.038", 1);
+            give(&mut g, "compiler.wave.029", 1);
+            give(&mut g, "compiler.wave.030", rank);
+            give(&mut g, "compiler.wave.031", rank);
+            give(&mut g, "compiler.wave.032", rank);
+            if warmed {
+                give(&mut g, "compiler.wave.034", 1);
+            }
+            g.players.get_mut(&1).unwrap().fire = true;
+            g.specialists();
+            g.players.get_mut(&1).unwrap().fire = false;
+            enemy(&mut g, 1950.);
+            let id = g.enemies[0].id;
+            for t in 2..=HZ {
+                g.tick = t;
+                g.specialists();
+            }
+            let width = 16. * (1. + 0.25 * rank as f32);
+            assert!(
+                g.field
+                    .lines
+                    .iter()
+                    .any(|l| l.kind == "thermal" && l.width == width)
+            );
+            let hit = 0.25 * 10.078125 * (1. + 0.25 * rank as f32);
+            assert!((10000. - g.enemies[0].hp - 8. * hit).abs() < 0.008);
+            let expected_heat = if warmed { 63. * 20. / HZ as f32 } else { 0. };
+            assert_eq!(
+                g.field.heat.get(&id).copied().unwrap_or_default(),
+                expected_heat
+            );
+            let expires = 1 + (2 + rank) * HZ;
+            g.tick = expires - 1;
+            g.specialists();
+            assert!(g.field.lines.iter().any(|l| l.kind == "thermal"));
+            g.tick = expires;
+            g.specialists();
+            assert!(!g.field.lines.iter().any(|l| l.kind == "thermal"));
+        }
+    }
+}
+
+#[test]
+fn compiler_residual_beam_uses_full_prior_power_for_two_seconds_after_release() {
+    for learned in [false, true] {
+        let mut g = fixture(4);
+        g.map.rects.clear();
+        give(&mut g, "compiler.wave.038", 1);
+        if learned {
+            give(&mut g, "compiler.wave.033", 1);
+        }
+        g.players.get_mut(&1).unwrap().fire = true;
+        g.specialists();
+        g.players.get_mut(&1).unwrap().fire = false;
+        enemy(&mut g, 1950.);
+        for t in 2..2 + 2 * HZ {
+            g.tick = t;
+            g.specialists();
+        }
+        let wanted = if learned { 16. * 10.078125 } else { 0. };
+        assert!((10000. - g.enemies[0].hp - wanted).abs() < 0.01);
+        g.tick += 1;
+        g.specialists();
+        assert!(g.field.lines.is_empty());
+    }
+}

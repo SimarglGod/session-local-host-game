@@ -4930,7 +4930,7 @@ fn shield_cards_in_combat() {
         ("context.wave.046", "aura", 1.5, 0.),
         ("orchestrator.wave.015", "agent", 1.25, 0.2),
         ("orchestrator.wave.058", "plasma", 1.5, 0.),
-        ("compiler.wave.025", "beam", 1.5, 0.4),
+        ("compiler.wave.025", "beam", 1.5, 0.),
         ("compiler.boss.004", "beam", 2., 1.),
         ("deployer.wave.036", "building", 1.25, 0.25),
         ("pusher.wave.042", "rift", 1.5, 0.),
@@ -4940,13 +4940,7 @@ fn shield_cards_in_combat() {
         for enabled in [false, true] {
             let trial = shield_strike(key, attack, enabled, Some(500.), false);
             let multiplier = if enabled { factor } else { 1. };
-            let penetration = if enabled || key == "compiler.wave.025" {
-                pen
-            } else if key == "compiler.boss.004" {
-                0.4
-            } else {
-                0.
-            };
+            let penetration = if enabled { pen } else { 0. };
             let check = |row: &Value, name: &str, expected: f64| {
                 assert!(
                     (row[name].as_f64().unwrap() - expected).abs() < 0.001,
@@ -4955,7 +4949,8 @@ fn shield_cards_in_combat() {
             };
             check(&trial, "shield_bonus", multiplier);
             check(&trial, "penetration", penetration);
-            let armor = 20. * (1. - penetration);
+            let heat = if key.starts_with("compiler.") { 0.6 } else { 1. };
+            let armor = 20. * heat * (1. - penetration);
             check(&trial, "armor", armor);
             let damage = trial["modified"].as_f64().unwrap() / (1. + armor / 100.);
             assert!(damage > 0.);

@@ -366,6 +366,7 @@ impl Game {
             candidates.extend(self.bullets.iter().filter(|b| b.kind == "hostile"));
         }
         let heat_enabled = p.skill(21) + p.legend(3) + p.legend(9) + p.skill(34) > 0;
+        let hot_armor = (0.4 * (1. + 0.2 * p.skill(24) as f32)).min(1.);
         if firing {
             queue.push_back(root);
             if ready && alt {
@@ -568,6 +569,7 @@ impl Game {
                         *h = h.min(100.);
                     }
                     if *h >= 100. {
+                        e.condition.heat_armor = hot_armor;
                         if p.legend(9) > 0 {
                             p.optics.memory.insert(e.id, now + 5 * HZ);
                         }
@@ -582,13 +584,8 @@ impl Game {
                 if tick {
                     let heat = f.heat.get(&e.id).copied().unwrap_or_default();
                     let hot = heat >= 100.;
-                    let pen = if p.legend(4) > 0 {
-                        1.
-                    } else if hot {
-                        0.4 * (1. + 0.2 * p.skill(24) as f32)
-                    } else {
-                        0.
-                    };
+                    e.condition.heat_armor = if hot { hot_armor } else { 0. };
+                    let pen = p.legend(4) as f32;
                     let mut damage = ray.power
                         * (1. + 0.25 * (heat / 100.).floor())
                         * if hot { 1. + p.skill(28) as f32 } else { 1. };
@@ -680,6 +677,9 @@ impl Game {
                 if !focus.contains(&e.id) && (center[0] - e.x).hypot(center[1] - e.y) < 120. {
                     let h = f.heat.entry(e.id).or_default();
                     *h = (*h + 10. / HZ as f32).min(100.);
+                    if *h >= 100. {
+                        e.condition.heat_armor = hot_armor;
+                    }
                     focus.insert(e.id);
                 }
             }
@@ -696,12 +696,15 @@ impl Game {
                 kind: "thermal",
                 until: now + 1,
             });
-            for (i, e) in self.enemies.iter().enumerate() {
+            for (i, e) in self.enemies.iter_mut().enumerate() {
                 if contact(l.start, l.end, [e.x, e.y], l.width / 2. + e.r).is_some() {
                     *residual.entry(i).or_default() += l.power;
                     if r.heat && focus.insert(e.id) {
                         let h = f.heat.entry(e.id).or_default();
                         *h = (*h + 20. / HZ as f32).min(100.);
+                        if *h >= 100. {
+                            e.condition.heat_armor = hot_armor;
+                        }
                     }
                 }
             }
@@ -718,6 +721,13 @@ impl Game {
             }
             *h > 0.
         });
+        for e in &mut self.enemies {
+            e.condition.heat_armor = if f.heat.get(&e.id).is_some_and(|&h| h >= 100.) {
+                hot_armor
+            } else {
+                0.
+            };
+        }
     }
 }
 
