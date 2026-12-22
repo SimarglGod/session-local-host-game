@@ -70,6 +70,23 @@ assert.equal(Buffer.from(snapshotBytes(Uint8Array.from([4,6,0,0,0,17,65,1,0]))).
   }
   assert.throws(()=>decodeSnapshot(Buffer.concat([prefix,encode({op:'full',field:{aftershocks:fields}})]),new TextDecoder()),/missing aftershock field/);
 }
+// Tag 8 is a full frame, not a delta or a lossy reconstruction.
+{
+  const header=Buffer.alloc(5+20*2);header[0]=8;header.writeUInt32LE(2,1);
+  const rows=[[11,1.25,-2.5,3.75,4],[12,-5.5,6.25,7,-8.5]];
+  rows.forEach((row,i)=>row.forEach((v,j)=>j?
+    header.writeFloatLE(v,5+4*(j*2+i)):header.writeUInt32LE(v,5+4*i)));
+  const groups=[{owner:1,kind:'bullet',expires:20,r:3,count:1},{owner:2,kind:'missile',expires:40,r:6,count:1}];
+  const msg={op:'full',bullets:[],bursts:groups};
+  const packet=Buffer.concat([header,encode(msg)]),actual=decodeSnapshot(packet,new TextDecoder());
+  assert.deepEqual(actual,{op:'full',bullets:rows.map(([id,x,y,vx,vy],i)=>{
+    const {count,...g}=groups[i];return {id,x,y,vx,vy,...g};
+  })});
+  assert.throws(()=>decodeSnapshot(Buffer.concat([header,encode({...msg,op:'delta'})]),new TextDecoder()),/missing shot groups/);
+  assert.throws(()=>decodeSnapshot(Buffer.concat([header,encode({...msg,bursts:[groups[0]]})]),new TextDecoder()),/incomplete shot groups/);
+  const bad=Buffer.from(packet);bad.writeUInt32LE(11,9);
+  assert.throws(()=>decodeSnapshot(bad,new TextDecoder()),/bad full shot/);
+}
 async function connect(url,hello={v:8}){
   const ws=new WebSocket(new URL('/ws',url).href.replace('http:','ws:'));
   ws.binaryType='arraybuffer';
@@ -86,6 +103,7 @@ async function connect(url,hello={v:8}){
     }
     if(raw[0]===5||raw[0]===6){assert.ok(hello.binary_shots);ws.binary=(ws.binary||0)+1;}
     if(raw[0]===6){assert.ok(hello.binary_front_rows);ws.binaryFront=(ws.binaryFront||0)+1;}
+    if(raw[0]===8){assert.ok(hello.binary_full_shots);ws.binaryFull=(ws.binaryFull||0)+1;}
     queue.push(decodeSnapshot(packet,new TextDecoder()));
   };
   await once(ws,'open');
@@ -111,9 +129,9 @@ async function connect(url,hello={v:8}){
 }
 async function deltas(url){
   const restore=require('../public/v2/snapshot.js');
-  const full=await connect(url,{v:8,binary_aftershocks:true});
-  const peer=await connect(url,{v:8,delta:true,lz4:true,front_tables:true,shot_tables:true,shape_runs:true,binary_shots:true,binary_front_rows:true,binary_aftershocks:true});
-  const pusher=await connect(url,{v:8,binary_aftershocks:true});
+  const full=await connect(url,{v:8,binary_aftershocks:true,binary_full_shots:true});
+  const peer=await connect(url,{v:8,delta:true,lz4:true,front_tables:true,shot_tables:true,shape_runs:true,binary_shots:true,binary_front_rows:true,binary_aftershocks:true,binary_full_shots:true});
+  const pusher=await connect(url,{v:8,binary_aftershocks:true,binary_full_shots:true});
   try {
     full.send(1,'configure',{map:'campus',mode:'sandbox'});
     await peer.wait(s=>s.mode==='sandbox');
@@ -178,8 +196,30 @@ async function deltas(url){
     assert.ok(compared>50,'matched full and delta snapshots by id');
     assert.ok(tables>0,'compared a negotiated front table with the full frame');
     assert.ok(full.ws.binaryAfter>0&&peer.ws.binaryAfter>0,"full and delta aftershock columns used");
+    assert.ok(full.ws.binaryFull>0&&peer.ws.binaryFull>0,"full shots used by full and delta peers");
     assert.ok(retained && expired,'delta retains stationary fields until their expiry tick');
     assert.ok(deltas>50 && refreshes>0 && missile && linear);assert.ok(peer.ws.packed>30);assert.ok(peer.ws.binary>0);assert.ok(peer.ws.binaryFront>0);assert.equal(full.ws.packed,0);
+    // Rejoin a full-only peer with tag7 but without tag8 capability.
+    // The first recovery frame must already be downgraded while shots fly.
+    pusher.ws.close();
+    await full.wait(s=>s.players[2].online===false);
+    const old=await connect(url,{v:8,binary_aftershocks:true,token:pusher.first.token});
+    try{
+      const legacy=await old.wait(s=>s.op==='full'&&s.bullets.length>=32);
+      assert.equal(legacy.players[2].online,true);
+      assert.equal(old.ws.binaryFull,undefined);
+      let matching=legacy,modern=await full.wait(s=>s.snapshot_id>=legacy.snapshot_id);
+      // A watch receiver may skip a publication. Find a matching actual ID.
+      for(let attempts=0;attempts<10&&modern.snapshot_id!==matching.snapshot_id;attempts++){
+        if(modern.snapshot_id>matching.snapshot_id)matching=await old.wait(s=>s.snapshot_id>=modern.snapshot_id);
+        else modern=await full.wait(s=>s.snapshot_id>=matching.snapshot_id);
+      }
+      assert.equal(modern.snapshot_id,matching.snapshot_id);
+      assert.deepEqual(canonical(modern),canonical(matching));
+      const stopped=full.ws.binaryFull;
+      await full.wait(s=>s.snapshot_id>modern.snapshot_id&&s.bullets.length>=32);
+      assert.equal(full.ws.binaryFull,stopped,'legacy full-only peer downgrades tag8');
+    }finally{old.ws.close();}
     console.log('PASS full vs delta,',peer.ws.binary,'binary frames,',compared,'matching ids,',tables,'front tables,',deltas,'deltas,',refreshes,'keyframes, missiles and linear motion');
   }finally{peer.ws.close();full.ws.close();pusher.ws.close();}
 }

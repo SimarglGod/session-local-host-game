@@ -54,8 +54,8 @@ function decodeSnapshot(data,decoder){
     msg.field.aftershocks=fields;
     return msg;
   }
-  const frontRows=data[0]===6;
-  if(data[0]!==5&&!frontRows)return JSON.parse(decoder.decode(data));
+  const frontRows=data[0]===6,fullShots=data[0]===8;
+  if(data[0]!==5&&!frontRows&&!fullShots)return JSON.parse(decoder.decode(data));
   const header=frontRows?9:5;
   if(data.length<=header)throw Error('short shot header');
   const view=new DataView(data.buffer,data.byteOffset,data.byteLength);
@@ -63,7 +63,30 @@ function decodeSnapshot(data,decoder){
   const rows=frontRows?view.getUint32(5,true):0,rowStride=4*rows,end=shotEnd+3*rowStride;
   if((!frontRows&&!n)||(frontRows&&!rows)||end>=data.length)throw Error('bad shot count');
   const msg=JSON.parse(decoder.decode(data.subarray(end)));
-  if(msg.op!=='delta'||(n&&!Array.isArray(msg.bursts)))throw Error('missing shot groups');
+  if(msg.op!==(fullShots?'full':'delta')||(n&&!Array.isArray(msg.bursts)))throw Error('missing shot groups');
+  if(fullShots&&(!Array.isArray(msg.bullets)||msg.bullets.length))throw Error('unexpected full bullets');
+  if(fullShots){
+    // Full snapshots are authoritative. Reconstruct in append order,
+    // with no extrapolation or inferred expiry, and discard transport metadata.
+    const bullets=new Array(n);
+    let at=0,previous=-1;
+    for(const g of msg.bursts){
+      if(!Number.isSafeInteger(g.count)||g.count<=0||at+g.count>n||
+         !Number.isSafeInteger(g.owner)||typeof g.kind!=='string'||
+         !Number.isSafeInteger(g.expires)||!Number.isFinite(g.r)||g.r<=0)throw Error('bad full shot group');
+      const {owner,kind,expires,r}=g;
+      for(let k=0;k<g.count;k++,at++){
+        const p=header+4*at,id=view.getUint32(p,true),x=view.getFloat32(p+stride,true),
+          y=view.getFloat32(p+2*stride,true),vx=view.getFloat32(p+3*stride,true),vy=view.getFloat32(p+4*stride,true);
+        if(id<=previous||![x,y,vx,vy].every(Number.isFinite))throw Error('bad full shot');
+        previous=id;
+        bullets[at]={id,owner,kind,expires,r,x,y,vx,vy};
+      }
+    }
+    if(at!==n)throw Error('incomplete shot groups');
+    msg.bullets=bullets;delete msg.bursts;
+    return msg;
+  }
   let i=0;
   for(const g of msg.bursts||[]){
     if(!Number.isSafeInteger(g.count)||g.count<=0||i+g.count>n)throw Error('bad shot group');

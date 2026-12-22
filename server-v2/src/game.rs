@@ -1230,9 +1230,14 @@ impl Game {
         self.full_packet(0)
     }
     fn full_packet(&self, snapshot_id: u64) -> Vec<u8> {
-        self.full_packet_wire(snapshot_id, false)
+        self.full_packet_wire(snapshot_id, false, false)
     }
-    fn full_packet_wire(&self, snapshot_id: u64, binary_aftershocks: bool) -> Vec<u8> {
+    fn full_packet_wire(
+        &self,
+        snapshot_id: u64,
+        binary_aftershocks: bool,
+        binary_full_shots: bool,
+    ) -> Vec<u8> {
         #[derive(Serialize)]
         struct Full<'a> {
             #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -1255,6 +1260,8 @@ impl Game {
             objectives: &'a [Objective],
             enemies: &'a [Enemy],
             bullets: &'a [Bullet],
+            #[serde(skip_serializing_if = "Vec::is_empty")]
+            bursts: Vec<stream::Burst>,
             threats: &'a [Threat],
             sweeps: &'a [abilities::Sweep],
             run: &'a progression::Run,
@@ -1266,6 +1273,17 @@ impl Game {
         if binary_aftershocks {
             field.aftershocks.binary_prefix(&mut data);
         }
+        let bursts = if binary_full_shots && self.bullets.len() >= 32 {
+            let start = data.len();
+            stream::shot_columns(self.bullets.iter(), &mut data, start, 8)
+        } else {
+            Vec::new()
+        };
+        let bullets = if bursts.is_empty() {
+            self.bullets.as_slice()
+        } else {
+            &[]
+        };
         serde_json::to_writer(
             &mut data,
             &Full {
@@ -1286,7 +1304,8 @@ impl Game {
                 wave_start: self.wave_start,
                 objectives: &self.objectives,
                 enemies: &self.enemies,
-                bullets: &self.bullets,
+                bullets,
+                bursts,
                 threats: &self.threats,
                 sweeps: &self.sweeps,
                 run: &self.run,

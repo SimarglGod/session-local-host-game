@@ -72,11 +72,11 @@ fs.mkdirSync(out,{recursive:true});
     await host.keyboard.press('Enter');
     await host.keyboard.type('qvxwd');
     await host.keyboard.press('Enter');
-    await guest.waitForFunction(()=>state.messages.some(m=>m.body==='qvxwd'));
+    await guest.waitForFunction(()=>state?.messages?.some(m=>m.body==='qvxwd'));
     assert.equal(await host.evaluate(()=>me.kit.profile),1);
     assert.equal(await host.evaluate(()=>me.kit.moving),unit.id);
     await guest.keyboard.press('KeyH');
-    const help=await host.waitForFunction(()=>state.messages.find(m=>Array.isArray(m.point))).then(h=>h.jsonValue());
+    const help=await host.waitForFunction(()=>state?.messages?.find(m=>Array.isArray(m.point))).then(h=>h.jsonValue());
     assert.equal(help.actor,await guest.evaluate(()=>me.id));
     assert.equal(help.point.length,2);
     // Firing must be released by a blur even if no mouseup arrives.

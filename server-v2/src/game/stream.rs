@@ -33,6 +33,7 @@ pub struct Stream {
     pub front_tables: bool,
     pub binary_front_rows: bool,
     pub binary_aftershocks: bool,
+    pub binary_full_shots: bool,
     serial: u64,
     session: u32,
     tick: u32,
@@ -77,7 +78,7 @@ impl Frame {
 // Preserve append order. One header per consecutive burst, including
 // redirected shots. No rounding, ID ranges or inferred hit decisions.
 #[derive(Serialize)]
-struct Burst {
+pub(super) struct Burst {
     owner: u32,
     kind: &'static str,
     expires: u32,
@@ -87,21 +88,24 @@ struct Burst {
 // Negotiated delta layout: tag 5, shot count (u32), then five little
 // endian columns (id, x, y, vx, vy), then the JSON delta. Store exact
 // f32 bits. Equal velocities in a volley compress across adjacent IDs.
-fn bursts(bullets: &mut Vec<&Bullet>, data: &mut Vec<u8>, start: usize) -> Vec<Burst> {
+pub(super) fn shot_columns<'a>(
+    bullets: impl ExactSizeIterator<Item = &'a Bullet>,
+    data: &mut Vec<u8>,
+    start: usize,
+    tag: u8,
+) -> Vec<Burst> {
     let mut groups = Vec::<Burst>::new();
-    if bullets.len() < 32 {
-        return groups;
-    }
     let n = bullets.len();
-    // A front-only header is already present for tag 6.
+    // A front-only header is already present for tag 6; tag 8 is a
+    // full-frame shot table and retains the same exact f32 columns.
     if data.len() == start {
-        data.push(5);
+        data.push(tag);
         data.extend_from_slice(&[0; 4]);
     }
     let header = data.len();
     data[start + 1..start + 5].copy_from_slice(&(n as u32).to_le_bytes());
     data.resize(header + 20 * n, 0);
-    for (i, b) in bullets.drain(..).enumerate() {
+    for (i, b) in bullets.enumerate() {
         for (j, word) in [
             b.id,
             b.x.to_bits(),
@@ -219,8 +223,8 @@ impl Stream {
             data.extend_from_slice(&[6, 0, 0, 0, 0]);
             data.extend_from_slice(&(rows.len() as u32).to_le_bytes());
         }
-        let bursts = if self.front_tables {
-            bursts(&mut bullets, &mut data, start)
+        let bursts = if self.front_tables && bullets.len() >= 32 {
+            shot_columns(bullets.drain(..), &mut data, start, 5)
         } else {
             Vec::new()
         };
@@ -305,7 +309,11 @@ impl Stream {
             None
         };
         if delta.is_none() || !all_delivered {
-            full = Bytes::from(g.full_packet_wire(self.serial + 1, self.binary_aftershocks));
+            full = Bytes::from(g.full_packet_wire(
+                self.serial + 1,
+                self.binary_aftershocks,
+                self.binary_full_shots,
+            ));
         }
         let delta = delta.filter(|d| full.is_empty() || d.len() < full.len());
         self.serial += 1;
@@ -329,6 +337,57 @@ impl Stream {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn full_shot_columns_preserve_exact_bits_groups_and_order() {
+        let mut g = Game::default();
+        for i in 0..64 {
+            g.bullets.push(Bullet {
+                id: 101 + i,
+                owner: 1 + i / 16,
+                kind: if i % 32 < 16 { "bullet" } else { "missile" },
+                expires: 255 + i / 16,
+                r: if i % 32 < 16 { 3. } else { 6. },
+                x: i as f32 * 0.125,
+                y: -(i as f32) * 1.25,
+                vx: f32::from_bits(0x443f_ffff - i),
+                vy: f32::from_bits(0xc03f_ffff - i),
+                ignore: None,
+                flight: Default::default(),
+            });
+        }
+        let raw = g.full_packet_wire(1, false, true);
+        let reference: Value = serde_json::from_slice(&g.full_packet(1)).unwrap();
+        assert_eq!(raw[0], 8);
+        let count = u32::from_le_bytes(raw[1..5].try_into().unwrap()) as usize;
+        assert_eq!(count, g.bullets.len());
+        let mut full: Value = serde_json::from_slice(&raw[5 + 20 * count..]).unwrap();
+        assert_eq!(full["bullets"], json!([]));
+        assert_eq!(full["bursts"].as_array().unwrap().len(), 4);
+        let mut i = 0;
+        for group in full["bursts"].as_array().unwrap() {
+            for _ in 0..group["count"].as_u64().unwrap() {
+                let read = |j| {
+                    let offset = 5 + 4 * (j * count + i);
+                    u32::from_le_bytes(raw[offset..offset + 4].try_into().unwrap())
+                };
+                let b = &g.bullets[i];
+                assert_eq!(
+                    [read(0), read(1), read(2), read(3), read(4)],
+                    [b.id, b.x.to_bits(), b.y.to_bits(), b.vx.to_bits(), b.vy.to_bits()]
+                );
+                assert_eq!(group["owner"], b.owner);
+                assert_eq!(group["kind"], b.kind);
+                assert_eq!(group["expires"], b.expires);
+                assert_eq!(group["r"], b.r);
+                i += 1;
+            }
+        }
+        assert_eq!(i, count);
+        full.as_object_mut().unwrap().remove("bursts");
+        full["bullets"] = reference["bullets"].clone();
+        assert_eq!(full, reference);
+    }
+
     #[test]
     fn packed_frames_are_lossless_and_share_buffers() {
         let payload = Bytes::from("многократное совпадение 0123456789".repeat(4096));
