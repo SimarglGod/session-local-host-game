@@ -44,12 +44,16 @@ impl Player {
         let alt_ui = if c == 3 {
             self.army
                 .charge_hud(now, self.secondary_until, self.skill(70), false)
+        } else if c == 4 {
+            self.optics.charge_hud(now, self.skill(48), false)
         } else {
             None
         };
         let shift_ui = if c == 3 {
             self.army
                 .charge_hud(now, self.shift_until, self.skill(75), true)
+        } else if c == 4 {
+            self.optics.charge_hud(now, self.skill(56), true)
         } else {
             None
         };

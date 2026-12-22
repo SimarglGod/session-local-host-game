@@ -4030,3 +4030,270 @@ fn compiler_residual_beam_uses_full_prior_power_for_two_seconds_after_release() 
         assert!(g.field.lines.is_empty());
     }
 }
+
+#[test]
+fn compiler_energy_capacity_retention_precharge_and_movement_are_real() {
+    for rank in [0, 1, 3, 7] {
+        let mut g = fixture(4);
+        g.map.rects.clear();
+        give(&mut g, "compiler.wave.038", 1);
+        give(&mut g, "compiler.wave.035", rank);
+        g.players.get_mut(&1).unwrap().fire = true;
+        let max = 1. + 0.25 * rank as f32;
+        for t in 1..=4 * HZ * 2 {
+            g.tick = t;
+            g.specialists();
+        }
+        assert_eq!(g.players[&1].kit.power, max);
+        enemy(&mut g, 1950.);
+        g.tick += HZ / 8;
+        g.specialists();
+        assert_eq!(10000. - g.enemies[0].hp, 10. * (1. + max));
+    }
+    for rank in [0, 1, 2, 3] {
+        let mut g = fixture(4);
+        give(&mut g, "compiler.wave.038", 1);
+        give(&mut g, "compiler.wave.036", rank);
+        g.players.get_mut(&1).unwrap().fire = true;
+        for t in 1..=2 * HZ {
+            g.tick = t;
+            g.specialists();
+        }
+        assert_eq!(g.players[&1].kit.power, 1.);
+        g.tick += 1;
+        g.players.get_mut(&1).unwrap().fire = false;
+        g.specialists();
+        assert_eq!(g.players[&1].kit.power, 0.25 * rank as f32);
+        g.tick += 1;
+        g.specialists();
+        assert_eq!(g.players[&1].kit.power, 0.25 * rank as f32);
+    }
+    for learned in [false, true] {
+        let mut g = fixture(4);
+        give(&mut g, "compiler.wave.038", 1);
+        if learned {
+            give(&mut g, "compiler.wave.039", 1);
+        }
+        enemy(&mut g, 1950.);
+        g.players.get_mut(&1).unwrap().fire = true;
+        g.specialists();
+        let wanted = 10.078125 + if learned { 5. } else { 0. };
+        assert!((10000. - g.enemies[0].hp - wanted).abs() < 0.001);
+
+        let mut g = fixture(4);
+        g.map.rects.clear();
+        if learned {
+            give(&mut g, "compiler.wave.040", 1);
+        }
+        let start = g.players[&1].x;
+        for t in 1..=HZ {
+            g.tick = t;
+            let p = g.players.get_mut(&1).unwrap();
+            p.last_input = t;
+            p.dir = [1., 0.];
+            g.abilities();
+            g.specialists();
+        }
+        assert!(g.players[&1].x > start);
+        assert_eq!(g.players[&1].kit.power, if learned { 0.5 } else { 0. });
+        g.players.get_mut(&1).unwrap().dir = [0., 0.];
+        g.tick += 1;
+        g.specialists();
+        assert_eq!(g.players[&1].kit.power, if learned { 0.5 } else { 0. });
+    }
+}
+
+#[test]
+fn compiler_beam_interception_uses_real_contact_probability_and_removes_each_shot_once() {
+    for (enabled, rank, heal, barrier) in [
+        (false, 0, false, false),
+        (true, 0, false, false),
+        (true, 1, false, false),
+        (true, 3, true, false),
+        (true, 5, false, true),
+        (true, 5, true, true),
+    ] {
+        let mut g = fixture(4);
+        g.map.rects.clear();
+        give(&mut g, "compiler.wave.038", 1);
+        if enabled {
+            give(&mut g, "compiler.wave.041", 1);
+        }
+        give(&mut g, "compiler.wave.042", rank);
+        if heal {
+            give(&mut g, "compiler.wave.043", 1);
+        }
+        if barrier {
+            give(&mut g, "compiler.wave.044", 1);
+        }
+        let p = g.players.get_mut(&1).unwrap();
+        p.max_hp = 10000;
+        p.hp = 10.;
+        p.fire = true;
+        for i in 0..1000 {
+            g.bullets.push(Bullet {
+                id: 10000 + i,
+                owner: 999,
+                kind: "hostile",
+                x: 2000.,
+                y: 2050.,
+                r: 4.,
+                vx: 0.,
+                vy: 0.,
+                expires: HZ,
+                flight: Default::default(),
+                ignore: None,
+            });
+        }
+        for (id, kind, y) in [(20000, "hostile", 2200.), (20001, "bullet", 2050.)] {
+            g.bullets.push(Bullet {
+                id,
+                owner: 999,
+                kind,
+                x: 2000.,
+                y,
+                r: 4.,
+                vx: 0.,
+                vy: 0.,
+                expires: HZ,
+                flight: Default::default(),
+                ignore: None,
+            });
+        }
+        g.specialists();
+        let removed = 1002 - g.bullets.len();
+        if enabled {
+            let expected = 0.25 + 0.1 * rank as f32;
+            assert!((removed as f32 / 1000. - expected).abs() < 0.05);
+        } else {
+            assert_eq!(removed, 0);
+        }
+        assert!(g.bullets.iter().any(|b| b.id == 20000));
+        assert!(g.bullets.iter().any(|b| b.id == 20001));
+        let p = &g.players[&1];
+        assert_eq!(p.hp, 10. + if heal { 2. * removed as f32 } else { 0. });
+        assert_eq!(
+            p.protection.shield,
+            if barrier { 2. * removed as f32 } else { 0. }
+        );
+        let left = g.bullets.len();
+        g.tick += 1;
+        g.specialists();
+        assert_eq!(g.bullets.len(), left);
+    }
+}
+
+#[test]
+fn compiler_secondary_width_count_and_optical_inheritance_hit_actual_targets() {
+    for rank in [0, 1, 3, 7] {
+        let mut g = fixture(4);
+        g.map.rects.clear();
+        give(&mut g, "compiler.wave.045", rank);
+        enemy(&mut g, 1950.);
+        let e = &mut g.enemies[0];
+        e.y += e.r + 9.;
+        g.players.get_mut(&1).unwrap().secondary = true;
+        g.abilities();
+        g.specialists();
+        let width = 16. * (1. + 0.3 * rank as f32);
+        assert!((g.field.lines[0].width - width).abs() < 0.001);
+        assert_eq!(g.enemies[0].hp, if rank == 0 { 10000. } else { 9950. });
+
+        let mut g = fixture(4);
+        g.map.rects.clear();
+        give(&mut g, "compiler.wave.046", rank);
+        enemy(&mut g, 1820.);
+        g.players.get_mut(&1).unwrap().secondary = true;
+        g.abilities();
+        g.specialists();
+        assert_eq!(g.field.lines.len(), 1 + rank as usize);
+        assert_eq!(10000. - g.enemies[0].hp, 50. * (1 + rank) as f32);
+    }
+    for learned in [false, true] {
+        let mut g = fixture(4);
+        g.map.rects.clear();
+        give(&mut g, "compiler.wave.018", 1);
+        if learned {
+            give(&mut g, "compiler.wave.050", 1);
+        }
+        enemy(&mut g, 1950.);
+        enemy(&mut g, 1650.);
+        g.players.get_mut(&1).unwrap().secondary = true;
+        g.abilities();
+        g.specialists();
+        assert_eq!(g.enemies[0].hp, 9950.);
+        assert_eq!(g.enemies[1].hp, if learned { 9950. } else { 10000. });
+    }
+}
+
+#[test]
+fn compiler_secondary_and_shift_spend_separate_reserves_and_hud_tracks_them() {
+    for rank in [0, 1, 2, 3] {
+        let mut g = fixture(4);
+        give(&mut g, "compiler.wave.048", rank);
+        give(&mut g, "compiler.wave.056", rank);
+        for t in 2..=6 {
+            g.tick = t;
+            let p = g.players.get_mut(&1).unwrap();
+            let previous = (p.kit.active, p.boost_until);
+            p.secondary = true;
+            p.shift = true;
+            g.abilities();
+            let p = g.players.get_mut(&1).unwrap();
+            assert_eq!(p.kit.active > previous.0, t <= 2 + rank);
+            assert_eq!(p.boost_until > previous.1, t <= 2 + rank);
+            p.read_gauges(t);
+            let stock = (rank > 0).then_some([(2 + rank).saturating_sub(t), 1 + rank]);
+            assert_eq!(p.gauges.alt_stock, stock);
+            assert_eq!(p.gauges.shift_stock, stock);
+        }
+        let alt_due = g.players[&1].secondary_until;
+        let shift_due = g.players[&1].shift_until;
+        for (is_shift, due) in [(true, shift_due), (false, alt_due)] {
+            let until = |g: &Game| {
+                let p = &g.players[&1];
+                if is_shift { p.boost_until } else { p.kit.active }
+            };
+            for t in [due - 1, due, due + 1] {
+                g.tick = t;
+                let old = until(&g);
+                let p = g.players.get_mut(&1).unwrap();
+                if is_shift {
+                    p.shift = true;
+                } else {
+                    p.secondary = true;
+                }
+                g.abilities();
+                assert_eq!(until(&g) > old, t == due || t == due + 1 && rank > 0);
+            }
+        }
+    }
+}
+
+#[test]
+fn compiler_secondary_repeats_once_without_spending_another_charge() {
+    for learned in [false, true] {
+        let mut g = fixture(4);
+        g.map.rects.clear();
+        if learned {
+            give(&mut g, "compiler.wave.049", 1);
+        }
+        enemy(&mut g, 1950.);
+        g.players.get_mut(&1).unwrap().secondary = true;
+        g.abilities();
+        g.specialists();
+        let end = g.players[&1].kit.active;
+        let due = g.players[&1].secondary_until;
+        for t in 2..=end + 2 * HZ {
+            g.tick = t;
+            g.abilities();
+            g.specialists();
+        }
+        assert_eq!(g.players[&1].secondary_until, due);
+        assert_eq!(
+            g.players[&1].kit.active,
+            end + if learned { 96 } else { 0 }
+        );
+        assert_eq!(10000. - g.enemies[0].hp, if learned { 1200. } else { 600. });
+    }
+}

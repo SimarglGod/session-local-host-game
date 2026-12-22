@@ -20,6 +20,28 @@ pub(super) struct Optics {
     pub bursts: Vec<([f32; 2], u32)>,
     pub touching: BTreeSet<u32>,
 }
+impl Optics {
+    pub(super) fn charge_hud(
+        &self,
+        now: u32,
+        extra: u32,
+        shift: bool,
+    ) -> Option<([u32; 2], u32)> {
+        if extra == 0 {
+            return None;
+        }
+        let deadlines = if shift { &self.shifts } else { &self.boosts };
+        let mut pending = 0;
+        let mut next = u32::MAX;
+        for due in deadlines.iter().copied().filter(|&due| due > now) {
+            pending += 1;
+            next = next.min(due);
+        }
+        let cap = extra + 1;
+        let stock = cap.saturating_sub(pending);
+        Some(([stock, cap], if stock == 0 { next } else { 0 }))
+    }
+}
 #[derive(Clone, Copy)]
 pub(super) struct Segment {
     start: [f32; 2],
