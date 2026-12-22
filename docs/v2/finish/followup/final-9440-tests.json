@@ -1,0 +1,19 @@
+{
+  "commit": "9440a0ba4515d42ef951afc110d792de713d34f9",
+  "run_id": 51083174126,
+  "job_id": 157733352622,
+  "lines": [
+    "2026-12-22T14:33:55.9424448Z test game::pusher::tests::all_teachers_resume_their_own_movement_after_real_pusher_wall_compression ... ok",
+    "2026-12-22T14:33:59.6130559Z test game::tests::progression::live_twin_solo_announces_balanced_sides_and_preserves_both_critical_bases ... ok",
+    "2026-12-22T14:33:59.6779258Z test game::tests::progression::offline_twin_solo_lane_preserves_wave_roster_and_requires_offline_access ... ok",
+    "2026-12-22T14:34:04.3428531Z test result: ok. 574 passed; 0 failed; 11 ignored; 0 measured; 0 filtered out; finished in 9.21s",
+    "2026-12-22T14:34:04.3664256Z test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s",
+    "2026-12-22T14:34:04.3887273Z test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s",
+    "2026-12-22T14:34:24.1312708Z 1005 of 1044 diverged",
+    "2026-12-22T14:34:24.1348814Z test game::tests::paired::paired_talent_probe ... ok",
+    "2026-12-22T14:34:50.4100466Z PASS real Twin solo right lane cue, travel countdown, first attack and both bases",
+    "2026-12-22T14:36:54.8667463Z PASS actual ten independent barrel angles and different server sprite even on SVG failure, WebGL and Canvas2D",
+    "2026-12-22T14:45:44.0607556Z PASS 8 pages in 2 headless Chromium processes, all classes, mixed presets, restart",
+    "2026-12-22T14:47:02.5580484Z PASS actual eight-slot HUD ABBA at High 1080p software render"
+  ]
+}

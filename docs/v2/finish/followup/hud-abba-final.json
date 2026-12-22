@@ -1,0 +1,137 @@
+{
+  "commit": "9440a0ba4515d42ef951afc110d792de713d34f9",
+  "run": 51083174126,
+  "windows": {
+    "artifact": 17557593336,
+    "sha256": "6196b9b5e9915176400df5298ba03c7363f6bbf235a35992de10f875ecddb004",
+    "rows": [
+      {
+        "label": "1-sync",
+        "packets": 388,
+        "paints": 388,
+        "fpsMedian": 16,
+        "low1Median": 8,
+        "onlineWindows": 11,
+        "tickRange": [
+          220,
+          1024
+        ],
+        "onlineEnd": 8,
+        "enemiesEnd": 128,
+        "resumes": 0
+      },
+      {
+        "label": "2-coalesced",
+        "packets": 374,
+        "paints": 199,
+        "fpsMedian": 16,
+        "low1Median": 15,
+        "onlineWindows": 11,
+        "tickRange": [
+          138,
+          918
+        ],
+        "onlineEnd": 8,
+        "enemiesEnd": 128,
+        "resumes": 0
+      },
+      {
+        "label": "3-coalesced",
+        "packets": 357,
+        "paints": 196,
+        "fpsMedian": 16,
+        "low1Median": 12,
+        "onlineWindows": 11,
+        "tickRange": [
+          136,
+          926
+        ],
+        "onlineEnd": 8,
+        "enemiesEnd": 128,
+        "resumes": 0
+      },
+      {
+        "label": "4-sync",
+        "packets": 362,
+        "paints": 362,
+        "fpsMedian": 16,
+        "low1Median": 12,
+        "onlineWindows": 11,
+        "tickRange": [
+          136,
+          908
+        ],
+        "onlineEnd": 8,
+        "enemiesEnd": 128,
+        "resumes": 0
+      }
+    ]
+  },
+  "linux": {
+    "commit": "9440a0ba4515d42ef951afc110d792de713d34f9",
+    "artifact": 17558432604,
+    "sha256": "3c576c2247d8005e24c00e06166f0ce55d6693f2bbb1bb950a3769aa833d6942",
+    "rows": [
+      {
+        "label": "1-sync",
+        "packets": 387,
+        "paints": 387,
+        "fpsMedian": 17,
+        "low1Median": 5,
+        "onlineWindows": 11,
+        "tickRange": [
+          132,
+          906
+        ],
+        "onlineEnd": 8,
+        "enemiesEnd": 128,
+        "resumes": 0
+      },
+      {
+        "label": "2-coalesced",
+        "packets": 387,
+        "paints": 195,
+        "fpsMedian": 16,
+        "low1Median": 9,
+        "onlineWindows": 11,
+        "tickRange": [
+          132,
+          906
+        ],
+        "onlineEnd": 8,
+        "enemiesEnd": 128,
+        "resumes": 0
+      },
+      {
+        "label": "3-coalesced",
+        "packets": 384,
+        "paints": 190,
+        "fpsMedian": 16,
+        "low1Median": 9,
+        "onlineWindows": 11,
+        "tickRange": [
+          132,
+          900
+        ],
+        "onlineEnd": 8,
+        "enemiesEnd": 128,
+        "resumes": 0
+      },
+      {
+        "label": "4-sync",
+        "packets": 387,
+        "paints": 387,
+        "fpsMedian": 17,
+        "low1Median": 8,
+        "onlineWindows": 11,
+        "tickRange": [
+          132,
+          906
+        ],
+        "onlineEnd": 8,
+        "enemiesEnd": 128,
+        "resumes": 0
+      }
+    ]
+  }
+}

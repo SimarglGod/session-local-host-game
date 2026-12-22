@@ -1,0 +1,1689 @@
+{
+  "before": {
+    "tick": 2,
+    "text": "Атака справа (Б) через 8 с",
+    "cue": {
+      "side": 1,
+      "opens_at": 512
+    }
+  },
+  "after": {
+    "tick": 516,
+    "text": "Атака справа (Б) · Врагов 21",
+    "enemies": [
+      {
+        "id": 101,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        },
+        "boss": false,
+        "elite": false,
+        "art": "reptiloid",
+        "x": 4060.3115,
+        "y": 2028.5659,
+        "r": 11,
+        "hp": 26,
+        "max_hp": 26
+      }
+    ],
+    "critical": [
+      {
+        "id": 1,
+        "x": 640,
+        "y": 1620,
+        "r": 42,
+        "critical": true,
+        "kind": "dev",
+        "hp": 500,
+        "max_hp": 500,
+        "armor": 0,
+        "reduction": 0,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        }
+      },
+      {
+        "id": 2,
+        "x": 3840,
+        "y": 1620,
+        "r": 42,
+        "critical": true,
+        "kind": "dev",
+        "hp": 500,
+        "max_hp": 500,
+        "armor": 0,
+        "reduction": 0,
+        "protection": {
+          "shield": 0,
+          "immune_until": 0
+        }
+      }
+    ],
+    "witness": [
+      {
+        "tick": 0,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 2,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 4,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 6,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 8,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 10,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 12,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 14,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 16,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 18,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 20,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 22,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 24,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 26,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 28,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 30,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 32,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 34,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 36,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 38,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 40,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 42,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 44,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 46,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 48,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 50,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 52,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 54,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 56,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 58,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 60,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 62,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 64,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 66,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 68,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 70,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 72,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 74,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 76,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 78,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 82,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 84,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 86,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 90,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 92,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 94,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 96,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 98,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 100,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 102,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 104,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 106,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 108,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 110,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 112,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 114,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 116,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 118,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 120,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 122,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 124,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 126,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 128,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 130,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 132,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 134,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 136,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 138,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 140,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 142,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 144,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 146,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 148,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 150,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 154,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 156,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 158,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 160,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 162,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 164,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 166,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 168,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 170,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 172,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 176,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 178,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 180,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 182,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 184,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 186,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 188,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 190,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 192,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 194,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 196,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 198,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 200,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 202,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 204,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 206,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 208,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 210,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 212,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 214,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 224,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 226,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 228,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 230,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 232,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 234,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 236,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 238,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 240,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 242,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 244,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 246,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 248,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 250,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 252,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 254,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 256,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 258,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 260,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 262,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 264,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 266,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 268,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 270,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 272,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 274,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 276,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 278,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 280,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 282,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 284,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 286,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 288,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 290,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 292,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 294,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 296,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 300,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 302,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 304,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 308,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 310,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 312,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 322,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 324,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 326,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 334,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 336,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 338,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 340,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 342,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 344,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 346,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 348,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 352,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 354,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 356,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 358,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 360,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 362,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 364,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 366,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 370,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 372,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 376,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 380,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 382,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 384,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 388,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 390,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 392,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 394,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 396,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 398,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 402,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 404,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 406,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 408,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 416,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 422,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 424,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 426,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 428,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 430,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 432,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 434,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 436,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 438,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 440,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 442,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 444,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 446,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 448,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 450,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 452,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 454,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 456,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 458,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 460,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 462,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 464,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 466,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 468,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 470,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 472,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 474,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 476,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 478,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 480,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 482,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 484,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 486,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 488,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 490,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 492,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 494,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 496,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 498,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 500,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 502,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 504,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 506,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 508,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 510,
+        "side": 1,
+        "opens": 512,
+        "enemies": [],
+        "critical": 2
+      },
+      {
+        "tick": 512,
+        "side": 1,
+        "opens": 512,
+        "enemies": [
+          {
+            "art": "reptiloid",
+            "x": 4063.5156,
+            "y": 2034.5073
+          }
+        ],
+        "critical": 2
+      },
+      {
+        "tick": 516,
+        "side": 1,
+        "opens": 512,
+        "enemies": [
+          {
+            "art": "reptiloid",
+            "x": 4060.3115,
+            "y": 2028.5659
+          }
+        ],
+        "critical": 2
+      }
+    ]
+  }
+}

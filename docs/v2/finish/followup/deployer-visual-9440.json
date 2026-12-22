@@ -1,0 +1,353 @@
+[
+  {
+    "mode": "webgl2",
+    "fail": false,
+    "label": "barrels",
+    "data": {
+      "actual": [
+        {
+          "profile": 0,
+          "angles": [
+            0,
+            -0.3366748,
+            0.3366748,
+            0,
+            -0.3366748,
+            0.3366748,
+            0,
+            -0.3366748,
+            0.3366748,
+            0
+          ],
+          "disabled": false,
+          "x": 1900,
+          "y": 2050
+        }
+      ],
+      "painted": {
+        "label": "barrels",
+        "barrels": [
+          0,
+          -0.3366748,
+          0.3366748,
+          0,
+          -0.3366748,
+          0.3366748,
+          0,
+          -0.3366748,
+          0.3366748,
+          0
+        ]
+      },
+      "tick": 1
+    },
+    "atlas": {
+      "server": 1855973903,
+      "ordinary": 3219486348,
+      "barrel": 2940156740,
+      "st8": "st8",
+      "barrel0": "barrel0"
+    },
+    "file": "webgl2-svg-barrels.png"
+  },
+  {
+    "mode": "webgl2",
+    "fail": false,
+    "label": "server-disabled",
+    "data": {
+      "actual": [
+        {
+          "profile": 8,
+          "disabled": true,
+          "x": 1900,
+          "y": 2050
+        }
+      ],
+      "painted": {
+        "label": "server-disabled",
+        "barrels": [],
+        "server": {
+          "alpha": 0.35,
+          "x": 1900,
+          "y": 2050
+        }
+      },
+      "tick": 2
+    },
+    "atlas": {
+      "server": 1855973903,
+      "ordinary": 3219486348,
+      "barrel": 2940156740,
+      "st8": "st8",
+      "barrel0": "barrel0"
+    },
+    "file": "webgl2-svg-server-disabled.png"
+  },
+  {
+    "mode": "webgl2",
+    "fail": false,
+    "label": "server-online",
+    "data": {
+      "actual": [
+        {
+          "profile": 8,
+          "disabled": false,
+          "x": 1900,
+          "y": 2050
+        }
+      ],
+      "painted": {
+        "label": "server-online",
+        "barrels": [],
+        "server": {
+          "alpha": 1,
+          "x": 1900,
+          "y": 2050
+        }
+      },
+      "tick": 1921
+    },
+    "atlas": {
+      "server": 1855973903,
+      "ordinary": 3219486348,
+      "barrel": 2940156740,
+      "st8": "st8",
+      "barrel0": "barrel0"
+    },
+    "file": "webgl2-svg-server-online.png"
+  },
+  {
+    "mode": "webgl2",
+    "fail": true,
+    "label": "barrels",
+    "data": {
+      "actual": [
+        {
+          "profile": 0,
+          "angles": [
+            0,
+            -0.3366748,
+            0.3366748,
+            0,
+            -0.3366748,
+            0.3366748,
+            0,
+            -0.3366748,
+            0.3366748,
+            0
+          ],
+          "disabled": false,
+          "x": 1900,
+          "y": 2050
+        }
+      ],
+      "painted": {
+        "label": "barrels",
+        "barrels": [
+          0,
+          -0.3366748,
+          0.3366748,
+          0,
+          -0.3366748,
+          0.3366748,
+          0,
+          -0.3366748,
+          0.3366748,
+          0
+        ]
+      },
+      "tick": 1
+    },
+    "atlas": {
+      "server": 3060787700,
+      "ordinary": 3219486348,
+      "barrel": 3118576599,
+      "st8": "st8",
+      "barrel0": "barrel0"
+    },
+    "file": "webgl2-fallback-barrels.png"
+  },
+  {
+    "mode": "webgl2",
+    "fail": true,
+    "label": "server-disabled",
+    "data": {
+      "actual": [
+        {
+          "profile": 8,
+          "disabled": true,
+          "x": 1900,
+          "y": 2050
+        }
+      ],
+      "painted": {
+        "label": "server-disabled",
+        "barrels": [],
+        "server": {
+          "alpha": 0.35,
+          "x": 1900,
+          "y": 2050
+        }
+      },
+      "tick": 2
+    },
+    "atlas": {
+      "server": 3060787700,
+      "ordinary": 3219486348,
+      "barrel": 3118576599,
+      "st8": "st8",
+      "barrel0": "barrel0"
+    },
+    "file": "webgl2-fallback-server-disabled.png"
+  },
+  {
+    "mode": "webgl2",
+    "fail": true,
+    "label": "server-online",
+    "data": {
+      "actual": [
+        {
+          "profile": 8,
+          "disabled": false,
+          "x": 1900,
+          "y": 2050
+        }
+      ],
+      "painted": {
+        "label": "server-online",
+        "barrels": [],
+        "server": {
+          "alpha": 1,
+          "x": 1900,
+          "y": 2050
+        }
+      },
+      "tick": 1921
+    },
+    "atlas": {
+      "server": 3060787700,
+      "ordinary": 3219486348,
+      "barrel": 3118576599,
+      "st8": "st8",
+      "barrel0": "barrel0"
+    },
+    "file": "webgl2-fallback-server-online.png"
+  },
+  {
+    "mode": "canvas2d",
+    "fail": true,
+    "label": "barrels",
+    "data": {
+      "actual": [
+        {
+          "profile": 0,
+          "angles": [
+            0,
+            -0.3366748,
+            0.3366748,
+            0,
+            -0.3366748,
+            0.3366748,
+            0,
+            -0.3366748,
+            0.3366748,
+            0
+          ],
+          "disabled": false,
+          "x": 1900,
+          "y": 2050
+        }
+      ],
+      "painted": {
+        "label": "barrels",
+        "barrels": [
+          0,
+          -0.3366748,
+          0.3366748,
+          0,
+          -0.3366748,
+          0.3366748,
+          0,
+          -0.3366748,
+          0.3366748,
+          0
+        ]
+      },
+      "tick": 1
+    },
+    "atlas": {
+      "server": 3060787700,
+      "ordinary": 3219486348,
+      "barrel": 3118576599,
+      "st8": "st8",
+      "barrel0": "barrel0"
+    },
+    "file": "canvas2d-fallback-barrels.png"
+  },
+  {
+    "mode": "canvas2d",
+    "fail": true,
+    "label": "server-disabled",
+    "data": {
+      "actual": [
+        {
+          "profile": 8,
+          "disabled": true,
+          "x": 1900,
+          "y": 2050
+        }
+      ],
+      "painted": {
+        "label": "server-disabled",
+        "barrels": [],
+        "server": {
+          "alpha": 0.35,
+          "x": 1900,
+          "y": 2050
+        }
+      },
+      "tick": 2
+    },
+    "atlas": {
+      "server": 3060787700,
+      "ordinary": 3219486348,
+      "barrel": 3118576599,
+      "st8": "st8",
+      "barrel0": "barrel0"
+    },
+    "file": "canvas2d-fallback-server-disabled.png"
+  },
+  {
+    "mode": "canvas2d",
+    "fail": true,
+    "label": "server-online",
+    "data": {
+      "actual": [
+        {
+          "profile": 8,
+          "disabled": false,
+          "x": 1900,
+          "y": 2050
+        }
+      ],
+      "painted": {
+        "label": "server-online",
+        "barrels": [],
+        "server": {
+          "alpha": 1,
+          "x": 1900,
+          "y": 2050
+        }
+      },
+      "tick": 1921
+    },
+    "atlas": {
+      "server": 3060787700,
+      "ordinary": 3219486348,
+      "barrel": 3118576599,
+      "st8": "st8",
+      "barrel0": "barrel0"
+    },
+    "file": "canvas2d-fallback-server-online.png"
+  }
+]
