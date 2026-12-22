@@ -4702,3 +4702,198 @@ fn compiler_legend_armor_shields_movement_static_and_prior_bosses_are_real() {
         }
     }
 }
+
+#[test]
+fn compiler_legend_recursive_prism_reaches_three_finite_generations() {
+    for learned in [false, true] {
+        let mut g = fixture(4);
+        g.map.rects.clear();
+        give(&mut g, "compiler.wave.038", 1);
+        give(&mut g, "compiler.wave.009", 1);
+        if learned {
+            give(&mut g, "compiler.boss.006", 1);
+        }
+        let mut x = 2000.;
+        let mut y = 2050.;
+        enemy(&mut g, x);
+        for depth in 1..=4 {
+            let angle = 0.4 * depth as f32;
+            x += 160. * angle.cos();
+            y += 160. * angle.sin();
+            enemy(&mut g, x);
+            g.enemies.last_mut().unwrap().y = y;
+        }
+        g.players.get_mut(&1).unwrap().fire = true;
+        g.specialists();
+        for (i, e) in g.enemies.iter().enumerate() {
+            let expected = if i <= if learned { 3 } else { 1 } {
+                10.078125 * 0.2_f32.powi(i as i32)
+            } else {
+                0.
+            };
+            assert!((10000. - e.hp - expected).abs() < 0.002, "generation {i}");
+        }
+    }
+}
+
+#[test]
+fn compiler_legend_reflections_increase_power_and_leave_real_residual_paths() {
+    for learned in [false, true] {
+        let mut g = fixture(4);
+        g.map.rects.clear();
+        wall(&mut g, 1740.);
+        wall(&mut g, 1860.);
+        give(&mut g, "compiler.wave.038", 1);
+        give(&mut g, "compiler.wave.001", 1);
+        give(&mut g, "compiler.wave.002", 1);
+        give(&mut g, "compiler.wave.003", 2);
+        if learned {
+            give(&mut g, "compiler.boss.007", 1);
+        }
+        enemy(&mut g, 1815.);
+        g.players.get_mut(&1).unwrap().fire = true;
+        g.specialists();
+        let factor = if learned {
+            1. + 1.5 + 2. + 2.5
+        } else {
+            1. + 0.8 + 0.64 + 0.512
+        };
+        assert!((10000. - g.enemies[0].hp - 10.078125 * factor).abs() < 0.005);
+
+        let mut g = fixture(4);
+        g.map.rects.clear();
+        wall(&mut g, 1900.);
+        give(&mut g, "compiler.wave.038", 1);
+        give(&mut g, "compiler.wave.002", 1);
+        if learned {
+            give(&mut g, "compiler.boss.014", 1);
+        }
+        enemy(&mut g, 1650.);
+        g.players.get_mut(&1).unwrap().fire = true;
+        g.specialists();
+        let hp = g.enemies[0].hp;
+        g.players.get_mut(&1).unwrap().fire = false;
+        for t in 2..2 + HZ {
+            g.tick = t;
+            g.specialists();
+        }
+        let wanted = if learned { 8. * 10.078125 * 0.8 } else { 0. };
+        assert!((hp - g.enemies[0].hp - wanted).abs() < 0.005);
+        g.tick += 1;
+        g.specialists();
+        assert!(g.field.lines.is_empty());
+    }
+}
+
+#[test]
+fn compiler_legend_cascade_hits_three_targets_without_a_second_generation() {
+    for learned in [false, true] {
+        let mut g = fixture(4);
+        g.map.rects.clear();
+        give(&mut g, "compiler.wave.038", 1);
+        if learned {
+            give(&mut g, "compiler.boss.008", 1);
+        }
+        enemy(&mut g, 2000.);
+        g.enemies[0].hp = 1.;
+        for j in 0..3 {
+            let a = std::f32::consts::TAU * j as f32 / 3.;
+            enemy(&mut g, 2000. + 160. * a.cos());
+            let e = g.enemies.last_mut().unwrap();
+            e.y = 2050. + 160. * a.sin();
+            e.hp = 5.;
+        }
+        g.players.get_mut(&1).unwrap().fire = true;
+        g.specialists();
+        assert_eq!(g.enemies[0].hp, 0.);
+        g.players.get_mut(&1).unwrap().fire = false;
+        for t in 2..=HZ {
+            g.tick = t;
+            g.specialists();
+            assert_eq!(g.field.lines.len(), if learned { 3 } else { 0 });
+        }
+        for e in &g.enemies[1..] {
+            assert_eq!(e.hp, if learned { 0. } else { 5. });
+        }
+        g.tick += 1;
+        g.specialists();
+        assert!(g.field.lines.is_empty());
+    }
+}
+
+#[test]
+fn compiler_legend_motion_traces_and_interception_capacity_apply_to_gameplay() {
+    for learned in [false, true] {
+        let mut g = fixture(4);
+        g.map.rects.clear();
+        give(&mut g, "compiler.wave.038", 1);
+        if learned {
+            give(&mut g, "compiler.boss.010", 1);
+        }
+        let p = g.players.get_mut(&1).unwrap();
+        p.dir = [1., 0.];
+        p.fire = true;
+        g.specialists();
+        assert_eq!(g.field.lines.len(), if learned { 2 } else { 1 });
+        g.tick += 1;
+        g.players.get_mut(&1).unwrap().x += 16.;
+        g.specialists();
+        assert_eq!(g.field.lines.len(), if learned { 2 } else { 1 });
+        g.tick += 1;
+        g.players.get_mut(&1).unwrap().x += 16.;
+        g.specialists();
+        assert_eq!(g.field.lines.len(), if learned { 3 } else { 1 });
+        g.players.get_mut(&1).unwrap().fire = false;
+        enemy(&mut g, 2000.);
+        for t in 4..=2 * HZ + 3 {
+            g.tick = t;
+            g.specialists();
+        }
+        let expected = if learned {
+            16. * 0.3 * (10.078125 + 10.234375)
+        } else {
+            0.
+        };
+        assert!((10000. - g.enemies[0].hp - expected).abs() < 0.012);
+        assert!(g.field.lines.is_empty());
+
+        let mut g = fixture(4);
+        g.map.rects.clear();
+        give(&mut g, "compiler.wave.038", 1);
+        give(&mut g, "compiler.wave.041", 1);
+        give(&mut g, "compiler.wave.042", 5);
+        if learned {
+            give(&mut g, "compiler.boss.013", 1);
+        }
+        g.players.get_mut(&1).unwrap().fire = true;
+        for i in 0..1000 {
+            g.bullets.push(Bullet {
+                id: 10000 + i,
+                owner: 999,
+                kind: "hostile",
+                x: 2000.,
+                y: 2050.,
+                r: 4.,
+                vx: 0.,
+                vy: 0.,
+                expires: HZ,
+                flight: Default::default(),
+                ignore: None,
+            });
+        }
+        g.specialists();
+        let intercepted = 1000 - g.bullets.len();
+        assert!((700..800).contains(&intercepted));
+        g.bullets.clear();
+        for t in 2..=4 * HZ {
+            g.tick = t;
+            g.specialists();
+        }
+        let cap = if learned {
+            1. + 0.01 * (intercepted / 20) as f32
+        } else {
+            1.
+        };
+        assert!((g.players[&1].kit.power - cap).abs() < 0.00001);
+    }
+}
