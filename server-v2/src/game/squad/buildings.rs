@@ -2612,6 +2612,297 @@ mod tests {
         }
     }
 
+    fn deployer_legend(g: &mut Game, id: u32) {
+        g.lab_level(1, 6, &format!("deployer.boss.{id:03}"), 1, true).unwrap();
+    }
+
+    #[test]
+    fn deployer_legend_repair_uses_real_hp_loss_and_local_level_scales_damage() {
+        for (double, dominance) in [(false, false), (true, false), (false, true), (true, true)] {
+            let mut g = deployer_fixture();
+            deployer_card(&mut g, 19, 1);
+            deployer_legend(&mut g, 2);
+            if double {
+                deployer_legend(&mut g, 6);
+            }
+            if dominance {
+                deployer_legend(&mut g, 9);
+            }
+            place_at(&mut g, 1900., 2050., 1);
+            let lv = if double { 4. } else { 2. };
+            let max = 150. * (1. + 0.2 * lv);
+            assert!((g.field.units[0].hp - max).abs() < 0.001);
+            g.field.units[0].hp = 100.;
+            g.spawn("reptiloid", [2050., 2050.]).unwrap();
+            g.enemies[0].hp = 10000.;
+            g.tick = 2;
+            g.buildings();
+            let want = 12. * (1. + 0.15 * lv) * if dominance { 1.5 } else { 1. };
+            let dealt = 10000. - g.enemies[0].hp;
+            assert!((dealt - want).abs() < 0.002);
+            assert!((g.field.units[0].hp - 100. - dealt * 0.05).abs() < 0.001);
+            let hp = g.field.units[0].hp;
+            g.enemies[0].hp = 4.;
+            g.field.units[0].cooldown = 0.;
+            g.tick = 3;
+            g.buildings();
+            assert_eq!(g.enemies[0].hp, 0.);
+            assert!((g.field.units[0].hp - hp - 0.2).abs() < 0.001);
+        }
+    }
+
+    #[test]
+    fn deployer_legend_siege_complex_hits_three_independent_targets() {
+        let mut g = deployer_fixture();
+        deployer_legend(&mut g, 7);
+        g.players.get_mut(&6).unwrap().kit.profile = 1;
+        place_at(&mut g, 1900., 2050., 1);
+        for y in [1800., 2050., 2300.] {
+            g.spawn("reptiloid", [2150., y]).unwrap();
+        }
+        for e in &mut g.enemies {
+            e.hp = 10000.;
+        }
+        shoot_and_resolve_strikes(&mut g, 3);
+        assert!(g.enemies.iter().all(|e| e.hp == 9920.));
+    }
+
+    #[test]
+    fn deployer_legend_continuous_fire_ramps_then_decays_during_idle() {
+        let mut g = deployer_fixture();
+        deployer_legend(&mut g, 8);
+        place_at(&mut g, 1900., 2050., 1);
+        g.spawn("reptiloid", [2050., 2050.]).unwrap();
+        g.enemies[0].hp = 10000.;
+        let mut first = None;
+        let mut previous = 10000.;
+        for t in 2..=8 * HZ {
+            g.tick = t;
+            g.buildings();
+            if g.enemies[0].hp != previous {
+                let origin = *first.get_or_insert(t);
+                let damage = 12. * (1. + 0.02 * (t - origin) as f32 / HZ as f32);
+                assert!((previous - g.enemies[0].hp - damage).abs() < 0.002);
+                previous = g.enemies[0].hp;
+            }
+        }
+        assert!(g.field.units[0].building.chain > 6 * HZ);
+        g.enemies.clear();
+        for t in 8 * HZ + 1..=16 * HZ {
+            g.tick = t;
+            g.buildings();
+        }
+        assert_eq!(g.field.units[0].building.chain, 0);
+        g.spawn("reptiloid", [2050., 2050.]).unwrap();
+        g.enemies[0].hp = 10000.;
+        g.tick += 1;
+        g.buildings();
+        assert_eq!(g.enemies[0].hp, 9988.);
+    }
+
+    #[test]
+    fn deployer_legend_network_shares_remote_support_and_cover_once() {
+        for learned in [false, true] {
+            let mut g = deployer_fixture();
+            deployer_card(&mut g, 3, 1);
+            deployer_card(&mut g, 4, 1);
+            deployer_card(&mut g, 22, 1);
+            if learned {
+                deployer_legend(&mut g, 11);
+                deployer_legend(&mut g, 12);
+            }
+            g.players.get_mut(&6).unwrap().x = 2100.;
+            let p = g.players.get_mut(&1).unwrap();
+            p.x = 2510.;
+            p.y = 2050.;
+            p.hp = 50.;
+            g.players.get_mut(&6).unwrap().kit.profile = 4;
+            place_at(&mut g, 1900., 2050., 1);
+            g.players.get_mut(&6).unwrap().kit.profile = 3;
+            place_at(&mut g, 2120., 2050., 2);
+            g.players.get_mut(&6).unwrap().kit.profile = 0;
+            place_at(&mut g, 2340., 2050., 3);
+            // Align one actual generator pulse with the station's healing tick.
+            g.field.units[0].building.pulse = HZ;
+            g.tick = HZ;
+            g.buildings();
+            let p = g.players.get_mut(&1).unwrap();
+            let heal = if learned { 5.5 } else { 0. };
+            assert_eq!(p.hp, 50. + heal);
+            assert_eq!(p.protection.shield, if learned { 22. } else { 0. });
+            let before = p.hp;
+            p.hit(HZ + 1, 80.);
+            assert_eq!(before - p.hp, if learned { 18. } else { 50. });
+            assert_eq!(p.protection.shield, 0.);
+        }
+    }
+
+    #[test]
+    fn deployer_legend_revolution_counts_past_bosses_real_slots_and_recharge() {
+        for completed in [0, 3, 4, 20, 36] {
+            let mut g = deployer_fixture();
+            g.players.get_mut(&6).unwrap().stats.completed = completed;
+            deployer_legend(&mut g, 13);
+            let bosses = completed / 4;
+            let tick = (20. * HZ as f32 / (1. + 0.15 * bosses as f32)).ceil() as u32;
+            for j in 0..9 {
+                let t = 1 + j * 20 * HZ;
+                place_at(&mut g, 1900. + 140. * (j % 3) as f32, 1910. + 140. * (j / 3) as f32, t);
+                assert_eq!(g.players[&6].charges, vec![t + tick]);
+                assert_eq!(g.players[&6].kit.slots, (8 + 2 * bosses) as usize);
+            }
+            assert_eq!(g.field.units.len(), if bosses == 0 { 8 } else { 9 });
+        }
+    }
+
+    #[test]
+    fn deployer_legend_aegis_requires_link_and_caps_real_objective_barrier() {
+        let mut g = deployer_fixture();
+        g.setup_objectives();
+        for o in &mut g.objectives {
+            o.x = 1000.;
+            o.y = 1000.;
+        }
+        deployer_legend(&mut g, 15);
+        deployer_card(&mut g, 8, 5);
+        g.players.get_mut(&6).unwrap().kit.profile = 4;
+        for j in 0..7 {
+            let t = 1 + j * 3 * HZ;
+            place_at(&mut g, 1900. + 130. * (j % 3) as f32, 1920. + 130. * (j / 3) as f32, t);
+            g.tick = t + 3 * HZ - 1;
+            g.buildings();
+            let o = g.objectives.iter().find(|o| o.critical).unwrap();
+            let n = if j == 0 { 0 } else { (j + 1).min(6) };
+            assert!((o.protection.shield - o.max_hp * 0.05 * n as f32).abs() < 0.001);
+        }
+        let o = g.objectives.iter_mut().find(|o| o.critical).unwrap();
+        let hp = o.hp;
+        o.damage(g.tick, o.protection.shield * 0.5);
+        assert_eq!(o.hp, hp);
+        assert!(o.protection.shield < o.max_hp * 0.3);
+        g.tick += 3 * HZ;
+        g.buildings();
+        let o = g.objectives.iter().find(|o| o.critical).unwrap();
+        assert!((o.protection.shield - o.max_hp * 0.3).abs() < 0.001);
+    }
+
+    #[test]
+    fn deployer_legend_support_evolution_uses_actual_healing_not_idle_ticks() {
+        let mut g = deployer_fixture();
+        deployer_card(&mut g, 3, 1);
+        deployer_legend(&mut g, 4);
+        g.players.get_mut(&6).unwrap().kit.profile = 3;
+        place_at(&mut g, 1900., 2050., 1);
+        for p in g.players.values_mut() {
+            p.x = 1900.;
+            p.y = 2150.;
+        }
+        let mut total = 0.;
+        for second in 1..=200 {
+            for p in g.players.values_mut() {
+                p.hp = 50.;
+            }
+            g.tick = second * HZ;
+            g.buildings();
+            let healing: f32 = g.players.values().map(|p| p.hp - 50.).sum();
+            assert!(healing > 0.);
+            total += healing;
+            if total < 5000. {
+                assert_eq!(g.field.units[0].level, 0);
+            } else {
+                g.tick += 1;
+                g.buildings();
+                assert_eq!(g.field.units[0].level, 1);
+                break;
+            }
+        }
+        assert!(total >= 5000.);
+        let work = g.field.units[0].building.work;
+        for p in g.players.values_mut() {
+            p.hp = p.max_hp as f32;
+        }
+        g.tick += HZ - 1;
+        g.buildings();
+        assert_eq!(g.field.units[0].building.work, work);
+    }
+
+    #[test]
+    fn deployer_legend_defensive_complex_counts_five_distinct_support_profiles() {
+        fn damage(learned: bool) -> (f32, f32) {
+            let mut g = deployer_fixture();
+            if learned {
+                deployer_legend(&mut g, 10);
+            }
+            for card in 3..=7 {
+                deployer_card(&mut g, card, 1);
+            }
+            deployer_card(&mut g, 8, 5);
+            g.players.get_mut(&6).unwrap().x = 2050.;
+            place_at(&mut g, 2050., 2050., 1);
+            for (j, point) in [
+                [1900., 2050.],
+                [2050., 1900.],
+                [2200., 2050.],
+                [2050., 2200.],
+                [1900., 1900.],
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                g.players.get_mut(&6).unwrap().kit.profile = j as u32 + 3;
+                place_at(&mut g, point[0], point[1], j as u32 + 2);
+            }
+            assert_eq!(g.field.units.len(), 6);
+            g.spawn("reptiloid", [2350., 2200.]).unwrap();
+            g.enemies[0].hp = 10000.;
+            g.tick = 7;
+            g.buildings();
+            let first = 10000. - g.enemies[0].hp;
+            g.field.units.retain(|u| u.profile == 0);
+            g.field.units[0].cooldown = 0.;
+            g.tick = 8;
+            let hp = g.enemies[0].hp;
+            g.buildings();
+            (first, hp - g.enemies[0].hp)
+        }
+        let plain = damage(false);
+        let boosted = damage(true);
+        assert!(plain.0 > 0.);
+        assert!((boosted.0 / plain.0 - 3.5).abs() < 0.001);
+        assert_eq!(plain.1, 12.);
+        assert_eq!(boosted.1, 12.);
+    }
+
+    #[test]
+    fn deployer_legend_server_is_unique_and_ordinary_blueprint_restores_local_level() {
+        let mut g = deployer_fixture();
+        deployer_legend(&mut g, 5);
+        deployer_legend(&mut g, 14);
+        deployer_card(&mut g, 19, 1);
+        g.players.get_mut(&6).unwrap().kit.profile = 8;
+        place_at(&mut g, 1900., 2050., 1);
+        assert_eq!(g.field.units.len(), 1);
+        let stock = g.players[&6].kit.stock;
+        place_at(&mut g, 2050., 2050., 2);
+        assert_eq!(g.field.units.len(), 1);
+        assert_eq!(g.players[&6].kit.stock, stock);
+        assert!(!g.players[&6].kit.preview.unwrap().2);
+        g.players.get_mut(&6).unwrap().kit.profile = 0;
+        place_at(&mut g, 2050., 2050., 3);
+        assert_eq!(g.field.units[1].level, 2);
+        g.field.units[1].level = 3;
+        let old = g.field.units[1].id;
+        g.field.units[1].hit(10000., 4, 999, &mut g.journal);
+        g.tick = 4;
+        g.building_deaths();
+        g.field.units.retain(|u| u.hp > 0.);
+        place_at(&mut g, 2050., 2050., 5);
+        assert_eq!(g.field.units.len(), 2);
+        assert_eq!(g.field.units[1].level, 3);
+        assert_ne!(g.field.units[1].id, old);
+        assert_eq!(g.players[&6].kit.stock, 0);
+    }
+
     #[test]
     fn megastructure_counts_full_sets_and_one_server_in_the_linked_component() {
         fn measure(sets: usize, server: bool, connected: bool, mega: bool) -> (f32, f32) {
