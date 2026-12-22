@@ -4949,7 +4949,11 @@ fn shield_cards_in_combat() {
             };
             check(&trial, "shield_bonus", multiplier);
             check(&trial, "penetration", penetration);
-            let heat = if key.starts_with("compiler.") { 0.6 } else { 1. };
+            let heat = if key.starts_with("compiler.") {
+                0.6
+            } else {
+                1.
+            };
             let armor = 20. * heat * (1. - penetration);
             check(&trial, "armor", armor);
             let damage = trial["modified"].as_f64().unwrap() / (1. + armor / 100.);

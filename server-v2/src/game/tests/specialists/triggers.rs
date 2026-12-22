@@ -3774,6 +3774,9 @@ fn compiler_emitters_converge_and_all_direction_cards_hit_their_own_targets() {
         let mut g = fixture(4);
         g.map.rects.clear();
         give(&mut g, "compiler.wave.038", 1);
+        if card == 20 {
+            give(&mut g, "compiler.wave.019", 1);
+        }
         if card != 0 {
             give(&mut g, &format!("compiler.wave.{card:03}"), 1);
         }
@@ -3787,7 +3790,7 @@ fn compiler_emitters_converge_and_all_direction_cards_hit_their_own_targets() {
         for (i, e) in g.enemies.iter().enumerate() {
             let hit = i == 0
                 || card == 18 && i == 4
-                || card == 19 && i % 4 == 2
+                || (card == 19 || card == 20) && i % 4 == 2
                 || card == 20 && i % 2 == 1;
             let expected = if hit { 10.078125 } else { 0. };
             assert!(

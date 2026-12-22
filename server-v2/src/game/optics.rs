@@ -673,7 +673,7 @@ impl Game {
             p.shot = now + HZ / 8;
         }
         for center in splash {
-            for e in &self.enemies {
+            for e in &mut self.enemies {
                 if !focus.contains(&e.id) && (center[0] - e.x).hypot(center[1] - e.y) < 120. {
                     let h = f.heat.entry(e.id).or_default();
                     *h = (*h + 10. / HZ as f32).min(100.);
