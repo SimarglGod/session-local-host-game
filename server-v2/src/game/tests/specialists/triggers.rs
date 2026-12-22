@@ -2199,3 +2199,117 @@ fn sniper_boss_bonus_and_full_penetration_apply_to_real_targets() {
         }
     }
 }
+
+#[test]
+fn saboteur_strength_and_area_change_real_enemy_contact_only_until_expiry() {
+    for (level, area, chosen, expired, factor) in [
+        (0, false, 0, false, 0.9),
+        (1, false, 0, false, 0.875),
+        (3, false, 0, false, 0.825),
+        (5, false, 0, false, 0.775),
+        (5, false, 1, false, 1.),
+        (5, true, 1, false, 0.775),
+        (5, true, 2, false, 1.),
+        (5, true, 1, true, 1.),
+    ] {
+        let mut g = fixture(3);
+        g.map.rects.clear();
+        give(&mut g, "orchestrator.wave.003", 1);
+        give(&mut g, "orchestrator.wave.047", level);
+        if area {
+            give(&mut g, "orchestrator.wave.048", 1);
+        }
+        for x in [2060., 2170., 2171.] {
+            enemy(&mut g, x);
+        }
+        place(&mut g, 3, 100.);
+        finish_volley(&mut g);
+        assert_eq!(g.enemies[0].hp, 9985.);
+        let target = g.enemies[chosen].id;
+        g.enemies.retain(|e| e.id == target);
+        g.field.units.clear();
+        let attacker = &mut g.enemies[0];
+        attacker.x = 1806.;
+        attacker.y = 2050.;
+        attacker.speed = 0.;
+        if expired {
+            g.tick += 3 * HZ;
+        }
+        let hp = g.players[&1].hp;
+        let armor = g.players[&1].armor();
+        let expected = 8. * g.intensity() * factor * 100. / (100. + armor);
+        g.act_mobs();
+        let lost = hp - g.players[&1].hp;
+        assert!(
+            (lost - expected).abs() < 0.001,
+            "rank {level}, area {area}, chosen {chosen}, expired {expired}: {lost} vs {expected}"
+        );
+    }
+}
+
+#[test]
+fn agent_plasma_opens_and_stacks_only_when_real_projectiles_hit() {
+    for (fifth, all, expected) in [
+        (false, false, 0),
+        (true, false, 1),
+        (false, true, 5),
+        (true, true, 6),
+    ] {
+        let mut g = fixture(3);
+        give(&mut g, "orchestrator.wave.013", 4);
+        if fifth {
+            give(&mut g, "orchestrator.wave.049", 1);
+        }
+        if all {
+            give(&mut g, "orchestrator.wave.050", 1);
+        }
+        enemy(&mut g, 2010.);
+        place(&mut g, 0, 100.);
+        assert!(g.field.plasma.is_empty());
+        finish_volley(&mut g);
+        assert_eq!(g.enemies[0].hp, 9940.);
+        let count = g.field.plasma.get(&g.enemies[0].id).copied().unwrap_or(0);
+        assert_eq!(count, expected);
+    }
+}
+
+#[test]
+fn plasma_caps_layer_bonus_and_real_damage_per_second() {
+    for (capacity, density, unlimited, heat, expected) in [
+        (0, 0, false, 0, 50),
+        (1, 0, false, 0, 100),
+        (0, 1, false, 0, 50),
+        (0, 0, true, 0, 121),
+        (0, 1, true, 0, 242),
+        (0, 2, true, 0, 363),
+        (0, 9, true, 0, 1210),
+        (0, 0, true, 1, 121),
+        (0, 0, true, 5, 121),
+    ] {
+        let mut g = fixture(3);
+        g.map.rects.clear();
+        give(&mut g, "orchestrator.wave.013", 120);
+        if !unlimited {
+            give(&mut g, "orchestrator.wave.050", 1);
+        }
+        give(&mut g, "orchestrator.wave.051", capacity);
+        if unlimited {
+            give(&mut g, "orchestrator.wave.053", 1);
+        }
+        give(&mut g, "orchestrator.wave.052", density);
+        give(&mut g, "orchestrator.wave.054", heat);
+        enemy(&mut g, 1960.);
+        place(&mut g, 0, 100.);
+        finish_volley(&mut g);
+        assert_eq!(g.field.plasma[&g.enemies[0].id], expected);
+        assert_eq!(g.field.plasma.len(), 1);
+        let hp = g.enemies[0].hp;
+        g.tick = HZ - 1;
+        g.plasma();
+        assert_eq!(g.enemies[0].hp, hp);
+        g.tick = HZ;
+        g.plasma();
+        let loss = 0.2 * expected as f32 * (1. + 0.2 * heat as f32);
+        assert!((hp - g.enemies[0].hp - loss).abs() < 0.005);
+    }
+}
