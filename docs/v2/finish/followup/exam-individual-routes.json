@@ -1,0 +1,2702 @@
+[
+  {
+    "attack": 0,
+    "map": "campus",
+    "safe_route": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 9,
+      "end": [
+        392.5172119140625,
+        1033.97705078125
+      ],
+      "loss": -0.0,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": [
+        2.356194496154785,
+        130.0
+      ],
+      "tested_through": 385,
+      "zones": 0
+    },
+    "still": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 9,
+      "end": [
+        472.0,
+        928.0
+      ],
+      "loss": 12.800000190734863,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": null,
+      "tested_through": 385,
+      "zones": 0
+    }
+  },
+  {
+    "attack": 1,
+    "map": "campus",
+    "safe_route": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 11,
+      "end": [
+        565.9342041015625,
+        1021.9342041015625
+      ],
+      "loss": -0.0,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": [
+        0.7853981852531433,
+        130.0
+      ],
+      "tested_through": 385,
+      "zones": 0
+    },
+    "still": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 11,
+      "end": [
+        472.0,
+        928.0
+      ],
+      "loss": 12.800000190734863,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": null,
+      "tested_through": 385,
+      "zones": 0
+    }
+  },
+  {
+    "attack": 2,
+    "map": "campus",
+    "safe_route": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 0,
+      "end": [
+        604.84375,
+        928.0
+      ],
+      "loss": -0.0,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": [
+        0.0,
+        130.0
+      ],
+      "tested_through": 97,
+      "zones": 4
+    },
+    "still": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 0,
+      "end": [
+        472.0,
+        928.0
+      ],
+      "loss": 76.80000305175781,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": null,
+      "tested_through": 97,
+      "zones": 4
+    }
+  },
+  {
+    "attack": 3,
+    "map": "campus",
+    "safe_route": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 0,
+      "end": [
+        565.9342041015625,
+        1021.9342041015625
+      ],
+      "loss": -0.0,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": [
+        0.7853981852531433,
+        130.0
+      ],
+      "tested_through": 97,
+      "zones": 2
+    },
+    "still": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 0,
+      "end": [
+        472.0,
+        928.0
+      ],
+      "loss": -0.0,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": null,
+      "tested_through": 97,
+      "zones": 2
+    }
+  },
+  {
+    "attack": 4,
+    "map": "campus",
+    "safe_route": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 16,
+      "end": [
+        604.84375,
+        928.0
+      ],
+      "loss": -0.0,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": [
+        0.0,
+        130.0
+      ],
+      "tested_through": 385,
+      "zones": 0
+    },
+    "still": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 16,
+      "end": [
+        472.0,
+        928.0
+      ],
+      "loss": 12.800000190734863,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": null,
+      "tested_through": 385,
+      "zones": 0
+    }
+  },
+  {
+    "attack": 5,
+    "map": "campus",
+    "safe_route": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 7,
+      "end": [
+        392.5172119140625,
+        1033.97705078125
+      ],
+      "loss": -0.0,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": [
+        2.356194496154785,
+        130.0
+      ],
+      "tested_through": 385,
+      "zones": 0
+    },
+    "still": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 7,
+      "end": [
+        472.0,
+        928.0
+      ],
+      "loss": 12.800000190734863,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": null,
+      "tested_through": 385,
+      "zones": 0
+    }
+  },
+  {
+    "attack": 6,
+    "map": "campus",
+    "safe_route": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 0,
+      "end": [
+        604.84375,
+        928.0
+      ],
+      "loss": -0.0,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": [
+        0.0,
+        130.0
+      ],
+      "tested_through": 97,
+      "zones": 4
+    },
+    "still": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 0,
+      "end": [
+        472.0,
+        928.0
+      ],
+      "loss": -0.0,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": null,
+      "tested_through": 97,
+      "zones": 4
+    }
+  },
+  {
+    "attack": 7,
+    "map": "campus",
+    "safe_route": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 9,
+      "end": [
+        565.9342041015625,
+        1021.9342041015625
+      ],
+      "loss": -0.0,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": [
+        0.7853981852531433,
+        130.0
+      ],
+      "tested_through": 385,
+      "zones": 0
+    },
+    "still": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 9,
+      "end": [
+        472.0,
+        928.0
+      ],
+      "loss": -0.0,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": null,
+      "tested_through": 385,
+      "zones": 0
+    }
+  },
+  {
+    "attack": 8,
+    "map": "campus",
+    "safe_route": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 10,
+      "end": [
+        604.84375,
+        928.0
+      ],
+      "loss": -0.0,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": [
+        0.0,
+        130.0
+      ],
+      "tested_through": 385,
+      "zones": 0
+    },
+    "still": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 10,
+      "end": [
+        472.0,
+        928.0
+      ],
+      "loss": 51.20000076293945,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": null,
+      "tested_through": 385,
+      "zones": 0
+    }
+  },
+  {
+    "attack": 9,
+    "map": "campus",
+    "safe_route": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 0,
+      "end": [
+        604.84375,
+        928.0
+      ],
+      "loss": -0.0,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": [
+        0.0,
+        130.0
+      ],
+      "tested_through": 97,
+      "zones": 5
+    },
+    "still": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 0,
+      "end": [
+        472.0,
+        928.0
+      ],
+      "loss": 25.600000381469727,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": null,
+      "tested_through": 97,
+      "zones": 5
+    }
+  },
+  {
+    "attack": 10,
+    "map": "campus",
+    "safe_route": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 12,
+      "end": [
+        604.84375,
+        928.0
+      ],
+      "loss": -0.0,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": [
+        0.0,
+        130.0
+      ],
+      "tested_through": 385,
+      "zones": 0
+    },
+    "still": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 12,
+      "end": [
+        472.0,
+        928.0
+      ],
+      "loss": 38.400001525878906,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": null,
+      "tested_through": 385,
+      "zones": 0
+    }
+  },
+  {
+    "attack": 11,
+    "map": "campus",
+    "safe_route": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 14,
+      "end": [
+        604.84375,
+        928.0
+      ],
+      "loss": -0.0,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": [
+        0.0,
+        130.0
+      ],
+      "tested_through": 385,
+      "zones": 0
+    },
+    "still": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 14,
+      "end": [
+        472.0,
+        928.0
+      ],
+      "loss": 89.60000610351562,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": null,
+      "tested_through": 385,
+      "zones": 0
+    }
+  },
+  {
+    "attack": 12,
+    "map": "campus",
+    "safe_route": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 0,
+      "end": [
+        604.84375,
+        928.0
+      ],
+      "loss": -0.0,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": [
+        0.0,
+        130.0
+      ],
+      "tested_through": 97,
+      "zones": 5
+    },
+    "still": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 0,
+      "end": [
+        472.0,
+        928.0
+      ],
+      "loss": -0.0,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": null,
+      "tested_through": 97,
+      "zones": 5
+    }
+  },
+  {
+    "attack": 13,
+    "map": "campus",
+    "safe_route": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 0,
+      "end": [
+        472.0,
+        1060.84375
+      ],
+      "loss": -0.0,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": [
+        1.5707963705062866,
+        130.0
+      ],
+      "tested_through": 97,
+      "zones": 5
+    },
+    "still": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 0,
+      "end": [
+        472.0,
+        928.0
+      ],
+      "loss": 25.600000381469727,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": null,
+      "tested_through": 97,
+      "zones": 5
+    }
+  },
+  {
+    "attack": 14,
+    "map": "campus",
+    "safe_route": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 18,
+      "end": [
+        604.84375,
+        928.0
+      ],
+      "loss": -0.0,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": [
+        0.0,
+        130.0
+      ],
+      "tested_through": 385,
+      "zones": 0
+    },
+    "still": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 18,
+      "end": [
+        472.0,
+        928.0
+      ],
+      "loss": -0.0,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": null,
+      "tested_through": 385,
+      "zones": 0
+    }
+  },
+  {
+    "attack": 15,
+    "map": "campus",
+    "safe_route": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 0,
+      "end": [
+        458.375,
+        928.0
+      ],
+      "loss": -0.0,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": [
+        3.1415927410125732,
+        130.0
+      ],
+      "tested_through": 97,
+      "zones": 6
+    },
+    "still": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 0,
+      "end": [
+        472.0,
+        928.0
+      ],
+      "loss": -0.0,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": null,
+      "tested_through": 97,
+      "zones": 6
+    }
+  },
+  {
+    "attack": 16,
+    "map": "campus",
+    "safe_route": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 10,
+      "end": [
+        565.9342041015625,
+        1021.9342041015625
+      ],
+      "loss": -0.0,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": [
+        0.7853981852531433,
+        130.0
+      ],
+      "tested_through": 385,
+      "zones": 0
+    },
+    "still": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 10,
+      "end": [
+        472.0,
+        928.0
+      ],
+      "loss": 12.800000190734863,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": null,
+      "tested_through": 385,
+      "zones": 0
+    }
+  },
+  {
+    "attack": 17,
+    "map": "campus",
+    "safe_route": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 0,
+      "end": [
+        604.84375,
+        928.0
+      ],
+      "loss": -0.0,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": [
+        0.0,
+        130.0
+      ],
+      "tested_through": 97,
+      "zones": 5
+    },
+    "still": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 0,
+      "end": [
+        472.0,
+        928.0
+      ],
+      "loss": -0.0,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": null,
+      "tested_through": 97,
+      "zones": 5
+    }
+  },
+  {
+    "attack": 18,
+    "map": "campus",
+    "safe_route": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 8,
+      "end": [
+        604.84375,
+        928.0
+      ],
+      "loss": -0.0,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": [
+        0.0,
+        130.0
+      ],
+      "tested_through": 385,
+      "zones": 1
+    },
+    "still": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 8,
+      "end": [
+        472.0,
+        928.0
+      ],
+      "loss": 25.600000381469727,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": null,
+      "tested_through": 385,
+      "zones": 1
+    }
+  },
+  {
+    "attack": 19,
+    "map": "campus",
+    "safe_route": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 4,
+      "end": [
+        565.9342041015625,
+        1021.9342041015625
+      ],
+      "loss": -0.0,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": [
+        0.7853981852531433,
+        130.0
+      ],
+      "tested_through": 385,
+      "zones": 3
+    },
+    "still": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 4,
+      "end": [
+        472.0,
+        928.0
+      ],
+      "loss": -0.0,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": null,
+      "tested_through": 385,
+      "zones": 3
+    }
+  },
+  {
+    "attack": 0,
+    "map": "twin",
+    "safe_route": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 9,
+      "end": [
+        561.1170654296875,
+        1026.7513427734375
+      ],
+      "loss": -0.0,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": [
+        0.7853981852531433,
+        130.0
+      ],
+      "tested_through": 385,
+      "zones": 0
+    },
+    "still": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 9,
+      "end": [
+        472.0,
+        928.0
+      ],
+      "loss": 12.800000190734863,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": null,
+      "tested_through": 385,
+      "zones": 0
+    }
+  },
+  {
+    "attack": 1,
+    "map": "twin",
+    "safe_route": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 11,
+      "end": [
+        502.65625,
+        928.0
+      ],
+      "loss": -0.0,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": [
+        0.0,
+        130.0
+      ],
+      "tested_through": 385,
+      "zones": 0
+    },
+    "still": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 11,
+      "end": [
+        472.0,
+        928.0
+      ],
+      "loss": 12.800000190734863,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": null,
+      "tested_through": 385,
+      "zones": 0
+    }
+  },
+  {
+    "attack": 2,
+    "map": "twin",
+    "safe_route": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 0,
+      "end": [
+        561.1170654296875,
+        1026.7513427734375
+      ],
+      "loss": -0.0,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": [
+        0.7853981852531433,
+        130.0
+      ],
+      "tested_through": 97,
+      "zones": 4
+    },
+    "still": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 0,
+      "end": [
+        472.0,
+        928.0
+      ],
+      "loss": 76.80000305175781,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": null,
+      "tested_through": 97,
+      "zones": 4
+    }
+  },
+  {
+    "attack": 3,
+    "map": "twin",
+    "safe_route": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 0,
+      "end": [
+        502.65625,
+        928.0
+      ],
+      "loss": -0.0,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": [
+        0.0,
+        130.0
+      ],
+      "tested_through": 97,
+      "zones": 1
+    },
+    "still": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 0,
+      "end": [
+        472.0,
+        928.0
+      ],
+      "loss": -0.0,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": null,
+      "tested_through": 97,
+      "zones": 1
+    }
+  },
+  {
+    "attack": 4,
+    "map": "twin",
+    "safe_route": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 16,
+      "end": [
+        502.65625,
+        928.0
+      ],
+      "loss": -0.0,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": [
+        0.0,
+        130.0
+      ],
+      "tested_through": 385,
+      "zones": 0
+    },
+    "still": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 16,
+      "end": [
+        472.0,
+        928.0
+      ],
+      "loss": 12.800000190734863,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": null,
+      "tested_through": 385,
+      "zones": 0
+    }
+  },
+  {
+    "attack": 5,
+    "map": "twin",
+    "safe_route": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 7,
+      "end": [
+        502.65625,
+        928.0
+      ],
+      "loss": -0.0,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": [
+        0.0,
+        130.0
+      ],
+      "tested_through": 385,
+      "zones": 0
+    },
+    "still": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 7,
+      "end": [
+        472.0,
+        928.0
+      ],
+      "loss": 12.800000190734863,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": null,
+      "tested_through": 385,
+      "zones": 0
+    }
+  },
+  {
+    "attack": 6,
+    "map": "twin",
+    "safe_route": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 0,
+      "end": [
+        502.65625,
+        928.0
+      ],
+      "loss": -0.0,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": [
+        0.0,
+        130.0
+      ],
+      "tested_through": 97,
+      "zones": 5
+    },
+    "still": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 0,
+      "end": [
+        472.0,
+        928.0
+      ],
+      "loss": -0.0,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": null,
+      "tested_through": 97,
+      "zones": 5
+    }
+  },
+  {
+    "attack": 7,
+    "map": "twin",
+    "safe_route": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 9,
+      "end": [
+        561.1170654296875,
+        1026.7513427734375
+      ],
+      "loss": -0.0,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": [
+        0.7853981852531433,
+        130.0
+      ],
+      "tested_through": 385,
+      "zones": 0
+    },
+    "still": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 9,
+      "end": [
+        472.0,
+        928.0
+      ],
+      "loss": -0.0,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": null,
+      "tested_through": 385,
+      "zones": 0
+    }
+  },
+  {
+    "attack": 8,
+    "map": "twin",
+    "safe_route": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 10,
+      "end": [
+        378.0657958984375,
+        1021.9342041015625
+      ],
+      "loss": -0.0,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": [
+        2.356194496154785,
+        130.0
+      ],
+      "tested_through": 385,
+      "zones": 0
+    },
+    "still": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 10,
+      "end": [
+        472.0,
+        928.0
+      ],
+      "loss": 51.20000076293945,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": null,
+      "tested_through": 385,
+      "zones": 0
+    }
+  },
+  {
+    "attack": 9,
+    "map": "twin",
+    "safe_route": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 0,
+      "end": [
+        472.0,
+        1060.84375
+      ],
+      "loss": -0.0,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": [
+        1.5707963705062866,
+        130.0
+      ],
+      "tested_through": 97,
+      "zones": 5
+    },
+    "still": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 0,
+      "end": [
+        472.0,
+        928.0
+      ],
+      "loss": 25.600000381469727,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": null,
+      "tested_through": 97,
+      "zones": 5
+    }
+  },
+  {
+    "attack": 10,
+    "map": "twin",
+    "safe_route": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 12,
+      "end": [
+        561.1170654296875,
+        1026.7513427734375
+      ],
+      "loss": -0.0,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": [
+        0.7853981852531433,
+        130.0
+      ],
+      "tested_through": 385,
+      "zones": 0
+    },
+    "still": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 12,
+      "end": [
+        472.0,
+        928.0
+      ],
+      "loss": 38.400001525878906,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": null,
+      "tested_through": 385,
+      "zones": 0
+    }
+  },
+  {
+    "attack": 11,
+    "map": "twin",
+    "safe_route": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 14,
+      "end": [
+        502.65625,
+        928.0
+      ],
+      "loss": -0.0,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": [
+        0.0,
+        130.0
+      ],
+      "tested_through": 385,
+      "zones": 0
+    },
+    "still": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 14,
+      "end": [
+        472.0,
+        928.0
+      ],
+      "loss": 89.60000610351562,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": null,
+      "tested_through": 385,
+      "zones": 0
+    }
+  },
+  {
+    "attack": 12,
+    "map": "twin",
+    "safe_route": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 0,
+      "end": [
+        502.65625,
+        928.0
+      ],
+      "loss": -0.0,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": [
+        0.0,
+        130.0
+      ],
+      "tested_through": 97,
+      "zones": 4
+    },
+    "still": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 0,
+      "end": [
+        472.0,
+        928.0
+      ],
+      "loss": -0.0,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": null,
+      "tested_through": 97,
+      "zones": 4
+    }
+  },
+  {
+    "attack": 13,
+    "map": "twin",
+    "safe_route": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 0,
+      "end": [
+        472.0,
+        1060.84375
+      ],
+      "loss": -0.0,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": [
+        1.5707963705062866,
+        130.0
+      ],
+      "tested_through": 97,
+      "zones": 5
+    },
+    "still": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 0,
+      "end": [
+        472.0,
+        928.0
+      ],
+      "loss": 25.600000381469727,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": null,
+      "tested_through": 97,
+      "zones": 5
+    }
+  },
+  {
+    "attack": 14,
+    "map": "twin",
+    "safe_route": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 18,
+      "end": [
+        502.65625,
+        928.0
+      ],
+      "loss": -0.0,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": [
+        0.0,
+        130.0
+      ],
+      "tested_through": 385,
+      "zones": 0
+    },
+    "still": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 18,
+      "end": [
+        472.0,
+        928.0
+      ],
+      "loss": -0.0,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": null,
+      "tested_through": 385,
+      "zones": 0
+    }
+  },
+  {
+    "attack": 15,
+    "map": "twin",
+    "safe_route": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 0,
+      "end": [
+        502.65625,
+        928.0
+      ],
+      "loss": -0.0,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": [
+        0.0,
+        130.0
+      ],
+      "tested_through": 97,
+      "zones": 6
+    },
+    "still": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 0,
+      "end": [
+        472.0,
+        928.0
+      ],
+      "loss": -0.0,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": null,
+      "tested_through": 97,
+      "zones": 6
+    }
+  },
+  {
+    "attack": 16,
+    "map": "twin",
+    "safe_route": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 10,
+      "end": [
+        502.65625,
+        928.0
+      ],
+      "loss": -0.0,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": [
+        0.0,
+        130.0
+      ],
+      "tested_through": 385,
+      "zones": 0
+    },
+    "still": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 10,
+      "end": [
+        472.0,
+        928.0
+      ],
+      "loss": 12.800000190734863,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": null,
+      "tested_through": 385,
+      "zones": 0
+    }
+  },
+  {
+    "attack": 17,
+    "map": "twin",
+    "safe_route": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 0,
+      "end": [
+        502.65625,
+        928.0
+      ],
+      "loss": -0.0,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": [
+        0.0,
+        130.0
+      ],
+      "tested_through": 97,
+      "zones": 5
+    },
+    "still": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 0,
+      "end": [
+        472.0,
+        928.0
+      ],
+      "loss": -0.0,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": null,
+      "tested_through": 97,
+      "zones": 5
+    }
+  },
+  {
+    "attack": 18,
+    "map": "twin",
+    "safe_route": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 8,
+      "end": [
+        561.1170654296875,
+        1026.7513427734375
+      ],
+      "loss": -0.0,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": [
+        0.7853981852531433,
+        130.0
+      ],
+      "tested_through": 385,
+      "zones": 1
+    },
+    "still": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 8,
+      "end": [
+        472.0,
+        928.0
+      ],
+      "loss": 25.600000381469727,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": null,
+      "tested_through": 385,
+      "zones": 1
+    }
+  },
+  {
+    "attack": 19,
+    "map": "twin",
+    "safe_route": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 4,
+      "end": [
+        502.65625,
+        928.0
+      ],
+      "loss": -0.0,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": [
+        0.0,
+        130.0
+      ],
+      "tested_through": 385,
+      "zones": 3
+    },
+    "still": {
+      "boss": [
+        472.0,
+        728.0
+      ],
+      "bullets": 4,
+      "end": [
+        472.0,
+        928.0
+      ],
+      "loss": -0.0,
+      "point": [
+        472.0,
+        928.0
+      ],
+      "route": null,
+      "tested_through": 385,
+      "zones": 3
+    }
+  },
+  {
+    "attack": 0,
+    "map": "complex",
+    "safe_route": {
+      "boss": [
+        640.0,
+        1608.0
+      ],
+      "bullets": 9,
+      "end": [
+        347.0625,
+        1408.0
+      ],
+      "loss": -0.0,
+      "point": [
+        640.0,
+        1408.0
+      ],
+      "route": [
+        3.1415927410125732,
+        290.0
+      ],
+      "tested_through": 385,
+      "zones": 0
+    },
+    "still": {
+      "boss": [
+        640.0,
+        1608.0
+      ],
+      "bullets": 9,
+      "end": [
+        640.0,
+        1408.0
+      ],
+      "loss": 12.800000190734863,
+      "point": [
+        640.0,
+        1408.0
+      ],
+      "route": null,
+      "tested_through": 385,
+      "zones": 0
+    }
+  },
+  {
+    "attack": 1,
+    "map": "complex",
+    "safe_route": {
+      "boss": [
+        640.0,
+        1608.0
+      ],
+      "bullets": 11,
+      "end": [
+        663.84375,
+        1408.0
+      ],
+      "loss": -0.0,
+      "point": [
+        640.0,
+        1408.0
+      ],
+      "route": [
+        0.0,
+        130.0
+      ],
+      "tested_through": 385,
+      "zones": 0
+    },
+    "still": {
+      "boss": [
+        640.0,
+        1608.0
+      ],
+      "bullets": 11,
+      "end": [
+        640.0,
+        1408.0
+      ],
+      "loss": 12.800000190734863,
+      "point": [
+        640.0,
+        1408.0
+      ],
+      "route": null,
+      "tested_through": 385,
+      "zones": 0
+    }
+  },
+  {
+    "attack": 2,
+    "map": "complex",
+    "safe_route": {
+      "boss": [
+        640.0,
+        1608.0
+      ],
+      "bullets": 0,
+      "end": [
+        507.15625,
+        1408.0
+      ],
+      "loss": -0.0,
+      "point": [
+        640.0,
+        1408.0
+      ],
+      "route": [
+        3.1415927410125732,
+        130.0
+      ],
+      "tested_through": 97,
+      "zones": 4
+    },
+    "still": {
+      "boss": [
+        640.0,
+        1608.0
+      ],
+      "bullets": 0,
+      "end": [
+        640.0,
+        1408.0
+      ],
+      "loss": 76.80000305175781,
+      "point": [
+        640.0,
+        1408.0
+      ],
+      "route": null,
+      "tested_through": 97,
+      "zones": 4
+    }
+  },
+  {
+    "attack": 3,
+    "map": "complex",
+    "safe_route": {
+      "boss": [
+        640.0,
+        1608.0
+      ],
+      "bullets": 0,
+      "end": [
+        663.84375,
+        1408.0
+      ],
+      "loss": -0.0,
+      "point": [
+        640.0,
+        1408.0
+      ],
+      "route": [
+        0.0,
+        130.0
+      ],
+      "tested_through": 97,
+      "zones": 4
+    },
+    "still": {
+      "boss": [
+        640.0,
+        1608.0
+      ],
+      "bullets": 0,
+      "end": [
+        640.0,
+        1408.0
+      ],
+      "loss": -0.0,
+      "point": [
+        640.0,
+        1408.0
+      ],
+      "route": null,
+      "tested_through": 97,
+      "zones": 4
+    }
+  },
+  {
+    "attack": 4,
+    "map": "complex",
+    "safe_route": {
+      "boss": [
+        640.0,
+        1608.0
+      ],
+      "bullets": 16,
+      "end": [
+        663.84375,
+        1408.0
+      ],
+      "loss": -0.0,
+      "point": [
+        640.0,
+        1408.0
+      ],
+      "route": [
+        0.0,
+        130.0
+      ],
+      "tested_through": 385,
+      "zones": 0
+    },
+    "still": {
+      "boss": [
+        640.0,
+        1608.0
+      ],
+      "bullets": 16,
+      "end": [
+        640.0,
+        1408.0
+      ],
+      "loss": 12.800000190734863,
+      "point": [
+        640.0,
+        1408.0
+      ],
+      "route": null,
+      "tested_through": 385,
+      "zones": 0
+    }
+  },
+  {
+    "attack": 5,
+    "map": "complex",
+    "safe_route": {
+      "boss": [
+        640.0,
+        1608.0
+      ],
+      "bullets": 7,
+      "end": [
+        663.84375,
+        1408.0
+      ],
+      "loss": -0.0,
+      "point": [
+        640.0,
+        1408.0
+      ],
+      "route": [
+        0.0,
+        130.0
+      ],
+      "tested_through": 385,
+      "zones": 0
+    },
+    "still": {
+      "boss": [
+        640.0,
+        1608.0
+      ],
+      "bullets": 7,
+      "end": [
+        640.0,
+        1408.0
+      ],
+      "loss": 12.800000190734863,
+      "point": [
+        640.0,
+        1408.0
+      ],
+      "route": null,
+      "tested_through": 385,
+      "zones": 0
+    }
+  },
+  {
+    "attack": 6,
+    "map": "complex",
+    "safe_route": {
+      "boss": [
+        640.0,
+        1608.0
+      ],
+      "bullets": 0,
+      "end": [
+        663.84375,
+        1408.0
+      ],
+      "loss": -0.0,
+      "point": [
+        640.0,
+        1408.0
+      ],
+      "route": [
+        0.0,
+        130.0
+      ],
+      "tested_through": 97,
+      "zones": 5
+    },
+    "still": {
+      "boss": [
+        640.0,
+        1608.0
+      ],
+      "bullets": 0,
+      "end": [
+        640.0,
+        1408.0
+      ],
+      "loss": -0.0,
+      "point": [
+        640.0,
+        1408.0
+      ],
+      "route": null,
+      "tested_through": 97,
+      "zones": 5
+    }
+  },
+  {
+    "attack": 7,
+    "map": "complex",
+    "safe_route": {
+      "boss": [
+        640.0,
+        1608.0
+      ],
+      "bullets": 9,
+      "end": [
+        663.84375,
+        1408.0
+      ],
+      "loss": -0.0,
+      "point": [
+        640.0,
+        1408.0
+      ],
+      "route": [
+        0.0,
+        130.0
+      ],
+      "tested_through": 385,
+      "zones": 0
+    },
+    "still": {
+      "boss": [
+        640.0,
+        1608.0
+      ],
+      "bullets": 9,
+      "end": [
+        640.0,
+        1408.0
+      ],
+      "loss": -0.0,
+      "point": [
+        640.0,
+        1408.0
+      ],
+      "route": null,
+      "tested_through": 385,
+      "zones": 0
+    }
+  },
+  {
+    "attack": 8,
+    "map": "complex",
+    "safe_route": {
+      "boss": [
+        640.0,
+        1608.0
+      ],
+      "bullets": 10,
+      "end": [
+        661.6771240234375,
+        1538.062744140625
+      ],
+      "loss": -0.0,
+      "point": [
+        640.0,
+        1408.0
+      ],
+      "route": [
+        0.7853981852531433,
+        130.0
+      ],
+      "tested_through": 385,
+      "zones": 0
+    },
+    "still": {
+      "boss": [
+        640.0,
+        1608.0
+      ],
+      "bullets": 10,
+      "end": [
+        640.0,
+        1408.0
+      ],
+      "loss": 25.600000381469727,
+      "point": [
+        640.0,
+        1408.0
+      ],
+      "route": null,
+      "tested_through": 385,
+      "zones": 0
+    }
+  },
+  {
+    "attack": 9,
+    "map": "complex",
+    "safe_route": {
+      "boss": [
+        640.0,
+        1608.0
+      ],
+      "bullets": 0,
+      "end": [
+        661.6771240234375,
+        1538.062744140625
+      ],
+      "loss": -0.0,
+      "point": [
+        640.0,
+        1408.0
+      ],
+      "route": [
+        0.7853981852531433,
+        130.0
+      ],
+      "tested_through": 97,
+      "zones": 5
+    },
+    "still": {
+      "boss": [
+        640.0,
+        1608.0
+      ],
+      "bullets": 0,
+      "end": [
+        640.0,
+        1408.0
+      ],
+      "loss": 25.600000381469727,
+      "point": [
+        640.0,
+        1408.0
+      ],
+      "route": null,
+      "tested_through": 97,
+      "zones": 5
+    }
+  },
+  {
+    "attack": 10,
+    "map": "complex",
+    "safe_route": {
+      "boss": [
+        640.0,
+        1608.0
+      ],
+      "bullets": 12,
+      "end": [
+        546.0657958984375,
+        1501.9342041015625
+      ],
+      "loss": -0.0,
+      "point": [
+        640.0,
+        1408.0
+      ],
+      "route": [
+        2.356194496154785,
+        130.0
+      ],
+      "tested_through": 385,
+      "zones": 0
+    },
+    "still": {
+      "boss": [
+        640.0,
+        1608.0
+      ],
+      "bullets": 12,
+      "end": [
+        640.0,
+        1408.0
+      ],
+      "loss": 38.400001525878906,
+      "point": [
+        640.0,
+        1408.0
+      ],
+      "route": null,
+      "tested_through": 385,
+      "zones": 0
+    }
+  },
+  {
+    "attack": 11,
+    "map": "complex",
+    "safe_route": {
+      "boss": [
+        640.0,
+        1608.0
+      ],
+      "bullets": 14,
+      "end": [
+        663.84375,
+        1408.0
+      ],
+      "loss": -0.0,
+      "point": [
+        640.0,
+        1408.0
+      ],
+      "route": [
+        0.0,
+        130.0
+      ],
+      "tested_through": 385,
+      "zones": 0
+    },
+    "still": {
+      "boss": [
+        640.0,
+        1608.0
+      ],
+      "bullets": 14,
+      "end": [
+        640.0,
+        1408.0
+      ],
+      "loss": 89.60000610351562,
+      "point": [
+        640.0,
+        1408.0
+      ],
+      "route": null,
+      "tested_through": 385,
+      "zones": 0
+    }
+  },
+  {
+    "attack": 12,
+    "map": "complex",
+    "safe_route": {
+      "boss": [
+        640.0,
+        1608.0
+      ],
+      "bullets": 0,
+      "end": [
+        663.84375,
+        1408.0
+      ],
+      "loss": -0.0,
+      "point": [
+        640.0,
+        1408.0
+      ],
+      "route": [
+        0.0,
+        130.0
+      ],
+      "tested_through": 97,
+      "zones": 5
+    },
+    "still": {
+      "boss": [
+        640.0,
+        1608.0
+      ],
+      "bullets": 0,
+      "end": [
+        640.0,
+        1408.0
+      ],
+      "loss": -0.0,
+      "point": [
+        640.0,
+        1408.0
+      ],
+      "route": null,
+      "tested_through": 97,
+      "zones": 5
+    }
+  },
+  {
+    "attack": 13,
+    "map": "complex",
+    "safe_route": {
+      "boss": [
+        640.0,
+        1608.0
+      ],
+      "bullets": 0,
+      "end": [
+        661.6771240234375,
+        1538.062744140625
+      ],
+      "loss": -0.0,
+      "point": [
+        640.0,
+        1408.0
+      ],
+      "route": [
+        0.7853981852531433,
+        130.0
+      ],
+      "tested_through": 97,
+      "zones": 5
+    },
+    "still": {
+      "boss": [
+        640.0,
+        1608.0
+      ],
+      "bullets": 0,
+      "end": [
+        640.0,
+        1408.0
+      ],
+      "loss": 25.600000381469727,
+      "point": [
+        640.0,
+        1408.0
+      ],
+      "route": null,
+      "tested_through": 97,
+      "zones": 5
+    }
+  },
+  {
+    "attack": 14,
+    "map": "complex",
+    "safe_route": {
+      "boss": [
+        640.0,
+        1608.0
+      ],
+      "bullets": 18,
+      "end": [
+        663.84375,
+        1408.0
+      ],
+      "loss": -0.0,
+      "point": [
+        640.0,
+        1408.0
+      ],
+      "route": [
+        0.0,
+        130.0
+      ],
+      "tested_through": 385,
+      "zones": 0
+    },
+    "still": {
+      "boss": [
+        640.0,
+        1608.0
+      ],
+      "bullets": 18,
+      "end": [
+        640.0,
+        1408.0
+      ],
+      "loss": 12.800000190734863,
+      "point": [
+        640.0,
+        1408.0
+      ],
+      "route": null,
+      "tested_through": 385,
+      "zones": 0
+    }
+  },
+  {
+    "attack": 15,
+    "map": "complex",
+    "safe_route": {
+      "boss": [
+        640.0,
+        1608.0
+      ],
+      "bullets": 0,
+      "end": [
+        663.84375,
+        1408.0
+      ],
+      "loss": -0.0,
+      "point": [
+        640.0,
+        1408.0
+      ],
+      "route": [
+        0.0,
+        130.0
+      ],
+      "tested_through": 97,
+      "zones": 7
+    },
+    "still": {
+      "boss": [
+        640.0,
+        1608.0
+      ],
+      "bullets": 0,
+      "end": [
+        640.0,
+        1408.0
+      ],
+      "loss": -0.0,
+      "point": [
+        640.0,
+        1408.0
+      ],
+      "route": null,
+      "tested_through": 97,
+      "zones": 7
+    }
+  },
+  {
+    "attack": 16,
+    "map": "complex",
+    "safe_route": {
+      "boss": [
+        640.0,
+        1608.0
+      ],
+      "bullets": 10,
+      "end": [
+        663.84375,
+        1408.0
+      ],
+      "loss": -0.0,
+      "point": [
+        640.0,
+        1408.0
+      ],
+      "route": [
+        0.0,
+        130.0
+      ],
+      "tested_through": 385,
+      "zones": 0
+    },
+    "still": {
+      "boss": [
+        640.0,
+        1608.0
+      ],
+      "bullets": 10,
+      "end": [
+        640.0,
+        1408.0
+      ],
+      "loss": 12.800000190734863,
+      "point": [
+        640.0,
+        1408.0
+      ],
+      "route": null,
+      "tested_through": 385,
+      "zones": 0
+    }
+  },
+  {
+    "attack": 17,
+    "map": "complex",
+    "safe_route": {
+      "boss": [
+        640.0,
+        1608.0
+      ],
+      "bullets": 0,
+      "end": [
+        663.84375,
+        1408.0
+      ],
+      "loss": -0.0,
+      "point": [
+        640.0,
+        1408.0
+      ],
+      "route": [
+        0.0,
+        130.0
+      ],
+      "tested_through": 97,
+      "zones": 5
+    },
+    "still": {
+      "boss": [
+        640.0,
+        1608.0
+      ],
+      "bullets": 0,
+      "end": [
+        640.0,
+        1408.0
+      ],
+      "loss": -0.0,
+      "point": [
+        640.0,
+        1408.0
+      ],
+      "route": null,
+      "tested_through": 97,
+      "zones": 5
+    }
+  },
+  {
+    "attack": 18,
+    "map": "complex",
+    "safe_route": {
+      "boss": [
+        640.0,
+        1608.0
+      ],
+      "bullets": 8,
+      "end": [
+        661.6771240234375,
+        1538.062744140625
+      ],
+      "loss": -0.0,
+      "point": [
+        640.0,
+        1408.0
+      ],
+      "route": [
+        0.7853981852531433,
+        130.0
+      ],
+      "tested_through": 385,
+      "zones": 1
+    },
+    "still": {
+      "boss": [
+        640.0,
+        1608.0
+      ],
+      "bullets": 8,
+      "end": [
+        640.0,
+        1408.0
+      ],
+      "loss": 25.600000381469727,
+      "point": [
+        640.0,
+        1408.0
+      ],
+      "route": null,
+      "tested_through": 385,
+      "zones": 1
+    }
+  },
+  {
+    "attack": 19,
+    "map": "complex",
+    "safe_route": {
+      "boss": [
+        640.0,
+        1608.0
+      ],
+      "bullets": 4,
+      "end": [
+        663.84375,
+        1408.0
+      ],
+      "loss": -0.0,
+      "point": [
+        640.0,
+        1408.0
+      ],
+      "route": [
+        0.0,
+        130.0
+      ],
+      "tested_through": 385,
+      "zones": 3
+    },
+    "still": {
+      "boss": [
+        640.0,
+        1608.0
+      ],
+      "bullets": 4,
+      "end": [
+        640.0,
+        1408.0
+      ],
+      "loss": -0.0,
+      "point": [
+        640.0,
+        1408.0
+      ],
+      "route": null,
+      "tested_through": 385,
+      "zones": 3
+    }
+  }
+]
