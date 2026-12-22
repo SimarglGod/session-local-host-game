@@ -3,9 +3,14 @@ use specialists::Line;
 use std::f32::consts::TAU;
 #[derive(Serialize)]
 pub(super) struct Drone {
-    x: f32,
-    y: f32,
+    pub x: f32,
+    pub y: f32,
     angle: f32,
+}
+// Only used to deduplicate a physical dose and its own spray; never a
+// world entity ID or a wire-format field.
+pub(super) fn drone_tag(slot: usize) -> u32 {
+    u32::MAX - slot as u32
 }
 pub(super) fn nearest(
     enemies: &[Enemy],
@@ -29,13 +34,28 @@ impl Game {
     pub(super) fn automation(&mut self) {
         let now = self.tick;
         self.field.drones.clear();
-        let Some(p) = self
+        let Some(auto) = self
             .players
-            .values_mut()
+            .values()
             .find(|p| p.class == Some(1) && p.hp > 0.)
         else {
             return;
         };
+        let owner = auto.id;
+        let has_drones = auto.level("autocomplete.wave.019")
+            + auto.level("autocomplete.boss.002")
+            + auto.level("autocomplete.boss.003")
+            + auto.legend(10)
+            + auto.legend(11)
+            + auto.legend(12)
+            > 0;
+        let aura = has_drones.then(|| {
+            self.players
+                .values()
+                .find(|p| p.class == Some(2))
+                .map(|p| context::support_profile(p, false))
+        }).flatten();
+        let p = self.players.get_mut(&owner).unwrap();
         if p.skill(14) + p.legend(15) + p.legend(5) + p.skill(71) > 0 {
             p.control.automatic += (1. + 0.75 * p.skill(71) as f64)
                 * (1. + 0.25 * p.per_boss("autocomplete.boss.015") as f64)
@@ -94,26 +114,20 @@ impl Game {
                 }
             }
         }
-        if p.level("autocomplete.wave.019")
-            + p.level("autocomplete.boss.002")
-            + p.level("autocomplete.boss.003")
-            + p.legend(10)
-            + p.legend(11)
-            + p.legend(12)
-            == 0
-        {
+        if !has_drones {
             return;
         }
-        p.control.drone_clock += (1.
+        let base_rate = (1.
             + 0.05
                 * (1 + p.level("autocomplete.wave.020")) as f64
                 * p.level("autocomplete.boss.002") as f64)
             * 1.5
             * (1. + 0.15 * p.level("autocomplete.wave.022") as f64)
             / HZ as f64;
-        let shots = p.control.drone_clock.floor() as u32;
-        p.control.drone_clock -= shots as f64;
-        let shots = shots + u32::from(std::mem::take(&mut p.computer.drone_salvo));
+        let previous_phase = p.control.drone_clock;
+        p.control.drone_clock += base_rate;
+        p.control.drone_clock -= p.control.drone_clock.floor();
+        let forced = u32::from(std::mem::take(&mut p.computer.drone_salvo));
         let raw = 2 + p.skill(20) + 4 * p.skill(72);
         let count = if p.legend(11) > 0 {
             1
@@ -122,9 +136,30 @@ impl Game {
         } else {
             raw
         };
+        p.computer.drone_support.resize(
+            count as usize,
+            network::DroneSupport {
+                clock: previous_phase,
+                ..Default::default()
+            },
+        );
         for j in 0..count {
             let a = TAU * (j as f32 / count as f32 + now as f32 / (4. * HZ as f32));
             let (x, y) = (p.x + a.cos() * 78., p.y + a.sin() * 78.);
+            let local_aura = aura.map_or(context::Support::default(), |(point, r, boost)| {
+                if (x - point[0]).hypot(y - point[1]) <= r {
+                    boost
+                } else {
+                    context::Support::default()
+                }
+            });
+            let state = &mut p.computer.drone_support[j as usize];
+            state.tonic.expire(now);
+            state.clock += base_rate * (1. + f64::from(local_aura.rate + state.tonic.rate));
+            let shots = state.clock.floor() as u32;
+            state.clock -= shots as f64;
+            let shots = shots + forced;
+            let local = (local_aura.damage, state.tonic.damage);
             let target = nearest(&self.enemies, now, [x, y], 620., &[]);
             let angle = target.map_or(a, |i| (self.enemies[i].y - y).atan2(self.enemies[i].x - x));
             self.field.drones.push(Drone { x, y, angle });
@@ -134,7 +169,10 @@ impl Game {
             if now % (HZ * 3 / 2) == 0 && p.level("autocomplete.boss.003") > 0 {
                 self.next += 1;
                 self.bullets.push(Bullet {
-                    flight: Default::default(),
+                    flight: spam::Flight {
+                        drone_local: Some(local),
+                        ..Default::default()
+                    },
                     ignore: None,
                     id: self.next,
                     owner: p.id,
@@ -163,7 +201,13 @@ impl Game {
                     fields: &mut self.field.electric,
                     rng: &mut self.rng,
                 }
-                .arc(p, [x, y], None, 13. * multiplier);
+                .arc_source(
+                    p,
+                    [x, y],
+                    None,
+                    13. * multiplier,
+                    network::AttackSupport::Drone(local),
+                );
             }
             let extra = p.level("autocomplete.wave.023");
             for _ in 0..shots {
@@ -173,6 +217,7 @@ impl Game {
                     self.bullets.push(Bullet {
                         flight: spam::Flight {
                             power: multiplier,
+                            drone_local: Some(local),
                             ..Default::default()
                         },
                         ignore: None,
@@ -329,6 +374,8 @@ impl Impacts<'_> {
                 b.flight.controlled_local,
                 self.log,
             );
+        } else if let Some((aura, tonic)) = b.flight.drone_local {
+            target.armored_hit_local(self.now, p, damage, 0., origin, aura, tonic, self.log);
         } else {
             target.armored_hit_shared(
                 self.now,
@@ -444,7 +491,7 @@ impl Impacts<'_> {
                     [x, y],
                     Some(i),
                     damage * 0.35,
-                    b.flight.controlled_missile,
+                    network::AttackSupport::projectile(b),
                 );
             }
         }

@@ -448,6 +448,19 @@ fn treat_controlled(e: &mut Enemy, now: u32, owner: u32, mut f: Formula, log: &m
     }
 }
 
+fn treat_drone(u: &mut network::DroneSupport, now: u32, mut f: Formula) {
+    // An immortal drone has no health, defensive reserve, own ability
+    // cooldown, or permanent mutation. Only attack modifiers are compatible.
+    f.tonic = Tonic {
+        damage: f.tonic.damage,
+        rate: f.tonic.rate,
+        ..Default::default()
+    };
+    if f.duration > 0 {
+        u.tonic.update(now, f, 1.);
+    }
+}
+
 fn treat_unit(u: &mut Unit, now: u32, owner: u32, mut f: Formula, log: &mut Journal) {
     if u.hp <= 0. {
         return;
@@ -880,6 +893,28 @@ impl Game {
                     treat_controlled(e, now, s.owner, s.formula, &mut self.journal);
                 }
             }
+            if !s.hostile
+                && !self.field.drones.is_empty()
+                && let Some(auto) = self.players.values_mut().find(|p| p.class == Some(1))
+            {
+                for (slot, (drone, state)) in self.field.drones.iter()
+                    .zip(&mut auto.computer.drone_support).enumerate()
+                {
+                    let tag = arsenal::drone_tag(slot);
+                    if !s.healed.contains(&tag)
+                        && contact(start, end, [drone.x, drone.y], 19.).is_some_and(|t| t <= stop)
+                    {
+                        s.healed.push(tag);
+                        if s.share {
+                            shares.push((tag, drone.x, drone.y, s.formula));
+                        }
+                        if spray_allies {
+                            ally_sprays.push((s.owner, [drone.x, drone.y], tag, s.dose));
+                        }
+                        treat_drone(state, now, s.formula);
+                    }
+                }
+            }
             if let Some((_, i)) = hit {
                 let e = &mut self.enemies[i];
                 let src = &self.players[&s.owner];
@@ -1017,6 +1052,19 @@ impl Game {
             }) {
                 treat_controlled(e, now, id, f, &mut self.journal);
             }
+            if !self.field.drones.is_empty()
+                && let Some(auto) = self.players.values_mut().find(|p| p.class == Some(1))
+            {
+                for (slot, (drone, state)) in self.field.drones.iter()
+                    .zip(&mut auto.computer.drone_support).enumerate()
+                {
+                    if arsenal::drone_tag(slot) != target
+                        && (drone.x - x).hypot(drone.y - y) <= 180.
+                    {
+                        treat_drone(state, now, f);
+                    }
+                }
+            }
         }
         self.field.clouds.retain_mut(|c| {
             if now >= c.until {
@@ -1067,6 +1115,19 @@ impl Game {
                         && (e.x - x).hypot(e.y - y) <= c.radius + e.r
                 }) {
                     treat_controlled(e, now, id, f, &mut self.journal);
+                }
+                if !self.field.drones.is_empty()
+                    && let Some(auto) = self.players.values_mut().find(|p| p.class == Some(1))
+                {
+                    for (slot, (drone, state)) in self.field.drones.iter()
+                        .zip(&mut auto.computer.drone_support).enumerate()
+                    {
+                        if arsenal::drone_tag(slot) != c.skip
+                            && (drone.x - x).hypot(drone.y - y) <= c.radius + 16.
+                        {
+                            treat_drone(state, now, f);
+                        }
+                    }
                 }
             }
             !c.spray
@@ -1777,6 +1838,146 @@ mod tests {
     }
 
     #[test]
+    fn drones_receive_only_local_attack_modifiers_and_fire_independently() {
+        let mut g = patcher_fixture();
+        g.lab_level(1, 2, "autocomplete.wave.019", 1, false)
+            .unwrap();
+        for card in [9, 10, 11, 17, 18, 19] {
+            patcher_card(&mut g, card, 1);
+        }
+        let auto = g.players.get_mut(&2).unwrap();
+        (auto.x, auto.y) = (1900., 2128.);
+        g.tick = HZ;
+        g.automation();
+        assert_eq!(g.field.drones.len(), 2);
+        // Actual orbital position at the moment of this physical needle.
+        assert!((g.field.drones[1].y - 2050.).abs() < 0.001);
+        injection(&mut g, HZ + 1);
+        let states = &g.players[&2].computer.drone_support;
+        assert_eq!(states[0].tonic.until, 0);
+        let treated = states[1].tonic;
+        assert_eq!(treated.damage, 0.1);
+        assert_eq!(treated.rate, 0.1);
+        assert_eq!(
+            (treated.regen, treated.armor, treated.speed, treated.haste, treated.reload),
+            (0., 0., 0., 0., 0.)
+        );
+        g.lab_level(1, 3, "context.wave.047", 1, false).unwrap();
+        g.lab_level(1, 3, "context.wave.051", 1, false).unwrap();
+        let c = g.players.get_mut(&3).unwrap();
+        (c.x, c.y) = (1900., 2128.);
+        let auto = g.players.get_mut(&2).unwrap();
+        // The owner has a separate and stronger preparation. His dose
+        // does not become either drone's own dose.
+        auto.stats.tonic.damage = 0.5;
+        auto.stats.tonic.rate = 0.5;
+        for s in &mut auto.computer.drone_support {
+            s.clock = 0.;
+        }
+        g.spawn("reptiloid", [1900., 2128.]).unwrap();
+        g.enemies[0].hp = 10000.;
+        g.enemies[0].max_hp = 10000.;
+        g.enemies[0].motion.armor = Some(0.);
+        g.journal.trace = Some(Default::default());
+        let mut shots = BTreeMap::new();
+        for t in 2 * HZ + 1..=6 * HZ {
+            g.tick = t;
+            g.support();
+            g.before_combat();
+            let previous = g.next;
+            g.automation();
+            for b in g.bullets.iter().filter(|b| b.id > previous) {
+                assert_eq!(b.kind, "drone");
+                let local = b.flight.drone_local.unwrap();
+                assert!((local.0 - 0.1).abs() < 0.001);
+                shots.insert(b.id, local.1 > 0.);
+            }
+            g.spatial.rebuild(&g.enemies);
+            g.projectiles();
+        }
+        assert_eq!(shots.values().filter(|&&buffed| buffed).count(), 7);
+        assert_eq!(shots.values().filter(|&&buffed| !buffed).count(), 6);
+        for t in 6 * HZ + 1..=7 * HZ {
+            g.tick = t;
+            g.spatial.rebuild(&g.enemies);
+            g.projectiles();
+        }
+        let trace = g.journal.trace.as_ref().unwrap();
+        let hits: Vec<_> = trace.iter().filter(|r| r["kind"] == "impact" && r["attack"] == "drone").collect();
+        assert_eq!(hits.len(), 13);
+        for hit in hits {
+            let projectile = hit["executor"].as_u64().unwrap() as u32;
+            let expected = if shots[&projectile] { 15.73 } else { 14.3 };
+            assert!((hit["hp"].as_f64().unwrap() - expected).abs() < 0.002);
+        }
+        g.tick = treated.until;
+        g.automation();
+        assert_eq!(g.players[&2].computer.drone_support[1].tonic.until, 0);
+    }
+
+    #[test]
+    fn rockets_and_laser_drones_retain_their_local_attack_sources() {
+        let mut g = patcher_fixture();
+        for card in ["autocomplete.boss.003", "autocomplete.boss.012"] {
+            g.lab_level(1, 2, card, 1, false).unwrap();
+        }
+        patcher_card(&mut g, 17, 1);
+        let auto = g.players.get_mut(&2).unwrap();
+        (auto.x, auto.y) = (1900., 2128.);
+        g.tick = HZ;
+        g.automation();
+        injection(&mut g, HZ + 1);
+        assert_eq!(g.players[&2].computer.drone_support[1].tonic.damage, 0.1);
+        g.lab_level(1, 3, "context.wave.047", 1, false).unwrap();
+        let c = g.players.get_mut(&3).unwrap();
+        (c.x, c.y) = (1900., 2128.);
+        let auto = g.players.get_mut(&2).unwrap();
+        auto.stats.tonic.damage = 0.5;
+        auto.computer.drone_salvo = true;
+        g.spawn("reptiloid", [1900., 2128.]).unwrap();
+        g.enemies[0].hp = 10000.;
+        g.enemies[0].max_hp = 10000.;
+        g.enemies[0].motion.armor = Some(0.);
+        g.journal.trace = Some(Default::default());
+        g.tick = 3 * HZ;
+        g.support();
+        g.before_combat();
+        g.automation();
+        assert_eq!(g.bullets.len(), 4);
+        let locals: BTreeMap<_, _> = g
+            .bullets
+            .iter()
+            .map(|b| (b.id, b.flight.drone_local.unwrap().1 > 0.))
+            .collect();
+        for t in 3 * HZ + 1..=4 * HZ {
+            g.tick = t;
+            g.spatial.rebuild(&g.enemies);
+            g.projectiles();
+        }
+        let trace = g.journal.trace.as_ref().unwrap();
+        let mut arcs = vec![];
+        let mut projectiles = 0;
+        for row in trace.iter().filter(|r| r["kind"] == "impact") {
+            let attack = row["attack"].as_str().unwrap();
+            let loss = row["hp"].as_f64().unwrap();
+            if attack == "impact" {
+                arcs.push(loss);
+                continue;
+            }
+            let bullet = row["executor"].as_u64().unwrap() as u32;
+            let base = if attack == "missile" { 120. } else { 13. };
+            let expected = base * if locals[&bullet] { 1.21 } else { 1.1 };
+            assert!((loss - expected).abs() < 0.002, "{row}");
+            projectiles += 1;
+        }
+        arcs.sort_by(f64::total_cmp);
+        assert_eq!(arcs.len(), 2);
+        assert!((arcs[0] - 14.3).abs() < 0.002);
+        assert!((arcs[1] - 15.73).abs() < 0.002);
+        assert_eq!(projectiles, 4);
+    }
+
+    #[test]
     fn controlled_recipient_receives_own_injection_aura_and_finite_shield() {
         for missile in [false, true] {
             let mut g = patcher_fixture();
@@ -1862,6 +2063,47 @@ mod tests {
             assert_eq!(g.enemies[0].hp, 56.);
             assert_eq!(g.snapshot()["enemies"][0]["protection"]["shield"], 10.);
         }
+    }
+
+    #[test]
+    fn controlled_local_electric_chain_and_field_use_the_origin_once() {
+        let mut g = patcher_fixture();
+        for card in [17, 18] {
+            patcher_card(&mut g, card, 1);
+        }
+        for card in [41, 52, 65, 68] {
+            let key = format!("autocomplete.wave.{card:03}");
+            g.lab_level(1, 2, &key, 1, false).unwrap();
+        }
+        g.lab_level(1, 3, "context.wave.047", 1, false).unwrap();
+        let c = g.players.get_mut(&3).unwrap();
+        (c.x, c.y) = (1900., 2050.);
+        drug_target(&mut g, "reptiloid");
+        g.enemies[0].hp = 50.;
+        network::control(&mut g.enemies, 0, &g.players[&2], 1);
+        injection(&mut g, 2);
+        // Keep the ordinary controlled volley separate from its periodic arc.
+        g.enemies[0].signal.next = 4 * HZ;
+        g.spawn("reptiloid", [2050., 2050.]).unwrap();
+        g.enemies[1].hp = 10000.;
+        g.enemies[1].max_hp = 10000.;
+        g.enemies[1].motion.armor = Some(0.);
+        g.players.get_mut(&2).unwrap().stats.tonic.damage = 0.5;
+        g.tick = 2 * HZ;
+        g.support();
+        g.before_combat();
+        g.commands();
+        let after_arc = g.enemies[1].hp;
+        assert!((10000. - after_arc - 50.82).abs() < 0.002);
+        assert_eq!(g.field.electric.len(), 1);
+        // The field keeps the initiating recipient's local attack state,
+        // even when a finite control ends before its next damage pulse.
+        g.enemies[0].signal.until = g.tick;
+        g.unit_clinic_step();
+        g.tick += HZ / 4;
+        g.before_combat();
+        g.commands();
+        assert!((after_arc - g.enemies[1].hp - 10.164).abs() < 0.002);
     }
 
     #[test]

@@ -4,9 +4,17 @@ use rand::Rng;
 use specialists::Line;
 use std::f32::consts::TAU;
 
+#[derive(Default, Clone, Copy)]
+pub(super) struct DroneSupport {
+    pub tonic: patcher::Tonic,
+    pub clock: f64,
+}
+
 #[derive(Default, Serialize)]
 pub(super) struct Computer {
     pub drone_bonus: f32,
+    #[serde(skip)]
+    pub drone_support: Vec<DroneSupport>,
     pub skips: Vec<u32>,
     pub barrage: Vec<u32>,
     #[serde(skip)]
@@ -39,13 +47,37 @@ pub(super) struct Signal {
     pub owner: u32,
     pub support: Option<Box<patcher::ControlledClinic>>,
 }
+#[derive(Clone, Copy)]
+pub(super) enum AttackSupport {
+    Owner,
+    Controlled((f32, f32)),
+    Drone((f32, f32)),
+}
+impl AttackSupport {
+    pub(super) fn projectile(b: &Bullet) -> Self {
+        if b.flight.controlled_missile {
+            Self::Controlled(b.flight.controlled_local)
+        } else if let Some(local) = b.flight.drone_local {
+            Self::Drone(local)
+        } else {
+            Self::Owner
+        }
+    }
+
+    fn controlled(e: &Enemy) -> Self {
+        Self::Controlled(e.signal.support.as_ref().map_or((0., 0.), |s| {
+            (s.aura.damage, s.clinic.tonic.damage)
+        }))
+    }
+}
+
 #[derive(Serialize)]
 pub(super) struct Field {
     pub pos: [f32; 2],
     pub end: u32,
     pub power: f32,
     #[serde(skip)]
-    from_controlled: bool,
+    support: AttackSupport,
 }
 
 pub(super) fn missile(
@@ -263,25 +295,23 @@ pub(super) struct Electricity<'a> {
     pub rng: &'a mut StdRng,
 }
 impl Electricity<'_> {
-    fn zap(&mut self, p: &Player, i: usize, power: f32, from_controlled: bool) {
+    fn zap(&mut self, p: &Player, i: usize, power: f32, support: AttackSupport) {
         let e = &mut self.enemies[i];
         if infection::controlled(e, self.now) {
             return;
         }
         let scale = 1. + if e.signal.shock > self.now { 0.2 } else { 0. };
-        e.armored_hit_shared(
-            self.now,
-            p.id,
-            power * scale * (1. + 0.15 * p.skill(59) as f32),
-            0.,
-            (0., "impact", p.id),
-            if from_controlled {
-                0.5 * p.skill(52) as f32
-            } else {
-                1.
-            },
-            self.log,
-        );
+        let damage = power * scale * (1. + 0.15 * p.skill(59) as f32);
+        let origin = (0., "impact", p.id);
+        match support {
+            AttackSupport::Owner => e.armored_hit(self.now, p.id, damage, 0., origin, self.log),
+            AttackSupport::Controlled(local) => {
+                e.armored_hit_controlled(self.now, p, damage, origin, local, self.log);
+            }
+            AttackSupport::Drone((aura, tonic)) => {
+                e.armored_hit_local(self.now, p, damage, 0., origin, aura, tonic, self.log);
+            }
+        }
         if p.skill(63) > 0 {
             e.signal.shock = self.now + 2 * HZ;
         }
@@ -293,7 +323,7 @@ impl Electricity<'_> {
         }
     }
     pub fn arc(&mut self, p: &Player, start: [f32; 2], seed: Option<usize>, damage: f32) {
-        self.arc_source(p, start, seed, damage, false);
+        self.arc_source(p, start, seed, damage, AttackSupport::Owner);
     }
     pub(super) fn arc_source(
         &mut self,
@@ -301,7 +331,7 @@ impl Electricity<'_> {
         start: [f32; 2],
         seed: Option<usize>,
         damage: f32,
-        from_controlled: bool,
+        support: AttackSupport,
     ) {
         // Every electrical source treats a hypnotized unit as an ally.
         // nearest also checks the live signal after each proc in this chain.
@@ -325,7 +355,7 @@ impl Electricity<'_> {
                 };
                 visited.push(j);
                 let to = [self.enemies[j].x, self.enemies[j].y];
-                self.zap(p, j, damage, from_controlled);
+                self.zap(p, j, damage, support);
                 if p.skill(64) > 0 {
                     for k in 0..self.enemies.len() {
                         let e = &self.enemies[k];
@@ -333,7 +363,7 @@ impl Electricity<'_> {
                             && !visited.contains(&k)
                             && contact(from, to, [e.x, e.y], e.r + 1.5).is_some()
                         {
-                            self.zap(p, k, damage, from_controlled);
+                            self.zap(p, k, damage, support);
                         }
                     }
                 }
@@ -342,7 +372,7 @@ impl Electricity<'_> {
                         pos: to,
                         end: self.now + 2 * HZ,
                         power: damage * 0.2,
-                        from_controlled,
+                        support,
                     });
                 }
                 self.lines.push(Line {
@@ -424,7 +454,7 @@ impl Game {
         if p.hp > 0. && hit > 0 && hit <= now && hit >= p.computer.retaliate {
             p.computer.retaliate = hit + HZ;
             if p.skill(58) > 0 {
-                chains.push((origin, None, false));
+                chains.push((origin, None, AttackSupport::Owner));
             }
             for j in 0..2 * p.skill(18) {
                 missile(
@@ -481,7 +511,7 @@ impl Game {
                     if e.hp > 0. {
                         team.push(i)
                     } else if p.legend(14) > 0 {
-                        chains.push(([e.x, e.y], Some(i), true));
+                        chains.push(([e.x, e.y], Some(i), AttackSupport::controlled(e)));
                     }
                 }
             }
@@ -492,10 +522,10 @@ impl Game {
             let source = e.id;
             let pos = [e.x, e.y];
             if p.skill(69) > 0 {
-                links.push(pos);
+                links.push((pos, AttackSupport::controlled(e)));
             }
             if now % (2 * HZ) == 0 && p.skill(68) > 0 {
-                chains.push((pos, Some(i), true));
+                chains.push((pos, Some(i), AttackSupport::controlled(e)));
             }
             if e.signal.next > now {
                 continue;
@@ -561,22 +591,19 @@ impl Game {
                 .bullets
                 .iter()
                 .filter(|b| b.owner == p.id && b.homing())
-                .map(|b| [b.x, b.y])
+                .map(|b| ([b.x, b.y], AttackSupport::projectile(b)))
                 .collect();
             if p.skill(55) > 0 {
-                for &pos in &rockets {
+                for &(pos, support) in &rockets {
                     f.electric.push(Field {
                         pos,
                         end: now + HZ / 4,
                         power: 8.,
-                        from_controlled: false,
+                        support,
                     });
                 }
             }
-            let groups = [
-                (links, true),
-                (if p.skill(54) > 0 { rockets } else { vec![] }, false),
-            ];
+            let groups = [links, if p.skill(54) > 0 { rockets } else { vec![] }];
             let mut electricity = Electricity {
                 now,
                 enemies: &mut self.enemies,
@@ -585,13 +612,13 @@ impl Game {
                 fields: &mut f.electric,
                 rng: &mut self.rng,
             };
-            for (group, from_controlled) in groups {
+            for group in groups {
                 for pair in group.windows(2) {
                     electricity.lines.push(Line {
                         source: None,
                         wall_partner: None,
-                        start: pair[0],
-                        end: pair[1],
+                        start: pair[0].0,
+                        end: pair[1].0,
                         width: 3.,
                         kind: "arc",
                         until: now + HZ / 4,
@@ -600,9 +627,9 @@ impl Game {
                         let e = &electricity.enemies[i];
                         if e.hp > 0.
                             && !team.contains(&i)
-                            && contact(pair[0], pair[1], [e.x, e.y], e.r + 2.).is_some()
+                            && contact(pair[0].0, pair[1].0, [e.x, e.y], e.r + 2.).is_some()
                         {
-                            electricity.zap(p, i, 9., from_controlled);
+                            electricity.zap(p, i, 9., pair[0].1);
                         }
                     }
                 }
@@ -611,18 +638,18 @@ impl Game {
                 let Field {
                     pos,
                     power,
-                    from_controlled,
+                    support,
                     ..
                 } = electricity.fields[k];
                 for i in 0..electricity.enemies.len() {
                     let e = &electricity.enemies[i];
                     if e.hp > 0. && (e.x - pos[0]).hypot(e.y - pos[1]) <= 70. + e.r {
-                        electricity.zap(p, i, power, from_controlled);
+                        electricity.zap(p, i, power, support);
                     }
                 }
             }
         }
-        for (point, seed, from_ally) in chains {
+        for (point, seed, support) in chains {
             Electricity {
                 now,
                 enemies: &mut self.enemies,
@@ -631,7 +658,7 @@ impl Game {
                 fields: &mut f.electric,
                 rng: &mut self.rng,
             }
-            .arc_source(p, point, seed, 42., from_ally);
+            .arc_source(p, point, seed, 42., support);
         }
         // Controlled units, skip arcs and electricity can kill during this
         // pass. Apply reactions to those new kills, not to the earlier kills.

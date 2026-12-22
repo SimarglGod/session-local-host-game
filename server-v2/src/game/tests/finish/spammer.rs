@@ -102,6 +102,133 @@ fn repeat_cards_fire_after_release_and_charge_only_paid_rounds() {
 }
 
 #[test]
+fn full_magazine_multi_barrels_repeats_and_both_reload_events() {
+    let mut report = vec![];
+    for free in [false, true] {
+        let mut g = lab_gun(false);
+        for (card, rank) in [(1, 2), (2, 2), (7, 1), (9, 1), (13, 1)] {
+            grant(&mut g, card, rank);
+        }
+        if free {
+            grant(&mut g, 6, 1);
+        }
+        assert_eq!(g.players[&1].ammo, 40);
+        let mut paid = 0;
+        let mut rounds = 0;
+        let mut shards = 0;
+        let mut automatic = None;
+        let mut last = None;
+        let mut target = None;
+        for t in 1..=400 {
+            let press = automatic.is_none() && t % 24 == 1;
+            let previous = g.players[&1].ammo;
+            input(&mut g, t, press, false);
+            g.step();
+            let p = &g.players[&1];
+            paid += previous - p.ammo;
+            let spawned: Vec<_> = g
+                .bullets
+                .iter()
+                .filter(|b| b.flight.start == t)
+                .collect();
+            rounds += spawned.iter().filter(|b| b.kind == "bullet").count();
+            shards += spawned.iter().filter(|b| b.kind == "shard").count();
+            for b in spawned
+                .iter()
+                .filter(|b| b.kind == "bullet" && b.flight.power == 2.)
+            {
+                assert!(last.is_none(), "multiple last paid rounds");
+                last = Some(b.id);
+                target = Some([
+                    b.x + 30. * b.vx / b.vx.hypot(b.vy),
+                    b.y + 30. * b.vy / b.vx.hypot(b.vy),
+                ]);
+            }
+            if p.reload > 0 && automatic.is_none() {
+                assert_eq!(p.ammo, 0);
+                assert_eq!(p.reload, 96);
+                automatic = Some(t);
+                let point = target.expect("last paid bullet");
+                g.spawn("reptiloid", point).unwrap();
+                g.scenario.as_mut().unwrap().stationary = true;
+                let e = &mut g.enemies[0];
+                e.hp = 10000.;
+                e.max_hp = 10000.;
+                e.motion.armor = Some(0.);
+            }
+            if automatic.is_some_and(|at| t >= at + 16) {
+                break;
+            }
+        }
+        let auto = automatic.unwrap();
+        assert_eq!(paid, 40);
+        assert_eq!(rounds, if free { 166 } else { 54 });
+        assert_eq!(shards, 4);
+        let last = last.unwrap();
+        let hits: Vec<_> = g
+            .journal
+            .trace
+            .as_ref()
+            .unwrap()
+            .iter()
+            .filter(|r| r["kind"] == "impact" && r["executor"] == last)
+            .collect();
+        assert_eq!(hits.len(), 1);
+        assert_eq!(hits[0]["hp"], 20.);
+        g.enemies.clear();
+        while g.tick < auto + 96 {
+            let t = g.tick + 1;
+            // Repeated manual reload inputs during the automatic reload
+            // cannot generate a second reload volley.
+            input(&mut g, t, false, true);
+            g.step();
+            assert!(
+                !g.bullets
+                    .iter()
+                    .any(|b| b.kind == "shard" && b.flight.start == t)
+            );
+        }
+        assert_eq!(g.players[&1].ammo, 40);
+        let fire = g.tick + 1;
+        input(&mut g, fire, true, false);
+        g.step();
+        for t in fire + 1..=fire + 16 {
+            input(&mut g, t, false, false);
+            g.step();
+        }
+        assert_eq!(g.players[&1].ammo, if free { 37 } else { 31 });
+        let manual = g.tick + 1;
+        input(&mut g, manual, false, true);
+        g.step();
+        assert_eq!(g.players[&1].reload, 96);
+        assert_eq!(
+            g.bullets
+                .iter()
+                .filter(|b| b.kind == "shard" && b.flight.start == manual)
+                .count(),
+            4
+        );
+        while g.tick < manual + 96 {
+            let t = g.tick + 1;
+            input(&mut g, t, false, true);
+            g.step();
+            assert!(
+                !g.bullets
+                    .iter()
+                    .any(|b| b.kind == "shard" && b.flight.start == t)
+            );
+        }
+        assert_eq!(g.players[&1].ammo, 40);
+        report.push(json!({
+            "free_repeats":free,"paid_rounds":paid,"total_rounds":rounds,
+            "last_bullet_damage":20,"automatic_reload":auto,"manual_reload":manual,
+            "shards_per_reload":4,"magazine_final":40
+        }));
+    }
+    evidence("spammer-full-magazine-synergy.json", json!(report));
+}
+
+#[test]
 fn weapon_tradeoffs_are_visible_in_actual_hits_sizes_and_first_volleys() {
     let mut rows = Vec::new();
     for (id, level, hp_loss, radius, speed, lifetime, first_gap, slots) in [

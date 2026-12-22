@@ -47,6 +47,32 @@ impl Shape {
         contact(self.a, self.b, [x, y], self.r + r).is_some()
     }
 }
+/// Shared authoritative aura profile for players and moving summoned allies.
+pub(super) fn support_profile(c: &Player, solo: bool) -> ([f32; 2], f32, Support) {
+    let r = if c.hp > 0. {
+        if c.aura == 0. { 180. } else { c.aura }
+    } else {
+        -1.
+    };
+    let stay = c.skill(57) > 0;
+    let strength = (1. + 0.4 * c.skill(56) as f32 + if solo && stay { 0.15 } else { 0. })
+        * (1. + c.legend(10) as f32)
+        * (1. + c.skill(90) as f32);
+    let boost = Support {
+        damage: 0.1 * c.skill(47).max(c.legend(10)) as f32,
+        speed: 0.08 * c.level("context.wave.048") as f32,
+        armor: 5. * c.level("context.wave.049") as f32,
+        regen: c.level("context.wave.050") as f32,
+        rate: 0.12 * c.level("context.wave.051") as f32,
+        haste: 0.15 * c.level("context.wave.052") as f32,
+        shield: 20. * c.level("context.wave.053") as f32,
+        resistance: 0.2 * c.level("context.wave.054") as f32,
+        projectile: 0.25 * c.level("context.wave.055") as f32,
+    }
+    .amplified(strength);
+    ([c.x, c.y], r, boost)
+}
+
 impl Game {
     pub(super) fn support(&mut self) {
         let now = self.tick;
@@ -54,21 +80,10 @@ impl Game {
             return;
         };
         let provider = c.id;
-        let (x, y, r) = (
-            c.x,
-            c.y,
-            if c.hp > 0. {
-                if c.aura == 0. { 180. } else { c.aura }
-            } else {
-                -1.
-            },
-        );
         let solo = self.players.len() == 1;
+        let ([x, y], r, boost) = support_profile(c, solo);
         let cover = c.legend(13) > 0;
         let stay = c.skill(57) > 0;
-        let strength = (1. + 0.4 * c.skill(56) as f32 + if solo && stay { 0.15 } else { 0. })
-            * (1. + c.legend(10) as f32)
-            * (1. + c.skill(90) as f32);
         if c.legend(6) > 0 && now % (HZ / 2) == 0 && c.hp > 0. {
             let centers = self
                 .players
@@ -93,18 +108,6 @@ impl Game {
                 });
             }
         }
-        let boost = Support {
-            damage: 0.1 * c.skill(47).max(c.legend(10)) as f32,
-            speed: 0.08 * c.level("context.wave.048") as f32,
-            armor: 5. * c.level("context.wave.049") as f32,
-            regen: c.level("context.wave.050") as f32,
-            rate: 0.12 * c.level("context.wave.051") as f32,
-            haste: 0.15 * c.level("context.wave.052") as f32,
-            shield: 20. * c.level("context.wave.053") as f32,
-            resistance: 0.2 * c.level("context.wave.054") as f32,
-            projectile: 0.25 * c.level("context.wave.055") as f32,
-        }
-        .amplified(strength);
         let inside = |px: f32, py: f32| {
             if (px - x).hypot(py - y) <= r {
                 boost
