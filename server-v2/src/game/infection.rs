@@ -20,9 +20,7 @@ pub(super) struct Outbreak {
 }
 impl Outbreak {
     pub(super) fn count(owner: &Player, rng: &mut StdRng) -> u32 {
-        let strain = u32::from(
-            rng.random_range(0..100) < 20 * owner.level("patcher.wave.061"),
-        );
+        let strain = u32::from(rng.random_range(0..100) < 20 * owner.level("patcher.wave.061"));
         (1 + strain) * (1 + 2 * owner.level("patcher.wave.065"))
     }
     fn new(owner: &Player, now: u32, e: &Enemy, power: f32, replicate: bool) -> Self {
@@ -392,7 +390,9 @@ mod tests {
     #[test]
     fn patcher_wave_mass_transmission_hits_more_actual_distinct_targets_each_pulse() {
         for rank in [0, 1, 3, 7] {
-            let mut g = scene(&[1900., 1910., 1920., 1930., 1940., 1950., 1960., 1970., 1980., 1990.]);
+            let mut g = scene(&[
+                1900., 1910., 1920., 1930., 1940., 1950., 1960., 1970., 1980., 1990.,
+            ]);
             g.map.rects.clear();
             card(&mut g, 54, 1);
             card(&mut g, 62, rank);
@@ -404,7 +404,10 @@ mod tests {
             assert_eq!(count, (2 + rank).min(9) as usize);
             assert!(g.enemies[1..=count].iter().all(|e| e.hp == 9998.));
             g.spread();
-            assert_eq!(g.enemies[1..].iter().filter(|e| e.hp < 10000.).count(), count);
+            assert_eq!(
+                g.enemies[1..].iter().filter(|e| e.hp < 10000.).count(),
+                count
+            );
         }
     }
 

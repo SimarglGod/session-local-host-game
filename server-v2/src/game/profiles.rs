@@ -1125,8 +1125,11 @@ impl Game {
                         if now >= b.tech_shot_at {
                             b.tech_hits += 1;
                             if b.tech_hits < t.n("burst", 4.) as u32 {
-                                b.tech_shot_at = now + faster(e.condition.interval(now, ticks(t.n("shot_cd", 1.4))));
-                                if let Some(p) = self.players.values().find(|p| p.online && p.hp > 0.) {
+                                b.tech_shot_at = now
+                                    + faster(e.condition.interval(now, ticks(t.n("shot_cd", 1.4))));
+                                if let Some(p) =
+                                    self.players.values().find(|p| p.online && p.hp > 0.)
+                                {
                                     let angle = (p.y - e.y).atan2(p.x - e.x);
                                     let speed = t.n("pspd", 230.);
                                     self.next += 1;
@@ -1152,9 +1155,18 @@ impl Game {
                         }
                         if b.tech_hits < t.n("burst", 4.) as u32 {
                             if now >= b.next_hit {
-                                let amount = host.damage(now, t.dev_dmg * power * e.status.disorientation(now));
-                                self.journal.record(now, "objective_hit", e.id, host.id, [host.x, host.y], amount);
-                                b.next_hit = now + faster(e.condition.interval(now, ticks(t.n("dev_cd", 1.2))));
+                                let amount = host
+                                    .damage(now, t.dev_dmg * power * e.status.disorientation(now));
+                                self.journal.record(
+                                    now,
+                                    "objective_hit",
+                                    e.id,
+                                    host.id,
+                                    [host.x, host.y],
+                                    amount,
+                                );
+                                b.next_hit = now
+                                    + faster(e.condition.interval(now, ticks(t.n("dev_cd", 1.2))));
                             }
                             self.field.lines.push(specialists::Line {
                                 source: Some(e.id),
@@ -1182,8 +1194,10 @@ impl Game {
                         *count += 1;
                         b.tech_objective = o.id;
                         b.tech_hits = 0;
-                        b.tech_shot_at = now + faster(e.condition.interval(now, ticks(t.n("shot_cd", 1.4))));
-                        b.next_hit = now + faster(e.condition.interval(now, ticks(t.n("dev_cd", 1.2))));
+                        b.tech_shot_at =
+                            now + faster(e.condition.interval(now, ticks(t.n("shot_cd", 1.4))));
+                        b.next_hit =
+                            now + faster(e.condition.interval(now, ticks(t.n("dev_cd", 1.2))));
                         b.detour = false;
                         self.field.lines.push(specialists::Line {
                             source: Some(e.id),
@@ -1224,7 +1238,13 @@ impl Game {
                 }
                 if b.singular_boom > 0 && now >= b.singular_boom {
                     b.singular_boom = 0;
-                    singular_explosions.push((e.id, pos, t.n("boom_r", 150.) * 0.8, t.dmg * 0.7, t.dmg * 0.5 * power));
+                    singular_explosions.push((
+                        e.id,
+                        pos,
+                        t.n("boom_r", 150.) * 0.8,
+                        t.dmg * 0.7,
+                        t.dmg * 0.5 * power,
+                    ));
                     self.field.lines.push(specialists::Line {
                         source: Some(e.id),
                         start: pos,
@@ -1693,7 +1713,10 @@ impl Game {
                 zones.push((e.id, e.x, e.y, 120., 1, 30.));
                 continue;
             }
-            if now >= b.next_hit && t.flags & 40 == 0 && !imaginary_phased && !attached_parasite
+            if now >= b.next_hit
+                && t.flags & 40 == 0
+                && !imaginary_phased
+                && !attached_parasite
                 && !matches!(e.art, "techz" | "singularity")
             {
                 let p = self
@@ -2960,14 +2983,24 @@ impl Game {
             }
         }
         for (source, [x, y], radius, enemy_damage, player_damage) in singular_explosions {
-            for e in self.enemies.iter_mut().filter(|e| e.hp > 0. && (e.x - x).hypot(e.y - y) < radius + e.r) {
+            for e in self
+                .enemies
+                .iter_mut()
+                .filter(|e| e.hp > 0. && (e.x - x).hypot(e.y - y) < radius + e.r)
+            {
                 e.impact(now, source, enemy_damage, &mut self.journal);
             }
-            for p in self.players.values_mut().filter(|p| p.hp > 0. && (p.x - x).hypot(p.y - y) < radius + R) {
+            for p in self
+                .players
+                .values_mut()
+                .filter(|p| p.hp > 0. && (p.x - x).hypot(p.y - y) < radius + R)
+            {
                 let amount = p.hit(now, player_damage);
-                self.journal.record(now, "player_hit", source, p.id, [p.x, p.y], amount);
+                self.journal
+                    .record(now, "player_hit", source, p.id, [p.x, p.y], amount);
                 if p.hp <= 0. {
-                    self.journal.record(now, "down", source, p.id, [p.x, p.y], 0.);
+                    self.journal
+                        .record(now, "down", source, p.id, [p.x, p.y], 0.);
                 }
             }
         }

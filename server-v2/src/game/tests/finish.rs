@@ -53,7 +53,12 @@ fn technical_assignment_attaches_two_to_a_real_objective_then_reworks_without_da
         g.bullets.clear();
         g.field.lines.clear();
         g.act_mobs();
-        let links: Vec<_> = g.field.lines.iter().filter(|l| l.kind == "techz_attached").collect();
+        let links: Vec<_> = g
+            .field
+            .lines
+            .iter()
+            .filter(|l| l.kind == "techz_attached")
+            .collect();
         if t < detach {
             assert_eq!(links.len(), 2);
             assert!(links.iter().all(|l| l.end == [1800., 2050.]));
@@ -87,7 +92,12 @@ fn technical_assignment_attaches_two_to_a_real_objective_then_reworks_without_da
         g.tick = t;
         g.field.lines.clear();
         g.act_mobs();
-        let links = g.field.lines.iter().filter(|l| l.kind == "techz_attached").count();
+        let links = g
+            .field
+            .lines
+            .iter()
+            .filter(|l| l.kind == "techz_attached")
+            .count();
         assert_eq!(links, if t == detach + 4 * HZ { 2 } else { 0 });
         assert_eq!(g.objectives.iter().find(|o| o.id == dev).unwrap().hp, hp);
     }
@@ -125,7 +135,12 @@ fn singularity_pulls_actual_movement_then_detonates_and_death_cancels_the_field(
         while g.tick < cast + HZ {
             g.step();
         }
-        assert!(g.field.lines.iter().any(|l| l.kind == "singularity_pull" && l.source == Some(id)));
+        assert!(
+            g.field
+                .lines
+                .iter()
+                .any(|l| l.kind == "singularity_pull" && l.source == Some(id))
+        );
         assert!(g.players[&1].x < 1970.);
         assert!(g.players[&1].enemy_drift[0] < 0.);
         assert_eq!([g.enemies[0].x, g.enemies[0].y], center);
@@ -147,7 +162,10 @@ fn singularity_pulls_actual_movement_then_detonates_and_death_cancels_the_field(
             g.step();
         }
         let t = g.threats.iter().find(|t| t.source == id).unwrap();
-        assert_eq!((t.x, t.y, t.r, t.active), (center[0], center[1], 150., boom));
+        assert_eq!(
+            (t.x, t.y, t.r, t.active),
+            (center[0], center[1], 150., boom)
+        );
         assert!(!t.hits_objectives);
         while g.tick < boom - 1 {
             g.step();
@@ -163,8 +181,15 @@ fn singularity_pulls_actual_movement_then_detonates_and_death_cancels_the_field(
         let scale = g.intensity();
         g.step();
         let lost = before - g.players[&1].hp;
-        let expected = if evade { 0. } else { 24. * scale * 100. / (100. + armor) };
-        assert!((lost - expected).abs() < 0.002, "lost {lost}, expected {expected}");
+        let expected = if evade {
+            0.
+        } else {
+            24. * scale * 100. / (100. + armor)
+        };
+        assert!(
+            (lost - expected).abs() < 0.002,
+            "lost {lost}, expected {expected}"
+        );
         assert!((hp - g.enemies[0].hp - 10.5).abs() < 0.001);
         assert!(g.objectives.iter().map(|o| o.hp).eq(objective));
         assert!(g.field.lines.iter().any(|l| l.kind == "singularity_boom"));

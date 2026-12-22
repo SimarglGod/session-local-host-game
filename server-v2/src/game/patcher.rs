@@ -1745,7 +1745,11 @@ mod tests {
             }
             for deadlines in [positive, negative] {
                 assert_eq!(deadlines.len(), 4);
-                assert!(deadlines.windows(2).all(|d| d[1] - d[0] == if learned { HZ / 2 } else { 16 }));
+                assert!(
+                    deadlines
+                        .windows(2)
+                        .all(|d| d[1] - d[0] == if learned { HZ / 2 } else { 16 })
+                );
             }
         }
     }
