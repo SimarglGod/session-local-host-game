@@ -28,6 +28,17 @@ fs.mkdirSync(out,{recursive:true});
       const r=G.render, original=r.spr;
       const pulse=r.col('#bf9df9'), link=r.col('#ecd7ff');
       window.homeworkPaint={};
+      const practice=state.session;
+      ws.addEventListener('message',()=>{
+        if(window.homeworkEarly||state?.session===practice||state.tick<32||state.tick>120)return;
+        // Observe the same inbound snapshot before the test driver can lag behind it.
+        window.homeworkEarly={
+          tick:state.tick,
+          enemyCount:state.enemies.filter(e=>e.art==='homework').length,
+          lines:state.field.lines.filter(l=>l.kind.startsWith('homework_')).length,
+          painted:Object.keys(homeworkPaint).length,
+        };
+      });
       r.spr=function(sprite,x,y,w,h,angle,color,alpha,...rest){
         if(state&&(color===pulse||color===link)){
           const key=color===pulse?'pulse':'link';
@@ -50,13 +61,12 @@ fs.mkdirSync(out,{recursive:true});
         point:[me.x+255,me.y],wave:1,seed:211,difficulty:1,trace:true}});
       return state.session;
     });
-    await page.waitForFunction(prev=>state.session!==prev&&state.tick>=64,prev);
-    const early=await page.evaluate(()=>({
-      enemyCount:state.enemies.filter(e=>e.art==='homework').length,
-      lines:state.field.lines.filter(l=>l.kind.startsWith('homework_')).length,
-      painted:Object.keys(homeworkPaint).length,
-    }));
-    assert.deepEqual(early,{enemyCount:2,lines:0,painted:0});
+    await page.waitForFunction(prev=>state.session!==prev&&Boolean(window.homeworkEarly),prev);
+    const early=await page.evaluate(()=>window.homeworkEarly);
+    assert.ok(early.tick>=32&&early.tick<=120);
+    assert.equal(early.enemyCount,2);
+    assert.equal(early.lines,0);
+    assert.equal(early.painted,0);
     await page.waitForFunction(()=>homeworkPaint.pulse&&homeworkPaint.link);
     await page.waitForFunction(()=>state.paused);
     await page.screenshot({path:join(out,'pulse.png')});

@@ -137,6 +137,13 @@ jobs:
           package-manager-cache: false
       - run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
       - run: cargo build --manifest-path server-v2/Cargo.toml --release --locked
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[authority-artifact]')
+        with:
+          name: Session-v2-Linux-authority
+          path: server-v2/target/release/session-server
+          retention-days: 7
+          if-no-files-found: error
       - run: npm ci --prefix tests --ignore-scripts
       - run: node tests/node_modules/playwright/cli.js install chromium --only-shell --with-deps
       - run: node tests/v2.cjs server-v2/target/release/session-server .
