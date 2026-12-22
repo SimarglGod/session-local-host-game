@@ -259,6 +259,15 @@ impl Impacts<'_> {
                 target.status.slow = 0.1 * p.skill(12) as f32;
             }
         }
+        if b.kind == "reflected" && p.class == Some(6) && p.legend(13) > 0 {
+            if p.skill(39) > 0 {
+                target.status.slow_until = self.now + 2 * HZ;
+                target.status.slow = 0.1 * p.skill(39) as f32;
+            }
+            if p.skill(40) > 0 {
+                target.status.interval = p.skill(40);
+            }
+        }
         if spam {
             let f = &b.flight;
             damage *= (1. - 0.2 * p.skill(36) as f32)

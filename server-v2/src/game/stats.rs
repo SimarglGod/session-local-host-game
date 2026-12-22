@@ -472,8 +472,13 @@ impl Game {
                 }
                 let refund = (p.w(8) * HZ as f32 * 0.1).round() as u32;
                 if refund > 0 {
-                    p.shift_until = p.shift_until.saturating_sub(refund);
-                    p.secondary_until = p.secondary_until.saturating_sub(refund);
+                    if p.class == Some(6) {
+                        p.refund_pusher_ability(self.tick, true, refund);
+                        p.refund_pusher_ability(self.tick, false, refund);
+                    } else {
+                        p.shift_until = p.shift_until.saturating_sub(refund);
+                        p.secondary_until = p.secondary_until.saturating_sub(refund);
+                    }
                 }
                 if p.l(2) > 0. {
                     p.stats.kills.push_back(self.tick + 6 * HZ);
