@@ -679,6 +679,7 @@ fn difference(a: &Value, b: &Value, path: String) -> Option<String> {
 fn focused_case(key: &str) -> Option<&'static str> {
     Some(match key {
         "common.wave.008" | "spammer.wave.008" => "kill_refunds_both_timers_and_round_returns_once",
+        "autocomplete.wave.050" => "controlled_boss_command_doubles_only_actual_boss_hits",
         "autocomplete.wave.052" => "controlled_attack_gets_half_offense_bonus",
         "context.wave.040" => "moving_pulse_comes_after_one_and_a_half_seconds",
         "compiler.wave.003" | "compiler.wave.004" | "compiler.wave.058" => {

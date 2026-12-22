@@ -59,6 +59,47 @@ fn controlled_attack_gets_half_offense_bonus() {
     }
 }
 #[test]
+fn controlled_boss_command_doubles_only_actual_boss_hits() {
+    for missile in [false, true] {
+        for learned in [false, true] {
+            for boss in [false, true] {
+                let mut g = fixture(1);
+                give(&mut g, "autocomplete.wave.041", 1);
+                if learned {
+                    give(&mut g, "autocomplete.wave.050", 1);
+                }
+                if missile {
+                    give(&mut g, "autocomplete.boss.008", 1);
+                }
+                enemy(&mut g, 1900.);
+                let kind = if boss { "shizik" } else { "reptiloid" };
+                g.spawn(kind, [2000., 2050.]).unwrap();
+                let target = &mut g.enemies[1];
+                assert_eq!(target.boss, boss);
+                target.hp = 10000.;
+                target.max_hp = 10000.;
+                target.motion.armor = Some(0.);
+                target.protection.shield = 0.;
+                network::control(&mut g.enemies, 0, &g.players[&1], g.tick);
+                g.before_combat();
+                g.commands();
+                if missile {
+                    assert_eq!(g.bullets.len(), 1);
+                    for _ in 0..32 {
+                        g.tick += 1;
+                        g.spatial.rebuild(&g.enemies);
+                        g.projectiles();
+                    }
+                }
+                let expected = if learned && boss { 48. } else { 24. };
+                assert_eq!(10000. - g.enemies[1].hp, expected);
+                assert_eq!(g.enemies[0].hp, 10000.);
+            }
+        }
+    }
+}
+
+#[test]
 fn controlled_missile_preserves_compatible_effects_without_full_owner_bonus() {
     for (learned, expected) in [(false, 24.), (true, 30.)] {
         let mut g = fixture(1);
