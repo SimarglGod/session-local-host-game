@@ -1013,11 +1013,7 @@ impl Enemy {
         };
         c.delay = base * 0.1 * (w(29) + nerve);
         let reagents = (24..=31).filter(|&k| w(k) > 0.).count();
-        let tissue = if w(26) > 0. && w(27) > 0. {
-            w(34)
-        } else {
-            0.
-        };
+        let tissue = if w(26) > 0. && w(27) > 0. { w(34) } else { 0. };
         1. + rx
             * (0.2 * p.legend(7) as f32 * f32::from(reagents >= 2)
                 + tissue * 0.05 * ((now - c.start) as f32 / HZ as f32).min(4.))
@@ -1280,9 +1276,7 @@ mod tests {
                 g.tick += 1;
                 g.act_mobs();
                 let stride = before_x - g.enemies[0].x;
-                assert!(
-                    (stride - g.enemies[0].speed * expected_speed / HZ as f32).abs() < 0.001
-                );
+                assert!((stride - g.enemies[0].speed * expected_speed / HZ as f32).abs() < 0.001);
                 fn hit(g: &mut Game, id: u32) -> f32 {
                     let p = &g.players[&8];
                     let before = p.hp;
@@ -1337,9 +1331,7 @@ mod tests {
             let armor = 40. * (1. - 0.15 * rank as f32);
             let base = 1000. * (1. + 0.1 * rank as f32) / (100. + armor);
             e.impact(g.tick, 8, 10., &mut g.journal);
-            assert!(
-                (100. - e.protection.shield - base * (1. + 0.25 * rank as f32)).abs() < 0.001
-            );
+            assert!((100. - e.protection.shield - base * (1. + 0.25 * rank as f32)).abs() < 0.001);
             assert_eq!(e.hp, 500.);
             e.protection.shield = 0.;
             e.impact(g.tick, 8, 10., &mut g.journal);
