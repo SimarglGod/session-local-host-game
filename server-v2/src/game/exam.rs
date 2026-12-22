@@ -2,6 +2,10 @@
 //! Aim is sampled once per cast. No projectile tracks the player after launch.
 use super::*;
 use std::f32::consts::{PI, TAU};
+pub(super) fn radial(kind: u32) -> bool {
+    matches!(kind, 0 | 1 | 4 | 7 | 10 | 11 | 14 | 16 | 18 | 19)
+}
+
 pub(super) fn schedule(age: u32) -> Option<(u32, u32)> {
     let group = (age - 1) / (7 * HZ);
     let phase = (age - 1) % (7 * HZ);
@@ -64,8 +68,7 @@ pub(super) fn cast(
         // the player with every bullet at birth. Preserve the authored
         // range and timing for normal-distance and offset formations.
         let inside = (x - e.x).hypot(y - e.y) < e.r;
-        let radial = matches!(kind, 0 | 1 | 4 | 7 | 10 | 11 | 14 | 16 | 18 | 19);
-        let (x, y) = if inside && radial {
+        let (x, y) = if inside && radial(kind) {
             let muzzle = map.distance([e.x, e.y], a, (e.r - 6.).clamp(0., 32.), 6.);
             (e.x + a.cos() * muzzle, e.y + a.sin() * muzzle)
         } else {

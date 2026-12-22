@@ -93,6 +93,12 @@ jobs:
           $env:SESSION_RIFT_REPLAY = (Resolve-Path tests/_browser/finish-rust/rift-warning-replay.json).Path
           node tests/finish-rift-warning.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
 
+      - name: Verify actual IX warning and unchanged release in WebGL
+        run: |
+          New-Item -ItemType Directory -Force tests/_browser/exam-radial-warning
+          $env:SESSION_EXAM_WARNING_REPLAY = (Resolve-Path tests/_browser/finish-rust/exam-radial-warning-replay.json).Path
+          node tests/finish-exam-radial-warning.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+
       - name: Verify the shipped rescue HUD with actual game snapshots
         run: |
           New-Item -ItemType Directory -Force tests/_browser/rescue-hud
@@ -153,6 +159,8 @@ jobs:
             tests/_browser/finish-rust/mixed-common-layers.json
             tests/_browser/finish-rust/rift-warning-replay.json
             tests/_browser/rift-warning/
+            tests/_browser/finish-rust/exam-radial-warning-replay.json
+            tests/_browser/exam-radial-warning/
             tests/_browser/finish-rust/campaign-income.json
             tests/_browser/finish-rust/shop-natural-milestones.json
             tests/_browser/finish-rust/objective-source-after-death.json

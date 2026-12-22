@@ -322,6 +322,7 @@ impl Game {
             return;
         }
         let mut warnings = vec![];
+        let mut radial_warnings = vec![];
         let mut sources = vec![];
         let mut formations = vec![];
         let forced = self.scenario.as_ref().and_then(|s| s.attack);
@@ -435,6 +436,15 @@ impl Game {
                 }
             }
             if i == 8 {
+                // Warn about the body-centered burst before the unchanged
+                // scheduled cast. Aim is still sampled only at launch.
+                // Forced isolated attacks intentionally begin at tick one.
+                if forced.is_none()
+                    && exam::schedule(age + HZ / 2)
+                        .is_some_and(|(kind, _)| exam::radial(kind))
+                {
+                    radial_warnings.push((e.id, e.x, e.y, e.r + R + 6.));
+                }
                 let cast = match forced {
                     Some(k) => (self.tick == 1).then_some((k, (age - 1) / (3 * HZ))),
                     None => exam::schedule(age),
@@ -742,6 +752,17 @@ impl Game {
             }
         }
         self.children(formations);
+        for (source, x, y, radius) in radial_warnings {
+            self.warn_from(source, x, y, radius, HZ / 2);
+            let area = self.threats.last_mut().unwrap();
+            area.follow_source = true;
+            area.damage = 0.;
+            area.hits_objectives = false;
+            // Pure warning: it disappears at the spawn tick. Projectiles
+            // remain the sole damaging geometry, with their original clocks.
+            area.fade = area.active;
+            area.end = area.active;
+        }
         for ((x, y), source) in warnings.into_iter().zip(sources) {
             self.warn_from(source, x, y, 85., 80);
         }

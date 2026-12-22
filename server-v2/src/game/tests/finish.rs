@@ -2272,6 +2272,92 @@ fn exam_radial_volley_cannot_hit_a_player_at_its_center_on_the_first_tick() {
 }
 
 #[test]
+fn natural_exam_radial_cast_warns_for_half_a_second_without_damage_or_delay() {
+    fn setup() -> Game {
+        let mut g = lab("chistoe_zlo");
+        let point = [1800., 2050.];
+        assert!(g.map.free(point[0], point[1], g.enemies[0].r));
+        [g.enemies[0].x, g.enemies[0].y] = point;
+        g.players.get_mut(&1).unwrap().spawn([1820., 2050.]);
+        // Isolate the ordinary second scheduled attack (kind 7).
+        g.tick = 32;
+        g
+    }
+    let mut g = setup();
+    let hp = g.players[&1].hp;
+    let base = g.objectives[0].hp;
+    g.step();
+    assert_eq!(g.tick, 33);
+    assert_eq!(g.threats.len(), 1);
+    let warning = &g.threats[0];
+    let id = warning.id;
+    assert_eq!(warning.source, g.enemies[0].id);
+    assert_eq!(warning.active, 65);
+    assert_eq!(warning.fade, 65);
+    assert_eq!(warning.end, 65);
+    assert_eq!(warning.damage, 0.);
+    assert!(warning.follow_source && !warning.hits_objectives);
+    assert!(warning.r > g.enemies[0].r);
+    assert!(g.bullets.is_empty());
+    let mut welcome = g.welcome(1);
+    welcome["card"] = json!({"id":"IX","name":"Чистое зло","effect":"Предупреждение перед залпом",
+        "before":0,"after":0.5,"rarity":"BOSS"});
+    let mut snap = g.snapshot();
+    snap["replay_label"] = json!("warning");
+    let mut frames = vec![welcome, snap];
+    for seq in 1..=31 {
+        g.command(
+            1,
+            g.session,
+            serde_json::from_value(json!({"op":"input","seq":seq,"dx":1,"dy":0,
+                "angle":0,"fire":false,"reload":false}))
+            .unwrap(),
+        )
+        .unwrap();
+        g.step();
+        assert_eq!(g.players[&1].hp, hp);
+        assert_eq!(g.objectives[0].hp, base);
+        assert!(g.bullets.is_empty());
+        assert_eq!(g.threats[0].id, id);
+        assert_eq!(
+            (g.threats[0].x, g.threats[0].y),
+            (g.enemies[0].x, g.enemies[0].y)
+        );
+    }
+    let p = &g.players[&1];
+    let e = &g.enemies[0];
+    assert!((p.x - e.x).hypot(p.y - e.y) > e.r + R);
+    g.step();
+    assert_eq!(g.tick, 65);
+    assert!(g.threats.iter().all(|t| t.id != id));
+    assert_eq!(g.bullets.len(), 9);
+    assert!(g.bullets.iter().all(|b| b.kind == "hostile"));
+    assert!(
+        g.journal
+            .events
+            .iter()
+            .any(|e| e.kind == "exam_cast" && e.tick == 65 && e.target == 7)
+    );
+    let mut snap = g.snapshot();
+    snap["replay_label"] = json!("release");
+    frames.push(snap);
+    evidence("exam-radial-warning-replay.json", json!(frames));
+    let mut canceled = setup();
+    canceled.step();
+    let id = canceled.threats[0].id;
+    canceled.enemies[0].hp = 0.;
+    canceled.step();
+    assert!(canceled.threats.is_empty());
+    assert!(
+        canceled
+            .journal
+            .events
+            .iter()
+            .any(|e| e.kind == "cancel" && e.actor == id)
+    );
+}
+
+#[test]
 fn exam_cross_allows_each_class_to_escape_along_real_map_walls() {
     fn scene(map: &str, player: u32, evade: bool) -> Value {
         let mut g = room(map, Mode::Sandbox, 8);
@@ -2483,7 +2569,8 @@ fn survey_exam_contiguous_groups_on_real_maps() {
                 }
                 for hazard in &g.threats {
                     let until = hazard.active.saturating_sub(t);
-                    if t < hazard.fade && until <= 38 {
+                    let release_warning = hazard.fade == hazard.active && g.tick < hazard.active;
+                    if (t < hazard.fade || release_warning) && until <= 38 {
                         let space = (x - hazard.x).hypot(y - hazard.y) - hazard.r - R;
                         if space < 24. {
                             cost += (24. - space) * if until == 0 { 14. } else { 0.35 };
