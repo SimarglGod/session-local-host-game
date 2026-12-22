@@ -2934,7 +2934,8 @@ mod tests {
         let p = g.players.get_mut(&8).unwrap();
         p.hp = 80.;
         p.secondary = true;
-        let donor = drug_target(&mut g, "reptiloid");
+        let donor = drug_target(&mut g, "infinity");
+        g.enemies[0].motion.armor = Some(40.);
         g.spawn("reptiloid", [1980., 2050.]).unwrap();
         g.wave = 4;
         g.wave_start = 0;
@@ -3406,7 +3407,8 @@ mod tests {
             assert!((g.players[&2].hp - 20. - heal).abs() < 0.001);
             assert_eq!(g.players[&1].kit.mutations, u32::from(experimental));
             assert_eq!(g.players[&2].kit.mutations, 0);
-            assert_eq!(g.enemies[0].hp, 982.);
+            // W027 is applied before the same direct enemy impact.
+            assert!((g.enemies[0].hp - 980.2).abs() < 0.001);
             assert_eq!(g.enemies[1].hp, 1000.);
             assert_eq!(g.players[&8].ammo, 29);
         }

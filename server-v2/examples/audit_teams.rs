@@ -536,6 +536,7 @@ struct ExamTrace {
     army_experience: Option<Value>,
     fixed_health: Option<Value>,
     mutation_intervention: Option<Value>,
+    positive_mutation_offense: Option<Value>,
     condition_samples: Vec<Value>,
 }
 
@@ -579,6 +580,12 @@ impl ExamTrace {
             self.mutation_intervention = Some(
                 g.offline_exam_disable_mutation_broadening()
                     .expect("mutation control requires an offline exam opening"),
+            );
+        }
+        if let Ok(mode) = std::env::var("SESSION_AUDIT_EXAM_POSITIVE_MUTATION_OFFENSE") {
+            self.positive_mutation_offense = Some(
+                g.offline_exam_positive_mutation_offense(&mode)
+                    .expect("positive mutation control requires an untouched offline exam opening"),
             );
         }
         if let Some(sample) = g.offline_exam_conditions() {
@@ -669,6 +676,7 @@ impl ExamTrace {
             "opening_tick":self.opened_at,"cast_events":self.casts,"per_second":windows,
             "army_experience":self.army_experience,
             "fixed_health":self.fixed_health,"mutation_intervention":self.mutation_intervention,
+            "positive_mutation_offense":self.positive_mutation_offense,
             "condition_samples":self.condition_samples,
             "dropped_rows":self.drops,"talents":self.levels,"by_attack":damage,
             "building_by_profile":structures}))

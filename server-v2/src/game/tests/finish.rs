@@ -7080,6 +7080,58 @@ fn offline_fixed_exam_health_only_changes_an_untouched_campaign_opening() {
 }
 
 #[test]
+fn offline_positive_mutation_offense_only_changes_exam_damage_and_cadence() {
+    for (mode, wanted) in [
+        ("natural", [2., 3., 4.]),
+        ("without-prior-damage", [0., 3., 4.]),
+        ("without-prior-cadence", [2., 0., 0.]),
+        ("without-both", [0., 0., 0.]),
+    ] {
+        let mut g = room("campus", Mode::Campaign, 1);
+        g.wave = 36;
+        g.enemies.clear();
+        g.spawn_profile(8, [1800., 2050.]);
+        let boss_hp = g.enemies[0].hp;
+        let p = g.players.get_mut(&1).unwrap();
+        p.kit.mutation_damage = 2.;
+        p.kit.mutation_rate = 3.;
+        p.kit.mutation_haste = 4.;
+        p.kit.mutation_hp = 0.2;
+        p.kit.armor = 0.3;
+        p.kit.regen = 0.4;
+        p.kit.speed = 0.5;
+        p.kit.mutations = 88;
+        assert!(g.offline_exam_positive_mutation_offense(mode).is_none());
+        g.offline_calibration = true;
+        g.tick = g.wave_start + 1;
+        assert!(g.offline_exam_positive_mutation_offense(mode).is_none());
+        g.tick = g.wave_start;
+        g.enemies[0].hp -= 1.;
+        assert!(g.offline_exam_positive_mutation_offense(mode).is_none());
+        g.enemies[0].hp = boss_hp;
+        g.wave = 35;
+        assert!(g.offline_exam_positive_mutation_offense(mode).is_none());
+        g.wave = 36;
+        assert!(g.offline_exam_positive_mutation_offense("invalid").is_none());
+        let report = g.offline_exam_positive_mutation_offense(mode).unwrap();
+        assert_eq!(report["players"][0]["before"], json!([2., 3., 4.]));
+        let p = &g.players[&1];
+        assert_eq!(
+            [p.kit.mutation_damage, p.kit.mutation_rate, p.kit.mutation_haste],
+            wanted
+        );
+        assert_eq!(
+            [p.kit.mutation_hp, p.kit.armor, p.kit.regen, p.kit.speed],
+            [0.2, 0.3, 0.4, 0.5]
+        );
+        assert_eq!(p.kit.mutations, 88);
+        assert_eq!(p.offense(false).boss, 1. + wanted[0]);
+        assert_eq!(p.rate(), 1. + wanted[1]);
+        assert_eq!(g.enemies[0].hp, boss_hp);
+    }
+}
+
+#[test]
 fn mixed_common_stats_and_same_tick_shield_vampirism_use_actual_layers() {
     let cards = [
         ("common.shop.001", 10),

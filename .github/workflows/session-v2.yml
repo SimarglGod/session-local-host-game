@@ -434,6 +434,44 @@ jobs:
           path: ${{ runner.temp }}/exam-fixed-health/*.json
           if-no-files-found: error
 
+  mutation-offense-controls:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[mutation-offense-audit]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        policy: [baseline, budgeted]
+        intervention: [natural, without-prior-damage, without-prior-cadence, without-both]
+    env:
+      RUSTUP_TOOLCHAIN: '1.94.0-x86_64-unknown-linux-gnu'
+      SESSION_AUDIT_SEED: '419'
+      SESSION_AUDIT_MAP: twin
+      SESSION_AUDIT_PARTY: '8'
+      SESSION_AUDIT_DIFFICULTY: normal
+      SESSION_AUDIT_DIAGNOSTICS: '1'
+      SESSION_AUDIT_EXAM_TRACE: '1'
+      SESSION_AUDIT_MAX_SECONDS: '7200'
+      SESSION_AUDIT_POLICY: ${{ matrix.policy }}
+      SESSION_AUDIT_GUARD_ROUTE: '2'
+      SESSION_AUDIT_BALANCE_PROFILE: '1'
+      SESSION_AUDIT_EXAM_POSITIVE_MUTATION_OFFENSE: ${{ matrix.intervention }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+      - run: |
+          mkdir -p "$RUNNER_TEMP/exam-mutation-offense"
+          cargo test --manifest-path server-v2/Cargo.toml --release --locked --lib offline_positive_mutation_offense_only_changes_exam_damage_and_cadence
+          cargo run --manifest-path server-v2/Cargo.toml --release --locked --example audit_teams -- "$RUNNER_TEMP/exam-mutation-offense/trial.json"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        if: always()
+        with:
+          name: Session-v2-Exam-Mutation-${{ matrix.policy }}-${{ matrix.intervention }}
+          path: ${{ runner.temp }}/exam-mutation-offense/*.json
+          if-no-files-found: error
+
   exam-damage-controls:
     if: github.event_name == 'push' && contains(github.event.head_commit.message, '[damage-audit]')
     runs-on: ubuntu-24.04

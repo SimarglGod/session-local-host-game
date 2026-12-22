@@ -165,6 +165,49 @@ impl Game {
         Some(json!({"player":p.id,"key":key,"natural_level":natural,"active_level":0}))
     }
 
+    /// Diagnostic only: isolate the offensive contribution of positive
+    /// mutations already earned before IX. Subsequent mutations remain real.
+    /// No client command exposes this method; preserve the other contributions.
+    pub fn offline_exam_positive_mutation_offense(&mut self, mode: &str) -> Option<Value> {
+        if !self.offline_calibration
+            || self.mode != Mode::Campaign
+            || self.phase != "practice"
+            || self.wave != 36
+            || self.tick != self.wave_start
+            || !self
+                .enemies
+                .iter()
+                .any(|e| e.art == "chistoe_zlo" && e.hp > 0. && e.hp == e.max_hp)
+        {
+            return None;
+        }
+        let (damage, cadence) = match mode {
+            "natural" => (false, false),
+            "without-prior-damage" => (true, false),
+            "without-prior-cadence" => (false, true),
+            "without-both" => (true, true),
+            _ => return None,
+        };
+        let rows: Vec<_> = self.players.values_mut().map(|p| {
+            let before = [
+                p.kit.mutation_damage,
+                p.kit.mutation_rate,
+                p.kit.mutation_haste,
+            ];
+            if damage {
+                p.kit.mutation_damage = 0.;
+            }
+            if cadence {
+                p.kit.mutation_rate = 0.;
+                p.kit.mutation_haste = 0.;
+            }
+            json!({"id":p.id,"class":p.class,"mutations":p.kit.mutations,"before":before,
+                "after":[p.kit.mutation_damage,p.kit.mutation_rate,p.kit.mutation_haste],
+                "other":[p.kit.mutation_hp,p.kit.armor,p.kit.regen,p.kit.speed]})
+        }).collect();
+        Some(json!({"mode":mode,"tick":self.tick,"players":rows}))
+    }
+
     /// Sample hidden damage factors for the offline audit without affecting
     /// the world, RNG or packet format.
     pub fn offline_exam_conditions(&self) -> Option<Value> {
