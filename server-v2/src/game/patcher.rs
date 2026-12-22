@@ -1019,6 +1019,166 @@ impl Enemy {
 mod tests {
     use super::*;
     #[test]
+    fn patcher_shop_magazines_and_reload_use_actual_empty_and_ready_ticks() {
+        for group in 0..2 {
+            for rarity in 0..4 {
+                for rank in [0, 1, 7] {
+                    let mut g = crate::game::tests::room("campus", Mode::Sandbox, 8);
+                    g.enemies.clear();
+                    g.map.rects.clear();
+                    if rank > 0 {
+                        let key = format!("patcher.shop.{:03}", 1 + group * 4 + rarity);
+                        g.lab_level(1, 8, &key, rank, false).unwrap();
+                    }
+                    let extra = if group == 0 {
+                        [6, 12, 20, 35][rarity] * rank
+                    } else {
+                        0
+                    };
+                    let cap = 30 + extra;
+                    let haste = if group == 1 {
+                        [0.20, 0.35, 0.55, 0.85][rarity] * rank as f32
+                    } else {
+                        0.
+                    };
+                    let duration = (96. / (1. + haste)).ceil() as u32;
+                    let p = g.players.get_mut(&8).unwrap();
+                    p.x = 1800.;
+                    p.y = 2050.;
+                    p.angle = 0.;
+                    p.ammo = 0;
+                    p.start_patcher_reload(0);
+                    for t in 1..=duration {
+                        g.tick = t;
+                        g.patcher();
+                        let expected = if t == duration { cap } else { 0 };
+                        assert_eq!(g.players[&8].ammo, expected);
+                    }
+                    g.players.get_mut(&8).unwrap().control.press = true;
+                    let mut empty = 0;
+                    for t in duration + 1..duration + cap * HZ / 5 + HZ {
+                        g.tick = t;
+                        g.patcher();
+                        if g.players[&8].reload > 0 {
+                            empty = t;
+                            break;
+                        }
+                    }
+                    assert!(empty > 0);
+                    let p = g.players.get_mut(&8).unwrap();
+                    assert_eq!(p.control.syringes, cap);
+                    assert_eq!(p.ammo, 0);
+                    assert_eq!(p.reload, duration);
+                    p.control.press = false;
+                    for t in empty + 1..=empty + duration {
+                        g.tick = t;
+                        g.patcher();
+                        let expected = if t == empty + duration { cap } else { 0 };
+                        assert_eq!(g.players[&8].ammo, expected);
+                    }
+                    assert_eq!(g.players[&8].control.syringes, cap);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn patcher_shop_drug_ranks_affect_real_healing_armor_hits_and_expiry() {
+        for group in 0..4 {
+            for rarity in 0..4 {
+                for rank in [0, 1, 7] {
+                    let mut g = crate::game::tests::room("campus", Mode::Sandbox, 8);
+                    g.enemies.clear();
+                    g.map.rects.clear();
+                    g.lab_level(1, 8, "patcher.wave.010", 1, false).unwrap();
+                    g.lab_level(1, 8, "patcher.wave.026", 1, false).unwrap();
+                    if rank > 0 {
+                        let key = format!("patcher.shop.{:03}", 9 + group * 4 + rarity);
+                        g.lab_level(1, 8, &key, rank, false).unwrap();
+                    }
+                    for p in g.players.values_mut() {
+                        p.x = 1600.;
+                        p.y = 1800.;
+                    }
+                    let p = g.players.get_mut(&1).unwrap();
+                    p.x = 1850.;
+                    p.y = 2050.;
+                    p.hp = 20.;
+                    let base_armor = p.armor();
+                    let p = g.players.get_mut(&8).unwrap();
+                    p.x = 1800.;
+                    p.y = 2050.;
+                    p.angle = 0.;
+                    p.control.press = true;
+                    g.spawn("reptiloid", [1920., 2050.]).unwrap();
+                    let e = &mut g.enemies[0];
+                    e.hp = 10000.;
+                    e.max_hp = 10000.;
+                    e.motion.armor = Some(100.);
+                    g.tick = 1;
+                    g.patcher();
+                    assert_eq!(g.field.needles.len(), 1);
+                    assert_eq!(g.field.needles[0].dose, 1.);
+                    g.players.get_mut(&8).unwrap().control.press = false;
+                    for t in 2..=16 {
+                        g.tick = t;
+                        g.patcher();
+                    }
+                    assert!(g.field.needles.is_empty());
+                    let amount = [0.10, 0.20, 0.35, 0.60][rarity] * rank as f32;
+                    let heal = if group == 0 {
+                        4. * (1. + [0.15, 0.30, 0.50, 0.85][rarity] * rank as f32)
+                    } else {
+                        4.
+                    };
+                    let buff = 6. * if group == 1 { 1. + amount } else { 1. };
+                    let reduction = 0.15 * if group == 2 { 1. + amount } else { 1. };
+                    let duration = if group == 3 { 1. + amount } else { 1. };
+                    let p = g.players.get_mut(&1).unwrap();
+                    assert!((p.hp - 20. - heal).abs() < 0.001);
+                    assert!((p.armor() - base_armor - buff).abs() < 0.001);
+                    let heal_tick = g
+                        .journal
+                        .events
+                        .iter()
+                        .find(|e| e.kind == "heal" && e.target == 1)
+                        .unwrap()
+                        .tick;
+                    let positive_end = heal_tick + (6. * HZ as f32 * duration) as u32;
+                    assert_eq!(p.stats.tonic.expires[2], positive_end);
+                    let e = &mut g.enemies[0];
+                    let hit_tick = g
+                        .journal
+                        .events
+                        .iter()
+                        .find(|h| h.kind == "enemy_hit" && h.target == e.id)
+                        .unwrap()
+                        .tick;
+                    let negative_end = hit_tick + (4. * HZ as f32 * duration) as u32;
+                    assert_eq!(e.condition.until, negative_end);
+                    let before = e.hp;
+                    e.impact(negative_end - 1, 1, 100., &mut g.journal);
+                    let expected = 10000. / (100. + 100. * (1. - reduction));
+                    assert!((before - e.hp - expected).abs() < 0.001);
+                    let before = e.hp;
+                    e.impact(negative_end, 1, 100., &mut g.journal);
+                    assert!((before - e.hp - 50.).abs() < 0.001);
+                    p.expire_drugs(positive_end - 1);
+                    let before = p.hp;
+                    let expected = 1000. / (100. + base_armor + buff);
+                    p.hit(positive_end - 1, 10.);
+                    assert!((before - p.hp - expected).abs() < 0.001);
+                    p.expire_drugs(positive_end);
+                    let before = p.hp;
+                    p.hit(positive_end, 10.);
+                    let expected = 1000. / (100. + base_armor);
+                    assert!((before - p.hp - expected).abs() < 0.001);
+                }
+            }
+        }
+    }
+
+    #[test]
     fn additive_drug_potency_and_multiplicative_dose() {
         let mut g = super::super::tests::room("campus", Mode::Sandbox, 8);
         for id in [

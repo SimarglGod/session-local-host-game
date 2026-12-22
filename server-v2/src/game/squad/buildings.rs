@@ -1214,7 +1214,7 @@ mod tests {
                         g.lab_level(1, 6, &key, rank, false).unwrap();
                     }
                     let p = g.players.get_mut(&6).unwrap();
-                    p.x = 1800.;
+                    p.x = 1000.;
                     p.y = 2050.;
                     p.angle = 0.;
                     p.control.cursor = 100.;
@@ -1241,7 +1241,7 @@ mod tests {
                     assert!((max - u.hp - lost).abs() < 0.001);
                     if group == 2 {
                         let range = 650. * (1. + [0.1, 0.2, 0.35, 0.6][rarity] * rank as f32);
-                        g.spawn("reptiloid", [1900. + range + 1., 2050.]).unwrap();
+                        g.spawn("reptiloid", [1100. + range + 1., 2050.]).unwrap();
                         g.enemies[0].hp = 10000.;
                         g.tick = 3;
                         g.buildings();
