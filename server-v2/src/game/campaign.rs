@@ -440,8 +440,7 @@ impl Game {
                 // scheduled cast. Aim is still sampled only at launch.
                 // Forced isolated attacks intentionally begin at tick one.
                 if forced.is_none()
-                    && exam::schedule(age + HZ / 2)
-                        .is_some_and(|(kind, _)| exam::radial(kind))
+                    && exam::schedule(age + HZ / 2).is_some_and(|(kind, _)| exam::radial(kind))
                 {
                     radial_warnings.push((e.id, e.x, e.y, e.r + R + 6.));
                 }

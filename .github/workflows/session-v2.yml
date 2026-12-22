@@ -252,6 +252,46 @@ jobs:
             tests/_browser/v2/exam-injected-army-experience.json
           if-no-files-found: error
 
+  shaped-current:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[shaped-current]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - targets: 256
+            active: '0'
+          - targets: 48
+            active: '1'
+    env:
+      RUSTUP_TOOLCHAIN: '1.94.0-x86_64-unknown-linux-gnu'
+      SESSION_SHAPED_LINK: '1'
+      SESSION_SHAPED_TARGETS: ${{ matrix.targets }}
+      SESSION_SHAPED_ACTIVE: ${{ matrix.active }}
+      SESSION_ECO_CLIENTS: '1'
+      SESSION_QA_OUTPUT: tests/_browser/shaped-current
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6.0.0
+        with:
+          node-version: '24.20.0'
+          package-manager-cache: false
+      - run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+      - run: cargo build --manifest-path server-v2/Cargo.toml --release --locked
+      - run: npm ci --prefix tests --ignore-scripts
+      - run: node tests/node_modules/playwright/cli.js install chromium --only-shell --with-deps
+      - run: node --test tests/finish-shaped-link.test.cjs
+      - run: node tests/v2.cjs server-v2/target/release/session-server .
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        if: always()
+        with:
+          name: Session-v2-Current-Shaped-${{ matrix.targets }}
+          path: tests/_browser/shaped-current/
+          if-no-files-found: warn
+
   pusher-abba:
     if: github.event_name == 'push' && (contains(github.event.head_commit.message, '[pusher-audit]') || contains(github.event.head_commit.message, '[wire-audit]') || contains(github.event.head_commit.message, '[aftershock-audit]') || contains(github.event.head_commit.message, '[full-shot-audit]') || contains(github.event.head_commit.message, '[full-front-audit]') || contains(github.event.head_commit.message, '[spatial-audit]') || contains(github.event.head_commit.message, '[front-contact-audit]') || contains(github.event.head_commit.message, '[miss-cache-audit]'))
     runs-on: ubuntu-24.04
