@@ -35,6 +35,7 @@ pub(super) struct Flight {
 #[derive(Default)]
 pub(super) struct Status {
     pub stun: u32,
+    pub disorient_until: u32,
     pub exposed: f32,
     pub resonance: f32,
     pub suppressed: f32,
@@ -46,6 +47,9 @@ pub(super) struct Status {
     pub source: u32,
 }
 impl Status {
+    pub fn disorientation(&self, now: u32) -> f32 {
+        if now < self.disorient_until { 0.7 } else { 1. }
+    }
     pub fn attack_penalty(&self, now: u32) -> u32 {
         let local = if now < self.aura_interval.1 {
             self.aura_interval.0

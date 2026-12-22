@@ -616,7 +616,9 @@ impl Game {
                             .ok()
                             .map_or(1., |i| {
                                 let e = &self.enemies[i];
-                                e.condition.output(now) * (1. - e.status.suppressed)
+                                e.condition.output(now)
+                                    * (1. - e.status.suppressed)
+                                    * e.status.disorientation(now)
                             })
                         * self.field.weakened.get(&b.owner).copied().unwrap_or(1.)
                 };

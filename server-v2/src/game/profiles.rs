@@ -1140,10 +1140,15 @@ impl Game {
                     && p.as_ref()
                         .is_none_or(|p| distance(p.x, p.y) > distance(u.x, u.y))
                 {
-                    u.hit(damage, now, e.id, &mut self.journal);
+                    u.hit(
+                        damage * e.status.disorientation(now),
+                        now,
+                        e.id,
+                        &mut self.journal,
+                    );
                     period = ticks(0.8);
                 } else if let Some(p) = p {
-                    let amount = p.hit(now, damage);
+                    let amount = p.hit(now, damage * e.status.disorientation(now));
                     self.journal
                         .record(now, "player_hit", e.id, p.id, [p.x, p.y], amount);
                     if p.hp <= 0. {
@@ -1154,7 +1159,9 @@ impl Game {
                     let o = &mut self.objectives[oi];
                     let amount = o.damage(
                         now,
-                        power * if t.dev_dmg > 0. { 0.6 * t.dev_dmg } else { 4. },
+                        power
+                            * e.status.disorientation(now)
+                            * if t.dev_dmg > 0. { 0.6 * t.dev_dmg } else { 4. },
                     );
                     self.journal
                         .record(now, "objective_hit", e.id, o.id, [o.x, o.y], amount);
@@ -1915,7 +1922,12 @@ impl Game {
                                 .total_cmp(&(b.x - l.start[0]).hypot(b.y - l.start[1]))
                         })
                 {
-                    u.hit(damage, now, e.id, &mut self.journal);
+                    u.hit(
+                        damage * e.status.disorientation(now),
+                        now,
+                        e.id,
+                        &mut self.journal,
+                    );
                     b.next_hit = now + HZ;
                 }
                 continue;

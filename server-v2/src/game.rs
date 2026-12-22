@@ -1090,11 +1090,9 @@ impl Game {
                     .binary_search_by_key(&t.source, |e| e.id)
                     .ok()
                     .map_or(1., |i| {
-                        if self.enemies[i].signal.until > self.tick {
-                            0.7
-                        } else {
-                            1.
-                        }
+                        let e = &self.enemies[i];
+                        let signal = if e.signal.until > self.tick { 0.7 } else { 1. };
+                        signal * e.status.disorientation(self.tick)
                     });
             if self.tick == t.active {
                 for u in &mut self.field.units {

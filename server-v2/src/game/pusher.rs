@@ -1049,7 +1049,7 @@ impl Game {
                     );
                     if p.skill(43) > 0 {
                         if e.boss {
-                            e.signal.until = now + HZ / 4;
+                            e.status.disorient_until = now + HZ / 4;
                         } else {
                             e.status.stun = now + HZ / 4;
                         }
@@ -2196,6 +2196,83 @@ mod tests {
             let survivors = g.bullets.iter().filter(|b| b.kind == "hostile").count();
             assert_eq!(survivors, remaining);
         }
+    }
+
+    #[test]
+    fn pusher_disorientation_stuns_mobs_and_weakens_boss_hits_without_stopping_ai() {
+        let mut stride = vec![];
+        let mut losses = vec![];
+        for learned in [false, true] {
+            let mut g = crate::game::tests::room("campus", Mode::Sandbox, 7);
+            g.enemies.clear();
+            g.map.rects.clear();
+            if learned {
+                g.lab_level(1, 7, "pusher.wave.043", 1, false).unwrap();
+            }
+            for p in g.players.values_mut() {
+                p.x = 1800.;
+                p.y = 2050.;
+            }
+            let p = g.players.get_mut(&1).unwrap();
+            p.max_hp = 10000;
+            p.hp = 10000.;
+            let idx = campaign::roster().iter().position(|t| t.boss).unwrap();
+            g.spawn_profile(idx, [2200., 2050.]);
+            g.spawn("reptiloid", [2200., 2110.]).unwrap();
+            for e in &mut g.enemies {
+                e.hp = 10000.;
+                e.max_hp = 10000.;
+            }
+            let disk = Disk {
+                x: 2200.,
+                y: 2050.,
+                r: 100.,
+            };
+            Rift::insert(&mut g.field.rifts, disk, 7);
+            g.tick = 1;
+            g.pusher();
+            let id = g.enemies[0].id;
+            let end = 1 + HZ / 4;
+            assert_eq!(g.enemies[0].signal.until, 0);
+            assert_eq!(g.enemies[0].status.stun, 0);
+            let expected = if learned { end } else { 0 };
+            assert_eq!(g.enemies[0].status.disorient_until, expected);
+            assert_eq!(g.enemies[1].status.stun, if learned { end } else { 0 });
+            g.field.rifts.clear();
+            let before = [g.enemies[0].x, g.enemies[0].y];
+            g.tick = 2;
+            g.act_mobs();
+            stride.push((before[0] - g.enemies[0].x).hypot(before[1] - g.enemies[0].y));
+            g.bullets.clear();
+            for t in [2, end] {
+                g.tick = t;
+                let p = g.players.get_mut(&1).unwrap();
+                p.hp = 10000.;
+                p.protection.immune_until = 0;
+                let p = &g.players[&1];
+                g.bullets.push(Bullet {
+                    id: 10000 + t,
+                    owner: id,
+                    kind: "hostile",
+                    x: p.x + 5.,
+                    y: p.y,
+                    r: 4.,
+                    vx: -128.,
+                    vy: 0.,
+                    expires: t + HZ,
+                    flight: Default::default(),
+                    ignore: None,
+                });
+                g.projectiles();
+                losses.push(10000. - g.players[&1].hp);
+            }
+        }
+        assert!(stride[0] > 0.);
+        assert_eq!(stride[0], stride[1]);
+        assert!(losses[0] > 0.);
+        assert!((losses[2] - 0.7 * losses[0]).abs() < 0.002);
+        assert_eq!(losses[0], losses[1]);
+        assert_eq!(losses[1], losses[3]);
     }
 
     #[test]
