@@ -231,7 +231,7 @@ jobs:
           if-no-files-found: error
 
   pusher-abba:
-    if: github.event_name == 'push' && (contains(github.event.head_commit.message, '[pusher-audit]') || contains(github.event.head_commit.message, '[wire-audit]') || contains(github.event.head_commit.message, '[aftershock-audit]') || contains(github.event.head_commit.message, '[full-shot-audit]') || contains(github.event.head_commit.message, '[full-front-audit]') || contains(github.event.head_commit.message, '[spatial-audit]') || contains(github.event.head_commit.message, '[front-contact-audit]'))
+    if: github.event_name == 'push' && (contains(github.event.head_commit.message, '[pusher-audit]') || contains(github.event.head_commit.message, '[wire-audit]') || contains(github.event.head_commit.message, '[aftershock-audit]') || contains(github.event.head_commit.message, '[full-shot-audit]') || contains(github.event.head_commit.message, '[full-front-audit]') || contains(github.event.head_commit.message, '[spatial-audit]') || contains(github.event.head_commit.message, '[front-contact-audit]') || contains(github.event.head_commit.message, '[miss-cache-audit]'))
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     env:
@@ -244,6 +244,7 @@ jobs:
       FULL_FRONT_AUDIT: ${{ contains(github.event.head_commit.message, '[full-front-audit]') }}
       SPATIAL_AUDIT: ${{ contains(github.event.head_commit.message, '[spatial-audit]') }}
       FRONT_CONTACT_AUDIT: ${{ contains(github.event.head_commit.message, '[front-contact-audit]') }}
+      MISS_CACHE_AUDIT: ${{ contains(github.event.head_commit.message, '[miss-cache-audit]') }}
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
@@ -256,7 +257,7 @@ jobs:
           before="$RUNNER_TEMP/session-before"
           after="$GITHUB_WORKSPACE"
           mkdir -p "$after/pusher-audit"
-          if [[ "$WIRE_AUDIT" == "true" || "$AFTERSHOCK_AUDIT" == "true" || "$FULL_SHOT_AUDIT" == "true" || "$FULL_FRONT_AUDIT" == "true" || "$SPATIAL_AUDIT" == "true" || "$FRONT_CONTACT_AUDIT" == "true" ]]; then
+          if [[ "$WIRE_AUDIT" == "true" || "$AFTERSHOCK_AUDIT" == "true" || "$FULL_SHOT_AUDIT" == "true" || "$FULL_FRONT_AUDIT" == "true" || "$SPATIAL_AUDIT" == "true" || "$FRONT_CONTACT_AUDIT" == "true" || "$MISS_CACHE_AUDIT" == "true" ]]; then
             # Same executable and game state; toggle just the negotiated wire
             # format. No risk of a shared Cargo cache masking the comparison.
             export CARGO_TARGET_DIR="$RUNNER_TEMP/target-wire"
@@ -269,8 +270,11 @@ jobs:
               export PROFILE_BINARY_AFTERSHOCKS=0
               export PROFILE_BINARY_FULL_SHOTS=0
               export PROFILE_BINARY_FULL_FRONTS=0
-              export PROFILE_DENSE_SPATIAL=0 PROFILE_FRONT_CONTACTS=0
-              if [[ "$FRONT_CONTACT_AUDIT" == "true" ]]; then
+              export PROFILE_DENSE_SPATIAL=0 PROFILE_FRONT_CONTACTS=0 PROFILE_MISS_CACHE=0
+              if [[ "$MISS_CACHE_AUDIT" == "true" ]]; then
+                export PROFILE_BINARY_AFTERSHOCKS=1 PROFILE_BINARY_FULL_SHOTS=1 PROFILE_BINARY_FULL_FRONTS=1
+                if [[ "$label" == *-candidate ]]; then export PROFILE_MISS_CACHE=1; fi
+              elif [[ "$FRONT_CONTACT_AUDIT" == "true" ]]; then
                 export PROFILE_BINARY_AFTERSHOCKS=1 PROFILE_BINARY_FULL_SHOTS=1 PROFILE_BINARY_FULL_FRONTS=1
                 if [[ "$label" == *-candidate ]]; then export PROFILE_FRONT_CONTACTS=1; fi
               elif [[ "$SPATIAL_AUDIT" == "true" ]]; then
@@ -290,6 +294,7 @@ jobs:
               git -C "$after" rev-parse HEAD > "$dir/commit.txt"
               test -s "$dir/stages.json"
               printf '%s\n' "$PROFILE_DENSE_SPATIAL" > "$dir/dense-spatial.txt"
+              printf '%s\n' "$PROFILE_MISS_CACHE" > "$dir/miss-cache.txt"
             done
           else
             git worktree add --detach "$before" HEAD^

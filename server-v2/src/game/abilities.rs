@@ -551,6 +551,12 @@ impl Game {
     }
 
     pub(super) fn projectiles(&mut self) {
+        self.projectiles_with_miss_cache(
+            cfg!(test) && std::env::var("PROFILE_MISS_CACHE").as_deref() == Ok("1"),
+        );
+    }
+
+    pub(super) fn projectiles_with_miss_cache(&mut self, movement_only: bool) {
         let now = self.tick;
         let scale = self.intensity();
         let mut spawned = vec![];
@@ -849,7 +855,7 @@ impl Game {
                     })
                     .min_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
                 if let Some((_, i)) = hit {
-                    epoch += 1;
+                    let before = (self.enemies[i].x, self.enemies[i].y);
                     arsenal::Impacts {
                         now,
                         enemies: &mut self.enemies,
@@ -864,6 +870,13 @@ impl Game {
                         rng: &mut self.rng,
                     }
                     .hit(b, self.players.get_mut(&b.owner).unwrap(), i);
+                    // An unfiltered empty segment stays empty as bodies die
+                    // or change allegiance. Only actual displacement can
+                    // create a new contact during this pass.
+                    let e = &self.enemies[i];
+                    if !movement_only || (e.x, e.y) != before {
+                        epoch += 1;
+                    }
                     let p = self.players.get_mut(&b.owner).unwrap();
                     if b.kind == "reflected" && p.legend(13) > 0 {
                         p.physics

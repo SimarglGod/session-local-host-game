@@ -37,6 +37,53 @@ fn lab_gun(target: bool) -> Game {
 }
 
 #[test]
+fn empty_swept_segment_cache_invalidates_when_real_knockback_creates_contact() {
+    for movement_only in [false, true] {
+        let mut g = lab_gun(true);
+        grant(&mut g, 18, 1);
+        let e = &g.enemies[0];
+        let (x, y, r) = (e.x, e.y, e.r);
+        let lane = x + r + 6.;
+        let mut round = |x, y, vx, vy| {
+            g.next += 1;
+            Bullet {
+                flight: Default::default(),
+                ignore: None,
+                id: g.next,
+                owner: 1,
+                kind: "bullet",
+                expires: g.tick + HZ,
+                r: 2.,
+                x,
+                y,
+                vx,
+                vy,
+            }
+        };
+        let miss = round(lane, y - 10., 0., 1280.);
+        let first = round(x - r - 8., y, 1280., 0.);
+        let second = round(lane, y - 10., 0., 1280.);
+        let miss_id = miss.id;
+        g.bullets = vec![miss, first, second];
+        g.spatial.rebuild(&g.enemies);
+        g.projectiles_with_miss_cache(movement_only);
+        assert!(g.enemies[0].x > x + 14.);
+        assert!(g.enemies[0].y > y + 14.);
+        assert!((g.enemies[0].hp - 980.).abs() < 0.001);
+        assert_eq!(g.bullets.len(), 1);
+        assert_eq!(g.bullets[0].id, miss_id);
+        let hits: Vec<_> = g
+            .journal
+            .events
+            .iter()
+            .filter(|e| e.kind == "enemy_hit")
+            .map(|e| (e.actor, e.target, e.amount))
+            .collect();
+        assert_eq!(hits, vec![(1, g.enemies[0].id, 10.); 2]);
+    }
+}
+
+#[test]
 fn volley_card_changes_real_bullets_spread_and_ammunition() {
     let mut rows = Vec::new();
     for (id, level, shots, cost, spread) in [
