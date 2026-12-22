@@ -23,10 +23,46 @@ pub(super) enum Source {
     Beam,
     Resonance,
     Sandbox,
+    // Damage removed by a generator's shared pool, not a local reserve.
+    GeneratorPool,
+}
+impl Source {
+    pub(super) const ALL: [Self; 18] = [
+        Self::Aura,
+        Self::Generator,
+        Self::Station,
+        Self::Module,
+        Self::Injection,
+        Self::Serum,
+        Self::Buffer,
+        Self::Shift,
+        Self::SharedShift,
+        Self::Overload,
+        Self::Reserve,
+        Self::HealthReserve,
+        Self::MedicalSurplus,
+        Self::ProtectiveSurplus,
+        Self::Beam,
+        Self::Resonance,
+        Self::Sandbox,
+        Self::GeneratorPool,
+    ];
+    // Classes are unique in a room. Personal reserves belong to their
+    // recipient/structure owner; shared sources belong to the provider.
+    pub(super) fn provider_class(self) -> Option<usize> {
+        match self {
+            Self::Aura | Self::Overload | Self::ProtectiveSurplus => Some(2),
+            Self::Generator | Self::Station | Self::SharedShift | Self::GeneratorPool => Some(5),
+            Self::Module | Self::MedicalSurplus => Some(3),
+            Self::Injection | Self::Serum | Self::HealthReserve => Some(7),
+            _ => None,
+        }
+    }
 }
 
 #[derive(Default, Serialize)]
-pub(super) struct Barriers(BTreeMap<Source, f32>);
+#[serde(transparent)]
+pub(super) struct Barriers(BTreeMap<Source, f32>, #[serde(skip)] [f32; 18]);
 
 impl Barriers {
     pub(super) fn contains(&self, source: Source) -> bool {
@@ -52,17 +88,26 @@ impl Barriers {
         if self.empty() || amount <= 0. {
             return;
         }
-        if *total <= 0. {
-            self.0.clear();
-            return;
-        }
-        self.0.retain(|_, remaining| {
+        let exhausted = *total <= 0.;
+        let credited = &mut self.1;
+        self.0.retain(|source, remaining| {
             let spent = amount.min(*remaining);
+            credited[*source as usize] += spent;
             *remaining -= spent;
             amount -= spent;
             *remaining > 0.
         });
-        *total = self.0.values().sum();
+        if exhausted {
+            self.0.clear();
+        } else {
+            *total = self.0.values().sum();
+        }
+    }
+    pub(super) fn take_spent(&mut self) -> impl Iterator<Item = (Source, f32)> {
+        Source::ALL
+            .into_iter()
+            .zip(std::mem::take(&mut self.1))
+            .filter(|&(_, amount)| amount > 0.)
     }
 }
 

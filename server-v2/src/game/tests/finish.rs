@@ -2906,10 +2906,11 @@ fn resistor_has_its_authored_shield_when_deployed_by_normal_campaign_roster() {
         g.wave_start = g.tick;
         g.enemies.clear();
         g.plan_wave();
-        for _ in 0..24 {
-            if g.enemies.iter().any(|e| e.art == "resistor") {
-                break;
-            }
+        // The entire natural stage roster contains hundreds of entries,
+        // beyond the initial active-enemy budget. Discard only non-target
+        // deployments in this isolated witness, never edit the pending IDs.
+        while !g.enemies.iter().any(|e| e.art == "resistor") && !g.run.pending.is_empty() {
+            g.enemies.clear();
             g.tick += HZ;
             g.campaign_attacks();
         }

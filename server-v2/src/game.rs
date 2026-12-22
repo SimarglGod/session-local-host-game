@@ -196,6 +196,8 @@ pub struct Player {
     pub protection: Protection,
     #[serde(skip_serializing_if = "Barriers::empty")]
     barriers: Barriers,
+    #[serde(skip)]
+    pool_absorbed: f32,
     downed_until: u32,
     dead: bool,
     rescue: u32,
@@ -352,6 +354,7 @@ impl Player {
         } else {
             0.
         };
+        self.pool_absorbed += absorbed;
         let amount = amount - absorbed;
         let barrier = self.protection.shield;
         let lost = self.protection.damage(&mut self.hp, now, amount, armor);
@@ -507,11 +510,29 @@ struct ObjectiveJournal {
     rows: Vec<Value>,
 }
 
+struct HealCredit {
+    owner: u32,
+    executor: u32,
+    recipient: u32,
+    recipient_kind: &'static str,
+    source: &'static str,
+    amount: f32,
+}
+struct ShieldCredit {
+    source: Source,
+    recipient_owner: u32,
+    recipient: u32,
+    recipient_kind: &'static str,
+    amount: f32,
+}
+
 #[derive(Default)]
 struct Journal {
     trace: Option<std::collections::VecDeque<Value>>,
     offline_objectives: Option<ObjectiveJournal>,
     offline_buildings: Option<std::collections::BTreeSet<u32>>,
+    healing: Vec<HealCredit>,
+    absorption: Vec<ShieldCredit>,
     dropped: u64,
     inputs: Vec<Value>,
     incomplete: bool,
@@ -521,6 +542,46 @@ struct Journal {
     events: std::collections::VecDeque<Event>,
 }
 impl Journal {
+    fn credit_heal(
+        &mut self,
+        owner: u32,
+        executor: u32,
+        recipient: u32,
+        recipient_kind: &'static str,
+        source: &'static str,
+        amount: f32,
+    ) {
+        if amount > 0. {
+            self.healing.push(HealCredit {
+                owner,
+                executor,
+                recipient,
+                recipient_kind,
+                source,
+                amount,
+            });
+        }
+    }
+
+    fn credit_shield(
+        &mut self,
+        source: Source,
+        recipient_owner: u32,
+        recipient: u32,
+        recipient_kind: &'static str,
+        amount: f32,
+    ) {
+        if amount > 0. {
+            self.absorption.push(ShieldCredit {
+                source,
+                recipient_owner,
+                recipient,
+                recipient_kind,
+                amount,
+            });
+        }
+    }
+
     fn record(
         &mut self,
         tick: u32,
@@ -999,9 +1060,30 @@ impl Game {
         self.army_support();
         if self.tick % HZ == 0 {
             self.auxiliary_effects();
+            let context = self
+                .players
+                .values()
+                .find(|p| p.class == Some(2))
+                .map(|p| p.id);
             for p in self.players.values_mut() {
                 let regen = p.recovery();
+                let before = p.hp;
+                let aura = p.recovery_part(p.stats.aura.regen);
                 p.restore(regen);
+                if let Some(owner) = context
+                    && regen > 0.
+                {
+                    // Simultaneous additive regeneration is clipped once.
+                    // Allocate actual gain proportionally to the aura part.
+                    self.journal.credit_heal(
+                        owner,
+                        owner,
+                        p.id,
+                        "player",
+                        "aura_regen",
+                        (p.hp - before) * (aura / regen).clamp(0., 1.),
+                    );
+                }
             }
         }
         self.before_combat();

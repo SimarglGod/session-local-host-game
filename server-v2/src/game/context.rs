@@ -53,6 +53,7 @@ impl Game {
         let Some(c) = self.players.values().find(|p| p.class == Some(2)) else {
             return;
         };
+        let provider = c.id;
         let (x, y, r) = (
             c.x,
             c.y,
@@ -131,7 +132,9 @@ impl Game {
         for u in &mut self.field.units {
             u.aura = inside(u.x, u.y);
             if now % HZ == 0 {
-                combat::heal(&mut u.hp, u.max_hp, u.aura.regen);
+                let gain = combat::heal(&mut u.hp, u.max_hp, u.aura.regen);
+                self.journal
+                    .credit_heal(provider, provider, u.id, "unit", "aura_regen", gain);
             }
             if now % (3 * HZ) == 0 {
                 u.barriers

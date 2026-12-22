@@ -52,6 +52,13 @@ pub(super) struct Score {
     pub defeated: u32,
     pub rescues: u32,
     pub placed: u32,
+    #[serde(skip_serializing_if = "zero_score")]
+    pub healed: f64,
+    #[serde(skip_serializing_if = "zero_score")]
+    pub absorbed: f64,
+}
+fn zero_score(value: &f64) -> bool {
+    *value == 0.
 }
 #[derive(Serialize)]
 pub(super) struct Sheet {
@@ -248,12 +255,16 @@ impl Player {
             }
     }
     pub(super) fn recovery(&self) -> f32 {
-        (REGEN[self.class.unwrap()]
-            + self.stats.aura.regen
-            + self.stats.tonic.regen
-            + self.bonus("common.regen")
-            + 5. * self.project(0))
-            * if self.dir != [0., 0.] {
+        self.recovery_part(
+            REGEN[self.class.unwrap()]
+                + self.stats.aura.regen
+                + self.stats.tonic.regen
+                + self.bonus("common.regen")
+                + 5. * self.project(0),
+        )
+    }
+    pub(super) fn recovery_part(&self, base: f32) -> f32 {
+        base * if self.dir != [0., 0.] {
                 1. + self.stats.tonic.moving
             } else {
                 1.
@@ -388,6 +399,60 @@ impl Player {
 }
 impl Game {
     pub(super) fn scoreboard(&mut self) {
+        // Do not infer absorption from shield grants or snapshots. The actual
+        // spend path supplies the source and consumed value even on depletion.
+        for p in self.players.values_mut() {
+            for (source, amount) in p.barriers.take_spent() {
+                self.journal
+                    .credit_shield(source, p.id, p.id, "player", amount);
+            }
+            self.journal.credit_shield(
+                Source::GeneratorPool,
+                p.id,
+                p.id,
+                "player",
+                std::mem::take(&mut p.pool_absorbed),
+            );
+        }
+        let providers: [Option<u32>; 8] = std::array::from_fn(|class| {
+            self.players
+                .values()
+                .find(|p| p.class == Some(class))
+                .map(|p| p.id)
+        });
+        let mut healing = std::mem::take(&mut self.journal.healing);
+        for row in healing.drain(..) {
+            if let Some(p) = self.players.get_mut(&row.owner) {
+                p.stats.score.healed += f64::from(row.amount);
+            }
+            if self.journal.trace.is_some() {
+                self.journal.detail(json!({"tick":self.tick,"kind":"support_heal","owner":row.owner,
+                    "executor":row.executor,"target":row.recipient,"target_kind":row.recipient_kind,
+                    "source":row.source,"amount":row.amount}));
+            }
+        }
+        self.journal.healing = healing;
+        let mut absorption = std::mem::take(&mut self.journal.absorption);
+        for row in absorption.drain(..) {
+            let provider = if row.source == Source::Sandbox {
+                None
+            } else if let Some(class) = row.source.provider_class() {
+                providers[class]
+            } else {
+                Some(row.recipient_owner)
+            };
+            if let Some(id) = provider
+                && let Some(p) = self.players.get_mut(&id)
+            {
+                p.stats.score.absorbed += f64::from(row.amount);
+            }
+            if self.journal.trace.is_some() {
+                self.journal.detail(json!({"tick":self.tick,"kind":"support_absorbed","owner":provider,
+                    "target":row.recipient,"target_kind":row.recipient_kind,"source":row.source,
+                    "amount":row.amount}));
+            }
+        }
+        self.journal.absorption = absorption;
         for e in self
             .journal
             .events

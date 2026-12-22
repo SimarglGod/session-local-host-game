@@ -173,15 +173,19 @@ impl Unit {
     fn direct(&mut self, raw: f32, now: u32, source: u32, log: &mut Journal) {
         self.building.last_hit = now;
         let amount = raw * 100. / (100. + self.armor + self.aura.armor);
-        let amount = amount
-            - self
-                .building
-                .pool
-                .as_ref()
-                .map_or(0., |pool| pool.absorb(amount));
+        let pooled = self
+            .building
+            .pool
+            .as_ref()
+            .map_or(0., |pool| pool.absorb(amount));
+        log.credit_shield(Source::GeneratorPool, self.owner, self.id, "unit", pooled);
+        let amount = amount - pooled;
         let blocked = self.shield.min(amount);
         self.shield -= blocked;
         self.barriers.spend(&mut self.shield, blocked);
+        for (source, amount) in self.barriers.take_spent() {
+            log.credit_shield(source, self.owner, self.id, "unit", amount);
+        }
         let lost = (amount - blocked).min(self.hp);
         self.hp -= lost;
         if lost > 0. {
@@ -453,6 +457,51 @@ impl Game {
 #[cfg(test)]
 mod contact_tests {
     use super::*;
+
+    #[test]
+    fn consumed_barriers_credit_actual_unique_providers_even_after_unit_death() {
+        let mut g = crate::game::tests::room("campus", Mode::Sandbox, 8);
+        g.start_offline_combat_trace();
+        g.tick = 1;
+        let p = g.players.get_mut(&1).unwrap();
+        p.replenish(Source::Aura, 30.);
+        p.replenish(Source::Generator, 15.);
+        p.replenish(Source::Module, 20.);
+        p.replenish(Source::Injection, 10.);
+        p.replenish(Source::Shift, 5.);
+        // Refreshing existing stock must not count as absorption.
+        p.replenish(Source::Aura, 30.);
+        g.scoreboard();
+        assert!(g.players.values().all(|p| p.stats.score.absorbed == 0.));
+        let p = g.players.get_mut(&1).unwrap();
+        p.hit(g.tick, 12.);
+        p.hit(g.tick, 1000.);
+        assert_eq!(p.protection.shield, 0.);
+        let mut unit = Unit::new(700, 6, true, [1800., 2050.]);
+        unit.barriers.refresh(&mut unit.shield, Source::Aura, 12.);
+        unit.hit(1000., g.tick, 999, &mut g.journal);
+        assert_eq!(unit.hp, 0.);
+        assert_eq!(unit.shield, 0.);
+        // The unit may already be gone by the score update.
+        g.scoreboard();
+        let wanted = [5., 0., 42., 20., 0., 15., 0., 10.];
+        for (i, expected) in wanted.into_iter().enumerate() {
+            assert!((g.players[&(i as u32 + 1)].stats.score.absorbed - expected).abs() < 0.001);
+        }
+        let (drops, rows) = g.drain_offline_combat_trace();
+        assert_eq!(drops, 0);
+        let credits: Vec<_> = rows
+            .iter()
+            .filter(|r| r["kind"] == "support_absorbed")
+            .collect();
+        let total: f64 = credits.iter().map(|r| r["amount"].as_f64().unwrap()).sum();
+        assert!((total - 92.).abs() < 0.001);
+        assert!(credits.iter().any(|r| r["target"] == 700 && r["owner"] == 3));
+        g.scoreboard();
+        for (i, expected) in wanted.into_iter().enumerate() {
+            assert!((g.players[&(i as u32 + 1)].stats.score.absorbed - expected).abs() < 0.001);
+        }
+    }
 
     #[test]
     fn melee_chooses_nearest_reachable_player_agent_or_turret_on_its_clock() {

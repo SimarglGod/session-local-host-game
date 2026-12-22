@@ -1717,6 +1717,8 @@ fn medical_agents_apply_real_health_thresholds_and_shared_care() {
         g.tick = HZ;
         g.army_support();
         assert_eq!(g.players[&1].hp, expected);
+        g.scoreboard();
+        assert_eq!(g.players[&1].stats.score.healed, f64::from(expected - hp));
     }
     for shared in [false, true] {
         let mut g = fixture(3);

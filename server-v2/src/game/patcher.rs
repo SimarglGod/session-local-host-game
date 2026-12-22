@@ -393,6 +393,7 @@ fn treat(
     }
     if gain > 0. {
         log.record(now, "heal", owner, p.id, [p.x, p.y], gain);
+        log.credit_heal(owner, owner, p.id, "player", "injection", gain);
     }
     if experimental {
         mutate(p, formula, rng);
@@ -2978,6 +2979,10 @@ mod tests {
             p.hp = initial;
             injection(&mut g, 1);
             assert_eq!(g.players[&1].hp, wanted);
+            g.scoreboard();
+            assert_eq!(g.players[&8].stats.score.healed, f64::from(wanted - initial));
+            g.scoreboard();
+            assert_eq!(g.players[&8].stats.score.healed, f64::from(wanted - initial));
             assert_eq!(
                 g.players[&1].protection.shield,
                 if card == 15 { 2. } else { 0. }

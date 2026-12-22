@@ -672,8 +672,10 @@ impl Game {
                         } else {
                             1.
                         };
-                    u.building.work +=
-                        combat::heal(&mut target.hp, target.max_hp as f32, amount) / 100.;
+                    let gain = combat::heal(&mut target.hp, target.max_hp as f32, amount);
+                    u.building.work += gain / 100.;
+                    self.journal
+                        .credit_heal(id, u.id, target.id, "player", "station", gain);
                     if t % (3 * HZ) == 0 && w(55) > 0. {
                         target.replenish(
                             Source::Station,
@@ -785,6 +787,15 @@ impl Game {
                 if amount > 0. && b.hp == b.max_hp && w(57) > 0. {
                     b.building.boost = t + 4 * HZ;
                 }
+                let recipient = b.id;
+                self.journal.credit_heal(
+                    id,
+                    units[i].id,
+                    recipient,
+                    "unit",
+                    "station",
+                    amount,
+                );
                 units[i].building.work += amount / 100.;
             }
         }
@@ -814,6 +825,7 @@ impl Game {
                 });
                 if count > 0 {
                     let (x, y) = (u.x, u.y);
+                    let interceptor = u.id;
                     let delay =
                         (HZ as f32 / (2. * (1. + 0.2 * w(65)) * u.building.effect)).ceil() as u32;
                     units[j].building.work += count as f32 / 5.;
@@ -825,14 +837,25 @@ impl Game {
                         if w(70) > 0. && s.turret && s.profile <= 2 {
                             s.building.boost = t + HZ;
                         }
-                        combat::heal(&mut s.hp, s.max_hp, 4. * w(68));
+                        let gain = combat::heal(&mut s.hp, s.max_hp, 4. * w(68));
+                        self.journal
+                            .credit_heal(id, interceptor, s.id, "unit", "interceptor", gain);
                     }
                     for ally in self
                         .players
                         .values_mut()
                         .filter(|a| a.hp > 0. && (a.x - x).hypot(a.y - y) < range)
                     {
+                        let before = ally.hp;
                         ally.restore(4. * w(68));
+                        self.journal.credit_heal(
+                            id,
+                            interceptor,
+                            ally.id,
+                            "player",
+                            "interceptor",
+                            ally.hp - before,
+                        );
                     }
                 }
             }

@@ -575,6 +575,7 @@ impl Game {
             owner.downed_until = 0;
             owner.army.sacrifice = t + 30 * HZ;
         }
+        let provider = owner.id;
         let skills: [u32; 89] = std::array::from_fn(|k| owner.skill(k));
         let w = |k: usize| skills[k] as f32;
         let amp = (1. + 0.5 * w(38))
@@ -647,6 +648,8 @@ impl Game {
                         p.hp = 0.3 * p.max_hp as f32;
                         p.downed_until = 0;
                         p.army.rescue = 0;
+                        self.journal
+                            .record(t, "revived", provider, p.id, [p.x, p.y], p.hp);
                     }
                 }
                 continue;
@@ -679,6 +682,8 @@ impl Game {
                         1.
                     };
                 let gain = combat::heal(&mut p.hp, p.max_hp as f32, amount);
+                self.journal
+                    .credit_heal(provider, provider, p.id, "player", "army_medicine", gain);
                 if w(27) > 0. {
                     p.convert(Source::MedicalSurplus, amount - gain);
                 }
@@ -699,7 +704,9 @@ impl Game {
                 } else {
                     (4. + 2. * w(23)) * w(24)
                 };
-                combat::heal(&mut u.hp, u.max_hp, amount * amp);
+                let gain = combat::heal(&mut u.hp, u.max_hp, amount * amp);
+                self.journal
+                    .credit_heal(provider, id, u.id, "unit", "army_repair", gain);
             }
             for o in self
                 .objectives
@@ -715,7 +722,9 @@ impl Game {
                     } else {
                         1.
                     };
-                combat::heal(&mut o.hp, o.max_hp, amount);
+                let gain = combat::heal(&mut o.hp, o.max_hp, amount);
+                self.journal
+                    .credit_heal(provider, id, o.id, "objective", "army_repair", gain);
             }
         }
     }

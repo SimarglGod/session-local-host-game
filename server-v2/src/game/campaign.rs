@@ -63,6 +63,13 @@ impl Game {
         balance().scale[self.run.difficulty as usize][2]
             * (1. + 0.035 * ((self.wave - 1) / 4) as f32)
     }
+    fn live_small_party_opening(&self) -> bool {
+        self.mode == Mode::Campaign
+            && self.wave <= 3
+            && (2..=4).contains(&self.players.len())
+            && matches!(self.run.difficulty, 1 | 2)
+    }
+
     pub(super) fn plan_wave(&mut self) {
         let stage = ((self.wave - 1) / 4) as usize;
         let slot = ((self.wave - 1) % 4) as usize;
@@ -86,11 +93,12 @@ impl Game {
             // Geometric mean between linear enemy count per player and
             // equal total enemy HP per player, using the existing HP scale.
             // No current DPS/health measurement or adaptive difficulty.
-            let count_scale = if self.offline_calibration
-                && self.offline_opening_party_count
-                && self.mode == Mode::Campaign
-                && stage == 0
-            {
+            let scale_opening = if self.offline_calibration {
+                self.offline_opening_party_count
+            } else {
+                self.live_small_party_opening()
+            };
+            let count_scale = if scale_opening && self.mode == Mode::Campaign && stage == 0 {
                 let hp = balance().extra_player;
                 party / 8. * ((1. + 7. * hp) / (1. + (party - 1.) * hp)).sqrt()
             } else {
@@ -227,15 +235,17 @@ impl Game {
     }
     pub(super) fn campaign_attacks(&mut self) {
         let age = self.tick - self.wave_start;
-        // A lab-only pacing experiment for the opening of small parties.
-        // Enemy composition and damage are unchanged, and support/project
-        // clocks stay at their native one-second intervals.
+        // The small-party opening is calibrated separately from all other
+        // waves. Support and project clocks stay at their native intervals.
+        // Offline replay can still select the exact historical period.
         let deployment_period = if self.offline_calibration
             && self.mode == Mode::Campaign
             && self.players.len() <= 4
             && self.wave <= 3
         {
             self.offline_opening_spawn_period
+        } else if !self.offline_calibration && self.live_small_party_opening() {
+            2 * HZ
         } else {
             HZ
         };

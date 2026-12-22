@@ -22,15 +22,23 @@ const sheets=(()=>{
     if(sign===lastResult)return;
     lastResult=sign;
     const table=el('table','teamScores'),header=table.createTHead().insertRow();
-    for(const text of ['Класс','Урон','Побеждено','Спасено','Получено'])header.append(el('th','',text));
+    for(const text of ['Класс','Урон','Побеждено','Спасено','Лечение','Поглощено','Получено'])header.append(el('th','',text));
     const body=table.createTBody();
     for(const player of state.players){
       const s=player.stats.score||{},row=body.insertRow(),name=row.insertCell();
       name.textContent=Scene.names[player.class]+(player.id===me.id?' · вы':'');
       name.style.color=Scene.colors[player.class];
-      for(const value of [s.dealt,s.defeated,s.rescues,s.received])row.insertCell().append(number(value||0));
+      for(const value of [s.dealt,s.defeated,s.rescues,s.healed,s.absorbed,s.received])row.insertCell().append(number(value||0));
     }
-    out.replaceChildren(table);
+    const summary=el('div','resultSummary');
+    const active=state.players.filter(p=>p.hp>0).length;
+    summary.append(el('span','','В строю '+active+'/'+state.players.length));
+    for(const o of state.objectives.filter(o=>o.critical)){
+      const line=el('span','','Цель '+o.id+' · '+format(Math.max(0,o.hp))+' / '+format(o.max_hp)+' HP');
+      if(o.protection.shield>0)line.textContent+=' · щит '+format(o.protection.shield);
+      summary.append(line);
+    }
+    out.replaceChildren(summary,table);
   }
   const sources={
     aura:'Барьерная аура',generator:'Генератор',station:'Медстанция',module:'Барьерный модуль',

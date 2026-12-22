@@ -802,3 +802,68 @@ fn offline_opening_party_count_is_fixed_by_party_and_preserves_live_budget() {
         }
     }
 }
+
+#[test]
+fn live_opening_scales_only_normal_hard_parties_of_two_to_four() {
+    for (size, difficulty, count, period) in [
+        (1, 1, 78, HZ),
+        (2, 1, 34, 2 * HZ),
+        (3, 1, 44, 2 * HZ),
+        (4, 1, 53, 2 * HZ),
+        (4, 2, 63, 2 * HZ),
+        (5, 1, 78, HZ),
+        (8, 1, 78, HZ),
+        (2, 0, 14, HZ),
+        (2, 3, 117, HZ),
+    ] {
+        let mut g = Game::default();
+        for id in 1..=size {
+            g.join(id).unwrap();
+        }
+        g.command(
+            1,
+            1,
+            Configure {
+                map: "campus".into(),
+                mode: Mode::Campaign,
+            },
+        )
+        .unwrap();
+        g.command(1, 1, Difficulty { value: difficulty }).unwrap();
+        for id in 1..=size {
+            g.command(
+                id,
+                1,
+                Select {
+                    class: CLASSES[id as usize - 1].into(),
+                },
+            )
+            .unwrap();
+            g.command(id, 1, Ready { value: true }).unwrap();
+        }
+        g.command(1, 1, Start).unwrap();
+        assert_eq!(g.run.remaining, count, "{size}/{difficulty}");
+        assert_eq!(g.run.budget, 150);
+        let pending = g.run.pending.len();
+        g.tick = period - 1;
+        g.campaign_attacks();
+        assert_eq!(g.run.pending.len(), pending);
+        g.tick = period;
+        g.campaign_attacks();
+        assert!(g.run.pending.len() < pending);
+        // Later ordinary waves keep their previous authored count.
+        g.wave = 5;
+        g.enemies.clear();
+        g.plan_wave();
+        assert_eq!(
+            g.run.remaining,
+            match difficulty {
+                0 => 25,
+                1 => 140,
+                2 => 168,
+                _ => 210,
+            }
+        );
+        assert_eq!(g.run.budget, 150);
+    }
+}
