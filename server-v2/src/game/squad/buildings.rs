@@ -2613,7 +2613,8 @@ mod tests {
     }
 
     fn deployer_legend(g: &mut Game, id: u32) {
-        g.lab_level(1, 6, &format!("deployer.boss.{id:03}"), 1, true).unwrap();
+        g.lab_level(1, 6, &format!("deployer.boss.{id:03}"), 1, true)
+            .unwrap();
     }
 
     #[test]
@@ -2747,7 +2748,12 @@ mod tests {
             let tick = (20. * HZ as f32 / (1. + 0.15 * bosses as f32)).ceil() as u32;
             for j in 0..9 {
                 let t = 1 + j * 20 * HZ;
-                place_at(&mut g, 1900. + 140. * (j % 3) as f32, 1910. + 140. * (j / 3) as f32, t);
+                place_at(
+                    &mut g,
+                    1900. + 140. * (j % 3) as f32,
+                    1910. + 140. * (j / 3) as f32,
+                    t,
+                );
                 assert_eq!(g.players[&6].charges, vec![t + tick]);
                 assert_eq!(g.players[&6].kit.slots, (8 + 2 * bosses) as usize);
             }
@@ -2768,7 +2774,12 @@ mod tests {
         g.players.get_mut(&6).unwrap().kit.profile = 4;
         for j in 0..7 {
             let t = 1 + j * 3 * HZ;
-            place_at(&mut g, 1900. + 130. * (j % 3) as f32, 1920. + 130. * (j / 3) as f32, t);
+            place_at(
+                &mut g,
+                1900. + 130. * (j % 3) as f32,
+                1920. + 130. * (j / 3) as f32,
+                t,
+            );
             g.tick = t + 3 * HZ - 1;
             g.buildings();
             let o = g.objectives.iter().find(|o| o.critical).unwrap();

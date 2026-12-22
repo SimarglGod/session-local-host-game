@@ -1290,7 +1290,9 @@ impl Game {
                 b.detour = false;
             }
             let side = if e.id % 2 == 0 { 1. } else { -1. };
-            if phantom && imaginary_phased {
+            if dsp_target.is_some() {
+                // Escort and host movement use their own distance, not player spacing.
+            } else if phantom && imaginary_phased {
                 // In the spectral phase it can traverse walls but cannot attack.
             } else if imaginary && !imaginary_phased {
                 if d < 220. {
@@ -1965,7 +1967,7 @@ impl Game {
                     expires: now + ticks(2.6),
                     ignore: None,
                     flight: spam::Flight {
-                        power: t.dmg * 0.5 * (1. + network.0),
+                        power: t.dmg * 0.5 * (1. + bonus),
                         start: now,
                         ..Default::default()
                     },
