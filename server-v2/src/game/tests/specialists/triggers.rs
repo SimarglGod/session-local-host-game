@@ -2791,3 +2791,139 @@ fn swap_copy_expires_and_empty_army_escape_stops_at_solid_cover() {
         }
     }
 }
+
+#[test]
+fn army_size_tradeoffs_apply_to_actual_agents_and_fifo_capacity() {
+    for (card, slots, hp, damage) in [
+        (0, 5, 100., 12.),
+        (78, 8, 80., 12.),
+        (81, 5, 200., 9.6),
+        (82, 11, 70., 8.4),
+        (83, 2, 250., 30.),
+        (84, 5, 75., 12.),
+        (85, 5, 100., 8.4),
+    ] {
+        let mut g = fixture(3);
+        g.map.rects.clear();
+        if card == 85 {
+            give(&mut g, "orchestrator.wave.022", 1);
+        }
+        if card != 0 {
+            give(&mut g, &format!("orchestrator.wave.{card:03}"), 1);
+        }
+        enemy(&mut g, 1960.);
+        place(&mut g, 0, 100.);
+        assert_eq!(g.players[&1].kit.slots, slots);
+        assert!((g.field.units[0].hp - hp).abs() < 0.001);
+        assert!((g.field.units[0].max_hp - hp).abs() < 0.001);
+        finish_volley(&mut g);
+        assert!((10000. - g.enemies[0].hp - damage).abs() < 0.002);
+        g.enemies.clear();
+        let first = g.field.units[0].id;
+        for _ in 0..slots {
+            g.tick += 30 * HZ;
+            place(&mut g, 0, 100.);
+        }
+        assert_eq!(g.field.units.len(), slots);
+        assert!(!g.field.units.iter().any(|u| u.id == first));
+        assert!(g.field.units.iter().all(|u| (u.max_hp - hp).abs() < 0.001));
+    }
+}
+
+#[test]
+fn army_creation_tradeoffs_change_spendable_stock_and_recovery() {
+    for (card, stock, cooldown) in [
+        (0, 3, 20 * HZ),
+        (79, 6, (20 * HZ * 4).div_ceil(3)),
+        (84, 3, (20 * HZ).div_ceil(3)),
+    ] {
+        let mut g = fixture(3);
+        g.map.rects.clear();
+        if card != 0 {
+            give(&mut g, &format!("orchestrator.wave.{card:03}"), 1);
+        }
+        for i in 0..stock {
+            g.tick = 1 + i as u32;
+            place(&mut g, 0, 100.);
+            assert_eq!(g.players[&1].kit.stock, stock - i - 1);
+        }
+        let last = g.field.units.last().unwrap().id;
+        g.tick += 1;
+        place(&mut g, 0, 100.);
+        assert_eq!(g.field.units.last().unwrap().id, last);
+        assert_eq!(g.players[&1].kit.next_charge, 1 + cooldown);
+        g.tick = cooldown;
+        place(&mut g, 0, 100.);
+        assert_eq!(g.field.units.last().unwrap().id, last);
+        g.tick += 1;
+        place(&mut g, 0, 100.);
+        assert_ne!(g.field.units.last().unwrap().id, last);
+        assert_eq!(g.players[&1].kit.stock, 0);
+    }
+}
+
+#[test]
+fn army_damage_and_plasma_tradeoffs_change_real_hits_and_cadence() {
+    for (card, coated, damage, radius, layers, rate) in [
+        (0, false, 12., 3., 0, 1.),
+        (0, true, 12., 3., 1, 1.),
+        (80, false, 21., 3., 0, 0.75),
+        (86, true, 10.2, 3., 1, 1.),
+        (87, true, 30., 5.25, 1, 0.6),
+        (88, true, 8.4, 3., 4, 1.),
+    ] {
+        let mut g = fixture(3);
+        g.map.rects.clear();
+        if coated {
+            give(&mut g, "orchestrator.wave.050", 1);
+        }
+        if card != 0 {
+            give(&mut g, &format!("orchestrator.wave.{card:03}"), 1);
+        }
+        enemy(&mut g, 2100.);
+        place(&mut g, 0, 100.);
+        assert_eq!(g.field.agent_shots.len(), 1);
+        let shot = serde_json::to_value(&g.field.agent_shots[0]).unwrap();
+        assert_eq!(shot["r"].as_f64().unwrap(), radius);
+        let id = g.enemies[0].id;
+        let mut hits = vec![];
+        for t in 2..400 {
+            g.tick = t;
+            let hp = g.enemies[0].hp;
+            g.specialists();
+            if g.enemies[0].hp < hp {
+                assert!((hp - g.enemies[0].hp - damage).abs() < 0.002);
+                hits.push(t);
+                if hits.len() == 4 {
+                    break;
+                }
+            }
+        }
+        assert_eq!(hits.len(), 4);
+        let period = HZ as f32 / (1.5 * rate);
+        let steady = hits
+            .windows(2)
+            .all(|p| ((p[1] - p[0]) as f32 - period).abs() <= 1.);
+        assert!(steady, "{hits:?}");
+        assert_eq!(g.field.plasma.get(&id).copied().unwrap_or(0), 4 * layers);
+        let hp = g.enemies[0].hp;
+        g.tick = 10 * HZ;
+        g.plasma();
+        let loss = 0.2 * (4 * layers) as f32 * if card == 86 { 2. } else { 1. };
+        assert!((hp - g.enemies[0].hp - loss).abs() < 0.002);
+    }
+}
+
+#[test]
+fn army_support_tradeoff_doubles_actual_ally_healing() {
+    for learned in [false, true] {
+        let mut g = army_module_fixture("orchestrator.wave.022", 1);
+        if learned {
+            give(&mut g, "orchestrator.wave.085", 1);
+        }
+        g.players.get_mut(&2).unwrap().hp = 30.;
+        g.tick = HZ;
+        g.army_support();
+        assert_eq!(g.players[&2].hp, if learned { 38. } else { 34. });
+    }
+}
