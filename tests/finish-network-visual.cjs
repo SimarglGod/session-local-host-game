@@ -31,7 +31,7 @@ fs.mkdirSync(out,{recursive:true});
       window.networkPaint={};
       const near=(a,b)=>Math.abs(a-b)<0.001;
       r.spr=function(sprite,x,y,w,h,angle,color,alpha,...rest){
-        if(state&&window.networkCase&&!networkPaint[networkCase]&&sprite===G.atlas.sprites.ring&&color===colors[networkCase]){
+        if(state&&state.session!==window.networkPrevious&&window.networkCase&&!networkPaint[networkCase]&&sprite===G.atlas.sprites.ring&&color===colors[networkCase]){
           const key=networkCase;
           if(key==='nping'&&me.stats.marked_until>state.tick&&near(x,me.x)&&near(y,me.y)){
             networkPaint[key]={tick:state.tick,x,y,w,alpha,until:me.stats.marked_until,
@@ -41,20 +41,33 @@ fs.mkdirSync(out,{recursive:true});
             const line=state.field.lines.find(l=>l.kind===kind&&l.until>state.tick&&near(x,l.start[0])&&near(y,l.start[1]));
             if(line)networkPaint[key]={tick:state.tick,x,y,w,alpha,until:line.until,radius:line.width,kind};
           }
+          if(networkPaint[key])queueMicrotask(()=>command('pause',{value:true}));
         }
         return original.call(this,sprite,x,y,w,h,angle,color,alpha,...rest);
       };
     });
     const data={};
     for(const enemy of ['nping','nrouter','nfirewall','ndhcp']){
+      console.log('Network scenario:',enemy);
       const prev=await page.evaluate(enemy=>{
         window.networkCase=enemy;
         const old=state.session;
+        window.networkPrevious=old;
         command('scenario',{case:{map:'campus',count:1,enemy,point:[me.x+255,me.y],
-          wave:1,seed:211,difficulty:1,attack:1}});
+          wave:1,seed:211,difficulty:1,attack:0}});
         return old;
       },enemy);
-      await page.waitForFunction(({enemy,prev})=>state.session!==prev&&Boolean(networkPaint[enemy]),{enemy,prev});
+      try{
+        await page.waitForFunction(({enemy,prev})=>state.session!==prev&&Boolean(networkPaint[enemy]),{enemy,prev});
+        await page.waitForFunction(()=>state.paused);
+      }catch(err){
+        const diagnostic=await page.evaluate(()=>({session:state?.session,tick:state?.tick,phase:state?.phase,me:me?.stats,
+          enemies:state?.enemies.map(e=>e.art),lines:state?.field.lines,paint:window.networkPaint,
+          hint:document.querySelector('#hint').textContent,mode:G.render.mode}));
+        fs.writeFileSync(join(out,'network-failure.json'),JSON.stringify({enemy,prev,diagnostic},null,2)+'\n');
+        console.error(enemy,diagnostic);
+        throw err;
+      }
       const paint=await page.evaluate(enemy=>networkPaint[enemy],enemy);
       assert.ok(paint.alpha>0&&paint.tick<paint.until,JSON.stringify(paint));
       if(enemy==='nping'){
@@ -62,12 +75,14 @@ fs.mkdirSync(out,{recursive:true});
         await page.waitForFunction(()=>document.querySelector('#hint').textContent.includes('Отмечен')&&
           document.querySelector('#hint').textContent.includes('Повышенный входящий урон'));
         await page.screenshot({path:join(out,'ping.png')});
+        await page.evaluate(()=>command('pause',{value:false}));
         await page.waitForFunction(until=>state.tick>=until&&!document.querySelector('#hint').textContent.includes('Отмечен'),paint.until);
         assert.ok(!await page.locator('#hint').textContent().then(s=>s.includes('Повышенный входящий урон')));
       }else{
         assert.equal(paint.radius,{nrouter:210,nfirewall:190,ndhcp:330}[enemy]);
         assert.ok(Math.abs(paint.w-paint.radius*128/61)<0.01);
         await page.screenshot({path:join(out,enemy+'.png')});
+        await page.evaluate(()=>command('pause',{value:false}));
       }
       data[enemy]=paint;
     }

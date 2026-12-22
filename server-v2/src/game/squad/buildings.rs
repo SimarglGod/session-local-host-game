@@ -1751,7 +1751,10 @@ mod tests {
             g.enemies[0].hp = 10000.;
             g.tick = 2;
             g.buildings();
-            assert_eq!(g.enemies[0].status.slow_until, if learned { 2 + HZ } else { 0 });
+            assert_eq!(
+                g.enemies[0].status.slow_until,
+                if learned { 2 + HZ } else { 0 }
+            );
             let pos = [g.enemies[0].x, g.enemies[0].y];
             g.tick = 3;
             g.act_mobs();
@@ -1935,7 +1938,11 @@ mod tests {
             g.buildings();
             assert_eq!(10000. - g.enemies[0].hp, if learned { 25. } else { 0. });
             assert_eq!(
-                g.field.lines.iter().filter(|l| l.kind == "laser_link").count(),
+                g.field
+                    .lines
+                    .iter()
+                    .filter(|l| l.kind == "laser_link")
+                    .count(),
                 usize::from(learned)
             );
         }
