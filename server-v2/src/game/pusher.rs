@@ -1403,7 +1403,8 @@ mod tests {
             g.enemies.clear();
             g.map.rects.clear();
             if duration > 0 {
-                g.lab_level(1, 7, "pusher.wave.017", duration, false).unwrap();
+                g.lab_level(1, 7, "pusher.wave.017", duration, false)
+                    .unwrap();
             }
             if double {
                 g.lab_level(1, 7, "pusher.wave.022", 1, false).unwrap();
