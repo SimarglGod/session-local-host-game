@@ -1063,7 +1063,7 @@ fn survey_exam_contiguous_groups_on_real_maps() {
         best.1
     }
 
-    fn trial(map: &str, class: usize, evade: bool) -> Value {
+    fn trial(map: &str, class: usize, evade: bool, seconds: u32) -> Value {
         let mut g = room(map, Mode::Sandbox, 1);
         let case = json!({
             "op":"scenario","case":{"map":map,"count":1,"wave":36,"difficulty":1,
@@ -1087,7 +1087,7 @@ fn survey_exam_contiguous_groups_on_real_maps() {
         p.spawn(anchor);
         let mut samples = vec![];
         let mut previous = [0., 0.];
-        let end = 22 * HZ;
+        let end = seconds * HZ;
         for tick in 1..=end {
             if evade && tick % 4 == 2 {
                 previous = choose_direction(&g, anchor);
@@ -1123,11 +1123,14 @@ fn survey_exam_contiguous_groups_on_real_maps() {
             "survived":g.players[&1].hp>0.,"tested_through":g.tick})
     }
 
+    let seconds = std::env::var("EXAM_ROUTE_SECONDS")
+        .map_or(22, |value| value.parse::<u32>().unwrap());
+    assert!((22..=70).contains(&seconds));
     let mut cases = vec![];
     for map in ["campus", "twin", "complex"] {
         for (i, class) in CLASSES.iter().enumerate() {
-            cases.push(json!({"map":map,"class":class,
-                "still":trial(map,i,false),"move":trial(map,i,true)}));
+            cases.push(json!({"map":map,"class":class,"seconds":seconds,
+                "still":trial(map,i,false,seconds),"move":trial(map,i,true,seconds)}));
         }
     }
     assert_eq!(cases.len(), 24);
