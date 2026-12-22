@@ -646,6 +646,7 @@ impl Game {
                             .map_or(1., |i| {
                                 let e = &self.enemies[i];
                                 e.condition.output(now)
+                                    * e.motion.brain.parasite_factor(now)
                                     * (1. - e.status.suppressed)
                                     * e.status.disorientation(now)
                             })

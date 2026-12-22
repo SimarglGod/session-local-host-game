@@ -92,6 +92,9 @@ pub(super) struct Brain {
     power: f32,
     haste: f32,
     homework: Vec<HomeworkBuff>,
+    parasite_host: u32,
+    parasite_feed: u32,
+    parasite_weak: Vec<(u32, u32, f32)>,
     mate: Option<[f32; 2]>,
     mate_at: u32,
     intercept: u32,
@@ -106,6 +109,9 @@ pub(super) struct Brain {
     variance: Variance,
 }
 impl Brain {
+    pub(super) fn parasite_factor(&self, now: u32) -> f32 {
+        1. - self.parasite_weak.iter().filter(|v| now < v.1).map(|v| v.2).fold(0., f32::max)
+    }
     pub(super) fn network_resistance(&self, now: u32) -> f32 {
         if now < self.network_buff {
             self.network_resist
@@ -182,6 +188,7 @@ struct HomeworkBuff {
     until: u32,
     power: f32,
     haste: f32,
+    rate: f32,
 }
 fn ticks(t: f32) -> u32 {
     (t * HZ as f32).ceil().max(1.) as u32
@@ -207,6 +214,17 @@ fn child_position(
         map.free(x, y, r).then_some([x, y])
     }
 }
+fn module_position(map: &Map, [x, y]: [f32; 2], parent: u32, now: u32) -> Option<[f32; 2]> {
+    let a = (parent.wrapping_mul(37).wrapping_add(now.wrapping_mul(13)) % 997) as f32 * TAU / 997.;
+    for i in 0..12 {
+        let angle = a + i as f32 * TAU / 12.;
+        let [nx, ny] = [x + 140. * angle.cos(), y + 140. * angle.sin()];
+        if map.free(nx, ny, profiles()["dspmodule"].r) {
+            return Some([nx, ny]);
+        }
+    }
+    None
+}
 impl Game {
     pub(super) fn init_matrix(&mut self, index: usize) {
         let root = &self.enemies[index];
@@ -230,7 +248,10 @@ impl Game {
                 .map_or(0, |e| if e.boss { e.id } else { e.motion.brain.teacher });
             for j in 0..count {
                 let angle = (TAU * j as f32 / count as f32 + parent as f32).rem_euclid(TAU);
-                let at = if art == "matrixelem" {
+                let admin_module = art == "dspmodule" && self.enemies.iter().any(|e| e.id == parent && e.art == "admin");
+                let at = if admin_module {
+                    module_position(&self.map, [x, y], parent, self.tick)
+                } else if art == "matrixelem" {
                     let orbit = t.n("orbit", 105.);
                     let at = [x + orbit * angle.cos(), y + orbit * angle.sin()];
                     if self.map.free(at[0], at[1], r) {
@@ -411,12 +432,12 @@ impl Game {
         let expired_homework: Vec<_> = self
             .enemies
             .iter()
-            .filter(|e| e.hp <= 0. && e.art == "homework")
+            .filter(|e| e.hp <= 0. && matches!(e.art, "homework" | "amplifier" | "parasite"))
             .map(|e| e.id)
             .collect();
         if !expired_homework.is_empty() {
             self.field.lines.retain(|line| {
-                !matches!(line.kind, "homework_pulse" | "homework_link")
+                !matches!(line.kind, "homework_pulse" | "homework_link" | "dsp_amplifier" | "dsp_amplifier_link" | "dsp_parasite")
                     || line.source.is_none_or(|id| !expired_homework.contains(&id))
             });
             for e in &mut self.enemies {
@@ -424,6 +445,7 @@ impl Game {
                     .brain
                     .homework
                     .retain(|b| !expired_homework.contains(&b.source));
+                e.motion.brain.parasite_weak.retain(|v| !expired_homework.contains(&v.0));
             }
         }
         for e in self.enemies.iter().filter(|e| e.hp <= 0.) {
@@ -726,6 +748,23 @@ impl Game {
         } else {
             Vec::new()
         };
+        let dsp_mates = if self.enemies.iter().any(|e| {
+            e.hp > 0. && matches!(e.art, "amplifier" | "parasite" | "admin")
+        }) {
+            self.enemies.iter().filter(|e| e.hp > 0. && !e.boss)
+                .map(|e| (e.id, [e.x, e.y], e.art)).collect::<Vec<_>>()
+        } else {
+            Vec::new()
+        };
+        let mut modules: Vec<_> = dsp_mates.iter().filter(|v| v.2 == "dspmodule")
+            .map(|v| v.1).collect();
+        let module_parents = if self.enemies.iter().any(|e| e.hp > 0. && e.art == "dspmodule") {
+            self.enemies.iter().filter(|e| e.hp > 0.).map(|e| (e.id, [e.x, e.y])).collect::<BTreeMap<_,_>>()
+        } else {
+            BTreeMap::new()
+        };
+        let mut module_pulses = Vec::new();
+        let mut feeds = Vec::new();
         let mut homework_pulses = Vec::new();
         let mut dhcp_pulses = Vec::new();
         let mut link_casts = Vec::new();
@@ -768,6 +807,10 @@ impl Game {
                 continue;
             }
             let age = now - b.born;
+            b.homework.retain(|v| v.until > now);
+            b.parasite_weak.retain(|v| v.1 > now);
+            let rate = b.homework.iter().map(|v| v.rate).fold(0., f32::max);
+            let faster = |period: u32| ((period as f32 / (1. + rate)).ceil() as u32).max(1);
             if e.art == "much" && b.dough_at == 0 {
                 b.dough_at = now + ticks(t.n("dough_cd", 2.1));
             }
@@ -960,7 +1003,6 @@ impl Game {
             let gap = d - r - e.r;
             let aim = (y - e.y).atan2(x - e.x);
             let ghost = t.flags & 8 != 0 || imaginary_phased;
-            b.homework.retain(|b| b.until > now);
             let generic = if now < b.buff {
                 (b.power, b.haste)
             } else {
@@ -979,13 +1021,55 @@ impl Game {
                 * e.condition.output(now)
                 * (1. - e.status.suppressed)
                 * self.field.weakened.get(&e.id).copied().unwrap_or(1.)
-                * (1. + bonus);
+                * (1. + bonus)
+                * b.parasite_factor(now);
             let phase_power = if imaginary_phased {
                 t.n("dmg_mul", 0.6)
             } else {
                 1.
             };
             let damage = (t.dmg + b.grown) * power * phase_power;
+            let mut attached_parasite = false;
+            let mut dsp_target = None;
+            if matches!(e.art, "amplifier" | "parasite") {
+                let radius = if e.art == "amplifier" { 700. } else { t.n("attach_r", 330.) };
+                let nearest = || dsp_mates.iter()
+                    .filter(|v| v.0 != e.id && distance(v.1[0], v.1[1]) <= radius)
+                    .min_by(|a, c| distance(a.1[0], a.1[1]).total_cmp(&distance(c.1[0], c.1[1]))
+                        .then(a.0.cmp(&c.0)));
+                if e.art == "parasite" {
+                    let host = dsp_mates.iter().find(|v| v.0 == b.parasite_host)
+                        .or_else(nearest);
+                    let new_id = host.map_or(0, |v| v.0);
+                    if new_id != b.parasite_host {
+                        b.parasite_host = new_id;
+                        b.parasite_feed = now + ticks(t.n("feed_cd", 1.));
+                        b.detour = false;
+                    }
+                    if let Some(host) = host {
+                        attached_parasite = true;
+                        dsp_target = Some((host.1, 6.));
+                        if now >= b.parasite_feed {
+                            b.parasite_feed = now + ticks(t.n("feed_cd", 1.));
+                            feeds.push((e.id, host.0));
+                        }
+                        self.field.lines.push(specialists::Line {
+                            source: Some(e.id),
+                            start: pos,
+                            end: host.1,
+                            width: 3.,
+                            kind: "dsp_parasite",
+                            until: now + 1,
+                        });
+                    }
+                } else if let Some(mate) = nearest() {
+                    dsp_target = Some((mate.1, t.n("mate_keep", 260.)));
+                }
+            }
+            if e.art == "dspmodule" {
+                dsp_target = module_parents.get(&b.parent).map(|&point| (point, 70.));
+                module_pulses.push((e.id, pos));
+            }
             let row = series(e.art);
             let variable = e.art == "randomvar";
             let infinite = e.art == "infinity";
@@ -1007,7 +1091,7 @@ impl Game {
                 || twin
                 || matches!(
                     e.art,
-                    "impulse" | "harmonic" | "filter" | "relay" | "phantom"
+                    "impulse" | "harmonic" | "filter" | "relay" | "phantom" | "amplifier" | "parasite" | "admin"
                 );
             let (near, far) = if twin {
                 (t.n("rmin", 230.), t.n("rmax", 430.))
@@ -1048,7 +1132,7 @@ impl Game {
             if integral {
                 stride *= 0.75;
             }
-            if graph_node {
+            if graph_node || e.art == "dspmodule" && dsp_target.is_none() || e.art == "dspsignal" {
                 stride = 0.;
                 b.detour = false;
             }
@@ -1093,6 +1177,12 @@ impl Game {
                         stride = 0.;
                     }
                 }
+            } else if e.art == "admin" || e.art == "parasite" && !attached_parasite {
+                if d < keep {
+                    angle += TAU / 2.;
+                } else if e.art == "admin" {
+                    stride = 0.;
+                }
             } else if hold {
                 if d < near {
                     angle += TAU / 2.;
@@ -1110,7 +1200,16 @@ impl Game {
             if ghost && !imaginary_phased {
                 angle += side * 0.95;
             }
-            let (route_aim, route_distance) = if e.art == "homework" {
+            let (route_aim, route_distance) = if let Some((point, keep)) = dsp_target {
+                let range = distance(point[0], point[1]);
+                angle = (point[1] - e.y).atan2(point[0] - e.x);
+                if range <= keep {
+                    stride = 0.;
+                } else {
+                    stride = stride.min((range - keep) * HZ as f32);
+                }
+                (angle, range)
+            } else if e.art == "homework" {
                 if now >= b.mate_at {
                     b.mate_at = now + ticks(0.3);
                     let mut best = 700.;
@@ -1224,7 +1323,7 @@ impl Game {
                 zones.push((e.id, e.x, e.y, 120., 1, 30.));
                 continue;
             }
-            if now >= b.next_hit && t.flags & 40 == 0 && !imaginary_phased {
+            if now >= b.next_hit && t.flags & 40 == 0 && !imaginary_phased && !attached_parasite {
                 let p = self
                     .players
                     .values_mut()
@@ -1300,7 +1399,7 @@ impl Game {
                 if period > 0 {
                     b.next_hit = now
                         + e.status
-                            .attack_interval(now, e.condition.interval(now, period));
+                            .attack_interval(now, faster(e.condition.interval(now, period)));
                 }
             }
             if e.art == "inductor"
@@ -1532,7 +1631,7 @@ impl Game {
                     b.fired = true;
                     b.cast = now
                         + e.status
-                            .attack_interval(now, e.condition.interval(now, ticks(cd)));
+                            .attack_interval(now, faster(e.condition.interval(now, ticks(cd))));
                     for j in 0..count {
                         let angle = heading
                             + if mode == 2 {
@@ -1690,7 +1789,7 @@ impl Game {
                         expires: now + ticks(2.6),
                         ignore: None,
                         flight: spam::Flight {
-                            power: t.dmg * 0.5 * (1. + network.0),
+                            power: t.dmg * 0.5 * (1. + bonus),
                             start: now,
                             ..Default::default()
                         },
@@ -1721,7 +1820,7 @@ impl Game {
                 b.burst_left -= 1;
                 b.burst_at = now + ticks(t.n("gap", 0.11));
                 if b.burst_left == 0 {
-                    b.cast = b.burst_at + e.condition.interval(now, ticks(t.n("cycle", 1.5)));
+                    b.cast = b.burst_at + faster(e.condition.interval(now, ticks(t.n("cycle", 1.5))));
                 }
             }
             let twin_beat =
@@ -1731,9 +1830,10 @@ impl Game {
                 && twin_beat
                 && !matches!(
                     e.art,
-                    "inductor" | "ancient" | "dbadmin" | "filter" | "relay"
+                    "inductor" | "ancient" | "dbadmin" | "filter" | "relay" | "dspmodule"
                 )
                 && !(phantom && imaginary_phased)
+                && !attached_parasite
                 && !(e.art == "impulse" && b.burst_left > 0)
                 && (b.pulse != 0
                     || now >= b.cast
@@ -1748,7 +1848,7 @@ impl Game {
                         && (d < 760.
                             || forced
                             || ghost && !imaginary
-                            || matches!(e.art, "homework" | "many")
+                            || matches!(e.art, "homework" | "many" | "amplifier" | "admin")
                             || integral
                             || graph
                             || matches!(e.art, "elecnode" | "dbfkey" | "ramus" | "ramus_pair")
@@ -1778,7 +1878,7 @@ impl Game {
                     } else {
                         0.
                     };
-                    let period = e.condition.interval(now, ticks(cd + stagger));
+                    let period = faster(e.condition.interval(now, ticks(cd + stagger)));
                     b.cast = now + e.status.attack_interval(now, period);
                 }
                 if b.pulse != 0 {
@@ -1853,7 +1953,7 @@ impl Game {
                                 ac: e.art == "acsource",
                                 power: (t.dmg + b.grown)
                                     * phase_power
-                                    * (1. + network.0)
+                                    * (1. + bonus)
                                     * match e.art {
                                         "acsource" => 0.55,
                                         "capacitor" => 0.8,
@@ -1998,15 +2098,29 @@ impl Game {
                             e.hp = e.hp.min((e.hp - e.max_hp * 0.12).max(e.max_hp * 0.4));
                         }
                     }
-                    "admin" => summon(
-                        if now / HZ % 2 == 0 {
-                            "dspmodule"
-                        } else {
-                            "dspsignal"
-                        },
-                        3,
-                        1,
-                    ),
+                    "admin" => {
+                        let local = modules.iter().filter(|&&[x, y]| distance(x, y) <= t.n("mod_r", 420.)).count();
+                        if local < t.n("max_mod", 3.) as usize {
+                            if let Some(at) = module_position(&self.map, pos, e.id, now) {
+                                modules.push(at);
+                                calls.push(("dspmodule", e.id, pos, 1));
+                            }
+                        }
+                    }
+                    "amplifier" => homework_pulses.push((
+                        e.id,
+                        pos,
+                        t.n("rad", 300.),
+                        ticks(t.n("dur", 4.5)),
+                        t.n("power", 0.35),
+                        t.n("spd_mul", 0.15),
+                        t.n("rate", 0.3),
+                    )),
+                    "parasite" => {
+                        if self.map.beam_length(pos, aim, d, 2.) >= d {
+                            volley(1, 0., t.n("pspd", 270.), 0.);
+                        }
+                    }
                     "graph" | "graphnode" | "elecnode" | "dbfkey" | "ramus" | "ramus_pair" => {
                         link_casts.push((e.id, damage))
                     }
@@ -2018,6 +2132,7 @@ impl Game {
                         ticks(t.n("dur", 4.5)),
                         t.n("dmg_mul", 1.35) - 1.,
                         t.n("spd_mul", 1.14) - 1.,
+                        0.,
                     )),
                     "ndhcp" => dhcp_pulses.push((
                         e.id,
@@ -2028,7 +2143,7 @@ impl Game {
                         t.n("spd_bonus", 0.3),
                         t.n("resist", 0.3),
                     )),
-                    "scheduler" | "amplifier" | "dspmodule" => {
+                    "scheduler" => {
                         buffs.push((
                             e.id,
                             pos,
@@ -2036,7 +2151,7 @@ impl Game {
                             ticks(t.n("dur", 4.5)),
                             t.n("power", t.n("dmg_bonus", 0.35)),
                             t.n("spd_bonus", t.n("spd_mul", 0.14) % 1.),
-                            e.art == "dspmodule",
+                            false,
                         ));
                     }
                     "nping" | "dbindex" => {
@@ -2270,6 +2385,7 @@ impl Game {
                         "impulse" => (7., 2.6, 0.5),
                         "harmonic" => (7., 3., 0.55),
                         "phantom" => (8., 2.6, 0.6),
+                        "parasite" => (8., 2.4, 0.6),
                         "whitenoise" => (
                             7.,
                             3.,
@@ -2467,7 +2583,7 @@ impl Game {
                 until: now + HZ / 2,
             });
         }
-        for (source, [x, y], radius, duration, power, haste) in homework_pulses {
+        for (source, [x, y], radius, duration, power, haste, rate) in homework_pulses {
             let mut shown = 0;
             for recipient in &mut self.enemies {
                 let links = &mut recipient.motion.brain.homework;
@@ -2483,6 +2599,7 @@ impl Game {
                         until: now + duration,
                         power,
                         haste,
+                        rate,
                     });
                     // Bound the transient display cost, not the number of buffs.
                     if shown < 8 {
@@ -2491,7 +2608,7 @@ impl Game {
                             start: [x, y],
                             end: [recipient.x, recipient.y],
                             width: 3.,
-                            kind: "homework_link",
+                            kind: if rate > 0. { "dsp_amplifier_link" } else { "homework_link" },
                             until: now + HZ / 4,
                         });
                         shown += 1;
@@ -2504,9 +2621,36 @@ impl Game {
                     start: [x, y],
                     end: [x, y],
                     width: radius,
-                    kind: "homework_pulse",
+                    kind: if rate > 0. { "dsp_amplifier" } else { "homework_pulse" },
                     until: now + HZ / 2,
                 });
+            }
+        }
+        let module = &profiles()["dspmodule"];
+        for (source, [x, y]) in module_pulses {
+            for e in self.enemies.iter_mut().filter(|e| {
+                e.id != source && e.hp > 0. && (e.x - x).hypot(e.y - y) <= module.n("rad", 240.)
+            }) {
+                let (cap, rate) = if e.boss {
+                    (module.n("boss_cap", 300.), module.n("boss_rate", 26.))
+                } else {
+                    (module.n("cap", 60.), module.n("rate", 16.))
+                };
+                if e.protection.shield < cap {
+                    e.protection.shield = (e.protection.shield + rate / HZ as f32).min(cap);
+                }
+            }
+        }
+        for (source, host) in feeds {
+            let config = &profiles()["parasite"];
+            let Some(i) = self.enemies.iter().position(|e| e.id == host && e.hp > 0.) else { continue };
+            let drain = config.n("drain", 4.).max(self.enemies[i].max_hp * config.n("drain_share", 0.015));
+            self.enemies[i].impact(now, source, drain, &mut self.journal);
+            let links = &mut self.enemies[i].motion.brain.parasite_weak;
+            links.retain(|v| v.0 != source);
+            links.push((source, now + ticks(config.n("weaken_dur", 3.)), config.n("weaken", 0.25)));
+            if let Some(e) = self.enemies.iter_mut().find(|e| e.id == source && e.hp > 0.) {
+                e.hp = (e.hp + drain * 0.6).min(e.max_hp);
             }
         }
         for (id, x, y, r, delay, damage) in zones {

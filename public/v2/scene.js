@@ -288,10 +288,14 @@ const Scene = (() => {
         }
         continue;
       }
-      if(l.kind==='dsp_filter'||l.kind==='dsp_relay'){
+      if(l.kind==='dsp_amplifier_link'||l.kind==='dsp_parasite'){
+        segment(...l.start,...l.end,l.width,l.kind==='dsp_parasite'?'#ff8ed4':'#ffc66d',0.75);
+        continue;
+      }
+      if(l.kind==='dsp_filter'||l.kind==='dsp_relay'||l.kind==='dsp_amplifier'){
         const [x,y]=l.start;
         if(Math.hypot(x-me.x,y-me.y)<=reach+l.width)
-          sprite('ring',x,y,l.width*128/61,l.kind==='dsp_filter'?'#86b6de':'#9be7ff',0.64);
+          sprite('ring',x,y,l.width*128/61,l.kind==='dsp_filter'?'#86b6de':l.kind==='dsp_amplifier'?'#ffc66d':'#9be7ff',0.64);
         continue;
       }
       if(l.kind==='network_router'||l.kind==='network_firewall'||l.kind==='network_dhcp'){

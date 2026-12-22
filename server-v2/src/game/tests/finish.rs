@@ -10,6 +10,159 @@ fn lab(key: &str) -> Game {
     g.command(1, g.session, case(key)).unwrap();
     g
 }
+fn spawn_named(g: &mut Game, key: &str, pos: [f32; 2]) -> u32 {
+    let i = campaign::roster().iter().position(|t| t.key == key).unwrap();
+    g.spawn_profile(i, pos);
+    g.enemies.last().unwrap().id
+}
+
+#[test]
+fn amplifier_changes_actual_stride_volley_power_and_cadence_then_releases() {
+    fn scene(buffed: bool) -> (f32, Vec<u32>, f32, f32) {
+        let mut g = lab("amplifier");
+        g.map.rects.clear();
+        g.enemies[0].x = if buffed { 1800. } else { 1100. };
+        g.enemies[0].y = 2050.;
+        g.enemies[0].speed = 0.;
+        let runner = spawn_named(&mut g, "reptiloid", [1950., 2050.]);
+        let shooter = spawn_named(&mut g, "nudp", [1950., 2200.]);
+        g.enemies[2].speed = 0.;
+        g.players.get_mut(&1).unwrap().spawn([2160., 2050.]);
+        g.scenario.as_mut().unwrap().attack = Some(1);
+        g.tick = 1;
+        g.act_mobs();
+        let pos = [g.enemies[1].x, g.enemies[1].y];
+        g.tick = 2;
+        g.act_mobs();
+        let stride = (g.enemies[1].x - pos[0]).hypot(g.enemies[1].y - pos[1]);
+        g.enemies[1].speed = 0.;
+        g.scenario.as_mut().unwrap().attack = None;
+        let mut times = Vec::new();
+        let mut shot = 0.;
+        let mut after = 0.;
+        for t in 3..=10 * HZ {
+            g.bullets.clear();
+            g.tick = t;
+            g.act_mobs();
+            if let Some(power) = g.bullets.iter().find(|b| b.owner == shooter).map(|b| b.flight.power) {
+                times.push(t);
+                if times.len() == 1 {
+                    shot = power;
+                }
+                if times.len() == 2 {
+                    g.enemies[0].hp = 0.;
+                    g.split_mobs();
+                    assert!(g.field.lines.iter().all(|l| !matches!(l.kind, "dsp_amplifier" | "dsp_amplifier_link")));
+                }
+                if times.len() == 4 {
+                    after = power;
+                    break;
+                }
+            }
+        }
+        assert!(g.enemies.iter().any(|e| e.id == runner));
+        (stride, times, shot, after)
+    }
+    let base = scene(false);
+    let amplified = scene(true);
+    assert!((amplified.0 / base.0 - 1.15).abs() < 0.001);
+    assert!((amplified.2 / base.2 - 1.35).abs() < 0.001);
+    assert_eq!(base.1[1] - base.1[0], (2.2 * HZ as f32).ceil() as u32);
+    assert_eq!(amplified.1[1] - amplified.1[0], ((2.2 * HZ as f32).ceil() / 1.3).ceil() as u32);
+    assert_eq!(amplified.1[3] - amplified.1[2], base.1[1] - base.1[0]);
+    assert!((amplified.3 - base.3).abs() < 0.001);
+}
+
+#[test]
+fn parasite_attaches_drains_a_live_host_and_death_releases_its_damage_penalty() {
+    let mut g = lab("parasite");
+    g.map.rects.clear();
+    g.enemies[0].x = 1800.;
+    g.enemies[0].y = 2050.;
+    g.enemies[0].hp = 20.;
+    g.enemies[0].max_hp = 100.;
+    let parasite = g.enemies[0].id;
+    let host = spawn_named(&mut g, "nudp", [1950., 2050.]);
+    g.enemies[1].speed = 0.;
+    g.enemies[1].hp = 1000.;
+    g.enemies[1].max_hp = 1000.;
+    g.players.get_mut(&1).unwrap().spawn([2160., 2050.]);
+    for t in 1..=1 + HZ {
+        g.bullets.clear();
+        g.tick = t;
+        g.act_mobs();
+        assert!(!g.bullets.iter().any(|b| b.owner == parasite));
+        if t < 1 + HZ {
+            assert_eq!(g.enemies[1].hp, 1000.);
+        }
+    }
+    assert_eq!(g.enemies[1].hp, 985.);
+    assert_eq!(g.enemies[0].hp, 29.);
+    assert!(g.enemies[0].x > 1800.);
+    assert!(g.field.lines.iter().any(|l| l.kind == "dsp_parasite"));
+    let hit = |g: &mut Game, id: u32| {
+        let p = &g.players[&1];
+        let before = p.hp;
+        g.bullets.clear();
+        g.bullets.push(Bullet {
+            id: 10000, owner: id, kind: "hostile", x: p.x - 20., y: p.y,
+            r: 5., vx: 520., vy: 0., expires: g.tick + HZ, ignore: None,
+            flight: spam::Flight { power: 10., ..Default::default() },
+        });
+        g.projectiles();
+        before - g.players[&1].hp
+    };
+    let weak = hit(&mut g, host);
+    g.enemies[0].hp = 0.;
+    g.split_mobs();
+    let normal = hit(&mut g, host);
+    assert!(normal > 0.);
+    assert!((weak / normal - 0.75).abs() < 0.001);
+    assert!(g.field.lines.iter().all(|l| l.kind != "dsp_parasite"));
+}
+
+#[test]
+fn administrators_share_local_module_cap_and_modules_shield_and_follow() {
+    let mut g = lab("admin");
+    g.map.rects.clear();
+    g.enemies[0].x = 1800.;
+    g.enemies[0].y = 2050.;
+    for dx in [20., 40., 60.] {
+        spawn_named(&mut g, "admin", [1800. + dx, 2050.]);
+    }
+    for e in &mut g.enemies {
+        e.speed = 0.;
+    }
+    g.players.get_mut(&1).unwrap().spawn([2160., 2050.]);
+    g.scenario.as_mut().unwrap().attack = Some(1);
+    g.tick = 1;
+    g.act_mobs();
+    assert_eq!(g.enemies.iter().filter(|e| e.art == "dspmodule").count(), 3);
+    assert!(!g.enemies.iter().any(|e| e.art == "dspsignal"));
+    assert_eq!(g.enemies.len(), 7);
+    g.scenario.as_mut().unwrap().attack = None;
+    g.tick = 2;
+    g.act_mobs();
+    assert_eq!(g.enemies[0].protection.shield, 3. * 16. / HZ as f32);
+    let start = [g.enemies[4].x, g.enemies[4].y];
+    g.enemies[0].x = start[0] + 250.;
+    g.enemies[0].y = start[1];
+    g.tick = 3;
+    g.act_mobs();
+    assert!(g.enemies[4].x > start[0]);
+    for e in g.enemies.iter_mut().filter(|e| e.art == "admin") {
+        e.hp = 0.;
+    }
+    g.split_mobs();
+    let start = [g.enemies[4].x, g.enemies[4].y];
+    g.tick = 4;
+    g.act_mobs();
+    assert_eq!([g.enemies[4].x, g.enemies[4].y], start);
+    g.tick = 1 + 14 * HZ;
+    g.act_mobs();
+    assert!(g.enemies.iter().filter(|e| e.art == "dspmodule").all(|e| e.hp == 0.));
+}
+
 #[test]
 fn tcp_turns_towards_moved_target_but_udp_stays_ballistic() {
     for (key, count, speed, life, power) in [
