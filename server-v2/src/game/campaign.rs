@@ -65,7 +65,7 @@ impl Game {
     }
     fn live_small_party_count(&self) -> bool {
         self.mode == Mode::Campaign
-            && (2..=4).contains(&self.players.len())
+            && (1..=4).contains(&self.players.len())
             && matches!(self.run.difficulty, 1 | 2)
     }
 

@@ -1,0 +1,742 @@
+[
+  {
+    "seed": 211,
+    "artifact_id": 17534194179,
+    "artifact_sha256": "cc9ff32ac639e39fe5f051e066e56be746b66cc2fa80fff7243f6913e491f12e",
+    "variant": "campus-hard-0-64",
+    "phase": "lost",
+    "wave": 1,
+    "tick": 1054,
+    "wave_ticks": [],
+    "difficulty": 2,
+    "objective_hp": [
+      347.97003
+    ],
+    "kills": [
+      24
+    ],
+    "choices": 0,
+    "purchases": 0,
+    "all_players_zero": true,
+    "critical_zero": false,
+    "final_players": [
+      {
+        "id": 1,
+        "hp": 0.0,
+        "max_hp": 140,
+        "class_id": 2
+      }
+    ]
+  },
+  {
+    "seed": 211,
+    "artifact_id": 17534194179,
+    "artifact_sha256": "cc9ff32ac639e39fe5f051e066e56be746b66cc2fa80fff7243f6913e491f12e",
+    "variant": "campus-hard-all-128",
+    "phase": "lost",
+    "wave": 3,
+    "tick": 10401,
+    "wave_ticks": [
+      3168,
+      4640
+    ],
+    "difficulty": 2,
+    "objective_hp": [
+      0.0
+    ],
+    "kills": [
+      152
+    ],
+    "choices": 4,
+    "purchases": 2,
+    "all_players_zero": false,
+    "critical_zero": true,
+    "final_players": [
+      {
+        "id": 1,
+        "hp": 274.02295,
+        "max_hp": 440,
+        "class_id": 2
+      }
+    ]
+  },
+  {
+    "seed": 211,
+    "artifact_id": 17534194179,
+    "artifact_sha256": "cc9ff32ac639e39fe5f051e066e56be746b66cc2fa80fff7243f6913e491f12e",
+    "variant": "campus-normal-0-64",
+    "phase": "lost",
+    "wave": 1,
+    "tick": 3125,
+    "wave_ticks": [],
+    "difficulty": 1,
+    "objective_hp": [
+      241.60022
+    ],
+    "kills": [
+      84
+    ],
+    "choices": 0,
+    "purchases": 0,
+    "all_players_zero": true,
+    "critical_zero": false,
+    "final_players": [
+      {
+        "id": 1,
+        "hp": 0.0,
+        "max_hp": 140,
+        "class_id": 2
+      }
+    ]
+  },
+  {
+    "seed": 211,
+    "artifact_id": 17534194179,
+    "artifact_sha256": "cc9ff32ac639e39fe5f051e066e56be746b66cc2fa80fff7243f6913e491f12e",
+    "variant": "campus-normal-all-128",
+    "phase": "lost",
+    "wave": 4,
+    "tick": 13115,
+    "wave_ticks": [
+      2624,
+      3776,
+      4864
+    ],
+    "difficulty": 1,
+    "objective_hp": [
+      35.600258
+    ],
+    "kills": [
+      160
+    ],
+    "choices": 6,
+    "purchases": 3,
+    "all_players_zero": true,
+    "critical_zero": false,
+    "final_players": [
+      {
+        "id": 1,
+        "hp": 0.0,
+        "max_hp": 240,
+        "class_id": 2
+      }
+    ]
+  },
+  {
+    "seed": 211,
+    "artifact_id": 17534194179,
+    "artifact_sha256": "cc9ff32ac639e39fe5f051e066e56be746b66cc2fa80fff7243f6913e491f12e",
+    "variant": "complex-hard-0-64",
+    "phase": "lost",
+    "wave": 1,
+    "tick": 2338,
+    "wave_ticks": [],
+    "difficulty": 2,
+    "objective_hp": [
+      341.4701
+    ],
+    "kills": [
+      67
+    ],
+    "choices": 0,
+    "purchases": 0,
+    "all_players_zero": true,
+    "critical_zero": false,
+    "final_players": [
+      {
+        "id": 1,
+        "hp": 0.0,
+        "max_hp": 140,
+        "class_id": 2
+      }
+    ]
+  },
+  {
+    "seed": 211,
+    "artifact_id": 17534194179,
+    "artifact_sha256": "cc9ff32ac639e39fe5f051e066e56be746b66cc2fa80fff7243f6913e491f12e",
+    "variant": "complex-hard-all-128",
+    "phase": "lost",
+    "wave": 3,
+    "tick": 12401,
+    "wave_ticks": [
+      3168,
+      4544
+    ],
+    "difficulty": 2,
+    "objective_hp": [
+      0.0
+    ],
+    "kills": [
+      192
+    ],
+    "choices": 4,
+    "purchases": 2,
+    "all_players_zero": false,
+    "critical_zero": true,
+    "final_players": [
+      {
+        "id": 1,
+        "hp": 328.51813,
+        "max_hp": 440,
+        "class_id": 2
+      }
+    ]
+  },
+  {
+    "seed": 211,
+    "artifact_id": 17534194179,
+    "artifact_sha256": "cc9ff32ac639e39fe5f051e066e56be746b66cc2fa80fff7243f6913e491f12e",
+    "variant": "complex-normal-0-64",
+    "phase": "lost",
+    "wave": 1,
+    "tick": 3125,
+    "wave_ticks": [],
+    "difficulty": 1,
+    "objective_hp": [
+      347.60016
+    ],
+    "kills": [
+      83
+    ],
+    "choices": 0,
+    "purchases": 0,
+    "all_players_zero": true,
+    "critical_zero": false,
+    "final_players": [
+      {
+        "id": 1,
+        "hp": 0.0,
+        "max_hp": 140,
+        "class_id": 2
+      }
+    ]
+  },
+  {
+    "seed": 211,
+    "artifact_id": 17534194179,
+    "artifact_sha256": "cc9ff32ac639e39fe5f051e066e56be746b66cc2fa80fff7243f6913e491f12e",
+    "variant": "complex-normal-all-128",
+    "phase": "lost",
+    "wave": 4,
+    "tick": 13641,
+    "wave_ticks": [
+      2624,
+      3680,
+      4832
+    ],
+    "difficulty": 1,
+    "objective_hp": [
+      423.20007
+    ],
+    "kills": [
+      162
+    ],
+    "choices": 6,
+    "purchases": 3,
+    "all_players_zero": true,
+    "critical_zero": false,
+    "final_players": [
+      {
+        "id": 1,
+        "hp": 0.0,
+        "max_hp": 240,
+        "class_id": 2
+      }
+    ]
+  },
+  {
+    "seed": 211,
+    "artifact_id": 17534194179,
+    "artifact_sha256": "cc9ff32ac639e39fe5f051e066e56be746b66cc2fa80fff7243f6913e491f12e",
+    "variant": "twin-hard-0-64",
+    "phase": "lost",
+    "wave": 1,
+    "tick": 2178,
+    "wave_ticks": [],
+    "difficulty": 2,
+    "objective_hp": [
+      0.0,
+      431.0
+    ],
+    "kills": [
+      18
+    ],
+    "choices": 0,
+    "purchases": 0,
+    "all_players_zero": false,
+    "critical_zero": true,
+    "final_players": [
+      {
+        "id": 1,
+        "hp": 112.79644,
+        "max_hp": 140,
+        "class_id": 2
+      }
+    ]
+  },
+  {
+    "seed": 211,
+    "artifact_id": 17534194179,
+    "artifact_sha256": "cc9ff32ac639e39fe5f051e066e56be746b66cc2fa80fff7243f6913e491f12e",
+    "variant": "twin-hard-all-128",
+    "phase": "lost",
+    "wave": 1,
+    "tick": 3299,
+    "wave_ticks": [],
+    "difficulty": 2,
+    "objective_hp": [
+      125.09964,
+      0.0
+    ],
+    "kills": [
+      43
+    ],
+    "choices": 0,
+    "purchases": 0,
+    "all_players_zero": false,
+    "critical_zero": true,
+    "final_players": [
+      {
+        "id": 1,
+        "hp": 136.05084,
+        "max_hp": 140,
+        "class_id": 2
+      }
+    ]
+  },
+  {
+    "seed": 211,
+    "artifact_id": 17534194179,
+    "artifact_sha256": "cc9ff32ac639e39fe5f051e066e56be746b66cc2fa80fff7243f6913e491f12e",
+    "variant": "twin-normal-0-64",
+    "phase": "lost",
+    "wave": 1,
+    "tick": 1961,
+    "wave_ticks": [],
+    "difficulty": 1,
+    "objective_hp": [
+      464.6,
+      0.0
+    ],
+    "kills": [
+      17
+    ],
+    "choices": 0,
+    "purchases": 0,
+    "all_players_zero": false,
+    "critical_zero": true,
+    "final_players": [
+      {
+        "id": 1,
+        "hp": 98.813995,
+        "max_hp": 140,
+        "class_id": 2
+      }
+    ]
+  },
+  {
+    "seed": 211,
+    "artifact_id": 17534194179,
+    "artifact_sha256": "cc9ff32ac639e39fe5f051e066e56be746b66cc2fa80fff7243f6913e491f12e",
+    "variant": "twin-normal-all-128",
+    "phase": "lost",
+    "wave": 2,
+    "tick": 6328,
+    "wave_ticks": [
+      3501
+    ],
+    "difficulty": 1,
+    "objective_hp": [
+      81.40003,
+      0.0
+    ],
+    "kills": [
+      60
+    ],
+    "choices": 2,
+    "purchases": 1,
+    "all_players_zero": false,
+    "critical_zero": true,
+    "final_players": [
+      {
+        "id": 1,
+        "hp": 132.10527,
+        "max_hp": 140,
+        "class_id": 2
+      }
+    ]
+  },
+  {
+    "seed": 419,
+    "artifact_id": 17533033995,
+    "artifact_sha256": "85359cb681916fc45c6fde3d2a3f635cae3d9462ff4793b00afec204d063486e",
+    "variant": "campus-hard-0-64",
+    "phase": "lost",
+    "wave": 1,
+    "tick": 2094,
+    "wave_ticks": [],
+    "difficulty": 2,
+    "objective_hp": [
+      329.80008
+    ],
+    "kills": [
+      60
+    ],
+    "choices": 0,
+    "purchases": 0,
+    "all_players_zero": true,
+    "critical_zero": false,
+    "final_players": [
+      {
+        "id": 1,
+        "hp": 0.0,
+        "max_hp": 140,
+        "class_id": 2
+      }
+    ]
+  },
+  {
+    "seed": 419,
+    "artifact_id": 17533033995,
+    "artifact_sha256": "85359cb681916fc45c6fde3d2a3f635cae3d9462ff4793b00afec204d063486e",
+    "variant": "campus-hard-all-128",
+    "phase": "lost",
+    "wave": 4,
+    "tick": 15866,
+    "wave_ticks": [
+      3200,
+      4704,
+      5856
+    ],
+    "difficulty": 2,
+    "objective_hp": [
+      77.030174
+    ],
+    "kills": [
+      242
+    ],
+    "choices": 6,
+    "purchases": 3,
+    "all_players_zero": true,
+    "critical_zero": false,
+    "final_players": [
+      {
+        "id": 1,
+        "hp": 0.0,
+        "max_hp": 490,
+        "class_id": 2
+      }
+    ]
+  },
+  {
+    "seed": 419,
+    "artifact_id": 17533033995,
+    "artifact_sha256": "85359cb681916fc45c6fde3d2a3f635cae3d9462ff4793b00afec204d063486e",
+    "variant": "campus-normal-0-64",
+    "phase": "lost",
+    "wave": 2,
+    "tick": 10859,
+    "wave_ticks": [
+      5312
+    ],
+    "difficulty": 1,
+    "objective_hp": [
+      0.0
+    ],
+    "kills": [
+      355
+    ],
+    "choices": 2,
+    "purchases": 1,
+    "all_players_zero": false,
+    "critical_zero": true,
+    "final_players": [
+      {
+        "id": 1,
+        "hp": 84.13292,
+        "max_hp": 140,
+        "class_id": 2
+      }
+    ]
+  },
+  {
+    "seed": 419,
+    "artifact_id": 17533033995,
+    "artifact_sha256": "85359cb681916fc45c6fde3d2a3f635cae3d9462ff4793b00afec204d063486e",
+    "variant": "campus-normal-all-128",
+    "phase": "lost",
+    "wave": 4,
+    "tick": 15056,
+    "wave_ticks": [
+      2688,
+      3744,
+      4832
+    ],
+    "difficulty": 1,
+    "objective_hp": [
+      146.6003
+    ],
+    "kills": [
+      215
+    ],
+    "choices": 6,
+    "purchases": 3,
+    "all_players_zero": true,
+    "critical_zero": false,
+    "final_players": [
+      {
+        "id": 1,
+        "hp": 0.0,
+        "max_hp": 490,
+        "class_id": 2
+      }
+    ]
+  },
+  {
+    "seed": 419,
+    "artifact_id": 17533033995,
+    "artifact_sha256": "85359cb681916fc45c6fde3d2a3f635cae3d9462ff4793b00afec204d063486e",
+    "variant": "complex-hard-0-64",
+    "phase": "lost",
+    "wave": 1,
+    "tick": 3007,
+    "wave_ticks": [],
+    "difficulty": 2,
+    "objective_hp": [
+      313.00015
+    ],
+    "kills": [
+      92
+    ],
+    "choices": 0,
+    "purchases": 0,
+    "all_players_zero": true,
+    "critical_zero": false,
+    "final_players": [
+      {
+        "id": 1,
+        "hp": 0.0,
+        "max_hp": 140,
+        "class_id": 2
+      }
+    ]
+  },
+  {
+    "seed": 419,
+    "artifact_id": 17533033995,
+    "artifact_sha256": "85359cb681916fc45c6fde3d2a3f635cae3d9462ff4793b00afec204d063486e",
+    "variant": "complex-hard-all-128",
+    "phase": "lost",
+    "wave": 4,
+    "tick": 15821,
+    "wave_ticks": [
+      3200,
+      4576,
+      5844
+    ],
+    "difficulty": 2,
+    "objective_hp": [
+      409.85013
+    ],
+    "kills": [
+      245
+    ],
+    "choices": 6,
+    "purchases": 3,
+    "all_players_zero": true,
+    "critical_zero": false,
+    "final_players": [
+      {
+        "id": 1,
+        "hp": 0.0,
+        "max_hp": 490,
+        "class_id": 2
+      }
+    ]
+  },
+  {
+    "seed": 419,
+    "artifact_id": 17533033995,
+    "artifact_sha256": "85359cb681916fc45c6fde3d2a3f635cae3d9462ff4793b00afec204d063486e",
+    "variant": "complex-normal-0-64",
+    "phase": "lost",
+    "wave": 2,
+    "tick": 12177,
+    "wave_ticks": [
+      5408
+    ],
+    "difficulty": 1,
+    "objective_hp": [
+      104.40048
+    ],
+    "kills": [
+      381
+    ],
+    "choices": 2,
+    "purchases": 1,
+    "all_players_zero": true,
+    "critical_zero": false,
+    "final_players": [
+      {
+        "id": 1,
+        "hp": 0.0,
+        "max_hp": 140,
+        "class_id": 2
+      }
+    ]
+  },
+  {
+    "seed": 419,
+    "artifact_id": 17533033995,
+    "artifact_sha256": "85359cb681916fc45c6fde3d2a3f635cae3d9462ff4793b00afec204d063486e",
+    "variant": "complex-normal-all-128",
+    "phase": "lost",
+    "wave": 4,
+    "tick": 14762,
+    "wave_ticks": [
+      2684,
+      3812,
+      4864
+    ],
+    "difficulty": 1,
+    "objective_hp": [
+      399.59995
+    ],
+    "kills": [
+      220
+    ],
+    "choices": 6,
+    "purchases": 3,
+    "all_players_zero": true,
+    "critical_zero": false,
+    "final_players": [
+      {
+        "id": 1,
+        "hp": 0.0,
+        "max_hp": 490,
+        "class_id": 2
+      }
+    ]
+  },
+  {
+    "seed": 419,
+    "artifact_id": 17533033995,
+    "artifact_sha256": "85359cb681916fc45c6fde3d2a3f635cae3d9462ff4793b00afec204d063486e",
+    "variant": "twin-hard-0-64",
+    "phase": "lost",
+    "wave": 1,
+    "tick": 2448,
+    "wave_ticks": [],
+    "difficulty": 2,
+    "objective_hp": [
+      391.9,
+      0.0
+    ],
+    "kills": [
+      44
+    ],
+    "choices": 0,
+    "purchases": 0,
+    "all_players_zero": false,
+    "critical_zero": true,
+    "final_players": [
+      {
+        "id": 1,
+        "hp": 140.0,
+        "max_hp": 140,
+        "class_id": 2
+      }
+    ]
+  },
+  {
+    "seed": 419,
+    "artifact_id": 17533033995,
+    "artifact_sha256": "85359cb681916fc45c6fde3d2a3f635cae3d9462ff4793b00afec204d063486e",
+    "variant": "twin-hard-all-128",
+    "phase": "lost",
+    "wave": 1,
+    "tick": 2651,
+    "wave_ticks": [],
+    "difficulty": 2,
+    "objective_hp": [
+      0.0,
+      429.38992
+    ],
+    "kills": [
+      22
+    ],
+    "choices": 0,
+    "purchases": 0,
+    "all_players_zero": false,
+    "critical_zero": true,
+    "final_players": [
+      {
+        "id": 1,
+        "hp": 130.3613,
+        "max_hp": 140,
+        "class_id": 2
+      }
+    ]
+  },
+  {
+    "seed": 419,
+    "artifact_id": 17533033995,
+    "artifact_sha256": "85359cb681916fc45c6fde3d2a3f635cae3d9462ff4793b00afec204d063486e",
+    "variant": "twin-normal-0-64",
+    "phase": "lost",
+    "wave": 1,
+    "tick": 2676,
+    "wave_ticks": [],
+    "difficulty": 1,
+    "objective_hp": [
+      0.0,
+      384.0
+    ],
+    "kills": [
+      44
+    ],
+    "choices": 0,
+    "purchases": 0,
+    "all_players_zero": false,
+    "critical_zero": true,
+    "final_players": [
+      {
+        "id": 1,
+        "hp": 140.0,
+        "max_hp": 140,
+        "class_id": 2
+      }
+    ]
+  },
+  {
+    "seed": 419,
+    "artifact_id": 17533033995,
+    "artifact_sha256": "85359cb681916fc45c6fde3d2a3f635cae3d9462ff4793b00afec204d063486e",
+    "variant": "twin-normal-all-128",
+    "phase": "lost",
+    "wave": 1,
+    "tick": 3106,
+    "wave_ticks": [],
+    "difficulty": 1,
+    "objective_hp": [
+      494.6,
+      0.0
+    ],
+    "kills": [
+      29
+    ],
+    "choices": 0,
+    "purchases": 0,
+    "all_players_zero": false,
+    "critical_zero": true,
+    "final_players": [
+      {
+        "id": 1,
+        "hp": 124.71578,
+        "max_hp": 140,
+        "class_id": 2
+      }
+    ]
+  }
+]

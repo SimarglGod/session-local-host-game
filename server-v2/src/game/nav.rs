@@ -88,23 +88,73 @@ impl Flow {
 }
 
 /// Bucket by enemy center. Query padding is the maximum live radius plus projectile radius.
-#[derive(Default)]
 pub(super) struct Spatial {
     bins: HashMap<(i32, i32), Vec<usize>>,
+    dense: Vec<Vec<usize>>,
+    used: Vec<usize>,
     radius: f32,
 }
+impl Default for Spatial {
+    fn default() -> Self {
+        // Do not change production until the same-executable audit is
+        // evaluated. The candidate is selected only in the profiler.
+        #[cfg(test)]
+        let dense = std::env::var("PROFILE_DENSE_SPATIAL").as_deref() == Ok("1");
+        #[cfg(not(test))]
+        let dense = false;
+        Self::new(dense)
+    }
+}
 impl Spatial {
+    const SIDE: usize = 128;
+
+    fn new(dense: bool) -> Self {
+        Self {
+            bins: HashMap::new(),
+            dense: if dense {
+                vec![Vec::new(); Self::SIDE * Self::SIDE]
+            } else {
+                Vec::new()
+            },
+            used: Vec::new(),
+            radius: 0.,
+        }
+    }
+
+    #[inline]
+    fn index(&self, x: i32, y: i32) -> Option<usize> {
+        (!self.dense.is_empty() && (x as u32) < Self::SIDE as u32 && (y as u32) < Self::SIDE as u32)
+            .then(|| y as usize * Self::SIDE + x as usize)
+    }
+
+    #[inline]
+    fn bucket(&self, x: i32, y: i32) -> Option<&Vec<usize>> {
+        if let Some(at) = self.index(x, y) {
+            Some(&self.dense[at])
+        } else {
+            self.bins.get(&(x, y))
+        }
+    }
+
     pub fn rebuild(&mut self, enemies: &[super::Enemy]) {
         for v in self.bins.values_mut() {
             v.clear()
         }
+        for at in self.used.drain(..) {
+            self.dense[at].clear();
+        }
         self.radius = 0.;
         for (i, e) in enemies.iter().enumerate().filter(|(_, e)| e.hp > 0.) {
             self.radius = self.radius.max(e.r);
-            self.bins
-                .entry(((e.x / 80.) as i32, (e.y / 80.) as i32))
-                .or_default()
-                .push(i);
+            let (x, y) = ((e.x / 80.) as i32, (e.y / 80.) as i32);
+            if let Some(at) = self.index(x, y) {
+                if self.dense[at].is_empty() {
+                    self.used.push(at);
+                }
+                self.dense[at].push(i);
+            } else {
+                self.bins.entry((x, y)).or_default().push(i);
+            }
         }
     }
     pub fn nearby(&self, x: f32, y: f32, r: f32) -> impl Iterator<Item = usize> + '_ {
@@ -113,7 +163,7 @@ impl Spatial {
         let ys = ((y - pad) / 80.) as i32..=((y + pad) / 80.) as i32;
         ys.flat_map(move |cy| {
             xs.clone()
-                .flat_map(move |cx| self.bins.get(&(cx, cy)).into_iter().flatten().copied())
+                .flat_map(move |cx| self.bucket(cx, cy).into_iter().flatten().copied())
         })
     }
 }
@@ -121,6 +171,52 @@ impl Spatial {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn dense_spatial_matches_sparse_order_boundaries_and_rebuilds() {
+        let mut g = super::super::tests::room("campus", super::super::Mode::Sandbox, 1);
+        g.enemies.clear();
+        g.map.rects.clear();
+        for i in 0..500 {
+            g.spawn("reptiloid", [1800., 2050.]).unwrap();
+            let e = g.enemies.last_mut().unwrap();
+            e.x = ((i * 197) % 12000) as f32 - 700.;
+            e.y = ((i * 283) % 12000) as f32 - 700.;
+            e.r = (i % 90 + 1) as f32;
+            // Deliberately include coincident enemies in insertion order.
+            if i % 11 == 0 {
+                e.x = 79.9;
+                e.y = 80.;
+            }
+        }
+        let mut sparse = Spatial::new(false);
+        let mut dense = Spatial::new(true);
+        for round in 0..3 {
+            sparse.rebuild(&g.enemies);
+            dense.rebuild(&g.enemies);
+            for i in 0..2000 {
+                let x = ((i * 113) % 12400) as f32 - 900.;
+                let y = ((i * 149) % 12400) as f32 - 900.;
+                let r = (i % 760) as f32;
+                assert_eq!(
+                    sparse.nearby(x, y, r).collect::<Vec<_>>(),
+                    dense.nearby(x, y, r).collect::<Vec<_>>(),
+                    "round {round}: {x}/{y}/{r}"
+                );
+            }
+            assert_eq!(
+                sparse.nearby(80., 80., 80.).collect::<Vec<_>>(),
+                dense.nearby(80., 80., 80.).collect::<Vec<_>>()
+            );
+            for (i, e) in g.enemies.iter_mut().enumerate() {
+                e.x += 160.;
+                e.y -= 80.;
+                if i % (round + 2) == 0 {
+                    e.hp = 0.;
+                }
+            }
+        }
+    }
+
     #[test]
     fn original_maps_are_connected() {
         for (key, m) in super::super::maps() {

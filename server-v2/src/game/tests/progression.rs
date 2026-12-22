@@ -705,6 +705,10 @@ fn offline_opening_period_preserves_roster_budget_and_live_defaults() {
             g.set_offline_campaign_seed(211).unwrap();
             assert!(g.set_offline_opening_spawn_period(1).is_err());
             g.set_offline_opening_spawn_period(period).unwrap();
+            if size <= 4 && matches!(difficulty, 1 | 2) {
+                g.set_offline_opening_party_count(true).unwrap();
+                g.set_offline_party_count_all(true).unwrap();
+            }
         }
         for id in 1..=size {
             g.join(id).unwrap();
@@ -735,7 +739,7 @@ fn offline_opening_period_preserves_roster_budget_and_live_defaults() {
         assert!(g.set_offline_opening_spawn_period(HZ * 2).is_err());
         g
     }
-    for (size, difficulty, extra) in [(1, 0, 3), (1, 1, 1), (8, 0, 0), (8, 1, 0)] {
+    for (size, difficulty, extra) in [(1, 0, 3), (1, 1, 0), (8, 0, 0), (8, 1, 0)] {
         let mut live = start(None, size, difficulty);
         let mut slow = start(Some(HZ * 2), size, difficulty);
         assert_eq!(live.run.pending, slow.run.pending);
@@ -750,6 +754,16 @@ fn offline_opening_period_preserves_roster_budget_and_live_defaults() {
         assert_eq!(live.run.budget, slow.run.budget);
         assert_eq!(live.run.total, slow.run.total);
     }
+    let mut live = start(None, 1, 1);
+    let mut fast = start(Some(HZ), 1, 1);
+    assert_eq!(live.run.pending, fast.run.pending);
+    for _ in 0..HZ {
+        live.step();
+        fast.step();
+    }
+    assert_eq!(live.run.pending.len(), fast.run.pending.len() + 1);
+    assert_eq!(live.run.budget, fast.run.budget);
+    assert_eq!(live.run.total, fast.run.total);
 }
 
 #[test]
@@ -804,9 +818,12 @@ fn offline_opening_party_count_is_fixed_by_party_and_preserves_live_budget() {
 }
 
 #[test]
-fn live_roster_scales_only_normal_hard_parties_of_two_to_four() {
+fn live_roster_scales_only_normal_hard_parties_of_one_to_four() {
     for (size, difficulty, count, period) in [
-        (1, 1, 78, HZ),
+        (1, 1, 21, 2 * HZ),
+        (1, 2, 25, 2 * HZ),
+        (1, 0, 14, HZ),
+        (1, 3, 117, HZ),
         (2, 1, 34, 2 * HZ),
         (3, 1, 44, 2 * HZ),
         (4, 1, 53, 2 * HZ),
@@ -860,6 +877,8 @@ fn live_roster_scales_only_normal_hard_parties_of_two_to_four() {
             g.run.remaining,
             match (size, difficulty) {
                 (_, 0) => 25,
+                (1, 1) => 38,
+                (1, 2) => 45,
                 (2, 1) => 61,
                 (3, 1) => 79,
                 (4, 1) => 94,

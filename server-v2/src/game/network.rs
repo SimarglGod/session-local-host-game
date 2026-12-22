@@ -372,39 +372,16 @@ impl Game {
         f.electric.retain(|field| field.end > now);
         let origin = [p.x, p.y];
         let mut chains = vec![];
-        for ev in self
-            .journal
-            .events
-            .iter()
-            .rev()
-            .take_while(|ev| ev.tick == now)
-            .filter(|ev| ev.kind == "enemy_defeated" && ev.actor == p.id)
-        {
-            if p.skill(7) > 0
-                && let Some(t) = p.charges.iter_mut().min()
-            {
-                *t = t.saturating_sub(HZ / 2);
-            }
-            if p.legend(1) > 0
-                && !self
-                    .enemies
-                    .iter()
-                    .any(|e| e.id == ev.target && e.signal.no_spawn)
-            {
-                for angle in [0., TAU / 2.] {
-                    missile(
-                        &mut self.next,
-                        &mut self.bullets,
-                        p,
-                        now,
-                        [ev.x, ev.y],
-                        angle,
-                        "echo_missile",
-                        0.55,
-                    );
-                }
-            }
-        }
+        let watermark = self.journal.seq;
+        kill_reactions(
+            p,
+            now,
+            0,
+            &self.journal,
+            &self.enemies,
+            &mut self.next,
+            &mut self.bullets,
+        );
         if let Some(point) = p.computer.skip.take() {
             if p.skill(43) > 0 {
                 let mut skip = vec![];
@@ -632,6 +609,61 @@ impl Game {
                 rng: &mut self.rng,
             }
             .arc_source(p, point, seed, 42., from_ally);
+        }
+        // Controlled units, skip arcs and electricity can kill during this
+        // pass. Apply reactions to those new kills, not to the earlier kills.
+        if self.journal.seq > watermark {
+            kill_reactions(
+                p,
+                now,
+                watermark,
+                &self.journal,
+                &self.enemies,
+                &mut self.next,
+                &mut self.bullets,
+            );
+        }
+    }
+}
+
+fn kill_reactions(
+    p: &mut Player,
+    now: u32,
+    watermark: u64,
+    journal: &Journal,
+    enemies: &[Enemy],
+    next: &mut u32,
+    bullets: &mut Vec<Bullet>,
+) {
+    for ev in journal
+        .events
+        .iter()
+        .rev()
+        .take_while(|ev| ev.tick == now && ev.id > watermark)
+        .filter(|ev| ev.kind == "enemy_defeated" && ev.actor == p.id)
+    {
+        if p.skill(7) > 0
+            && let Some(t) = p.charges.iter_mut().min()
+        {
+            *t = t.saturating_sub(HZ / 2);
+        }
+        if p.legend(1) > 0
+            && !enemies
+                .iter()
+                .any(|e| e.id == ev.target && e.signal.no_spawn)
+        {
+            for angle in [0., TAU / 2.] {
+                missile(
+                    next,
+                    bullets,
+                    p,
+                    now,
+                    [ev.x, ev.y],
+                    angle,
+                    "echo_missile",
+                    0.55,
+                );
+            }
         }
     }
 }

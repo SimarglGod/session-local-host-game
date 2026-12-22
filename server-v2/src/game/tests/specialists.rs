@@ -1356,10 +1356,7 @@ fn late_control_plasma_and_infection_hits_receive_common_effects_once() {
             "class {class}"
         );
         let p = &g.players[&1];
-        assert!(
-            (p.hp - 20. - regen - 0.2).abs() < 0.001,
-            "class {class}"
-        );
+        assert!((p.hp - 20. - regen - 0.2).abs() < 0.001, "class {class}");
         assert_eq!((p.shift_until, p.secondary_until), (994, 1994));
         g.step();
         assert_eq!(
@@ -1367,4 +1364,63 @@ fn late_control_plasma_and_infection_hits_receive_common_effects_once() {
             (994, 1994)
         );
     }
+}
+
+#[test]
+fn autocomplete_early_and_late_kills_refund_and_launch_echoes_once() {
+    let mut g = fixture(1);
+    g.map.rects.clear();
+    for key in [
+        "autocomplete.wave.007",
+        "autocomplete.wave.041",
+        "autocomplete.boss.001",
+    ] {
+        give(&mut g, key, 1);
+    }
+    enemy(&mut g, 1940.);
+    enemy(&mut g, 2010.);
+    enemy(&mut g, 1800.);
+    g.enemies[0].signal.until = HZ;
+    let late = g.enemies[1].id;
+    let early = g.enemies[2].id;
+    g.enemies[1].hp = 1.;
+    g.enemies[2].hp = 1.;
+    g.players.get_mut(&1).unwrap().charges = vec![1000];
+    network::missile(
+        &mut g.next,
+        &mut g.bullets,
+        &g.players[&1],
+        g.tick,
+        [1800., 2050.],
+        0.,
+        "missile",
+        1.,
+    );
+    g.step();
+    assert_eq!(g.players[&1].charges, vec![936]);
+    let kills: Vec<_> = g
+        .journal
+        .events
+        .iter()
+        .filter(|e| e.tick == g.tick && e.kind == "enemy_defeated" && e.actor == 1)
+        .map(|e| e.target)
+        .collect();
+    assert_eq!(kills, vec![early, late]);
+    let echoes: Vec<_> = g
+        .bullets
+        .iter()
+        .filter(|b| b.kind == "echo_missile")
+        .map(|b| b.id)
+        .collect();
+    assert_eq!(echoes.len(), 4);
+    g.step();
+    assert_eq!(g.players[&1].charges, vec![936]);
+    assert_eq!(
+        g.bullets
+            .iter()
+            .filter(|b| b.kind == "echo_missile")
+            .map(|b| b.id)
+            .collect::<Vec<_>>(),
+        echoes
+    );
 }
