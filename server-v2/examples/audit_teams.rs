@@ -118,7 +118,10 @@ fn support_role(role: &str) -> bool {
 }
 
 fn build_priority(policy: Policy, key: &str, role: &str, hp: u64, wave: u32) -> Option<u32> {
-    if !matches!(policy, Policy::Balanced | Policy::Budgeted | Policy::Defensive) {
+    if !matches!(
+        policy,
+        Policy::Balanced | Policy::Budgeted | Policy::Defensive
+    ) {
         return None;
     }
     let defensive = policy == Policy::Defensive;

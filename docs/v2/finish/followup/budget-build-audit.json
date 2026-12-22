@@ -1,0 +1,2217 @@
+[
+  {
+    "policy": "baseline",
+    "artifact_id": 17533901513,
+    "artifact_sha256": "d1914f30740f9e729de97d85a2409f3edb2fb4e76bc281872218258cf6fa5e53",
+    "phase": "won",
+    "wave": 36,
+    "tick": 254377,
+    "wave_ticks": [
+      5641,
+      6839,
+      9082,
+      2645,
+      10850,
+      14263,
+      15646,
+      2311,
+      12972,
+      15192,
+      18841,
+      1351,
+      9488,
+      12112,
+      14408,
+      1816,
+      5324,
+      7819,
+      8913,
+      1616,
+      6064,
+      6200,
+      8046,
+      1458,
+      4203,
+      6177,
+      7124,
+      1191,
+      4672,
+      6041,
+      7408,
+      1440,
+      4193,
+      5679,
+      7107,
+      245
+    ],
+    "choices": 560,
+    "purchases": 272,
+    "votes": 72,
+    "projects": [
+      7,
+      10,
+      11,
+      6,
+      1,
+      12,
+      14,
+      13,
+      8
+    ],
+    "objective_hp": [
+      700.0,
+      700.0
+    ],
+    "milestones": [
+      {
+        "choices": 56,
+        "objectives": [
+          {
+            "armor": 0.0,
+            "critical": true,
+            "hp": 500.0,
+            "id": 1,
+            "kind": "dev",
+            "max_hp": 500.0,
+            "protection": {
+              "immune_until": 0,
+              "shield": 0.0
+            },
+            "r": 42.0,
+            "reduction": 0.0,
+            "x": 640.0,
+            "y": 1620.0
+          },
+          {
+            "armor": 0.0,
+            "critical": true,
+            "hp": 500.0,
+            "id": 2,
+            "kind": "dev",
+            "max_hp": 500.0,
+            "protection": {
+              "immune_until": 0,
+              "shield": 0.0
+            },
+            "r": 42.0,
+            "reduction": 0.0,
+            "x": 3840.0,
+            "y": 1620.0
+          }
+        ],
+        "phase_ticks": {
+          "countdown": 768,
+          "practice": 24208,
+          "reward": 4,
+          "shop": 10,
+          "vote": 1
+        },
+        "players": [
+          {
+            "id": 1,
+            "class": 2,
+            "max_hp": 544,
+            "hp": 544.0
+          },
+          {
+            "id": 2,
+            "class": 0,
+            "max_hp": 101,
+            "hp": 101.0
+          },
+          {
+            "id": 3,
+            "class": 4,
+            "max_hp": 410,
+            "hp": 408.2887
+          },
+          {
+            "id": 4,
+            "class": 1,
+            "max_hp": 202,
+            "hp": 146.2861
+          },
+          {
+            "id": 5,
+            "class": 3,
+            "max_hp": 90,
+            "hp": 78.38135
+          },
+          {
+            "id": 6,
+            "class": 5,
+            "max_hp": 422,
+            "hp": 388.22034
+          },
+          {
+            "id": 7,
+            "class": 6,
+            "max_hp": 196,
+            "hp": 79.93103
+          },
+          {
+            "id": 8,
+            "class": 7,
+            "max_hp": 220,
+            "hp": 220.0
+          }
+        ],
+        "projects": [
+          7
+        ],
+        "purchases": 24,
+        "tick": 24207,
+        "wave": 5
+      },
+      {
+        "choices": 184,
+        "objectives": [
+          {
+            "armor": 0.0,
+            "critical": true,
+            "hp": 500.0,
+            "id": 1,
+            "kind": "dev",
+            "max_hp": 500.0,
+            "protection": {
+              "immune_until": 0,
+              "shield": 0.0
+            },
+            "r": 42.0,
+            "reduction": 0.0,
+            "x": 640.0,
+            "y": 1620.0
+          },
+          {
+            "armor": 0.0,
+            "critical": true,
+            "hp": 500.0,
+            "id": 2,
+            "kind": "dev",
+            "max_hp": 500.0,
+            "protection": {
+              "immune_until": 0,
+              "shield": 0.0
+            },
+            "r": 42.0,
+            "reduction": 0.0,
+            "x": 3840.0,
+            "y": 1620.0
+          }
+        ],
+        "phase_ticks": {
+          "countdown": 2112,
+          "practice": 114283,
+          "reward": 11,
+          "shop": 35,
+          "vote": 3
+        },
+        "players": [
+          {
+            "id": 1,
+            "class": 2,
+            "max_hp": 555,
+            "hp": 528.1006
+          },
+          {
+            "id": 2,
+            "class": 0,
+            "max_hp": 452,
+            "hp": 452.0
+          },
+          {
+            "id": 3,
+            "class": 4,
+            "max_hp": 412,
+            "hp": 412.0
+          },
+          {
+            "id": 4,
+            "class": 1,
+            "max_hp": 446,
+            "hp": 446.0
+          },
+          {
+            "id": 5,
+            "class": 3,
+            "max_hp": 491,
+            "hp": 461.9283
+          },
+          {
+            "id": 6,
+            "class": 5,
+            "max_hp": 491,
+            "hp": 491.0
+          },
+          {
+            "id": 7,
+            "class": 6,
+            "max_hp": 496,
+            "hp": 473.86206
+          },
+          {
+            "id": 8,
+            "class": 7,
+            "max_hp": 435,
+            "hp": 435.0
+          }
+        ],
+        "projects": [
+          7,
+          10,
+          11
+        ],
+        "purchases": 96,
+        "tick": 114282,
+        "wave": 12
+      },
+      {
+        "choices": 304,
+        "objectives": [
+          {
+            "armor": 30.0,
+            "critical": true,
+            "hp": 700.0,
+            "id": 1,
+            "kind": "dev",
+            "max_hp": 700.0,
+            "protection": {
+              "immune_until": 0,
+              "shield": 105.00001
+            },
+            "r": 42.0,
+            "reduction": 0.0,
+            "x": 640.0,
+            "y": 1620.0
+          },
+          {
+            "armor": 30.0,
+            "critical": true,
+            "hp": 700.0,
+            "id": 2,
+            "kind": "dev",
+            "max_hp": 700.0,
+            "protection": {
+              "immune_until": 0,
+              "shield": 105.00001
+            },
+            "r": 42.0,
+            "reduction": 0.0,
+            "x": 3840.0,
+            "y": 1620.0
+          }
+        ],
+        "phase_ticks": {
+          "countdown": 3648,
+          "practice": 175514,
+          "reward": 19,
+          "shop": 57,
+          "vote": 5
+        },
+        "players": [
+          {
+            "id": 1,
+            "class": 2,
+            "max_hp": 564,
+            "hp": 564.0
+          },
+          {
+            "id": 2,
+            "class": 0,
+            "max_hp": 567,
+            "hp": 567.0
+          },
+          {
+            "id": 3,
+            "class": 4,
+            "max_hp": 413,
+            "hp": 413.0
+          },
+          {
+            "id": 4,
+            "class": 1,
+            "max_hp": 520,
+            "hp": 520.0
+          },
+          {
+            "id": 5,
+            "class": 3,
+            "max_hp": 494,
+            "hp": 494.0
+          },
+          {
+            "id": 6,
+            "class": 5,
+            "max_hp": 622,
+            "hp": 622.0
+          },
+          {
+            "id": 7,
+            "class": 6,
+            "max_hp": 496,
+            "hp": 496.0
+          },
+          {
+            "id": 8,
+            "class": 7,
+            "max_hp": 450,
+            "hp": 450.0
+          }
+        ],
+        "projects": [
+          7,
+          10,
+          11,
+          6,
+          1
+        ],
+        "purchases": 152,
+        "tick": 175513,
+        "wave": 20
+      },
+      {
+        "choices": 496,
+        "objectives": [
+          {
+            "armor": 50.0,
+            "critical": true,
+            "hp": 700.0,
+            "id": 1,
+            "kind": "dev",
+            "max_hp": 700.0,
+            "protection": {
+              "immune_until": 0,
+              "shield": 105.00001
+            },
+            "r": 42.0,
+            "reduction": 0.0,
+            "x": 640.0,
+            "y": 1620.0
+          },
+          {
+            "armor": 50.0,
+            "critical": true,
+            "hp": 700.0,
+            "id": 2,
+            "kind": "dev",
+            "max_hp": 700.0,
+            "protection": {
+              "immune_until": 0,
+              "shield": 105.00001
+            },
+            "r": 42.0,
+            "reduction": 0.0,
+            "x": 3840.0,
+            "y": 1620.0
+          }
+        ],
+        "phase_ticks": {
+          "countdown": 5952,
+          "practice": 235714,
+          "reward": 31,
+          "shop": 93,
+          "vote": 8
+        },
+        "players": [
+          {
+            "id": 1,
+            "class": 2,
+            "max_hp": 883,
+            "hp": 883.0
+          },
+          {
+            "id": 2,
+            "class": 0,
+            "max_hp": 1379,
+            "hp": 1379.0
+          },
+          {
+            "id": 3,
+            "class": 4,
+            "max_hp": 591,
+            "hp": 589.8005
+          },
+          {
+            "id": 4,
+            "class": 1,
+            "max_hp": 1050,
+            "hp": 1050.0
+          },
+          {
+            "id": 5,
+            "class": 3,
+            "max_hp": 660,
+            "hp": 660.0
+          },
+          {
+            "id": 6,
+            "class": 5,
+            "max_hp": 1902,
+            "hp": 1902.0
+          },
+          {
+            "id": 7,
+            "class": 6,
+            "max_hp": 669,
+            "hp": 669.0
+          },
+          {
+            "id": 8,
+            "class": 7,
+            "max_hp": 692,
+            "hp": 692.0
+          }
+        ],
+        "projects": [
+          7,
+          10,
+          11,
+          6,
+          1,
+          12,
+          14,
+          13
+        ],
+        "purchases": 248,
+        "tick": 235713,
+        "wave": 32
+      },
+      {
+        "choices": 552,
+        "objectives": [
+          {
+            "armor": 50.0,
+            "critical": true,
+            "hp": 700.0,
+            "id": 1,
+            "kind": "dev",
+            "max_hp": 700.0,
+            "protection": {
+              "immune_until": 0,
+              "shield": 105.00001
+            },
+            "r": 42.0,
+            "reduction": 0.2,
+            "x": 640.0,
+            "y": 1620.0
+          },
+          {
+            "armor": 50.0,
+            "critical": true,
+            "hp": 700.0,
+            "id": 2,
+            "kind": "dev",
+            "max_hp": 700.0,
+            "protection": {
+              "immune_until": 0,
+              "shield": 105.00001
+            },
+            "r": 42.0,
+            "reduction": 0.2,
+            "x": 3840.0,
+            "y": 1620.0
+          }
+        ],
+        "phase_ticks": {
+          "countdown": 6720,
+          "practice": 254133,
+          "reward": 35,
+          "shop": 103,
+          "vote": 9
+        },
+        "players": [
+          {
+            "id": 1,
+            "class": 2,
+            "max_hp": 1015,
+            "hp": 1015.0
+          },
+          {
+            "id": 2,
+            "class": 0,
+            "max_hp": 1670,
+            "hp": 1670.0
+          },
+          {
+            "id": 3,
+            "class": 4,
+            "max_hp": 607,
+            "hp": 607.0
+          },
+          {
+            "id": 4,
+            "class": 1,
+            "max_hp": 1271,
+            "hp": 1271.0
+          },
+          {
+            "id": 5,
+            "class": 3,
+            "max_hp": 668,
+            "hp": 668.0
+          },
+          {
+            "id": 6,
+            "class": 5,
+            "max_hp": 2163,
+            "hp": 2163.0
+          },
+          {
+            "id": 7,
+            "class": 6,
+            "max_hp": 712,
+            "hp": 712.0
+          },
+          {
+            "id": 8,
+            "class": 7,
+            "max_hp": 746,
+            "hp": 746.0
+          }
+        ],
+        "projects": [
+          7,
+          10,
+          11,
+          6,
+          1,
+          12,
+          14,
+          13,
+          8
+        ],
+        "purchases": 272,
+        "tick": 254132,
+        "wave": 36
+      }
+    ],
+    "by_attack": [
+      {
+        "absorbed_shield": 0.0,
+        "attack": "bullet",
+        "executor_ids": 469,
+        "hits": 469,
+        "largest_hp": 120.5,
+        "largest_raw": 20.0,
+        "lost_hp": 28426.25,
+        "owner": 2
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "impact",
+        "executor_ids": 1,
+        "hits": 515,
+        "largest_hp": 240.875,
+        "largest_raw": 40.0,
+        "lost_hp": 18668.265625,
+        "owner": 2
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "shard",
+        "executor_ids": 31,
+        "hits": 31,
+        "largest_hp": 30.96875,
+        "largest_raw": 5.0,
+        "lost_hp": 942.5,
+        "owner": 2
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "beam",
+        "executor_ids": 1,
+        "hits": 56,
+        "largest_hp": 55641.375,
+        "largest_raw": 24824.7578125,
+        "lost_hp": 2066826.578125,
+        "owner": 3
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "auto_missile",
+        "executor_ids": 20,
+        "hits": 20,
+        "largest_hp": 2254.453125,
+        "largest_raw": 120.0,
+        "lost_hp": 42961.59375,
+        "owner": 4
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "barrage",
+        "executor_ids": 14,
+        "hits": 14,
+        "largest_hp": 5316.875,
+        "largest_raw": 300.0,
+        "lost_hp": 74436.25,
+        "owner": 4
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "drone",
+        "executor_ids": 24,
+        "hits": 24,
+        "largest_hp": 258.21875,
+        "largest_raw": 13.950000762939453,
+        "lost_hp": 5981.625,
+        "owner": 4
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "impact",
+        "executor_ids": 1,
+        "hits": 16,
+        "largest_hp": 1224.875,
+        "largest_raw": 67.20000457763672,
+        "lost_hp": 6782.0,
+        "owner": 4
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "missile",
+        "executor_ids": 20,
+        "hits": 20,
+        "largest_hp": 4227.09375,
+        "largest_raw": 225.0,
+        "lost_hp": 80204.6875,
+        "owner": 4
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "building",
+        "executor_ids": 2,
+        "hits": 74,
+        "largest_hp": 154.72265625,
+        "largest_raw": 20.34000015258789,
+        "lost_hp": 11139.84375,
+        "owner": 6
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "impact",
+        "executor_ids": 1,
+        "hits": 83,
+        "largest_hp": 48.75,
+        "largest_raw": 10.799999237060547,
+        "lost_hp": 3630.40625,
+        "owner": 8
+      }
+    ],
+    "cast_count": 4,
+    "dropped_rows": 0,
+    "talents": [
+      {
+        "id": 1,
+        "levels": {
+          "common.boss.013": 1,
+          "common.shop.003": 1,
+          "common.shop.006": 2,
+          "common.shop.021": 19,
+          "common.shop.022": 9,
+          "common.shop.023": 3,
+          "context.boss.002": 1,
+          "context.boss.003": 1,
+          "context.boss.005": 1,
+          "context.boss.006": 1,
+          "context.boss.008": 1,
+          "context.boss.011": 1,
+          "context.boss.012": 1,
+          "context.wave.001": 2,
+          "context.wave.002": 1,
+          "context.wave.004": 1,
+          "context.wave.007": 2,
+          "context.wave.009": 1,
+          "context.wave.010": 1,
+          "context.wave.016": 2,
+          "context.wave.018": 1,
+          "context.wave.030": 1,
+          "context.wave.033": 1,
+          "context.wave.041": 1,
+          "context.wave.046": 1,
+          "context.wave.047": 1,
+          "context.wave.048": 3,
+          "context.wave.058": 3,
+          "context.wave.073": 2,
+          "context.wave.074": 1,
+          "context.wave.076": 1,
+          "context.wave.084": 1
+        }
+      },
+      {
+        "id": 2,
+        "levels": {
+          "common.shop.003": 2,
+          "common.shop.005": 1,
+          "common.shop.006": 1,
+          "common.shop.009": 3,
+          "common.shop.013": 4,
+          "common.shop.021": 10,
+          "common.shop.022": 9,
+          "common.shop.023": 3,
+          "common.shop.034": 1,
+          "spammer.boss.001": 1,
+          "spammer.boss.003": 1,
+          "spammer.boss.004": 1,
+          "spammer.boss.006": 1,
+          "spammer.boss.010": 1,
+          "spammer.boss.011": 1,
+          "spammer.boss.012": 1,
+          "spammer.boss.013": 1,
+          "spammer.wave.001": 3,
+          "spammer.wave.002": 1,
+          "spammer.wave.007": 1,
+          "spammer.wave.009": 1,
+          "spammer.wave.010": 2,
+          "spammer.wave.012": 1,
+          "spammer.wave.014": 1,
+          "spammer.wave.015": 2,
+          "spammer.wave.016": 1,
+          "spammer.wave.022": 2,
+          "spammer.wave.023": 1,
+          "spammer.wave.025": 1,
+          "spammer.wave.026": 1,
+          "spammer.wave.027": 1,
+          "spammer.wave.029": 1,
+          "spammer.wave.033": 3,
+          "spammer.wave.035": 1,
+          "spammer.wave.038": 1,
+          "spammer.wave.039": 1,
+          "spammer.wave.040": 1
+        }
+      },
+      {
+        "id": 3,
+        "levels": {
+          "common.shop.003": 1,
+          "common.shop.005": 3,
+          "common.shop.021": 17,
+          "common.shop.022": 8,
+          "common.shop.023": 5,
+          "common.wave.016": 1,
+          "compiler.boss.001": 1,
+          "compiler.boss.004": 1,
+          "compiler.boss.005": 1,
+          "compiler.boss.007": 1,
+          "compiler.boss.011": 1,
+          "compiler.boss.012": 1,
+          "compiler.boss.013": 1,
+          "compiler.boss.015": 1,
+          "compiler.wave.003": 1,
+          "compiler.wave.005": 1,
+          "compiler.wave.009": 1,
+          "compiler.wave.012": 1,
+          "compiler.wave.015": 2,
+          "compiler.wave.017": 2,
+          "compiler.wave.021": 1,
+          "compiler.wave.022": 4,
+          "compiler.wave.025": 1,
+          "compiler.wave.035": 1,
+          "compiler.wave.037": 5,
+          "compiler.wave.045": 1,
+          "compiler.wave.052": 2,
+          "compiler.wave.061": 1,
+          "compiler.wave.062": 1,
+          "compiler.wave.067": 1
+        }
+      },
+      {
+        "id": 4,
+        "levels": {
+          "autocomplete.boss.004": 1,
+          "autocomplete.boss.005": 1,
+          "autocomplete.boss.009": 1,
+          "autocomplete.boss.010": 1,
+          "autocomplete.boss.012": 1,
+          "autocomplete.boss.013": 1,
+          "autocomplete.wave.002": 1,
+          "autocomplete.wave.006": 3,
+          "autocomplete.wave.011": 1,
+          "autocomplete.wave.015": 3,
+          "autocomplete.wave.019": 1,
+          "autocomplete.wave.021": 1,
+          "autocomplete.wave.035": 1,
+          "autocomplete.wave.041": 1,
+          "autocomplete.wave.045": 1,
+          "autocomplete.wave.046": 1,
+          "autocomplete.wave.047": 1,
+          "autocomplete.wave.053": 1,
+          "autocomplete.wave.058": 1,
+          "autocomplete.wave.059": 4,
+          "autocomplete.wave.062": 1,
+          "autocomplete.wave.064": 1,
+          "autocomplete.wave.071": 1,
+          "autocomplete.wave.072": 1,
+          "autocomplete.wave.074": 1,
+          "common.boss.005": 1,
+          "common.boss.013": 1,
+          "common.shop.003": 2,
+          "common.shop.005": 3,
+          "common.shop.009": 1,
+          "common.shop.013": 2,
+          "common.shop.014": 1,
+          "common.shop.021": 13,
+          "common.shop.022": 5,
+          "common.shop.023": 5,
+          "common.shop.030": 1,
+          "common.shop.041": 1,
+          "common.wave.021": 1
+        }
+      },
+      {
+        "id": 5,
+        "levels": {
+          "common.shop.005": 2,
+          "common.shop.006": 1,
+          "common.shop.013": 4,
+          "common.shop.021": 17,
+          "common.shop.022": 3,
+          "common.shop.023": 7,
+          "orchestrator.boss.001": 1,
+          "orchestrator.boss.003": 1,
+          "orchestrator.boss.004": 1,
+          "orchestrator.boss.006": 1,
+          "orchestrator.boss.007": 1,
+          "orchestrator.boss.008": 1,
+          "orchestrator.boss.012": 1,
+          "orchestrator.boss.015": 1,
+          "orchestrator.wave.001": 1,
+          "orchestrator.wave.005": 1,
+          "orchestrator.wave.012": 1,
+          "orchestrator.wave.014": 1,
+          "orchestrator.wave.017": 1,
+          "orchestrator.wave.020": 1,
+          "orchestrator.wave.035": 2,
+          "orchestrator.wave.043": 3,
+          "orchestrator.wave.049": 1,
+          "orchestrator.wave.054": 4,
+          "orchestrator.wave.058": 1,
+          "orchestrator.wave.065": 1,
+          "orchestrator.wave.067": 1,
+          "orchestrator.wave.070": 1,
+          "orchestrator.wave.071": 1,
+          "orchestrator.wave.072": 2,
+          "orchestrator.wave.074": 1,
+          "orchestrator.wave.075": 1,
+          "orchestrator.wave.079": 1,
+          "orchestrator.wave.081": 1
+        }
+      },
+      {
+        "id": 6,
+        "levels": {
+          "common.boss.013": 1,
+          "common.shop.009": 1,
+          "common.shop.013": 1,
+          "common.shop.021": 19,
+          "common.shop.022": 6,
+          "common.shop.023": 7,
+          "common.wave.020": 1,
+          "deployer.boss.003": 1,
+          "deployer.boss.004": 1,
+          "deployer.boss.005": 1,
+          "deployer.boss.007": 1,
+          "deployer.boss.012": 1,
+          "deployer.boss.014": 1,
+          "deployer.boss.015": 1,
+          "deployer.wave.001": 1,
+          "deployer.wave.002": 1,
+          "deployer.wave.003": 1,
+          "deployer.wave.006": 1,
+          "deployer.wave.023": 2,
+          "deployer.wave.026": 1,
+          "deployer.wave.047": 2,
+          "deployer.wave.052": 1,
+          "deployer.wave.053": 2,
+          "deployer.wave.056": 1,
+          "deployer.wave.059": 1,
+          "deployer.wave.071": 1,
+          "deployer.wave.072": 1,
+          "deployer.wave.084": 4,
+          "deployer.wave.086": 1,
+          "deployer.wave.087": 1,
+          "deployer.wave.092": 1,
+          "deployer.wave.094": 1,
+          "deployer.wave.101": 1,
+          "deployer.wave.108": 1
+        }
+      },
+      {
+        "id": 7,
+        "levels": {
+          "common.shop.005": 4,
+          "common.shop.010": 1,
+          "common.shop.013": 2,
+          "common.shop.014": 1,
+          "common.shop.021": 15,
+          "common.shop.022": 6,
+          "common.shop.023": 5,
+          "pusher.boss.002": 1,
+          "pusher.boss.004": 1,
+          "pusher.boss.007": 1,
+          "pusher.boss.009": 1,
+          "pusher.boss.011": 1,
+          "pusher.boss.012": 1,
+          "pusher.boss.014": 1,
+          "pusher.boss.015": 1,
+          "pusher.wave.004": 1,
+          "pusher.wave.007": 1,
+          "pusher.wave.010": 1,
+          "pusher.wave.016": 1,
+          "pusher.wave.017": 2,
+          "pusher.wave.018": 4,
+          "pusher.wave.020": 1,
+          "pusher.wave.028": 1,
+          "pusher.wave.029": 4,
+          "pusher.wave.049": 1,
+          "pusher.wave.050": 1,
+          "pusher.wave.051": 1,
+          "pusher.wave.059": 3,
+          "pusher.wave.061": 1,
+          "pusher.wave.070": 1,
+          "pusher.wave.072": 1,
+          "pusher.wave.073": 1,
+          "pusher.wave.076": 1
+        }
+      },
+      {
+        "id": 8,
+        "levels": {
+          "common.boss.013": 1,
+          "common.shop.003": 1,
+          "common.shop.005": 1,
+          "common.shop.006": 1,
+          "common.shop.013": 2,
+          "common.shop.021": 16,
+          "common.shop.022": 7,
+          "common.shop.023": 6,
+          "patcher.boss.002": 1,
+          "patcher.boss.003": 1,
+          "patcher.boss.004": 1,
+          "patcher.boss.007": 1,
+          "patcher.boss.010": 1,
+          "patcher.boss.011": 1,
+          "patcher.boss.015": 1,
+          "patcher.wave.004": 1,
+          "patcher.wave.009": 1,
+          "patcher.wave.010": 1,
+          "patcher.wave.011": 1,
+          "patcher.wave.012": 1,
+          "patcher.wave.017": 1,
+          "patcher.wave.025": 2,
+          "patcher.wave.043": 1,
+          "patcher.wave.052": 1,
+          "patcher.wave.057": 4,
+          "patcher.wave.058": 2,
+          "patcher.wave.060": 1,
+          "patcher.wave.061": 1,
+          "patcher.wave.076": 1,
+          "patcher.wave.077": 2,
+          "patcher.wave.078": 3,
+          "patcher.wave.079": 1,
+          "patcher.wave.084": 1,
+          "patcher.wave.088": 1
+        }
+      }
+    ],
+    "final_players": [
+      {
+        "id": 1,
+        "class": 2,
+        "max_hp": 1015,
+        "hp": 1015.0
+      },
+      {
+        "id": 2,
+        "class": 0,
+        "max_hp": 1670,
+        "hp": 1670.0
+      },
+      {
+        "id": 3,
+        "class": 4,
+        "max_hp": 607,
+        "hp": 607.0
+      },
+      {
+        "id": 4,
+        "class": 1,
+        "max_hp": 1288,
+        "hp": 1288.0
+      },
+      {
+        "id": 5,
+        "class": 3,
+        "max_hp": 668,
+        "hp": 668.0
+      },
+      {
+        "id": 6,
+        "class": 5,
+        "max_hp": 2163,
+        "hp": 2163.0
+      },
+      {
+        "id": 7,
+        "class": 6,
+        "max_hp": 712,
+        "hp": 712.0
+      },
+      {
+        "id": 8,
+        "class": 7,
+        "max_hp": 746,
+        "hp": 746.0
+      }
+    ]
+  },
+  {
+    "policy": "budgeted",
+    "artifact_id": 17532903899,
+    "artifact_sha256": "092c1d4753b3d9caf0daf6b3003a799b1e05f7f3c072b056dfaa072ffafed5a9",
+    "phase": "won",
+    "wave": 36,
+    "tick": 256463,
+    "wave_ticks": [
+      5641,
+      7415,
+      9577,
+      2057,
+      9579,
+      13498,
+      15616,
+      1703,
+      12597,
+      15652,
+      19622,
+      1712,
+      9123,
+      11001,
+      13687,
+      1657,
+      5969,
+      7188,
+      10283,
+      1745,
+      6647,
+      6711,
+      8373,
+      1476,
+      4894,
+      5957,
+      7099,
+      1568,
+      4575,
+      6795,
+      7595,
+      1387,
+      4321,
+      5656,
+      7106,
+      981
+    ],
+    "choices": 384,
+    "purchases": 96,
+    "votes": 72,
+    "projects": [
+      1,
+      2,
+      0,
+      7,
+      6,
+      11,
+      13,
+      12,
+      10
+    ],
+    "objective_hp": [
+      700.0,
+      700.0
+    ],
+    "milestones": [
+      {
+        "choices": 56,
+        "objectives": [
+          {
+            "armor": 0.0,
+            "critical": true,
+            "hp": 389.6001,
+            "id": 1,
+            "kind": "dev",
+            "max_hp": 500.0,
+            "protection": {
+              "immune_until": 0,
+              "shield": 0.0
+            },
+            "r": 42.0,
+            "reduction": 0.0,
+            "x": 640.0,
+            "y": 1620.0
+          },
+          {
+            "armor": 0.0,
+            "critical": true,
+            "hp": 500.0,
+            "id": 2,
+            "kind": "dev",
+            "max_hp": 500.0,
+            "protection": {
+              "immune_until": 0,
+              "shield": 0.0
+            },
+            "r": 42.0,
+            "reduction": 0.0,
+            "x": 3840.0,
+            "y": 1620.0
+          }
+        ],
+        "phase_ticks": {
+          "countdown": 768,
+          "practice": 24691,
+          "reward": 4,
+          "shop": 10,
+          "vote": 1
+        },
+        "players": [
+          {
+            "id": 1,
+            "class": 2,
+            "max_hp": 341,
+            "hp": 341.0
+          },
+          {
+            "id": 2,
+            "class": 0,
+            "max_hp": 454,
+            "hp": 426.18274
+          },
+          {
+            "id": 3,
+            "class": 4,
+            "max_hp": 842,
+            "hp": 842.0
+          },
+          {
+            "id": 4,
+            "class": 1,
+            "max_hp": 101,
+            "hp": 101.0
+          },
+          {
+            "id": 5,
+            "class": 3,
+            "max_hp": 290,
+            "hp": 225.06114
+          },
+          {
+            "id": 6,
+            "class": 5,
+            "max_hp": 140,
+            "hp": 86.19317
+          },
+          {
+            "id": 7,
+            "class": 6,
+            "max_hp": 196,
+            "hp": 185.40283
+          },
+          {
+            "id": 8,
+            "class": 7,
+            "max_hp": 420,
+            "hp": 406.7785
+          }
+        ],
+        "projects": [
+          1
+        ],
+        "purchases": 24,
+        "tick": 24690,
+        "wave": 5
+      },
+      {
+        "choices": 136,
+        "objectives": [
+          {
+            "armor": 0.0,
+            "critical": true,
+            "hp": 333.7102,
+            "id": 1,
+            "kind": "dev",
+            "max_hp": 500.0,
+            "protection": {
+              "immune_until": 0,
+              "shield": 0.0
+            },
+            "r": 42.0,
+            "reduction": 0.0,
+            "x": 640.0,
+            "y": 1620.0
+          },
+          {
+            "armor": 0.0,
+            "critical": true,
+            "hp": 484.353,
+            "id": 2,
+            "kind": "dev",
+            "max_hp": 500.0,
+            "protection": {
+              "immune_until": 0,
+              "shield": 0.0
+            },
+            "r": 42.0,
+            "reduction": 0.0,
+            "x": 3840.0,
+            "y": 1620.0
+          }
+        ],
+        "phase_ticks": {
+          "countdown": 2112,
+          "practice": 112958,
+          "reward": 11,
+          "shop": 23,
+          "vote": 3
+        },
+        "players": [
+          {
+            "id": 1,
+            "class": 2,
+            "max_hp": 605,
+            "hp": 605.0
+          },
+          {
+            "id": 2,
+            "class": 0,
+            "max_hp": 2348,
+            "hp": 2348.0
+          },
+          {
+            "id": 3,
+            "class": 4,
+            "max_hp": 2656,
+            "hp": 2656.0
+          },
+          {
+            "id": 4,
+            "class": 1,
+            "max_hp": 759,
+            "hp": 759.0
+          },
+          {
+            "id": 5,
+            "class": 3,
+            "max_hp": 540,
+            "hp": 540.0
+          },
+          {
+            "id": 6,
+            "class": 5,
+            "max_hp": 1409,
+            "hp": 1409.0
+          },
+          {
+            "id": 7,
+            "class": 6,
+            "max_hp": 1206,
+            "hp": 1206.0
+          },
+          {
+            "id": 8,
+            "class": 7,
+            "max_hp": 683,
+            "hp": 683.0
+          }
+        ],
+        "projects": [
+          1,
+          2,
+          0
+        ],
+        "purchases": 48,
+        "tick": 112957,
+        "wave": 12
+      },
+      {
+        "choices": 216,
+        "objectives": [
+          {
+            "armor": 30.0,
+            "critical": true,
+            "hp": 679.5954,
+            "id": 1,
+            "kind": "dev",
+            "max_hp": 700.0,
+            "protection": {
+              "immune_until": 0,
+              "shield": 105.00001
+            },
+            "r": 42.0,
+            "reduction": 0.0,
+            "x": 640.0,
+            "y": 1620.0
+          },
+          {
+            "armor": 30.0,
+            "critical": true,
+            "hp": 700.0,
+            "id": 2,
+            "kind": "dev",
+            "max_hp": 700.0,
+            "protection": {
+              "immune_until": 0,
+              "shield": 105.00001
+            },
+            "r": 42.0,
+            "reduction": 0.0,
+            "x": 3840.0,
+            "y": 1620.0
+          }
+        ],
+        "phase_ticks": {
+          "countdown": 3648,
+          "practice": 173578,
+          "reward": 19,
+          "shop": 35,
+          "vote": 5
+        },
+        "players": [
+          {
+            "id": 1,
+            "class": 2,
+            "max_hp": 1253,
+            "hp": 1253.0
+          },
+          {
+            "id": 2,
+            "class": 0,
+            "max_hp": 2646,
+            "hp": 2646.0
+          },
+          {
+            "id": 3,
+            "class": 4,
+            "max_hp": 2693,
+            "hp": 2693.0
+          },
+          {
+            "id": 4,
+            "class": 1,
+            "max_hp": 1534,
+            "hp": 1534.0
+          },
+          {
+            "id": 5,
+            "class": 3,
+            "max_hp": 2174,
+            "hp": 2174.0
+          },
+          {
+            "id": 6,
+            "class": 5,
+            "max_hp": 2112,
+            "hp": 2112.0
+          },
+          {
+            "id": 7,
+            "class": 6,
+            "max_hp": 2016,
+            "hp": 2016.0
+          },
+          {
+            "id": 8,
+            "class": 7,
+            "max_hp": 2112,
+            "hp": 2112.0
+          }
+        ],
+        "projects": [
+          1,
+          2,
+          0,
+          7,
+          6
+        ],
+        "purchases": 64,
+        "tick": 173577,
+        "wave": 20
+      },
+      {
+        "choices": 336,
+        "objectives": [
+          {
+            "armor": 50.0,
+            "critical": true,
+            "hp": 700.0,
+            "id": 1,
+            "kind": "dev",
+            "max_hp": 700.0,
+            "protection": {
+              "immune_until": 0,
+              "shield": 105.00001
+            },
+            "r": 42.0,
+            "reduction": 0.0,
+            "x": 640.0,
+            "y": 1620.0
+          },
+          {
+            "armor": 50.0,
+            "critical": true,
+            "hp": 700.0,
+            "id": 2,
+            "kind": "dev",
+            "max_hp": 700.0,
+            "protection": {
+              "immune_until": 0,
+              "shield": 105.00001
+            },
+            "r": 42.0,
+            "reduction": 0.0,
+            "x": 3840.0,
+            "y": 1620.0
+          }
+        ],
+        "phase_ticks": {
+          "countdown": 5952,
+          "practice": 237013,
+          "reward": 31,
+          "shop": 53,
+          "vote": 8
+        },
+        "players": [
+          {
+            "id": 1,
+            "class": 2,
+            "max_hp": 3363,
+            "hp": 3363.0
+          },
+          {
+            "id": 2,
+            "class": 0,
+            "max_hp": 3494,
+            "hp": 3494.0
+          },
+          {
+            "id": 3,
+            "class": 4,
+            "max_hp": 2693,
+            "hp": 2693.0
+          },
+          {
+            "id": 4,
+            "class": 1,
+            "max_hp": 3598,
+            "hp": 3598.0
+          },
+          {
+            "id": 5,
+            "class": 3,
+            "max_hp": 2901,
+            "hp": 2901.0
+          },
+          {
+            "id": 6,
+            "class": 5,
+            "max_hp": 3672,
+            "hp": 3672.0
+          },
+          {
+            "id": 7,
+            "class": 6,
+            "max_hp": 2698,
+            "hp": 2698.0
+          },
+          {
+            "id": 8,
+            "class": 7,
+            "max_hp": 3463,
+            "hp": 3463.0
+          }
+        ],
+        "projects": [
+          1,
+          2,
+          0,
+          7,
+          6,
+          11,
+          13,
+          12
+        ],
+        "purchases": 88,
+        "tick": 237012,
+        "wave": 32
+      },
+      {
+        "choices": 376,
+        "objectives": [
+          {
+            "armor": 50.0,
+            "critical": true,
+            "hp": 700.0,
+            "id": 1,
+            "kind": "dev",
+            "max_hp": 700.0,
+            "protection": {
+              "immune_until": 0,
+              "shield": 105.00001
+            },
+            "r": 42.0,
+            "reduction": 0.0,
+            "x": 640.0,
+            "y": 1620.0
+          },
+          {
+            "armor": 50.0,
+            "critical": true,
+            "hp": 700.0,
+            "id": 2,
+            "kind": "dev",
+            "max_hp": 700.0,
+            "protection": {
+              "immune_until": 0,
+              "shield": 105.00001
+            },
+            "r": 42.0,
+            "reduction": 0.0,
+            "x": 3840.0,
+            "y": 1620.0
+          }
+        ],
+        "phase_ticks": {
+          "countdown": 6720,
+          "practice": 255483,
+          "reward": 35,
+          "shop": 59,
+          "vote": 9
+        },
+        "players": [
+          {
+            "id": 1,
+            "class": 2,
+            "max_hp": 3659,
+            "hp": 3659.0
+          },
+          {
+            "id": 2,
+            "class": 0,
+            "max_hp": 3797,
+            "hp": 3797.0
+          },
+          {
+            "id": 3,
+            "class": 4,
+            "max_hp": 10892,
+            "hp": 10892.0
+          },
+          {
+            "id": 4,
+            "class": 1,
+            "max_hp": 3900,
+            "hp": 3900.0
+          },
+          {
+            "id": 5,
+            "class": 3,
+            "max_hp": 3237,
+            "hp": 3237.0
+          },
+          {
+            "id": 6,
+            "class": 5,
+            "max_hp": 4533,
+            "hp": 4533.0
+          },
+          {
+            "id": 7,
+            "class": 6,
+            "max_hp": 3118,
+            "hp": 3118.0
+          },
+          {
+            "id": 8,
+            "class": 7,
+            "max_hp": 4222,
+            "hp": 4222.0
+          }
+        ],
+        "projects": [
+          1,
+          2,
+          0,
+          7,
+          6,
+          11,
+          13,
+          12,
+          10
+        ],
+        "purchases": 96,
+        "tick": 255482,
+        "wave": 36
+      }
+    ],
+    "by_attack": [
+      {
+        "absorbed_shield": 0.0,
+        "attack": "aura",
+        "executor_ids": 1,
+        "hits": 76,
+        "largest_hp": 96.2265625,
+        "largest_raw": 35.20000076293945,
+        "lost_hp": 4641.734375,
+        "owner": 1
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "impact",
+        "executor_ids": 1,
+        "hits": 44,
+        "largest_hp": 126.375,
+        "largest_raw": 48.0,
+        "lost_hp": 2075.7578125,
+        "owner": 1
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "strip",
+        "executor_ids": 6,
+        "hits": 96,
+        "largest_hp": 338.3125,
+        "largest_raw": 126.0,
+        "lost_hp": 14246.7734375,
+        "owner": 1
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "bullet",
+        "executor_ids": 1927,
+        "hits": 2716,
+        "largest_hp": 161.09375,
+        "largest_raw": 20.0,
+        "lost_hp": 291614.40631103516,
+        "owner": 2
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "impact",
+        "executor_ids": 1,
+        "hits": 2761,
+        "largest_hp": 322.15625,
+        "largest_raw": 40.0,
+        "lost_hp": 156209.34698486328,
+        "owner": 2
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "shard",
+        "executor_ids": 1002,
+        "hits": 1002,
+        "largest_hp": 40.4921875,
+        "largest_raw": 5.0,
+        "lost_hp": 39546.5830078125,
+        "owner": 2
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "auto_missile",
+        "executor_ids": 27,
+        "hits": 27,
+        "largest_hp": 685.796875,
+        "largest_raw": 76.80000305175781,
+        "lost_hp": 16185.359375,
+        "owner": 4
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "barrage",
+        "executor_ids": 30,
+        "hits": 30,
+        "largest_hp": 1687.5,
+        "largest_raw": 192.0,
+        "lost_hp": 48001.875,
+        "owner": 4
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "drone",
+        "executor_ids": 19,
+        "hits": 19,
+        "largest_hp": 1516.60546875,
+        "largest_raw": 170.27999877929688,
+        "lost_hp": 25867.10546875,
+        "owner": 4
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "impact",
+        "executor_ids": 1,
+        "hits": 2,
+        "largest_hp": 825.1015625,
+        "largest_raw": 92.4000015258789,
+        "lost_hp": 999.1328125,
+        "owner": 4
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "missile",
+        "executor_ids": 24,
+        "hits": 24,
+        "largest_hp": 1687.5,
+        "largest_raw": 192.0,
+        "lost_hp": 36462.859375,
+        "owner": 4
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "agent",
+        "executor_ids": 19,
+        "hits": 1776,
+        "largest_hp": 1237.0,
+        "largest_raw": 467.7120666503906,
+        "lost_hp": 1205029.60546875,
+        "owner": 5
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "plasma",
+        "executor_ids": 1,
+        "hits": 27,
+        "largest_hp": 6366.7421875,
+        "largest_raw": 1974.0673828125,
+        "lost_hp": 59134.5078125,
+        "owner": 5
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "building",
+        "executor_ids": 11,
+        "hits": 1559,
+        "largest_hp": 343.26171875,
+        "largest_raw": 61.02000045776367,
+        "lost_hp": 310157.8369140625,
+        "owner": 6
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "impact",
+        "executor_ids": 1,
+        "hits": 444,
+        "largest_hp": 815.375,
+        "largest_raw": 157.5,
+        "lost_hp": 105160.966796875,
+        "owner": 7
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "rift",
+        "executor_ids": 1,
+        "hits": 349,
+        "largest_hp": 4.9375,
+        "largest_raw": 0.9375,
+        "lost_hp": 967.0592041015625,
+        "owner": 7
+      },
+      {
+        "absorbed_shield": 0.0,
+        "attack": "impact",
+        "executor_ids": 1,
+        "hits": 294,
+        "largest_hp": 167.1328125,
+        "largest_raw": 22.5,
+        "lost_hp": 23699.08984375,
+        "owner": 8
+      }
+    ],
+    "cast_count": 13,
+    "dropped_rows": 0,
+    "talents": [
+      {
+        "id": 1,
+        "levels": {
+          "common.shop.006": 1,
+          "common.shop.007": 1,
+          "common.shop.008": 1,
+          "common.shop.012": 1,
+          "common.shop.014": 1,
+          "common.shop.021": 2,
+          "common.shop.022": 1,
+          "common.shop.023": 2,
+          "common.wave.014": 1,
+          "context.boss.001": 1,
+          "context.boss.002": 1,
+          "context.boss.003": 1,
+          "context.boss.004": 1,
+          "context.boss.006": 1,
+          "context.boss.008": 1,
+          "context.boss.009": 1,
+          "context.boss.011": 1,
+          "context.shop.004": 1,
+          "context.shop.006": 1,
+          "context.wave.007": 1,
+          "context.wave.016": 1,
+          "context.wave.018": 2,
+          "context.wave.020": 1,
+          "context.wave.025": 1,
+          "context.wave.032": 1,
+          "context.wave.034": 1,
+          "context.wave.035": 2,
+          "context.wave.037": 1,
+          "context.wave.042": 1,
+          "context.wave.047": 3,
+          "context.wave.048": 2,
+          "context.wave.049": 3,
+          "context.wave.051": 1,
+          "context.wave.062": 1,
+          "context.wave.072": 1,
+          "context.wave.073": 1,
+          "context.wave.077": 1,
+          "context.wave.090": 1
+        }
+      },
+      {
+        "id": 2,
+        "levels": {
+          "common.boss.005": 1,
+          "common.shop.007": 1,
+          "common.shop.013": 1,
+          "common.shop.014": 1,
+          "common.shop.021": 1,
+          "common.shop.022": 1,
+          "common.shop.023": 5,
+          "common.shop.024": 2,
+          "common.wave.001": 1,
+          "common.wave.020": 1,
+          "spammer.boss.002": 1,
+          "spammer.boss.005": 1,
+          "spammer.boss.008": 1,
+          "spammer.boss.010": 1,
+          "spammer.boss.011": 1,
+          "spammer.boss.012": 1,
+          "spammer.boss.015": 1,
+          "spammer.wave.001": 1,
+          "spammer.wave.005": 1,
+          "spammer.wave.006": 1,
+          "spammer.wave.008": 1,
+          "spammer.wave.012": 2,
+          "spammer.wave.013": 1,
+          "spammer.wave.015": 1,
+          "spammer.wave.016": 4,
+          "spammer.wave.018": 3,
+          "spammer.wave.021": 2,
+          "spammer.wave.022": 3,
+          "spammer.wave.023": 1,
+          "spammer.wave.025": 1,
+          "spammer.wave.028": 1,
+          "spammer.wave.029": 1,
+          "spammer.wave.033": 1
+        }
+      },
+      {
+        "id": 3,
+        "levels": {
+          "common.boss.003": 1,
+          "common.boss.014": 1,
+          "common.shop.005": 1,
+          "common.shop.006": 1,
+          "common.shop.012": 1,
+          "common.shop.021": 2,
+          "common.shop.022": 1,
+          "common.shop.023": 2,
+          "common.shop.024": 4,
+          "common.wave.014": 1,
+          "compiler.boss.002": 1,
+          "compiler.boss.005": 1,
+          "compiler.boss.006": 1,
+          "compiler.boss.007": 1,
+          "compiler.boss.009": 1,
+          "compiler.boss.010": 1,
+          "compiler.wave.002": 1,
+          "compiler.wave.016": 1,
+          "compiler.wave.017": 1,
+          "compiler.wave.018": 1,
+          "compiler.wave.022": 5,
+          "compiler.wave.029": 1,
+          "compiler.wave.032": 1,
+          "compiler.wave.034": 1,
+          "compiler.wave.035": 1,
+          "compiler.wave.037": 2,
+          "compiler.wave.039": 1,
+          "compiler.wave.041": 1,
+          "compiler.wave.047": 1,
+          "compiler.wave.052": 1,
+          "compiler.wave.053": 2,
+          "compiler.wave.054": 1,
+          "compiler.wave.055": 1,
+          "compiler.wave.058": 1,
+          "compiler.wave.062": 1,
+          "compiler.wave.065": 1
+        }
+      },
+      {
+        "id": 4,
+        "levels": {
+          "autocomplete.boss.002": 1,
+          "autocomplete.boss.003": 1,
+          "autocomplete.boss.004": 1,
+          "autocomplete.boss.008": 1,
+          "autocomplete.boss.010": 1,
+          "autocomplete.boss.011": 1,
+          "autocomplete.boss.015": 1,
+          "autocomplete.wave.001": 1,
+          "autocomplete.wave.015": 1,
+          "autocomplete.wave.021": 1,
+          "autocomplete.wave.022": 1,
+          "autocomplete.wave.031": 1,
+          "autocomplete.wave.033": 1,
+          "autocomplete.wave.036": 1,
+          "autocomplete.wave.037": 1,
+          "autocomplete.wave.039": 1,
+          "autocomplete.wave.046": 2,
+          "autocomplete.wave.050": 1,
+          "autocomplete.wave.053": 1,
+          "autocomplete.wave.054": 1,
+          "autocomplete.wave.057": 1,
+          "autocomplete.wave.058": 1,
+          "autocomplete.wave.059": 8,
+          "autocomplete.wave.067": 1,
+          "autocomplete.wave.070": 1,
+          "common.boss.013": 1,
+          "common.shop.007": 1,
+          "common.shop.008": 1,
+          "common.shop.011": 1,
+          "common.shop.013": 2,
+          "common.shop.014": 1,
+          "common.shop.022": 1,
+          "common.shop.023": 1,
+          "common.shop.024": 4,
+          "common.wave.014": 1
+        }
+      },
+      {
+        "id": 5,
+        "levels": {
+          "common.boss.014": 1,
+          "common.shop.006": 1,
+          "common.shop.008": 1,
+          "common.shop.011": 1,
+          "common.shop.013": 1,
+          "common.shop.022": 1,
+          "common.shop.023": 3,
+          "common.shop.024": 1,
+          "orchestrator.boss.001": 1,
+          "orchestrator.boss.002": 1,
+          "orchestrator.boss.004": 1,
+          "orchestrator.boss.007": 1,
+          "orchestrator.boss.008": 1,
+          "orchestrator.boss.009": 1,
+          "orchestrator.boss.012": 1,
+          "orchestrator.shop.014": 1,
+          "orchestrator.shop.016": 1,
+          "orchestrator.shop.023": 1,
+          "orchestrator.wave.001": 1,
+          "orchestrator.wave.005": 1,
+          "orchestrator.wave.007": 1,
+          "orchestrator.wave.009": 1,
+          "orchestrator.wave.010": 1,
+          "orchestrator.wave.013": 1,
+          "orchestrator.wave.014": 1,
+          "orchestrator.wave.020": 1,
+          "orchestrator.wave.028": 1,
+          "orchestrator.wave.029": 1,
+          "orchestrator.wave.031": 1,
+          "orchestrator.wave.034": 2,
+          "orchestrator.wave.036": 1,
+          "orchestrator.wave.037": 1,
+          "orchestrator.wave.038": 1,
+          "orchestrator.wave.051": 2,
+          "orchestrator.wave.053": 1,
+          "orchestrator.wave.054": 2,
+          "orchestrator.wave.067": 2,
+          "orchestrator.wave.072": 2,
+          "orchestrator.wave.076": 1,
+          "orchestrator.wave.079": 1
+        }
+      },
+      {
+        "id": 6,
+        "levels": {
+          "common.boss.014": 1,
+          "common.shop.007": 1,
+          "common.shop.009": 2,
+          "common.shop.013": 1,
+          "common.shop.022": 1,
+          "common.shop.023": 2,
+          "common.shop.024": 2,
+          "deployer.boss.002": 1,
+          "deployer.boss.005": 1,
+          "deployer.boss.007": 1,
+          "deployer.boss.009": 1,
+          "deployer.boss.011": 1,
+          "deployer.boss.014": 1,
+          "deployer.boss.015": 1,
+          "deployer.shop.003": 1,
+          "deployer.shop.014": 1,
+          "deployer.shop.015": 1,
+          "deployer.wave.004": 1,
+          "deployer.wave.005": 1,
+          "deployer.wave.008": 1,
+          "deployer.wave.015": 2,
+          "deployer.wave.023": 2,
+          "deployer.wave.024": 1,
+          "deployer.wave.027": 1,
+          "deployer.wave.030": 1,
+          "deployer.wave.039": 1,
+          "deployer.wave.058": 4,
+          "deployer.wave.059": 1,
+          "deployer.wave.060": 1,
+          "deployer.wave.065": 2,
+          "deployer.wave.066": 2,
+          "deployer.wave.085": 1,
+          "deployer.wave.086": 1,
+          "deployer.wave.088": 1,
+          "deployer.wave.093": 1,
+          "deployer.wave.098": 1,
+          "deployer.wave.109": 1
+        }
+      },
+      {
+        "id": 7,
+        "levels": {
+          "common.boss.005": 1,
+          "common.boss.014": 1,
+          "common.shop.005": 1,
+          "common.shop.006": 1,
+          "common.shop.007": 1,
+          "common.shop.009": 1,
+          "common.shop.013": 1,
+          "common.shop.022": 1,
+          "common.shop.023": 2,
+          "common.shop.024": 3,
+          "common.shop.044": 1,
+          "pusher.boss.004": 1,
+          "pusher.boss.006": 1,
+          "pusher.boss.007": 1,
+          "pusher.boss.012": 1,
+          "pusher.boss.013": 1,
+          "pusher.boss.014": 1,
+          "pusher.wave.001": 1,
+          "pusher.wave.007": 1,
+          "pusher.wave.016": 1,
+          "pusher.wave.017": 3,
+          "pusher.wave.018": 2,
+          "pusher.wave.020": 1,
+          "pusher.wave.025": 1,
+          "pusher.wave.026": 1,
+          "pusher.wave.027": 4,
+          "pusher.wave.028": 1,
+          "pusher.wave.045": 1,
+          "pusher.wave.046": 1,
+          "pusher.wave.047": 1,
+          "pusher.wave.050": 1,
+          "pusher.wave.056": 1,
+          "pusher.wave.057": 1,
+          "pusher.wave.058": 1,
+          "pusher.wave.063": 1,
+          "pusher.wave.070": 1,
+          "pusher.wave.072": 1,
+          "pusher.wave.074": 1
+        }
+      },
+      {
+        "id": 8,
+        "levels": {
+          "common.boss.005": 1,
+          "common.shop.005": 1,
+          "common.shop.006": 1,
+          "common.shop.012": 1,
+          "common.shop.013": 1,
+          "common.shop.016": 1,
+          "common.shop.022": 1,
+          "common.shop.023": 1,
+          "common.shop.024": 2,
+          "common.shop.043": 1,
+          "common.wave.014": 1,
+          "common.wave.020": 1,
+          "patcher.boss.005": 1,
+          "patcher.boss.006": 1,
+          "patcher.boss.007": 1,
+          "patcher.boss.009": 1,
+          "patcher.boss.011": 1,
+          "patcher.boss.012": 1,
+          "patcher.boss.015": 1,
+          "patcher.shop.011": 1,
+          "patcher.shop.012": 1,
+          "patcher.wave.001": 1,
+          "patcher.wave.004": 1,
+          "patcher.wave.005": 1,
+          "patcher.wave.006": 1,
+          "patcher.wave.009": 2,
+          "patcher.wave.012": 1,
+          "patcher.wave.016": 1,
+          "patcher.wave.018": 1,
+          "patcher.wave.047": 1,
+          "patcher.wave.051": 1,
+          "patcher.wave.053": 1,
+          "patcher.wave.057": 5,
+          "patcher.wave.058": 1,
+          "patcher.wave.076": 1,
+          "patcher.wave.078": 1,
+          "patcher.wave.082": 2,
+          "patcher.wave.089": 1,
+          "patcher.wave.090": 1,
+          "patcher.wave.102": 1
+        }
+      }
+    ],
+    "final_players": [
+      {
+        "id": 1,
+        "class": 2,
+        "max_hp": 3807,
+        "hp": 3807.0
+      },
+      {
+        "id": 2,
+        "class": 0,
+        "max_hp": 3847,
+        "hp": 3847.0
+      },
+      {
+        "id": 3,
+        "class": 4,
+        "max_hp": 11320,
+        "hp": 11320.0
+      },
+      {
+        "id": 4,
+        "class": 1,
+        "max_hp": 3973,
+        "hp": 3973.0
+      },
+      {
+        "id": 5,
+        "class": 3,
+        "max_hp": 3345,
+        "hp": 3345.0
+      },
+      {
+        "id": 6,
+        "class": 5,
+        "max_hp": 4804,
+        "hp": 4804.0
+      },
+      {
+        "id": 7,
+        "class": 6,
+        "max_hp": 3309,
+        "hp": 3309.0
+      },
+      {
+        "id": 8,
+        "class": 7,
+        "max_hp": 4393,
+        "hp": 4393.0
+      }
+    ]
+  }
+]

@@ -1285,3 +1285,86 @@ fn patcher_details_match_the_actual_shot() {
 }
 
 mod triggers;
+
+#[test]
+fn late_control_plasma_and_infection_hits_receive_common_effects_once() {
+    // All three producers run after the first post-combat pass in Game::step.
+    // A kill must refund both abilities and drain actual HP/shield only once.
+    for class in [1, 3, 7] {
+        let mut g = fixture(class);
+        g.map.rects.clear();
+        give(&mut g, "common.wave.001", 10);
+        give(&mut g, "common.wave.008", 1);
+        enemy(&mut g, 1940.);
+        enemy(&mut g, 2010.);
+        let target = g.enemies[1].id;
+        g.enemies[1].hp = 1.;
+        g.enemies[1].protection.shield = 1.;
+        g.enemies[1].motion.armor = Some(0.);
+        match class {
+            1 => {
+                g.enemies[0].signal.until = HZ;
+            }
+            3 => {
+                give(&mut g, "orchestrator.wave.050", 1);
+                g.field.plasma.insert(target, 50);
+                g.tick = HZ - 1;
+            }
+            7 => {
+                give(&mut g, "patcher.wave.054", 1);
+                let outbreak = infection::Outbreak::launch(
+                    &g.players[&1],
+                    g.tick,
+                    &mut g.enemies[0],
+                    &mut g.journal,
+                    2.,
+                );
+                // The initial injection is a previous-tick event, not part
+                // of the actual spread hit whose effects we are measuring.
+                g.field.outbreaks.push(outbreak);
+                g.tick = 10;
+            }
+            _ => unreachable!(),
+        }
+        let p = g.players.get_mut(&1).unwrap();
+        p.hp = 20.;
+        p.shift_until = 1000;
+        p.secondary_until = 2000;
+        let old_tick = g.tick;
+        let regen = if (old_tick + 1) % HZ == 0 {
+            p.recovery()
+        } else {
+            0.
+        };
+        g.step();
+        assert_eq!(g.tick, old_tick + 1);
+        let hits: Vec<_> = g
+            .journal
+            .events
+            .iter()
+            .filter(|e| e.tick == g.tick && e.kind == "enemy_hit" && e.actor == 1)
+            .collect();
+        let dealt: f32 = hits.iter().map(|e| e.amount).sum();
+        assert_eq!(dealt, 2., "class {class}");
+        assert_eq!(
+            g.journal
+                .events
+                .iter()
+                .filter(|e| e.tick == g.tick && e.kind == "enemy_defeated" && e.target == target)
+                .count(),
+            1,
+            "class {class}"
+        );
+        let p = &g.players[&1];
+        assert!(
+            (p.hp - 20. - regen - 0.2).abs() < 0.001,
+            "class {class}"
+        );
+        assert_eq!((p.shift_until, p.secondary_until), (994, 1994));
+        g.step();
+        assert_eq!(
+            (g.players[&1].shift_until, g.players[&1].secondary_until),
+            (994, 1994)
+        );
+    }
+}

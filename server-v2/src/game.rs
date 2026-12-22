@@ -1113,10 +1113,17 @@ impl Game {
         }
         self.fire_effects();
         self.after_combat();
+        // Controlled attacks, plasma and infection can deal damage after the
+        // main combat pass. Resolve their generic on-hit/on-kill effects too,
+        // without applying the earlier events twice.
+        let watermark = self.journal.seq;
         self.commands();
         self.plasma();
         self.spread();
         self.transfer_mutations();
+        if self.journal.seq > watermark {
+            self.after_combat_since(watermark);
+        }
         if self.mode.campaign() || self.scenario.is_some() {
             self.split_mobs();
         }

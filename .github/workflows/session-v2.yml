@@ -620,3 +620,40 @@ jobs:
           name: Session-v2-Party-Continuity-${{ matrix.seed }}
           path: ${{ runner.temp }}/party-continuity/*.json
           if-no-files-found: error
+
+  solo-opening:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[solo-opening]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [211, 419]
+    env:
+      RUSTUP_TOOLCHAIN: '1.94.0-x86_64-unknown-linux-gnu'
+      SESSION_AUDIT_SEED: ${{ matrix.seed }}
+      SESSION_AUDIT_PARTY: '1'
+      SESSION_AUDIT_MAX_SECONDS: '2400'
+      SESSION_AUDIT_DIAGNOSTICS: '1'
+      SESSION_AUDIT_BALANCE_PROFILE: '1'
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+      - name: Compare unmodified solo against fixed population and opening cadence
+        run: |
+          mkdir -p "$RUNNER_TEMP/solo-opening"
+          for map in twin campus complex; do
+            for difficulty in normal hard; do
+              for variant in 0-64 all-128; do
+                SESSION_AUDIT_MAP="$map" SESSION_AUDIT_DIFFICULTY="$difficulty" SESSION_AUDIT_PARTY_COUNT="${variant%-*}" SESSION_AUDIT_OPENING_PERIOD="${variant#*-}" cargo run --manifest-path server-v2/Cargo.toml --release --locked --example audit_teams -- "$RUNNER_TEMP/solo-opening/$map-$difficulty-$variant.json"
+              done
+            done
+          done
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        if: always()
+        with:
+          name: Session-v2-Solo-Opening-${{ matrix.seed }}
+          path: ${{ runner.temp }}/solo-opening/*.json
+          if-no-files-found: error

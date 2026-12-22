@@ -7078,3 +7078,64 @@ fn offline_fixed_exam_health_only_changes_an_untouched_campaign_opening() {
     assert_eq!(g.enemies[0].hp, hp * 4.);
     assert_eq!(g.enemies[0].max_hp, hp * 4.);
 }
+
+#[test]
+fn mixed_common_stats_and_same_tick_shield_vampirism_use_actual_layers() {
+    let cards = [
+        ("common.shop.001", 10),
+        ("common.shop.003", 1),
+        ("common.shop.005", 2),
+        ("common.shop.007", 1),
+        ("common.wave.011", 1),
+        ("common.wave.013", 1),
+        ("common.wave.014", 1),
+        ("common.wave.020", 1),
+        ("common.wave.021", 1),
+        ("common.wave.001", 10),
+        ("common.boss.003", 1),
+        ("common.boss.005", 1),
+        ("common.boss.007", 1),
+        ("common.boss.009", 1),
+    ];
+    let mut rows = Vec::new();
+    for reverse in [false, true] {
+        let mut g = lab("reptiloid");
+        for i in 0..cards.len() {
+            let (key, level) = cards[if reverse { cards.len() - 1 - i } else { i }];
+            g.lab_level(1, 1, key, level, false).unwrap();
+        }
+        let p = g.players.get_mut(&1).unwrap();
+        // (100 + 200 + 350) × (1 + 1 + 2) × .7 × .8 × 2.
+        assert_eq!(p.max_hp, 2912);
+        p.hp = 100.;
+        g.tick = 8 * HZ;
+        g.before_combat();
+        let p = g.players.get_mut(&1).unwrap();
+        let shield = p.protection.shield;
+        assert!((shield - 582.4).abs() < 0.001);
+        let received = p.hit(g.tick, 55.);
+        assert!((received - 52.5).abs() < 0.001);
+        assert_eq!(p.hp, 100.);
+        let first = &mut g.enemies[0];
+        first.hp = 100.;
+        first.protection.shield = 50.;
+        first.motion.armor = Some(0.);
+        first.impact(g.tick, 1, 40., &mut g.journal);
+        assert_eq!((first.hp, first.protection.shield), (0., 0.));
+        let id = spawn_named(&mut g, "reptiloid", [1900., 2050.]);
+        let second = g.enemies.iter_mut().find(|e| e.id == id).unwrap();
+        second.hp = 1000.;
+        second.motion.armor = Some(0.);
+        second.impact(g.tick, 1, 40., &mut g.journal);
+        // Add ordinary modifiers, then apply the explicit 1.5 multiplier.
+        let loss = 1000. - second.hp;
+        assert!((loss - 273.).abs() < 0.001);
+        g.after_combat();
+        let healed = g.players[&1].hp - 100.;
+        assert!((healed - 42.3).abs() < 0.001);
+        rows.push(json!({"reverse":reverse,"max_hp":2912,"buffer":shield,
+            "absorbed_incoming":received,"overkill_limited_hit":150.,
+            "second_hit":loss,"healed_once":healed}));
+    }
+    evidence("mixed-common-layers.json", json!(rows));
+}
