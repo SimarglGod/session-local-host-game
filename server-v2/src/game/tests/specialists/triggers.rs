@@ -2441,3 +2441,142 @@ fn plasma_penetrates_only_when_learned_and_real_death_transfers_once() {
         assert_eq!(g.enemies[2].hp, 10000.);
     }
 }
+
+#[test]
+fn plasma_gun_and_self_saturation_change_real_hits_without_early_layers() {
+    for (gun, saturated, damage, layers) in [
+        (false, false, 60., 5),
+        (true, false, 84., 5),
+        (false, true, 60., 9),
+        (true, true, 84., 9),
+    ] {
+        let mut g = fixture(3);
+        give(&mut g, "orchestrator.wave.013", 4);
+        give(&mut g, "orchestrator.wave.050", 1);
+        if gun {
+            give(&mut g, "orchestrator.wave.061", 1);
+        }
+        if saturated {
+            give(&mut g, "orchestrator.wave.062", 1);
+        }
+        enemy(&mut g, 1960.);
+        place(&mut g, 0, 100.);
+        assert!(g.field.plasma.is_empty());
+        finish_volley(&mut g);
+        assert_eq!(g.enemies[0].hp, 10000. - damage);
+        assert_eq!(g.field.plasma[&g.enemies[0].id], layers);
+    }
+    let mut g = fixture(3);
+    give(&mut g, "orchestrator.wave.013", 4);
+    give(&mut g, "orchestrator.wave.061", 1);
+    enemy(&mut g, 1960.);
+    place(&mut g, 0, 100.);
+    let view = g.snapshot();
+    let shots = view["field"]["agent_shots"].as_array().unwrap();
+    assert_eq!(shots[0]["r"], 3.);
+    assert_eq!(shots[4]["r"], 4.5);
+    finish_volley(&mut g);
+    assert_eq!(g.enemies[0].hp, 9916.);
+    assert_eq!(g.field.plasma[&g.enemies[0].id], 1);
+}
+
+#[test]
+fn plasma_contact_has_a_separate_second_per_target_and_only_coated_kills_heal() {
+    let mut g = fixture(3);
+    give(&mut g, "orchestrator.wave.063", 1);
+    place(&mut g, 0, 100.);
+    for x in [1903., 1911., 2040.] {
+        enemy(&mut g, x);
+    }
+    let ids: Vec<_> = g.enemies.iter().map(|e| e.id).collect();
+    for (t, want) in [(2, 1), (12, 1), (2 + HZ - 1, 1), (2 + HZ, 2)] {
+        g.tick = t;
+        g.army_support();
+        assert_eq!(g.field.plasma[&ids[0]], want);
+        assert_eq!(g.field.plasma[&ids[1]], want);
+        assert!(!g.field.plasma.contains_key(&ids[2]));
+    }
+    for (learned, plasma, fatal, expected) in [
+        (false, true, true, 50.),
+        (true, false, true, 50.),
+        (true, true, false, 50.),
+        (true, true, true, 60.),
+    ] {
+        let mut g = fixture(3);
+        give(&mut g, "orchestrator.wave.049", 1);
+        if plasma {
+            give(&mut g, "orchestrator.wave.050", 1);
+        }
+        if learned {
+            give(&mut g, "orchestrator.wave.064", 1);
+        }
+        place(&mut g, 0, 100.);
+        g.field.units[0].hp = 50.;
+        enemy(&mut g, 1960.);
+        g.enemies[0].hp = if fatal { 1. } else { 100. };
+        g.tick = 2;
+        g.specialists();
+        finish_volley(&mut g);
+        assert_eq!(g.enemies[0].hp, if fatal { 0. } else { 88. });
+        assert_eq!(g.field.units[0].hp, expected);
+    }
+}
+
+#[test]
+fn army_secondary_coats_only_during_its_real_window() {
+    for learned in [false, true] {
+        let mut g = fixture(3);
+        if learned {
+            give(&mut g, "orchestrator.wave.065", 1);
+        }
+        place(&mut g, 0, 100.);
+        enemy(&mut g, 1960.);
+        g.tick = 2;
+        g.players.get_mut(&1).unwrap().secondary = true;
+        g.specialists();
+        assert_eq!(g.field.units.len(), 2);
+        finish_volley(&mut g);
+        let id = g.enemies[0].id;
+        assert_eq!(g.enemies[0].hp, 9976.);
+        assert_eq!(g.field.plasma.get(&id).copied(), learned.then_some(2));
+        g.field.plasma.clear();
+        g.tick = g.players[&1].kit.active;
+        g.specialists();
+        assert_eq!(g.field.units.len(), 1);
+        finish_volley(&mut g);
+        assert_eq!(g.enemies[0].hp, 9964.);
+        assert!(g.field.plasma.is_empty());
+    }
+}
+
+#[test]
+fn army_secondary_gives_each_player_its_reserve_and_does_not_copy_copies() {
+    for (rank, strength, copy) in [(0, 0, false), (1, 1, false), (3, 3, true)] {
+        let mut g = army_module_fixture("orchestrator.wave.066", rank);
+        give(&mut g, "orchestrator.wave.067", strength);
+        if copy {
+            give(&mut g, "orchestrator.wave.068", 1);
+        }
+        g.map.rects.clear();
+        enemy(&mut g, 2050.);
+        let first = g.field.units[0].id;
+        g.tick = 2;
+        g.players.get_mut(&1).unwrap().secondary = true;
+        g.specialists();
+        let temporary = 2 * (1 + rank) as usize + usize::from(copy);
+        let factor = 1. + 0.3 * strength as f32;
+        assert_eq!(g.field.units.len(), 1 + temporary);
+        for u in &g.field.units {
+            let hp = if u.id == first { 100. } else { 100. * factor };
+            assert!((u.hp - hp).abs() < 0.001);
+        }
+        finish_volley(&mut g);
+        let expected = 12. * (1. + temporary as f32 * factor);
+        assert!((10000. - g.enemies[0].hp - expected).abs() < 0.025);
+        g.tick = g.players[&1].secondary_until;
+        g.players.get_mut(&1).unwrap().secondary = true;
+        g.specialists();
+        assert_eq!(g.field.units.len(), 1 + temporary);
+        assert_eq!(g.field.units.iter().filter(|u| u.until == 0).count(), 1);
+    }
+}
