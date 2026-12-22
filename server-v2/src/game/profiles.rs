@@ -737,8 +737,8 @@ impl Game {
             let b = &mut e.motion.brain;
             let imaginary = e.art == "imaginary";
             let phantom = e.art == "phantom";
-            let imaginary_phased = imaginary && b.imaginary_phased(now)
-                || phantom && b.phantom_phased(now);
+            let imaginary_phased =
+                imaginary && b.imaginary_phased(now) || phantom && b.phantom_phased(now);
             if imaginary || phantom {
                 if e.spectral != imaginary_phased {
                     b.detour = false;
@@ -1005,7 +1005,10 @@ impl Game {
                 || matrix
                 || e.art == "graph"
                 || twin
-                || matches!(e.art, "impulse" | "harmonic" | "filter" | "relay" | "phantom");
+                || matches!(
+                    e.art,
+                    "impulse" | "harmonic" | "filter" | "relay" | "phantom"
+                );
             let (near, far) = if twin {
                 (t.n("rmin", 230.), t.n("rmax", 430.))
             } else if hold {
@@ -1356,11 +1359,8 @@ impl Game {
                         // Entering another pulse cannot keep halving the same projectile.
                         let factor = t.n("weaken", 0.5);
                         let old = shot.flight.firewall_factor;
-                        shot.flight.firewall_factor = if old > 0. {
-                            old.min(factor)
-                        } else {
-                            factor
-                        };
+                        shot.flight.firewall_factor =
+                            if old > 0. { old.min(factor) } else { factor };
                     }
                 }
                 self.field.lines.push(specialists::Line {
@@ -1386,11 +1386,7 @@ impl Game {
                         && (shot.x - e.x).powi(2) + (shot.y - e.y).powi(2) < radius * radius
                 }) {
                     let old = shot.flight.firewall_factor;
-                    shot.flight.firewall_factor = if old > 0. {
-                        old.min(factor)
-                    } else {
-                        factor
-                    };
+                    shot.flight.firewall_factor = if old > 0. { old.min(factor) } else { factor };
                     if absorbed.len() < t.n("absorb", 1.) as usize {
                         absorbed.push(shot.id);
                     }
@@ -1733,7 +1729,10 @@ impl Game {
             if !variable
                 && !element
                 && twin_beat
-                && !matches!(e.art, "inductor" | "ancient" | "dbadmin" | "filter" | "relay")
+                && !matches!(
+                    e.art,
+                    "inductor" | "ancient" | "dbadmin" | "filter" | "relay"
+                )
                 && !(phantom && imaginary_phased)
                 && !(e.art == "impulse" && b.burst_left > 0)
                 && (b.pulse != 0
@@ -2217,7 +2216,8 @@ impl Game {
                         let base = rand::Rng::random_range(&mut self.discharge_rng, 0.0..TAU);
                         let spread = t.n("spread", 0.9);
                         for j in 0..n {
-                            let jitter = rand::Rng::random_range(&mut self.discharge_rng, -spread..spread);
+                            let jitter =
+                                rand::Rng::random_range(&mut self.discharge_rng, -spread..spread);
                             let angle = base + j as f32 * TAU / n as f32 + jitter;
                             let speed = t.n("pspd", 280.)
                                 * rand::Rng::random_range(&mut self.discharge_rng, 0.7..1.3);
@@ -2417,9 +2417,7 @@ impl Game {
             if ghost || self.map.free(nx, ny, e.r) {
                 e.x = nx.clamp(e.r, self.map.w - e.r);
                 e.y = ny.clamp(e.r, self.map.h - e.r);
-                if (imaginary || phantom)
-                    && (!imaginary_phased || self.map.free(e.x, e.y, e.r))
-                {
+                if (imaginary || phantom) && (!imaginary_phased || self.map.free(e.x, e.y, e.r)) {
                     b.imaginary_ground = [e.x, e.y];
                 }
             }
