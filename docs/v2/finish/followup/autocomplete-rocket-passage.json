@@ -1,0 +1,190 @@
+[
+  {
+    "name": "control",
+    "cards": [
+      [
+        "autocomplete.wave.043",
+        1
+      ]
+    ],
+    "enemy": "reptiloid",
+    "initialTick": 0,
+    "control": {
+      "106": 193,
+      "107": 193,
+      "108": 193
+    },
+    "positions": [
+      {
+        "id": 106,
+        "x": 2300,
+        "y": 2160
+      },
+      {
+        "id": 107,
+        "x": 2283.7778,
+        "y": 2174.8608
+      },
+      {
+        "id": 108,
+        "x": 2302.72,
+        "y": 2129.0063
+      },
+      {
+        "id": 109,
+        "x": 2323.1846,
+        "y": 2190.2402
+      }
+    ],
+    "aim": 0.9167042997436854,
+    "target": 109,
+    "fireTick": 4,
+    "finalHp": [
+      {
+        "id": 106,
+        "hp": 150
+      },
+      {
+        "id": 107,
+        "hp": 150
+      },
+      {
+        "id": 108,
+        "hp": 150
+      }
+    ],
+    "impacts": [
+      {
+        "tick": 1,
+        "attack": "controlled",
+        "executor": 106,
+        "target": 109,
+        "hp": 24
+      },
+      {
+        "tick": 1,
+        "attack": "controlled",
+        "executor": 107,
+        "target": 109,
+        "hp": 24
+      },
+      {
+        "tick": 1,
+        "attack": "controlled",
+        "executor": 108,
+        "target": 109,
+        "hp": 24
+      },
+      {
+        "tick": 7,
+        "attack": "missile",
+        "executor": 110,
+        "target": 109,
+        "hp": 78
+      }
+    ],
+    "kills": [
+      {
+        "tick": 7,
+        "target": 109
+      }
+    ],
+    "alliedKills": []
+  },
+  {
+    "name": "last-signal",
+    "cards": [
+      [
+        "autocomplete.wave.043",
+        1
+      ],
+      [
+        "autocomplete.boss.014",
+        1
+      ]
+    ],
+    "enemy": "reptiloid",
+    "initialTick": 0,
+    "control": {
+      "106": 193,
+      "107": 193,
+      "108": 193
+    },
+    "positions": [
+      {
+        "id": 106,
+        "x": 2300,
+        "y": 2160
+      },
+      {
+        "id": 107,
+        "x": 2283.7778,
+        "y": 2174.8608
+      },
+      {
+        "id": 108,
+        "x": 2302.72,
+        "y": 2129.0063
+      },
+      {
+        "id": 109,
+        "x": 2323.1846,
+        "y": 2190.2402
+      }
+    ],
+    "aim": 0.9167042997436854,
+    "target": 109,
+    "fireTick": 4,
+    "finalHp": [
+      {
+        "id": 106,
+        "hp": 150
+      },
+      {
+        "id": 107,
+        "hp": 150
+      },
+      {
+        "id": 108,
+        "hp": 150
+      }
+    ],
+    "impacts": [
+      {
+        "tick": 1,
+        "attack": "controlled",
+        "executor": 106,
+        "target": 109,
+        "hp": 24
+      },
+      {
+        "tick": 1,
+        "attack": "controlled",
+        "executor": 107,
+        "target": 109,
+        "hp": 24
+      },
+      {
+        "tick": 1,
+        "attack": "controlled",
+        "executor": 108,
+        "target": 109,
+        "hp": 24
+      },
+      {
+        "tick": 7,
+        "attack": "missile",
+        "executor": 110,
+        "target": 109,
+        "hp": 78
+      }
+    ],
+    "kills": [
+      {
+        "tick": 7,
+        "target": 109
+      }
+    ],
+    "alliedKills": []
+  }
+]
