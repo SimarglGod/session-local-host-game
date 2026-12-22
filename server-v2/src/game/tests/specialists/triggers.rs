@@ -3536,3 +3536,256 @@ fn compiler_decomposition_is_one_max_health_component_per_target_not_per_ray() {
         }
     }
 }
+
+#[test]
+fn compiler_pierce_and_reflection_damage_follow_the_actual_paths() {
+    for learned in [false, true] {
+        let mut g = fixture(4);
+        g.map.rects.clear();
+        give(&mut g, "compiler.wave.038", 1);
+        if learned {
+            give(&mut g, "compiler.wave.001", 1);
+        }
+        enemy(&mut g, 1950.);
+        enemy(&mut g, 2050.);
+        g.players.get_mut(&1).unwrap().fire = true;
+        g.specialists();
+        assert!((10000. - g.enemies[0].hp - 10.078125).abs() < 0.001);
+        assert_eq!(g.enemies[1].hp < 10000., learned);
+        if learned {
+            assert_eq!(g.enemies[0].hp, g.enemies[1].hp);
+        }
+    }
+    for (open, power, perfect) in [
+        (false, 0, false),
+        (true, 0, false),
+        (true, 1, false),
+        (true, 3, false),
+        (true, 0, true),
+    ] {
+        let mut g = fixture(4);
+        g.map.rects.clear();
+        wall(&mut g, 1900.);
+        give(&mut g, "compiler.wave.038", 1);
+        if open {
+            give(&mut g, "compiler.wave.002", 1);
+        }
+        give(&mut g, "compiler.wave.005", power);
+        if perfect {
+            give(&mut g, "compiler.wave.007", 1);
+        }
+        enemy(&mut g, 1650.);
+        g.players.get_mut(&1).unwrap().fire = true;
+        g.specialists();
+        let factor = if open {
+            (if perfect { 1. } else { 0.8 }) * (1. + 0.2 * power as f32)
+        } else {
+            0.
+        };
+        assert!((10000. - g.enemies[0].hp - 10.078125 * factor).abs() < 0.002);
+        assert_eq!(g.field.lines.len(), 1 + usize::from(open));
+    }
+}
+
+#[test]
+fn compiler_reflection_counts_and_split_depth_are_finite_and_damage_real_targets() {
+    for (extra, multiple, split, segments) in [
+        (0, 0, false, 2),
+        (1, 0, false, 3),
+        (3, 0, false, 5),
+        (0, 1, false, 4),
+        (0, 2, false, 6),
+        (0, 0, true, 3),
+        (1, 0, true, 5),
+    ] {
+        let mut g = fixture(4);
+        g.map.rects.clear();
+        wall(&mut g, 1740.);
+        wall(&mut g, 1860.);
+        give(&mut g, "compiler.wave.038", 1);
+        give(&mut g, "compiler.wave.001", 1);
+        give(&mut g, "compiler.wave.002", 1);
+        give(&mut g, "compiler.wave.003", extra);
+        give(&mut g, "compiler.wave.004", multiple);
+        if split {
+            give(&mut g, "compiler.wave.008", 1);
+        }
+        enemy(&mut g, 1815.);
+        g.players.get_mut(&1).unwrap().fire = true;
+        g.specialists();
+        assert_eq!(g.field.lines.len(), segments);
+        let damage = 10000. - g.enemies[0].hp;
+        let mut expected = 0.;
+        let mut power = 10.078125;
+        for generation in 0..=1 + extra + 2 * multiple {
+            expected += power * if split && generation > 0 { 2. } else { 1. };
+            power *= 0.8;
+        }
+        if !split {
+            assert!((damage - expected).abs() < 0.005);
+        } else {
+            assert!(damage > 10.078125 * 1.8);
+            assert!(damage <= expected + 0.005);
+        }
+    }
+}
+
+#[test]
+fn compiler_reflection_range_extension_reaches_an_enemy_beyond_the_original_path() {
+    for rank in [0, 1, 3] {
+        let mut g = fixture(4);
+        g.map.rects.clear();
+        wall(&mut g, 1900.);
+        give(&mut g, "compiler.wave.038", 1);
+        give(&mut g, "compiler.wave.001", 1);
+        give(&mut g, "compiler.wave.002", 1);
+        give(&mut g, "compiler.wave.006", rank);
+        enemy(&mut g, 1135.);
+        g.players.get_mut(&1).unwrap().fire = true;
+        g.specialists();
+        let travel: f32 = g
+            .field
+            .lines
+            .iter()
+            .map(|l| (l.end[0] - l.start[0]).hypot(l.end[1] - l.start[1]))
+            .sum();
+        assert!((travel - (760. + 76. * rank as f32)).abs() < 0.01);
+        assert_eq!(g.enemies[0].hp < 10000., rank > 0);
+    }
+}
+
+#[test]
+fn compiler_prism_hits_one_enemy_per_branch_and_scales_only_refracted_power() {
+    for (prism, extra, multiple, power) in [
+        (false, 0, 0, 0),
+        (true, 0, 0, 0),
+        (true, 1, 0, 0),
+        (true, 3, 0, 0),
+        (true, 0, 1, 0),
+        (true, 0, 2, 0),
+        (true, 0, 0, 1),
+        (true, 0, 0, 3),
+    ] {
+        let mut g = fixture(4);
+        g.map.rects.clear();
+        give(&mut g, "compiler.wave.038", 1);
+        if prism {
+            give(&mut g, "compiler.wave.009", 1);
+        }
+        give(&mut g, "compiler.wave.010", extra);
+        give(&mut g, "compiler.wave.011", multiple);
+        give(&mut g, "compiler.wave.012", power);
+        enemy(&mut g, 2000.);
+        let branches = if prism { 2 + extra + 2 * multiple } else { 0 };
+        for j in 0..6 {
+            let a = 0.4 * (1 + j / 2) as f32 * if j % 2 == 0 { 1. } else { -1. };
+            enemy(&mut g, 2000. + 140. * a.cos());
+            g.enemies.last_mut().unwrap().y = 2050. + 140. * a.sin();
+        }
+        g.players.get_mut(&1).unwrap().fire = true;
+        g.specialists();
+        assert_eq!(g.field.lines.len(), 1 + branches as usize);
+        assert!((10000. - g.enemies[0].hp - 10.078125).abs() < 0.001);
+        for (i, e) in g.enemies.iter().skip(1).enumerate() {
+            let expected = if i < branches as usize {
+                10.078125 * 0.2 * (1. + 0.2 * power as f32)
+            } else {
+                0.
+            };
+            assert!((10000. - e.hp - expected).abs() < 0.002, "branch {i}");
+        }
+    }
+}
+
+#[test]
+fn compiler_reverse_prism_and_piercing_prism_reach_separate_targets() {
+    for learned in [false, true] {
+        let mut g = fixture(4);
+        g.map.rects.clear();
+        for key in ["compiler.wave.038", "compiler.wave.001", "compiler.wave.009"] {
+            give(&mut g, key, 1);
+        }
+        if learned {
+            give(&mut g, "compiler.wave.013", 1);
+        }
+        enemy(&mut g, 2000.);
+        enemy(&mut g, 1700.);
+        g.players.get_mut(&1).unwrap().fire = true;
+        g.specialists();
+        assert_eq!(g.enemies[1].hp < 10000., learned);
+
+        let mut g = fixture(4);
+        g.map.rects.clear();
+        for key in ["compiler.wave.038", "compiler.wave.001", "compiler.wave.009"] {
+            give(&mut g, key, 1);
+        }
+        if learned {
+            give(&mut g, "compiler.wave.014", 1);
+        }
+        for x in [2000., 2300.] {
+            enemy(&mut g, x);
+            enemy(&mut g, x + 120. * 0.4_f32.cos());
+            g.enemies.last_mut().unwrap().y = 2050. + 120. * 0.4_f32.sin();
+        }
+        g.players.get_mut(&1).unwrap().fire = true;
+        g.specialists();
+        assert!(g.enemies[0].hp < 10000.);
+        assert!(g.enemies[1].hp < 10000.);
+        assert!(g.enemies[2].hp < 10000.);
+        assert_eq!(g.enemies[3].hp < 10000., learned);
+    }
+}
+
+#[test]
+fn compiler_emitters_converge_and_all_direction_cards_hit_their_own_targets() {
+    for (extra, battery, power) in [
+        (0, 0, 0),
+        (1, 0, 0),
+        (3, 0, 0),
+        (0, 1, 0),
+        (0, 2, 0),
+        (1, 0, 3),
+    ] {
+        let mut g = fixture(4);
+        g.map.rects.clear();
+        give(&mut g, "compiler.wave.038", 1);
+        give(&mut g, "compiler.wave.015", extra);
+        give(&mut g, "compiler.wave.016", battery);
+        give(&mut g, "compiler.wave.017", power);
+        let p = g.players.get_mut(&1).unwrap();
+        p.control.cursor = 200.;
+        p.fire = true;
+        enemy(&mut g, 2000.);
+        g.specialists();
+        let n = extra + 3 * battery;
+        assert_eq!(g.field.lines.len(), 1 + n as usize);
+        let expected = 10.078125 * (1. + n as f32 * 0.6 * (1. + 0.2 * power as f32));
+        assert!((10000. - g.enemies[0].hp - expected).abs() < 0.006);
+    }
+    for card in [0, 18, 19, 20] {
+        let mut g = fixture(4);
+        g.map.rects.clear();
+        give(&mut g, "compiler.wave.038", 1);
+        if card != 0 {
+            give(&mut g, &format!("compiler.wave.{card:03}"), 1);
+        }
+        for i in 0..8 {
+            let a = i as f32 * std::f32::consts::FRAC_PI_4;
+            enemy(&mut g, 1800. + 200. * a.cos());
+            g.enemies.last_mut().unwrap().y = 2050. + 200. * a.sin();
+        }
+        g.players.get_mut(&1).unwrap().fire = true;
+        g.specialists();
+        for (i, e) in g.enemies.iter().enumerate() {
+            let hit = i == 0
+                || card == 18 && i == 4
+                || card == 19 && i % 4 == 2
+                || card == 20 && i % 2 == 1;
+            let expected = if hit { 10.078125 } else { 0. };
+            assert!(
+                (10000. - e.hp - expected).abs() < 0.002,
+                "card {card}, target {i}"
+            );
+        }
+    }
+}
