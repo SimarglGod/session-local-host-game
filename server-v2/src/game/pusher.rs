@@ -2553,6 +2553,90 @@ mod tests {
     }
 
     #[test]
+    fn all_teachers_resume_their_own_movement_after_real_pusher_wall_compression() {
+        let mut rows = vec![];
+        for (i, profile) in campaign::roster().iter().take(9).enumerate() {
+            let mut g = crate::game::tests::room("campus", Mode::Sandbox, 7);
+            g.enemies.clear();
+            g.map.rects.clear();
+            let cell = g.map.cell;
+            // A vertical, solid obstacle with clear room on its right.
+            g.map
+                .rects
+                .push([1700. / cell, 1700. / cell, 40. / cell, 700. / cell]);
+            for p in g.players.values_mut() {
+                p.x = 3000.;
+                p.y = 2450.;
+            }
+            let p = g.players.get_mut(&7).unwrap();
+            p.x = 2150.;
+            p.y = 2050.;
+            p.angle = PI;
+            p.control.cursor = 394.;
+            p.secondary = true;
+            g.wave = 4 * (i as u32 + 1);
+            let start = [1740. + profile.radius() + 40., 2050.];
+            g.spawn_profile(i, start);
+            g.enemies[0].hp = 100000.;
+            g.enemies[0].max_hp = 100000.;
+            let id = g.enemies[0].id;
+            let radius = g.enemies[0].r;
+            for t in 1..=64 {
+                g.tick = t;
+                g.pusher();
+                let e = &g.enemies[0];
+                assert!(g.map.free(e.x, e.y, radius));
+            }
+            let pin = [g.enemies[0].x, g.enemies[0].y];
+            assert!(
+                start[0] - pin[0] >= 25.,
+                "{} did not compress",
+                profile.key
+            );
+            assert!(pin[0] >= 1740. + radius && pin[0] <= 1744. + radius);
+            let deadline = g.field.pull.as_ref().unwrap().end;
+            assert_eq!(deadline, 1 + 5 * HZ);
+            let mut during = 0.;
+            let mut after = 0.;
+            let mut farthest = 0.0_f32;
+            for t in 65..=deadline + 6 * HZ {
+                g.tick = t;
+                let old = [g.enemies[0].x, g.enemies[0].y];
+                g.campaign_attacks();
+                let e = &g.enemies[0];
+                let own = (e.x - old[0]).hypot(e.y - old[1]);
+                if t < deadline {
+                    during += own;
+                } else if t > deadline {
+                    after += own;
+                    farthest = farthest.max((e.x - pin[0]).hypot(e.y - pin[1]));
+                }
+                g.pusher();
+                let e = &g.enemies[0];
+                assert_eq!(e.id, id);
+                assert!(e.hp > 0. && g.map.free(e.x, e.y, radius));
+            }
+            assert!(g.field.pull.is_none());
+            assert!(during > 0., "{} immobilized during pull", profile.key);
+            assert!(
+                after > 25. && farthest > 25.,
+                "{} did not resume",
+                profile.key
+            );
+            rows.push(json!({"teacher":profile.key,"start":start,"compressed":pin,
+                "pull_until":deadline,"own_motion_during":during,"own_motion_after":after,
+                "max_escape_distance":farthest}));
+        }
+        if let Some(dir) = std::env::var_os("FINISH_EVIDENCE") {
+            std::fs::write(
+                std::path::PathBuf::from(dir).join("teacher-pusher-compression.json"),
+                serde_json::to_string_pretty(&rows).unwrap() + "\n",
+            )
+            .unwrap();
+        }
+    }
+
+    #[test]
     fn pusher_disorientation_stuns_mobs_and_weakens_boss_hits_without_stopping_ai() {
         let mut stride = vec![];
         let mut losses = vec![];

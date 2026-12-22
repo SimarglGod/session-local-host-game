@@ -902,8 +902,9 @@ fn campaign(
     g.set_offline_opening_party_count(matches!(party_count.as_str(), "1" | "all"))
         .unwrap();
     g.set_offline_party_count_all(party_count == "all").unwrap();
-    let twin_solo_lane = std::env::var("SESSION_AUDIT_TWIN_SOLO_LANE")
-        .map_or(0, |v| v.parse::<u8>().expect("invalid Twin solo lane variant"));
+    let twin_solo_lane = std::env::var("SESSION_AUDIT_TWIN_SOLO_LANE").map_or(0, |v| {
+        v.parse::<u8>().expect("invalid Twin solo lane variant")
+    });
     g.set_offline_twin_solo_lane(twin_solo_lane).unwrap();
     for id in 1..=size as u32 {
         g.join(id).unwrap();
@@ -1137,7 +1138,11 @@ fn campaign(
                         // This is a fixed authored schedule, not a read of
                         // hidden pending enemies. The player would get the
                         // same side announcement if the trial were adopted.
-                        side = wave as usize % 2;
+                        side = if twin_solo_lane == 3 {
+                            (wave - (wave - 1) / 4) as usize % 2
+                        } else {
+                            wave as usize % 2
+                        };
                     } else if !danger(side) && danger(1 - side) {
                         side = 1 - side;
                     }

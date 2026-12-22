@@ -821,16 +821,17 @@ jobs:
           if-no-files-found: error
 
   twin-solo-lane:
-    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[twin-solo-lane]')
+    if: github.event_name == 'push' && (contains(github.event.head_commit.message, '[twin-solo-lane]') || contains(github.event.head_commit.message, '[twin-solo-lane-v3]'))
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        variant: [1, 2]
+        variant: ${{ fromJSON(contains(github.event.head_commit.message, '[twin-solo-lane-v3]') && '[3]' || '[1,2]') }}
+        seed: ${{ fromJSON(contains(github.event.head_commit.message, '[twin-solo-lane-v3]') && '[211,419]' || '[211]') }}
     env:
       RUSTUP_TOOLCHAIN: '1.94.0-x86_64-unknown-linux-gnu'
-      SESSION_AUDIT_SEED: '211'
+      SESSION_AUDIT_SEED: ${{ matrix.seed }}
       SESSION_AUDIT_MAP: twin
       SESSION_AUDIT_MAX_SECONDS: '7200'
       SESSION_AUDIT_PARTY: '1'
@@ -862,7 +863,7 @@ jobs:
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         if: always()
         with:
-          name: Session-v2-Twin-Solo-Lane-${{ matrix.variant }}
+          name: Session-v2-Twin-Solo-Lane-${{ matrix.variant }}-${{ matrix.seed }}
           path: ${{ runner.temp }}/twin-solo/*.json
           if-no-files-found: warn
 

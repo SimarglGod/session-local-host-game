@@ -136,7 +136,7 @@ impl Game {
         }
         self.run.remaining = self.run.pending.len() as u32;
         self.run.total = self.run.pending.iter().copied().map(weight).sum();
-        if self.solo_lane_trial() != 2 {
+        if self.solo_lane_trial() < 2 {
             self.deploy();
         }
     }
@@ -170,10 +170,10 @@ impl Game {
                 // Preserve the RNG draw and actual planned enemy types.
                 // Only the offline, fixed solo schedule chooses a known side
                 // for this wave; the next ordinary wave uses the other side.
-                let i = if self.solo_lane_trial() > 0 {
-                    self.wave as usize % 2
-                } else {
-                    i
+                let i = match self.solo_lane_trial() {
+                    3 => (self.wave - (self.wave - 1) / 4) as usize % 2,
+                    1 | 2 => self.wave as usize % 2,
+                    _ => i,
                 };
                 let o = &self.objectives[i];
                 let angle = self.rng.random_range(0.0..std::f32::consts::TAU);
@@ -279,7 +279,7 @@ impl Game {
             HZ
         };
         if age % deployment_period == 0 {
-            let approach = if self.solo_lane_trial() == 2 {
+            let approach = if self.solo_lane_trial() >= 2 {
                 if self.wave == 1 { 8 * HZ } else { 16 * HZ }
             } else if self.map_id == "twin" && self.wave == 1 && self.run.difficulty > 0 {
                 6 * HZ

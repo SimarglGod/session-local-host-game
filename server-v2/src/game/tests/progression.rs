@@ -775,7 +775,7 @@ fn offline_twin_solo_lane_preserves_wave_roster_and_requires_offline_access() {
             Err("not_offline_lobby")
         );
         g.set_offline_campaign_seed(211).unwrap();
-        assert!(g.set_offline_twin_solo_lane(3).is_err());
+        assert!(g.set_offline_twin_solo_lane(4).is_err());
         g.set_offline_twin_solo_lane(variant).unwrap();
         g.set_offline_opening_spawn_period(2 * HZ).unwrap();
         g.set_offline_opening_party_count(true).unwrap();

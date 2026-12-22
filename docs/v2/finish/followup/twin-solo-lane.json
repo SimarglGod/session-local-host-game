@@ -1,0 +1,669 @@
+{
+  "source_sha": "2d4ed6c71c4d819525098d58b5aa3c15e8f725af",
+  "run_id": 51078048313,
+  "rows": [
+    {
+      "variant": 1,
+      "role": "autocomplete",
+      "artifact_id": 17554083579,
+      "artifact_sha256": "2e2c93154d734dca71994eb72440d91df2d568810972ec6794651d48545120e1",
+      "base_wave": 2,
+      "base_phase": "lost",
+      "wave": 1,
+      "phase": "lost",
+      "tick": 2235,
+      "wave_ticks": [],
+      "objective_hp": [
+        500.0,
+        464.6
+      ],
+      "purchases": 0,
+      "hp": 0.0,
+      "score": {
+        "dealt": 580.0,
+        "defeated": 22,
+        "placed": 0,
+        "received": 113.79996371269226,
+        "rescues": 0
+      },
+      "levels": {}
+    },
+    {
+      "variant": 1,
+      "role": "context",
+      "artifact_id": 17554083579,
+      "artifact_sha256": "2e2c93154d734dca71994eb72440d91df2d568810972ec6794651d48545120e1",
+      "base_wave": 1,
+      "base_phase": "lost",
+      "wave": 14,
+      "phase": "lost",
+      "tick": 86010,
+      "wave_ticks": [
+        3552,
+        4032,
+        5312,
+        9664,
+        4352,
+        4064,
+        5824,
+        16480,
+        4768,
+        5216,
+        5376,
+        13664,
+        3542
+      ],
+      "objective_hp": [
+        0.0,
+        15.536853
+      ],
+      "purchases": 14,
+      "hp": 490.0,
+      "score": {
+        "absorbed": 1915.968397140503,
+        "dealt": 78032.15612220764,
+        "defeated": 1037,
+        "placed": 0,
+        "received": 2143.161355614662,
+        "rescues": 0
+      },
+      "levels": {
+        "common.boss.013": 1,
+        "common.shop.005": 2,
+        "common.shop.009": 5,
+        "common.shop.011": 1,
+        "common.shop.013": 2,
+        "common.shop.014": 1,
+        "common.shop.018": 1,
+        "common.shop.021": 1,
+        "common.shop.022": 1,
+        "context.boss.007": 1,
+        "context.boss.011": 1,
+        "context.wave.001": 1,
+        "context.wave.007": 1,
+        "context.wave.015": 1,
+        "context.wave.044": 1,
+        "context.wave.047": 1,
+        "context.wave.049": 1,
+        "context.wave.059": 1,
+        "context.wave.065": 1,
+        "context.wave.072": 1,
+        "context.wave.081": 1
+      }
+    },
+    {
+      "variant": 1,
+      "role": "compiler",
+      "artifact_id": 17554083579,
+      "artifact_sha256": "2e2c93154d734dca71994eb72440d91df2d568810972ec6794651d48545120e1",
+      "base_wave": 1,
+      "base_phase": "lost",
+      "wave": 1,
+      "phase": "lost",
+      "tick": 2927,
+      "wave_ticks": [],
+      "objective_hp": [
+        500.0,
+        403.2
+      ],
+      "purchases": 0,
+      "hp": 0.0,
+      "score": {
+        "dealt": 630.0000114440918,
+        "defeated": 21,
+        "placed": 0,
+        "received": 125.49997520446776,
+        "rescues": 0
+      },
+      "levels": {}
+    },
+    {
+      "variant": 1,
+      "role": "deployer",
+      "artifact_id": 17554083579,
+      "artifact_sha256": "2e2c93154d734dca71994eb72440d91df2d568810972ec6794651d48545120e1",
+      "base_wave": 1,
+      "base_phase": "lost",
+      "wave": 7,
+      "phase": "lost",
+      "tick": 25112,
+      "wave_ticks": [
+        3380,
+        4287,
+        5864,
+        2057,
+        4018,
+        4879
+      ],
+      "objective_hp": [
+        85.6221,
+        0.0
+      ],
+      "purchases": 5,
+      "hp": 310.9116,
+      "score": {
+        "dealt": 16100.237936019896,
+        "defeated": 349,
+        "placed": 65,
+        "received": 436.563104391098,
+        "rescues": 0
+      },
+      "levels": {
+        "common.boss.005": 1,
+        "common.shop.006": 1,
+        "common.shop.009": 1,
+        "common.shop.013": 1,
+        "common.shop.029": 1,
+        "common.shop.033": 1,
+        "deployer.wave.004": 1,
+        "deployer.wave.010": 1,
+        "deployer.wave.012": 1,
+        "deployer.wave.084": 1,
+        "deployer.wave.093": 1
+      }
+    },
+    {
+      "variant": 1,
+      "role": "orchestrator",
+      "artifact_id": 17554083579,
+      "artifact_sha256": "2e2c93154d734dca71994eb72440d91df2d568810972ec6794651d48545120e1",
+      "base_wave": 1,
+      "base_phase": "lost",
+      "wave": 2,
+      "phase": "lost",
+      "tick": 4480,
+      "wave_ticks": [
+        3491
+      ],
+      "objective_hp": [
+        433.60004,
+        443.00003
+      ],
+      "purchases": 1,
+      "hp": 0.0,
+      "score": {
+        "dealt": 1223.0,
+        "defeated": 43,
+        "placed": 12,
+        "received": 140.40005326271057,
+        "rescues": 0
+      },
+      "levels": {
+        "common.shop.009": 1,
+        "orchestrator.wave.035": 1
+      }
+    },
+    {
+      "variant": 1,
+      "role": "patcher",
+      "artifact_id": 17554083579,
+      "artifact_sha256": "2e2c93154d734dca71994eb72440d91df2d568810972ec6794651d48545120e1",
+      "base_wave": 1,
+      "base_phase": "lost",
+      "wave": 1,
+      "phase": "lost",
+      "tick": 2833,
+      "wave_ticks": [],
+      "objective_hp": [
+        500.0,
+        285.40005
+      ],
+      "purchases": 0,
+      "hp": 0.0,
+      "score": {
+        "dealt": 656.0900020599365,
+        "defeated": 23,
+        "healed": 60.0,
+        "placed": 0,
+        "received": 204.0299835205078,
+        "rescues": 0
+      },
+      "levels": {}
+    },
+    {
+      "variant": 1,
+      "role": "pusher",
+      "artifact_id": 17554083579,
+      "artifact_sha256": "2e2c93154d734dca71994eb72440d91df2d568810972ec6794651d48545120e1",
+      "base_wave": 1,
+      "base_phase": "lost",
+      "wave": 5,
+      "phase": "lost",
+      "tick": 23918,
+      "wave_ticks": [
+        3500,
+        4453,
+        5335,
+        7945
+      ],
+      "objective_hp": [
+        311.00015,
+        139.9371
+      ],
+      "purchases": 5,
+      "hp": 0.0,
+      "score": {
+        "absorbed": 2.0,
+        "dealt": 10519.97485909937,
+        "defeated": 212,
+        "placed": 0,
+        "received": 679.4806294441223,
+        "rescues": 0
+      },
+      "levels": {
+        "common.shop.005": 2,
+        "common.shop.014": 1,
+        "common.shop.018": 1,
+        "common.shop.033": 1,
+        "pusher.boss.015": 1,
+        "pusher.wave.028": 1,
+        "pusher.wave.029": 1,
+        "pusher.wave.074": 1
+      }
+    },
+    {
+      "variant": 1,
+      "role": "spammer",
+      "artifact_id": 17554083579,
+      "artifact_sha256": "2e2c93154d734dca71994eb72440d91df2d568810972ec6794651d48545120e1",
+      "base_wave": 1,
+      "base_phase": "lost",
+      "wave": 2,
+      "phase": "lost",
+      "tick": 6954,
+      "wave_ticks": [
+        3459
+      ],
+      "objective_hp": [
+        399.80008,
+        494.6
+      ],
+      "purchases": 1,
+      "hp": 0.0,
+      "score": {
+        "dealt": 1927.999994277954,
+        "defeated": 65,
+        "placed": 0,
+        "received": 138.8636336326599,
+        "rescues": 0
+      },
+      "levels": {
+        "common.shop.018": 1,
+        "common.wave.021": 1
+      }
+    },
+    {
+      "variant": 2,
+      "role": "autocomplete",
+      "artifact_id": 17555163940,
+      "artifact_sha256": "0aaed7436cf9a5ec0c797eb702b15d4c1e346e78d0d2d076bdd4945c5feb9b76",
+      "base_wave": 2,
+      "base_phase": "lost",
+      "wave": 31,
+      "phase": "lost",
+      "tick": 105990,
+      "wave_ticks": [
+        3315,
+        5002,
+        6091,
+        1643,
+        3758,
+        4861,
+        5710,
+        1527,
+        4396,
+        5255,
+        5991,
+        1530,
+        3464,
+        3958,
+        4903,
+        2272,
+        2484,
+        3144,
+        3660,
+        2079,
+        2964,
+        2944,
+        3390,
+        2628,
+        2516,
+        2842,
+        3674,
+        2032,
+        2555,
+        2641
+      ],
+      "objective_hp": [
+        700.0,
+        700.0
+      ],
+      "purchases": 28,
+      "hp": 0.0,
+      "score": {
+        "dealt": 550904.8182177544,
+        "defeated": 3653,
+        "placed": 0,
+        "received": 1384.1682980060575,
+        "rescues": 0
+      },
+      "levels": {
+        "autocomplete.boss.002": 1,
+        "autocomplete.boss.003": 1,
+        "autocomplete.boss.005": 1,
+        "autocomplete.boss.011": 1,
+        "autocomplete.boss.012": 1,
+        "autocomplete.boss.013": 1,
+        "autocomplete.wave.004": 1,
+        "autocomplete.wave.006": 1,
+        "autocomplete.wave.008": 1,
+        "autocomplete.wave.010": 1,
+        "autocomplete.wave.011": 1,
+        "autocomplete.wave.014": 1,
+        "autocomplete.wave.015": 1,
+        "autocomplete.wave.020": 1,
+        "autocomplete.wave.027": 1,
+        "autocomplete.wave.028": 1,
+        "autocomplete.wave.033": 1,
+        "autocomplete.wave.041": 1,
+        "autocomplete.wave.042": 1,
+        "autocomplete.wave.045": 1,
+        "autocomplete.wave.046": 1,
+        "autocomplete.wave.048": 2,
+        "autocomplete.wave.049": 1,
+        "autocomplete.wave.050": 1,
+        "autocomplete.wave.053": 1,
+        "autocomplete.wave.059": 2,
+        "autocomplete.wave.073": 1,
+        "common.boss.005": 1,
+        "common.shop.003": 2,
+        "common.shop.005": 2,
+        "common.shop.009": 3,
+        "common.shop.010": 1,
+        "common.shop.021": 17,
+        "common.shop.022": 3
+      }
+    },
+    {
+      "variant": 2,
+      "role": "context",
+      "artifact_id": 17555163940,
+      "artifact_sha256": "0aaed7436cf9a5ec0c797eb702b15d4c1e346e78d0d2d076bdd4945c5feb9b76",
+      "base_wave": 1,
+      "base_phase": "lost",
+      "wave": 8,
+      "phase": "lost",
+      "tick": 50540,
+      "wave_ticks": [
+        3712,
+        4960,
+        5952,
+        9664,
+        5568,
+        5024,
+        6656
+      ],
+      "objective_hp": [
+        302.23703,
+        0.0
+      ],
+      "purchases": 9,
+      "hp": 340.0,
+      "score": {
+        "absorbed": 1052.6604766845703,
+        "dealt": 30009.729956150055,
+        "defeated": 540,
+        "placed": 0,
+        "received": 1424.5155549049375,
+        "rescues": 0
+      },
+      "levels": {
+        "common.shop.005": 2,
+        "common.shop.009": 3,
+        "common.shop.011": 1,
+        "common.shop.013": 1,
+        "common.shop.014": 1,
+        "common.shop.018": 1,
+        "context.boss.011": 1,
+        "context.wave.044": 1,
+        "context.wave.047": 1,
+        "context.wave.059": 1,
+        "context.wave.065": 1,
+        "context.wave.072": 1,
+        "context.wave.081": 1
+      }
+    },
+    {
+      "variant": 2,
+      "role": "compiler",
+      "artifact_id": 17555163940,
+      "artifact_sha256": "0aaed7436cf9a5ec0c797eb702b15d4c1e346e78d0d2d076bdd4945c5feb9b76",
+      "base_wave": 1,
+      "base_phase": "lost",
+      "wave": 2,
+      "phase": "lost",
+      "tick": 8639,
+      "wave_ticks": [
+        3649
+      ],
+      "objective_hp": [
+        345.80014,
+        434.6
+      ],
+      "purchases": 1,
+      "hp": 0.0,
+      "score": {
+        "dealt": 2041.6250343322752,
+        "defeated": 66,
+        "placed": 0,
+        "received": 162.5000023841858,
+        "rescues": 0
+      },
+      "levels": {
+        "common.shop.018": 1,
+        "compiler.wave.061": 1
+      }
+    },
+    {
+      "variant": 2,
+      "role": "deployer",
+      "artifact_id": 17555163940,
+      "artifact_sha256": "0aaed7436cf9a5ec0c797eb702b15d4c1e346e78d0d2d076bdd4945c5feb9b76",
+      "base_wave": 1,
+      "base_phase": "lost",
+      "wave": 14,
+      "phase": "practice",
+      "tick": 458253,
+      "wave_ticks": [
+        3537,
+        5163,
+        6289,
+        4265,
+        4931,
+        5362,
+        6950,
+        2936,
+        6186,
+        6807,
+        7592,
+        1638,
+        5758
+      ],
+      "objective_hp": [
+        132.14243,
+        23.265312
+      ],
+      "purchases": 11,
+      "hp": 490.0,
+      "score": {
+        "dealt": 75803.835750103,
+        "defeated": 1068,
+        "placed": 132,
+        "received": 613.3645827770233,
+        "rescues": 0
+      },
+      "levels": {
+        "common.boss.013": 1,
+        "common.shop.005": 1,
+        "common.shop.013": 1,
+        "common.shop.021": 4,
+        "common.shop.022": 2,
+        "common.shop.023": 2,
+        "common.shop.033": 1,
+        "deployer.boss.004": 1,
+        "deployer.boss.015": 1,
+        "deployer.wave.009": 4,
+        "deployer.wave.011": 1,
+        "deployer.wave.084": 1,
+        "deployer.wave.086": 1,
+        "deployer.wave.089": 1,
+        "deployer.wave.098": 1,
+        "deployer.wave.105": 1
+      }
+    },
+    {
+      "variant": 2,
+      "role": "orchestrator",
+      "artifact_id": 17555163940,
+      "artifact_sha256": "0aaed7436cf9a5ec0c797eb702b15d4c1e346e78d0d2d076bdd4945c5feb9b76",
+      "base_wave": 1,
+      "base_phase": "lost",
+      "wave": 5,
+      "phase": "lost",
+      "tick": 20800,
+      "wave_ticks": [
+        3589,
+        5459,
+        6462,
+        2211
+      ],
+      "objective_hp": [
+        454.40002,
+        339.8771
+      ],
+      "purchases": 3,
+      "hp": 0.0,
+      "score": {
+        "dealt": 9861.13695526123,
+        "defeated": 187,
+        "placed": 51,
+        "received": 433.78070855140686,
+        "rescues": 0
+      },
+      "levels": {
+        "common.shop.005": 1,
+        "common.shop.009": 2,
+        "orchestrator.boss.013": 1,
+        "orchestrator.wave.035": 1,
+        "orchestrator.wave.036": 1,
+        "orchestrator.wave.074": 1
+      }
+    },
+    {
+      "variant": 2,
+      "role": "patcher",
+      "artifact_id": 17555163940,
+      "artifact_sha256": "0aaed7436cf9a5ec0c797eb702b15d4c1e346e78d0d2d076bdd4945c5feb9b76",
+      "base_wave": 1,
+      "base_phase": "lost",
+      "wave": 2,
+      "phase": "lost",
+      "tick": 8673,
+      "wave_ticks": [
+        3960
+      ],
+      "objective_hp": [
+        81.58176,
+        391.70004
+      ],
+      "purchases": 1,
+      "hp": 0.0,
+      "score": {
+        "dealt": 2122.9036071300507,
+        "defeated": 81,
+        "healed": 167.57901000976562,
+        "placed": 0,
+        "received": 505.0416052341461,
+        "rescues": 0
+      },
+      "levels": {
+        "common.shop.013": 1,
+        "patcher.wave.053": 1
+      }
+    },
+    {
+      "variant": 2,
+      "role": "pusher",
+      "artifact_id": 17555163940,
+      "artifact_sha256": "0aaed7436cf9a5ec0c797eb702b15d4c1e346e78d0d2d076bdd4945c5feb9b76",
+      "base_wave": 1,
+      "base_phase": "lost",
+      "wave": 6,
+      "phase": "lost",
+      "tick": 30256,
+      "wave_ticks": [
+        3856,
+        5803,
+        6411,
+        6606,
+        5171
+      ],
+      "objective_hp": [
+        209.22221,
+        290.72324
+      ],
+      "purchases": 6,
+      "hp": 0.0,
+      "score": {
+        "absorbed": 22.0,
+        "dealt": 12665.762527541256,
+        "defeated": 268,
+        "placed": 0,
+        "received": 868.8947920799255,
+        "rescues": 0
+      },
+      "levels": {
+        "common.shop.005": 2,
+        "common.shop.014": 1,
+        "common.shop.018": 1,
+        "common.shop.029": 1,
+        "common.shop.033": 1,
+        "pusher.boss.015": 1,
+        "pusher.wave.028": 1,
+        "pusher.wave.029": 2,
+        "pusher.wave.074": 1
+      }
+    },
+    {
+      "variant": 2,
+      "role": "spammer",
+      "artifact_id": 17555163940,
+      "artifact_sha256": "0aaed7436cf9a5ec0c797eb702b15d4c1e346e78d0d2d076bdd4945c5feb9b76",
+      "base_wave": 1,
+      "base_phase": "lost",
+      "wave": 2,
+      "phase": "lost",
+      "tick": 8523,
+      "wave_ticks": [
+        3657
+      ],
+      "objective_hp": [
+        440.60007,
+        494.6
+      ],
+      "purchases": 1,
+      "hp": 0.0,
+      "score": {
+        "dealt": 2220.999994277954,
+        "defeated": 76,
+        "placed": 0,
+        "received": 129.1818118095398,
+        "rescues": 0
+      },
+      "levels": {
+        "common.shop.018": 1,
+        "common.wave.021": 1
+      }
+    }
+  ]
+}

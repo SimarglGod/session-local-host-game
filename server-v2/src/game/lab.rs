@@ -82,7 +82,7 @@ impl Game {
         if !self.offline_calibration || self.phase != "lobby" {
             return Err("not_offline_lobby");
         }
-        if variant > 2 {
+        if variant > 3 {
             return Err("invalid_variant");
         }
         self.offline_twin_solo_lane = variant;
