@@ -350,6 +350,8 @@ struct ExamTrace {
     levels: Option<Value>,
     army_experience: Option<Value>,
     fixed_health: Option<Value>,
+    mutation_intervention: Option<Value>,
+    condition_samples: Vec<Value>,
 }
 
 impl ExamTrace {
@@ -388,6 +390,15 @@ impl ExamTrace {
             }
         });
         self.army_experience = g.offline_exam_army_experience(mode);
+        if std::env::var_os("SESSION_AUDIT_EXAM_DISABLE_MUTATION_BROADENING").is_some() {
+            self.mutation_intervention = Some(
+                g.offline_exam_disable_mutation_broadening()
+                    .expect("mutation control requires an offline exam opening"),
+            );
+        }
+        if let Some(sample) = g.offline_exam_conditions() {
+            self.condition_samples.push(sample);
+        }
         g.start_offline_combat_trace();
     }
 
@@ -472,7 +483,8 @@ impl ExamTrace {
         Some(json!({"boss":boss,"opening_sample_hp":self.opening_hp,
             "opening_tick":self.opened_at,"cast_events":self.casts,"per_second":windows,
             "army_experience":self.army_experience,
-            "fixed_health":self.fixed_health,
+            "fixed_health":self.fixed_health,"mutation_intervention":self.mutation_intervention,
+            "condition_samples":self.condition_samples,
             "dropped_rows":self.drops,"talents":self.levels,"by_attack":damage,
             "building_by_profile":structures}))
     }
@@ -896,6 +908,13 @@ fn campaign(
             trace.sample(&g.snapshot());
         }
         if trace.boss.is_some() {
+            if g.tick % HZ == 0
+                && let Some(sample) = g.offline_exam_conditions()
+                && trace.condition_samples.last().and_then(|v| v["tick"].as_u64())
+                    != Some(g.tick as u64)
+            {
+                trace.condition_samples.push(sample);
+            }
             let (dropped, rows) = g.drain_offline_combat_trace();
             trace.collect(dropped, rows);
         }

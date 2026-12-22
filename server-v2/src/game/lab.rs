@@ -96,6 +96,40 @@ impl Game {
         }))
     }
 
+    /// Remove only the naturally learned mutation broadening legend at
+    /// exam opening, for a paired offline comparison. No network command.
+    pub fn offline_exam_disable_mutation_broadening(&mut self) -> Option<Value> {
+        if !self.offline_calibration
+            || self.mode != Mode::Campaign
+            || self.phase != "practice"
+            || self.wave != 36
+            || self.tick != self.wave_start
+        {
+            return None;
+        }
+        let p = self.players.values_mut().find(|p| p.class == Some(7))?;
+        let key = "patcher.boss.014";
+        let natural = p.level(key);
+        p.levels.remove(key);
+        p.refresh_build();
+        Some(json!({"player":p.id,"key":key,"natural_level":natural,"active_level":0}))
+    }
+
+    /// Sample hidden damage factors for the offline audit without affecting
+    /// the world, RNG or packet format.
+    pub fn offline_exam_conditions(&self) -> Option<Value> {
+        if !self.offline_calibration || self.wave != 36 {
+            return None;
+        }
+        let e = self.enemies.iter().find(|e| e.art == "chistoe_zlo")?;
+        Some(json!({
+            "tick":self.tick,"hp":e.hp,"mutations":e.condition.mutations,
+            "broad":e.condition.broad,"incoming":e.condition.incoming(self.tick),
+            "armor_factor":e.condition.armor(self.tick),
+            "exposed":e.status.exposed,"resonance":e.status.resonance,
+        }))
+    }
+
     /// Change one effect for a counterfactual at the beginning of the offline
     /// final exam. This is never decoded as a client command.
     pub fn offline_exam_army_experience(&mut self, mode: &str) -> Option<Value> {
