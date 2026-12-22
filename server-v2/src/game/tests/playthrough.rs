@@ -195,10 +195,15 @@ fn campaign_matrix() {
 
 #[test]
 fn offline_campaign_seed_replays_opening_without_touching_live_rules() {
-    fn opening(seed: Option<u64>) -> Value {
+    fn opening(seed: Option<u64>, live_rules: bool) -> Value {
         let mut g = Game::default();
         if let Some(seed) = seed {
             g.set_offline_campaign_seed(seed).unwrap();
+            if live_rules {
+                g.set_offline_opening_party_count(true).unwrap();
+                g.set_offline_party_count_all(true).unwrap();
+                g.set_offline_opening_spawn_period(2 * HZ).unwrap();
+            }
         }
         g.join(1).unwrap();
         g.command(
@@ -224,10 +229,14 @@ fn offline_campaign_seed_replays_opening_without_touching_live_rules() {
         assert_eq!(g.set_offline_campaign_seed(919), Err("in_progress"));
         g.snapshot()["enemies"].clone()
     }
-    let live = opening(None);
+    let live = opening(None, true);
     assert!(!live.as_array().unwrap().is_empty());
-    assert_eq!(live, opening(Some(211)));
-    let alternate = opening(Some(307));
+    assert_eq!(live, opening(Some(211), true));
+    let alternate = opening(Some(307), true);
     assert_ne!(alternate, live);
-    assert_eq!(alternate, opening(Some(307)));
+    assert_eq!(alternate, opening(Some(307), true));
+    // The historical offline setting remains reproducible independently.
+    let historical = opening(Some(211), false);
+    assert_eq!(historical, opening(Some(211), false));
+    assert_ne!(historical, live);
 }

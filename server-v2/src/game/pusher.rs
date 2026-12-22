@@ -157,9 +157,22 @@ pub(super) struct Rift {
     parts: Vec<Disk>,
     size: f32,
     owner: u32,
+    // Absolute authoritative tick at which a critical zone may hurt allies.
+    // The warning survives geometry rebuilds; geometry and hostile DPS do not
+    // depend on this deadline.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    danger_at: Option<u32>,
 }
 impl Rift {
     fn insert(list: &mut Vec<Self>, disk: Disk, owner: u32) {
+        Self::insert_with_danger(list, disk, owner, None);
+    }
+    fn insert_with_danger(
+        list: &mut Vec<Self>,
+        disk: Disk,
+        owner: u32,
+        mut danger_at: Option<u32>,
+    ) {
         let mut parts = vec![disk];
         list.retain(|other| {
             if other
@@ -168,6 +181,9 @@ impl Rift {
                 .any(|b| b.contains(disk.x, disk.y, disk.r))
             {
                 parts.extend_from_slice(&other.parts);
+                if let Some(at) = other.danger_at {
+                    danger_at = Some(danger_at.map_or(at, |old| old.min(at)));
+                }
                 false
             } else {
                 true
@@ -190,7 +206,18 @@ impl Rift {
             parts: unique,
             size,
             owner,
+            danger_at,
         });
+    }
+    fn update_danger(&mut self, now: u32, critical_area: f32) -> bool {
+        if self.size < critical_area {
+            self.danger_at = None;
+            false
+        } else {
+            // A sudden jump over the warning threshold must still be visible
+            // for half a second before it becomes harmful to the team.
+            now >= *self.danger_at.get_or_insert(now.saturating_add(HZ / 2))
+        }
     }
     fn contains(&self, x: f32, y: f32, r: f32) -> bool {
         self.parts.iter().any(|d| d.contains(x, y, r))
@@ -243,6 +270,7 @@ impl Rift {
                 parts,
                 size,
                 owner: self.owner,
+                danger_at: self.danger_at,
             });
         }
     }
@@ -1059,15 +1087,15 @@ impl Game {
             for old in std::mem::take(&mut f.rifts) {
                 for mut disk in old.parts {
                     disk.r *= 1.1_f32.sqrt();
-                    Rift::insert(&mut f.rifts, disk, old.owner);
+                    Rift::insert_with_danger(&mut f.rifts, disk, old.owner, old.danger_at);
                 }
             }
         }
         f.critical = 64. * (1. + 0.25 * p.skill(25) as f32) * (1. - 0.25 * p.skill(80) as f32);
         let mut danger = vec![];
-        for field in std::mem::take(&mut f.rifts) {
+        for mut field in std::mem::take(&mut f.rifts) {
             let damage = p.rift_power(field.size) / HZ as f32;
-            let critical = field.size >= f.critical;
+            let critical = field.update_danger(now, f.critical);
             for e in &mut self.enemies {
                 if !pusher_hostile(e, now) {
                     if e.hp > 0. && critical && field.contains(e.x, e.y, e.r) {
@@ -1134,6 +1162,13 @@ impl Game {
                     * (1. + p.skill(22) as f32)
                     * (1. + 2. * p.skill(81) as f32),
             );
+        }
+        // A split or erosion below the threshold invalidates an old warning.
+        // Do not start a new deadline here; the next real damage pass does it.
+        for rift in &mut f.rifts {
+            if rift.size < f.critical {
+                rift.danger_at = None;
+            }
         }
         for e in &mut self.enemies {
             e.status.resonance = if pusher_hostile(e, now) && f.resonance.contains_key(&e.id) {
@@ -1660,7 +1695,7 @@ mod tests {
             assert!(!g.field.resonance.contains_key(&far));
         }
 
-        for (learned, size) in [(false, 70.), (true, 70.), (true, 84.)] {
+        for (learned, size) in [(false, 90.), (true, 70.), (true, 100.)] {
             let mut g = crate::game::tests::room("campus", Mode::Sandbox, 7);
             g.enemies.clear();
             g.map.rects.clear();
@@ -1680,7 +1715,19 @@ mod tests {
             g.tick = 1;
             g.pusher();
             assert_eq!(g.field.critical, if learned { 80. } else { 64. });
-            assert_eq!(g.players[&7].hp < hp, !learned || size >= 80.);
+            assert_eq!(g.players[&7].hp, hp);
+            assert_eq!(
+                g.field.rifts[0].danger_at,
+                (!learned || size >= 80.).then_some(1 + HZ / 2)
+            );
+            for t in 2..=1 + HZ / 2 {
+                g.tick = t;
+                g.pusher();
+                assert_eq!(
+                    g.players[&7].hp < hp,
+                    t == 1 + HZ / 2 && (!learned || size >= 80.)
+                );
+            }
         }
     }
 
@@ -2704,14 +2751,23 @@ mod tests {
                 Disk {
                     x: p.x,
                     y: p.y,
-                    r: 100. * 50_f32.sqrt(),
+                    r: 100. * 60_f32.sqrt(),
                 },
                 7,
             );
             g.tick = 1;
             g.pusher();
             assert_eq!(g.field.critical, if learned { 48. } else { 64. });
-            assert_eq!(g.players[&7].hp < hp, learned);
+            assert_eq!(g.players[&7].hp, hp);
+            assert_eq!(
+                g.field.rifts[0].danger_at,
+                learned.then_some(1 + HZ / 2)
+            );
+            for t in 2..=1 + HZ / 2 {
+                g.tick = t;
+                g.pusher();
+                assert_eq!(g.players[&7].hp < hp, learned && t == 1 + HZ / 2);
+            }
         }
         for learned in [false, true] {
             let mut g = crate::game::tests::room("campus", Mode::Sandbox, 7);
@@ -3514,7 +3570,7 @@ mod tests {
 
     #[test]
     fn rift_thresholds_spare_allies_until_critical_and_only_hit_critical_objectives() {
-        for radius in [599., 600., 799., 800., 801.] {
+        for radius in [599., 600., 799., 800., 801., 900., 1000.] {
             let mut g = crate::game::tests::room("complex", Mode::Sandbox, 7);
             let owner = 7;
             let [x, y] = g.center();
@@ -3534,6 +3590,10 @@ mod tests {
             for offset in [-105., 105.] {
                 g.spawn_profile(index, [x + offset, y]);
             }
+            for e in &mut g.enemies {
+                e.hp = 10000.;
+                e.max_hp = 10000.;
+            }
             g.enemies[0].signal.until = HZ;
             let ally_hp = g.enemies[0].hp;
             let hostile_hp = g.enemies[1].hp;
@@ -3548,16 +3608,32 @@ mod tests {
             g.pusher();
             let near = |actual: f32, expected: f32| {
                 assert!(
-                    (actual - expected).abs() < 0.0001,
+                    (actual - expected).abs() < 0.001,
                     "R{radius}: actual {actual}, expected {expected}"
                 )
             };
+            // Hostiles take the same immediate damage; all allies are safe.
             near(hostile_hp - g.enemies[1].hp, damage);
-            let danger = if radius >= 800. { 1. } else { 0. };
+            for t in 2..=HZ / 2 {
+                g.tick = t;
+                g.pusher();
+                near(ally_hp - g.enemies[0].hp, 0.);
+                near(base - g.objectives[0].hp, 0.);
+                for (i, id) in [owner, 1].into_iter().enumerate() {
+                    near(before_team[i] - g.players[&id].hp, 0.);
+                }
+            }
+            assert!(g.drain_offline_objective_trace().is_empty());
+            let area = g.field.rifts[0].size;
+            let damage = g.players[&owner].rift_power(area) / HZ as f32;
+            let danger = if area >= 64. { 1. } else { 0. };
+            assert_eq!(danger > 0., radius >= 900.);
+            g.tick = 1 + HZ / 2;
+            g.pusher();
             near(ally_hp - g.enemies[0].hp, damage * 0.2 * danger);
             near(base - g.objectives[0].hp, damage * 0.1 * danger);
             let rows = g.drain_offline_objective_trace();
-            assert_eq!(rows.len(), usize::from(radius >= 800.));
+            assert_eq!(rows.len(), usize::from(danger > 0.));
             if let Some(row) = rows.first() {
                 assert_eq!(row["source"], "pusher");
                 assert_eq!(row["owner"], owner);
@@ -3573,6 +3649,108 @@ mod tests {
                     damage * 0.2 * danger * 100. / (100. + p.armor()),
                 );
             }
+        }
+    }
+
+    #[test]
+    fn rift_warning_deadline_survives_merge_growth_and_split() {
+        let mut g = crate::game::tests::room("campus", Mode::Sandbox, 7);
+        g.enemies.clear();
+        g.map.rects.clear();
+        g.lab_level(1, 7, "pusher.boss.005", 1, false).unwrap();
+        let disk = Disk {
+            x: 1800.,
+            y: 2050.,
+            r: 1000.,
+        };
+        Rift::insert(&mut g.field.rifts, disk, 7);
+        g.tick = HZ - 1;
+        g.pusher();
+        let deadline = HZ - 1 + HZ / 2;
+        assert_eq!(g.field.rifts[0].danger_at, Some(deadline));
+        g.tick = HZ;
+        g.pusher(); // the legendary growth rebuilds the geometry here
+        assert_eq!(g.field.rifts[0].danger_at, Some(deadline));
+        Rift::insert(
+            &mut g.field.rifts,
+            Disk {
+                x: 1900.,
+                ..disk
+            },
+            7,
+        );
+        assert_eq!(g.field.rifts[0].danger_at, Some(deadline));
+        let p = g.players.get_mut(&7).unwrap();
+        (p.x, p.y) = (1800., 2050.);
+        let hp = p.hp;
+        for t in HZ + 1..=deadline {
+            g.tick = t;
+            g.pusher();
+            assert_eq!(g.players[&7].hp < hp, t == deadline);
+        }
+        // Erosion can divide a union. Each resulting component inherits
+        // the announced deadline until it drops below the threshold.
+        let mut parts = Vec::new();
+        for x in [0., 100.] {
+            Rift::insert(&mut parts, Disk { x, y: 0., r: 100. }, 7);
+        }
+        parts[0].update_danger(1, 1.);
+        for _ in 0..110 {
+            for old in std::mem::take(&mut parts) {
+                old.decay(&mut parts, 2.);
+            }
+        }
+        assert_eq!(parts.len(), 2);
+        for field in &mut parts {
+            assert_eq!(field.danger_at, Some(1 + HZ / 2));
+            assert!(!field.update_danger(120, 64.));
+            assert_eq!(field.danger_at, None);
+        }
+        // Re-forming a critical region must announce a new deadline.
+        Rift::insert(&mut parts, Disk { x: 0., y: 0., r: 1000. }, 7);
+        assert!(!parts[0].update_danger(121, 64.));
+        assert_eq!(parts[0].danger_at, Some(121 + HZ / 2));
+    }
+
+    #[test]
+    fn rift_warning_exports_actual_pending_and_active_snapshots() {
+        let mut g = crate::game::tests::room("campus", Mode::Sandbox, 7);
+        g.enemies.clear();
+        g.map.rects.clear();
+        let p = g.players.get_mut(&7).unwrap();
+        p.spawn([2430., 2050.]);
+        p.protection.immune_until = 0;
+        let hp = p.hp;
+        Rift::insert(
+            &mut g.field.rifts,
+            Disk {
+                x: 1800.,
+                y: 2050.,
+                r: 1000.,
+            },
+            7,
+        );
+        let mut frames = vec![g.welcome(7)];
+        frames[0]["card"] = json!({"id":"pusher.wave.025","name":"Стабильность","effect":"Порог разрыва","before":64,"after":80,"rarity":"R"});
+        for t in 1..=1 + HZ / 2 {
+            g.tick = t;
+            g.pusher();
+            if t == 1 || t == 1 + HZ / 2 {
+                let p = g.players.get_mut(&7).unwrap();
+                assert_eq!(p.hp < hp, t == 1 + HZ / 2);
+                p.read_gauges(t);
+                let mut snap = g.snapshot();
+                assert_eq!(snap["field"]["rifts"][0]["danger_at"], 1 + HZ / 2);
+                snap["replay_label"] = json!(if t == 1 { "warning" } else { "active" });
+                frames.push(snap);
+            }
+        }
+        if let Some(dir) = std::env::var_os("FINISH_EVIDENCE") {
+            std::fs::write(
+                std::path::PathBuf::from(dir).join("rift-warning-replay.json"),
+                serde_json::to_string_pretty(&frames).unwrap() + "\n",
+            )
+            .unwrap();
         }
     }
 

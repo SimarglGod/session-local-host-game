@@ -149,9 +149,10 @@ const Gauges=(()=>{
         const directions=1+(p.levels?.['autocomplete.wave.001']||0)+3*(p.levels?.['autocomplete.wave.003']||0)+(p.levels?.['autocomplete.wave.011']||0);
         foot='↗ '+directions+'   •   Дроны '+s.field.drones.length+(p.levels?.['autocomplete.wave.009']?'   •   Буфер '+(g.aux>s.tick?secs(g.aux):'✓'):'')+'   •   '+(loading||'Заряжено');
       }else if(c===6){
-        const size=s.field.rifts.reduce((a,r)=>Math.max(a,r.size),0),cap=s.field.critical||64;
+        const biggest=s.field.rifts.reduce((a,r)=>!a||r.size>a.size?r:a,null),size=biggest?.size||0,cap=s.field.critical||64;
+        const pending=size>=cap && biggest?.danger_at>s.tick;
         badge('Волны   •   Резонанс '+(k.threshold||8),stock());
-        foot=(p.boost_until>s.tick?'Инерция':'Разрыв')+'   •   '+(size>=cap?'⚠ Критический':size>=36?'⚠ Опасность':'Площадь')+' '+Math.round(100*size/cap)+'%   •   '+(loading||'Готово');
+        foot=(p.boost_until>s.tick?'Инерция':'Разрыв')+'   •   '+(pending?'⚠ Урон через '+secs(biggest.danger_at):size>=cap?'⚠ Критический':size>=36?'⚠ Опасность':'Площадь')+' '+Math.round(100*size/cap)+'%   •   '+(loading||'Готово');
       }else{
         const units=s.field.units.filter(u=>u.owner===p.id),fixed=units.filter(u=>!u.until);
         const count=fixed.length,limit=k.slots||(c===3?5:8);

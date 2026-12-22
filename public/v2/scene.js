@@ -137,6 +137,7 @@ const Scene = (() => {
   function drawField(s,me,low,hz){
     const f=s.field;
     for(const zone of f.rifts){
+      const pending=zone.danger_at!=null && s.tick<zone.danger_at;
       const edge=zone.size>=(f.critical||64)?'#ff5367':zone.size>=36?'#ffd36a':'#48dccf';
       for(const d of zone.parts)sprite('disc',d.x,d.y,d.r*128/62,'#191a28',1);
       for(const d of zone.parts){
@@ -145,7 +146,8 @@ const Scene = (() => {
           const a=i*2*Math.PI/n;
           const x=d.x+Math.cos(a)*d.r,y=d.y+Math.sin(a)*d.r;
           if(zone.parts.some(p=>p!==d && Math.hypot(x-p.x,y-p.y)<p.r))continue;
-          R.spr(A.sprites.white,x,y,Math.PI*2*d.r/n+1,3,a+Math.PI/2,R.col(edge),1,0);
+          // Dashed red announces harm; solid red means the grace has elapsed.
+          if(!pending || i%4<2)R.spr(A.sprites.white,x,y,Math.PI*2*d.r/n+1,3,a+Math.PI/2,R.col(edge),1,0);
           if(i%(n/4)===0)segment(d.x,d.y,x,y,1.8,edge,0.42);
         }
       }
