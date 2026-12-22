@@ -1279,6 +1279,129 @@ fn relay_reissues_two_nearby_hostile_rounds_without_replacing_originals() {
 }
 
 #[test]
+fn restored_profiles_webgl_replay_uses_actual_server_casts() {
+    fn scene(key: &str) -> Game {
+        let mut g = lab(key);
+        g.map.rects.clear();
+        g.enemies[0].x = 1800.;
+        g.enemies[0].y = 2050.;
+        g.enemies[0].speed = 0.;
+        g.players.get_mut(&1).unwrap().spawn([2160., 2050.]);
+        g.scenario.as_mut().unwrap().attack = Some(0);
+        g
+    }
+    let mut frames = vec![scene("impulse").welcome(1)];
+    let mut cases = vec![];
+    let mut capture = |g: &Game, key: &str, label: &str, cue: &str| {
+        assert!(g.enemies.iter().any(|e| e.art == key));
+        match cue {
+            "bullet" => assert!(g.bullets.iter().any(|b| b.kind == "hostile")),
+            "spectral" => assert!(g.enemies[0].spectral),
+            "shield" => assert!(g.enemies.iter().any(|e| e.protection.shield > 0.)),
+            "threat" => assert!(g.threats.iter().any(|t| t.active > g.tick)),
+            line => assert!(g.field.lines.iter().any(|l| l.kind == line && l.until > g.tick)),
+        }
+        let mut snap = g.snapshot();
+        snap["replay_label"] = json!(label);
+        frames.push(snap);
+        cases.push(json!({"key":key,"label":label,"cue":cue,"tick":g.tick}));
+    };
+    for key in ["impulse", "harmonic", "whitenoise", "function"] {
+        let mut g = scene(key);
+        g.tick = 1;
+        g.act_mobs();
+        capture(&g, key, key, "bullet");
+    }
+    let mut g = scene("phantom");
+    g.tick = 1;
+    g.act_mobs();
+    capture(&g, "phantom", "phantom-ghost", "spectral");
+    g.tick = 1 + (2.6 * HZ as f32).ceil() as u32;
+    g.act_mobs();
+    capture(&g, "phantom", "phantom-solid", "bullet");
+    for (key, cue) in [
+        ("filter", "dsp_filter"),
+        ("relay", "dsp_relay"),
+        ("amplifier", "dsp_amplifier_link"),
+        ("parasite", "dsp_parasite"),
+        ("scheduler", "scheduler_link"),
+    ] {
+        let mut g = scene(key);
+        spawn_named(&mut g, "nudp", [1850., 2050.]);
+        // The relay needs an actual hostile round from a different owner.
+        if key == "relay" {
+            g.bullets.push(Bullet {
+                id: 10000,
+                owner: g.enemies[1].id,
+                kind: "hostile",
+                x: 1810.,
+                y: 2050.,
+                r: 5.,
+                vx: 200.,
+                vy: 0.,
+                expires: 100,
+                ignore: None,
+                flight: spam::Flight {
+                    power: 10.,
+                    ..Default::default()
+                },
+            });
+        }
+        g.tick = 1;
+        g.act_mobs();
+        capture(&g, key, key, cue);
+    }
+    let mut g = scene("admin");
+    g.tick = 1;
+    g.act_mobs();
+    g.tick = 2;
+    g.act_mobs();
+    assert!(g.enemies.iter().any(|e| e.art == "dspmodule"));
+    capture(&g, "admin", "admin-module", "shield");
+    let mut g = scene("observer");
+    for t in 1..=6 * HZ {
+        g.tick = t;
+        g.field.lines.clear();
+        g.act_mobs();
+    }
+    capture(&g, "observer", "observer-beam", "dsp_observer_ray");
+    let mut g = scene("distribution");
+    g.tick = 1;
+    g.act_mobs();
+    capture(&g, "distribution", "distribution", "threat");
+    let mut g = scene("recursion");
+    g.tick = 1;
+    g.act_mobs();
+    for t in 2..=1 + (0.7 * HZ as f32).ceil() as u32 {
+        g.tick = t;
+        g.projectiles();
+    }
+    assert!(g.bullets.iter().any(|b| b.flight.generation == 1));
+    capture(&g, "recursion", "recursion-branch", "bullet");
+    let mut g = scene("memleak");
+    g.tick = 1;
+    g.act_mobs();
+    g.tick = 1 + 3 * HZ / 2;
+    g.act_mobs();
+    capture(&g, "memleak", "memleak-puddle", "threat");
+    let mut g = scene("techz");
+    let dev = &g.objectives[0];
+    g.enemies[0].x = dev.x + dev.r + g.enemies[0].r;
+    g.enemies[0].y = dev.y;
+    g.tick = 1;
+    g.act_mobs();
+    capture(&g, "techz", "technical-assignment", "techz_attached");
+    let mut g = scene("singularity");
+    g.tick = 1;
+    g.act_mobs();
+    capture(&g, "singularity", "singularity-pull", "singularity_pull");
+    g.tick = 1 + (1.4 * HZ as f32).ceil() as u32;
+    g.act_mobs();
+    capture(&g, "singularity", "singularity-warning", "threat");
+    evidence("restored-profiles-replay.json", json!({"cases":cases,"replay":frames}));
+}
+
+#[test]
 fn roster_in_sandbox() {
     let mut g = room("campus", Mode::Sandbox, 2);
     assert_eq!(g.command(2, g.session, case("many")), Err("host_only"));

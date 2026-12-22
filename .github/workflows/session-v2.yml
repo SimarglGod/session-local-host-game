@@ -77,6 +77,12 @@ jobs:
       - run: node tests/finish-imaginary.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - run: node tests/finish-homework-visual.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - run: node tests/finish-network-visual.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+      - name: Confirm restored opponents and effects in the shipped replay renderer
+        run: |
+          New-Item -ItemType Directory -Force tests/_browser/restored
+          $env:SESSION_RESTORED_REPLAY = (Resolve-Path tests/_browser/finish-rust/restored-profiles-replay.json).Path
+          node tests/finish-restored-visual.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+
       - name: Verify the shipped rescue HUD with actual game snapshots
         run: |
           New-Item -ItemType Directory -Force tests/_browser/rescue-hud
@@ -119,6 +125,8 @@ jobs:
             tests/_browser/network/nrouter.png
             tests/_browser/network/nfirewall.png
             tests/_browser/network/ndhcp.png
+            tests/_browser/restored/
+            tests/_browser/finish-rust/restored-profiles-replay.json
             tests/_browser/finish-rust/teacher-projectile-cover.json
             tests/_browser/finish-rust/teacher-movement-phases.json
             tests/_browser/finish-rust/teacher-zone-behind-cover.json

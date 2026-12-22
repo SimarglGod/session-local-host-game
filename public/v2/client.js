@@ -454,6 +454,10 @@ async function showReplay(){
   const [welcome,...snapshots]=await (await fetch('replay.json')).json();
   await setup(welcome);
   $('replay').hidden=false;
+  const frame=$('frame');
+  if(snapshots.length!==frame.options.length || snapshots.some(s=>s.replay_label)){
+    frame.replaceChildren(...snapshots.map((s,i)=>new Option(s.replay_label||'Кадр '+(i+1),String(i))));
+  }
   $('frame').onchange=()=>update(snapshots[$('frame').selectedIndex]);
   $('frame').onchange();
   $('card').textContent=config.card.name;
