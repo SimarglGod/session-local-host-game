@@ -31,11 +31,18 @@ fs.mkdirSync(out,{recursive:true});
       r.spr=function(sprite,x,y,w,h,angle,color,alpha,...rest){
         if(state&&(color===pulse||color===link)){
           const key=color===pulse?'pulse':'link';
-          if(!homeworkPaint[key])homeworkPaint[key]={
-            tick:state.tick,x,y,w,h,alpha,kind:color===pulse?'ring':'segment',
-            sprite:color===pulse?sprite===G.atlas.sprites.ring:sprite===G.atlas.sprites.white,
-            live:state.field.lines.filter(l=>l.kind==='homework_'+key).length,
-          };
+          if(!homeworkPaint[key]){
+            const lines=state.field.lines.filter(l=>l.kind==='homework_'+key);
+            homeworkPaint[key]={
+              tick:state.tick,x,y,w,h,alpha,kind:color===pulse?'ring':'segment',
+              sprite:color===pulse?sprite===G.atlas.sprites.ring:sprite===G.atlas.sprites.white,
+              live:lines.length,until:Math.max(...lines.map(l=>l.until)),
+            };
+            if(homeworkPaint.pulse&&homeworkPaint.link){
+              // Freeze the captured draw, without waiting for another driver round trip.
+              queueMicrotask(()=>command('pause',{value:true}));
+            }
+          }
         }
         return original.call(this,sprite,x,y,w,h,angle,color,alpha,...rest);
       };
@@ -51,7 +58,6 @@ fs.mkdirSync(out,{recursive:true});
     }));
     assert.deepEqual(early,{enemyCount:2,lines:0,painted:0});
     await page.waitForFunction(()=>homeworkPaint.pulse&&homeworkPaint.link);
-    await page.evaluate(()=>command('pause',{value:true}));
     await page.waitForFunction(()=>state.paused);
     await page.screenshot({path:join(out,'pulse.png')});
     const paint=await page.evaluate(()=>({...homeworkPaint,mode:G.render.mode}));
@@ -62,8 +68,8 @@ fs.mkdirSync(out,{recursive:true});
     assert.ok(paint.link.w>10&&paint.link.h===3&&paint.link.alpha>0);
     assert.equal(paint.pulse.live,2);
     assert.equal(paint.link.live,2);
-    const pulseUntil=await page.evaluate(()=>Math.max(...state.field.lines
-      .filter(l=>l.kind==='homework_pulse').map(l=>l.until)));
+    assert.equal(paint.pulse.until-paint.link.until,16);
+    const pulseUntil=paint.pulse.until;
     assert.ok(pulseUntil>=160&&pulseUntil<=168,JSON.stringify({pulseUntil}));
     await page.evaluate(()=>command('pause',{value:false}));
     // Compare the expired cast, not the next valid cast after a slow browser resumes.
