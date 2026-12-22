@@ -2934,6 +2934,76 @@ mod tests {
     }
 
     #[test]
+    fn equal_overlapping_rift_geometry_has_equal_damage_and_expiry_despite_age() {
+        let room = || {
+            let mut g = crate::game::tests::room("campus", Mode::Sandbox, 7);
+            g.enemies.clear();
+            g.map.rects.clear();
+            g
+        };
+        let mut old = room();
+        let mut fresh = room();
+        Rift::insert(
+            &mut old.field.rifts,
+            Disk {
+                x: 2000.,
+                y: 2050.,
+                r: 160.,
+            },
+            7,
+        );
+        for t in 1..=HZ {
+            old.tick = t;
+            old.pusher();
+        }
+        assert_eq!(old.field.rifts.len(), 1);
+        let aged = old.field.rifts[0].parts[0];
+        assert!(aged.r < 160.);
+        fresh.tick = old.tick;
+        Rift::insert(&mut fresh.field.rifts, aged, 7);
+        let joining = Disk {
+            x: 2070.,
+            y: 2050.,
+            r: 100.,
+        };
+        for g in [&mut old, &mut fresh] {
+            Rift::insert(&mut g.field.rifts, joining, 7);
+            assert_eq!(g.field.rifts.len(), 1);
+            assert_eq!(g.field.rifts[0].parts.len(), 2);
+            let union = g.field.rifts[0].size;
+            assert!(union < 1. + aged.r.powi(2) / 10000.);
+            assert!(union > (aged.r.powi(2) / 10000.).max(1.));
+            g.spawn("reptiloid", [2035., 2050.]).unwrap();
+            let e = &mut g.enemies[0];
+            e.hp = 10000.;
+            e.max_hp = 10000.;
+            e.motion.armor = Some(0.);
+        }
+        let start = old.field.rifts[0].size;
+        assert_eq!(start, fresh.field.rifts[0].size);
+        let mut elapsed = 0;
+        for t in HZ + 1..=10 * HZ {
+            for g in [&mut old, &mut fresh] {
+                g.tick = t;
+                g.pusher();
+            }
+            elapsed += 1;
+            assert_eq!(old.enemies[0].hp, fresh.enemies[0].hp);
+            assert_eq!(
+                serde_json::to_value(&old.field.rifts).unwrap(),
+                serde_json::to_value(&fresh.field.rifts).unwrap()
+            );
+            if old.field.rifts.is_empty() {
+                break;
+            }
+        }
+        assert!(old.field.rifts.is_empty());
+        assert!(fresh.field.rifts.is_empty());
+        assert!(elapsed > HZ);
+        assert!(old.enemies[0].hp < 10000.);
+    }
+
+    #[test]
     fn pusher_legend_rupture_growth_and_damage_follow_geometric_area() {
         for (card, size, rank) in [
             (0, 1., 0),

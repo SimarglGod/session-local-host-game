@@ -88,6 +88,114 @@ fn ordered_interceptors_preserve_reflections_and_friendly_shots() {
     assert_eq!(shots[1].kind, "missile");
 }
 
+#[test]
+fn full_army_mass_creation_replaces_exactly_four_regular_ids_without_death() {
+    let mut g = crate::game::tests::room("campus", Mode::Sandbox, 4);
+    g.enemies.clear();
+    g.map.rects.clear();
+    for (id, pos) in [
+        (1, [1950., 2050.]),
+        (2, [1500., 1750.]),
+        (3, [1500., 1800.]),
+        (4, [1800., 2050.]),
+    ] {
+        g.players.get_mut(&id).unwrap().spawn(pos);
+    }
+    g.lab_level(1, 4, "orchestrator.wave.004", 3, false)
+        .unwrap();
+    g.lab_level(1, 4, "orchestrator.boss.010", 1, false)
+        .unwrap();
+    for t in 1..=5 {
+        g.tick = t;
+        let p = g.players.get_mut(&4).unwrap();
+        p.control.cursor = 100.;
+        p.angle = 0.;
+        p.control.press = true;
+        g.specialists();
+    }
+    let old: Vec<_> = g
+        .field
+        .units
+        .iter()
+        .filter(|u| u.regular())
+        .map(|u| u.id)
+        .collect();
+    assert_eq!(old.len(), 5);
+    assert_eq!(g.players[&4].kit.slots, 5);
+    assert_eq!(g.players[&4].kit.stock, 1);
+    for t in 6..=7 {
+        g.tick = t;
+        g.players.get_mut(&4).unwrap().control.action = Some(Action::Cycle);
+        g.specialists();
+    }
+    assert_eq!(g.players[&4].kit.order, 2);
+    assert!(
+        g.field
+            .units
+            .iter()
+            .filter(|u| u.regular())
+            .all(|u| u.escort == Some(1))
+    );
+    g.tick = 8;
+    g.players.get_mut(&4).unwrap().secondary = true;
+    g.specialists();
+    let extras: Vec<_> = g
+        .field
+        .units
+        .iter()
+        .filter(|u| !u.regular())
+        .map(|u| u.id)
+        .collect();
+    assert_eq!(extras.len(), 5); // legendary and four personal temporary agents
+    for card in [7, 8] {
+        g.lab_level(1, 4, &format!("orchestrator.wave.{card:03}"), 1, false)
+            .unwrap();
+    }
+    g.tick = 9;
+    let p = g.players.get_mut(&4).unwrap();
+    p.control.cursor = 9999.;
+    p.control.press = true;
+    g.specialists();
+    assert_eq!(g.players[&4].kit.stock, 1);
+    assert_eq!(g.field.units.len(), 10);
+    assert!(
+        old.iter()
+            .all(|id| g.field.units.iter().any(|u| u.id == *id))
+    );
+    g.tick = 10;
+    let p = g.players.get_mut(&4).unwrap();
+    p.control.cursor = 100.;
+    p.control.press = true;
+    g.specialists();
+    assert_eq!(g.players[&4].kit.stock, 0);
+    let regular: Vec<_> = g.field.units.iter().filter(|u| u.regular()).collect();
+    assert_eq!(regular.len(), 5);
+    assert_eq!(regular[0].id, old[4]);
+    assert!(
+        old[..4]
+            .iter()
+            .all(|id| !g.field.units.iter().any(|u| u.id == *id))
+    );
+    assert!(regular.iter().all(|u| u.escort == Some(1)));
+    assert_eq!(g.field.units.len(), 10);
+    assert!(
+        extras
+            .iter()
+            .all(|id| g.field.units.iter().any(|u| u.id == *id))
+    );
+    assert_eq!(
+        g.journal.events.iter().filter(|e| e.kind == "placed").count(),
+        9
+    );
+    assert!(
+        g.journal
+            .events
+            .iter()
+            .all(|e| !matches!(e.kind, "unit_lost" | "enemy_defeated"))
+    );
+    assert_eq!(g.players[&4].army.kills, 0);
+}
+
 #[derive(Serialize)]
 pub(super) struct Unit {
     pub id: u32,
