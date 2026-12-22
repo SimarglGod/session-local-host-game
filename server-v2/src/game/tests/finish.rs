@@ -845,6 +845,19 @@ fn exam_radial_volley_cannot_hit_a_player_at_its_center_on_the_first_tick() {
         g.tick = 2;
         g.projectiles();
         assert_eq!(g.players[&1].hp, hp, "kind={kind}");
+
+        let mut g = lab("chistoe_zlo");
+        g.map.rects.clear();
+        [g.enemies[0].x, g.enemies[0].y] = point;
+        g.players
+            .get_mut(&1)
+            .unwrap()
+            .spawn([point[0] + 200., point[1]]);
+        g.scenario.as_mut().unwrap().attack = Some(kind);
+        g.tick = 1;
+        g.campaign_attacks();
+        assert!(!g.bullets.is_empty());
+        assert!(g.bullets.iter().all(|b| [b.x, b.y] == point));
     }
 }
 

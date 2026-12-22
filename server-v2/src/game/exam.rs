@@ -59,10 +59,13 @@ pub(super) fn cast(
     let theta = group as f32 * 0.73;
     let (s, c) = aim.sin_cos();
     let mut shot = |a: f32, v: f32, offset: f32| {
-        // Radial volleys originate at the visible body, not at a single
-        // point that may already overlap a player. Keep the parallel and
-        // offset formations in their separately authored positions.
-        let (x, y) = if matches!(kind, 0 | 1 | 4 | 7 | 10 | 11 | 14 | 16 | 18 | 19) {
+        // When the target is inside the visible body, give a radial
+        // volley a distinct origin per direction rather than overlapping
+        // the player with every bullet at birth. Preserve the authored
+        // range and timing for normal-distance and offset formations.
+        let inside = (x - e.x).hypot(y - e.y) < e.r;
+        let radial = matches!(kind, 0 | 1 | 4 | 7 | 10 | 11 | 14 | 16 | 18 | 19);
+        let (x, y) = if inside && radial {
             let muzzle = map.distance([e.x, e.y], a, (e.r - 6.).clamp(0., 32.), 6.);
             (e.x + a.cos() * muzzle, e.y + a.sin() * muzzle)
         } else {

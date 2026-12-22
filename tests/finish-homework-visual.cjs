@@ -73,7 +73,11 @@ fs.mkdirSync(out,{recursive:true});
     const paint=await page.evaluate(()=>({...homeworkPaint,mode:G.render.mode}));
     assert.equal(paint.mode,'webgl2');
     assert.ok(paint.pulse.sprite&&paint.link.sprite);
-    assert.ok(paint.pulse.tick>=128&&paint.pulse.tick<=146);
+    // A rendered pulse can validly appear after the briefer link expires,
+    // depending on the frame scheduler. Use the actual cast deadlines rather
+    // than a guessed common end tick, and still reject any stale/wrong cast.
+    const active=effect=>effect.tick>=128&&effect.tick<effect.until;
+    assert.ok(active(paint.pulse)&&active(paint.link),JSON.stringify(paint));
     assert.ok(paint.pulse.w>470&&paint.pulse.alpha>0);
     assert.ok(paint.link.w>10&&paint.link.h===3&&paint.link.alpha>0);
     assert.equal(paint.pulse.live,2);
