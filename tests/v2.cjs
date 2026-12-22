@@ -87,6 +87,27 @@ assert.equal(Buffer.from(snapshotBytes(Uint8Array.from([4,6,0,0,0,17,65,1,0]))).
   const bad=Buffer.from(packet);bad.writeUInt32LE(11,9);
   assert.throws(()=>decodeSnapshot(bad,new TextDecoder()),/bad full shot/);
 }
+// Full front rows can wrap a normal full frame or the independently
+// negotiated shot table. Reconstruct the exact order, including repeated paths.
+{
+  const header=Buffer.alloc(5+3*12);header[0]=9;header.writeUInt32LE(3,1);
+  const rows=[[1,0,9],[0,1,7],[1,0,9]];
+  rows.forEach((row,i)=>row.forEach((v,j)=>header.writeUInt32LE(v,5+4*(j*3+i))));
+  const paths=[[19,2,false,[30,40],0.5],[20,3,true,[50,60],0]],sizes=[[1,2],[3,4]];
+  const field={fronts:[],front_table:{paths,sizes}};
+  const msg={op:'full',bullets:[],field};
+  const expected=rows.map(([a,b,start])=>{
+    const [id,owner,circle,origin,angle]=paths[a];return {start,id,owner,circle,origin,angle,d:sizes[b][0],width:sizes[b][1]};
+  });
+  const packet=Buffer.concat([header,encode(msg)]);
+  assert.deepEqual(decodeSnapshot(packet,new TextDecoder()),{op:'full',bullets:[],field:{fronts:expected}});
+  const shot=Buffer.alloc(25);shot[0]=8;shot.writeUInt32LE(1,1);shot.writeUInt32LE(101,5);
+  [1.25,2.5,3.75,4].forEach((v,i)=>shot.writeFloatLE(v,9+4*i));
+  const nested=Buffer.concat([header,shot,encode({...msg,bursts:[{owner:1,kind:'bullet',expires:20,r:3,count:1}]})]);
+  assert.deepEqual(decodeSnapshot(nested,new TextDecoder()),{op:'full',bullets:[{id:101,owner:1,kind:'bullet',expires:20,r:3,x:1.25,y:2.5,vx:3.75,vy:4}],field:{fronts:expected}});
+  const bad=Buffer.from(packet);bad.writeUInt32LE(9,5);
+  assert.throws(()=>decodeSnapshot(bad,new TextDecoder()),/bad full front row/);
+}
 async function connect(url,hello={v:8}){
   const ws=new WebSocket(new URL('/ws',url).href.replace('http:','ws:'));
   ws.binaryType='arraybuffer';
@@ -100,6 +121,11 @@ async function connect(url,hello={v:8}){
       assert.ok(hello.binary_aftershocks);ws.binaryAfter=(ws.binaryAfter||0)+1;
       const count=new DataView(raw.buffer,raw.byteOffset,raw.byteLength).getUint32(1,true);
       raw=raw.subarray(5+16*count);
+    }
+    if(raw[0]===9){
+      assert.ok(hello.binary_full_fronts);ws.binaryFullFront=(ws.binaryFullFront||0)+1;
+      const count=new DataView(raw.buffer,raw.byteOffset,raw.byteLength).getUint32(1,true);
+      raw=raw.subarray(5+12*count);
     }
     if(raw[0]===5||raw[0]===6){assert.ok(hello.binary_shots);ws.binary=(ws.binary||0)+1;}
     if(raw[0]===6){assert.ok(hello.binary_front_rows);ws.binaryFront=(ws.binaryFront||0)+1;}
@@ -129,9 +155,9 @@ async function connect(url,hello={v:8}){
 }
 async function deltas(url){
   const restore=require('../public/v2/snapshot.js');
-  const full=await connect(url,{v:8,binary_aftershocks:true,binary_full_shots:true});
-  const peer=await connect(url,{v:8,delta:true,lz4:true,front_tables:true,shot_tables:true,shape_runs:true,binary_shots:true,binary_front_rows:true,binary_aftershocks:true,binary_full_shots:true});
-  const pusher=await connect(url,{v:8,binary_aftershocks:true,binary_full_shots:true});
+  const full=await connect(url,{v:8,binary_aftershocks:true,binary_full_shots:true,binary_full_fronts:true});
+  const peer=await connect(url,{v:8,delta:true,lz4:true,front_tables:true,shot_tables:true,shape_runs:true,binary_shots:true,binary_front_rows:true,binary_aftershocks:true,binary_full_shots:true,binary_full_fronts:true});
+  const pusher=await connect(url,{v:8,binary_aftershocks:true,binary_full_shots:true,binary_full_fronts:true});
   try {
     full.send(1,'configure',{map:'campus',mode:'sandbox'});
     await peer.wait(s=>s.mode==='sandbox');
@@ -197,6 +223,7 @@ async function deltas(url){
     assert.ok(tables>0,'compared a negotiated front table with the full frame');
     assert.ok(full.ws.binaryAfter>0&&peer.ws.binaryAfter>0,"full and delta aftershock columns used");
     assert.ok(full.ws.binaryFull>0&&peer.ws.binaryFull>0,"full shots used by full and delta peers");
+    assert.ok(full.ws.binaryFullFront>0&&peer.ws.binaryFullFront>0,"full fronts used by full and delta peers");
     assert.ok(retained && expired,'delta retains stationary fields until their expiry tick');
     assert.ok(deltas>50 && refreshes>0 && missile && linear);assert.ok(peer.ws.packed>30);assert.ok(peer.ws.binary>0);assert.ok(peer.ws.binaryFront>0);assert.equal(full.ws.packed,0);
     // Rejoin a full-only peer with tag7 but without tag8 capability.
@@ -208,6 +235,7 @@ async function deltas(url){
       const legacy=await old.wait(s=>s.op==='full'&&s.bullets.length>=32);
       assert.equal(legacy.players[2].online,true);
       assert.equal(old.ws.binaryFull,undefined);
+      assert.equal(old.ws.binaryFullFront,undefined);
       let matching=legacy,modern=await full.wait(s=>s.snapshot_id>=legacy.snapshot_id);
       // A watch receiver may skip a publication. Find a matching actual ID.
       for(let attempts=0;attempts<10&&modern.snapshot_id!==matching.snapshot_id;attempts++){
@@ -216,9 +244,10 @@ async function deltas(url){
       }
       assert.equal(modern.snapshot_id,matching.snapshot_id);
       assert.deepEqual(canonical(modern),canonical(matching));
-      const stopped=full.ws.binaryFull;
+      const stopped=full.ws.binaryFull,stoppedFront=full.ws.binaryFullFront;
       await full.wait(s=>s.snapshot_id>modern.snapshot_id&&s.bullets.length>=32);
       assert.equal(full.ws.binaryFull,stopped,'legacy full-only peer downgrades tag8');
+      assert.equal(full.ws.binaryFullFront,stoppedFront,'legacy full-only peer downgrades tag9');
     }finally{old.ws.close();}
     console.log('PASS full vs delta,',peer.ws.binary,'binary frames,',compared,'matching ids,',tables,'front tables,',deltas,'deltas,',refreshes,'keyframes, missiles and linear motion');
   }finally{peer.ws.close();full.ws.close();pusher.ws.close();}
@@ -271,7 +300,7 @@ async function contextDeltas(url){
   }finally{full.ws.close();peer.ws.close();}
 }
 async function mixedFrontFormats(url){
-  const host=await connect(url,{v:8,delta:true,front_tables:true,shot_tables:true,shape_runs:true,binary_shots:true,binary_front_rows:true,binary_aftershocks:true});
+  const host=await connect(url,{v:8,delta:true,front_tables:true,shot_tables:true,shape_runs:true,binary_shots:true,binary_front_rows:true,binary_aftershocks:true,binary_full_fronts:true});
   const old=await connect(url,{v:8,delta:true});
   const compact=await connect(url,{v:8,delta:true,front_tables:true,shot_tables:true,shape_runs:true,binary_shots:true});
   try {
@@ -302,13 +331,16 @@ async function mixedFrontFormats(url){
     assert.ok(packed.field.front_table.rows.length>=12);
     assert.ok(host.ws.binaryFront>0);
     await host.wait(s=>s.field?.aftershocks?.length>=12&&host.ws.binaryAfter>0);
+    host.send(2,'input',{seq:2,dx:0,dy:0,angle:-Math.PI/2,fire:true,reload:false});
+    await host.wait(s=>s.op==='full'&&s.field.fronts.length>=12&&host.ws.binaryFullFront>0);
     // A full-only legacy reconnect must be negotiated before its very
     // first full packet, including existing active aftershocks.
     const rejoined=await connect(url,{v:8,token:old.first.token});
     try{
-      const recovery=await rejoined.wait(s=>s.op==='full'&&s.field.aftershocks.length>=12);
+      const recovery=await rejoined.wait(s=>s.op==='full'&&s.field.aftershocks.length>=12&&s.field.fronts.length>=12);
       assert.equal(recovery.players[1].online,true);
       assert.equal(rejoined.ws.binaryAfter,undefined);
+      assert.equal(rejoined.ws.binaryFullFront,undefined);
     }finally{rejoined.ws.close();}
     console.log('PASS raw, compact JSON and binary front/aftershock tables with legacy reconnect');
   }finally{host.ws.close();old.ws.close();compact.ws.close();}

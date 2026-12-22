@@ -1232,13 +1232,14 @@ impl Game {
         self.full_packet(0)
     }
     fn full_packet(&self, snapshot_id: u64) -> Vec<u8> {
-        self.full_packet_wire(snapshot_id, false, false)
+        self.full_packet_wire(snapshot_id, false, false, false)
     }
     fn full_packet_wire(
         &self,
         snapshot_id: u64,
         binary_aftershocks: bool,
         binary_full_shots: bool,
+        binary_full_fronts: bool,
     ) -> Vec<u8> {
         #[derive(Serialize)]
         struct Full<'a> {
@@ -1274,6 +1275,25 @@ impl Game {
         let mut data = Vec::new();
         if binary_aftershocks {
             field.aftershocks.binary_prefix(&mut data);
+        }
+        if binary_full_fronts {
+            field.compact_fronts();
+            if let Some(table) = field.front_table.as_mut() {
+                let rows = std::mem::take(&mut table.rows);
+                // Tag 9 wraps an authoritative full frame (JSON or tag 8)
+                // with exactly the same ordered index columns as tag 6.
+                data.push(9);
+                data.extend_from_slice(&(rows.len() as u32).to_le_bytes());
+                let start = data.len();
+                let n = rows.len();
+                data.resize(start + 12 * n, 0);
+                for (i, row) in rows.iter().enumerate() {
+                    for (j, value) in [row.0, row.1, row.2].into_iter().enumerate() {
+                        let offset = start + 4 * (j * n + i);
+                        data[offset..offset + 4].copy_from_slice(&value.to_le_bytes());
+                    }
+                }
+            }
         }
         let bursts = if binary_full_shots && self.bullets.len() >= 32 {
             let start = data.len();

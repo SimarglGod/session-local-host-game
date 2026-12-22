@@ -171,6 +171,9 @@ impl View<'_> {
             }
             self.shapes = &[];
         }
+        self.compact_fronts();
+    }
+    pub(super) fn compact_fronts(&mut self) {
         if self.fronts.len() >= 12 {
             self.front_table = Some(pusher::FrontTable::encode(&self.fronts));
             self.fronts.clear();

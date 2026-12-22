@@ -34,6 +34,7 @@ pub struct Stream {
     pub binary_front_rows: bool,
     pub binary_aftershocks: bool,
     pub binary_full_shots: bool,
+    pub binary_full_fronts: bool,
     serial: u64,
     session: u32,
     tick: u32,
@@ -313,6 +314,7 @@ impl Stream {
                 self.serial + 1,
                 self.binary_aftershocks,
                 self.binary_full_shots,
+                self.binary_full_fronts,
             ));
         }
         let delta = delta.filter(|d| full.is_empty() || d.len() < full.len());
@@ -355,7 +357,7 @@ mod tests {
                 flight: Default::default(),
             });
         }
-        let raw = g.full_packet_wire(1, false, true);
+        let raw = g.full_packet_wire(1, false, true, false);
         let reference: Value = serde_json::from_slice(&g.full_packet(1)).unwrap();
         assert_eq!(raw[0], 8);
         let count = u32::from_le_bytes(raw[1..5].try_into().unwrap()) as usize;

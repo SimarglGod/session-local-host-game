@@ -1187,6 +1187,48 @@ mod tests {
     }
 
     #[test]
+    fn full_front_columns_keep_actual_visible_rows_and_order() {
+        let mut g = Game::default();
+        g.tick = 100;
+        g.field.fronts = (0..64)
+            .map(|i| Front {
+                id: i % 7,
+                owner: 1,
+                circle: i % 2 == 0,
+                start: if i == 33 { 101 } else { i },
+                coincident: i == 17,
+                d: (i % 5) as f32 * 0.125,
+                width: i as f32 * 0.01,
+                origin: [(i % 31) as f32, (i % 19) as f32],
+                angle: (i % 3) as f32 * 0.01,
+                ..Default::default()
+            })
+            .collect();
+        let data = g.full_packet_wire(1, false, false, true);
+        let reference: Value = serde_json::from_slice(&g.full_packet(1)).unwrap();
+        assert_eq!(data[0], 9);
+        let count = u32::from_le_bytes(data[1..5].try_into().unwrap()) as usize;
+        assert_eq!(count, 62);
+        let mut message: Value = serde_json::from_slice(&data[5 + 12 * count..]).unwrap();
+        let table = &message["field"]["front_table"];
+        let mut fronts = Vec::new();
+        for i in 0..count {
+            let read = |j| {
+                let at = 5 + 4 * (j * count + i);
+                u32::from_le_bytes(data[at..at + 4].try_into().unwrap())
+            };
+            let path = &table["paths"][read(0) as usize];
+            let size = &table["sizes"][read(1) as usize];
+            fronts.push(json!({"start":read(2),"id":path[0],"owner":path[1],"circle":path[2],
+                "origin":path[3],"angle":path[4],"d":size[0],"width":size[1]}));
+        }
+        let field = message["field"].as_object_mut().unwrap();
+        field.remove("front_table");
+        field.insert("fronts".into(), json!(fronts));
+        assert_eq!(message, reference);
+    }
+
+    #[test]
     fn aftershock_delta_spans_wrapped_queue() {
         let mut fields = VecDeque::with_capacity(8);
         let capacity = fields.capacity() as u32;

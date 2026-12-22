@@ -218,7 +218,7 @@ jobs:
           if-no-files-found: error
 
   pusher-abba:
-    if: github.event_name == 'push' && (contains(github.event.head_commit.message, '[pusher-audit]') || contains(github.event.head_commit.message, '[wire-audit]') || contains(github.event.head_commit.message, '[aftershock-audit]') || contains(github.event.head_commit.message, '[full-shot-audit]'))
+    if: github.event_name == 'push' && (contains(github.event.head_commit.message, '[pusher-audit]') || contains(github.event.head_commit.message, '[wire-audit]') || contains(github.event.head_commit.message, '[aftershock-audit]') || contains(github.event.head_commit.message, '[full-shot-audit]') || contains(github.event.head_commit.message, '[full-front-audit]'))
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     env:
@@ -228,6 +228,7 @@ jobs:
       WIRE_AUDIT: ${{ contains(github.event.head_commit.message, '[wire-audit]') }}
       AFTERSHOCK_AUDIT: ${{ contains(github.event.head_commit.message, '[aftershock-audit]') }}
       FULL_SHOT_AUDIT: ${{ contains(github.event.head_commit.message, '[full-shot-audit]') }}
+      FULL_FRONT_AUDIT: ${{ contains(github.event.head_commit.message, '[full-front-audit]') }}
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
@@ -240,7 +241,7 @@ jobs:
           before="$RUNNER_TEMP/session-before"
           after="$GITHUB_WORKSPACE"
           mkdir -p "$after/pusher-audit"
-          if [[ "$WIRE_AUDIT" == "true" || "$AFTERSHOCK_AUDIT" == "true" || "$FULL_SHOT_AUDIT" == "true" ]]; then
+          if [[ "$WIRE_AUDIT" == "true" || "$AFTERSHOCK_AUDIT" == "true" || "$FULL_SHOT_AUDIT" == "true" || "$FULL_FRONT_AUDIT" == "true" ]]; then
             # Same executable and game state; toggle just the negotiated wire
             # format. No risk of a shared Cargo cache masking the comparison.
             export CARGO_TARGET_DIR="$RUNNER_TEMP/target-wire"
@@ -252,7 +253,12 @@ jobs:
               export PROFILE_BINARY_FRONT_ROWS=1
               export PROFILE_BINARY_AFTERSHOCKS=0
               export PROFILE_BINARY_FULL_SHOTS=0
-              if [[ "$FULL_SHOT_AUDIT" == "true" ]]; then
+              export PROFILE_BINARY_FULL_FRONTS=0
+              if [[ "$FULL_FRONT_AUDIT" == "true" ]]; then
+                export PROFILE_BINARY_AFTERSHOCKS=1
+                export PROFILE_BINARY_FULL_SHOTS=1
+                if [[ "$label" == *-candidate ]]; then export PROFILE_BINARY_FULL_FRONTS=1; fi
+              elif [[ "$FULL_SHOT_AUDIT" == "true" ]]; then
                 export PROFILE_BINARY_AFTERSHOCKS=1
                 if [[ "$label" == *-candidate ]]; then export PROFILE_BINARY_FULL_SHOTS=1; fi
               elif [[ "$AFTERSHOCK_AUDIT" == "true" ]]; then
@@ -293,7 +299,7 @@ jobs:
               assert trial['points'] == base['points'], path
               assert trial['front_runs'] == base['front_runs'], path
               keys = ('events', 'frames', 'peaks')
-              if all(os.environ.get(k) != 'true' for k in ('WIRE_AUDIT', 'AFTERSHOCK_AUDIT', 'FULL_SHOT_AUDIT')):
+              if all(os.environ.get(k) != 'true' for k in ('WIRE_AUDIT', 'AFTERSHOCK_AUDIT', 'FULL_SHOT_AUDIT', 'FULL_FRONT_AUDIT')):
                   keys += ('bytes_per_second_per_client',)
               for key in keys:
                   assert trial['report'][key] == base['report'][key], (path, key)
@@ -323,6 +329,15 @@ jobs:
                   assert (report['full_shot_frames'] > 0) == candidate, path
                   assert sum(report['wire_formats']) == report['frames']
                   print(path.parent.name, report['full_shot_frames'], report['bytes_per_second_per_client'], report['tick_us']['p95'])
+          if os.environ.get('FULL_FRONT_AUDIT') == 'true':
+              for path in paths:
+                  report = json.loads(path.read_text())['report']
+                  candidate = 'candidate' in path.parent.name
+                  assert report['binary_front_rows'] and report['binary_aftershocks'] and report['binary_full_shots'], path
+                  assert report['binary_full_fronts'] == candidate, path
+                  assert (report['full_front_frames'] > 0) == candidate, path
+                  assert sum(report['wire_formats']) == report['frames']
+                  print(path.parent.name, report['full_front_frames'], report['bytes_per_second_per_client'], report['tick_us']['p95'])
           print('Same ordered event digest, front population and frame count across all trials')
           PY
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0

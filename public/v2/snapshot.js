@@ -54,6 +54,28 @@ function decodeSnapshot(data,decoder){
     msg.field.aftershocks=fields;
     return msg;
   }
+  // Tag 9 carries all visible front rows, never inherited or predicted.
+  // Optional outer tag 7 and inner tag 8 have independently negotiated flags.
+  if(data[0]===9){
+    if(data.length<6)throw Error('short full front header');
+    const view=new DataView(data.buffer,data.byteOffset,data.byteLength);
+    const count=view.getUint32(1,true),stride=4*count,end=5+3*stride;
+    if(!count||end>=data.length||(data[end]!==8&&data[end]!==123))throw Error('bad full front count');
+    const msg=decodeSnapshot(data.subarray(end),decoder),table=msg.field?.front_table;
+    if(msg.op!=='full'||!table||table.rows!==undefined||!Array.isArray(table.paths)||
+       !Array.isArray(table.sizes)||!Array.isArray(msg.field.fronts)||msg.field.fronts.length)
+      throw Error('missing full front table');
+    const fronts=new Array(count);
+    for(let i=0;i<count;i++){
+      const p=5+4*i,path=table.paths[view.getUint32(p,true)],size=table.sizes[view.getUint32(p+stride,true)];
+      if(!Array.isArray(path)||path.length!==5||!Array.isArray(path[3])||path[3].length!==2||
+         !Array.isArray(size)||size.length!==2)throw Error('bad full front row');
+      const [id,owner,circle,origin,angle]=path;
+      fronts[i]={start:view.getUint32(p+2*stride,true),circle,id,owner,origin,angle,d:size[0],width:size[1]};
+    }
+    msg.field.fronts=fronts;delete msg.field.front_table;
+    return msg;
+  }
   const frontRows=data[0]===6,fullShots=data[0]===8;
   if(data[0]!==5&&!frontRows&&!fullShots)return JSON.parse(decoder.decode(data));
   const header=frontRows?9:5;
