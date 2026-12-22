@@ -39,7 +39,7 @@ GRANTS = {
     "spammer": {"repeat": "2 4 b11", "@27": "b5"},
     "autocomplete": {
         "@14": "71 b5 b15", "@19": "72 b2 b3 b10 b11 b12", "@26": "b13",
-        "control": "41 42 43 44 45 b4 b8 b14", "electric": "40 53 54 55 56 57 58 b9 b14",
+        "control": "41 42 43 44 45 b4 b8 b14", "electric": "40 53 54 55 56 57 58 68 69 b9 b14",
     },
     "context": {
         "orbs": "4 6 84 b4 b7", "strips": "15 19 30 85 b2", "rings": "10 34 39 61 b4",

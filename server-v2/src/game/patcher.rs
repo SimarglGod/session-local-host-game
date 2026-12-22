@@ -2092,7 +2092,11 @@ mod tests {
         for card in [17, 18] {
             patcher_card(&mut g, card, 1);
         }
-        for card in [41, 52, 65, 68] {
+        assert_eq!(
+            g.lab_level(1, 2, "autocomplete.wave.065", 1, false),
+            Err("ineligible")
+        );
+        for card in [41, 52, 68, 65] {
             let key = format!("autocomplete.wave.{card:03}");
             g.lab_level(1, 2, &key, 1, false).unwrap();
         }
