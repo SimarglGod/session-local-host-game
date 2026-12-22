@@ -77,6 +77,53 @@ impl FrontTable {
         table
     }
 }
+// Experimental pass-local geometry cache. Eviction only repeats the exact
+// intersection calculation. Contacts remain separate for every physical front.
+#[cfg(test)]
+#[derive(Clone, Default)]
+struct ContactSlot {
+    key: Option<[u32; 7]>,
+    indices: Vec<usize>,
+    reuses: u64,
+    rebuilds: u64,
+}
+#[cfg(test)]
+fn cached_front_contacts<'a>(
+    cache: &'a mut [ContactSlot],
+    front: &Front,
+    last: f32,
+    direction: (f32, f32),
+    alive: &[usize],
+    enemies: &[Enemy],
+) -> &'a [usize] {
+    let key = [
+        front.origin[0].to_bits(),
+        front.origin[1].to_bits(),
+        if front.circle { 0 } else { front.angle.to_bits() },
+        last.to_bits(),
+        front.d.to_bits(),
+        if front.circle { 0 } else { front.width.to_bits() },
+        u32::from(front.circle),
+    ];
+    let hash = key.iter().fold(0x811c9dc5u32, |h, k| {
+        (h ^ *k).wrapping_mul(0x01000193).rotate_left(5)
+    });
+    let index = (hash as usize) & (cache.len() - 1);
+    let slot = &mut cache[index];
+    if slot.key != Some(key) {
+        slot.rebuilds += 1;
+        slot.key = Some(key);
+        slot.indices.clear();
+        slot.indices.extend(alive.iter().copied().filter(|&i| {
+            let e = &enemies[i];
+            front.intersects(e.x, e.y, e.r, last, direction)
+        }));
+    } else {
+        slot.reuses += 1;
+    }
+    &slot.indices
+}
+
 #[derive(Clone, Default)]
 struct Contacts {
     hits: Vec<u32>,
@@ -280,6 +327,8 @@ use std::collections::{BTreeSet, VecDeque};
 
 #[derive(Default)]
 pub(super) struct Physics {
+    #[cfg(test)]
+    pub(super) front_cache_counts: [u64; 2],
     // Keep the allocation across ticks, preserving insertion and collision order.
     scratch: Vec<Front>,
     pub reflected: Vec<(u32, u32)>,
@@ -682,6 +731,15 @@ impl Game {
             .enumerate()
             .filter_map(|(i, e)| pusher_hostile(e, now).then_some(i))
             .collect();
+        // Enemy positions/radii are immutable in this front pass: the pull
+        // above is complete, and newly generated impulses execute afterwards.
+        // Never reuse across ticks. HP and each front's own history are tested
+        // at the actual contact; RNG and event order remain untouched.
+        #[cfg(test)]
+        let mut contact_cache = (alive.len() >= 8
+            && f.fronts.len() >= 512
+            && std::env::var("PROFILE_FRONT_CONTACTS").as_deref() == Ok("1"))
+        .then(|| vec![ContactSlot::default(); 2048]);
         let mut hostile: Vec<_> = self
             .bullets
             .iter()
@@ -792,10 +850,20 @@ impl Game {
                     });
                 }
             }
-            for &i in &alive {
+            #[cfg(test)]
+            let (candidates, check_geometry) = match &mut contact_cache {
+                Some(cache) => (
+                    cached_front_contacts(cache, &w, last, (sin, cos), &alive, &self.enemies),
+                    false,
+                ),
+                None => (alive.as_slice(), true),
+            };
+            #[cfg(not(test))]
+            let (candidates, check_geometry) = (alive.as_slice(), true);
+            for &i in candidates {
                 let e = &mut self.enemies[i];
                 if e.hp <= 0.
-                    || !w.intersects(e.x, e.y, e.r, last, (sin, cos))
+                    || check_geometry && !w.intersects(e.x, e.y, e.r, last, (sin, cos))
                     || w.contacts.as_ref().is_some_and(|c| c.hits.contains(&e.id))
                 {
                     continue;
@@ -897,6 +965,13 @@ impl Game {
             }
             if let Some(tail) = tail {
                 fronts.push(tail);
+            }
+        }
+        #[cfg(test)]
+        if let Some(cache) = &contact_cache {
+            for slot in cache {
+                p.physics.front_cache_counts[0] += slot.reuses;
+                p.physics.front_cache_counts[1] += slot.rebuilds;
             }
         }
         #[cfg(test)]

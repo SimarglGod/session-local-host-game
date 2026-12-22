@@ -228,7 +228,7 @@ jobs:
           if-no-files-found: error
 
   pusher-abba:
-    if: github.event_name == 'push' && (contains(github.event.head_commit.message, '[pusher-audit]') || contains(github.event.head_commit.message, '[wire-audit]') || contains(github.event.head_commit.message, '[aftershock-audit]') || contains(github.event.head_commit.message, '[full-shot-audit]') || contains(github.event.head_commit.message, '[full-front-audit]') || contains(github.event.head_commit.message, '[spatial-audit]'))
+    if: github.event_name == 'push' && (contains(github.event.head_commit.message, '[pusher-audit]') || contains(github.event.head_commit.message, '[wire-audit]') || contains(github.event.head_commit.message, '[aftershock-audit]') || contains(github.event.head_commit.message, '[full-shot-audit]') || contains(github.event.head_commit.message, '[full-front-audit]') || contains(github.event.head_commit.message, '[spatial-audit]') || contains(github.event.head_commit.message, '[front-contact-audit]'))
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     env:
@@ -240,6 +240,7 @@ jobs:
       FULL_SHOT_AUDIT: ${{ contains(github.event.head_commit.message, '[full-shot-audit]') }}
       FULL_FRONT_AUDIT: ${{ contains(github.event.head_commit.message, '[full-front-audit]') }}
       SPATIAL_AUDIT: ${{ contains(github.event.head_commit.message, '[spatial-audit]') }}
+      FRONT_CONTACT_AUDIT: ${{ contains(github.event.head_commit.message, '[front-contact-audit]') }}
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
@@ -252,7 +253,7 @@ jobs:
           before="$RUNNER_TEMP/session-before"
           after="$GITHUB_WORKSPACE"
           mkdir -p "$after/pusher-audit"
-          if [[ "$WIRE_AUDIT" == "true" || "$AFTERSHOCK_AUDIT" == "true" || "$FULL_SHOT_AUDIT" == "true" || "$FULL_FRONT_AUDIT" == "true" || "$SPATIAL_AUDIT" == "true" ]]; then
+          if [[ "$WIRE_AUDIT" == "true" || "$AFTERSHOCK_AUDIT" == "true" || "$FULL_SHOT_AUDIT" == "true" || "$FULL_FRONT_AUDIT" == "true" || "$SPATIAL_AUDIT" == "true" || "$FRONT_CONTACT_AUDIT" == "true" ]]; then
             # Same executable and game state; toggle just the negotiated wire
             # format. No risk of a shared Cargo cache masking the comparison.
             export CARGO_TARGET_DIR="$RUNNER_TEMP/target-wire"
@@ -265,8 +266,11 @@ jobs:
               export PROFILE_BINARY_AFTERSHOCKS=0
               export PROFILE_BINARY_FULL_SHOTS=0
               export PROFILE_BINARY_FULL_FRONTS=0
-              export PROFILE_DENSE_SPATIAL=0
-              if [[ "$SPATIAL_AUDIT" == "true" ]]; then
+              export PROFILE_DENSE_SPATIAL=0 PROFILE_FRONT_CONTACTS=0
+              if [[ "$FRONT_CONTACT_AUDIT" == "true" ]]; then
+                export PROFILE_BINARY_AFTERSHOCKS=1 PROFILE_BINARY_FULL_SHOTS=1 PROFILE_BINARY_FULL_FRONTS=1
+                if [[ "$label" == *-candidate ]]; then export PROFILE_FRONT_CONTACTS=1; fi
+              elif [[ "$SPATIAL_AUDIT" == "true" ]]; then
                 export PROFILE_BINARY_AFTERSHOCKS=1 PROFILE_BINARY_FULL_SHOTS=1 PROFILE_BINARY_FULL_FRONTS=1
                 if [[ "$label" == *-candidate ]]; then export PROFILE_DENSE_SPATIAL=1; fi
               elif [[ "$FULL_FRONT_AUDIT" == "true" ]]; then
@@ -354,6 +358,14 @@ jobs:
                   assert (report['full_front_frames'] > 0) == candidate, path
                   assert sum(report['wire_formats']) == report['frames']
                   print(path.parent.name, report['full_front_frames'], report['bytes_per_second_per_client'], report['tick_us']['p95'])
+          if os.environ.get('FRONT_CONTACT_AUDIT') == 'true':
+              for path in paths:
+                  trial = json.loads(path.read_text())
+                  reuse, rebuild = trial['front_cache']
+                  candidate = 'candidate' in path.parent.name
+                  assert (reuse > 0 and rebuild > 0) if candidate else (reuse == rebuild == 0), path
+                  assert trial['report']['bytes_per_second_per_client'] == base['report']['bytes_per_second_per_client']
+                  print(path.parent.name, 'cache reuse/rebuild', reuse, rebuild, 'fronts p95 us', trial['pusher_stages_us']['fronts']['p95'])
           print('Same ordered event digest, front population and frame count across all trials')
           PY
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0

@@ -338,7 +338,9 @@ fn profile_stages() {
     let mut pusher_stages: [Vec<f64>; 6] = Default::default();
     let seconds = std::env::var("PROFILE_SECONDS").map_or(16, |v| v.parse().unwrap());
     let mut digest = 0u64;
+    let mut front_cache = [0u64; 2];
     let report = run_observed(8, 500, 5000, seconds, |g, us| {
+        front_cache = g.players[&7].physics.front_cache_counts;
         let mut sum = 0.;
         for (i, t) in stages.iter_mut().enumerate().take(7) {
             let v = g.stage_times[i] as f64 / 1000.;
@@ -423,7 +425,7 @@ fn profile_stages() {
         std::fs::write(
             path,
             serde_json::to_string_pretty(
-                &json!({"seed":211,"report":report,"stages_us":times,"points":points,"pusher_stages_us":pusher,"front_runs":front_runs}),
+                &json!({"seed":211,"report":report,"stages_us":times,"points":points,"pusher_stages_us":pusher,"front_runs":front_runs,"front_cache":front_cache}),
             )
             .unwrap()
                 + "\n",
