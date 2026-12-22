@@ -432,20 +432,22 @@ jobs:
 
 
   small-party-opening:
-    if: github.event_name == 'push' && (contains(github.event.head_commit.message, '[opening-audit]') || contains(github.event.head_commit.message, '[opening-long]'))
+    if: github.event_name == 'push' && (contains(github.event.head_commit.message, '[opening-audit]') || contains(github.event.head_commit.message, '[opening-long]') || contains(github.event.head_commit.message, '[opening-screen]'))
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         seed: [211, 419]
-        period: ${{ fromJSON(contains(github.event.head_commit.message, '[opening-long]') && '[128]' || '[64,96,128]') }}
+        period: ${{ fromJSON(contains(github.event.head_commit.message, '[opening-screen]') && '[64,128]' || (contains(github.event.head_commit.message, '[opening-long]') && '[128]' || '[64,96,128]')) }}
     env:
       RUSTUP_TOOLCHAIN: '1.94.0-x86_64-unknown-linux-gnu'
       SESSION_AUDIT_SEED: ${{ matrix.seed }}
       SESSION_AUDIT_MAP: twin
-      SESSION_AUDIT_MAX_SECONDS: ${{ contains(github.event.head_commit.message, '[opening-long]') && '1200' || '240' }}
-      OPENING_LONG: ${{ contains(github.event.head_commit.message, '[opening-long]') }}
+      SESSION_AUDIT_MAX_SECONDS: ${{ (contains(github.event.head_commit.message, '[opening-long]') || contains(github.event.head_commit.message, '[opening-screen]')) && '1200' || '240' }}
+      OPENING_LONG: ${{ contains(github.event.head_commit.message, '[opening-long]') || contains(github.event.head_commit.message, '[opening-screen]') }}
+      SESSION_AUDIT_POLICY: ${{ contains(github.event.head_commit.message, '[opening-screen]') && 'twin-screen' || 'baseline' }}
+      SESSION_AUDIT_PLAYERS: '1'
       SESSION_AUDIT_OBJECTIVES: '1'
       SESSION_AUDIT_OPENING_PERIOD: ${{ matrix.period }}
       SESSION_AUDIT_DIAGNOSTICS: '1'
@@ -457,6 +459,7 @@ jobs:
       - name: Measure fixed deployment periods for small parties
         run: |
           mkdir -p "$RUNNER_TEMP/opening-audit"
+          cargo test --manifest-path server-v2/Cargo.toml --release --locked --example audit_teams twin_screen
           for difficulty in normal hard; do
             for party in 1 2 4 8; do
               if [[ "$OPENING_LONG" == "true" ]] && [[ "$difficulty-$party" != "normal-2" && "$difficulty-$party" != "hard-4" ]]; then continue; fi

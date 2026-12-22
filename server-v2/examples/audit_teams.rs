@@ -18,6 +18,7 @@ enum Policy {
     Baseline,
     TwinLane,
     TwinCleanup,
+    TwinScreen,
     WithoutInfiniteCompiler,
     WithoutArmyVolley,
 }
@@ -27,6 +28,7 @@ impl Policy {
             "baseline" => Self::Baseline,
             "twin-lane" => Self::TwinLane,
             "twin-cleanup" => Self::TwinCleanup,
+            "twin-screen" => Self::TwinScreen,
             "without-infinite-compiler" => Self::WithoutInfiniteCompiler,
             "without-army-volley" => Self::WithoutArmyVolley,
             _ => panic!("unknown audit policy: {name}"),
@@ -102,6 +104,48 @@ fn lane_target(foes: &[Value], goal: (f32, f32), midpoint: f32) -> Option<(f32, 
                 .hypot(a.1 - y)
                 .total_cmp(&(b.0 - x).hypot(b.1 - y))
         })
+}
+
+fn screen_target(foes: &[Value], goal: (f32, f32), midpoint: f32) -> Option<(f32, f32)> {
+    // Prioritize an actual UFO in our lane, whose projectile is the dominant
+    // recorded base damage. Fall back to the nearest other lane threat.
+    foes.iter()
+        .filter(|e| (point(e).0 < midpoint) == (goal.0 < midpoint))
+        .min_by(|a, b| {
+            let priority = |e: &Value| {
+                let (x, y) = point(e);
+                let d = (x - goal.0).hypot(y - goal.1);
+                (if e["art"] == "ufo" { 0. } else { 500. }) + d
+            };
+            priority(a).total_cmp(&priority(b))
+        })
+        .map(point)
+}
+
+fn screen_point(goal: (f32, f32), target: (f32, f32)) -> (f32, f32) {
+    // Move between the objective and threat using the normal input path.
+    // Never aim from the opposite side of the objective into its own cover.
+    let dx = target.0 - goal.0;
+    let dy = target.1 - goal.1;
+    let d = dx.hypot(dy).max(1.);
+    let reach = (d * 0.65).min(210.);
+    (goal.0 + dx * reach / d, goal.1 + dy * reach / d)
+}
+
+#[test]
+fn twin_screen_prioritizes_own_lane_projectiles_and_never_overshoots() {
+    let foes = [
+        json!({"art":"debris","x":100,"y":100}),
+        json!({"art":"ufo","x":225,"y":100}),
+        json!({"art":"ufo","x":510,"y":100}),
+    ];
+    let goal = (50., 100.);
+    let target = screen_target(&foes, goal, 400.).unwrap();
+    assert_eq!(target, (225., 100.));
+    let screen = screen_point(goal, target);
+    assert!(screen.0 > goal.0 && screen.0 < target.0);
+    assert_eq!(screen_point(goal, (1000., 100.)), (260., 100.));
+    assert_eq!(screen_target(&foes, (500., 100.), 400.), Some((510., 100.)));
 }
 
 #[test]
@@ -847,9 +891,16 @@ fn campaign(
                 };
                 let lane = radius
                     .and_then(|_| lane_target(foes, (ox, oy), (goals[0].0 + goals[1].0) / 2.));
-                let (tx, ty) = lane.or(nearest).unwrap_or((ox, oy));
+                let screen = if policy == Policy::TwinScreen && goals.len() == 2 && wave % 4 != 0 {
+                    screen_target(foes, (ox, oy), (goals[0].0 + goals[1].0) / 2.)
+                } else {
+                    None
+                };
+                let (tx, ty) = screen.or(lane).or(nearest).unwrap_or((ox, oy));
                 let a = g.tick as f32 * 0.038 + i as f32 * 2.4;
-                let (cx, cy) = if let Some((tx, ty)) = lane {
+                let (cx, cy) = if let Some(target) = screen {
+                    screen_point((ox, oy), target)
+                } else if let Some((tx, ty)) = lane {
                     let dist = (tx - ox).hypot(ty - oy).max(1.);
                     let reach = dist.min(radius.unwrap());
                     (ox + (tx - ox) * reach / dist, oy + (ty - oy) * reach / dist)
@@ -864,8 +915,9 @@ fn campaign(
                 } else {
                     (ox, oy)
                 };
-                let dx = cx + a.cos() * 82. - x;
-                let dy = cy + a.sin() * 82. - y;
+                let orbit = if screen.is_some() { 30. } else { 82. };
+                let dx = cx + a.cos() * orbit - x;
+                let dy = cy + a.sin() * orbit - y;
                 let d = dx.hypot(dy).max(1.);
                 let builder = matches!(role, "deployer" | "orchestrator");
                 let input = Command::Input {
