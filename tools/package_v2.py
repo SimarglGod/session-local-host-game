@@ -17,6 +17,7 @@ for directory in ("assets", "v2"):
 with ZipFile(args.output, "w", ZIP_DEFLATED, compresslevel=9) as bundle:
     bundle.write(args.exe, "session-server.exe")
     bundle.write(ROOT / "docs/v2/PLAY.md", "README.txt")
+    bundle.write(ROOT / "docs/v2/finish/PLAYTEST_HANDOFF.md", "PLAYTEST_HANDOFF.txt")
     bundle.write(ROOT / "tools/measure_v2.ps1", "measure.ps1")
     bundle.write(ROOT / "tools/review_v2.ps1", "review-playtest.ps1")
     bundle.writestr("start.bat", '@echo off\r\ncd /d "%~dp0"\r\nsession-server.exe\r\nif errorlevel 1 pause\r\n')

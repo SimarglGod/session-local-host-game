@@ -145,10 +145,11 @@ impl Game {
         }
         self.run.remaining = self.run.pending.len() as u32;
         self.run.total = self.run.pending.iter().copied().map(weight).sum();
-        self.run.solo_lane = (self.twin_solo_lane_policy() == 3).then(|| progression::SoloLaneCue {
-            side: (self.wave - (self.wave - 1) / 4) as usize % 2,
-            opens_at: self.wave_start + self.twin_solo_travel_ticks(),
-        });
+        self.run.solo_lane =
+            (self.twin_solo_lane_policy() == 3).then(|| progression::SoloLaneCue {
+                side: (self.wave - (self.wave - 1) / 4) as usize % 2,
+                opens_at: self.wave_start + self.twin_solo_travel_ticks(),
+            });
         if self.twin_solo_lane_policy() < 2 {
             self.deploy();
         }
