@@ -3826,6 +3826,55 @@ mod tests {
     }
 
     #[test]
+    fn last_signal_fires_after_actual_critical_rift_death() {
+        for learned in [false, true] {
+            let mut g = crate::game::tests::room("campus", Mode::Sandbox, 7);
+            g.enemies.clear();
+            g.map.rects.clear();
+            if learned {
+                g.lab_level(1, 2, "autocomplete.boss.014", 1, false).unwrap();
+            }
+            for x in [1850., 1890., 1950.] {
+                g.spawn("reptiloid", [x, 2050.]).unwrap();
+                let e = g.enemies.last_mut().unwrap();
+                e.hp = 10000.;
+                e.max_hp = 10000.;
+                e.motion.armor = Some(0.);
+            }
+            g.enemies[0].hp = 0.2;
+            for e in &mut g.enemies[..2] {
+                e.signal.until = 2 * HZ;
+                // Isolate the death reaction, not a simultaneous regular shot.
+                e.signal.next = 2 * HZ;
+            }
+            Rift::insert(
+                &mut g.field.rifts,
+                Disk {
+                    x: 1800.,
+                    y: 2050.,
+                    r: 1000.,
+                },
+                7,
+            );
+            for t in 1..=1 + HZ / 2 {
+                g.tick = t;
+                g.pusher();
+                let survivor = g.enemies[1].hp;
+                let hostile = g.enemies[2].hp;
+                g.commands();
+                assert_eq!(g.enemies[1].hp, survivor);
+                if t <= HZ / 2 {
+                    assert_eq!(g.enemies[0].hp, 0.2);
+                    assert_eq!(g.enemies[2].hp, hostile);
+                } else {
+                    assert_eq!(g.enemies[0].hp, 0.);
+                    assert_eq!(g.enemies[2].hp, hostile - if learned { 42. } else { 0. });
+                }
+            }
+        }
+    }
+
+    #[test]
     fn exact_union_and_split() {
         let mut list = vec![];
         for x in [0., 0., 100.] {

@@ -238,7 +238,11 @@ impl Enemy {
             // ammunition or kill-triggered cooldown refunds.
             log.record(
                 now,
-                if ally { "ally_defeated" } else { "enemy_defeated" },
+                if ally {
+                    "ally_defeated"
+                } else {
+                    "enemy_defeated"
+                },
                 owner,
                 self.id,
                 [self.x, self.y],
@@ -832,10 +836,7 @@ impl Game {
                         b.end_path(p, &mut self.next, &mut spawned, now);
                     }
                     return false;
-                } else if !avoids_allies
-                    && b.ignore.is_none()
-                    && b.flight.passed.is_empty()
-                {
+                } else if !avoids_allies && b.ignore.is_none() && b.flight.passed.is_empty() {
                     empty[slot] = (epoch, key);
                 }
             }

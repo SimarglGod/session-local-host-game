@@ -739,8 +739,11 @@ fn turret_adds_ten_independently_aimed_barrels_in_either_learning_order() {
 fn turret_does_not_drop_high_frequency_shots_or_bank_them_without_targets() {
     for (tonic, expected) in [(0., 2), (63., 96), (127., 192)] {
         let mut g = fixture(5);
-        g.players.get_mut(&1).unwrap().stats.tonic.rate = tonic;
+        // The Patcher's dose belongs to the actual recipient, not the
+        // owner. A separate owner dose must not affect this firing clock.
+        g.players.get_mut(&1).unwrap().stats.tonic.rate = 127.;
         place(&mut g, 0, 100.);
+        g.field.units[0].clinic.tonic.rate = tonic;
         g.players.get_mut(&1).unwrap().control.press = false;
         for _ in 0..2 * HZ {
             g.tick += 1;
@@ -1409,8 +1412,11 @@ fn compiler_frequency_focus_and_heavy_build_have_independent_outputs() {
 fn agent_cadence_keeps_multiple_volleys_per_tick_without_banking() {
     for (tonic, expected) in [(0., 2), (63., 96), (127., 192)] {
         let mut g = fixture(3);
-        g.players.get_mut(&1).unwrap().stats.tonic.rate = tonic;
+        // The Patcher's dose belongs to the actual recipient, not the
+        // owner. A separate owner dose must not affect this firing clock.
+        g.players.get_mut(&1).unwrap().stats.tonic.rate = 127.;
         place(&mut g, 0, 100.);
+        g.field.units[0].clinic.tonic.rate = tonic;
         g.players.get_mut(&1).unwrap().control.press = false;
         // A missing target must not bank the time of multiple seconds.
         for _ in 0..2 * HZ {

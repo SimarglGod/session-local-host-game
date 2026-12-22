@@ -1,4 +1,5 @@
-// Natural electric chains must not hurt friendly controlled enemies.
+// Natural attacks must not hurt friendly controlled enemies. The actual B014
+// death route is covered by last_signal_fires_after_actual_critical_rift_death.
 const {once}=require('node:events');
 const {spawn}=require('node:child_process');
 const {resolve,dirname}=require('node:path');
@@ -55,22 +56,25 @@ async function lastSignal(url,output=process.env.SESSION_LAST_SIGNAL_OUTPUT||'te
       const impacts=trace.events.filter(r=>r.tick<=end.tick&&r.kind==='impact')
         .map(({tick,attack,executor,target,hp})=>({tick,attack,executor,target,hp}));
       const row={...c,initialTick:ready.tick,control:start.field.controlled,positions:start.enemies.map(e=>({id:e.id,x:e.x,y:e.y})),
-        finalHp:end.enemies.map(e=>({id:e.id,hp:e.hp})),impacts,kills:trace.events.filter(r=>r.kind==='enemy_defeated').map(({tick,target})=>({tick,target}))};
+        finalHp:end.enemies.map(e=>({id:e.id,hp:e.hp})),impacts,kills:trace.events.filter(r=>r.kind==='enemy_defeated').map(({tick,target})=>({tick,target})),
+        alliedKills:trace.events.filter(r=>r.kind==='ally_defeated').map(({tick,target})=>({tick,target}))};
       report.push(row);
     }
     fs.mkdirSync(dirname(output),{recursive:true});
     fs.writeFileSync(output,JSON.stringify(report,null,2)+'\n');
-    const [without,withCard]=report;
-    assert.equal(without.kills.length,1);
-    assert.ok(Object.hasOwn(without.control,without.kills[0].target));
-    assert.equal(withCard.kills.length,2);
-    assert.ok(Object.hasOwn(withCard.control,withCard.kills[0].target));
-    assert.ok(!Object.hasOwn(withCard.control,withCard.kills[1].target));
-    assert.equal(withCard.kills[1].tick,withCard.kills[0].tick);
-    assert.ok(withCard.finalHp.every(e=>Object.hasOwn(withCard.control,e.id)&&e.hp===80),
-      'death-triggered allied lightning must not injure surviving allies');
-    assert.equal(withCard.finalHp.length,2);
-    console.log('PASS Last Signal damages the hostile target but leaves the surviving allies unharmed');
+    for(const row of report){
+      assert.equal(Object.keys(row.control).length,3);
+      assert.equal(row.kills.length,1);
+      assert.ok(!Object.hasOwn(row.control,row.kills[0].target),
+        'the manual rocket must pass controlled allies and kill the hostile target');
+      assert.equal(row.alliedKills.length,0);
+      assert.equal(row.finalHp.length,3);
+      assert.ok(row.finalHp.every(e=>Object.hasOwn(row.control,e.id)&&e.hp===80),
+        'all three controlled allies must survive without any loss of HP');
+      assert.ok(row.impacts.some(e=>e.attack==='missile'&&e.target===row.kills[0].target),
+        'the actual rocket must reach the hostile target');
+    }
+    console.log('PASS rockets preserve controlled allies with or without Last Signal');
   } finally {ws.close();}
 }
 module.exports={lastSignal};
