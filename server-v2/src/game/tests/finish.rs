@@ -2415,7 +2415,10 @@ fn twin_profiles_keep_their_distance_and_the_partner_outlives_the_parent() {
     for (distance, expected) in [(150., -1), (325., 0), (490., 1)] {
         let mut g = lab("dbtwins");
         g.map.rects.clear();
-        g.players.get_mut(&1).unwrap().spawn([1800. + distance, 2050.]);
+        g.players
+            .get_mut(&1)
+            .unwrap()
+            .spawn([1800. + distance, 2050.]);
         for (e, y) in g.enemies.iter_mut().zip([2020., 2080.]) {
             [e.x, e.y] = [1800., y];
         }

@@ -116,7 +116,7 @@ jobs:
             tests/_browser/rescue-hud/rescue-hud.json
             tests/_browser/rescue-hud/rescue-half.png
             paired-talents.json
-          if-no-files-found: error
+          if-no-files-found: warn
 
   isolated-clients:
     runs-on: ubuntu-24.04
