@@ -372,7 +372,8 @@ const Scene = (() => {
     }
     for(const n of f.needles){
       if(n.experimental)sprite('glow',n.x,n.y,36,'#b6ff44',0.9);
-      sprite('pk1',n.x,n.y,28,null,1,n.angle);
+      if(n.hostile)sprite('glow',n.x,n.y,39,'#ff424d',0.95);
+      sprite('pk1',n.x,n.y,28,n.hostile?'#ff737d':null,1,n.angle);
     }
     if(me.kit.preview && me.hp>0){
       const [x,y,ok]=me.kit.preview,ink=ok?'#73f2b3':'#ff737d';

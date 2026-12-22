@@ -538,6 +538,35 @@ mod tests {
     }
 
     #[test]
+    fn patcher_wave_viral_tradeoffs_change_actual_transmission_distance_time_and_hit_power() {
+        for (id, power, direct, range, interval) in [
+            (0, 2., 9., 150., 10),
+            (104, 1.5, 9., 150., 5),
+            (105, 4., 9., 105., 10),
+            (107, 6., 5.4, 150., 10),
+        ] {
+            let mut g = scene(&[1900., 2000., 2040.]);
+            g.map.rects.clear();
+            card(&mut g, 54, 1);
+            if id != 0 {
+                // local variable kept distinct from the card helper
+                g.lab_level(1, 8, &format!("patcher.wave.{id:03}"), 1, false).unwrap();
+            }
+            fire_at(&mut g, 1);
+            let first = g.field.outbreaks[0].end - 4 * HZ;
+            assert!((10000. - g.enemies[0].hp - direct - power).abs() < 0.002);
+            g.tick = first + interval - 1;
+            g.spread();
+            assert_eq!(g.enemies[1].hp, 10000.);
+            g.tick += 1;
+            g.spread();
+            assert!((10000. - g.enemies[1].hp - power).abs() < 0.002);
+            let expected = if range >= 140. { power } else { 0. };
+            assert!((10000. - g.enemies[2].hp - expected).abs() < 0.002);
+        }
+    }
+
+    #[test]
     fn replication_without_other_cards_opens_infection_on_a_real_syringe() {
         for learned in [false, true] {
             let mut g = scene(&[1900.]);

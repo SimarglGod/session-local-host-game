@@ -347,7 +347,7 @@ pub(super) struct Needle {
     fifth: bool,
     #[serde(skip)]
     direct: f32,
-    #[serde(skip)]
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
     hostile: bool,
     #[serde(skip)]
     share: bool,
@@ -603,7 +603,13 @@ impl Game {
                 {
                     s.healed.push(p.id);
                     if s.hostile {
-                        p.hit(now, s.direct);
+                        let amount = p.hit(now, s.direct);
+                        if amount > 0. {
+                            self.journal.record(now, "player_hit", s.owner, p.id, [p.x, p.y], amount);
+                            if p.hp <= 0. {
+                                self.journal.record(now, "down", s.owner, p.id, [p.x, p.y], 0.);
+                            }
+                        }
                         continue;
                     }
                     if s.share {
@@ -2326,6 +2332,137 @@ mod tests {
             let expected = if learned { 10.6 } else { 10. };
             g.enemies[0].impact(g.tick, 8, 10., &mut g.journal);
             assert!((1000. - g.enemies[0].hp - expected).abs() < 0.001);
+        }
+    }
+
+    #[test]
+    fn patcher_wave_damage_healing_and_magazine_tradeoffs_change_actual_needle_hits() {
+        for (card, damage, heal, negative, magazine) in [
+            (0, 9., 4., 1., 30),
+            (96, 18., 2., 1., 30),
+            (97, 6.3, 8., 1., 30),
+            (101, 9., 2., 2., 30),
+            (102, 22.5, 4., 1., 15),
+        ] {
+            let mut g = patcher_fixture();
+            if card != 0 {
+                patcher_card(&mut g, card, 1);
+            }
+            patcher_card(&mut g, 27, 1);
+            let ally = g.players.get_mut(&1).unwrap();
+            (ally.x, ally.y, ally.hp) = (1850., 2050., 20.);
+            drug_target(&mut g, "reptiloid");
+            assert_eq!(g.players[&8].magazine(), magazine);
+            assert_eq!(g.players[&8].ammo, magazine);
+            injection(&mut g, 1);
+            assert!((g.players[&1].hp - 20. - heal).abs() < 0.001);
+            assert!((1000. - g.enemies[0].hp - damage * (1. + 0.1 * negative)).abs() < 0.001);
+            assert_eq!(g.players[&8].ammo, magazine - 1);
+        }
+    }
+
+    #[test]
+    fn patcher_wave_cadence_and_formula_tradeoffs_change_real_rates_strength_and_expiry() {
+        for (card, strength, rate, positive_duration) in [
+            (0, 1., 5., 6 * HZ),
+            (98, 0.75, 8., 6 * HZ),
+            (99, 2., 3.5, 6 * HZ),
+            (100, 3., 5., 3 * HZ),
+        ] {
+            let mut g = patcher_fixture();
+            if card != 0 {
+                patcher_card(&mut g, card, 1);
+            }
+            patcher_card(&mut g, 10, 1);
+            patcher_card(&mut g, 27, 1);
+            let ally = g.players.get_mut(&1).unwrap();
+            (ally.x, ally.y, ally.hp) = (1850., 2050., 20.);
+            let armor = ally.armor();
+            drug_target(&mut g, "reptiloid");
+            g.players.get_mut(&8).unwrap().fire = true;
+            let mut times = Vec::new();
+            for t in 1..=32 {
+                g.tick = t;
+                g.patcher();
+                if g.players[&8].control.syringes as usize > times.len() {
+                    times.push(t);
+                }
+                if times.len() == 2 {
+                    g.players.get_mut(&8).unwrap().fire = false;
+                    break;
+                }
+            }
+            assert_eq!(times, [1, (1e-6_f64 + HZ as f64 / rate).ceil() as u32]);
+            for _ in 0..24 {
+                g.tick += 1;
+                g.patcher();
+            }
+            let p = g.players.get_mut(&1).unwrap();
+            assert!((p.armor() - armor - 6. * strength).abs() < 0.001);
+            assert_eq!(p.hp, 28.);
+            let expires = p.stats.tonic.expires[2];
+            assert!((times[1]..=times[1] + 8).contains(&(expires - positive_duration)));
+            let negative = if card == 100 { 1. } else { strength };
+            assert!((1000. - g.enemies[0].hp - 18. * (1. + 0.1 * negative)).abs() < 0.001);
+            assert_eq!(g.players[&8].ammo, 28);
+            let p = g.players.get_mut(&1).unwrap();
+            p.expire_drugs(expires);
+            assert_eq!(p.armor(), armor);
+        }
+    }
+
+    #[test]
+    fn patcher_wave_friendly_fire_is_a_real_hostile_round_but_experiment_is_safe() {
+        for experimental in [false, true] {
+            let mut g = patcher_fixture();
+            patcher_card(&mut g, 103, 1);
+            let p = g.players.get_mut(&1).unwrap();
+            (p.x, p.y, p.hp) = (1850., 2050., 50.);
+            p.protection.immune_until = 0;
+            let armor = p.armor();
+            drug_target(&mut g, "reptiloid");
+            if experimental {
+                g.players.get_mut(&8).unwrap().secondary = true;
+            }
+            g.players.get_mut(&8).unwrap().control.press = true;
+            g.tick = 1;
+            g.patcher();
+            let shot = serde_json::to_value(&g.field.needles[0]).unwrap();
+            assert_eq!(shot["experimental"], experimental);
+            assert_eq!(shot["hostile"].as_bool().unwrap_or(false), !experimental);
+            g.players.get_mut(&8).unwrap().control.press = false;
+            for t in 2..=HZ {
+                g.tick = t;
+                g.patcher();
+            }
+            let p = &g.players[&1];
+            let expected = if experimental { 54. } else { 50. - 1800. / (100. + armor) };
+            assert!((p.hp - expected).abs() < 0.001);
+            assert_eq!(g.enemies[0].hp, 982.);
+            assert_eq!(p.kit.mutations, u32::from(experimental));
+        }
+    }
+
+    #[test]
+    fn patcher_wave_short_experiment_uses_actual_reduced_duration_and_cooldown() {
+        for learned in [false, true] {
+            let mut g = patcher_fixture();
+            patcher_card(&mut g, 106, u32::from(learned));
+            g.players.get_mut(&8).unwrap().secondary = true;
+            g.tick = 1;
+            g.patcher();
+            let cd = if learned { 6 * HZ } else { 12 * HZ };
+            let duration = if learned { 6 * HZ * 3 / 5 } else { 6 * HZ };
+            assert_eq!(g.players[&8].kit.active, 1 + duration);
+            assert_eq!(g.players[&8].secondary_until, 1 + cd);
+            g.tick = cd;
+            g.players.get_mut(&8).unwrap().secondary = true;
+            g.patcher();
+            assert_eq!(g.players[&8].kit.active, 1 + duration);
+            g.tick = cd + 1;
+            g.players.get_mut(&8).unwrap().secondary = true;
+            g.patcher();
+            assert_eq!(g.players[&8].kit.active, cd + 1 + duration);
         }
     }
 
