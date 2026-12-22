@@ -887,7 +887,7 @@ impl Game {
             if e.art == "resistor" {
                 let (cap, regen, _) = resistor();
                 if e.protection.shield < cap {
-                    e.protection.shield = (e.protection.shield + regen / HZ as f32).min(cap);
+                    e.protection.shield = (e.protection.shield + regen * e.condition.mutation_regeneration() / HZ as f32).min(cap);
                 }
             }
             // The armed charge and its warning share one release tick. Control
@@ -3227,6 +3227,12 @@ impl Game {
             self.advance_enemy_links();
         }
     }
+}
+pub(super) fn can_mutate_attack(key: &str) -> bool {
+    profiles().get(key).is_some_and(|t| t.dmg > 0.)
+}
+pub(super) fn has_regeneration(key: &str) -> bool {
+    profiles().get(key).is_some_and(|t| t.n("regen", 0.) > 0.)
 }
 pub(super) fn armor(key: &str) -> Option<f32> {
     profiles()

@@ -1101,7 +1101,7 @@ impl Game {
                     .map_or(1., |i| {
                         let e = &self.enemies[i];
                         let signal = if e.signal.until > self.tick { 0.7 } else { 1. };
-                        signal * e.status.disorientation(self.tick)
+                        signal * e.status.disorientation(self.tick) * e.condition.output(self.tick)
                     });
             if self.tick == t.active {
                 for u in &mut self.field.units {

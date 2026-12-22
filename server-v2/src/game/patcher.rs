@@ -116,7 +116,10 @@ pub(super) struct Condition {
     pub heat_armor: f32,
     pub sabotage: (u32, f32),
     pub penalty: f32,
-    pub broad: f32,
+    mutation_rate: f32,
+    mutation_speed: f32,
+    mutation_armor: f32,
+    mutation_regen: f32,
     armor: f32,
     shield: f32,
     healing: f32,
@@ -142,15 +145,40 @@ impl Condition {
                 } else {
                     0.
                 })
-            * (1. + self.broad)
+            / (1. - self.mutation_rate).max(0.25)
             / if t < self.until {
                 1. - drug_reduction(self.delay, self.drug_boss)
             } else {
                 1.
             }) as u32
     }
+    pub fn mutation_regeneration(&self) -> f32 {
+        (1. - self.mutation_regen).max(0.)
+    }
+    pub fn mutation_damage(&self) -> f32 {
+        (1. - self.penalty).max(0.2)
+    }
+    pub fn mutation_losses(&self) -> [f32; 5] {
+        [self.penalty, self.mutation_rate, self.mutation_speed, self.mutation_armor, self.mutation_regen]
+    }
+    fn inherit(&mut self, n: u32, losses: [f32; 5]) {
+        self.mutations += n;
+        for (i, loss) in losses.into_iter().enumerate() {
+            self.degrade(i, loss);
+        }
+    }
+    fn degrade(&mut self, i: usize, loss: f32) {
+        let (value, limit) = match i {
+            0 => (&mut self.penalty, 0.8),
+            1 => (&mut self.mutation_rate, 0.75),
+            2 => (&mut self.mutation_speed, 0.75),
+            3 => (&mut self.mutation_armor, 1.),
+            _ => (&mut self.mutation_regen, 1.),
+        };
+        *value = (1. - (1. - *value) * (1. - loss.clamp(0., 1.))).min(limit);
+    }
     pub fn healing(&self, t: u32) -> f32 {
-        1. / (1. + self.broad)
+        self.mutation_regeneration()
             * if t < self.until {
                 (1. - self.healing).max(0.)
             } else {
@@ -158,7 +186,7 @@ impl Condition {
             }
     }
     pub fn armor(&self, t: u32) -> f32 {
-        1. / (1. + self.broad)
+        (1. - self.mutation_armor).max(0.)
             * if t < self.until {
                 (1. - self.armor).max(0.)
             } else {
@@ -188,7 +216,7 @@ impl Condition {
             }
     }
     pub fn mobility(&self, t: u32) -> f32 {
-        (1. - self.virus(t, 1)) / (1. + self.broad)
+        (1. - self.virus(t, 1)) * (1. - self.mutation_speed).max(0.25)
             * if t < self.until {
                 1. - drug_reduction(self.slow, self.drug_boss)
             } else {
@@ -197,7 +225,6 @@ impl Condition {
     }
     pub fn incoming(&self, t: u32) -> f32 {
         (1. + self.virus(t, 2))
-            * (1. + self.broad)
             * if t < self.until {
                 1. + self.vulnerable
             } else {
@@ -370,19 +397,28 @@ impl Game {
         let Some(p) = self.players.values().find(|p| p.class == Some(7)) else {
             return;
         };
+        let inherit = p.legend(13) > 0;
         let mut dead = vec![];
-        for e in &self.enemies {
-            let c = &e.condition;
+        for e in &mut self.enemies {
+            let c = &mut e.condition;
             if c.mutations == 0 {
                 continue;
             }
             if e.hp > 0. {
-                self.field.weakened.insert(e.id, 1. / (1. + c.penalty));
-            } else if p.legend(13) > 0 {
-                dead.push((e.x, e.y, c.mutations, c.penalty, c.broad));
+                self.field.weakened.insert(e.id, c.mutation_damage());
+            } else if inherit {
+                dead.push((e.x, e.y, c.mutations, c.mutation_losses()));
+                // Consume before selecting the next carrier; a dead record may
+                // still be present during another same-tick combat pass.
+                c.mutations = 0;
+                c.penalty = 0.;
+                c.mutation_rate = 0.;
+                c.mutation_speed = 0.;
+                c.mutation_armor = 0.;
+                c.mutation_regen = 0.;
             }
         }
-        for (x, y, n, power, broad) in dead {
+        for (x, y, n, losses) in dead {
             let rank = |e: &Enemy| {
                 let d = (e.x - x).hypot(e.y - y);
                 if e.boss { d - 251. } else { d }
@@ -393,12 +429,8 @@ impl Game {
                 .filter(|e| e.hp > 0. && (e.x - x).hypot(e.y - y) <= 250.)
                 .min_by(|a, b| rank(a).total_cmp(&rank(b)))
             {
-                e.condition.mutations += n;
-                e.condition.penalty += power;
-                e.condition.broad += broad;
-                self.field
-                    .weakened
-                    .insert(e.id, 1. / (1. + e.condition.penalty));
+                e.condition.inherit(n, losses);
+                self.field.weakened.insert(e.id, e.condition.mutation_damage());
             }
         }
     }
@@ -634,7 +666,7 @@ impl Game {
                     e.mutate_enemy(src, now, &mut self.rng);
                     self.field
                         .weakened
-                        .insert(e.id, 1. / (1. + e.condition.penalty));
+                        .insert(e.id, e.condition.mutation_damage());
                     self.journal
                         .record(now, "weakened", s.owner, e.id, [e.x, e.y], 1.);
                 }
@@ -818,18 +850,39 @@ fn potency(p: &Player, extra: f32) -> f32 {
         * (1. - 0.25 * p.skill(98) as f32)
 }
 fn mutate(p: &mut Player, f: Formula, rng: &mut StdRng) {
-    let start = rng.random_range(0..3);
-    for j in
-        0..1 + u32::from(f.dual) + u32::from(f.twin) + u32::from(rng.random_range(0..100) < f.extra)
-    {
-        match (start + j) % 3 {
-            0 => p.kit.speed += 0.001 * f.strength,
-            1 => p.kit.armor += 0.002 * f.strength,
-            _ => p.kit.regen += 0.002 * f.strength,
+    fn apply(p: &mut Player, kind: u32, strength: f32) {
+        match kind {
+            0 => {
+                p.kit.mutation_hp += 0.002 * strength;
+                p.refresh_max_hp();
+            }
+            1 => p.kit.mutation_damage += 0.002 * strength,
+            2 => p.kit.mutation_rate += 0.002 * strength,
+            3 => p.kit.armor += 0.002 * strength,
+            4 => p.kit.regen += 0.002 * strength,
+            5 => p.kit.mutation_haste += 0.002 * strength,
+            _ => p.kit.speed += 0.001 * strength,
         }
         p.kit.mutations += 1;
     }
+    let first = rng.random_range(0..7);
+    let additional = rng.random_range(0..100) < f.extra;
+    let mut picks = vec![first];
+    if f.dual {
+        let other = rng.random_range(0..6);
+        picks.push(other + u32::from(other >= first));
+    }
+    if additional {
+        picks.push(rng.random_range(0..7));
+    }
+    for kind in picks {
+        apply(p, kind, f.strength);
+        if f.twin {
+            apply(p, rng.random_range(0..7), f.strength);
+        }
+    }
 }
+
 impl Player {
     pub(super) fn start_patcher_reload(&mut self, now: u32) {
         let delay = self.reload_ticks();
@@ -1039,10 +1092,47 @@ impl Enemy {
             } else {
                 1.
             };
-        let n = 1 + p.skill(85) + u32::from(rng.random_range(0..100) < 20 * p.skill(80));
-        self.condition.mutations += n;
-        self.condition.penalty += scale * 0.01 * n as f32;
-        self.condition.broad += scale * 0.01 * (if p.legend(14) > 0 { n } else { n - 1 }) as f32;
+        let mut available = Vec::new();
+        if self.boss || profiles::can_mutate_attack(self.art) {
+            available.extend([0, 1]);
+        }
+        if self.speed > 0. {
+            available.push(2);
+        }
+        let armor = self.motion.armor.unwrap_or(if self.elite {
+            20.
+        } else if self.boss && self.weight == 0 && self.speed > 0. {
+            10.
+        } else {
+            0.
+        });
+        if armor > 0. {
+            available.push(3);
+        }
+        if profiles::has_regeneration(self.art) {
+            available.push(4);
+        }
+        if available.is_empty() {
+            return;
+        }
+        let first = rng.random_range(0..available.len());
+        let additional = rng.random_range(0..100) < 20 * p.skill(80);
+        let mut picks = vec![available[first]];
+        if p.skill(85) > 0 && available.len() > 1 {
+            let other = rng.random_range(0..available.len() - 1);
+            picks.push(available[other + usize::from(other >= first)]);
+        }
+        if additional {
+            picks.push(available[rng.random_range(0..available.len())]);
+        }
+        for selected in picks {
+            self.condition.mutations += 1;
+            for &kind in &available {
+                if p.legend(14) > 0 || kind == selected {
+                    self.condition.degrade(kind, scale * if kind >= 3 { 0.02 } else { 0.01 });
+                }
+            }
+        }
     }
     pub(super) fn infected(&mut self, p: &Player, now: u32, end: u32) {
         self.condition.virus_until = self.condition.virus_until.max(end);
@@ -1751,6 +1841,168 @@ mod tests {
                         .all(|d| d[1] - d[0] == if learned { HZ / 2 } else { 16 })
                 );
             }
+        }
+    }
+
+    fn positive_mass(p: &Player) -> f32 {
+        (p.kit.mutation_hp
+            + p.kit.mutation_damage
+            + p.kit.mutation_rate
+            + p.kit.armor
+            + p.kit.regen
+            + p.kit.mutation_haste) / 0.002
+            + p.kit.speed / 0.001
+    }
+
+    #[test]
+    fn actual_experimental_syringes_mutate_all_seven_player_stats_and_only_available_enemy_stats() {
+        let mut g = patcher_fixture();
+        let ally = g.players.get_mut(&1).unwrap();
+        ally.x = 1850.;
+        ally.y = 2050.;
+        let before = (
+            ally.max_hp,
+            ally.offense(false).ordinary,
+            ally.rate(),
+            ally.armor(),
+            ally.recovery(),
+            ally.ability_ticks(false),
+            ally.speed(0),
+        );
+        drug_target(&mut g, "reptiloid");
+        for k in 0..100 {
+            let time = 1 + k * HZ;
+            let p = g.players.get_mut(&8).unwrap();
+            p.kit.active = time + HZ;
+            p.ammo = 30;
+            p.reload = 0;
+            g.enemies[0].hp = 1000.;
+            injection(&mut g, time);
+        }
+        let p = &g.players[&1];
+        assert_eq!(p.kit.mutations, 100);
+        assert!((positive_mass(p) - 100.).abs() < 0.01);
+        assert!(p.max_hp > before.0);
+        assert!(p.offense(false).ordinary > before.1);
+        assert!(p.rate() > before.2);
+        assert!(p.armor() > before.3);
+        assert!(p.recovery() > before.4);
+        assert!(p.ability_ticks(false) < before.5);
+        assert!(p.speed(g.tick) > before.6);
+        let c = &g.enemies[0].condition;
+        assert_eq!(c.mutations, 100);
+        let losses = c.mutation_losses();
+        assert!(losses[..3].iter().all(|&v| v > 0.));
+        assert_eq!(losses[3..], [0., 0.]);
+        assert!(c.mutation_damage() < 1.);
+        assert!(c.interval(g.tick, 100) > 100);
+        assert!(c.mobility(g.tick) < 1.);
+        // Dose is not a mutation multiplier and ordinary expiration cannot undo it.
+        g.players.get_mut(&1).unwrap().expire_drugs(g.tick + 100 * HZ);
+        assert!((positive_mass(&g.players[&1]) - 100.).abs() < 0.01);
+        assert_eq!(g.enemies[0].condition.mutation_losses(), losses);
+    }
+
+    #[test]
+    fn patcher_wave_mutation_strength_and_distinct_selection_change_real_permanent_contributions() {
+        fn scene(cards: &[(u32, u32)], legend: u32) -> (f32, u32, [f32; 5], u32) {
+            let mut g = patcher_fixture();
+            for &(id, rank) in cards {
+                patcher_card(&mut g, id, rank);
+            }
+            if legend != 0 {
+                g.lab_level(1, 8, &format!("patcher.boss.{legend:03}"), 1, true).unwrap();
+            }
+            let p = g.players.get_mut(&1).unwrap();
+            p.x = 1850.;
+            p.y = 2050.;
+            drug_target(&mut g, "infinity");
+            g.enemies[0].motion.armor = Some(40.);
+            g.players.get_mut(&8).unwrap().kit.active = 2 * HZ;
+            injection(&mut g, 1);
+            let ally = &g.players[&1];
+            let c = &g.enemies[0].condition;
+            (positive_mass(ally), ally.kit.mutations, c.mutation_losses(), c.mutations)
+        }
+        let baseline = scene(&[], 0);
+        assert!((baseline.0 - 1.).abs() < 0.001);
+        assert_eq!((baseline.1, baseline.3), (1, 1));
+        assert_eq!(baseline.2.iter().filter(|v| **v > 0.).count(), 1);
+        for (card, rank, positive, negative) in [
+            (77, 3, 1.75, 1.),
+            (78, 3, 1., 1.75),
+            (83, 1, 2., 1.),
+            (84, 1, 1., 2.),
+            (108, 1, 0.5, 3.),
+            (109, 1, 3., 0.5),
+        ] {
+            let active = scene(&[(card, rank)], 0);
+            assert!((active.0 - positive).abs() < 0.001);
+            for (base, changed) in baseline.2.into_iter().zip(active.2) {
+                assert!((base * negative - changed).abs() < 0.0001);
+            }
+        }
+        let dual = scene(&[(85, 1)], 0);
+        assert_eq!((dual.1, dual.3), (2, 2));
+        assert_eq!(dual.2.iter().filter(|v| **v > 0.).count(), 2);
+        assert!((dual.0 - 2.).abs() < 0.001);
+        let extra = scene(&[(80, 5)], 0);
+        assert_eq!((extra.1, extra.3), (2, 2));
+        let perfect = scene(&[], 15);
+        assert_eq!((perfect.1, perfect.3), (2, 1));
+        assert!((perfect.0 - 4.).abs() < 0.001);
+        let catastrophe = scene(&[], 14);
+        assert_eq!(catastrophe.3, 1);
+        for (i, loss) in catastrophe.2.into_iter().enumerate() {
+            assert!((loss - if i >= 3 { 0.02 } else { 0.01 }).abs() < 0.0001);
+        }
+        let capped = scene(&[(78, 1000)], 14);
+        assert_eq!(capped.2, [0.8, 0.75, 0.75, 1., 1.]);
+    }
+
+    #[test]
+    fn patcher_wave_adaptive_formula_uses_actual_prior_enemy_mutation_in_next_real_injection() {
+        for learned in [false, true] {
+            let mut g = patcher_fixture();
+            patcher_card(&mut g, 27, 1);
+            patcher_card(&mut g, 75, u32::from(learned));
+            drug_target(&mut g, "reptiloid");
+            g.players.get_mut(&8).unwrap().kit.active = HZ;
+            injection(&mut g, 1);
+            assert_eq!(g.enemies[0].condition.mutations, 1);
+            g.enemies[0].hp = 1000.;
+            g.players.get_mut(&8).unwrap().kit.active = 0;
+            injection(&mut g, 1 + HZ);
+            let mult = if learned { 1.01 } else { 1. };
+            assert!((1000. - g.enemies[0].hp - 9. * (1. + 0.1 * mult)).abs() < 0.001);
+            assert_eq!(g.enemies[0].condition.mutations, 1);
+        }
+    }
+
+    #[test]
+    fn patcher_legend_mutation_inheritance_preserves_calculated_losses_without_copying() {
+        let mut g = patcher_fixture();
+        g.lab_level(1, 8, "patcher.boss.013", 1, true).unwrap();
+        g.lab_level(1, 8, "patcher.boss.014", 1, true).unwrap();
+        drug_target(&mut g, "infinity");
+        g.enemies[0].motion.armor = Some(40.);
+        for x in [2010., 2100.] {
+            g.spawn("reptiloid", [x, 2050.]).unwrap();
+        }
+        g.enemies[2].boss = true;
+        g.players.get_mut(&8).unwrap().kit.active = HZ;
+        injection(&mut g, 1);
+        let count = g.enemies[0].condition.mutations;
+        let losses = g.enemies[0].condition.mutation_losses();
+        assert_eq!(count, 1);
+        assert!(losses.iter().all(|&loss| loss > 0.));
+        g.enemies[0].hp = 0.;
+        for _ in 0..2 {
+            g.transfer_mutations();
+            assert_eq!(g.enemies[0].condition.mutations, 0);
+            assert_eq!(g.enemies[1].condition.mutations, 0);
+            assert_eq!(g.enemies[2].condition.mutations, count);
+            assert_eq!(g.enemies[2].condition.mutation_losses(), losses);
         }
     }
 

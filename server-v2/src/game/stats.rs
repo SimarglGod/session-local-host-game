@@ -143,6 +143,10 @@ impl Player {
                 }
             }
         }
+        self.refresh_max_hp();
+        self.refresh_build();
+    }
+    pub(super) fn refresh_max_hp(&mut self) {
         let bosses = self.stats.completed / 4;
         let progress = self.l(14) * (40 * self.stats.completed + 60 * bosses) as f32;
         let base = HP[self.class.unwrap()] as f32
@@ -155,13 +159,13 @@ impl Player {
             * (1. - 0.3 * self.w(11))
             * (1. - 0.2 * self.w(13))
             * (1. - 0.4 * self.w(19))
-            * (1. + self.l(3));
+            * (1. + self.l(3))
+            * (1. + self.kit.mutation_hp);
         let max = total.round().max(1.) as u32;
         if self.hp > 0. {
             self.hp = (self.hp + max.saturating_sub(self.max_hp) as f32).min(max as f32);
         }
         self.max_hp = max;
-        self.refresh_build();
     }
     pub(super) fn offense(&self, early: bool) -> Offense {
         let progress = (self.stats.completed + self.stats.completed / 4) as f32;
@@ -180,7 +184,8 @@ impl Player {
             * (1. - 0.3 * self.level("context.wave.090") as f32)
             * (1. + self.stats.aura.damage + self.army.buff.damage + self.deploy.damage)
             * (1. - 0.05 * self.w(10))
-            * (1. + 0.5 * self.l(5));
+            * (1. + 0.5 * self.l(5))
+            * (1. + self.kit.mutation_damage);
         let ordinary =
             (base + 0.15 * self.w(3) + 0.75 * self.w(18)) * (1. - 0.25 * self.w(17)) * factor;
         let elite = (base + 0.2 * self.w(4)) * factor;
@@ -269,12 +274,13 @@ impl Player {
         1. + self.bonus("common.barrier") + 2. * self.w(19) + 0.5 * self.project(4)
     }
     pub(super) fn rate(&self) -> f32 {
-        1. + 0.1 * self.per_boss("spammer.boss.014")
+        (1. + 0.1 * self.per_boss("spammer.boss.014")
             + self.stats.aura.rate
             + self.army.buff.rate
             + self.stats.tonic.rate
             + self.bonus("common.primary_rate")
-            + 0.15 * self.project(1)
+            + 0.15 * self.project(1))
+            * (1. + self.kit.mutation_rate)
     }
     pub(super) fn cd(&self, seconds: u32, shift: bool) -> u32 {
         let (key, fast, slow) = if shift {
@@ -291,7 +297,7 @@ impl Player {
             + self.w(fast)
             + 0.35 * self.project(2)
             + 0.15 * self.project(14);
-        ((seconds * HZ) as f32 / (haste * (1. - 0.25 * self.w(slow)) * (1. + self.l(8))))
+        ((seconds * HZ) as f32 / (haste * (1. - 0.25 * self.w(slow)) * (1. + self.l(8)) * (1. + self.kit.mutation_haste)))
             .ceil()
             .max(1.) as u32
     }

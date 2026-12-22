@@ -124,7 +124,8 @@ impl Game {
         let e = self.enemies.iter().find(|e| e.art == "chistoe_zlo")?;
         Some(json!({
             "tick":self.tick,"hp":e.hp,"mutations":e.condition.mutations,
-            "broad":e.condition.broad,"incoming":e.condition.incoming(self.tick),
+            "mutation_losses":e.condition.mutation_losses(),"incoming":e.condition.incoming(self.tick),
+            "mutation_damage_factor":e.condition.mutation_damage(),
             "armor_factor":e.condition.armor(self.tick),
             "exposed":e.status.exposed,"resonance":e.status.resonance,
         }))

@@ -412,6 +412,129 @@ mod tests {
     }
 
     #[test]
+    fn patcher_wave_chemical_carrier_and_genetic_susceptibility_change_real_infection_damage() {
+        for learned in [false, true] {
+            let mut g = scene(&[1900., 2010.]);
+            g.map.rects.clear();
+            card(&mut g, 54, 1);
+            card(&mut g, 27, 1);
+            card(&mut g, 68, u32::from(learned));
+            fire_at(&mut g, 1);
+            g.spread();
+            let expected = if learned { 2.2 } else { 2. };
+            assert!((10000. - g.enemies[1].hp - expected).abs() < 0.002);
+            let before = g.enemies[1].hp;
+            g.enemies[1].impact(g.tick, 8, 10., &mut g.journal);
+            assert!((before - g.enemies[1].hp - if learned { 11. } else { 10. }).abs() < 0.001);
+
+            let mut g = scene(&[1900.]);
+            g.map.rects.clear();
+            g.players.get_mut(&8).unwrap().kit.active = HZ;
+            fire_at(&mut g, 1);
+            assert_eq!(g.enemies[0].condition.mutations, 1);
+            g.enemies[0].hp = 10000.;
+            card(&mut g, 54, 1);
+            card(&mut g, 73, u32::from(learned));
+            g.players.get_mut(&8).unwrap().kit.active = 0;
+            fire_at(&mut g, 1 + HZ);
+            assert_eq!(10000. - g.enemies[0].hp, if learned { 12. } else { 11. });
+            assert_eq!(g.enemies[0].condition.mutations, 1);
+        }
+    }
+
+    #[test]
+    fn patcher_wave_mutagenic_strain_and_unstable_organism_use_actual_infection_and_experimental_hits() {
+        for mutate in [false, true] {
+            let mut g = scene(&[1900., 2010.]);
+            g.map.rects.clear();
+            card(&mut g, 54, 1);
+            card(&mut g, 69, u32::from(mutate));
+            g.players.get_mut(&8).unwrap().kit.active = 5 * HZ;
+            fire_at(&mut g, 1);
+            g.spread();
+            assert_eq!(g.field.outbreaks.len(), 1);
+            assert_eq!(g.enemies[0].condition.mutations, if mutate { 2 } else { 1 });
+            assert_eq!(g.enemies[1].condition.mutations, u32::from(mutate));
+            assert_eq!(g.field.outbreaks[0].seen.len(), 2);
+        }
+        let mut results = Vec::new();
+        for learned in [false, true] {
+            let mut g = scene(&[1900.]);
+            g.map.rects.clear();
+            card(&mut g, 54, 1);
+            card(&mut g, 74, u32::from(learned));
+            g.players.get_mut(&8).unwrap().kit.active = 5 * HZ;
+            fire_at(&mut g, 1);
+            let c = &g.enemies[0].condition;
+            assert_eq!(c.mutations, 1);
+            results.push(c.mutation_losses());
+        }
+        for (base, active) in results[0].into_iter().zip(results[1]) {
+            assert!((active - 1.5 * base).abs() < 0.0001);
+        }
+    }
+
+    #[test]
+    fn patcher_wave_viral_conditions_change_real_stride_projectile_and_hit_without_stacking() {
+        for learned in [false, true] {
+            for multiple in [false, true] {
+                let mut g = scene(&[1900.]);
+                g.map.rects.clear();
+                card(&mut g, 54, 1);
+                card(&mut g, 65, u32::from(multiple));
+                for id in [70, 71, 72] {
+                    card(&mut g, id, u32::from(learned));
+                }
+                for p in g.players.values_mut() {
+                    p.x = 1600.;
+                    p.y = 1800.;
+                }
+                fire_at(&mut g, 1);
+                assert_eq!(g.field.outbreaks.len(), if multiple { 3 } else { 1 });
+                g.tick += 1;
+                let x = g.enemies[0].x;
+                g.act_mobs();
+                let stride = x - g.enemies[0].x;
+                let expected = g.enemies[0].speed * if learned { 0.9 } else { 1. } / HZ as f32;
+                assert!((stride - expected).abs() < 0.001);
+                let before = g.enemies[0].hp;
+                g.enemies[0].impact(g.tick, 8, 10., &mut g.journal);
+                assert!((before - g.enemies[0].hp - if learned { 11.5 } else { 10. }).abs() < 0.001);
+                fn hit(g: &mut Game) -> f32 {
+                    let p = g.players.get_mut(&8).unwrap();
+                    p.protection.immune_until = 0;
+                    let before = p.hp;
+                    g.bullets.clear();
+                    g.bullets.push(Bullet {
+                        id: 10000,
+                        owner: g.enemies[0].id,
+                        kind: "hostile",
+                        x: p.x - 20.,
+                        y: p.y,
+                        r: 5.,
+                        vx: 520.,
+                        vy: 0.,
+                        expires: g.tick + HZ,
+                        ignore: None,
+                        flight: spam::Flight {
+                            power: 10.,
+                            ..Default::default()
+                        },
+                    });
+                    g.projectiles();
+                    before - g.players[&8].hp
+                }
+                let active = hit(&mut g);
+                g.tick = g.field.outbreaks[0].end;
+                g.spread();
+                let expired = hit(&mut g);
+                assert!(expired > 0.);
+                assert!((active / expired - if learned { 0.9 } else { 1. }).abs() < 0.001);
+            }
+        }
+    }
+
+    #[test]
     fn replication_without_other_cards_opens_infection_on_a_real_syringe() {
         for learned in [false, true] {
             let mut g = scene(&[1900.]);
