@@ -102,6 +102,9 @@ pub(super) struct Brain {
     mate_at: u32,
     intercept: u32,
     grown: f32,
+    leak_at: u32,
+    leak_hp: f32,
+    leak_puddles: u32,
     dough_at: u32,
     steer_at: u32,
     steer_angle: f32,
@@ -1060,6 +1063,7 @@ impl Game {
                     (u.x, u.y, 16.)
                 },
             );
+            let has_focus = focus.is_some();
             let player_velocity = focus.map(|p| p.walk_velocity);
             let much_velocity =
                 (e.art == "much").then(|| focus.map(|p| p.walk_velocity).unwrap_or_default());
@@ -1243,6 +1247,7 @@ impl Game {
                         | "parasite"
                         | "admin"
                         | "observer"
+                        | "distribution"
                 );
             let (near, far) = if e.art == "observer" {
                 (keep - 70., keep + 150.)
@@ -1253,7 +1258,7 @@ impl Game {
                     70.
                 } else if matrix {
                     110.
-                } else if graph {
+                } else if graph || e.art == "distribution" {
                     90.
                 } else {
                     80.
@@ -1364,6 +1369,21 @@ impl Game {
                     stride = stride.min((range - keep) * HZ as f32);
                 }
                 (angle, range)
+            } else if e.art == "function" {
+                if focus.is_some() {
+                    b.phase += t.n("fspd", 1.) / HZ as f32;
+                    let point = [
+                        x + (b.phase * t.n("fa", 1.)).sin() * t.n("ax", 230.),
+                        y + (b.phase * t.n("fb", 2.) + 1.1).sin() * t.n("ay", 150.),
+                    ];
+                    let range = distance(point[0], point[1]);
+                    angle = (point[1] - e.y).atan2(point[0] - e.x);
+                    stride = stride.min(range * HZ as f32);
+                    (angle, range)
+                } else {
+                    stride = 0.;
+                    (aim, d)
+                }
             } else if e.art == "homework" {
                 if now >= b.mate_at {
                     b.mate_at = now + ticks(0.3);
@@ -1438,11 +1458,8 @@ impl Game {
                 }
                 angle = b.steer_angle;
                 stride *= b.noise_speed;
-            } else if matches!(e.art, "bug" | "dbrow" | "function") {
-                angle += match e.art {
-                    "function" => (age as f32 / 64.).sin() * 1.25,
-                    _ => (age as f32 / 17.).sin() * 0.65,
-                };
+            } else if matches!(e.art, "bug" | "dbrow") {
+                angle += (age as f32 / 17.).sin() * 0.65;
             }
             if infinite {
                 combat::heal(
@@ -1453,14 +1470,37 @@ impl Game {
                 b.grown = (b.grown + t.n("dmg_gain", 0.25) / HZ as f32)
                     .min(t.dmg * (t.n("dmg_max", 1.7) - 1.));
             }
-            if e.art == "memleak" && age % ticks(3.) == 0 && e.r < 34. {
-                if self.map.free(e.x, e.y, e.r + 1.5) {
-                    e.r += 1.5;
+            if e.art == "memleak" {
+                let interval = t.n("grow_t", 3.);
+                if b.leak_at == 0 {
+                    b.leak_at = now + ticks(interval * 0.5);
+                    b.leak_hp = e.max_hp;
                 }
-                e.max_hp += 4.;
-                e.hp += 4.;
-                b.grown += 1.4;
-                e.speed = (e.speed + 3.5).min(118.);
+                if now >= b.leak_at {
+                    b.leak_at = now + ticks(interval);
+                    let max_radius = t.n("r_max", 34.);
+                    if e.r < max_radius {
+                        let radius = (e.r + t.n("grow", 1.5)).min(max_radius);
+                        if self.map.free(e.x, e.y, radius) {
+                            e.r = radius;
+                        }
+                        let gain = t.n("hp_gain", 4.);
+                        e.max_hp = (e.max_hp + gain).min(b.leak_hp * 2.5);
+                        e.hp = (e.hp + gain).min(e.max_hp);
+                    }
+                    b.grown = (b.grown + t.n("dmg_gain", 1.4)).min(t.dmg * 1.5);
+                    e.speed = (e.speed + t.n("spd_gain", 3.5)).min(t.n("spd_max", 118.));
+                    if b.leak_puddles < t.n("puddles", 6.) as u32 {
+                        b.leak_puddles += 1;
+                        ancient_zones.push((
+                            e.id,
+                            pos,
+                            e.r + 24.,
+                            ticks(0.95),
+                            (t.dmg + b.grown) * 0.7,
+                        ));
+                    }
+                }
             }
             if b.fuse > 0 {
                 if now > b.fuse {
@@ -2004,6 +2044,10 @@ impl Game {
                             || d <= t.n("reach", 265.)
                                 && self.map.beam_length(pos, aim, d, 1.) >= d)
                         && (!(syserror || database_lock) || player_velocity.is_some())
+                        && (!matches!(e.art, "function" | "distribution")
+                            || has_focus
+                                && self.map.beam_length(pos, aim, d, 1.) >= d
+                                && (e.art != "distribution" || d <= t.n("keep", 380.) + 160.))
                         // A blocked attempt does not consume Discharge's armed pair.
                         && (e.art != "discharge" || self.map.beam_length(pos, aim, d, 1.) >= d)
                         && (!(infinite || matrix) || self.map.beam_length(pos, aim, d, 2.) >= d)
@@ -2105,11 +2149,11 @@ impl Game {
                             vx: speed * a.cos(),
                             vy: speed * a.sin(),
                             expires: now
-                                + if matches!(e.art, "acsource" | "capacitor") {
-                                    3
-                                } else {
-                                    6
-                                } * HZ,
+                                + match e.art {
+                                    "function" => ticks(2.8),
+                                    "acsource" | "capacitor" | "distribution" => 3 * HZ,
+                                    _ => 6 * HZ,
+                                },
                             ignore: None,
                             flight: spam::Flight {
                                 ac: e.art == "acsource",
@@ -2389,10 +2433,29 @@ impl Game {
                         t.n("pspd", 270.),
                         rand::Rng::random_range(&mut self.rng, 0.0..TAU),
                     ),
+                    "function" => volley(3, 0.2, t.n("pspd", 250.), 0.),
                     "distribution" => {
-                        for k in 0..4 {
-                            let a = aim + k as f32 * TAU / 4.;
-                            zone(x + a.cos() * 150., y + a.sin() * 150.);
+                        let rng = &mut self.discharge_rng;
+                        let cx = x + rand::Rng::random_range(rng, -120.0..120.0);
+                        let cy = y + rand::Rng::random_range(rng, -120.0..120.0);
+                        for _ in 0..t.n("zones", 4.) as u32 {
+                            let a = rand::Rng::random_range(rng, 0.0..TAU);
+                            let r = rand::Rng::random_range(rng, 40.0..t.n("reach", 260.));
+                            let radius = rand::Rng::random_range(rng, 55.0..t.n("rad_max", 125.));
+                            let delay = rand::Rng::random_range(rng, 0.85..t.n("tele_max", 1.9));
+                            let power = t.dmg * rand::Rng::random_range(rng, 0.5..0.95);
+                            ancient_zones.push((
+                                e.id,
+                                [cx + a.cos() * r, cy + a.sin() * r],
+                                radius,
+                                ticks(delay),
+                                power,
+                            ));
+                        }
+                        for _ in 0..t.n("n", 3.) as u32 {
+                            let angle = rand::Rng::random_range(rng, 0.0..TAU);
+                            let speed = rand::Rng::random_range(rng, 180.0..300.0);
+                            volley(1, 0., speed, angle - shot_aim);
                         }
                     }
                     "much" => {
@@ -2612,7 +2675,7 @@ impl Game {
                 && !ghost
                 && !element
                 && !imaginary
-                && e.art != "whitenoise"
+                && !matches!(e.art, "whitenoise" | "function")
             {
                 continue;
             }

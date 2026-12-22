@@ -20,6 +20,167 @@ fn spawn_named(g: &mut Game, key: &str, pos: [f32; 2]) -> u32 {
 }
 
 #[test]
+fn function_follows_a_two_frequency_curve_and_fires_three_real_rounds() {
+    let mut g = lab("function");
+    g.map.rects.clear();
+    g.enemies[0].x = 1800.;
+    g.enemies[0].y = 2050.;
+    let target = [2050., 2050.];
+    g.players.get_mut(&1).unwrap().spawn(target);
+    g.scenario.as_mut().unwrap().attack = Some(1);
+    let source = g.enemies[0].id;
+    let speed = g.enemies[0].speed;
+    for t in 1..=64 {
+        let start = [g.enemies[0].x, g.enemies[0].y];
+        let phase = t as f32 / HZ as f32;
+        let delta = [
+            target[0] + phase.sin() * 230. - start[0],
+            target[1] + (phase * 2. + 1.1).sin() * 150. - start[1],
+        ];
+        let distance = delta[0].hypot(delta[1]);
+        g.tick = t;
+        g.act_mobs();
+        let stride = (speed / HZ as f32).min(distance);
+        assert!((g.enemies[0].x - start[0] - stride * delta[0] / distance).abs() < 0.001);
+        assert!((g.enemies[0].y - start[1] - stride * delta[1] / distance).abs() < 0.001);
+        if t == 1 {
+            assert_eq!(g.bullets.len(), 3);
+            for b in &g.bullets {
+                assert_eq!(b.owner, source);
+                assert!((b.flight.power - 6.6).abs() < 0.001);
+                assert!((b.vx.hypot(b.vy) - 250.).abs() < 0.001);
+                assert_eq!(b.expires, 1 + (2.8 * HZ as f32).ceil() as u32);
+            }
+        } else {
+            assert!(g.bullets.is_empty());
+        }
+        g.bullets.clear();
+    }
+}
+
+#[test]
+fn distribution_uses_seeded_distinct_zones_and_real_radial_rounds() {
+    fn scene(blocked: bool) -> (Vec<[f32; 5]>, Vec<[f32; 3]>) {
+        let mut g = lab("distribution");
+        g.map.rects.clear();
+        g.enemies[0].x = 1800.;
+        g.enemies[0].y = 2050.;
+        g.enemies[0].speed = 0.;
+        g.players.get_mut(&1).unwrap().spawn([2160., 2050.]);
+        g.scenario.as_mut().unwrap().attack = Some(1);
+        let cell = g.map.cell;
+        if blocked {
+            g.map
+                .rects
+                .push([1980. / cell, 1950. / cell, 20. / cell, 200. / cell]);
+            g.tick = 1;
+            g.act_mobs();
+            assert!(g.threats.is_empty());
+            assert!(g.bullets.is_empty());
+            g.map.rects.clear();
+        }
+        g.tick = 2;
+        g.act_mobs();
+        assert_eq!(g.threats.len(), 4);
+        assert_eq!(g.bullets.len(), 3);
+        let zones: Vec<_> = g
+            .threats
+            .iter()
+            .map(|z| {
+                assert!(!z.hits_objectives);
+                assert!((55.0..125.0).contains(&z.r));
+                assert!((6.5..12.35).contains(&z.damage));
+                assert!((55..=122).contains(&(z.active - 2)));
+                [z.x, z.y, z.r, (z.active - 2) as f32, z.damage]
+            })
+            .collect();
+        let bullets: Vec<_> = g
+            .bullets
+            .iter()
+            .map(|b| {
+                assert!((180.0..300.0).contains(&b.vx.hypot(b.vy)));
+                assert!((b.flight.power - 5.85).abs() < 0.001);
+                [b.vx, b.vy, b.flight.power]
+            })
+            .collect();
+        assert!(zones.windows(2).all(|a| a[0][2] != a[1][2]));
+        assert!(zones.iter().any(|z| z[3] != zones[0][3]));
+        assert!(bullets.windows(2).all(|a| a[0] != a[1]));
+        let first = g.threats.iter().min_by_key(|z| z.active).unwrap();
+        let active = first.active;
+        let pos = [first.x, first.y];
+        g.bullets.clear();
+        g.scenario.as_mut().unwrap().stationary = true;
+        let p = g.players.get_mut(&1).unwrap();
+        p.spawn(pos);
+        p.protection.immune_until = 0;
+        let before = p.hp;
+        while g.tick < active {
+            g.step();
+        }
+        assert!(g.players[&1].hp < before);
+        (zones, bullets)
+    }
+    assert_eq!(scene(false), scene(true));
+}
+
+#[test]
+fn memory_leak_grows_and_leaves_six_real_puddles_then_keeps_bounded_growth() {
+    let mut g = lab("memleak");
+    g.map.rects.clear();
+    g.enemies[0].x = 1800.;
+    g.enemies[0].y = 2050.;
+    g.players.get_mut(&1).unwrap().spawn([2200., 2050.]);
+    let initial = (g.enemies[0].r, g.enemies[0].max_hp, g.enemies[0].speed);
+    g.tick = 1;
+    g.act_mobs();
+    assert!(g.threats.is_empty());
+    g.tick = 1 + 3 * HZ / 2 - 1;
+    g.act_mobs();
+    assert!(g.threats.is_empty());
+    for k in 0..15 {
+        g.tick = 1 + 3 * HZ / 2 + k * 3 * HZ;
+        g.enemies[0].x = 1800.;
+        g.enemies[0].y = 2050.;
+        g.act_mobs();
+        let e = &g.enemies[0];
+        let radius = (initial.0 + 1.5 * (k + 1) as f32).min(34.);
+        assert!((e.r - radius).abs() < 0.001);
+        assert!(e.max_hp <= initial.1 * 2.5);
+        assert!((e.speed - (initial.2 + 3.5 * (k + 1) as f32).min(118.)).abs() < 0.001);
+        assert_eq!(g.threats.len(), (k + 1).min(6) as usize);
+        if k < 6 {
+            let z = g.threats.last().unwrap();
+            assert_eq!(z.r, e.r + 24.);
+            assert_eq!(z.active, g.tick + (0.95 * HZ as f32).ceil() as u32);
+            assert!((z.damage - (12. + 1.4 * (k + 1) as f32) * 0.7).abs() < 0.001);
+            assert!(!z.hits_objectives);
+        }
+    }
+    let mut g = lab("memleak");
+    g.map.rects.clear();
+    g.enemies[0].x = 1800.;
+    g.enemies[0].y = 2050.;
+    g.players.get_mut(&1).unwrap().spawn([2200., 2050.]);
+    g.tick = 1;
+    g.act_mobs();
+    g.tick += 3 * HZ / 2;
+    g.act_mobs();
+    let z = g.threats.first().unwrap();
+    let active = z.active;
+    let pos = [z.x, z.y];
+    g.scenario.as_mut().unwrap().stationary = true;
+    let p = g.players.get_mut(&1).unwrap();
+    p.spawn(pos);
+    p.protection.immune_until = 0;
+    let before = p.hp;
+    while g.tick < active {
+        g.step();
+    }
+    assert!(g.players[&1].hp < before);
+}
+
+#[test]
 fn amplifier_changes_actual_stride_volley_power_and_cadence_then_releases() {
     fn scene(buffed: bool) -> (f32, Vec<u32>, f32, f32) {
         let mut g = lab("amplifier");
