@@ -2113,7 +2113,12 @@ mod tests {
             g.enemies[0].hp = 10000.;
             g.tick = 1;
             g.pusher();
-            let expected = 40. * if learned { 1. + (kick / 11.).min(1.) } else { 1. };
+            let expected = 40.
+                * if learned {
+                    1. + (kick / 11.).min(1.)
+                } else {
+                    1.
+                };
             assert_eq!(10000. - g.enemies[0].hp, expected);
         }
 
@@ -2178,9 +2183,12 @@ mod tests {
             }
             let reflected = g.bullets.iter().filter(|b| b.kind == "reflected").count();
             assert_eq!(reflected, if reflect || shift { removed } else { 0 });
-            assert!(g.bullets.iter().filter(|b| b.kind == "reflected").all(|b| {
-                b.owner == 7 && b.vx == 100. && b.flight.power == 4.
-            }));
+            assert!(
+                g.bullets
+                    .iter()
+                    .filter(|b| b.kind == "reflected")
+                    .all(|b| { b.owner == 7 && b.vx == 100. && b.flight.power == 4. })
+            );
             let expected_hp = 10. + if heal { 2. * removed as f32 } else { 0. };
             assert_eq!(g.players[&7].hp, expected_hp);
             g.tick = 2;
