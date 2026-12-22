@@ -175,10 +175,13 @@ impl Player {
         self.max_hp = max;
     }
     pub(super) fn offense(&self, early: bool) -> Offense {
+        self.offense_for(early, self.stats.aura.damage, self.stats.tonic.damage)
+    }
+    pub(super) fn offense_for(&self, early: bool, aura: f32, tonic: f32) -> Offense {
         let progress = (self.stats.completed + self.stats.completed / 4) as f32;
         let base = 1.
             + 0.10 * self.per_boss("spammer.boss.014")
-            + self.stats.tonic.damage
+            + tonic
             + self.bonus("common.damage")
             + 0.75 * self.w(11)
             + 2. * self.w(21)
@@ -189,7 +192,7 @@ impl Player {
             + if early { 0.25 * self.w(6) } else { 0. };
         let factor = (1. + self.aura_state.fury)
             * (1. - 0.3 * self.level("context.wave.090") as f32)
-            * (1. + self.stats.aura.damage + self.army.buff.damage + self.deploy.damage)
+            * (1. + aura + self.army.buff.damage + self.deploy.damage)
             * (1. - 0.05 * self.w(10))
             * (1. + 0.5 * self.l(5))
             * (1. + self.kit.mutation_damage);
@@ -283,10 +286,13 @@ impl Player {
         1. + self.bonus("common.barrier") + 2. * self.w(19) + 0.5 * self.project(4)
     }
     pub(super) fn rate(&self) -> f32 {
+        self.rate_for(self.stats.aura.rate, self.stats.tonic.rate)
+    }
+    pub(super) fn rate_for(&self, aura: f32, tonic: f32) -> f32 {
         (1. + 0.1 * self.per_boss("spammer.boss.014")
-            + self.stats.aura.rate
+            + aura
             + self.army.buff.rate
-            + self.stats.tonic.rate
+            + tonic
             + self.bonus("common.primary_rate")
             + 0.15 * self.project(1))
             * (1. + self.kit.mutation_rate)
@@ -508,6 +514,7 @@ impl Game {
         }
     }
     pub(super) fn before_combat(&mut self) {
+        self.journal.early = self.tick - self.wave_start <= 15 * HZ;
         for p in self.players.values_mut() {
             while p.stats.armor_buffs.front().is_some_and(|&t| t <= self.tick) {
                 p.stats.armor_buffs.pop_front();
@@ -520,7 +527,7 @@ impl Game {
             }
             self.journal
                 .power
-                .insert(p.id, p.offense(self.tick - self.wave_start <= 15 * HZ));
+                .insert(p.id, p.offense(self.journal.early));
         }
     }
     pub(super) fn after_combat(&mut self) {

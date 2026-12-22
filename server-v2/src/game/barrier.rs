@@ -84,6 +84,13 @@ impl Barriers {
         }
     }
 
+    pub(super) fn bank(&mut self, total: &mut f32, source: Source, amount: f32, limit: f32) {
+        if amount > 0. {
+            let previous = self.0.get(&source).copied().unwrap_or_default();
+            self.refresh(total, source, (previous + amount).min(limit));
+        }
+    }
+
     pub fn spend(&mut self, total: &mut f32, mut amount: f32) {
         if self.empty() || amount <= 0. {
             return;
@@ -117,11 +124,8 @@ impl Player {
             .refresh(&mut self.protection.shield, source, amount);
     }
     pub(super) fn bank(&mut self, source: Source, amount: f32, limit: f32) {
-        if amount <= 0. {
-            return;
-        }
-        let previous = self.barriers.0.get(&source).copied().unwrap_or_default();
-        self.replenish(source, (previous + amount).min(limit));
+        self.barriers
+            .bank(&mut self.protection.shield, source, amount, limit);
     }
     // Local to the converting talent. Never limits the player's total shield.
     pub(super) fn convert(&mut self, source: Source, amount: f32) {

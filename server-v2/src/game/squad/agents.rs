@@ -300,6 +300,10 @@ pub(in crate::game) struct AgentShot {
     #[serde(skip)]
     damage: f32,
     #[serde(skip)]
+    aura_damage: f32,
+    #[serde(skip)]
+    tonic_damage: f32,
+    #[serde(skip)]
     range: f32,
     #[serde(skip)]
     remaining: u32,
@@ -388,6 +392,8 @@ pub(super) fn attack(
                 layers,
                 profile: u.profile,
                 damage,
+                aura_damage: u.aura.damage,
+                tonic_damage: u.clinic.tonic.damage,
                 range,
                 remaining: if all { u32::MAX } else { 1 + p.skill(14) },
                 hit: vec![],
@@ -501,12 +507,14 @@ impl Game {
                 } else {
                     1.
                 };
-                e.armored_hit(
+                e.armored_hit_local(
                     t,
-                    p.id,
+                    p,
                     s.damage * mult,
                     (0.2 * w(15)).min(1.),
                     (0.25 * w(15), "agent", s.agent),
+                    s.aura_damage,
+                    s.tonic_damage,
                     &mut self.journal,
                 );
                 if s.profile == 1 && !e.boss {

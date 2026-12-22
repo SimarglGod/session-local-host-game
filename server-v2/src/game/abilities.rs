@@ -103,8 +103,55 @@ impl Enemy {
         owner: u32,
         damage: f32,
         penetration: f32,
+        origin: (f32, &str, u32),
+        inherited_offense: f32,
+        log: &mut Journal,
+    ) {
+        self.armored_hit_power(
+            now,
+            owner,
+            damage,
+            penetration,
+            origin,
+            inherited_offense,
+            None,
+            log,
+        );
+    }
+    // A unit's local support substitutes the corresponding modifiers of its
+    // owner. Other common and class bonuses retain the normal owner rules.
+    pub(super) fn armored_hit_local(
+        &mut self,
+        now: u32,
+        p: &Player,
+        damage: f32,
+        penetration: f32,
+        origin: (f32, &str, u32),
+        aura: f32,
+        tonic: f32,
+        log: &mut Journal,
+    ) {
+        let power = log
+            .power
+            .contains_key(&p.id)
+            .then(|| p.offense_for(log.early, aura, tonic));
+        // Isolated mechanics tests may intentionally bypass before_combat.
+        let damage = if power.is_some() {
+            damage
+        } else {
+            damage * (1. + aura) * (1. + tonic)
+        };
+        self.armored_hit_power(now, p.id, damage, penetration, origin, 1., power, log);
+    }
+    fn armored_hit_power(
+        &mut self,
+        now: u32,
+        owner: u32,
+        damage: f32,
+        penetration: f32,
         (shield_factor, attack, executor): (f32, &str, u32),
         inherited_offense: f32,
+        local_power: Option<stats::Offense>,
         log: &mut Journal,
     ) {
         let armor = if self.elite {
@@ -116,7 +163,7 @@ impl Enemy {
         };
         let armor = self.motion.armor.unwrap_or(armor);
         let raw = damage;
-        let damage = if let Some(power) = log.power.get(&owner) {
+        let damage = if let Some(power) = local_power.or_else(|| log.power.get(&owner).copied()) {
             let mult = if self.boss {
                 power.boss
             } else if self.elite {

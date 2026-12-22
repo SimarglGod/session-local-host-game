@@ -96,6 +96,8 @@ pub(super) struct Unit {
     pub y: f32,
     #[serde(skip)]
     pub aura: context::Support,
+    #[serde(skip)]
+    pub clinic: patcher::UnitClinic,
     pub shield: f32,
     #[serde(skip_serializing_if = "Barriers::empty")]
     pub barriers: Barriers,
@@ -142,6 +144,7 @@ impl Unit {
             shield: 0.,
             barriers: Default::default(),
             aura: Default::default(),
+            clinic: Default::default(),
             max_hp: hp,
             turret,
             until: 0,
@@ -160,6 +163,10 @@ impl Unit {
             length: 0.,
         }
     }
+    pub(super) fn control_duration(&self, ticks: u32) -> u32 {
+        (ticks as f32 / (1. + self.aura.resistance) * (1. - self.clinic.tonic.immunity).max(0.1))
+            .round() as u32
+    }
     fn dist(&self, x: f32, y: f32) -> f32 {
         (self.x - x).hypot(self.y - y)
     }
@@ -172,7 +179,8 @@ impl Unit {
     }
     fn direct(&mut self, raw: f32, now: u32, source: u32, log: &mut Journal) {
         self.building.last_hit = now;
-        let amount = raw * 100. / (100. + self.armor + self.aura.armor);
+        let amount = raw * 100.
+            / (100. + self.armor + self.aura.armor + self.clinic.armor(now));
         let pooled = self
             .building
             .pool
@@ -180,9 +188,13 @@ impl Unit {
             .map_or(0., |pool| pool.absorb(amount));
         log.credit_shield(Source::GeneratorPool, self.owner, self.id, "unit", pooled);
         let amount = amount - pooled;
+        let before = self.shield;
         let blocked = self.shield.min(amount);
         self.shield -= blocked;
         self.barriers.spend(&mut self.shield, blocked);
+        if before > 0. && self.shield <= 0. {
+            self.clinic.shield_broken(now);
+        }
         for (source, amount) in self.barriers.take_spent() {
             log.credit_shield(source, self.owner, self.id, "unit", amount);
         }
@@ -389,6 +401,7 @@ impl Game {
                 };
                 let stride = (1.
                     + u.aura.speed
+                    + u.clinic.tonic.speed
                     + owner.bonus("orchestrator.move")
                     + 0.15 * owner.project(3))
                     * if target.is_none() {
@@ -413,7 +426,8 @@ impl Game {
                     u.y = y;
                 }
             }
-            let rate = (owner.rate() - owner.stats.aura.rate + u.aura.rate)
+            u.clinic.moving = start != (u.x, u.y);
+            let rate = owner.rate_for(u.aura.rate, u.clinic.tonic.rate)
                 * frequency
                 * agents::speed(u, owner, now);
             u.cooldown = (u.cooldown - rate / HZ as f32).max(-rate / HZ as f32);
@@ -433,9 +447,7 @@ impl Game {
             // tick's progress can be due when the target re-enters range.
             let volleys = (-u.cooldown).ceil().max(1.) as u32;
             u.cooldown += volleys as f32;
-            let damage = damage * (1. + u.aura.damage) / (1. + owner.stats.aura.damage)
-                * formation
-                * (1. + 0.2 * owner.project(5));
+            let damage = damage * formation * (1. + 0.2 * owner.project(5));
             for _ in 0..volleys {
                 agents::attack(
                     u,

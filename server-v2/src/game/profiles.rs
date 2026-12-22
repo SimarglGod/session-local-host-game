@@ -733,7 +733,7 @@ impl Game {
             }
             for u in &mut self.field.units {
                 if u.hp > 0. && !u.turret && inside(u.x, u.y) {
-                    u.dough_until = u.dough_until.max(now + ticks(0.9));
+                    u.dough_until = u.dough_until.max(now + u.control_duration(ticks(0.9)));
                 }
             }
             true

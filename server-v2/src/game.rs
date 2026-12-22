@@ -538,6 +538,7 @@ struct Journal {
     incomplete: bool,
     crit_rng: Option<StdRng>,
     power: BTreeMap<u32, stats::Offense>,
+    early: bool,
     seq: u64,
     events: std::collections::VecDeque<Event>,
 }
@@ -1050,6 +1051,7 @@ impl Game {
         for p in self.players.values_mut() {
             p.expire_drugs(self.tick);
         }
+        self.unit_clinic_step();
         while self
             .journal
             .events
@@ -1210,7 +1212,7 @@ impl Game {
                     if (u.x - t.x).hypot(u.y - t.y) <= t.r + 16. {
                         u.hit(t.damage * intensity, self.tick, t.id, &mut self.journal);
                         if t.player_slow > 0 && !u.turret && u.hp > 0. {
-                            u.stomp_until = u.stomp_until.max(self.tick + t.player_slow);
+                            u.stomp_until = u.stomp_until.max(self.tick + u.control_duration(t.player_slow));
                         }
                     }
                 }

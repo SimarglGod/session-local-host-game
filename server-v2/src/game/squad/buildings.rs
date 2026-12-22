@@ -156,6 +156,10 @@ pub(in crate::game) struct Strike {
     damage: f32,
     #[serde(skip)]
     id: u32,
+    #[serde(skip)]
+    aura_damage: f32,
+    #[serde(skip)]
+    tonic_damage: f32,
 }
 fn linked(p: &Player) -> bool {
     p.skill(22) + p.legend(1) + p.legend(3) + p.legend(11) + p.legend(14) + p.legend(15) > 0
@@ -961,12 +965,14 @@ impl Game {
                 self.journal.note_offline_building(s.id, id, 1);
                 // The old impact wrapper used the same damage and armor,
                 // but attributed delayed shots to the player instead of the battery.
-                e.armored_hit(
+                e.armored_hit_local(
                     t,
-                    id,
+                    p,
                     s.damage * if e.boss { 1. + w(43) } else { 1. },
                     0.,
                     (0., "building", s.id),
+                    s.aura_damage,
+                    s.tonic_damage,
                     &mut self.journal,
                 );
                 if let Some(u) = units.iter_mut().find(|u| u.id == s.id) {
@@ -1076,7 +1082,7 @@ fn shoot(
         _ => (650., 1.5, 12. * (1. + 0.3 * w(33))),
     };
     let range = range * (1. + p.bonus("deployer.range"));
-    let rate = freq * u.building.rate * (p.rate() - p.stats.aura.rate + u.aura.rate);
+    let rate = freq * u.building.rate * p.rate_for(u.aura.rate, u.clinic.tonic.rate);
     if !rate.is_finite() || rate <= 0. {
         return;
     }
@@ -1146,7 +1152,7 @@ fn shoot_volley(
     }
     u.barrel_angles.clear();
     u.building.last_shot = t;
-    let damage = base * u.building.effect * (1. + u.aura.damage) / (1. + p.stats.aura.damage)
+    let damage = base * u.building.effect
         * (1. + 0.02 * p.legend(8) as f32 * u.building.chain as f32 / HZ as f32);
     for j in 0..n {
         if u.profile == 2 && j as usize >= targets.len()
@@ -1173,6 +1179,8 @@ fn shoot_volley(
                     until: t + HZ / 2,
                     damage,
                     id: u.id,
+                    aura_damage: u.aura.damage,
+                    tonic_damage: u.clinic.tonic.damage,
                 });
             }
             continue;
@@ -1235,12 +1243,14 @@ fn shoot_hit(
     }
     let bonus = if laser { 0. } else { 0.25 * p.skill(36) as f32 };
     log.note_offline_building(u.id, p.id, u.profile);
-    e.armored_hit(
+    e.armored_hit_local(
         tick,
-        p.id,
+        p,
         damage,
         bonus.min(1.),
         (bonus, "building", u.id),
+        u.aura.damage,
+        u.clinic.tonic.damage,
         log,
     );
     credit(u, p, old, e);

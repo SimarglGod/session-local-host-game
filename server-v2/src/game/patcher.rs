@@ -1,4 +1,5 @@
 use super::*;
+use super::squad::Unit;
 use rand::Rng;
 #[derive(Default, Serialize, Clone, Copy)]
 pub(super) struct Tonic {
@@ -356,6 +357,86 @@ pub(super) struct Needle {
     #[serde(skip)]
     healed: Vec<u32>,
 }
+/// A finite-lived ally has local preparations, never player mutations or
+/// revival. Two recipients of the same Patcher do not share their clocks.
+#[derive(Default)]
+pub(super) struct UnitClinic {
+    pub tonic: Tonic,
+    pub moving: bool,
+    rescue: u32,
+    purge_ready: u32,
+    fracture: f32,
+    reaction: f32,
+    reaction_until: u32,
+}
+impl UnitClinic {
+    pub(super) fn armor(&self, now: u32) -> f32 {
+        self.tonic.armor
+            + if self.reaction_until > now {
+                self.reaction
+            } else {
+                0.
+            }
+    }
+    pub(super) fn shield_broken(&mut self, now: u32) {
+        if self.tonic.armor > 0. && self.fracture > 0. {
+            self.reaction = self.fracture;
+            self.reaction_until = now + 3 * HZ;
+        }
+    }
+}
+fn treat_unit(u: &mut Unit, now: u32, owner: u32, mut f: Formula, log: &mut Journal) {
+    if u.hp <= 0. {
+        return;
+    }
+    let ratio = u.hp / u.max_hp;
+    let mut purge = 0.;
+    if f.cleanse && (u.dough_until > now || u.stomp_until > now) {
+        u.dough_until = 0;
+        u.stomp_until = 0;
+        if f.purge > 0. && u.clinic.purge_ready <= now {
+            purge = f.purge * (u.max_hp - u.hp).max(0.);
+            u.clinic.purge_ready = now + 2 * HZ;
+        }
+    }
+    let bonus = if f.missing && now >= u.clinic.rescue && ratio < 1. {
+        u.clinic.rescue = now + 5 * HZ;
+        0.2 * (u.max_hp - u.hp)
+    } else {
+        0.
+    };
+    u.barriers.refresh(&mut u.shield, Source::Injection, f.barrier);
+    u.barriers.refresh(&mut u.shield, Source::Serum, f.serum);
+    if f.fracture > 0. {
+        u.clinic.fracture = f.fracture;
+    }
+    if u.turret {
+        f.tonic.speed = 0.;
+        f.tonic.moving = 0.;
+    }
+    // Buildings/agents have no personal reload, Shift or secondary clock.
+    f.tonic.reload = 0.;
+    f.tonic.haste = 0.;
+    if f.duration > 0 {
+        u.clinic.tonic.update(now, f, 1.);
+    }
+    let amount = (purge + bonus + f.heal * if f.critical && ratio < 0.4 { 2. } else { 1. })
+        * if f.legendary { 3. - 2. * ratio } else { 1. };
+    let gain = combat::heal(&mut u.hp, u.max_hp, amount);
+    if f.excess {
+        u.barriers.bank(
+            &mut u.shield,
+            Source::HealthReserve,
+            amount - gain,
+            0.5 * u.max_hp,
+        );
+    }
+    if gain > 0. {
+        log.record(now, "heal", owner, u.id, [u.x, u.y], gain);
+        log.credit_heal(owner, owner, u.id, "unit", "injection", gain);
+    }
+}
+
 fn treat(
     p: &mut Player,
     now: u32,
@@ -401,6 +482,31 @@ fn treat(
     }
 }
 impl Game {
+    pub(super) fn unit_clinic_step(&mut self) {
+        let now = self.tick;
+        let provider = self
+            .players
+            .values()
+            .find(|p| p.class == Some(7))
+            .map(|p| p.id);
+        for u in &mut self.field.units {
+            u.clinic.tonic.expire(now);
+            if now % HZ == 0 && u.hp > 0. && u.clinic.tonic.regen > 0. {
+                let rate = u.clinic.tonic.regen
+                    * if !u.turret && u.clinic.moving {
+                        1. + u.clinic.tonic.moving
+                    } else {
+                        1.
+                    };
+                let gain = combat::heal(&mut u.hp, u.max_hp, rate);
+                if let Some(owner) = provider {
+                    self.journal
+                        .credit_heal(owner, owner, u.id, "unit", "tonic_regen", gain);
+                }
+            }
+        }
+    }
+
     pub(super) fn transfer_mutations(&mut self) {
         let Some(p) = self.players.values().find(|p| p.class == Some(7)) else {
             return;
@@ -639,6 +745,24 @@ impl Game {
                     );
                 }
             }
+            for u in self.field.units.iter_mut().filter(|u| u.hp > 0.) {
+                if !s.healed.contains(&u.id)
+                    && contact(start, end, [u.x, u.y], 19.).is_some_and(|t| t <= stop)
+                {
+                    s.healed.push(u.id);
+                    if s.hostile {
+                        u.hit(s.direct, now, s.owner, &mut self.journal);
+                        continue;
+                    }
+                    if s.share {
+                        shares.push((u.id, u.x, u.y, s.formula));
+                    }
+                    if spray_allies {
+                        ally_sprays.push((s.owner, [u.x, u.y], u.id, s.dose));
+                    }
+                    treat_unit(u, now, s.owner, s.formula, &mut self.journal);
+                }
+            }
             if let Some((_, e)) = hit {
                 let src = &self.players[&s.owner];
                 let reaction = e.drug(src, now, s.dose * (1. + 0.2 * src.skill(48) as f32));
@@ -759,6 +883,11 @@ impl Game {
             {
                 treat(p, now, id, false, f, &mut self.rng, &mut self.journal);
             }
+            for u in self.field.units.iter_mut().filter(|u| {
+                u.id != target && u.hp > 0. && (u.x - x).hypot(u.y - y) <= 180.
+            }) {
+                treat_unit(u, now, id, f, &mut self.journal);
+            }
         }
         self.field.clouds.retain_mut(|c| {
             if now >= c.until {
@@ -796,6 +925,11 @@ impl Game {
                     p.hp > 0. && p.id != c.skip && (p.x - x).hypot(p.y - y) <= c.radius + R
                 }) {
                     treat(p, now, id, false, f, &mut self.rng, &mut self.journal);
+                }
+                for u in self.field.units.iter_mut().filter(|u| {
+                    u.hp > 0. && u.id != c.skip && (u.x - x).hypot(u.y - y) <= c.radius + 16.
+                }) {
+                    treat_unit(u, now, id, f, &mut self.journal);
                 }
             }
             !c.spray
@@ -1482,6 +1616,134 @@ mod tests {
         e.hp = 1000.;
         e.max_hp = 1000.;
         e.id
+    }
+
+    fn two_medical_units(g: &mut Game) {
+        for (id, x) in [(4, 1900.), (6, 2000.)] {
+            let p = g.players.get_mut(&id).unwrap();
+            (p.x, p.y) = (x, 1950.);
+            p.angle = std::f32::consts::FRAC_PI_2;
+            p.control.cursor = 100.;
+            p.control.press = true;
+        }
+        g.tick = 1;
+        g.squad();
+        assert_eq!(g.field.units.len(), 2);
+        for u in &mut g.field.units {
+            (u.x, u.y, u.hp) = (if u.turret { 2000. } else { 1900. }, 2050., 50.);
+        }
+        for (id, y) in [(4, 2150.), (6, 2250.)] {
+            let p = g.players.get_mut(&id).unwrap();
+            (p.x, p.y) = (1800., y);
+            p.control.press = false;
+        }
+    }
+
+    #[test]
+    fn joint_context_patcher_unit_support_affects_actual_recipients_once() {
+        let mut g = patcher_fixture();
+        two_medical_units(&mut g);
+        for card in [9, 10, 11, 17, 18, 19] {
+            patcher_card(&mut g, card, 1);
+        }
+        for id in [4, 6] {
+            g.lab_level(1, id, "common.shop.003", 1, false).unwrap();
+        }
+        g.lab_level(1, 3, "context.wave.047", 1, false).unwrap();
+        g.lab_level(1, 3, "context.wave.051", 1, false).unwrap();
+        let c = g.players.get_mut(&3).unwrap();
+        (c.x, c.y) = (1900., 2050.);
+        injection(&mut g, 2);
+        for u in &g.field.units {
+            assert_eq!(u.hp, 54.);
+            assert_eq!(u.shield, 15.);
+            assert_eq!(u.clinic.tonic.armor, 6.);
+            assert_eq!(u.clinic.tonic.regen, 2.);
+            assert_eq!(u.clinic.tonic.damage, 0.1);
+            assert_eq!(u.clinic.tonic.rate, 0.1);
+            assert_eq!(u.clinic.tonic.speed, if u.turret { 0. } else { 0.1 });
+        }
+        // Give both player owners their own dose along a different trajectory.
+        // Two independent physical doses must not be multiplied through ownership.
+        g.players.get_mut(&8).unwrap().angle = std::f32::consts::FRAC_PI_2;
+        injection(&mut g, 2 + HZ);
+        for id in [4, 6] {
+            assert_eq!(g.players[&id].stats.tonic.damage, 0.1);
+        }
+        g.tick = 2 + 2 * HZ;
+        g.support();
+        for u in &g.field.units {
+            assert_eq!(u.aura.damage, 0.1);
+            assert!((u.aura.rate - 0.12).abs() < 0.001);
+            assert!(
+                (g.players[&u.owner].rate_for(u.aura.rate, u.clinic.tonic.rate) - 1.22).abs()
+                    < 0.001
+            );
+        }
+        g.spawn("reptiloid", [2150., 2050.]).unwrap();
+        g.enemies[0].hp = 10000.;
+        g.enemies[0].max_hp = 10000.;
+        let start = g.tick;
+        let mut hits = BTreeMap::new();
+        for t in start..start + HZ {
+            g.tick = t;
+            g.before_combat();
+            g.squad();
+            for e in g
+                .journal
+                .events
+                .iter()
+                .filter(|e| e.kind == "enemy_hit" && e.tick == t)
+            {
+                if e.actor == 4 || e.actor == 6 {
+                    hits.entry(e.actor).or_insert(e.amount);
+                }
+            }
+            if hits.len() == 2 {
+                break;
+            }
+        }
+        // 12 raw × (1 + .20 shop + .10 local tonic) × (1 + .10 local aura).
+        for id in [4, 6] {
+            assert!((hits[&id] - 17.16).abs() < 0.001, "owner {id}: {hits:?}");
+        }
+        // The extra health from a genuine local preparation is credited and
+        // expires, without inheriting the owners' separate dose.
+        g.enemies.clear();
+        let expires = g
+            .field
+            .units
+            .iter()
+            .map(|u| u.clinic.tonic.until)
+            .max()
+            .unwrap();
+        for u in &mut g.field.units {
+            u.hp = 50.;
+        }
+        g.tick = 3 * HZ;
+        g.unit_clinic_step();
+        for u in &g.field.units {
+            assert_eq!(u.hp, 52.);
+        }
+        g.tick = expires;
+        g.unit_clinic_step();
+        assert!(g.field.units.iter().all(|u| u.clinic.tonic.until == 0));
+    }
+
+    #[test]
+    fn units_receive_compatible_needle_treatment_and_friendly_fire() {
+        for experimental in [false, true] {
+            let mut g = patcher_fixture();
+            two_medical_units(&mut g);
+            patcher_card(&mut g, 103, 1);
+            if experimental {
+                g.players.get_mut(&8).unwrap().secondary = true;
+            }
+            injection(&mut g, 2);
+            for u in &g.field.units {
+                assert_eq!(u.hp, if experimental { 54. } else { 32. });
+            }
+        }
     }
 
     #[test]
