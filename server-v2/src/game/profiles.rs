@@ -458,7 +458,9 @@ impl Game {
         let expired_homework: Vec<_> = self
             .enemies
             .iter()
-            .filter(|e| e.hp <= 0. && matches!(e.art, "homework" | "amplifier" | "parasite" | "scheduler"))
+            .filter(|e| {
+                e.hp <= 0. && matches!(e.art, "homework" | "amplifier" | "parasite" | "scheduler")
+            })
             .map(|e| e.id)
             .collect();
         if !expired_homework.is_empty() {
@@ -790,19 +792,18 @@ impl Game {
         } else {
             Vec::new()
         };
-        let dsp_mates = if self
-            .enemies
-            .iter()
-            .any(|e| e.hp > 0. && matches!(e.art, "amplifier" | "parasite" | "admin" | "scheduler"))
-        {
-            self.enemies
-                .iter()
-                .filter(|e| e.hp > 0. && !e.boss)
-                .map(|e| (e.id, [e.x, e.y], e.art))
-                .collect::<Vec<_>>()
-        } else {
-            Vec::new()
-        };
+        let dsp_mates =
+            if self.enemies.iter().any(|e| {
+                e.hp > 0. && matches!(e.art, "amplifier" | "parasite" | "admin" | "scheduler")
+            }) {
+                self.enemies
+                    .iter()
+                    .filter(|e| e.hp > 0. && !e.boss)
+                    .map(|e| (e.id, [e.x, e.y], e.art))
+                    .collect::<Vec<_>>()
+            } else {
+                Vec::new()
+            };
         let mut modules: Vec<_> = dsp_mates
             .iter()
             .filter(|v| v.2 == "dspmodule")
@@ -1527,8 +1528,14 @@ impl Game {
                         .take(6)
                         .count();
                     if count < 6 {
-                        let key = if e.art == "recursion" { "recursion2" } else { "recursion3" };
-                        if let Some(at) = child_position(&self.map, pos, profiles()[key].r * 0.68, e.id, 1, 0) {
+                        let key = if e.art == "recursion" {
+                            "recursion2"
+                        } else {
+                            "recursion3"
+                        };
+                        if let Some(at) =
+                            child_position(&self.map, pos, profiles()[key].r * 0.68, e.id, 1, 0)
+                        {
                             recursion_members.push(at);
                             divisions.push(((key, e.id, pos, 1), 0.55, 0.68));
                         }
@@ -2385,7 +2392,10 @@ impl Game {
                             .map(|v| v.0)
                             .collect();
                         for _ in 0..(t.n("n", 2.) as usize).min(candidates.len()) {
-                            let index = rand::Rng::random_range(&mut self.discharge_rng, 0..candidates.len());
+                            let index = rand::Rng::random_range(
+                                &mut self.discharge_rng,
+                                0..candidates.len(),
+                            );
                             scheduled_buffs.push((
                                 e.id,
                                 candidates.swap_remove(index),
@@ -2847,7 +2857,11 @@ impl Game {
             });
         }
         for (source, recipient, pos, duration, power, haste) in scheduled_buffs {
-            if let Some(e) = self.enemies.iter_mut().find(|e| e.id == recipient && e.hp > 0.) {
+            if let Some(e) = self
+                .enemies
+                .iter_mut()
+                .find(|e| e.id == recipient && e.hp > 0.)
+            {
                 let links = &mut e.motion.brain.homework;
                 links.retain(|link| link.source != source);
                 links.push(HomeworkBuff {

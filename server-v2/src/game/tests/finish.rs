@@ -38,7 +38,13 @@ fn recursion_has_separate_shot_and_child_clocks_shared_cap_and_two_projectile_ge
     for t in 2..=1 + 2 * gap {
         g.tick = t;
         g.projectiles();
-        let count = if t < 1 + gap { 1 } else if t < 1 + 2 * gap { 3 } else { 7 };
+        let count = if t < 1 + gap {
+            1
+        } else if t < 1 + 2 * gap {
+            3
+        } else {
+            7
+        };
         assert_eq!(g.bullets.len(), count, "tick {t}");
     }
     for generation in 0..=2 {
@@ -92,7 +98,10 @@ fn recursion_has_separate_shot_and_child_clocks_shared_cap_and_two_projectile_ge
     g.tick = child_at;
     g.act_mobs();
     assert_eq!(g.enemies.len(), 6);
-    assert_eq!(g.enemies.iter().filter(|e| e.art == "recursion2").count(), 1);
+    assert_eq!(
+        g.enemies.iter().filter(|e| e.art == "recursion2").count(),
+        1
+    );
 }
 
 #[test]
@@ -145,7 +154,11 @@ fn scheduler_selects_only_two_recipients_changes_real_volley_power_and_releases_
     g.tick = 1 + 2 * period;
     g.act_mobs();
     assert_eq!(g.bullets.len(), 20);
-    assert!(g.bullets.iter().all(|b| (b.flight.power - 4.5).abs() < 0.001));
+    assert!(
+        g.bullets
+            .iter()
+            .all(|b| (b.flight.power - 4.5).abs() < 0.001)
+    );
 }
 
 #[test]

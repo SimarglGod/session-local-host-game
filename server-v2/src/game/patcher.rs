@@ -686,16 +686,16 @@ impl Game {
             s.remaining -= d;
             let keep = length >= d && s.remaining > 0.;
             if !keep && self.players[&s.owner].skill(43) > 0 {
-                self.field
-                    .clouds
-                    .push(Cloud::new(&self.players[&s.owner], end, now, false, 0).with_dose(s.dose));
+                self.field.clouds.push(
+                    Cloud::new(&self.players[&s.owner], end, now, false, 0).with_dose(s.dose),
+                );
             }
             keep
         });
         for (owner, pos, target, dose) in ally_sprays {
-            self.field.clouds.push(
-                Cloud::new(&self.players[&owner], pos, now, true, target).with_dose(dose),
-            );
+            self.field
+                .clouds
+                .push(Cloud::new(&self.players[&owner], pos, now, true, target).with_dose(dose));
         }
         for (target, x, y, f) in shares {
             for p in self
@@ -736,13 +736,9 @@ impl Game {
             }
             if c.spray || src.skill(46) > 0 {
                 let f = Formula::mix(src, c.dose);
-                for p in self
-                    .players
-                    .values_mut()
-                    .filter(|p| {
-                        p.hp > 0. && p.id != c.skip && (p.x - x).hypot(p.y - y) <= c.radius + R
-                    })
-                {
+                for p in self.players.values_mut().filter(|p| {
+                    p.hp > 0. && p.id != c.skip && (p.x - x).hypot(p.y - y) <= c.radius + R
+                }) {
                     treat(p, now, id, false, f, &mut self.rng, &mut self.journal);
                 }
             }
@@ -1414,7 +1410,11 @@ mod tests {
             }
             let interval = (2.2 * HZ as f32).ceil();
             let reduction = drug_reduction(0.1 * (rank + u32::from(nerve)) as f32, false);
-            assert_eq!(times.len(), 2, "rank {rank}, nerve {nerve}, times {times:?}");
+            assert_eq!(
+                times.len(),
+                2,
+                "rank {rank}, nerve {nerve}, times {times:?}"
+            );
             assert_eq!(times[1] - times[0], (interval / (1. - reduction)) as u32);
         }
     }
@@ -1543,12 +1543,7 @@ mod tests {
 
     #[test]
     fn patcher_wave_spray_transfers_real_drugs_to_nearby_targets_without_new_direct_hits() {
-        for (learned, area, strength) in [
-            (false, 0, 0),
-            (true, 0, 0),
-            (true, 1, 1),
-            (true, 3, 7),
-        ] {
+        for (learned, area, strength) in [(false, 0, 0), (true, 0, 0), (true, 1, 1), (true, 3, 7)] {
             let mut g = patcher_fixture();
             patcher_card(&mut g, 27, 1);
             patcher_card(&mut g, 17, 1);
@@ -1569,13 +1564,18 @@ mod tests {
             for e in &g.enemies[1..] {
                 assert_eq!(e.hp, 1000.);
             }
-            let amp = if learned { 0.5 * (1. + 0.25 * strength as f32) } else { 0. };
+            let amp = if learned {
+                0.5 * (1. + 0.25 * strength as f32)
+            } else {
+                0.
+            };
             assert!((g.players[&1].hp - 20. - 4. * amp).abs() < 0.001);
             assert!((g.players[&1].stats.tonic.damage - 0.1 * amp).abs() < 0.001);
             for (i, e) in g.enemies[1..].iter_mut().enumerate() {
                 e.impact(g.tick, 8, 10., &mut g.journal);
                 let covered = learned
-                    && (if i == 0 { 80. } else { 150. }) <= 120. * (1. + 0.25 * area as f32).sqrt() + e.r;
+                    && (if i == 0 { 80. } else { 150. })
+                        <= 120. * (1. + 0.25 * area as f32).sqrt() + e.r;
                 let expected = 10. * (1. + if covered { 0.1 * amp } else { 0. });
                 assert!((1000. - e.hp - expected).abs() < 0.001);
             }
@@ -1637,7 +1637,11 @@ mod tests {
                 }
                 assert!(g.field.clouds.is_empty());
             }
-            let heal = if medical { 4. * amp * 2. * (3 + duration) as f32 } else { 0. };
+            let heal = if medical {
+                4. * amp * 2. * (3 + duration) as f32
+            } else {
+                0.
+            };
             assert!((g.players[&1].hp - 20. - heal).abs() < 0.001);
         }
     }
