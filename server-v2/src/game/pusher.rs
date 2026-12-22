@@ -2759,10 +2759,7 @@ mod tests {
             g.pusher();
             assert_eq!(g.field.critical, if learned { 48. } else { 64. });
             assert_eq!(g.players[&7].hp, hp);
-            assert_eq!(
-                g.field.rifts[0].danger_at,
-                learned.then_some(1 + HZ / 2)
-            );
+            assert_eq!(g.field.rifts[0].danger_at, learned.then_some(1 + HZ / 2));
             for t in 2..=1 + HZ / 2 {
                 g.tick = t;
                 g.pusher();
@@ -3671,14 +3668,7 @@ mod tests {
         g.tick = HZ;
         g.pusher(); // the legendary growth rebuilds the geometry here
         assert_eq!(g.field.rifts[0].danger_at, Some(deadline));
-        Rift::insert(
-            &mut g.field.rifts,
-            Disk {
-                x: 1900.,
-                ..disk
-            },
-            7,
-        );
+        Rift::insert(&mut g.field.rifts, Disk { x: 1900., ..disk }, 7);
         assert_eq!(g.field.rifts[0].danger_at, Some(deadline));
         let p = g.players.get_mut(&7).unwrap();
         (p.x, p.y) = (1800., 2050.);
@@ -3707,7 +3697,15 @@ mod tests {
             assert_eq!(field.danger_at, None);
         }
         // Re-forming a critical region must announce a new deadline.
-        Rift::insert(&mut parts, Disk { x: 0., y: 0., r: 1000. }, 7);
+        Rift::insert(
+            &mut parts,
+            Disk {
+                x: 0.,
+                y: 0.,
+                r: 1000.,
+            },
+            7,
+        );
         assert!(!parts[0].update_danger(121, 64.));
         assert_eq!(parts[0].danger_at, Some(121 + HZ / 2));
     }

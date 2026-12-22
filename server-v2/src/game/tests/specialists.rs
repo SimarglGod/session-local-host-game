@@ -1424,3 +1424,61 @@ fn autocomplete_early_and_late_kills_refund_and_launch_echoes_once() {
         echoes
     );
 }
+
+#[test]
+fn lethal_rewind_last_chance_and_context_cover_spend_only_one_success_per_hit() {
+    for valid in [false, true] {
+        let mut g = room("campus", Mode::Sandbox, 8);
+        g.enemies.clear();
+        g.map.rects.clear();
+        g.lab_level(1, 3, "context.boss.013", 1, false).unwrap();
+        g.lab_level(1, 8, "common.boss.001", 1, false).unwrap();
+        g.lab_level(1, 8, "patcher.boss.005", 1, false).unwrap();
+        let c = g.players.get_mut(&3).unwrap();
+        (c.x, c.y) = (1850., 2050.);
+        for t in 1..=4 * HZ + 1 {
+            g.tick = t;
+            let p = g.players.get_mut(&8).unwrap();
+            (p.x, p.y, p.hp) = if t == 1 {
+                (1850., 2050., 80.)
+            } else {
+                (1900., 2050., 20.)
+            };
+            g.patcher();
+        }
+        let start = g.tick;
+        g.support(); // Real Context, not a manually set covered flag.
+        let p = g.players.get_mut(&8).unwrap();
+        assert!(p.aura_state.covered);
+        if !valid {
+            p.kit.anchor = None;
+        }
+        p.protection.immune_until = 0;
+        p.hit(start, 100000.);
+        let first = if valid {
+            assert_eq!(p.hp, 48.);
+            assert_eq!(p.shift_until, start + 8 * HZ);
+            assert!(!p.stats.last_chance && !p.aura_state.rescued);
+            assert_eq!(p.downed_until, 0);
+            start + 1
+        } else {
+            assert_eq!(p.shift_until, 0);
+            start
+        };
+        if valid {
+            p.hit(first, 100000.);
+        }
+        let saved_hp = 0.3 * p.max_hp as f32;
+        assert_eq!(p.hp, saved_hp);
+        assert!(p.stats.last_chance && !p.aura_state.rescued);
+        assert_eq!(p.hit(first + 2 * HZ - 1, 100000.), 0.);
+        assert_eq!(p.hp, saved_hp);
+        p.hit(first + 2 * HZ, 100000.);
+        assert_eq!(p.hp, saved_hp);
+        assert!(p.stats.last_chance && p.aura_state.rescued);
+        assert_eq!(p.downed_until, 0);
+        p.hit(first + 4 * HZ, 100000.);
+        assert_eq!(p.hp, 0.);
+        assert!(p.downed_until > first + 4 * HZ);
+    }
+}
