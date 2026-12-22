@@ -1002,6 +1002,139 @@ fn survey_exam_routes_against_individual_attacks_at_real_walls() {
 }
 
 #[test]
+#[ignore = "survey overlapping exam groups with a normal-input dodge bot"]
+fn survey_exam_contiguous_groups_on_real_maps() {
+    fn choose_direction(g: &Game, anchor: [f32; 2]) -> [f32; 2] {
+        let p = &g.players[&1];
+        let class = p.class.unwrap();
+        let stride = SPEED[class] / HZ as f32 * p.speed(g.tick) * p.mobility(g.tick);
+        let visible: Vec<_> = g
+            .bullets
+            .iter()
+            .filter(|b| b.kind == "hostile" && (b.x - p.x).hypot(b.y - p.y) < 330.)
+            .collect();
+        let mut best = (f32::INFINITY, [0., 0.]);
+        for dir in (0..=16).map(|k| {
+            if k == 16 {
+                return [0., 0.];
+            }
+            let a = k as f32 * std::f32::consts::TAU / 16.;
+            [a.cos(), a.sin()]
+        }) {
+            let (mut x, mut y) = (p.x, p.y);
+            let mut cost = if dir == [0., 0.] { 0. } else { 1. };
+            for dt in 1..=28 {
+                let t = g.tick + dt;
+                if g.map.free(x + dir[0] * stride, y, R) {
+                    x += dir[0] * stride;
+                }
+                if g.map.free(x, y + dir[1] * stride, R) {
+                    y += dir[1] * stride;
+                }
+                if dt % 2 != 0 {
+                    continue;
+                }
+                for hazard in &g.threats {
+                    let until = hazard.active.saturating_sub(t);
+                    if t < hazard.fade && until <= 38 {
+                        let space = (x - hazard.x).hypot(y - hazard.y) - hazard.r - R;
+                        if space < 24. {
+                            cost += (24. - space) * if until == 0 { 14. } else { 0.35 };
+                        }
+                    }
+                }
+                for b in &visible {
+                    if t < b.expires {
+                        let dt = dt as f32 / HZ as f32;
+                        let bx = b.x + b.vx * dt;
+                        let by = b.y + b.vy * dt;
+                        let space = (x - bx).hypot(y - by) - R - b.r;
+                        if space < 18. {
+                            cost += (18. - space) * (1. + if space < 0. { 6. } else { 0. });
+                        }
+                    }
+                }
+            }
+            cost += (x - anchor[0]).hypot(y - anchor[1]) * 0.025;
+            if cost < best.0 {
+                best = (cost, dir);
+            }
+        }
+        best.1
+    }
+
+    fn trial(map: &str, class: usize, evade: bool) -> Value {
+        let mut g = room(map, Mode::Sandbox, 1);
+        let case = json!({
+            "op":"scenario","case":{"map":map,"count":1,"wave":36,"difficulty":1,
+                "enemy":"chistoe_zlo","trace":true,"seed":211}
+        });
+        g.command(1, g.session, serde_json::from_value(case).unwrap())
+            .unwrap();
+        let anchor = match map {
+            "complex" => [640., 1408.],
+            _ => [472., 928.],
+        };
+        let r = g.enemies[0].r;
+        let boss = [-200., 200.]
+            .into_iter()
+            .map(|dy| [anchor[0], anchor[1] + dy])
+            .find(|&[x, y]| g.map.free(x, y, r))
+            .expect("one open point for IX");
+        [g.enemies[0].x, g.enemies[0].y] = boss;
+        let p = g.players.get_mut(&1).unwrap();
+        p.class = Some(class);
+        p.spawn(anchor);
+        let mut samples = vec![];
+        let mut previous = [0., 0.];
+        let end = 22 * HZ;
+        for tick in 1..=end {
+            if evade && tick % 4 == 2 {
+                previous = choose_direction(&g, anchor);
+            }
+            let cmd = json!({
+                "op":"input","seq":tick,"dx":previous[0],"dy":previous[1],
+                "angle":0,"fire":false,"reload":false
+            });
+            g.command(1, g.session, serde_json::from_value(cmd).unwrap())
+                .unwrap();
+            g.step();
+            let p = &g.players[&1];
+            assert!(g.map.free(p.x, p.y, R));
+            if tick % HZ == 0 || p.hp <= 0. {
+                samples.push([g.tick as f32, p.x, p.y, p.hp]);
+            }
+            if p.hp <= 0. {
+                break;
+            }
+        }
+        let trace = g.journal.trace.as_ref().unwrap();
+        let hits: Vec<_> = trace
+            .iter()
+            .filter(|e| e["kind"] == "player_hit" && e["target"] == 1)
+            .map(|e| json!([e["tick"], e["amount"]]))
+            .collect();
+        let casts: Vec<_> = trace
+            .iter()
+            .filter(|e| e["kind"] == "exam_cast")
+            .map(|e| json!([e["tick"], e["target"], e["amount"]]))
+            .collect();
+        json!({"start":anchor,"boss":boss,"samples":samples,"hits":hits,"casts":casts,
+            "survived":g.players[&1].hp>0.,"tested_through":g.tick})
+    }
+
+    let mut cases = vec![];
+    for map in ["campus", "twin", "complex"] {
+        for (i, class) in CLASSES.iter().enumerate() {
+            cases.push(json!({"map":map,"class":class,
+                "still":trial(map,i,false),"move":trial(map,i,true)}));
+        }
+    }
+    assert_eq!(cases.len(), 24);
+    evidence("exam-contiguous-groups.json", json!(cases));
+}
+
+#[test]
 fn imaginary_alternates_wall_phasing_contact_and_resistance() {
     fn scene(physical: bool, wall: bool) -> (f32, f32, f32, f32) {
         let mut g = lab("imaginary");

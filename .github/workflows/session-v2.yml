@@ -250,9 +250,9 @@ jobs:
       - name: Survey every individual final exam attack beside real walls
         run: |
           mkdir -p "$RUNNER_TEMP/exam-routes"
-          FINISH_EVIDENCE="$RUNNER_TEMP/exam-routes" cargo test --manifest-path server-v2/Cargo.toml --release --locked --lib survey_exam_routes_against_individual_attacks_at_real_walls -- --ignored --nocapture
+          FINISH_EVIDENCE="$RUNNER_TEMP/exam-routes" cargo test --manifest-path server-v2/Cargo.toml --release --locked --lib survey_exam_ -- --ignored --nocapture
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: Session-v2-Exam-Individual-Routes
-          path: ${{ runner.temp }}/exam-routes/exam-individual-routes.json
+          path: ${{ runner.temp }}/exam-routes/*.json
           if-no-files-found: error
