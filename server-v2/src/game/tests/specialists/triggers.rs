@@ -2329,7 +2329,11 @@ fn plasma_blade_and_sabotage_coat_only_their_own_agent_profiles() {
             enemy(&mut g, 1950.);
             place(&mut g, selected, 100.);
             finish_volley(&mut g);
-            let want = if learned && selected == profile { layers } else { 0 };
+            let want = if learned && selected == profile {
+                layers
+            } else {
+                0
+            };
             let count = g.field.plasma.get(&g.enemies[0].id).copied().unwrap_or(0);
             assert_eq!(count, want);
             let damage = match selected {
