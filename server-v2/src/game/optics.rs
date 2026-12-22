@@ -703,16 +703,24 @@ impl Game {
         }
         p.optics.lingering.retain(|r| r.end > now);
         let mut residual = BTreeMap::<usize, f32>::new();
+        let mut residual_paths = HashSet::new();
         for r in &p.optics.lingering {
             let l = r.line;
-            f.lines.push(Line {
-                source: None,
-                start: l.start,
-                end: l.end,
-                width: l.width,
-                kind: "thermal",
-                until: now + 1,
-            });
+            let a = l.start.map(f32::to_bits);
+            let b = l.end.map(f32::to_bits);
+            // Coincident zones are a single visible field. Their individual
+            // powers and lifetimes still contribute to the accumulated hit.
+            let key = (a.min(b), a.max(b), l.width.to_bits());
+            if p.legend(14) == 0 || residual_paths.insert(key) {
+                f.lines.push(Line {
+                    source: None,
+                    start: l.start,
+                    end: l.end,
+                    width: l.width,
+                    kind: "thermal",
+                    until: now + 1,
+                });
+            }
             for (i, e) in self.enemies.iter_mut().enumerate() {
                 if contact(l.start, l.end, [e.x, e.y], l.width / 2. + e.r).is_some() {
                     *residual.entry(i).or_default() += l.power;

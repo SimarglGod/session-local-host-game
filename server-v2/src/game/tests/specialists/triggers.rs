@@ -4901,3 +4901,63 @@ fn compiler_legend_motion_traces_and_interception_capacity_apply_to_gameplay() {
         assert!((g.players[&1].kit.power - cap).abs() < 0.00001);
     }
 }
+
+#[test]
+fn compiler_cascade_inherits_piercing_optics_in_actual_secondary_rays() {
+    for learned in [false, true] {
+        let mut g = fixture(4);
+        g.map.rects.clear();
+        give(&mut g, "compiler.wave.038", 1);
+        give(&mut g, "compiler.boss.008", 1);
+        if learned {
+            give(&mut g, "compiler.wave.001", 1);
+        }
+        enemy(&mut g, 2000.);
+        g.enemies[0].hp = 1.;
+        g.players.get_mut(&1).unwrap().fire = true;
+        g.specialists();
+        assert_eq!(g.enemies[0].hp, 0.);
+        g.players.get_mut(&1).unwrap().fire = false;
+        enemy(&mut g, 2160.);
+        enemy(&mut g, 2320.);
+        for t in 2..=9 {
+            g.tick = t;
+            g.specialists();
+        }
+        assert_eq!(g.enemies[1].hp, 9990.);
+        assert_eq!(g.enemies[2].hp, if learned { 9990. } else { 10000. });
+    }
+}
+
+#[test]
+fn compiler_continuity_draws_coincident_residuals_once_without_losing_power() {
+    for learned in [false, true] {
+        let mut g = fixture(4);
+        g.map.rects.clear();
+        give(&mut g, "compiler.wave.038", 1);
+        give(&mut g, "compiler.wave.029", 1);
+        give(&mut g, "compiler.boss.010", 1);
+        if learned {
+            give(&mut g, "compiler.boss.014", 1);
+        }
+        let p = g.players.get_mut(&1).unwrap();
+        p.dir = [1., 0.];
+        p.fire = true;
+        g.specialists();
+        let n = g.field.lines.iter().filter(|l| l.kind == "thermal").count();
+        assert_eq!(n, if learned { 1 } else { 2 });
+        g.players.get_mut(&1).unwrap().fire = false;
+        enemy(&mut g, 2000.);
+        for t in 2..=2 * HZ {
+            g.tick = t;
+            g.specialists();
+            let n = g.field.lines.iter().filter(|l| l.kind == "thermal").count();
+            assert_eq!(n, if learned { 1 } else { 2 });
+        }
+        let loss = 16. * 10.078125 * (0.25 + 0.30);
+        assert!((10000. - g.enemies[0].hp - loss).abs() < 0.012);
+        g.tick += 1;
+        g.specialists();
+        assert!(g.field.lines.is_empty());
+    }
+}
