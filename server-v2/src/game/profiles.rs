@@ -1028,6 +1028,11 @@ impl Game {
                 b.dough_at = now + ticks(t.n("dough_cd", 2.1));
             }
             let distance = |x: f32, y: f32| (x - e.x).hypot(y - e.y);
+            let contact_clear = |x: f32, y: f32| {
+                let (dx, dy) = (x - pos[0], y - pos[1]);
+                let d = dx.hypot(dy);
+                self.map.beam_length(pos, dy.atan2(dx), d, 1.) >= d
+            };
             let nearest = self
                 .objectives
                 .iter()
@@ -1723,13 +1728,23 @@ impl Game {
                 let p = self
                     .players
                     .values_mut()
-                    .filter(|p| p.online && p.hp > 0. && distance(p.x, p.y) <= e.r + R + 1.)
+                    .filter(|p| {
+                        p.online
+                            && p.hp > 0.
+                            && distance(p.x, p.y) <= e.r + R + 1.
+                            && contact_clear(p.x, p.y)
+                    })
                     .min_by(|a, b| distance(a.x, a.y).total_cmp(&distance(b.x, b.y)));
                 let u = self
                     .field
                     .units
                     .iter_mut()
-                    .filter(|u| u.hp > 0. && !u.disabled && distance(u.x, u.y) <= e.r + 17.)
+                    .filter(|u| {
+                        u.hp > 0.
+                            && !u.disabled
+                            && distance(u.x, u.y) <= e.r + 17.
+                            && contact_clear(u.x, u.y)
+                    })
                     .min_by(|a, b| distance(a.x, a.y).total_cmp(&distance(b.x, b.y)));
                 let mut period = 0;
                 if let Some(i) = worm_host {
@@ -1770,7 +1785,7 @@ impl Game {
                     } else {
                         0.8
                     });
-                } else if distance(o.x, o.y) <= o.r + e.r + 1. {
+                } else if distance(o.x, o.y) <= o.r + e.r + 1. && contact_clear(o.x, o.y) {
                     let o = &mut self.objectives[oi];
                     self.journal.damage_objective(
                         now,
@@ -2883,6 +2898,7 @@ impl Game {
                 stride = t.n("hop_spd", t.n("dash_spd", stride * t.n("dash_mul", 2.3)));
             } else if gap <= 1.
                 && near == 0.
+                && contact_clear(x, y)
                 && !ghost
                 && !element
                 && !imaginary

@@ -2232,6 +2232,43 @@ mod tests {
     }
 
     #[test]
+    fn actual_interceptor_prevents_a_round_that_would_hit_the_objective() {
+        for enabled in [false, true] {
+            let mut g = deployer_fixture();
+            g.setup_objectives();
+            let (x, y) = (g.objectives[0].x, g.objectives[0].y);
+            for p in g.players.values_mut() {
+                p.spawn([x + 450., y + 450.]);
+            }
+            if enabled {
+                let p = g.players.get_mut(&6).unwrap();
+                p.spawn([x - 220., y + 100.]);
+                deployer_card(&mut g, 5, 1);
+                g.players.get_mut(&6).unwrap().kit.profile = 5;
+                place_at(&mut g, x - 120., y + 100., 1);
+                assert_eq!(g.field.units.len(), 1);
+                assert_eq!(g.field.units[0].profile, 5);
+            }
+            let hp = g.objectives[0].hp;
+            g.objectives[0].protection.shield = 2.;
+            incoming_round(&mut g, 10000, x - 150., y);
+            let shot = g.bullets.last_mut().unwrap();
+            shot.vx = 220. * HZ as f32;
+            shot.vy = 0.;
+            g.tick = 2;
+            g.buildings();
+            assert_eq!(g.bullets.is_empty(), enabled);
+            g.projectiles();
+            assert!(g.bullets.is_empty());
+            assert_eq!(g.objectives[0].hp < hp, !enabled);
+            assert_eq!(
+                g.objectives[0].protection.shield,
+                if enabled { 2. } else { 0. }
+            );
+        }
+    }
+
+    #[test]
     fn deployer_wave_interception_heals_and_boosts_real_turret_damage() {
         for (rank, boost) in [(0, false), (1, false), (3, true), (5, true)] {
             let mut g = deployer_fixture();

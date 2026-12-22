@@ -373,7 +373,13 @@ mod tests {
                 let b = &g.bullets[i];
                 assert_eq!(
                     [read(0), read(1), read(2), read(3), read(4)],
-                    [b.id, b.x.to_bits(), b.y.to_bits(), b.vx.to_bits(), b.vy.to_bits()]
+                    [
+                        b.id,
+                        b.x.to_bits(),
+                        b.y.to_bits(),
+                        b.vx.to_bits(),
+                        b.vy.to_bits()
+                    ]
                 );
                 assert_eq!(group["owner"], b.owner);
                 assert_eq!(group["kind"], b.kind);

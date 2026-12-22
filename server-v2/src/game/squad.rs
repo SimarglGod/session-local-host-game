@@ -449,3 +449,204 @@ impl Game {
         self.agent_shots();
     }
 }
+
+#[cfg(test)]
+mod contact_tests {
+    use super::*;
+
+    #[test]
+    fn melee_chooses_nearest_reachable_player_agent_or_turret_on_its_clock() {
+        for target in 0..3 {
+            let mut g = crate::game::tests::room("campus", Mode::Sandbox, 6);
+            g.map.rects.clear();
+            g.enemies.clear();
+            let [x, y] = [1800., 2050.];
+            let index = campaign::roster()
+                .iter()
+                .position(|t| t.key == "reptiloid")
+                .unwrap();
+            g.spawn_profile(index, [x, y]);
+            for p in g.players.values_mut() {
+                p.spawn([x + 600., y + 200.]);
+            }
+            let distances = |i| if i == target { 10. } else { 28. };
+            g.players.get_mut(&1).unwrap().spawn([x + distances(0), y]);
+            g.field
+                .units
+                .push(Unit::new(700, 4, false, [x - distances(1), y]));
+            g.field
+                .units
+                .push(Unit::new(701, 6, true, [x, y - distances(2)]));
+            let before = [g.players[&1].hp, g.field.units[0].hp, g.field.units[1].hp];
+            let enemy = g.enemies[0].id;
+            for t in 1..=HZ {
+                g.tick = t;
+                (g.enemies[0].x, g.enemies[0].y) = (x, y);
+                g.act_mobs();
+            }
+            let hits: Vec<_> = g
+                .journal
+                .events
+                .iter()
+                .filter(|e| e.actor == enemy && matches!(e.kind, "player_hit" | "unit_hit"))
+                .map(|e| (e.tick, e.target))
+                .collect();
+            let id = [1, 700, 701][target];
+            assert_eq!(hits, [(1, id), (53, id)]);
+            let after = [g.players[&1].hp, g.field.units[0].hp, g.field.units[1].hp];
+            for i in 0..3 {
+                assert_eq!(after[i] < before[i], i == target);
+            }
+            g.enemies[0].signal.until = 3 * HZ;
+            for t in HZ + 1..=2 * HZ {
+                g.tick = t;
+                (g.enemies[0].x, g.enemies[0].y) = (x, y);
+                g.act_mobs();
+            }
+            assert_eq!(
+                after,
+                [g.players[&1].hp, g.field.units[0].hp, g.field.units[1].hp]
+            );
+        }
+    }
+
+    #[test]
+    fn melee_cannot_hit_through_a_wall_even_with_reach_margin() {
+        let mut g = crate::game::tests::room("campus", Mode::Sandbox, 1);
+        g.map.rects.clear();
+        g.enemies.clear();
+        let [x, y] = [1800., 2050.];
+        let index = campaign::roster()
+            .iter()
+            .position(|t| t.key == "reptiloid")
+            .unwrap();
+        g.spawn_profile(index, [x, y]);
+        let radius = g.enemies[0].r;
+        let c = g.map.cell;
+        // The narrow fixture isolates the +1 contact tolerance while both
+        // circles actually fit. A real thick wall is even more restrictive.
+        let wall = [(x + radius + 0.1) / c, (y - 60.) / c, 0.5 / c, 120. / c];
+        g.map.rects.push(wall);
+        let px = x + radius + 0.7 + R;
+        g.players.get_mut(&1).unwrap().spawn([px, y]);
+        assert!(g.map.free(x, y, radius));
+        assert!(g.map.free(px, y, R));
+        let before = g.players[&1].hp;
+        g.tick = 1;
+        g.act_mobs();
+        assert_eq!(g.players[&1].hp, before);
+        g.map.rects.clear();
+        g.tick = 2;
+        (g.enemies[0].x, g.enemies[0].y) = (x, y);
+        g.act_mobs();
+        assert!(g.players[&1].hp < before);
+    }
+    #[test]
+    fn hostile_round_chooses_first_player_unit_or_objective_and_is_consumed() {
+        for first in 0..4 {
+            let mut g = crate::game::tests::room("campus", Mode::Sandbox, 6);
+            g.map.rects.clear();
+            g.enemies.clear();
+            let (x, y) = (g.objectives[0].x, g.objectives[0].y);
+            for p in g.players.values_mut() {
+                p.spawn([x + 450., y + 450.]);
+            }
+            let px = if first == 0 {
+                x - 100.
+            } else if first == 1 {
+                x - 70.
+            } else {
+                x + 70.
+            };
+            let ux = if first == 1 {
+                x - 100.
+            } else if first == 0 {
+                x - 70.
+            } else {
+                x + 100.
+            };
+            g.players.get_mut(&1).unwrap().spawn([px, y]);
+            g.field.units.push(Unit::new(700, 6, true, [ux, y]));
+            g.field.units[0].shield = 2.;
+            g.objectives[0].protection.shield = 2.;
+            if first == 3 {
+                let c = g.map.cell;
+                g.map
+                    .rects
+                    .push([(x - 110.) / c, (y - 25.) / c, 10. / c, 50. / c]);
+            }
+            let hp = [g.players[&1].hp, g.field.units[0].hp, g.objectives[0].hp];
+            g.bullets.push(Bullet {
+                id: 1000,
+                owner: 999,
+                kind: "hostile",
+                x: x - 150.,
+                y,
+                r: 5.,
+                vx: 300. * HZ as f32,
+                vy: 0.,
+                expires: HZ,
+                ignore: None,
+                flight: Default::default(),
+            });
+            g.tick = 1;
+            g.projectiles();
+            assert!(g.bullets.is_empty());
+            let actual = [g.players[&1].hp, g.field.units[0].hp, g.objectives[0].hp];
+            for i in 0..3 {
+                assert_eq!(actual[i] < hp[i], i == first);
+            }
+            assert_eq!(g.field.units[0].shield, if first == 1 { 0. } else { 2. });
+            assert_eq!(
+                g.objectives[0].protection.shield,
+                if first == 2 { 0. } else { 2. }
+            );
+            g.projectiles();
+            assert_eq!(
+                actual,
+                [g.players[&1].hp, g.field.units[0].hp, g.objectives[0].hp]
+            );
+        }
+    }
+
+    #[test]
+    fn real_twin_objectives_receive_only_their_own_projectile() {
+        for target in 0..2 {
+            let mut g = crate::game::tests::room("twin", Mode::Sandbox, 1);
+            g.enemies.clear();
+            let (x, y) = (g.objectives[target].x, g.objectives[target].y);
+            g.players.get_mut(&1).unwrap().spawn([x + 400., y + 400.]);
+            // Select a real unobstructed ray to the intended goal in the
+            // actual Twin layout instead of deleting its walls.
+            let (a, start) = (0..16)
+                .map(|j| j as f32 * std::f32::consts::TAU / 16.)
+                .map(|a| (a, [x - 120. * a.cos(), y - 120. * a.sin()]))
+                .find(|(a, start)| {
+                    g.map.free(start[0], start[1], 5.)
+                        && g.map.distance(*start, *a, 120., 5.) >= 120.
+                })
+                .unwrap();
+            let hp = [g.objectives[0].hp, g.objectives[1].hp];
+            g.bullets.push(Bullet {
+                id: 1000,
+                owner: 999,
+                kind: "hostile",
+                x: start[0],
+                y: start[1],
+                r: 5.,
+                vx: 120. * HZ as f32 * a.cos(),
+                vy: 120. * HZ as f32 * a.sin(),
+                expires: HZ,
+                ignore: None,
+                flight: Default::default(),
+            });
+            g.tick = 1;
+            g.projectiles();
+            assert!(g.bullets.is_empty());
+            for (i, before) in hp.into_iter().enumerate() {
+                assert_eq!(g.objectives[i].hp < before, i == target);
+            }
+        }
+    }
+
+}

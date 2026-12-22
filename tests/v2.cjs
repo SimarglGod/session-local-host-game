@@ -962,6 +962,8 @@ async function mapsAndModes(url){
     await page.waitForFunction(()=>state.phase==='reward'||state.phase==='lost',null,{timeout:30000});
     assert.equal(await page.evaluate(()=>state.phase),'reward');
     assert.equal(await page.locator('#decisions .pick').count(),3);
+    await page.keyboard.press('KeyC');
+    await page.waitForFunction(()=>document.activeElement===document.querySelector('#decisions button'));
     await page.screenshot({path:join(out,'reward.png')});
     await page.locator('#decisions button').first().click();
     await page.waitForSelector('#proceed');
