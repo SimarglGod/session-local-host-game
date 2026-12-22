@@ -48,6 +48,7 @@ pub(super) fn cast(
     kind: u32,
     group: u32,
     e: &Enemy,
+    map: &Map,
     aim: f32,
     [x, y]: [f32; 2],
     warnings: &mut Vec<(f32, f32)>,
@@ -58,6 +59,15 @@ pub(super) fn cast(
     let theta = group as f32 * 0.73;
     let (s, c) = aim.sin_cos();
     let mut shot = |a: f32, v: f32, offset: f32| {
+        // Radial volleys originate at the visible body, not at a single
+        // point that may already overlap a player. Keep the parallel and
+        // offset formations in their separately authored positions.
+        let (x, y) = if matches!(kind, 0 | 1 | 4 | 7 | 10 | 11 | 14 | 16 | 18 | 19) {
+            let muzzle = map.distance([e.x, e.y], a, (e.r - 6.).max(0.), 6.);
+            (e.x + a.cos() * muzzle, e.y + a.sin() * muzzle)
+        } else {
+            (e.x - offset * s, e.y + offset * c)
+        };
         *next += 1;
         bullets.push(Bullet {
             flight: Default::default(),
@@ -66,8 +76,8 @@ pub(super) fn cast(
             owner: e.id,
             kind: "hostile",
             r: 6.,
-            x: e.x - offset * s,
-            y: e.y + offset * c,
+            x,
+            y,
             vx: a.cos() * v,
             vy: a.sin() * v,
             expires: tick + 6 * HZ,

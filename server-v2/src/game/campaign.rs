@@ -399,6 +399,7 @@ impl Game {
                         kind,
                         group,
                         e,
+                        &self.map,
                         aim,
                         [tx, ty],
                         &mut warnings,

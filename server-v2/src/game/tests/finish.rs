@@ -825,6 +825,30 @@ fn targeted_teacher_zones_behind_cover_require_movement_instead_of_waiting() {
 }
 
 #[test]
+fn exam_radial_volley_cannot_hit_a_player_at_its_center_on_the_first_tick() {
+    for kind in [0, 1, 4, 7, 10, 11, 14, 16, 18, 19] {
+        let mut g = lab("chistoe_zlo");
+        g.map.rects.clear();
+        let point = [1800., 2050.];
+        [g.enemies[0].x, g.enemies[0].y] = point;
+        g.players.get_mut(&1).unwrap().spawn(point);
+        g.scenario.as_mut().unwrap().attack = Some(kind);
+        let hp = g.players[&1].hp;
+        g.tick = 1;
+        g.campaign_attacks();
+        assert!(!g.bullets.is_empty());
+        for b in &g.bullets {
+            let clear = (b.x - point[0]).hypot(b.y - point[1]);
+            assert!(clear > b.r + R, "kind={kind}, separation={clear}");
+            assert!(g.map.free(b.x, b.y, b.r));
+        }
+        g.tick = 2;
+        g.projectiles();
+        assert_eq!(g.players[&1].hp, hp, "kind={kind}");
+    }
+}
+
+#[test]
 fn exam_cross_allows_each_class_to_escape_along_real_map_walls() {
     fn scene(map: &str, player: u32, evade: bool) -> Value {
         let mut g = room(map, Mode::Sandbox, 8);
