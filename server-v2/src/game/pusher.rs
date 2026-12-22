@@ -377,6 +377,22 @@ impl Front {
                     || t > (v + h) * map.cell
             })
     }
+    fn envelope(&self, last: f32, (s, c): (f32, f32)) -> ([f32; 2], [f32; 2]) {
+        let (x, y, dx, dy) = if self.circle {
+            (self.origin[0], self.origin[1], self.d, self.d)
+        } else {
+            let middle = (last + self.d) * 0.5;
+            let half = (self.d - last).abs() * 0.5;
+            let width = self.width.max(0.);
+            (
+                self.origin[0] + c * middle,
+                self.origin[1] + s * middle,
+                c.abs() * half + s.abs() * width,
+                s.abs() * half + c.abs() * width,
+            )
+        };
+        ([x - dx, y - dy], [x + dx, y + dy])
+    }
     fn intersects(&self, x: f32, y: f32, r: f32, last: f32, (s, c): (f32, f32)) -> bool {
         let (x, y) = (x - self.origin[0], y - self.origin[1]);
         if self.circle {
@@ -601,6 +617,12 @@ impl Game {
             .enumerate()
             .filter_map(|(i, e)| pusher_hostile(e, now).then_some(i))
             .collect();
+        let indexed = (alive.len() >= 32 && f.fronts.len() >= 512).then(|| {
+            let mut index = nav::Spatial::default();
+            index.rebuild(&self.enemies);
+            index
+        });
+        let mut matches = Vec::new();
         let mut hostile: Vec<_> = self
             .bullets
             .iter()
@@ -708,9 +730,20 @@ impl Game {
                     });
                 }
             }
-            for &i in &alive {
+            let nearby = if let Some(index) = &indexed {
+                let (min, max) = w.envelope(last, (sin, cos));
+                matches.clear();
+                matches.extend(index.front_box(min, max));
+                // Geometry lookup is unordered. Contacts must keep the original
+                // enemy sequence for multi-hit damage and resonance.
+                matches.sort_unstable();
+                &matches
+            } else {
+                &alive
+            };
+            for &i in nearby {
                 let e = &mut self.enemies[i];
-                if e.hp <= 0.
+                if !pusher_hostile(e, now)
                     || !w.intersects(e.x, e.y, e.r, last, (sin, cos))
                     || w.contacts.as_ref().is_some_and(|c| c.hits.contains(&e.id))
                 {
@@ -1100,6 +1133,45 @@ impl Game {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn front_grid_contains_every_exact_contact_at_angles_and_cell_boundaries() {
+        let mut g = crate::game::tests::room("campus", Mode::Sandbox, 1);
+        g.enemies.clear();
+        for row in 0..29 {
+            for col in 0..31 {
+                let x = 1199. + col as f32 * 31.;
+                let y = 1599. + row as f32 * 33.;
+                g.spawn("reptiloid", [x, y]).unwrap();
+                g.enemies.last_mut().unwrap().r = 3. + ((row + col) % 13) as f32 * 7.;
+            }
+        }
+        let mut grid = nav::Spatial::default();
+        grid.rebuild(&g.enemies);
+        for circle in [false, true] {
+            for degrees in (0..360).step_by(9) {
+                let angle = (degrees as f32).to_radians();
+                let forward = angle.sin_cos();
+                for (last, end, width) in [(0., 8.5, 58.), (70., 79., 180.), (320., 310., 105.)] {
+                    let front = Front {
+                        origin: [1599.99, 1999.99],
+                        d: end,
+                        width,
+                        circle,
+                        ..Default::default()
+                    };
+                    let (min, max) = front.envelope(last, forward);
+                    let selected: BTreeSet<_> = grid.front_box(min, max).collect();
+                    for (i, e) in g.enemies.iter().enumerate() {
+                        if front.intersects(e.x, e.y, e.r, last, forward) {
+                            assert!(selected.contains(&i), "{circle} {degrees} {last} {i}");
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     #[test]
     fn table_handles_cache_eviction_and_restores_draw_order() {
         let fronts: Vec<_> = (0..10000)
