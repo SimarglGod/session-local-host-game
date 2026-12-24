@@ -67,10 +67,12 @@ jobs:
       - run: python tools/package_v2.py target/x86_64-pc-windows-msvc/release/session-server.exe Session-v2-win64.zip
       - run: npm ci --prefix tests --ignore-scripts
       - run: node tests/node_modules/playwright/cli.js install chromium --only-shell
+      - run: node tests/finish-progression-drawer.cjs
       - run: Expand-Archive -LiteralPath Session-v2-win64.zip -DestinationPath 'Проверка сборки'
       - run: ./tests/check-playtest-summary.ps1 -PackageRoot 'Проверка сборки'
       - run: node tests/finish-sheet.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - run: node tests/finish-twin-solo-lane.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+      - run: node tests/finish-beta-map-spawns.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - run: node tests/finish-patcher-dose.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - run: node tests/finish-patcher-magazines.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - run: node tests/finish-reserve-hud.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
@@ -100,6 +102,18 @@ jobs:
           $env:SESSION_BARREL_REPLAY = (Resolve-Path tests/_browser/finish-rust/deployer-barrel-replay.json).Path
           $env:SESSION_SERVER_REPLAY = (Resolve-Path tests/_browser/finish-rust/deployer-server-replay.json).Path
           node tests/finish-deployer-visual.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+
+      - name: Verify beta ability geometry and special agents in both renderers
+        run: |
+          New-Item -ItemType Directory -Force tests/_browser/beta-visual-abilities
+          $env:SESSION_BETA_VISUAL_REPLAY = (Resolve-Path tests/_browser/finish-rust/beta-visual-abilities-replay.json).Path
+          node tests/finish-beta-visual-abilities.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+
+      - name: Verify actual directional arc and ring in both renderers
+        run: |
+          New-Item -ItemType Directory -Force tests/_browser/beta-pusher
+          $env:SESSION_PUSHER_ARC_REPLAY = (Resolve-Path tests/_browser/finish-rust/pusher-arc-replay.json).Path
+          node tests/finish-beta-pusher.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
 
       - name: Verify actual IX warning and unchanged release in WebGL
         run: |
@@ -173,7 +187,12 @@ jobs:
             tests/_browser/finish-rust/deployer-barrel-replay.json
             tests/_browser/finish-rust/deployer-server-replay.json
             tests/_browser/deployer-visual/
+            tests/_browser/finish-rust/beta-visual-abilities-replay.json
+            tests/_browser/finish-rust/pusher-arc-replay.json
+            tests/_browser/beta-pusher/
+            tests/_browser/beta-visual-abilities/
             tests/_browser/twin-solo-lane/
+            tests/_browser/beta-map-spawns/
             tests/_browser/finish-rust/campaign-income.json
             tests/_browser/finish-rust/shop-natural-milestones.json
             tests/_browser/finish-rust/objective-source-after-death.json
@@ -1034,6 +1053,45 @@ jobs:
         with:
           name: Session-v2-Current-Party-${{ matrix.map }}-${{ matrix.seed }}
           path: ${{ runner.temp }}/current-party/*.json
+          if-no-files-found: error
+
+  beta-party-survey:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[beta-party-survey]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        map: [campus, complex, twin]
+        difficulty: [normal, hard]
+    env:
+      RUSTUP_TOOLCHAIN: '1.94.0-x86_64-unknown-linux-gnu'
+      SESSION_AUDIT_SEED: '211'
+      SESSION_AUDIT_MAP: ${{ matrix.map }}
+      SESSION_AUDIT_DIFFICULTY: ${{ matrix.difficulty }}
+      SESSION_AUDIT_BETA_RULES: '1'
+      SESSION_AUDIT_MAX_SECONDS: '7200'
+      SESSION_AUDIT_DIAGNOSTICS: '1'
+      SESSION_AUDIT_BALANCE_PROFILE: '1'
+      SESSION_AUDIT_GUARD_ROUTE: '2'
+      SESSION_AUDIT_BOSS_DODGE: '1'
+      SESSION_AUDIT_SOLO_ROUTE: '1'
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+      - name: Survey actual beta campaign rules and recorded teacher lifetimes
+        run: |
+          mkdir -p "$RUNNER_TEMP/beta-party"
+          for party in 1 2 4 8; do
+            SESSION_AUDIT_PARTY="$party" cargo run --manifest-path server-v2/Cargo.toml --release --locked --example audit_teams -- "$RUNNER_TEMP/beta-party/$party.json"
+          done
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: Session-v2-Beta-Party-${{ matrix.map }}-${{ matrix.difficulty }}
+          path: ${{ runner.temp }}/beta-party/*.json
           if-no-files-found: error
 
   solo-opening:

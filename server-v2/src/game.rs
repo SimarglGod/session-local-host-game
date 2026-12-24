@@ -15,7 +15,7 @@ mod exam;
 mod gauges;
 mod infection;
 pub mod lab;
-pub const BUILD: &str = "2.1.3 • Практикум";
+pub const BUILD: &str = "2.1.3 • Бета 2";
 mod nav;
 mod network;
 mod optics;
@@ -299,6 +299,7 @@ impl Player {
         self.shift = false;
         self.interact = false;
         self.secondary = false;
+        self.clinic.alt_held = false;
     }
     fn hit(&mut self, now: u32, amount: f32) -> f32 {
         if self.hp <= 0. || now < self.protection.immune_until {
@@ -645,9 +646,11 @@ pub struct Game {
     wave_start: u32,
     objectives: Vec<Objective>,
     flow: Flow,
+    teacher_flows: BTreeMap<u32, Flow>,
     spatial: Spatial,
     offline_seed: u64,
     offline_calibration: bool,
+    offline_beta_rules: bool,
     offline_opening_spawn_period: u32,
     offline_opening_party_count: bool,
     offline_party_count_all: bool,
@@ -674,6 +677,7 @@ impl Default for Game {
             message_id: 0,
             map_id: "campus".into(),
             flow,
+            teacher_flows: BTreeMap::new(),
             mode: Mode::Practice,
             wave: 0,
             run: Default::default(),
@@ -683,6 +687,7 @@ impl Default for Game {
             spatial: Spatial::default(),
             offline_seed: 211,
             offline_calibration: false,
+            offline_beta_rules: false,
             offline_opening_spawn_period: HZ,
             offline_opening_party_count: false,
             offline_party_count_all: false,
@@ -926,7 +931,13 @@ impl Game {
                 p.fire = fire && p.hp > 0.;
                 p.interact = interact && p.hp > 0.;
                 p.shift |= shift && p.hp > 0.;
-                p.secondary |= secondary && p.hp > 0.;
+                if p.class == Some(7) {
+                    // For Patcher this existing wire flag is a held trigger.
+                    p.secondary |= secondary && !p.clinic.alt_held && p.hp > 0.;
+                    p.clinic.alt_held = secondary && p.hp > 0.;
+                } else {
+                    p.secondary |= secondary && p.hp > 0.;
+                }
                 p.last_input = self.tick;
                 if reload
                     && !p.spam.held
@@ -1050,6 +1061,7 @@ impl Game {
             return;
         }
         self.tick += 1;
+        self.decision_tick();
         for p in self.players.values_mut() {
             p.expire_drugs(self.tick);
         }

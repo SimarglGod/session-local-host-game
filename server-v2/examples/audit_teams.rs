@@ -28,7 +28,7 @@ impl BossReplay {
         if g.wave != wave || wave % 4 != 0 || wave == 0 || wave > 36 {
             return;
         }
-        let terminal = matches!(g.phase, "reward" | "won" | "lost");
+        let terminal = matches!(g.phase, "reward" | "shop" | "won" | "lost");
         if terminal {
             if !self.terminal.insert(wave) {
                 return;
@@ -894,6 +894,8 @@ fn campaign(
     let size = party.len();
     let mut g = Game::default();
     g.set_offline_campaign_seed(seed).unwrap();
+    let beta_rules = std::env::var("SESSION_AUDIT_BETA_RULES").as_deref() == Ok("1");
+    g.set_offline_beta_rules(beta_rules).unwrap();
     let opening_period = std::env::var("SESSION_AUDIT_OPENING_PERIOD").map_or(HZ, |s| {
         s.parse().expect("invalid opening deployment period")
     });
@@ -940,7 +942,8 @@ fn campaign(
         );
         audit_route::DefenseRoute::new(info, goal)
     });
-    let route_map = (routed_guard || solo_route).then(|| g.welcome(1)["maps"][map].clone());
+    let route_map =
+        (routed_guard || solo_route || beta_rules).then(|| g.welcome(1)["maps"][map].clone());
     let defense_routes = route_map.as_ref().map(|info| {
         let goals: Vec<_> = info["devs"]
             .as_array()
@@ -1043,12 +1046,12 @@ fn campaign(
                 trace.start(&mut g, &view);
             }
         }
-        if g.phase == "reward" && waves.len() < wave as usize {
+        if matches!(g.phase, "reward" | "shop") && waves.len() < wave as usize {
             assert_eq!(g.run.remaining, 0);
             assert_eq!(g.run.budget, g.run.credited);
             waves.push(g.tick - start);
         }
-        if matches!(g.phase, "shop" | "vote" | "reward") {
+        if matches!(g.phase, "shop" | "vote" | "reward") || g.run.vote_wave != 0 {
             let view = g.snapshot();
             for row in view["players"].as_array().unwrap() {
                 let id = row["id"].as_u64().unwrap() as u32;
@@ -1068,6 +1071,25 @@ fn campaign(
                         offer: row["offer"]["id"].as_u64().unwrap() as u32,
                         talent: best.into(),
                     }
+                } else if (g.phase == "vote" || g.run.vote_wave != 0) && row["vote"].is_null() {
+                    assert_eq!(g.run.ballot.len(), 3);
+                    votes += 1;
+                    Command::Vote {
+                        wave: if g.run.vote_wave == 0 {
+                            wave
+                        } else {
+                            g.run.vote_wave
+                        },
+                        project: *g
+                            .run
+                            .ballot
+                            .iter()
+                            .max_by_key(|&&j| {
+                                [50, 90, 75, 20, 45, 0, 80, 85, 40, 0, 70, 65, 52, 60, 55]
+                                    [j as usize]
+                            })
+                            .unwrap(),
+                    }
                 } else if g.phase == "shop" && row["confirmed"] == false {
                     if let Some(price) = shop_price(policy, wave, row["wallet"].as_u64().unwrap()) {
                         purchases += 1;
@@ -1086,21 +1108,6 @@ fn campaign(
                         }
                     } else {
                         Command::Continue { wave }
-                    }
-                } else if g.phase == "vote" && row["vote"].is_null() {
-                    assert_eq!(g.run.ballot.len(), 3);
-                    votes += 1;
-                    Command::Vote {
-                        wave,
-                        project: *g
-                            .run
-                            .ballot
-                            .iter()
-                            .max_by_key(|&&j| {
-                                [50, 90, 75, 20, 45, 0, 80, 85, 40, 0, 70, 65, 52, 60, 55]
-                                    [j as usize]
-                            })
-                            .unwrap(),
                     }
                 } else {
                     continue;
@@ -1170,9 +1177,17 @@ fn campaign(
                 // In the diagnostic variant, retain two guards per lane.
                 // Other players may engage a teacher, unless their own base
                 // is threatened. The baseline aiming and movement is unchanged.
-                let lane_enemy = (routed_guard || solo_route)
-                    .then(|| lane_target(foes, (ox, oy), (goals[0].0 + goals[1].0) / 2.))
-                    .flatten();
+                let lane_enemy = if beta_rules && goals.len() == 1 {
+                    foes.iter().map(point).min_by(|a, b| {
+                        (a.0 - ox)
+                            .hypot(a.1 - oy)
+                            .total_cmp(&(b.0 - ox).hypot(b.1 - oy))
+                    })
+                } else {
+                    (routed_guard || solo_route)
+                        .then(|| lane_target(foes, (ox, oy), (goals[0].0 + goals[1].0) / 2.))
+                        .flatten()
+                };
                 let threatened = lane_enemy.is_some_and(|(x, y)| (x - ox).hypot(y - oy) < 720.);
                 let cleanup = routed_guard
                     && guard_variant == 2
@@ -1183,7 +1198,12 @@ fn campaign(
                 let guard = routed_guard
                     && (i < 2
                         || (4..6).contains(&i)
-                        || !cleanup && (threatened || wave % 4 != 0 && g.run.remaining > 2));
+                        || !cleanup && (threatened || wave % 4 != 0 && g.run.remaining > 2))
+                    || beta_rules
+                        && goals.len() == 1
+                        && size >= 4
+                        && matches!(role, "context" | "deployer")
+                        && (wave % 4 == 0 || g.run.remaining > 2);
                 let (tx, ty) = if guard || cleanup || solo_route {
                     lane_enemy.or(nearest)
                 } else {
@@ -1252,6 +1272,30 @@ fn campaign(
                         (mx, my) = route.waypoint((x, y)).unwrap_or((ox, oy));
                     }
                 }
+                if beta_rules && !guard {
+                    // New marked rooms require real pursuit through doors.
+                    // Aim only at a visible snapshot enemy; never inspect
+                    // the private pending roster or move through a wall.
+                    let route = &defense_routes.as_ref().unwrap()[i % goals.len()];
+                    if !route.clear((x, y), (mx, my)) {
+                        let target = (cx, cy);
+                        let cached = &mut pursuit[i];
+                        if cached.as_ref().is_none_or(|(goal, _)| {
+                            (goal.0 - target.0).hypot(goal.1 - target.1) > 120.
+                        }) {
+                            *cached = Some((
+                                target,
+                                audit_route::DefenseRoute::new(route_map.as_ref().unwrap(), target),
+                            ));
+                        }
+                        (mx, my) = cached
+                            .as_ref()
+                            .unwrap()
+                            .1
+                            .waypoint((x, y))
+                            .unwrap_or(target);
+                    }
+                }
                 let dx = mx - x;
                 let dy = my - y;
                 let d = dx.hypot(dy).max(if guard || cleanup || solo_route {
@@ -1315,7 +1359,20 @@ fn campaign(
                     reload: false,
                     action: None,
                     shift: false,
-                    secondary: nearest.is_some(),
+                    secondary: nearest.is_some()
+                        && (role != "patcher"
+                            || view["players"][i]["gauges"]["experiment"][0]
+                                .as_u64()
+                                .unwrap_or(0)
+                                > 0
+                            || view["players"][i]["gauges"]["alt_stock"][0]
+                                .as_u64()
+                                .unwrap_or(0)
+                                > 0
+                            || view["players"][i]["secondary_until"]
+                                .as_u64()
+                                .unwrap_or(u64::MAX)
+                                <= u64::from(g.tick)),
                     interact: true,
                 };
                 g.command(id, g.session, input).unwrap();
@@ -1588,7 +1645,7 @@ fn main() {
     });
     let report = json!({"seed":seed,"policy":policy_name,"party_order":party,"hz":HZ,
         "offline_opening_spawn_period":opening_period,
-        "offline_opening_party_count":matches!(std::env::var("SESSION_AUDIT_PARTY_COUNT").as_deref(),Ok("1"|"all")),
+        "offline_beta_rules":std::env::var("SESSION_AUDIT_BETA_RULES").as_deref()==Ok("1"),"offline_opening_party_count":matches!(std::env::var("SESSION_AUDIT_PARTY_COUNT").as_deref(),Ok("1"|"all")),
         "offline_party_count_all":std::env::var("SESSION_AUDIT_PARTY_COUNT").as_deref()==Ok("all"),"runs":rows});
     std::fs::write(path, serde_json::to_string_pretty(&report).unwrap() + "\n").unwrap();
 }

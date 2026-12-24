@@ -23,7 +23,7 @@ fs.mkdirSync(out,{recursive:true});
     for(let wave=4;wave<=36;wave+=4){
       const [welcome,...frames]=fs.readFileSync(join(source,'wave-'+String(wave).padStart(2,'0')+'.ndjson'),'utf8').trim().split('\n').map(JSON.parse);
       assert.ok(frames.length>2,'complete sampled fight '+wave);
-      assert.ok(['reward','won'].includes(frames.at(-1).phase),'clear teacher '+wave);
+      assert.ok(['reward','shop','won'].includes(frames.at(-1).phase),'clear teacher '+wave);
       assert.ok(frames.every(s=>s.players.length===8&&s.players.every(p=>p.online)));
       const boss=f=>f.enemies.find(e=>e.boss);
       const before=frames.filter(f=>f.phase==='practice'&&boss(f));

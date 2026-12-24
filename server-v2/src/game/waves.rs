@@ -173,6 +173,7 @@ impl Game {
         // The largest ordinary campaign enemy has a radius of 30.
         let clearance = if self.mode.campaign() { 30. } else { 21. };
         self.flow = Flow::new(&self.map, clearance, &goals);
+        self.teacher_flows.clear();
     }
     pub(super) fn spawn(&mut self, art: &'static str, [x, y]: [f32; 2]) -> Result<()> {
         let (r, hp) = match art {

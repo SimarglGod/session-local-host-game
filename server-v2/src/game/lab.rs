@@ -43,6 +43,16 @@ impl Game {
         Ok(())
     }
 
+    /// Reproduce the current network-server campaign rules with an explicit
+    /// deterministic seed. Older calibration controls remain available.
+    pub fn set_offline_beta_rules(&mut self, enabled: bool) -> Result<()> {
+        if !self.offline_calibration || self.phase != "lobby" {
+            return Err("not_offline_lobby");
+        }
+        self.offline_beta_rules = enabled;
+        Ok(())
+    }
+
     /// Offline small-party comparison: space the first three ordinary
     /// deployments without changing the planned roster, health or rewards.
     /// The network server never sets the offline calibration flag.

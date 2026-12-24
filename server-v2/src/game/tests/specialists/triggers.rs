@@ -4433,11 +4433,13 @@ fn compiler_secondary_width_count_and_optical_inheritance_hit_actual_targets() {
         give(&mut g, "compiler.wave.045", rank);
         enemy(&mut g, 1950.);
         let e = &mut g.enemies[0];
-        e.y += e.r + 9.;
+        // The target misses the base 58 px ultimate but is reached by
+        // the additional width granted by the talent.
+        e.y += e.r + 31.;
         g.players.get_mut(&1).unwrap().secondary = true;
         g.abilities();
         g.specialists();
-        let width = 16. * (1. + 0.3 * rank as f32);
+        let width = 58. * (1. + 0.3 * rank as f32);
         assert!((g.field.lines[0].width - width).abs() < 0.001);
         assert_eq!(g.enemies[0].hp, if rank == 0 { 10000. } else { 9950. });
 

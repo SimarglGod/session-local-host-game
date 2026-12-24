@@ -656,6 +656,8 @@ impl Game {
         let now = self.tick;
         if let Some(p) = self.players.values_mut().find(|p| p.class == Some(7)) {
             if p.hp <= 0. {
+                p.clinic.alt_held = false;
+                p.secondary = false;
                 p.control.history.clear();
                 p.clinic.snapshots.clear();
                 p.kit.anchor = None;
@@ -685,7 +687,18 @@ impl Game {
                     self.journal
                         .record(now, "rewind", p.id, p.id, [p.x, p.y], p.hp - before);
                 }
-                if std::mem::take(&mut p.secondary) && p.clinic_ability(now, false, true) {
+                // RMB is a separate, held fire mode. The rising edge is also
+                // latched so a short click between simulation ticks is not lost.
+                let experimental = p.clinic.alt_held || std::mem::take(&mut p.secondary);
+                p.secondary = false;
+                if p.kit.active <= now {
+                    p.clinic.alt_ammo = 0;
+                }
+                if experimental
+                    && now >= p.stats.suppressed_until
+                    && p.clinic.alt_ammo == 0
+                    && p.clinic_ability(now, false, true)
+                {
                     p.activate(now);
                 }
                 if let Some(pos) = p.clinic.exit.take() {
@@ -708,24 +721,38 @@ impl Game {
                         p.ammo = p.magazine();
                     }
                 }
-                while (p.fire || p.control.press)
-                    && p.reload == 0
-                    && p.due(
-                        now,
-                        5. * (p.rate() + 0.6 * p.skill(98) as f32 + 0.5 * p.skill(103) as f32)
-                            * (1. - 0.3 * p.skill(99) as f32),
-                    )
-                {
+                // RMB takes precedence even while empty or on cooldown;
+                // neither trigger spends ammo or advances the other's cadence.
+                let rate = 5.
+                    * (p.rate() + 0.6 * p.skill(98) as f32 + 0.5 * p.skill(103) as f32)
+                    * (1. - 0.3 * p.skill(99) as f32);
+                while if experimental {
+                    now < p.kit.active
+                        && now >= p.stats.suppressed_until
+                        && p.clinic.alt_ammo > 0
+                        && super::specialists::cadence_due(&mut p.clinic.alt_cadence, now, rate, HZ)
+                } else {
+                    (p.fire || p.control.press) && p.reload == 0 && p.ammo > 0 && p.due(now, rate)
+                } {
                     let count = 1
-                        + if p.kit.active > now { p.skill(79) } else { 0 }
+                        + if experimental { p.skill(79) } else { 0 }
                         + p.level("patcher.wave.001")
                         + 2 * p.level("patcher.wave.002")
                         + 4 * p.level("patcher.wave.003");
-                    for i in 0..count.min(p.ammo) {
+                    let ammo = if experimental {
+                        p.clinic.alt_ammo
+                    } else {
+                        p.ammo
+                    };
+                    for i in 0..count.min(ammo) {
                         if self.rng.random_range(0..100) >= 10 * p.level("patcher.wave.006") {
-                            p.ammo -= 1;
+                            if experimental {
+                                p.clinic.alt_ammo -= 1;
+                            } else {
+                                p.ammo -= 1;
+                            }
                         }
-                        if p.ammo == 0 {
+                        if !experimental && p.ammo == 0 {
                             if self.rng.random_range(0..100) < 10 * p.level("patcher.wave.007") {
                                 p.ammo = p.magazine()
                             } else {
@@ -743,12 +770,12 @@ impl Game {
                             angle: p.angle + 0.07 * (i as f32 - (count - 1) as f32 * 0.5),
                             remaining: 648.,
                             dose,
-                            experimental: p.kit.active > now,
+                            experimental,
                             healed: vec![],
                             pierced: vec![],
                             formula: Formula::mix(p, dose * (1. + 0.2 * p.skill(48) as f32)),
                             direct: p.needle_damage(),
-                            hostile: p.skill(103) > 0 && p.kit.active <= now,
+                            hostile: p.skill(103) > 0 && !experimental,
                             share: p.legend(2) > 0,
                             fifth: p.control.syringes % 5 == 0,
                         });
@@ -997,7 +1024,7 @@ impl Game {
                             owner,
                             now,
                             s.owner,
-                            owner.kit.active > now,
+                            s.experimental,
                             Formula::mix(
                                 owner,
                                 owner.dosage(self.rng.random_range(0..100)) as f32
@@ -1157,6 +1184,10 @@ pub(super) struct Clinic {
     pub reaction: f32,
     reaction_until: u32,
     pub(super) spare: u32,
+    pub(super) alt_held: bool,
+    alt_ammo: u32,
+    alt_cadence: f64,
+    alt_capacity: u32,
     alts: Vec<u32>,
     shifts: Vec<u32>,
     trail: Option<[f32; 2]>,
@@ -1383,10 +1414,35 @@ impl Player {
         }
     }
 
+    fn experiment_duration(&self) -> u32 {
+        ((6 + self.skill(76)) * HZ) * if self.skill(106) > 0 { 3 } else { 5 } / 5
+    }
+    fn experiment_capacity(&self) -> u32 {
+        // At baseline: 30 experimental syringes in a six-second magazine.
+        // Duration talents proportionally change the amount available as well
+        // as the deadline; every actual added needle still spends one round.
+        self.magazine()
+            .saturating_mul(self.experiment_duration())
+            .div_ceil(6 * HZ)
+    }
+    pub(super) fn experiment_hud(&self, now: u32) -> [u32; 2] {
+        if self.kit.active > now {
+            [self.clinic.alt_ammo, self.clinic.alt_capacity]
+        } else {
+            [0, self.experiment_capacity()]
+        }
+    }
+    #[cfg(test)]
+    pub(super) fn prime_test_experiment(&mut self, deadline: u32) {
+        self.kit.active = deadline;
+        self.clinic.alt_capacity = self.experiment_capacity();
+        self.clinic.alt_ammo = self.clinic.alt_capacity;
+    }
     fn activate(&mut self, now: u32) {
         self.clinic.extension_remainder = 0;
-        self.kit.active =
-            now + ((6 + self.skill(76)) * HZ) * if self.skill(106) > 0 { 3 } else { 5 } / 5;
+        self.kit.active = now + self.experiment_duration();
+        self.clinic.alt_capacity = self.experiment_capacity();
+        self.clinic.alt_ammo = self.clinic.alt_capacity;
         self.clinic.activated = true;
     }
     fn clinic_ability(&mut self, now: u32, shift: bool, consume: bool) -> bool {
@@ -1805,7 +1861,14 @@ mod tests {
     }
 
     fn injection(g: &mut Game, start: u32) {
-        g.players.get_mut(&8).unwrap().control.press = true;
+        let p = g.players.get_mut(&8).unwrap();
+        // Existing experimental effect fixtures specify the active deadline;
+        // drive their requested physical shot with RMB, not a regular needle.
+        if p.secondary || p.kit.active > start {
+            p.secondary = true;
+        } else {
+            p.control.press = true;
+        }
         g.tick = start;
         g.patcher();
         g.players.get_mut(&8).unwrap().control.press = false;
@@ -2776,7 +2839,7 @@ mod tests {
         for k in 0..100 {
             let time = 1 + k * HZ;
             let p = g.players.get_mut(&8).unwrap();
-            p.kit.active = time + HZ;
+            p.prime_test_experiment(time + HZ);
             p.ammo = 30;
             p.reload = 0;
             g.enemies[0].hp = 1000.;
@@ -2825,7 +2888,7 @@ mod tests {
             p.y = 2050.;
             drug_target(&mut g, "infinity");
             g.enemies[0].motion.armor = Some(40.);
-            g.players.get_mut(&8).unwrap().kit.active = 2 * HZ;
+            g.players.get_mut(&8).unwrap().prime_test_experiment(2 * HZ);
             injection(&mut g, 1);
             let ally = &g.players[&1];
             let c = &g.enemies[0].condition;
@@ -2879,7 +2942,7 @@ mod tests {
             patcher_card(&mut g, 27, 1);
             patcher_card(&mut g, 75, u32::from(learned));
             drug_target(&mut g, "reptiloid");
-            g.players.get_mut(&8).unwrap().kit.active = HZ;
+            g.players.get_mut(&8).unwrap().prime_test_experiment(HZ);
             injection(&mut g, 1);
             assert_eq!(g.enemies[0].condition.mutations, 1);
             g.enemies[0].hp = 1000.;
@@ -2902,7 +2965,7 @@ mod tests {
             g.spawn("reptiloid", [x, 2050.]).unwrap();
         }
         g.enemies[2].boss = true;
-        g.players.get_mut(&8).unwrap().kit.active = HZ;
+        g.players.get_mut(&8).unwrap().prime_test_experiment(HZ);
         injection(&mut g, 1);
         let count = g.enemies[0].condition.mutations;
         let losses = g.enemies[0].condition.mutation_losses();
@@ -2952,7 +3015,8 @@ mod tests {
         let mass = positive_mass(&g.players[&8]);
         assert!((mass - 1.).abs() < 0.001);
         let p = g.players.get_mut(&8).unwrap();
-        assert_eq!(p.ammo, 29);
+        assert_eq!(p.ammo, 30);
+        assert_eq!(p.clinic.alt_ammo, 29);
         (p.x, p.y, p.hp) = (1900., 2050., 20.);
         p.stats.slow_until = 8 * HZ;
         g.enemies[0].impact(g.tick, 8, 100000., &mut g.journal);
@@ -2990,6 +3054,85 @@ mod tests {
     }
 
     #[test]
+    fn held_rmb_spends_only_experimental_magazine_and_never_combines_fire() {
+        let mut g = patcher_fixture();
+        let send = |g: &mut Game, seq, fire, secondary| {
+            g.command(
+                8,
+                g.session,
+                Command::Input {
+                    seq,
+                    dx: 0.,
+                    dy: 0.,
+                    angle: 0.,
+                    cursor: 120.,
+                    action: None,
+                    fire,
+                    reload: false,
+                    interact: false,
+                    shift: false,
+                    secondary,
+                },
+            )
+            .unwrap();
+        };
+        let p = g.players.get_mut(&8).unwrap();
+        p.ammo = 7;
+        p.control.cadence = 0.;
+        let mut seq = 0;
+        // Hold both physical buttons: only the experimental gun may fire.
+        for t in 1..=40 {
+            g.tick = t;
+            seq += 1;
+            send(&mut g, seq, true, true);
+            g.patcher();
+        }
+        let p = &g.players[&8];
+        let fired = p.control.syringes;
+        assert!(fired > 1);
+        assert_eq!(p.ammo, 7);
+        assert_eq!(p.control.cadence, 0.);
+        assert_eq!(p.clinic.alt_ammo, 30 - fired);
+        assert_eq!(p.secondary_until, 1 + 12 * HZ);
+        assert!(g.field.needles.iter().all(|n| n.experimental));
+        g.field.needles.clear();
+        // Releasing RMB returns immediately to the normal magazine, even
+        // while the experimental magazine and its cooldown still exist.
+        g.tick += 1;
+        seq += 1;
+        send(&mut g, seq, true, false);
+        g.patcher();
+        assert_eq!(g.field.needles.len(), 1);
+        assert!(!g.field.needles[0].experimental);
+        assert_eq!(g.players[&8].ammo, 6);
+        assert_eq!(g.players[&8].clinic.alt_ammo, 30 - fired);
+        // Exhausted experimental stock must not fall through to LMB.
+        g.players.get_mut(&8).unwrap().clinic.alt_ammo = 0;
+        let cadence = g.players[&8].control.cadence;
+        g.field.needles.clear();
+        for t in 50..=100 {
+            g.tick = t;
+            seq += 1;
+            send(&mut g, seq, true, true);
+            g.patcher();
+        }
+        assert!(g.field.needles.is_empty());
+        assert_eq!(g.players[&8].ammo, 6);
+        assert_eq!(g.players[&8].control.cadence, cadence);
+        g.tick = 1 + 12 * HZ;
+        seq += 1;
+        send(&mut g, seq, true, true);
+        g.patcher();
+        assert_eq!(g.field.needles.len(), 1);
+        assert!(g.field.needles[0].experimental);
+        assert_eq!(g.players[&8].clinic.alt_ammo, 29);
+        assert_eq!(g.players[&8].ammo, 6);
+        assert_eq!(g.players[&8].control.cadence, cadence);
+        g.players.get_mut(&8).unwrap().read_gauges(g.tick);
+        assert_eq!(g.players[&8].gauges.experiment, Some([29, 30]));
+    }
+
+    #[test]
     fn patcher_wave_ability_reserves_match_real_casts_rewind_refund_and_hud() {
         for rank in 0..=3 {
             let mut g = patcher_fixture();
@@ -3012,6 +3155,8 @@ mod tests {
             for offset in 0..=rank + 1 {
                 let t = start + offset;
                 prepare_rewind(&mut g, t);
+                // Spend the current magazine before requesting its reserve.
+                g.players.get_mut(&8).unwrap().clinic.alt_ammo = 0;
                 g.players.get_mut(&8).unwrap().secondary = true;
                 g.tick = t;
                 g.patcher();
@@ -3068,11 +3213,12 @@ mod tests {
             for id in [76, 79, 81] {
                 patcher_card(&mut g, id, rank);
             }
-            g.spawn("reptiloid", [1810., 2050.]).unwrap();
-            g.enemies[0].hp = 1000.;
             g.players.get_mut(&8).unwrap().secondary = true;
             g.tick = 1;
             g.patcher();
+            g.field.needles.clear();
+            g.spawn("reptiloid", [1810., 2050.]).unwrap();
+            g.enemies[0].hp = 1000.;
             let expiry = 1 + (6 + rank) * HZ;
             assert_eq!(g.players[&8].kit.active, expiry);
             let armor = g.players[&8].armor();
@@ -3083,8 +3229,21 @@ mod tests {
             assert!(
                 (before - p.hp - 1000. / (100. + armor) * (1. - 0.1 * rank as f32)).abs() < 0.001
             );
-            injection(&mut g, expiry - 1);
-            assert_eq!(g.players[&8].ammo, 30 - 1 - rank);
+            // Fire at the final valid tick and inspect magazine spending
+            // before the following tick expires the remaining stock.
+            g.players.get_mut(&8).unwrap().secondary = true;
+            g.tick = expiry - 1;
+            g.patcher();
+            assert_eq!(g.players[&8].ammo, 30);
+            assert_eq!(
+                g.players[&8].clinic.alt_ammo,
+                30 + 5 * rank - 2 * (rank + 1)
+            );
+            for t in expiry..expiry - 1 + HZ {
+                g.tick = t;
+                g.patcher();
+            }
+            assert_eq!(g.players[&8].clinic.alt_ammo, 0);
             assert_eq!(g.enemies[0].hp, 1000. - 9. * (rank + 1) as f32);
             assert_eq!(g.enemies[0].condition.mutations, rank + 1);
             let p = g.players.get_mut(&8).unwrap();
@@ -3094,7 +3253,7 @@ mod tests {
             assert!((before - p.hp - 1000. / (100. + armor)).abs() < 0.001);
             let hp = g.enemies[0].hp;
             injection(&mut g, expiry + HZ);
-            assert_eq!(g.players[&8].ammo, 30 - 2 - rank);
+            assert_eq!(g.players[&8].ammo, 29);
             assert_eq!(g.enemies[0].hp, hp - 9.);
             assert_eq!(g.enemies[0].condition.mutations, rank + 1);
         }
@@ -3410,7 +3569,7 @@ mod tests {
             // W027 is applied before the same direct enemy impact.
             assert!((g.enemies[0].hp - 980.2).abs() < 0.001);
             assert_eq!(g.enemies[1].hp, 1000.);
-            assert_eq!(g.players[&8].ammo, 29);
+            assert_eq!(g.players[&8].ammo, if experimental { 30 } else { 29 });
         }
     }
 
@@ -3563,7 +3722,7 @@ mod tests {
             for k in 0..400 {
                 let t = 1 + k * HZ;
                 let p = g.players.get_mut(&8).unwrap();
-                p.kit.active = t + HZ;
+                p.prime_test_experiment(t + HZ);
                 p.kit.hits = 0;
                 p.ammo = 30;
                 p.reload = 0;

@@ -27,6 +27,10 @@ pub(super) struct Front {
     #[serde(skip)]
     clear_range: f32,
     #[serde(skip)]
+    // Split branches keep a virtual arc centre for continuity, but actual
+    // wall occlusion starts where the directional split took place.
+    ray_origin: Option<[f32; 2]>,
+    #[serde(skip)]
     contacts: Option<Box<Contacts>>,
     id: u32,
     owner: u32,
@@ -497,7 +501,67 @@ impl Front {
             return d + r >= last && d - r <= self.d;
         }
         let along = x * c + y * s;
-        along + r >= last && along - r <= self.d && (y * c - x * s).abs() <= self.width + r
+        let across = (y * c - x * s).abs();
+        // Width is the projected half-chord, not an angle. Retain all
+        // width/range talents; bow the front backwards towards its edges.
+        // Match the exact arc rendered by scene.js. At birth, the arc's
+        // edges cannot extend behind the launch point.
+        let sag = (self.width * 0.30).min(self.d);
+        if along + r < last - sag || along - r > self.d || across > self.width + r {
+            return false;
+        }
+        if sag <= 0. {
+            return (along - along.clamp(last, self.d)).hypot((across - self.width).max(0.)) <= r;
+        }
+        let radius = (self.width * self.width + sag * sag) / (2. * sag);
+        let inner = (radius - (self.d - last)).max(0.);
+        let q = along + radius - self.d;
+        let edge = radius - sag;
+        // Distance from the body to the swept annular sector, including
+        // the rounded contact with either endpoint, not a strip/AABB.
+        if q >= 0. && across * edge <= q * self.width {
+            let d2 = q * q + across * across;
+            return d2 >= (inner - r).max(0.).powi(2) && d2 <= (radius + r).powi(2);
+        }
+        let (u, v) = (edge / radius, self.width / radius);
+        let t = (q * u + across * v).clamp(inner, radius);
+        (q - t * u).powi(2) + (across - t * v).powi(2) <= r * r
+    }
+
+    // Every ray from the launch point stops at solid map geometry. A
+    // ring may still expand on its other sides; it must not hit through
+    // the opposite side of one wall or a blocked doorway. Use exact slab
+    // intersection rather than sampling near a small wall corner.
+    fn clear_hit(&self, map: &Map, x: f32, y: f32) -> bool {
+        let [a, b] = self.ray_origin.unwrap_or(self.origin);
+        let dx = x - a;
+        let dy = y - b;
+        for &[rx, ry, rw, rh] in &map.rects {
+            let (left, top, right, bottom) = (
+                rx * map.cell,
+                ry * map.cell,
+                (rx + rw) * map.cell,
+                (ry + rh) * map.cell,
+            );
+            if a.max(x) <= left || a.min(x) >= right || b.max(y) <= top || b.min(y) >= bottom {
+                continue;
+            }
+            let mut enter = 0.0_f32;
+            let mut exit = 1.0_f32;
+            for (p, d, lo, hi) in [(a, dx, left, right), (b, dy, top, bottom)] {
+                if d == 0. {
+                    continue;
+                }
+                let t0 = (lo - p) / d;
+                let t1 = (hi - p) / d;
+                enter = enter.max(t0.min(t1));
+                exit = exit.min(t0.max(t1));
+            }
+            if enter < exit {
+                return false;
+            }
+        }
+        true
     }
 }
 impl Player {
@@ -827,6 +891,7 @@ impl Game {
                         PI - w.angle
                     };
                     w.origin = prev;
+                    w.ray_origin = None;
                     w.d = 0.;
                     w.power *= 0.7;
                     w.bounces += 1;
@@ -844,7 +909,10 @@ impl Game {
                 }
                 continue;
             }
-            if p.legend(2) > 0 && !w.split && last < range / 2. && w.d >= range / 2. {
+            // Splitting is directional: rotating a full ring changes no
+            // heading, instead the old implementation created three
+            // overlapping circular fields with displaced centres.
+            if p.legend(2) > 0 && !w.circle && !w.split && last < range / 2. && w.d >= range / 2. {
                 w.split = true;
                 w.power *= 0.5;
                 for sign in [-1., 1.] {
@@ -853,6 +921,7 @@ impl Game {
                     fronts.push(Front {
                         angle,
                         origin: [x - sx * w.d, y - sy * w.d],
+                        ray_origin: Some([x, y]),
                         clear_range: 0.,
                         ..w.clone()
                     });
@@ -873,6 +942,7 @@ impl Game {
                 if e.hp <= 0.
                     || check_geometry && !w.intersects(e.x, e.y, e.r, last, (sin, cos))
                     || w.contacts.as_ref().is_some_and(|c| c.hits.contains(&e.id))
+                    || !w.clear_hit(&self.map, e.x, e.y)
                 {
                     continue;
                 }
@@ -898,12 +968,21 @@ impl Game {
                         0.
                     };
                     let pull = 210. * p.skill(28) as f32 * (1. + 0.2 * p.skill(29) as f32);
-                    let dir = (y - e.y).atan2(x - e.x);
+                    let (sy, sx) = if w.circle {
+                        (e.y - w.origin[1]).atan2(e.x - w.origin[0]).sin_cos()
+                    } else {
+                        (sin, cos)
+                    };
+                    let dir = if w.circle {
+                        (w.origin[1] + sy * w.d - e.y).atan2(w.origin[0] + sx * w.d - e.x)
+                    } else {
+                        (y - e.y).atan2(x - e.x)
+                    };
                     p.physics.forces.insert(
                         e.id,
                         Impulse {
-                            vx: cos * push + pull * dir.cos(),
-                            vy: sin * push + pull * dir.sin(),
+                            vx: sx * push + pull * dir.cos(),
+                            vy: sy * push + pull * dir.sin(),
                             source: w.id,
                             end: now + HZ / 2,
                             previous: e.id,
@@ -916,6 +995,7 @@ impl Game {
                     let b = &mut self.bullets[i];
                     if b.kind != "hostile"
                         || !w.intersects(b.x, b.y, b.r, last, (sin, cos))
+                        || !w.clear_hit(&self.map, b.x, b.y)
                         || !w
                             .contacts
                             .get_or_insert_with(Default::default)
@@ -958,6 +1038,7 @@ impl Game {
             } else if p.skill(12) > 0 && !w.returned && !w.circle {
                 w.returned = true;
                 w.origin = [x, y];
+                w.ray_origin = None;
                 w.angle = (p.y - y).atan2(p.x - x);
                 w.d = 0.;
                 if let Some(c) = &mut w.contacts {
@@ -3574,6 +3655,141 @@ mod tests {
             std::fs::write(
                 std::path::PathBuf::from(dir).join("pusher-sequential-cards.json"),
                 serde_json::to_string_pretty(&rows).unwrap() + "\n",
+            )
+            .unwrap();
+        }
+    }
+
+    #[test]
+    fn pusher_front_uses_swept_circular_arc_not_rectangular_strip() {
+        let w = Front {
+            origin: [1000., 1000.],
+            angle: 0.,
+            d: 200.,
+            width: 100.,
+            ..Default::default()
+        };
+        let hit = |along: f32, across: f32, r: f32| {
+            w.intersects(1000. + along, 1000. + across, r, 190., (0., 1.))
+        };
+        assert!(hit(200., 0., 0.1));
+        assert!(hit(170., 100., 0.1)); // arc tip
+        assert!(hit(170., -100., 0.1));
+        assert!(hit(169., 101., 2.)); // body touches rounded endpoint
+        assert!(!hit(200., 100., 2.)); // old rectangle would hit
+        assert!(!hit(180., 0., 2.)); // not yet in swept band
+        assert!(!hit(211., 0., 2.));
+        assert!(!hit(170., 106., 2.));
+        assert!(w.intersects(900., 1170., 0.1, 190., (1., 0.)));
+    }
+
+    #[test]
+    fn pusher_circle_ring_hits_once_at_forty_percent_and_does_not_duplicate_or_cross_walls() {
+        for split in [false, true] {
+            let mut g = crate::game::tests::room("campus", Mode::Sandbox, 7);
+            g.enemies.clear();
+            g.map.rects.clear();
+            let c = g.map.cell;
+            // A north-side wall blocks only the north ray of the ring.
+            g.map.rects.push([1680. / c, 1920. / c, 240. / c, 40. / c]);
+            g.lab_level(1, 7, "pusher.wave.006", 1, true).unwrap();
+            if split {
+                g.lab_level(1, 7, "pusher.boss.002", 1, false).unwrap();
+            }
+            let p = g.players.get_mut(&7).unwrap();
+            p.x = 1800.;
+            p.y = 2050.;
+            p.angle = 0.;
+            p.control.press = true;
+            for position in [[1450., 2050.], [1800., 1850.], [1800., 2400.]] {
+                g.spawn("reptiloid", position).unwrap();
+                let e = g.enemies.last_mut().unwrap();
+                e.hp = 10000.;
+                e.max_hp = 10000.;
+            }
+            for t in 1..=64 {
+                g.tick = t;
+                g.pusher();
+                g.players.get_mut(&7).unwrap().control.press = false;
+                assert!(g.field.fronts.iter().filter(|w| w.circle).count() <= 1);
+            }
+            let lost: Vec<_> = g.enemies.iter().map(|e| 10000. - e.hp).collect();
+            assert_eq!(lost, vec![16., 0., 16.]);
+            for (e, damage) in g.enemies.iter().zip(lost) {
+                assert_eq!(
+                    g.field.resonance.get(&e.id).map_or(0, |v| v.0),
+                    u32::from(damage > 0.)
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn pusher_ring_impulse_points_radially_away_from_launch() {
+        let mut g = crate::game::tests::room("campus", Mode::Sandbox, 7);
+        g.enemies.clear();
+        g.map.rects.clear();
+        for card in ["pusher.wave.006", "pusher.wave.026"] {
+            g.lab_level(1, 7, card, 1, true).unwrap();
+        }
+        let p = g.players.get_mut(&7).unwrap();
+        p.x = 1800.;
+        p.y = 2050.;
+        p.angle = 0.;
+        p.control.press = true;
+        g.spawn("reptiloid", [1700., 2050.]).unwrap();
+        g.spawn("reptiloid", [1800., 2170.]).unwrap();
+        for e in &mut g.enemies {
+            e.hp = 10000.;
+            e.max_hp = 10000.;
+        }
+        for t in 1..=30 {
+            g.tick = t;
+            g.pusher();
+            g.players.get_mut(&7).unwrap().control.press = false;
+        }
+        assert!(g.enemies[0].x < 1700. && (g.enemies[0].y - 2050.).abs() < 0.01);
+        assert!(g.enemies[1].y > 2170. && (g.enemies[1].x - 1800.).abs() < 0.01);
+    }
+
+    #[test]
+    fn pusher_arc_and_circle_exports_real_cast_for_browser() {
+        let mut g = crate::game::tests::room("campus", Mode::Sandbox, 7);
+        g.enemies.clear();
+        g.map.rects.clear();
+        g.players.get_mut(&7).unwrap().spawn([1800., 2050.]);
+        g.lab_level(1, 7, "pusher.wave.006", 1, true).unwrap();
+        let p = g.players.get_mut(&7).unwrap();
+        p.angle = 0.25;
+        p.fire = true;
+        let mut frames = vec![g.welcome(7)];
+        frames[0]["card"] = json!({"id":"pusher.wave.006","name":"Круговой фронт",
+            "effect":"Дуга и независимое кольцо","before":"до","after":"после","rarity":"E"});
+        for t in 1..=24 {
+            g.tick = t;
+            g.pusher();
+            g.players.get_mut(&7).unwrap().fire = false;
+        }
+        let fronts = &g.field.fronts;
+        assert_eq!(fronts.len(), 2);
+        assert!(
+            fronts
+                .iter()
+                .all(|w| w.d == 202.5 && w.origin == [1800., 2050.])
+        );
+        assert!(fronts.iter().any(|w| w.circle && w.power == 16.));
+        assert!(
+            fronts
+                .iter()
+                .any(|w| !w.circle && w.power == 40. && w.width > 58.)
+        );
+        let mut snap = g.snapshot();
+        snap["replay_label"] = json!("pusher-arc-ring");
+        frames.push(snap);
+        if let Some(dir) = std::env::var_os("FINISH_EVIDENCE") {
+            std::fs::write(
+                std::path::PathBuf::from(dir).join("pusher-arc-replay.json"),
+                serde_json::to_string_pretty(&frames).unwrap() + "\n",
             )
             .unwrap();
         }

@@ -281,7 +281,8 @@ fn dose_twelve_heals_once_damage_and_mutations_stay_single() {
     assert_eq!(g.players[&2].hp, 63.);
     assert_eq!(g.players[&2].kit.mutations, 1);
     assert_eq!(g.enemies[0].hp, 9991.);
-    assert_eq!(g.players[&1].ammo, 29);
+    assert_eq!(g.players[&1].ammo, 30);
+    assert_eq!(g.players[&1].experiment_hud(g.tick), [29, 30]);
     assert_eq!(g.players[&1].kit.hits, 1);
 }
 #[test]
@@ -322,8 +323,9 @@ fn patcher_dose_cards_only_scale_the_single_shot_treatment() {
         let p = &g.players[&1];
         assert_eq!(
             (p.ammo, p.kit.hits, g.players[&2].kit.mutations),
-            (29, 1, 1)
+            (30, 1, 1)
         );
+        assert_eq!(p.experiment_hud(g.tick), [29, 30]);
         assert_eq!(10_000. - g.enemies[0].hp, 9.);
         g.players[&2].hp - 15.
     };

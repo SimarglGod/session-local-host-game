@@ -1,4 +1,4 @@
-//! Intermissions have their own clock. Combat time and cooldowns stand still.
+//! Shop intermissions have their own clock. Live rewards and votes are independent of combat.
 use super::*;
 use rand::{Rng, seq::SliceRandom};
 /// Independently useful mechanics. Only eligible, previously unlearned cards
@@ -56,6 +56,8 @@ pub(super) fn legend_fit(
 pub struct SoloLaneCue {
     pub side: usize,
     pub opens_at: u32,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub point: Option<[f32; 2]>,
 }
 
 #[derive(Serialize, Default)]
@@ -63,6 +65,12 @@ pub struct Run {
     pub difficulty: u8,
     pub left: u32,
     pub ballot: Vec<u8>,
+    #[serde(skip_serializing_if = "is_zero")]
+    pub vote_wave: u32,
+    #[serde(skip_serializing_if = "is_zero")]
+    pub vote_left: u32,
+    #[serde(skip)]
+    pub(super) reward_sources: BTreeMap<u32, std::collections::VecDeque<(u32, &'static str)>>,
     pub projects: Vec<u8>,
     pub emergency_used: bool,
     pub budget: u32,
@@ -79,10 +87,22 @@ pub struct Run {
     #[serde(skip)]
     pub(super) killed: u32,
 }
+fn is_zero(v: &u32) -> bool {
+    *v == 0
+}
+
 #[derive(Serialize)]
 pub(super) struct Offer {
     pub id: u32,
     pub choices: Vec<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub source: Option<&'static str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub wave: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub expires_at: Option<u32>,
+    #[serde(skip_serializing_if = "is_zero")]
+    pub queued: u32,
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub preview: BTreeMap<String, Vec<(&'static str, f32, f32)>>,
 }
@@ -151,6 +171,12 @@ impl Player {
     }
 }
 impl Game {
+    /// Preserve the deterministic historical intermission schedule only in the
+    /// explicit offline calibration path. A live campaign never waits for a
+    /// talent or a ballot before entering the next battle.
+    fn live_decisions(&self) -> bool {
+        self.mode.campaign() && self.beta_campaign_rules()
+    }
     pub fn intermission(&self) -> bool {
         matches!(self.phase, "reward" | "shop" | "vote" | "countdown")
     }
@@ -201,7 +227,23 @@ impl Game {
         }
         Ok(weights)
     }
-    pub(super) fn draw(&mut self, id: u32, source: &str, price: u32, focus: &str) -> Result<()> {
+    pub(super) fn draw(
+        &mut self,
+        id: u32,
+        source: &'static str,
+        price: u32,
+        focus: &str,
+    ) -> Result<()> {
+        self.draw_at(id, source, price, focus, self.wave)
+    }
+    fn draw_at(
+        &mut self,
+        id: u32,
+        source: &'static str,
+        price: u32,
+        focus: &str,
+        wave: u32,
+    ) -> Result<()> {
         let p = &self.players[&id];
         let build = self.catalog.build(
             CLASSES[p.class.unwrap()],
@@ -250,18 +292,18 @@ impl Game {
             0
         };
         for slot in 0..count {
-            let prefer = (source == "wave" && self.wave <= 3 && slot == 0
+            let prefer = (source == "wave" && wave <= 3 && slot == 0
                 || source == "boss" && slot < quota)
                 && pool.iter().any(|c| c.3);
             let intro = |c: &(&str, &str, usize, bool)| {
                 c.3 && p.level(c.0) == 0 && opening(p.class.unwrap(), c.0)
             };
             let fresh = source == "wave"
-                && self.wave <= 3
+                && wave <= 3
                 && slot == 0
                 && !self.run.introduced.contains(&id)
                 && pool.iter().any(intro)
-                && (self.wave == 3 || self.rng.clone().random_ratio(1, 4 - self.wave));
+                && (wave == 3 || self.rng.clone().random_ratio(1, 4 - wave));
             // The first two class slots favor directions already played;
             // the third reserves a new capability if one is still eligible.
             // If either group is exhausted, use the ordinary class quota.
@@ -302,9 +344,7 @@ impl Game {
                 }
                 if roll < weights[i] {
                     let (key, family, ..) = pool[bucket[self.rng.random_range(0..bucket.len())]];
-                    if source == "wave"
-                        && self.wave <= 3
-                        && pool.iter().any(|c| c.0 == key && intro(c))
+                    if source == "wave" && wave <= 3 && pool.iter().any(|c| c.0 == key && intro(c))
                     {
                         self.run.introduced.insert(id);
                     }
@@ -320,7 +360,7 @@ impl Game {
         }
         if choices.is_empty() {
             if source == "boss" {
-                return self.draw(id, "wave", 0, "any");
+                return self.draw_at(id, "wave", 0, "any", wave);
             }
             return Err("pool");
         }
@@ -332,16 +372,35 @@ impl Game {
                 (!rows.is_empty()).then(|| (k.clone(), rows))
             })
             .collect();
+        let live = self.live_decisions();
+        let queued = self
+            .run
+            .reward_sources
+            .get(&id)
+            .map_or(0, |q| q.len() as u32);
         self.players.get_mut(&id).unwrap().offer = Some(Offer {
             preview,
             id: self.next,
             choices,
+            source: live.then_some(source),
+            wave: live.then_some(wave),
+            expires_at: (live && price == 0).then_some(self.tick.saturating_add(45 * HZ)),
+            queued,
         });
         Ok(())
     }
     pub(super) fn rewards(&mut self) {
         self.pay(self.run.budget - self.run.credited);
-        self.change("reward", 45);
+        let live = self.live_decisions();
+        let final_wave = self.mode == Mode::Campaign && self.wave == 36;
+        self.change(
+            if live && !final_wave {
+                "shop"
+            } else {
+                "reward"
+            },
+            45,
+        );
         self.bullets.clear();
         self.threats.clear();
         self.sweeps.clear();
@@ -351,9 +410,34 @@ impl Game {
             p.stats.completed = self.wave;
             p.stop_input();
             p.confirmed = false;
-            p.vote = None;
+            if !live {
+                p.vote = None;
+            }
             p.recalculate(&self.catalog);
-            let _ = self.draw(id, source, 0, "any");
+            if live {
+                // A short next wave must not discard an unclaimed reward.
+                // Draw queued cards after earlier choices so eligibility and
+                // previews reflect the permanent build at the time of choice.
+                self.run
+                    .reward_sources
+                    .entry(id)
+                    .or_default()
+                    .push_back((self.wave, source));
+                self.open_next_reward(id);
+                let queued = self
+                    .run
+                    .reward_sources
+                    .get(&id)
+                    .map_or(0, |q| q.len() as u32);
+                if let Some(offer) = self.players.get_mut(&id).unwrap().offer.as_mut() {
+                    offer.queued = queued;
+                }
+            } else {
+                let _ = self.draw(id, source, 0, "any");
+            }
+        }
+        if live && self.wave % 4 == 3 {
+            self.ballot();
         }
         if self.run.projects.contains(&7) {
             for o in self.objectives.iter_mut().filter(|o| o.critical) {
@@ -364,8 +448,27 @@ impl Game {
             }
         }
     }
+    fn open_next_reward(&mut self, id: u32) {
+        while self.players[&id].offer.is_none() {
+            let Some((wave, source)) = self
+                .run
+                .reward_sources
+                .get_mut(&id)
+                .and_then(|q| q.pop_front())
+            else {
+                return;
+            };
+            // A fully exhausted pool is the same no-eligible-card outcome
+            // as in the original progression path.
+            if self.draw_at(id, source, 0, "any", wave).is_ok() {
+                return;
+            }
+        }
+    }
+
     pub(super) fn choose(&mut self, id: u32, offer: u32, talent: String) -> Result<()> {
-        if !matches!(self.phase, "reward" | "shop")
+        if !(matches!(self.phase, "reward" | "shop")
+            || self.live_decisions() && matches!(self.phase, "practice" | "countdown"))
             || !self.players[&id]
                 .offer
                 .as_ref()
@@ -375,6 +478,9 @@ impl Game {
         }
         self.apply_card(id, talent)?;
         self.players.get_mut(&id).unwrap().offer = None;
+        if self.live_decisions() {
+            self.open_next_reward(id);
+        }
         Ok(())
     }
     fn shopping(&self, id: u32, wave: u32) -> Result<()> {
@@ -432,15 +538,29 @@ impl Game {
         Ok(())
     }
     pub(super) fn proceed(&mut self, id: u32, wave: u32) -> Result<()> {
-        self.shopping(id, wave)?;
+        if self.live_decisions() {
+            let p = &self.players[&id];
+            if self.phase != "shop"
+                || wave != self.wave
+                || p.confirmed
+                || p.offer.as_ref().is_some_and(|o| o.source == Some("shop"))
+            {
+                return Err("shop_closed");
+            }
+        } else {
+            self.shopping(id, wave)?;
+        }
         self.players.get_mut(&id).unwrap().confirmed = true;
         Ok(())
     }
     pub(super) fn vote(&mut self, id: u32, wave: u32, project: u8) -> Result<()> {
-        if self.phase != "vote"
-            || wave != self.wave
-            || !self.run.ballot.contains(&project)
-            || self.players[&id].vote.is_some()
+        let valid_window = if self.live_decisions() && self.run.vote_wave != 0 {
+            matches!(self.phase, "shop" | "countdown" | "practice" | "reward")
+                && wave == self.run.vote_wave
+        } else {
+            self.phase == "vote" && wave == self.wave
+        };
+        if !valid_window || !self.run.ballot.contains(&project) || self.players[&id].vote.is_some()
         {
             return Err("invalid_vote");
         }
@@ -448,6 +568,13 @@ impl Game {
         Ok(())
     }
     fn ballot(&mut self) {
+        // Never overwrite an earlier unresolved ballot.
+        if !self.run.ballot.is_empty() {
+            self.elect();
+        }
+        for p in self.players.values_mut() {
+            p.vote = None;
+        }
         let has = |list: &[usize]| {
             self.players
                 .values()
@@ -466,7 +593,12 @@ impl Game {
         pool.sort_by_key(|i| self.run.projects.iter().filter(|j| j == &i).count());
         pool.truncate(3);
         self.run.ballot = pool;
-        self.change("vote", 20);
+        if self.live_decisions() {
+            self.run.vote_wave = self.wave;
+            self.run.vote_left = 20 * HZ;
+        } else {
+            self.change("vote", 20);
+        }
     }
     fn elect(&mut self) {
         let mut votes: Vec<_> = self
@@ -486,10 +618,14 @@ impl Game {
         votes.shuffle(&mut self.rng);
         let winner = votes.iter().max_by_key(|v| v.0).unwrap().1;
         self.install(winner);
-        self.change(
-            "countdown",
-            if self.module_alive("storage") { 2 } else { 3 },
-        );
+        self.run.vote_wave = 0;
+        self.run.vote_left = 0;
+        if self.phase == "vote" {
+            self.change(
+                "countdown",
+                if self.module_alive("storage") { 2 } else { 3 },
+            );
+        }
     }
     pub(super) fn install(&mut self, key: u8) {
         self.run.projects.push(key);
@@ -530,7 +666,123 @@ impl Game {
             self.run.emergency_used = true;
         }
     }
+    /// Advance decision deadlines without affecting phase, movement or ability clocks.
+    pub(super) fn decision_tick(&mut self) {
+        if !self.live_decisions() {
+            return;
+        }
+        self.advance_live_vote(true);
+        let expired: Vec<_> = self
+            .players
+            .values()
+            .filter_map(|p| {
+                let o = p.offer.as_ref()?;
+                o.expires_at.filter(|&t| t <= self.tick).map(|_| p.id)
+            })
+            .collect();
+        for id in expired {
+            self.default_choice(id);
+        }
+    }
+    fn default_choice(&mut self, id: u32) {
+        let Some(o) = self.players[&id].offer.as_ref() else {
+            return;
+        };
+        let (offer, keys) = (o.id, o.choices.clone());
+        // A live build may evolve between draw and timeout; choose the first
+        // still-eligible card rather than silently losing a valid choice.
+        for key in keys {
+            if self.choose(id, offer, key).is_ok() {
+                return;
+            }
+        }
+    }
+    fn advance_live_vote(&mut self, combat: bool) {
+        if self.run.vote_wave == 0 || self.run.ballot.is_empty() {
+            return;
+        }
+        if combat {
+            self.run.vote_left = self.run.vote_left.saturating_sub(1);
+        }
+        if self.run.vote_left == 0
+            || self
+                .players
+                .values()
+                .filter(|p| p.online)
+                .all(|p| p.vote.is_some())
+        {
+            self.elect();
+        }
+    }
+    fn advance_live_intermission(&mut self) {
+        self.advance_live_vote(false);
+        self.run.left = self.run.left.saturating_sub(1);
+        let expired = self.run.left == 0;
+        match self.phase {
+            "shop"
+                if expired
+                    || self
+                        .players
+                        .values()
+                        .filter(|p| p.online)
+                        .all(|p| p.confirmed) =>
+            {
+                // Only a purchased package is finalized at shop closure.
+                // Free rewards remain available for the next battle.
+                let pending: Vec<_> = self
+                    .players
+                    .values()
+                    .filter(|p| p.offer.as_ref().is_some_and(|o| o.source == Some("shop")))
+                    .map(|p| p.id)
+                    .collect();
+                for id in pending {
+                    self.default_choice(id);
+                }
+                let storage = self.wave % 4 == 3 && self.module_alive("storage");
+                self.change("countdown", if storage { 2 } else { 3 });
+            }
+            "reward"
+                if expired
+                    || self
+                        .players
+                        .values()
+                        .filter(|p| p.online)
+                        .all(|p| p.offer.is_none()) =>
+            {
+                // The very last wave has no next battle. Resolve remaining
+                // selections (including disconnected players) before the result.
+                let ids: Vec<_> = self.players.keys().copied().collect();
+                for id in ids {
+                    while let Some(before) = self.players[&id].offer.as_ref().map(|o| o.id) {
+                        self.default_choice(id);
+                        if self.players[&id]
+                            .offer
+                            .as_ref()
+                            .is_some_and(|o| o.id == before)
+                        {
+                            break;
+                        }
+                    }
+                }
+                if !self.run.ballot.is_empty() {
+                    self.elect();
+                }
+                self.change("won", 0);
+            }
+            "countdown" if expired => {
+                self.wave += 1;
+                self.wave_start = self.tick;
+                self.phase = "practice";
+                self.spawn_wave();
+            }
+            _ => {}
+        }
+    }
     pub(super) fn advance_intermission(&mut self) {
+        if self.live_decisions() && self.phase != "vote" {
+            self.advance_live_intermission();
+            return;
+        }
         self.run.left = self.run.left.saturating_sub(1);
         let expired = self.run.left == 0;
         let connected = || self.players.values().filter(|p| p.online);

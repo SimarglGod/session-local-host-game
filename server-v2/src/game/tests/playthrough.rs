@@ -1,8 +1,11 @@
 //! Exercise only public commands, including movement, shop debits and voting.
 use super::*;
 
-fn run(map: &str, difficulty: u8, defensive: bool) -> Game {
+fn run(map: &str, difficulty: u8, defensive: bool, historical: bool) -> Game {
     let mut g = Game::default();
+    if historical {
+        g.set_offline_campaign_seed(211).unwrap();
+    }
     g.join(1).unwrap();
     g.command(
         1,
@@ -78,6 +81,17 @@ fn run(map: &str, difficulty: u8, defensive: bool) -> Game {
             .unwrap();
         } else {
             let cmd = match g.phase {
+                _ if g.run.vote_wave != 0 && p.vote.is_none() => Some(Vote {
+                    wave: g.run.vote_wave,
+                    project: *g
+                        .run
+                        .ballot
+                        .iter()
+                        .max_by_key(|&&i| {
+                            [50, 90, 75, 20, 45, 0, 80, 85, 40, 0, 70, 65, 52, 60, 55][i as usize]
+                        })
+                        .unwrap(),
+                }),
                 "practice" if g.tick % 4 == 0 => {
                     let o = g
                         .objectives
@@ -111,7 +125,10 @@ fn run(map: &str, difficulty: u8, defensive: bool) -> Game {
                         reload: false,
                         interact: false,
                         shift: false,
-                        secondary: p.secondary_until <= g.tick,
+                        secondary: p.secondary_until <= g.tick
+                            || p.class == Some(7)
+                                && (p.experiment_hud(g.tick)[0] > 0
+                                    || p.gauges.alt_stock.is_some_and(|stock| stock[0] > 0)),
                     })
                 }
                 "shop" if !p.confirmed && p.wallet >= 150 => Some(Buy {
@@ -154,14 +171,16 @@ fn run(map: &str, difficulty: u8, defensive: bool) -> Game {
 }
 #[test]
 fn original_solo_tactics_are_recorded() {
-    let g = run("campus", 0, false);
+    // This is the original 9440a0b bot and balance reference, not a
+    // claim that its unchanged tactics defeat the stronger beta teachers.
+    let g = run("campus", 0, false, true);
     assert_eq!(g.phase, "won");
     assert_eq!(g.wave, 36);
     assert_eq!(g.run.projects.len(), 9);
 }
 #[test]
-fn solo_campaign_commands() {
-    let g = run("campus", 0, true);
+fn historical_solo_campaign_commands() {
+    let g = run("campus", 0, true, true);
     assert_eq!(g.phase, "won");
     assert_eq!(g.wave, 36);
     assert_eq!(g.run.projects.len(), 9);
@@ -173,7 +192,7 @@ fn campaign_matrix() {
     let mut rows = vec![];
     for map in ["campus", "complex", "twin"] {
         for difficulty in 0..=3 {
-            let g = run(map, difficulty, false);
+            let g = run(map, difficulty, false, false);
             let p = &g.players[&1];
             rows.push(json!({"map":map,"difficulty":difficulty,"wave":g.wave,"phase":g.phase,"ticks":g.tick,"hp":p.hp,
  "goals":g.objectives.iter().filter(|o|o.critical).map(|o|o.hp).collect::<Vec<_>>(),
@@ -200,9 +219,7 @@ fn offline_campaign_seed_replays_opening_without_touching_live_rules() {
         if let Some(seed) = seed {
             g.set_offline_campaign_seed(seed).unwrap();
             if live_rules {
-                g.set_offline_opening_party_count(true).unwrap();
-                g.set_offline_party_count_all(true).unwrap();
-                g.set_offline_opening_spawn_period(2 * HZ).unwrap();
+                g.set_offline_beta_rules(true).unwrap();
             }
         }
         g.join(1).unwrap();
@@ -227,10 +244,10 @@ fn offline_campaign_seed_replays_opening_without_touching_live_rules() {
         g.command(1, g.session, Ready { value: true }).unwrap();
         g.command(1, g.session, Start).unwrap();
         assert_eq!(g.set_offline_campaign_seed(919), Err("in_progress"));
-        g.snapshot()["enemies"].clone()
+        json!({"deployed":g.snapshot()["enemies"],"pending":g.run.pending})
     }
     let live = opening(None, true);
-    assert!(!live.as_array().unwrap().is_empty());
+    assert!(!live["deployed"].as_array().unwrap().is_empty());
     assert_eq!(live, opening(Some(211), true));
     let alternate = opening(Some(307), true);
     assert_ne!(alternate, live);

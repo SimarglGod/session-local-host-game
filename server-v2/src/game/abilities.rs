@@ -78,8 +78,19 @@ impl Sweep {
         let dx = x - self.x;
         let dy = y - self.y;
         let along = dx * cos + dy * sin;
-        let across = dy * cos - dx * sin;
-        (along - along.clamp(0., self.length)).hypot((across.abs() - self.half_width).max(0.)) <= r
+        let across = (dy * cos - dx * sin).abs();
+        // length is the circular radius and half_width the outer chord's
+        // half-width. A body intersects the sector if it meets radial arc
+        // or either finite edge, not the old rectangular footprint.
+        let edge_sin = (self.half_width / self.length).clamp(0., 1.);
+        let edge_cos = (1. - edge_sin * edge_sin).sqrt();
+        let distance = if along >= 0. && across * edge_cos <= along * edge_sin {
+            (along.hypot(across) - self.length).max(0.)
+        } else {
+            let on_edge = (along * edge_cos + across * edge_sin).clamp(0., self.length);
+            (along - on_edge * edge_cos).hypot(across - on_edge * edge_sin)
+        };
+        distance <= r
     }
 }
 impl Enemy {
@@ -438,6 +449,7 @@ impl Game {
             }
             if now < p.stats.suppressed_until {
                 p.secondary = false;
+                p.clinic.alt_held = false;
                 p.shift = false;
             } else {
                 p.stats.suppressed_until = 0;

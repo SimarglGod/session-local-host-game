@@ -68,8 +68,8 @@ const Comms=(()=>{
     if(action(e.code)==='KeyH'&&!e.repeat&&state?.phase==='practice'){
       command('talk',{body:'',help:true});return true;
     }
-    if(action(e.code)==='KeyC'&&!by('break').hidden){
-      by('decisions').querySelector('button')?.focus();return true;
+    if(action(e.code)==='KeyC'&&!e.repeat&&toggleRewards()){
+      e.preventDefault();return true;
     }
     return false;
   }

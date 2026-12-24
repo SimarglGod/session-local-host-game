@@ -99,10 +99,13 @@ const Gauges=(()=>{
             text(active?'▶':bar?secs(bar[1]):'✓',454,y+10,11,active?ink:paper,'right',42);
           }
         }else rail(132,38,327,22,bars.length?progress(bars[0]):p.ammo/g.cap,bars.length?amber:ink,bars.length?1:g.cap,11);
-        for(let i=0;i<5;i++)box(479+21*i,40,15,17,i<k.hits?ink:track,7);
+        const [special,specialCap]=g.experiment||[0,30];
+        rail(479,38,100,10,special/Math.max(1,specialCap),'#84ead7',specialCap,5);
+        text('ПКМ '+special+'/'+specialCap,579,59,11,'#84ead7','right',100);
+        for(let i=0;i<5;i++)box(479+21*i,63,15,8,i<k.hits?ink:track,3);
         const [factor,doubled,extra]=k.formula||[1,1,0];
         const waitText=g.slots>1?(p.ammo===0&&loading):loading;
-        foot=(waitText||'Q · Доза ×'+(extra===100?doubled:factor))+'   •   Лечение '+k.hits+'/5   •   '+(k.active>s.tick?'Безопасный шприц':p.levels?.['patcher.wave.103']?'⚠ Огонь по своим':'Стандарт');
+        foot=(waitText||'Q · Доза ×'+(extra===100?doubled:factor))+'   •   Лечение '+k.hits+'/5   •   '+(p.levels?.['patcher.wave.103']?'⚠ ЛКМ по своим':'ПКМ безопасен');
       }
     }else if(c===2){
       const over=g.aux>s.tick;

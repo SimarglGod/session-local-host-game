@@ -55,6 +55,27 @@ pub(super) struct Agent {
     intercept: u32,
     contact: BTreeMap<u32, u32>,
 }
+// Only serialize this small visual discriminator, not private AI/counters.
+// 1 = legendary Super Agent; 2/3 = personal/developer guard;
+// 4 = elite or fused agent (still consumes a regular slot).
+fn display_kind(agent: &Agent) -> u8 {
+    if agent.special != 0 {
+        agent.special
+    } else if agent.fused || agent.factor >= 3. {
+        4
+    } else {
+        0
+    }
+}
+pub(super) fn ordinary_display(agent: &Agent) -> bool {
+    display_kind(agent) == 0
+}
+pub(super) fn serialize_display_kind<S: serde::Serializer>(
+    agent: &Agent,
+    serializer: S,
+) -> std::result::Result<S::Ok, S::Error> {
+    serializer.serialize_u8(display_kind(agent))
+}
 fn spawn(next: &mut u32, owner: u32, pos: [f32; 2], profile: u32, mult: f32) -> Unit {
     *next += 1;
     let mut u = Unit::new(*next, owner, false, pos);
@@ -63,6 +84,24 @@ fn spawn(next: &mut u32, owner: u32, pos: [f32; 2], profile: u32, mult: f32) -> 
     u.max_hp = [100., 300., 60., 90.][profile as usize] * mult;
     u.hp = u.max_hp;
     u
+}
+#[test]
+fn equal_health_heavy_and_elite_agents_have_distinct_wire_identity() {
+    let mut next = 0;
+    let heavy = spawn(&mut next, 1, [1800., 2050.], 1, 1.);
+    let mut elite = spawn(&mut next, 1, [1900., 2050.], 0, 3.);
+    assert_eq!(heavy.max_hp, elite.max_hp);
+    let ordinary = serde_json::to_value(&heavy).unwrap();
+    let triple = serde_json::to_value(&elite).unwrap();
+    assert!(ordinary.get("agent_kind").is_none());
+    assert_eq!(triple["agent_kind"].as_u64(), Some(4));
+    assert!(elite.regular());
+    for kind in [1, 2, 3] {
+        elite.agent.special = kind;
+        let special = serde_json::to_value(&elite).unwrap();
+        assert_eq!(special["agent_kind"].as_u64(), Some(u64::from(kind)));
+        assert!(!elite.regular());
+    }
 }
 fn strength(u: &Unit, p: &Player) -> f32 {
     u.agent.factor

@@ -7,6 +7,7 @@ pub(super) struct Motion {
     velocity: [f32; 2],
     target: [f32; 2],
     contacts: Vec<u32>,
+    roll_ready: bool,
 }
 use rand::Rng;
 use std::sync::OnceLock;
@@ -41,6 +42,7 @@ struct Balance {
     counts: [[usize; 3]; 9],
     scale: [[f32; 3]; 4],
     boss_hp: [f32; 9],
+    beta_boss_hp: [f32; 9],
     boss_party_scale: [f32; 8],
     extra_player: f32,
     period: [u32; 9],
@@ -56,12 +58,24 @@ fn weight(index: usize) -> u32 {
     (roster()[index].cost * 100.).round() as u32
 }
 impl Game {
+    pub(super) fn beta_campaign_rules(&self) -> bool {
+        !self.offline_calibration || self.offline_beta_rules
+    }
+
     pub(super) fn intensity(&self) -> f32 {
         if !self.mode.campaign() && self.scenario.is_none() {
             return 1.;
         }
-        balance().scale[self.run.difficulty as usize][2]
-            * (1. + 0.035 * ((self.wave - 1) / 4) as f32)
+        let age = self.wave.saturating_sub(1);
+        let (stage, party) = if self.beta_campaign_rules() {
+            (
+                age as f32 / 4.,
+                1. + 0.02 * self.players.len().saturating_sub(1) as f32,
+            )
+        } else {
+            ((age / 4) as f32, 1.)
+        };
+        balance().scale[self.run.difficulty as usize][2] * (1. + 0.035 * stage) * party
     }
     fn live_small_party_count(&self) -> bool {
         self.mode == Mode::Campaign
@@ -76,12 +90,12 @@ impl Game {
             && matches!(self.run.difficulty, 1 | 2)
             && self.wave % 4 != 0
         {
-            if self.offline_calibration {
+            if !self.beta_campaign_rules() {
                 self.offline_twin_solo_lane
             } else {
-                // Both bases remain critical. One player gets a fixed,
-                // announced alternating side and time to cross the map.
-                3
+                // Both bases remain critical. All three original map
+                // gates are used in order, not invented base-room spawns.
+                4
             }
         } else {
             0
@@ -115,12 +129,12 @@ impl Game {
             // Geometric mean between linear enemy count per player and
             // equal total enemy HP per player, using the existing HP scale.
             // No current DPS/health measurement or adaptive difficulty.
-            let scale_opening = if self.offline_calibration {
+            let scale_opening = if !self.beta_campaign_rules() {
                 self.offline_opening_party_count
             } else {
                 self.live_small_party_count()
             };
-            let scale_later = if self.offline_calibration {
+            let scale_later = if !self.beta_campaign_rules() {
                 self.offline_party_count_all
             } else {
                 self.live_small_party_count()
@@ -129,14 +143,16 @@ impl Game {
                 if self.mode == Mode::Campaign && (scale_later || scale_opening && stage == 0) {
                     let hp = balance().extra_player;
                     party / 8. * ((1. + 7. * hp) / (1. + (party - 1.) * hp)).sqrt()
+                } else if self.beta_campaign_rules() {
+                    let hp = balance().extra_player;
+                    party / 8. * ((1. + 7. * hp) / (1. + (party - 1.) * hp)).sqrt()
                 } else {
                     1.
                 };
-            let count = (balance().counts[stage.min(8)][slot] as f32
-                * balance().scale[self.run.difficulty as usize][0]
-                * count_scale)
-                .round()
-                .max(1.) as usize;
+            // Normal and hard retain the approved small-party scale.
+            // Live easy/nightmare/endless and 5–7 participants also scale,
+            // rather than receiving the full eight-player enemy count.
+            let count = self.ordinary_count(stage, slot, count_scale);
             for _ in 0..count {
                 self.run
                     .pending
@@ -145,15 +161,107 @@ impl Game {
         }
         self.run.remaining = self.run.pending.len() as u32;
         self.run.total = self.run.pending.iter().copied().map(weight).sum();
-        self.run.solo_lane =
-            (self.twin_solo_lane_policy() == 3).then(|| progression::SoloLaneCue {
-                side: (self.wave - (self.wave - 1) / 4) as usize % 2,
+        let policy = self.twin_solo_lane_policy();
+        self.run.solo_lane = (policy >= 3).then(|| {
+            let side = if policy == 3 {
+                (self.wave - (self.wave - 1) / 4) as usize % 2
+            } else {
+                (self.wave - 1 - (self.wave - 1) / 4) as usize % self.map.esp.len()
+            };
+            progression::SoloLaneCue {
+                side,
                 opens_at: self.wave_start + self.twin_solo_travel_ticks(),
-            });
+                point: (policy == 4).then(|| self.map.esp[side]),
+            }
+        });
         if self.twin_solo_lane_policy() < 2 {
             self.deploy();
         }
     }
+    fn ordinary_count(&self, stage: usize, slot: usize, party_scale: f32) -> usize {
+        let scale = balance().scale[self.run.difficulty as usize][0] * party_scale;
+        let raw = |s: usize, k: usize| {
+            (balance().counts[s.min(8)][k] as f32
+                * (if self.beta_campaign_rules() {
+                    1. + 0.035 * s.saturating_sub(8) as f32
+                } else {
+                    1.
+                })
+                * scale)
+                .round()
+                .max(1.) as usize
+        };
+        // The published 2.1.3 table intentionally eases the first wave
+        // after a teacher. Retain the shape, but ensure each new ordinary
+        // wave in the campaign grows at least by one planned enemy.
+        if !self.beta_campaign_rules() {
+            return raw(stage, slot);
+        }
+        let mut count = 0;
+        for s in 0..=stage {
+            for k in 0..=if s == stage { slot } else { 2 } {
+                count = raw(s, k).max(count + 1);
+            }
+        }
+        count
+    }
+
+    /// The original Python maps and the owner's diagrams define these
+    /// spawn centers. Never relocate a failed deployment to a base room.
+    fn marked_spawn(&self, radius: f32, boss: bool) -> Option<[f32; 2]> {
+        let points = &self.map.esp;
+        let forced = self
+            .run
+            .solo_lane
+            .filter(|cue| cue.point.is_some())
+            .map(|cue| cue.side);
+        let start =
+            forced.unwrap_or((self.wave as usize - 1 + self.run.pending.len()) % points.len());
+        let mut fallback = None;
+        let mut best = -1.;
+        for n in 0..if forced.is_some() { 1 } else { points.len() } {
+            let [x, y] = points[(start + n) % points.len()];
+            // Keep each spawn within a small, bounded distance of the mark,
+            // including the entire boss body. The first candidate is exact.
+            for j in 0..49 {
+                let angle = j as f32 * 2.399963;
+                let d = if boss { 0. } else { (j as f32).sqrt() * 18. };
+                let point = [x + angle.cos() * d, y + angle.sin() * d];
+                if !self.map.free(point[0], point[1], radius.max(22.))
+                    || self.flow.route(point).is_none()
+                    || self
+                        .objectives
+                        .iter()
+                        .any(|o| (o.x - point[0]).hypot(o.y - point[1]) < radius + o.r + 260.)
+                {
+                    if boss {
+                        break;
+                    }
+                    continue;
+                }
+                let clearance = self
+                    .players
+                    .values()
+                    .filter(|p| p.online && p.hp > 0.)
+                    .map(|p| (p.x - point[0]).hypot(p.y - point[1]))
+                    .fold(f32::INFINITY, f32::min);
+                // A spawn camper cannot block a wave forever. Prefer
+                // a clear marked gate, otherwise use the safest valid point.
+                if clearance > radius + if boss { 280. } else { 120. } {
+                    return Some(point);
+                }
+                if clearance > best {
+                    fallback = Some(point);
+                    best = clearance;
+                }
+                if boss {
+                    break;
+                }
+            }
+        }
+        fallback
+    }
+
     fn deploy(&mut self) {
         let stage = (self.wave - 1) / 4;
         let easy = self.run.difficulty == 0;
@@ -173,6 +281,17 @@ impl Game {
             };
             let t = &roster()[idx];
             let r = t.radius();
+            if self.beta_campaign_rules() {
+                if let Some(point) = self.marked_spawn(r, t.boss) {
+                    self.spawn_profile(idx, point);
+                } else {
+                    // A malformed map cannot silently teleport enemies
+                    // into the protected room or discard the pending roster.
+                    self.run.pending.push(idx);
+                    break;
+                }
+                continue;
+            }
             let [cx, cy] = self.center();
             let (x, y) = if t.boss {
                 let offset = if self.enemies.is_empty() { 0. } else { 220. };
@@ -216,7 +335,13 @@ impl Game {
         let cfg = balance();
         base * (cfg.scale[self.run.difficulty as usize][1]
             * (1. + self.players.len().saturating_sub(1) as f32 * cfg.extra_player))
-            * (1. + (self.wave.saturating_sub(1) / 4) as f32 * 0.09)
+            * (1.
+                + 0.09
+                    * if self.beta_campaign_rules() {
+                        self.wave.saturating_sub(1) as f32 / 4.
+                    } else {
+                        (self.wave.saturating_sub(1) / 4) as f32
+                    })
     }
     pub(super) fn spawn_profile(&mut self, idx: usize, point: [f32; 2]) {
         let t = &roster()[idx];
@@ -225,10 +350,12 @@ impl Game {
         let party = self.players.len() - 1;
         let scale = balance().scale[self.run.difficulty as usize][1];
         let hp = if t.boss {
-            balance().boss_hp[idx]
-                * balance().boss_party_scale[party]
-                * (1. + (stage / 9) as f32)
-                * scale
+            let table = if self.beta_campaign_rules() {
+                &balance().beta_boss_hp
+            } else {
+                &balance().boss_hp
+            };
+            table[idx] * balance().boss_party_scale[party] * (1. + (stage / 9) as f32) * scale
         } else {
             self.mob_hp(t.hp)
         };
@@ -281,13 +408,13 @@ impl Game {
         // The small-party opening is calibrated separately from all other
         // waves. Support and project clocks stay at their native intervals.
         // Offline replay can still select the exact historical period.
-        let deployment_period = if self.offline_calibration
+        let deployment_period = if !self.beta_campaign_rules()
             && self.mode == Mode::Campaign
             && self.players.len() <= 4
             && self.wave <= 3
         {
             self.offline_opening_spawn_period
-        } else if !self.offline_calibration && self.live_small_party_count() && self.wave <= 3 {
+        } else if self.beta_campaign_rules() && self.live_small_party_count() && self.wave <= 3 {
             2 * HZ
         } else {
             HZ
@@ -368,6 +495,24 @@ impl Game {
         let forced = self.scenario.as_ref().and_then(|s| s.attack);
         let age = age + self.scenario.as_ref().map_or(0, |s| s.phase * HZ * 3);
         let intensity = self.intensity();
+        // Marked rooms may be separated from their targets by several
+        // doors. Cache body-sized fields for travel between rooms only;
+        // every teacher retains its own attack and close-combat movement.
+        let route_teachers =
+            self.beta_campaign_rules() && self.mode.campaign() && self.scenario.is_none();
+        if route_teachers {
+            let goals: Vec<_> = self
+                .objectives
+                .iter()
+                .filter(|o| o.critical)
+                .map(|o| [o.x, o.y])
+                .collect();
+            for e in self.enemies.iter().filter(|e| e.boss) {
+                self.teacher_flows
+                    .entry(e.r.to_bits())
+                    .or_insert_with(|| Flow::new(&self.map, e.r + 4., &goals));
+            }
+        }
         for e in self.enemies.iter_mut().filter(|e| e.boss) {
             let i = roster()[..9].iter().position(|t| t.key == e.art).unwrap();
             let distance = |x: f32, y: f32| (e.x - x).hypot(e.y - y);
@@ -570,12 +715,38 @@ impl Game {
             }
             sources.resize(warnings.len(), e.id);
             let speed = e.speed * e.condition.mobility(self.tick);
-            if i == 7 && !matches!(forced, Some(1 | 2)) {
+            let mut travel = None;
+            if route_teachers {
+                let range = distance(tx, ty);
+                let blocked = self.map.beam_length([e.x, e.y], aim, range, e.r) + 1. < range;
+                if blocked && range > e.r + 70. {
+                    if let Some(flow) = self.teacher_flows.get(&e.r.to_bits()) {
+                        travel = flow
+                            .route([e.x, e.y])
+                            .or_else(|| flow.rejoin([e.x, e.y]))
+                            .map(|(_, p)| p);
+                    }
+                }
+            }
+            if let Some([x, y]) = travel {
+                if i == 7 {
+                    e.motion.roll_ready = false;
+                }
+                let dx = x - e.x;
+                let dy = y - e.y;
+                let len = dx.hypot(dy);
+                let v = speed.min(len * HZ as f32) / len.max(0.001);
+                e.motion.velocity = [dx * v, dy * v];
+            } else if i == 7 && !matches!(forced, Some(1 | 2)) {
+                if phase == 0 {
+                    e.motion.roll_ready = true;
+                }
+                let warned = !route_teachers || e.motion.roll_ready;
                 if phase == 0 && forced.is_some() {
                     e.motion.target = [tx, ty];
                     e.motion.contacts.clear();
                 }
-                if phase < 80 {
+                if phase < 80 && warned {
                     let [x, y] = e.motion.target;
                     let a = (y - e.y).atan2(x - e.x);
                     let d = self.map.distance([e.x, e.y], a, 350., e.r);
@@ -589,10 +760,10 @@ impl Game {
                         until: self.tick + 1,
                     });
                 }
-                if phase < 80 {
+                if phase < 80 || !warned {
                     e.motion.velocity = [0., 0.];
                 }
-                if phase == 80 {
+                if phase == 80 && warned {
                     let [x, y] = e.motion.target;
                     let a = (y - e.y).atan2(x - e.x);
                     e.motion.velocity = [a.cos() * 600., a.sin() * 600.];
@@ -670,7 +841,12 @@ impl Game {
                 e.motion.velocity[1] = 0.;
             }
             let end = [e.x, e.y];
-            if i == 7 && (80..145).contains(&phase) && start != end {
+            if i == 7
+                && travel.is_none()
+                && (!route_teachers || e.motion.roll_ready)
+                && (80..145).contains(&phase)
+                && start != end
+            {
                 // Use the step the teacher actually made. A warning that ends
                 // at a wall must not turn into damage on the other side.
                 let [dx, dy] = [end[0] - start[0], end[1] - start[1]];

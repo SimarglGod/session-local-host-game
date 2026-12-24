@@ -231,7 +231,11 @@ pub(super) struct Unit {
     pub(super) barrel_angles: Vec<f32>,
     #[serde(skip)]
     cooldown: f32,
-    #[serde(skip)]
+    #[serde(
+        rename = "agent_kind",
+        serialize_with = "agents::serialize_display_kind",
+        skip_serializing_if = "agents::ordinary_display"
+    )]
     agent: agents::Agent,
     #[serde(skip)]
     building: buildings::Building,

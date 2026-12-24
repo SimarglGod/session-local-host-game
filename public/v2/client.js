@@ -4,7 +4,7 @@ const query=new URLSearchParams(location.search);
 const replay=query.has('replay');
 const encoder=new TextEncoder(),decoder=new TextDecoder();
 let decoded=0,packed=0,received=0;
-let ws,config,state,me,seq=0,fire=false,angle=0,lastSent=0,bytes=0,frames=0;
+let ws,config,state,me,seq=0,fire=false,altFire=false,angle=0,lastSent=0,bytes=0,frames=0;
 let reconnectTimer=0,hudDirty=false,lastGaugeFrame=0;
 // Roster slots survive disconnects; benchmark only observed online peers.
 let measuredOnlineMin=null,measuredSocketContinuous=false;
@@ -129,7 +129,7 @@ async function setup(packet,socket=null){
   if(config?.token!==packet.token || config?.id!==packet.id) measuredSession=null;
   config=packet;
   Lab.setup(packet);
-  document.title='Сессия · клиент 2.1.3 · сервер '+(packet.build||'архив');
+  document.title='Сессия · клиент 2.1.3 beta2 · сервер '+(packet.build||'архив');
   $('mapChoice').replaceChildren(...Object.entries(config.maps).map(([id,m])=>new Option(m.title,id)));
   status('');
   document.querySelectorAll('.duration').forEach(el=>el.textContent=packet.limit/packet.hz);
@@ -276,7 +276,7 @@ function paintHud(){
   $('boss').textContent=bosses.length?bosses.map(e=>config.roster.find(t=>t.key===e.art).name+' '+Math.ceil(100*e.hp/e.max_hp)+'%').join(' · '):'Врагов '+(series?state.run.remaining:state.enemies.length);
   const lane=state.run.solo_lane;
   if(lane&&state.phase==='practice'&&!bosses.length){
-    const side=lane.side===1?'справа (Б)':'слева (А)';
+    const side=lane.point?['из северной аудитории','из центральной аудитории','из южной аудитории'][lane.side]:lane.side===1?'справа (Б)':'слева (А)';
     const eta=Math.max(0,Math.ceil((lane.opens_at-state.tick)/config.hz));
     $('boss').textContent=eta?'Атака '+side+' через '+eta+' с':'Атака '+side+' · Врагов '+state.run.remaining;
   }
@@ -308,7 +308,7 @@ function paintHud(){
   if(me.class===5&&k.offline>state.tick)$('hint').textContent+=' · Сеть отключена на '+secs(k.offline)+' с';
   if(me.class===5&&k.confirm>state.tick)$('hint').textContent='Сервер отключит здания на 30 с. Ещё раз X для демонтажа';
   if(me.hp<=0&&me.levels?.['orchestrator.boss.014'])$('hint').textContent+=' · X пожертвовать агентом';
-  if(me.levels?.['patcher.wave.103']&&k.active<=state.tick)$('hint').textContent+=' · Огонь по союзникам!';
+  if(me.levels?.['patcher.wave.103'])$('hint').textContent+=' · ЛКМ: огонь по союзникам!';
   if(me.stats.tonic.until>state.tick)$('hint').textContent+=' · Препараты '+secs(me.stats.tonic.until)+' с';
   if(me.stats.slow_until>state.tick)$('hint').textContent+=' · Замедление '+secs(me.stats.slow_until)+' с';
   const suppressed=me.hp>0 && me.stats.suppressed_until>state.tick
@@ -397,11 +397,11 @@ $('start').onclick=()=>command('start');
 $('release').onclick=()=>command('release');
 $('restart').onclick=()=>{if(confirm('Начать сессию заново для всей команды?'))command('restart',{confirm:true});};
 $('back').onclick=()=>{if(confirm('Вернуть всю команду в лобби?'))command('lobby',{confirm:true});};
-function clearInput(){keys.clear();fire=false;}
+function clearInput(){keys.clear();fire=false;altFire=false;}
 function input(shift=false,secondary=false,action=null){
   if(replay || state?.phase!=='practice' || state.paused || !me?.online || ws?.readyState!==WebSocket.OPEN)return;
   const held=code=>Number(keys.has('Key'+code));
-  command('input',{cursor:Math.min(10000,cursorPixels/Scene.scale),action,seq:++seq,dx:held('D')-held('A'),dy:held('S')-held('W'),angle,fire,reload:!!held('R'),interact:!!held('E'),shift,secondary});
+  command('input',{cursor:Math.min(10000,cursorPixels/Scene.scale),action,seq:++seq,dx:held('D')-held('A'),dy:held('S')-held('W'),angle,fire,reload:!!held('R'),interact:!!held('E'),shift,secondary:secondary||(me.class===7&&altFire)});
   lastSent=performance.now();
 }
 window.addEventListener('keydown',e=>{
@@ -431,9 +431,9 @@ window.addEventListener('pointermove',aim);
 window.addEventListener('contextmenu',e=>{if(e.target===G.render.canvas)e.preventDefault();});
 window.addEventListener('mousedown',e=>{
   if(e.target!==G.render.canvas || state?.paused || !$('chat').hidden || $('display').open || document.querySelector('dialog[open]'))return;
-  aim(e);if(e.button===0)fire=true;input(false,e.button===2);
+  aim(e);if(e.button===0)fire=true;if(e.button===2)altFire=true;input(false,e.button===2);
 });
-window.addEventListener('mouseup',e=>{if(!e.button){fire=false;input();}});
+window.addEventListener('mouseup',e=>{if(!e.button){fire=false;input();}else if(e.button===2){altFire=false;input();}});
 window.addEventListener('blur',()=>{clearInput();input();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){clearInput();input();}});
 setInterval(()=>{if(performance.now()-lastSent>25)input();},16);

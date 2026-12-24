@@ -173,6 +173,20 @@ fn actual_shop_filters_at_five_natural_build_milestones_for_solo_and_team() {
                     let key = offer.choices[0].clone();
                     g.choose(id, offer.id, key).unwrap();
                 }
+                // A live ballot no longer gates the inter-wave shop. Finish
+                // it explicitly before the next synthetic milestone; an
+                // unresolved earlier ballot can otherwise elect the discount
+                // project by default and invalidate this full-price sample.
+                if g.run.vote_wave != 0 {
+                    let wave = g.run.vote_wave;
+                    let project = *g.run.ballot.iter().find(|&&i| i != 10).unwrap();
+                    for id in 1..=size as u32 {
+                        g.vote(id, wave, project).unwrap();
+                    }
+                    g.step();
+                    assert!(g.run.ballot.is_empty());
+                    assert!(g.players.values().all(|p| p.project(10) == 0.));
+                }
             }
         }
     }

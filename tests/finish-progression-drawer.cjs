@@ -1,0 +1,79 @@
+// Fast isolated browser UI regression. Real campaign authority, transaction,
+// reconnect, and ticking with the drawer open are covered by v2.cjs and Rust.
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const root=path.resolve(__dirname,'..');
+(async()=>{
+  const browser=await chromium.launch({executablePath:process.env.SESSION_CHROMIUM,headless:true});
+  try{
+    const page=await browser.newPage({viewport:{width:1366,height:768}});
+    const errors=[];
+    page.on('pageerror',err=>errors.push(err.message));
+    const html=fs.readFileSync(path.join(root,'public/v2/index.html'),'utf8')
+      .replace(/<script[^>]*><\/script>/g,'').replace(/<link[^>]*>/g,'');
+    await page.route('http://game.test/**',r=>r.fulfill({contentType:'text/html',body:html}));
+    await page.goto('http://game.test/');
+    await page.addStyleTag({path:path.join(root,'public/v2/style.css')});
+    await page.evaluate(()=>{
+      window.$=id=>document.getElementById(id);
+      window.replay=false;
+      window.state={session:2,phase:'shop',mode:'campaign',wave:3,tick:320,
+        run:{left:45*64,vote_wave:3,vote_left:20*64,ballot:[0,1,2],projects:[]}};
+      window.me={id:1,class:0,wallet:150,last_tx:0,levels:{},confirmed:false,vote:null,online:true,
+        offer:{id:5,choices:['t1','t2','t3'],source:'wave',wave:3,expires_at:320+45*64,queued:0}};
+      state.players=[me];
+      window.Scene={names:['Спамер']};
+      window.config={hz:64,playable:Array.from({length:5},(_,i)=>({id:'t'+(i+1),name:'Талант '+(i+1),effect:'Действие',rarity:'C',scope:'common'})),
+        projects:Array.from({length:3},(_,i)=>({name:'Проект '+(i+1),effect:'Действие'}))};
+      window.talentEffect=data=>data.effect;
+      window.clearInput=()=>{};window.input=()=>{};
+      window.commands=[];window.command=(op,fields)=>commands.push({op,...fields});
+      $('status').hidden=true;
+    });
+    for(const file of ['comms.js','progression.js'])await page.addScriptTag({path:path.join(root,'public/v2',file)});
+    await page.evaluate(()=>{
+      window.addEventListener('keydown',e=>Comms.keyboard(e));
+      drawProgression();
+    });
+    assert.equal(await page.locator('#break').getAttribute('data-page'),'shop');
+    const box=await page.locator('#break').boundingBox();
+    assert.ok(box.width<1366*.5&&box.height<768*.7);
+    assert.ok(await page.locator('[data-price="150"]').isDisabled());
+    await page.keyboard.press('KeyC');
+    await page.waitForSelector('#break[data-page=reward]');
+    assert.equal(await page.locator('#decisions button').count(),3);
+    await page.keyboard.press('KeyC');
+    await page.waitForSelector('#break',{state:'hidden'});
+    await page.evaluate(()=>drawProgression());
+    assert.ok(!(await page.locator('#break').isVisible()),'routine updates must not reopen a collapsed drawer');
+    await page.click('#shop-button');
+    await page.click('#proceed');
+    assert.deepEqual(await page.evaluate(()=>commands.at(-1)),{op:'continue',wave:3});
+    await page.evaluate(()=>{
+      state.phase='practice';state.wave=4;drawProgression();
+    });
+    await page.waitForSelector('#break',{state:'hidden'});
+    assert.ok(await page.locator('#vote-button').isVisible());
+    await page.click('#vote-button');
+    await page.locator('#decisions .project').first().click();
+    assert.deepEqual(await page.evaluate(()=>commands.at(-1)),{op:'vote',wave:3,project:0});
+    await page.keyboard.press('KeyC');
+    await page.locator('#decisions [data-talent=t1]').click();
+    assert.deepEqual(await page.evaluate(()=>commands.at(-1)),{op:'choose',offer:5,talent:'t1'});
+    await page.evaluate(()=>{
+      me.offer={id:6,choices:['t1','t2','t3','t4','t5'],source:'boss',wave:4,expires_at:400+45*64,queued:0};
+      state.phase='shop';state.wave=4;state.run.ballot=[];state.run.vote_wave=0;drawProgression();
+      state.phase='practice';state.wave=5;drawProgression();
+    });
+    await page.waitForSelector('#break',{state:'hidden'});
+    await page.keyboard.press('KeyC');
+    await page.waitForSelector('#break[data-page=reward]');
+    assert.equal(await page.locator('#decisions button').count(),5);
+    await page.keyboard.press('KeyC');
+    await page.waitForSelector('#break',{state:'hidden'});
+    assert.deepEqual(errors,[]);
+    console.log('PASS compact shop, C toggling, nonmodal ballot and queued legendary drawer');
+  }finally{await browser.close();}
+})().catch(err=>{console.error(err);process.exit(1);});

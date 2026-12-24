@@ -34,7 +34,8 @@ const Scene = (() => {
     for(const e of s.enemies)dot(e,e.boss?7:4,'#ff746f');
     for(const o of s.objectives)dot(o,o.critical?10:7,o.hp<=0?'#222':o.critical?'#6cbaff':'#8cddcb');
     if(s.run.solo_lane&&s.phase==='practice'){
-      const target=s.objectives.filter(o=>o.critical)[s.run.solo_lane.side];
+      const point=s.run.solo_lane.point;
+      const target=point?{x:point[0],y:point[1]}:s.objectives.filter(o=>o.critical)[s.run.solo_lane.side];
       if(target){
         mini.strokeStyle='#ffb34e';mini.lineWidth=3;
         mini.beginPath();mini.arc(target.x*k,target.y*k,14,0,Math.PI*2);mini.stroke();
@@ -71,7 +72,8 @@ const Scene = (() => {
     window.addEventListener('resize',()=>R.resize());
     A.dev(); A.st(8,'#ff88be'); A.barrel(0,'#ff88be');
     ['#ff88be','#fdab76','#d7adff','#71eabc','#81cbff','#ffdb71','#70efff','#bfccdb'].forEach((color,i)=>A.st(i,color));
-    A.ag(8,'Т','#ffd462');A.ag(16,'С','#ffe392');
+    A.ag(4,'А','#ffe392');A.ag(8,'Т','#ffd462');A.ag(16,'С','#ffe392');
+    A.ag(256,'Д','#ffd462');
     config.classes.forEach((key,i)=>A.pl(i,names[i],colors[i]));
     config.roster.forEach(({key,fam,role,boss},i)=>{monsters.push(key);A.et(i,key,fam,role,boss)});
     A.pk(0,'missile','#8bd2ff','');
@@ -170,13 +172,34 @@ const Scene = (() => {
       }
     }
     for(const field of f.aftershocks)sprite('ring',...field.pos,160,'#71e6ef',0.5);
+    const reach=Math.hypot(me.x-camera[0],me.y-camera[1]);
     for(const wave of f.fronts){
       if(wave.start>s.tick)continue;
-      if(wave.circle){sprite('ring',...wave.origin,wave.d*2.08,'#5bfadd');continue;}
-      const {origin:[x,y],angle:a,d,width:w}=wave,c=Math.cos(a),sn=Math.sin(a);
-      for(let i=0;i<3;i++){
-        const u=x+c*(d-i*6),v=y+sn*(d-i*6);
-        segment(u-sn*w,v+c*w,u+sn*w,v-c*w,i?3:6,'#5bfadd',1-i*0.36);
+      const {origin:[x,y],angle:a,d,width:w}=wave;
+      if(wave.circle){
+        if(Math.abs(Math.hypot(x-me.x,y-me.y)-d)<=reach+d*0.04+12)
+          sprite('ring',x,y,d*2.08,'#5bfadd');
+        continue;
+      }
+      // Circular bow: projected half-width and height are the same
+      // quantities used for server-side swept body/shot contacts.
+      const c=Math.cos(a),sn=Math.sin(a),sag=Math.min(w*0.30,d);
+      if(!(sag>0) || Math.hypot(x+c*d-me.x,y+sn*d-me.y)>reach+w+sag+12)continue;
+      const r=(w*w+sag*sag)/(2*sag),half=Math.asin(Math.min(1,w/r));
+      const n=Math.max(6,Math.min(low?12:24,Math.ceil(Math.sqrt(sag*scale)*2)));
+      // Two nested arcs rather than a solid beam: preserve visibility
+      // of hostile projectiles underneath the wave. Cull only offscreen
+      // drawing; every physical contact remains on the server.
+      let px,py;
+      for(let j=0;j<=n;j++){
+        const t=-half+2*half*j/n;
+        const along=d-r+r*Math.cos(t),across=r*Math.sin(t);
+        const u=x+c*along-sn*across,v=y+sn*along+c*across;
+        if(j){
+          segment(px-c*6,py-sn*6,u-c*6,v-sn*6,3,'#5bfadd',0.48);
+          segment(px,py,u,v,5,'#5bfadd');
+        }
+        px=u;py=v;
       }
     }
     for(const [x,y,profile,level] of f.blueprints||[]){
@@ -197,14 +220,29 @@ const Scene = (() => {
         }
         for(let i=0;i<level;i++)rect(x-13+i*7,y+28,5,4,'#ffb4db');
       }else{
-        sprite('agent',x,y,unit.profile===1?50:41,null,1,angle);
-        if(unit.profile)sprite(unit.profile===1?'ag8':'ag16',x,y,36,null,1,angle);
+        const kind=unit.agent_kind||0,superAgent=kind===1||kind===4,guard=kind===2||kind===3;
+        const body=superAgent&&A.sprites.superAgent?'superAgent':A.sprites.agent?'agent':'ag4';
+        // Crown silhouette from the original super-agent SVG, and three
+        // bright orbit markers remain recognizable even without that asset.
+        if(superAgent){
+          sprite('glow',x,y,88,'#ffdb64',0.6);
+          for(let i=0;i<3;i++){
+            const a=s.tick/hz*1.6+i*Math.PI*2/3;
+            sprite('disc',x+Math.cos(a)*33,y+Math.sin(a)*33,8,'#ffe182',0.95);
+          }
+        }
+        sprite(body,x,y,superAgent?60:unit.profile===1?50:41,null,1,angle);
+        if(unit.profile)sprite(unit.profile===1?'ag8':unit.profile===2?'ag16':'ag256',x,y,36,null,1,angle);
+        if(guard){
+          const ink=kind===2?'#8fdfff':'#9aecc9';
+          sprite('ring',x,y,56,ink,0.92);
+          sprite('disc',x,y-30,9,ink);
+        }
         if(until)sprite('ring',x,y,49,'#ffd264',0.7);
       }
       rect(x-18,y+21,36,3,'#151921');
       rect(x-18,y+21,36*hp/max,3,turret?'#ffabdf':'#ffdd71');
     }
-    const reach=Math.hypot(me.x-camera[0],me.y-camera[1]);
     const blanket=fullCoverage(f.shapes,me,reach);
     if(blanket){
       // A fully opaque friendly field obscures the map and every ring
@@ -368,8 +406,12 @@ const Scene = (() => {
       const color=l.kind==='roll'?'#ffaf55':l.kind==='link'?'#65b4dc':l.kind==='wall'?'#79859f':l.kind.startsWith('laser_')?'#ff8bdf':l.kind==='arc'?'#86d8ff':l.kind==='turret'?'#ffabdf':l.kind==='agent'?'#ffe177':l.kind==='overdrive'?'#ff471f':'#ff9b46';
       segment(...l.start,...l.end,aim?2:l.width,color,l.kind==='roll'?0.24:aim?0.48:l.kind==='thermal'?0.18:0.87);
       if(beam){
-        segment(...l.start,...l.end,5,'#fff6ca');
-        sprite('glow',...l.end,76,color,0.8);
+        if(l.kind==='overdrive'){
+          segment(...l.start,...l.end,l.width*1.3,'#ff662e',0.26);
+          segment(...l.start,...l.end,l.width*0.55,'#ffb34e',0.85);
+        }
+        segment(...l.start,...l.end,l.kind==='overdrive'?Math.max(5,l.width*0.22):5,'#fff6ca');
+        sprite('glow',...l.end,l.kind==='overdrive'?l.width*2.2:76,color,0.8);
       }
     }
     for(const d of f.drones)sprite('autoDrone',d.x,d.y,35,null,1,d.angle);
@@ -459,9 +501,14 @@ const Scene = (() => {
     }
     for(const area of s.sweeps){
       const {x,y,length,half_width,angle}=area;
-      const mx=x+length/2*Math.cos(angle),my=y+length/2*Math.sin(angle);
-      R.spr(A.sprites.white,mx,my,length,half_width*2,angle,R.col('#ff5f55'),0.3,0);
-      R.spr(A.sprites.white,x+length*Math.cos(angle),y+length*Math.sin(angle),4,half_width*2,angle,R.col('#ffaba3'),1,0);
+      const half=Math.asin(Math.min(1,half_width/length));
+      R.sector(x,y,length,angle,2*half,R.col('#ff5f55'),0.30);
+      const n=low?12:24;
+      for(let i=0;i<n;i++){
+        const a=angle-half+2*half*i/n,b=angle-half+2*half*(i+1)/n;
+        segment(x+length*Math.cos(a),y+length*Math.sin(a),x+length*Math.cos(b),y+length*Math.sin(b),4,'#ffaba3');
+      }
+      for(const a of [angle-half,angle+half])segment(x,y,x+length*Math.cos(a),y+length*Math.sin(a),2,'#ffaba3',0.8);
     }
     for(const e of s.enemies){
       if(s.field.controlled[e.id])sprite('ring',e.x,e.y,e.r*2.7,'#4eafff');

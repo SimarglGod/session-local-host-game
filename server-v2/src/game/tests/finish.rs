@@ -5651,7 +5651,7 @@ fn common_extra_choice_only_expands_wave_rewards_not_boss_or_shop() {
             assert_eq!(g.players[&1].wallet, 350);
         } else {
             g.rewards();
-            assert_eq!(g.phase, "reward");
+            assert_eq!(g.phase, "shop");
         }
         let offer = g.players[&1].offer.as_ref().unwrap();
         let distinct = offer

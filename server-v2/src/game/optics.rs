@@ -325,7 +325,10 @@ impl Game {
         let ready = p.energy(firing, alt);
         let on_shift = p.boost_until > now;
         let optical = !alt || p.skill(50) > 0;
-        let width = 16.
+        // The original Full Compilation uses a 58 px beam; ordinary
+        // rays remain 16 px. The real collision width and wall clipping
+        // use the same value as the rendered overdrive.
+        let width = (if alt { 58. } else { 16. })
             * (1. + p.bonus("compiler.width"))
             * (1. - 0.3 * p.skill(59) as f32)
             * (1. + p.skill(60) as f32)

@@ -19,6 +19,8 @@ pub(super) struct Gauges {
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub shift_bars: Vec<[u32; 2]>,
     pub primary: [u32; 2],
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub experiment: Option<[u32; 2]>,
 }
 fn clock(pair: &mut [u32; 2], end: u32, now: u32) {
     if end <= now {
@@ -132,7 +134,9 @@ impl Player {
             ),
             _ => (&[], &[]),
         };
+        let experiment = (c == 7).then(|| self.experiment_hud(now));
         let g = &mut self.gauges;
+        g.experiment = experiment;
         g.limit = limit;
         g.cap = cap;
         g.slots = slots;

@@ -256,7 +256,11 @@ mod tests {
     fn single_needle(g: &mut Game) {
         let p = g.players.get_mut(&8).unwrap();
         (p.x, p.y, p.angle) = (1800., 2050., 0.);
-        p.control.press = true;
+        if p.kit.active > 1 {
+            p.secondary = true;
+        } else {
+            p.control.press = true;
+        }
         for tick in 1..=24 {
             g.tick = tick;
             g.patcher();
@@ -276,7 +280,11 @@ mod tests {
         (p.x, p.y, p.angle) = (1800., 2050., 0.);
         p.ammo = 30;
         p.reload = 0;
-        p.control.press = true;
+        if p.kit.active > start {
+            p.secondary = true;
+        } else {
+            p.control.press = true;
+        }
         for tick in start..start + 24 {
             g.tick = tick;
             g.patcher();
@@ -302,11 +310,14 @@ mod tests {
                 g.enemies[0].hp = 10000.;
                 let start = 1 + (shot - 1) * HZ;
                 // The card is conditional on the real active experimental mode.
-                g.players.get_mut(&8).unwrap().kit.active = if experimental && shot % 2 == 0 {
-                    start + HZ
+                if experimental && shot % 2 == 0 {
+                    g.players
+                        .get_mut(&8)
+                        .unwrap()
+                        .prime_test_experiment(start + HZ);
                 } else {
-                    0
-                };
+                    g.players.get_mut(&8).unwrap().kit.active = 0;
+                }
                 fire_at(&mut g, start);
                 let count = usize::from(every)
                     + usize::from(fifth && shot % 5 == 0)
@@ -453,7 +464,7 @@ mod tests {
 
             let mut g = scene(&[1900.]);
             g.map.rects.clear();
-            g.players.get_mut(&8).unwrap().kit.active = HZ;
+            g.players.get_mut(&8).unwrap().prime_test_experiment(HZ);
             fire_at(&mut g, 1);
             assert_eq!(g.enemies[0].condition.mutations, 1);
             g.enemies[0].hp = 10000.;
@@ -474,7 +485,7 @@ mod tests {
             g.map.rects.clear();
             card(&mut g, 54, 1);
             card(&mut g, 69, u32::from(mutate));
-            g.players.get_mut(&8).unwrap().kit.active = 5 * HZ;
+            g.players.get_mut(&8).unwrap().prime_test_experiment(5 * HZ);
             fire_at(&mut g, 1);
             g.spread();
             assert_eq!(g.field.outbreaks.len(), 1);
@@ -488,7 +499,7 @@ mod tests {
             g.map.rects.clear();
             card(&mut g, 54, 1);
             card(&mut g, 74, u32::from(learned));
-            g.players.get_mut(&8).unwrap().kit.active = 5 * HZ;
+            g.players.get_mut(&8).unwrap().prime_test_experiment(5 * HZ);
             fire_at(&mut g, 1);
             let c = &g.enemies[0].condition;
             assert_eq!(c.mutations, 1);
@@ -616,7 +627,10 @@ mod tests {
         g.lab_level(1, 8, "patcher.boss.006", 1, true).unwrap();
         for k in 0..200 {
             let start = 1 + k * HZ;
-            g.players.get_mut(&8).unwrap().kit.active = start + HZ;
+            g.players
+                .get_mut(&8)
+                .unwrap()
+                .prime_test_experiment(start + HZ);
             g.players.get_mut(&8).unwrap().kit.hits = 0;
             for e in &mut g.enemies {
                 e.hp = 10000.;
@@ -653,7 +667,7 @@ mod tests {
             g.enemies[0].signal.until = HZ;
             let p = g.players.get_mut(&8).unwrap();
             if secondary {
-                p.kit.active = HZ;
+                p.prime_test_experiment(HZ);
             }
             single_needle(&mut g);
             assert_eq!(g.enemies[0].hp, 10000.);

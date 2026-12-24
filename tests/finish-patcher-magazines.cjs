@@ -75,8 +75,26 @@ fs.mkdirSync(out,{recursive:true});
     await page.keyboard.press('KeyR');
     const manual=await page.waitForFunction(()=>me.ammo===30&&me.gauges.bars.length===1&&
       {tick:state.tick,ammo:me.ammo,bars:me.gauges.bars}).then(h=>h.jsonValue());
+    // Physical right-button hold is a separate stock. Holding left too may
+    // not drain its magazine or create ordinary needles.
+    await page.mouse.move(800,350);
+    await page.mouse.down({button:'right'});
+    await page.mouse.down({button:'left'});
+    const experiment=await page.waitForFunction(()=>me.gauges.experiment?.[0]<=27&&
+      me.gauges.experiment[1]===30&&me.ammo===30&&state.field.needles.length>1&&
+      state.field.needles.every(n=>n.experimental)&&{tick:state.tick,ammo:me.ammo,special:me.gauges.experiment})
+      .then(h=>h.jsonValue());
+    await page.screenshot({path:join(out,'experiment-magazine.png')});
+    await page.mouse.up({button:'right'});
+    const normal=await page.waitForFunction(()=>me.ammo<30&&state.field.needles.some(n=>!n.experimental)&&
+      {tick:state.tick,ammo:me.ammo,special:me.gauges.experiment}).then(h=>h.jsonValue());
+    await page.mouse.up({button:'left'});
+    assert.ok(normal.special[0]<=experiment.special[0]&&normal.special[0]>0);
+    await page.waitForTimeout(300);
+    assert.deepEqual(await page.evaluate(()=>me.gauges.experiment),normal.special,
+      'ordinary shots and releasing RMB must not spend further experimental shots');
     assert.deepEqual(errors,[]);
-    fs.writeFileSync(join(out,'reload-hud.json'),JSON.stringify({empty,drawn,reloaded,spareReady:second,manual},null,2)+'\n');
-    console.log('PASS Patcher: two painted timers and separate automatic refills');
+    fs.writeFileSync(join(out,'reload-hud.json'),JSON.stringify({empty,drawn,reloaded,spareReady:second,manual,experiment,normal},null,2)+'\n');
+    console.log('PASS Patcher: two painted timers, separate automatic refills and held RMB magazine');
   } finally {await browser?.close();server.kill();}
 })().catch(err=>{console.error(err);process.exitCode=1;});

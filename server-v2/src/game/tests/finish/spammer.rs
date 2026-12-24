@@ -900,10 +900,11 @@ fn cross_sweep_processes_every_target_and_projectile_at_most_once_per_cast() {
         }
         grant(&mut g, 34, 2);
         g.players.get_mut(&1).unwrap().ammo = 10;
-        (g.enemies[0].x, g.enemies[0].y) = (1850., 2100.);
+        // The sectors intersect at their common origin through the actual radius.
+        (g.enemies[0].x, g.enemies[0].y) = (1787., 2063.);
         g.spawn("reptiloid", [1960., 2050.]).unwrap();
         g.enemies[1].hp = 1000.;
-        let id = hostile_at(&mut g, 1830., 2080., -64.);
+        let id = hostile_at(&mut g, 1804., 2054., -64.);
         sweep(&mut g, 1);
         assert_eq!(g.sweeps.len(), 4);
         assert_eq!(g.players[&1].ammo, 12);
@@ -911,7 +912,7 @@ fn cross_sweep_processes_every_target_and_projectile_at_most_once_per_cast() {
         assert_eq!(
             loss,
             [40., 40.],
-            "overlapping planes must not repeat damage"
+            "overlapping sectors must not repeat damage"
         );
         let shot = g.bullets.iter().find(|b| b.id == id);
         if convert {
@@ -942,7 +943,7 @@ fn wide_and_repeat_sweeps_catch_new_targets_at_the_shown_times() {
         let ids = [
             hostile_at(&mut g, 1900., 2050., 0.),
             hostile_at(&mut g, 2110., 2050., 0.),
-            hostile_at(&mut g, 2000., 2170., 0.),
+            hostile_at(&mut g, 2080., 2150., 0.),
             hostile_at(&mut g, 2170., 2050., 0.),
         ];
         sweep(&mut g, 1);
@@ -989,6 +990,112 @@ fn wide_and_repeat_sweeps_catch_new_targets_at_the_shown_times() {
         "spammer-wide-and-repeat-sweep.json",
         json!({"width":widths,"repeat":repeat}),
     );
+}
+
+#[test]
+fn beta_ability_geometry_uses_real_casts_and_special_agent_snapshot() {
+    let mut g = lab_gun(true);
+    let mut welcome = g.welcome(1);
+    welcome["card"] = json!({"id":"beta-visual-abilities","name":"Проверка геометрии",
+        "effect":"Сектор, широкая компиляция и отдельный суперагент",
+        "before":"до","after":"после","rarity":"U"});
+    let mut frames = vec![welcome];
+    // The enemy and projectile in the old rectangular corner must survive;
+    // a point in the true wedge and a point on the curved rim must not.
+    let inside = g.enemies[0].id;
+    let outside = spawn_named(&mut g, "reptiloid", [1870., 2140.]);
+    let e = g.enemies.iter_mut().find(|e| e.id == outside).unwrap();
+    e.hp = 1000.;
+    e.max_hp = 1000.;
+    e.motion.armor = Some(0.);
+    let ids = [
+        hostile_at(&mut g, 1950., 2110., 0.),
+        hostile_at(&mut g, 2050., 2050., 0.),
+        hostile_at(&mut g, 1820., 2100., 0.),
+        hostile_at(&mut g, 2040., 2140., 0.),
+        hostile_at(&mut g, 1750., 2050., 0.),
+    ];
+    sweep(&mut g, 1);
+    assert_eq!(
+        ids.map(|id| g.bullets.iter().any(|b| b.id == id)),
+        [false, false, true, true, true]
+    );
+    let hp = |id| g.enemies.iter().find(|e| e.id == id).unwrap().hp;
+    assert_eq!((hp(inside), hp(outside)), (960., 1000.));
+    let mut snap = g.snapshot();
+    snap["replay_label"] = json!("sweep-sector");
+    frames.push(snap);
+
+    let mut g = lab_gun(false);
+    let p = g.players.get_mut(&1).unwrap();
+    p.class = Some(4);
+    p.spawn([1800., 2050.]);
+    g.lab_level(1, 1, "compiler.wave.038", 1, false).unwrap();
+    let target = spawn_named(&mut g, "reptiloid", [1950., 2080.]);
+    let e = g.enemies.iter_mut().find(|e| e.id == target).unwrap();
+    e.hp = 1000.;
+    e.max_hp = 1000.;
+    e.motion.armor = Some(0.);
+    assert!(e.r < 22.);
+    let p = g.players.get_mut(&1).unwrap();
+    p.fire = true;
+    g.tick = 1;
+    g.specialists();
+    assert!(
+        g.field
+            .lines
+            .iter()
+            .any(|l| l.kind == "beam" && l.width == 16.)
+    );
+    assert_eq!(g.enemies[0].hp, 1000.);
+    let mut snap = g.snapshot();
+    snap["replay_label"] = json!("compiler-primary");
+    frames.push(snap);
+    g.field.lines.clear();
+    g.players.get_mut(&1).unwrap().secondary = true;
+    // Wait until the next actual damage tick rather than permitting an
+    // extra hit on the same primary cooldown.
+    g.tick = g.players[&1].shot;
+    g.abilities();
+    g.specialists();
+    assert!(
+        g.field
+            .lines
+            .iter()
+            .any(|l| l.kind == "overdrive" && l.width == 58.)
+    );
+    assert_eq!(g.enemies[0].hp, 950.);
+    let mut snap = g.snapshot();
+    snap["replay_label"] = json!("compiler-overdrive");
+    frames.push(snap);
+
+    let mut g = lab_gun(false);
+    let p = g.players.get_mut(&1).unwrap();
+    p.class = Some(3);
+    p.spawn([1800., 2050.]);
+    g.lab_level(1, 1, "orchestrator.boss.010", 1, false)
+        .unwrap();
+    let p = g.players.get_mut(&1).unwrap();
+    p.control.cursor = 100.;
+    p.control.press = true;
+    g.tick = 1;
+    g.specialists();
+    let mut snap = g.snapshot();
+    let units = snap["field"]["units"].as_array().unwrap();
+    assert_eq!(units.len(), 2);
+    assert!(
+        units
+            .iter()
+            .any(|u| { u["agent_kind"].as_u64() == Some(1) && u["max_hp"].as_f64() == Some(300.) })
+    );
+    assert!(
+        units
+            .iter()
+            .any(|u| { u.get("agent_kind").is_none() && u["max_hp"].as_f64() == Some(100.) })
+    );
+    snap["replay_label"] = json!("orchestrator-special-agent");
+    frames.push(snap);
+    evidence("beta-visual-abilities-replay.json", json!(frames));
 }
 
 #[test]

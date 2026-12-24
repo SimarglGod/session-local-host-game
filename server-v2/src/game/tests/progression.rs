@@ -11,7 +11,14 @@ fn complete(g: &mut Game) {
             break;
         }
     }
-    assert_eq!(g.phase, "reward");
+    assert_eq!(
+        g.phase,
+        if g.mode == Mode::Campaign && g.wave == 36 || !g.beta_campaign_rules() {
+            "reward"
+        } else {
+            "shop"
+        }
+    );
     assert_eq!(g.run.remaining, 0);
     assert_eq!(g.run.credited, g.run.budget);
 }
@@ -83,17 +90,13 @@ fn full_route_and_budget() {
             }
             pick(&mut g, id);
         }
-        g.step();
         if wave == 36 {
+            g.step();
             break;
         }
         assert_eq!(g.phase, "shop");
-        for id in [1, 2] {
-            g.command(id, 2, Continue { wave }).unwrap()
-        }
-        g.step();
         if wave % 4 == 3 {
-            assert_eq!(g.phase, "vote");
+            assert_eq!(g.run.vote_wave, wave);
             let project = *g.run.ballot.iter().find(|&&i| i != 10).unwrap();
             for id in [1, 2] {
                 g.command(id, 2, Vote { wave, project }).unwrap();
@@ -101,7 +104,12 @@ fn full_route_and_budget() {
             }
             g.step();
             assert_eq!(g.run.projects.last(), Some(&project));
+            assert_eq!(g.phase, "shop");
         }
+        for id in [1, 2] {
+            g.command(id, 2, Continue { wave }).unwrap()
+        }
+        g.step();
         assert_eq!(g.phase, "countdown");
         let tick = g.tick;
         for _ in 0..HZ * 3 {
@@ -121,12 +129,105 @@ fn full_route_and_budget() {
     );
 }
 #[test]
+fn live_reward_and_vote_survive_break_and_never_stop_active_battle() {
+    let mut g = room("twin", Mode::Campaign, 2);
+    // End the third wave, but leave one reward and both votes unclaimed.
+    g.wave = 3;
+    g.enemies.clear();
+    g.run.pending.clear();
+    g.rewards();
+    let offer = g.players[&1].offer.as_ref().unwrap().id;
+    let ballot = g.run.ballot.clone();
+    assert_eq!(g.phase, "shop");
+    assert_eq!(g.run.vote_wave, 3);
+    for id in [1, 2] {
+        g.command(id, g.session, Continue { wave: 3 }).unwrap();
+    }
+    g.step();
+    assert_eq!(g.phase, "countdown");
+    g.run.left = 1;
+    g.step();
+    assert_eq!(g.phase, "practice");
+    assert_eq!(g.wave, 4);
+    assert_eq!(g.run.vote_left, 20 * HZ);
+    assert_eq!(g.players[&1].offer.as_ref().unwrap().id, offer);
+    assert!(
+        g.command(
+            1,
+            g.session,
+            Vote {
+                wave: 4,
+                project: ballot[0]
+            }
+        )
+        .is_err()
+    );
+    g.command(
+        1,
+        g.session,
+        Vote {
+            wave: 3,
+            project: ballot[0],
+        },
+    )
+    .unwrap();
+    g.disconnect(2);
+    g.players.get_mut(&2).unwrap().online = true;
+    g.command(
+        2,
+        g.session,
+        Vote {
+            wave: 3,
+            project: ballot[0],
+        },
+    )
+    .unwrap();
+    let before = g.tick;
+    g.step();
+    assert_eq!(g.tick, before + 1);
+    assert_eq!(g.phase, "practice");
+    assert_eq!(g.run.projects.last(), Some(&ballot[0]));
+    assert!(g.run.ballot.is_empty());
+
+    // A quick boss kill queues its legendary choice behind the free card.
+    g.enemies.clear();
+    g.run.pending.clear();
+    g.rewards();
+    let first = g.players[&1].offer.as_ref().unwrap();
+    assert_eq!(first.id, offer);
+    assert_eq!(first.queued, 1);
+    for id in [1, 2] {
+        g.command(id, g.session, Continue { wave: 4 }).unwrap();
+    }
+    g.step();
+    g.run.left = 1;
+    g.step();
+    assert_eq!((g.phase, g.wave), ("practice", 5));
+    pick(&mut g, 1);
+    let legendary = g.players[&1].offer.as_ref().unwrap();
+    assert_eq!(legendary.source, Some("boss"));
+    assert_eq!(legendary.wave, Some(4));
+    assert_eq!(legendary.choices.len(), 5);
+    assert_ne!(legendary.id, offer);
+    let before = g.tick;
+    g.step();
+    assert_eq!(g.tick, before + 1);
+    assert_eq!(g.phase, "practice");
+    let deadline = g.players[&1].offer.as_ref().unwrap().expires_at.unwrap();
+    g.tick = deadline - 1;
+    g.step();
+    assert!(g.players[&1].offer.is_none());
+    assert_eq!(g.players[&1].levels.values().sum::<u32>(), 2);
+    assert_eq!(g.phase, "practice");
+}
+
+#[test]
 fn transactions_resume_and_deadlines() {
     let mut g = room("complex", Mode::Campaign, 2);
     complete(&mut g);
-    g.run.left = 1;
-    g.step();
     assert_eq!(g.phase, "shop");
+    pick(&mut g, 1);
+    pick(&mut g, 2);
     assert_eq!(g.players[&1].levels.len(), 1);
     for (price, focus) in [(500, "any"), (0, "any"), (150, "invalid")] {
         assert!(
@@ -260,7 +361,7 @@ fn twin_mobs_knocked_against_wall_walk_around_it() {
 #[test]
 fn teacher_health_by_party_and_difficulty() {
     let eighth = [
-        300_000., 600_000., 975_000., 1_500_000., 1_950_000., 2_550_000., 3_150_000., 3_900_000.,
+        350_000., 700_000., 1_137_500., 1_750_000., 2_275_000., 2_975_000., 3_675_000., 4_550_000.,
     ];
     for (i, expected) in eighth.into_iter().enumerate() {
         let mut g = room("campus", Mode::Campaign, i + 1);
@@ -287,7 +388,7 @@ fn teacher_health_by_party_and_difficulty() {
 fn teacher_health_ignores_build_and_keeps_endless_multiplier() {
     let mut g = room("complex", Mode::Endless, 8);
     g.run.difficulty = 1;
-    for (wave, expected) in [(32, 3_900_000.), (32, 3_900_000.), (68, 7_800_000.)] {
+    for (wave, expected) in [(32, 4_550_000.), (32, 4_550_000.), (68, 9_100_000.)] {
         g.wave = wave;
         g.enemies.clear();
         g.spawn_wave();
@@ -301,6 +402,77 @@ fn teacher_health_ignores_build_and_keeps_endless_multiplier() {
         if g.players[&1].levels.is_empty() {
             g.apply_card(1, "common.wave.001".into()).unwrap();
             assert!(!g.players[&1].levels.is_empty());
+        }
+    }
+}
+
+#[test]
+fn teachers_travel_from_every_marked_room_through_real_doors() {
+    for map in ["campus", "complex", "twin"] {
+        let mut g = room(map, Mode::Campaign, 1);
+        let points = g.map.esp.clone();
+        let goals: Vec<_> = g
+            .objectives
+            .iter()
+            .filter(|o| o.critical)
+            .map(|o| [o.x, o.y])
+            .collect();
+        // All nine body sizes can physically route from all authored rooms.
+        for (i, t) in campaign::roster().iter().take(9).enumerate() {
+            let r = t.radius();
+            let flow = Flow::new(&g.map, r + 4., &goals);
+            assert!(
+                points.iter().all(|&p| flow.route(p).is_some()),
+                "{map}/{}",
+                t.key
+            );
+            for &point in &points {
+                g.enemies.clear();
+                g.bullets.clear();
+                g.threats.clear();
+                g.tick = 0;
+                g.wave_start = 0;
+                g.wave = 4 * (i as u32 + 1);
+                g.run.pending.clear();
+                // Do not chase an artificial target outside the playable map.
+                // With no visible living players the teacher approaches a
+                // real developer, while retaining its normal attack schedule.
+                for p in g.players.values_mut() {
+                    p.online = false;
+                }
+                g.spawn_profile(i, point);
+                let id = g.enemies[0].id;
+                let start = goals
+                    .iter()
+                    .map(|[x, y]| (x - point[0]).hypot(y - point[1]))
+                    .fold(f32::INFINITY, f32::min);
+                let mut closest = start;
+                for tick in 1..=90 * HZ {
+                    g.tick = tick;
+                    g.campaign_attacks();
+                    let e = g.enemies.iter().find(|e| e.id == id).unwrap();
+                    assert!(g.map.free(e.x, e.y, e.r));
+                    closest = closest.min(
+                        goals
+                            .iter()
+                            .map(|[x, y]| (x - e.x).hypot(y - e.y))
+                            .fold(f32::INFINITY, f32::min),
+                    );
+                    // Clear attacks here; the separate live interaction tests
+                    // already verify each projectile, contact and warning.
+                    g.bullets.clear();
+                    g.threats.clear();
+                    g.enemies.retain(|e| e.id == id);
+                    if closest < 400. {
+                        break;
+                    }
+                }
+                assert!(
+                    closest < 400.,
+                    "{map}/{} from {point:?}: start {start} closest {closest}",
+                    t.key
+                );
+            }
         }
     }
 }
@@ -320,6 +492,20 @@ fn roster_and_placement() {
             }
             for e in &g.enemies {
                 assert!(g.map.free(e.x, e.y, e.r), "{map} {wave} {}", e.art);
+                assert!(
+                    g.map
+                        .esp
+                        .iter()
+                        .any(|[x, y]| (x - e.x).hypot(y - e.y) <= if e.boss { 0.01 } else { 125. }),
+                    "{map} {wave} {}",
+                    e.art
+                );
+                assert!(
+                    g.objectives
+                        .iter()
+                        .all(|o| (o.x - e.x).hypot(o.y - e.y) >= o.r + e.r + 260.)
+                );
+                assert!(g.flow.route([e.x, e.y]).is_some());
             }
             if wave % 4 == 0 {
                 for _ in 0..3 * HZ {
@@ -386,18 +572,31 @@ fn campaign_eligibility_all_classes_and_votes_without_quorum() {
             CLASSES[p.class.unwrap()]
         );
     }
-    g.run.left = 1;
-    g.step();
+    for id in 1..=8 {
+        pick(&mut g, id);
+    }
     g.wave = 3;
-    g.run.left = 1;
-    g.step();
-    assert_eq!(g.phase, "vote");
+    g.phase = "practice";
+    g.rewards();
+    assert_eq!(g.phase, "shop");
+    assert_eq!(g.run.vote_wave, 3);
     let options = g.run.ballot.clone();
+    for id in 1..=8 {
+        pick(&mut g, id);
+        g.command(id, g.session, Continue { wave: 3 }).unwrap();
+    }
+    g.step();
+    assert_eq!(g.phase, "countdown");
     g.run.left = 1;
     g.step();
+    assert_eq!(g.phase, "practice");
+    assert!(g.run.projects.is_empty());
+    g.run.vote_left = 1;
+    let tick = g.tick;
+    g.step();
+    assert_eq!(g.tick, tick + 1);
+    assert_eq!(g.phase, "practice");
     assert!(options.contains(&g.run.projects[0]));
-    g.run.left = 1;
-    g.step();
     complete(&mut g);
     for p in g.players.values() {
         let choices = &p.offer.as_ref().unwrap().choices;
@@ -534,10 +733,11 @@ fn legendary_choice_reserves_build_and_new_directions_without_duplicates() {
     let mut g = room("twin", Mode::Endless, 8);
     let mut report = vec![];
     for seed in 1..=16 {
+        // A distinct campaign for every seed; leaving the previous seed's
+        // legendary unchosen is intentional, but it must not contaminate the
+        // next trial now that live offers persist until chosen or timed out.
+        g.reset(true);
         g.rng = StdRng::seed_from_u64(seed);
-        for id in 1..=8 {
-            g.players.get_mut(&id).unwrap().levels.clear();
-        }
         // Acquire real offers, rather than inventing a build for the test.
         g.run.introduced.clear();
         for wave in 1..=3 {
@@ -569,7 +769,12 @@ fn legendary_choice_reserves_build_and_new_directions_without_duplicates() {
                 available.0 += usize::from(known);
                 available.1 += usize::from(new);
             }
-            let choices = &p.offer.as_ref().unwrap().choices;
+            let offer = p.offer.as_ref().unwrap();
+            assert_eq!(
+                (offer.source, offer.wave, offer.queued),
+                (Some("boss"), Some(4), 0)
+            );
+            let choices = &offer.choices;
             assert_eq!(choices.len(), 5);
             let mut chosen = (0, 0);
             for key in choices
@@ -656,28 +861,27 @@ fn campaign_income_is_weighted_and_equal_even_for_downed_players() {
         if g.phase == "practice" {
             complete(&mut g);
         }
-        assert_eq!(g.phase, "reward");
+        assert_eq!(g.phase, if wave == 36 { "reward" } else { "shop" });
         assert_eq!(g.players[&1].wallet, before + budget);
         assert_eq!(g.players[&2].wallet, before + budget);
         rows.push(json!({"wave":wave,"budget":budget,"wallet":before+budget}));
         for id in 1..=2 {
             pick(&mut g, id);
         }
-        g.step();
         if wave == 36 {
+            g.step();
             break;
+        }
+        if g.run.vote_wave != 0 {
+            let project = *g.run.ballot.iter().find(|&&i| i != 10).unwrap();
+            for id in 1..=2 {
+                g.command(id, g.session, Vote { wave, project }).unwrap();
+            }
         }
         for id in 1..=2 {
             g.command(id, g.session, Continue { wave }).unwrap();
         }
         g.step();
-        if g.phase == "vote" {
-            let project = *g.run.ballot.iter().find(|&&i| i != 10).unwrap();
-            for id in 1..=2 {
-                g.command(id, g.session, Vote { wave, project }).unwrap();
-            }
-            g.step();
-        }
         for _ in 0..HZ * 3 {
             g.step();
         }
@@ -740,7 +944,13 @@ fn offline_opening_period_preserves_roster_budget_and_live_defaults() {
         g
     }
     for (size, difficulty, extra) in [(1, 0, 3), (1, 1, 0), (8, 0, 0), (8, 1, 0)] {
-        let mut live = start(None, size, difficulty);
+        let mut live = if size == 1 && difficulty == 0 {
+            // Easy solo now scales its own count; compare old pacing
+            // against an explicit historical control rather than live.
+            start(Some(HZ), size, difficulty)
+        } else {
+            start(None, size, difficulty)
+        };
         let mut slow = start(Some(HZ * 2), size, difficulty);
         assert_eq!(live.run.pending, slow.run.pending);
         assert_eq!(live.run.total, slow.run.total);
@@ -833,7 +1043,7 @@ fn offline_twin_solo_lane_preserves_wave_roster_and_requires_offline_access() {
 }
 
 #[test]
-fn live_twin_solo_announces_balanced_sides_and_preserves_both_critical_bases() {
+fn live_twin_solo_announces_marked_gates_and_preserves_both_critical_bases() {
     fn start(size: u32, difficulty: u8, map: &str, mode: Mode, offline: bool) -> Game {
         let mut g = Game::default();
         if offline {
@@ -841,7 +1051,7 @@ fn live_twin_solo_announces_balanced_sides_and_preserves_both_critical_bases() {
             g.set_offline_opening_spawn_period(2 * HZ).unwrap();
             g.set_offline_opening_party_count(true).unwrap();
             g.set_offline_party_count_all(true).unwrap();
-            g.set_offline_twin_solo_lane(3).unwrap();
+            g.set_offline_beta_rules(true).unwrap();
         }
         for id in 1..=size {
             g.join(id).unwrap();
@@ -877,7 +1087,8 @@ fn live_twin_solo_announces_balanced_sides_and_preserves_both_critical_bases() {
         assert_eq!(live.run.remaining, if difficulty == 1 { 21 } else { 25 });
         assert_eq!(live.objectives.iter().filter(|o| o.critical).count(), 2);
         let cue = live.run.solo_lane.unwrap();
-        assert_eq!((cue.side, cue.opens_at), (1, 8 * HZ));
+        assert_eq!((cue.side, cue.opens_at), (0, 8 * HZ));
+        assert_eq!(cue.point, Some(live.map.esp[0]));
         live.tick = cue.opens_at - 1;
         control.tick = live.tick;
         live.campaign_attacks();
@@ -890,8 +1101,8 @@ fn live_twin_solo_announces_balanced_sides_and_preserves_both_critical_bases() {
         control.campaign_attacks();
         assert_eq!(live.packet(), control.packet());
         assert_eq!(live.enemies.len(), 1);
-        assert!(live.enemies[0].x > 2240.);
-        for (wave, side) in [(2, 0), (3, 1), (4, 0), (5, 0), (6, 1), (7, 0)] {
+        assert!((live.enemies[0].x - 2240.).hypot(live.enemies[0].y - 520.) <= 125.);
+        for (wave, side) in [(2, 1), (3, 2), (4, 0), (5, 0), (6, 1), (7, 2)] {
             live.wave = wave;
             live.wave_start = live.tick;
             live.enemies.clear();
@@ -907,7 +1118,9 @@ fn live_twin_solo_announces_balanced_sides_and_preserves_both_critical_bases() {
                 live.tick = cue.opens_at;
                 live.campaign_attacks();
                 assert_eq!(live.enemies.len(), 1);
-                assert_eq!(live.enemies[0].x > 2240., side == 1);
+                let [x, y] = live.map.esp[side];
+                assert_eq!(cue.point, Some([x, y]));
+                assert!((live.enemies[0].x - x).hypot(live.enemies[0].y - y) <= 125.);
             }
         }
         assert_eq!(live.objectives.iter().filter(|o| o.critical).count(), 2);
@@ -977,77 +1190,91 @@ fn offline_opening_party_count_is_fixed_by_party_and_preserves_live_budget() {
 }
 
 #[test]
-fn live_roster_scales_only_normal_hard_parties_of_one_to_four() {
-    for (size, difficulty, count, period) in [
-        (1, 1, 21, 2 * HZ),
-        (1, 2, 25, 2 * HZ),
-        (1, 0, 14, HZ),
-        (1, 3, 117, HZ),
-        (2, 1, 34, 2 * HZ),
-        (3, 1, 44, 2 * HZ),
-        (4, 1, 53, 2 * HZ),
-        (4, 2, 63, 2 * HZ),
-        (5, 1, 78, HZ),
-        (8, 1, 78, HZ),
-        (2, 0, 14, HZ),
-        (2, 3, 117, HZ),
-    ] {
-        let mut g = Game::default();
-        for id in 1..=size {
-            g.join(id).unwrap();
-        }
-        g.command(
-            1,
-            1,
-            Configure {
-                map: "campus".into(),
-                mode: Mode::Campaign,
-            },
-        )
-        .unwrap();
-        g.command(1, 1, Difficulty { value: difficulty }).unwrap();
-        for id in 1..=size {
-            g.command(
-                id,
-                1,
-                Select {
-                    class: CLASSES[id as usize - 1].into(),
-                },
-            )
-            .unwrap();
-            g.command(id, 1, Ready { value: true }).unwrap();
-        }
-        g.command(1, 1, Start).unwrap();
-        assert_eq!(g.run.remaining, count, "{size}/{difficulty}");
-        assert_eq!(g.run.budget, 150);
-        let pending = g.run.pending.len();
-        g.tick = period - 1;
-        g.campaign_attacks();
-        assert_eq!(g.run.pending.len(), pending);
-        g.tick = period;
-        g.campaign_attacks();
-        assert!(g.run.pending.len() < pending);
-        // Later ordinary waves retain the same party-size scale, but not
-        // the slower opening cadence.
-        g.wave = 5;
-        g.enemies.clear();
-        g.plan_wave();
-        assert_eq!(
-            g.run.remaining,
-            match (size, difficulty) {
-                (_, 0) => 25,
-                (1, 1) => 38,
-                (1, 2) => 45,
-                (2, 1) => 61,
-                (3, 1) => 79,
-                (4, 1) => 94,
-                (4, 2) => 113,
-                (_, 1) => 140,
-                (_, 2) => 168,
-                _ => 210,
+fn live_roster_hp_damage_and_ordinary_wave_count_grow_with_party_and_wave() {
+    // All four difficulties, every party size, all ordinary waves;
+    // fixed 8-player opening count and independent boss roster.
+    for difficulty in 0..=3 {
+        let mut previous = vec![0; 27];
+        for size in 1..=8 {
+            let mut g = room("campus", Mode::Campaign, size);
+            g.run.difficulty = difficulty;
+            let (mut h, mut damage, mut count) = (0., 0., 0);
+            let mut ordinal = 0;
+            for wave in 1..=36 {
+                g.wave = wave;
+                g.enemies.clear();
+                g.plan_wave();
+                let next_h = g.mob_hp(100.);
+                let next_damage = g.intensity();
+                assert!(
+                    next_h > h && next_damage > damage,
+                    "{size}/{difficulty}/{wave}"
+                );
+                h = next_h;
+                damage = next_damage;
+                if wave % 4 == 0 {
+                    assert_eq!(g.run.remaining, 1);
+                    assert!(g.enemies[0].boss);
+                } else {
+                    // A database twin or matrix can immediately summon zero-
+                    // budget children. They count in the real remaining-enemy
+                    // HUD, but not in the authored population curve.
+                    let n = (g.run.pending.len()
+                        + g.enemies.iter().filter(|e| e.role != "child").count())
+                        as u32;
+                    assert_eq!(
+                        g.run.remaining as usize,
+                        g.run.pending.len() + g.enemies.len()
+                    );
+                    assert!(
+                        n > count && n > previous[ordinal],
+                        "{size}/{difficulty}/{wave}: {n} <= {count}/{}",
+                        previous[ordinal]
+                    );
+                    previous[ordinal] = n;
+                    count = n;
+                    ordinal += 1;
+                    assert_eq!(g.run.budget, if wave % 4 == 3 { 200 } else { 150 });
+                }
             }
-        );
-        assert_eq!(g.run.budget, 150);
+        }
+        let eight = room("campus", Mode::Campaign, 8);
+        let one = room("campus", Mode::Campaign, 1);
+        assert!(eight.mob_hp(100.) > one.mob_hp(100.));
+        assert!(eight.intensity() > one.intensity());
+    }
+}
+
+#[test]
+fn marked_gate_camping_never_spawns_in_developer_rooms_or_loses_pending() {
+    for map in ["campus", "complex", "twin"] {
+        let mut g = room(map, Mode::Campaign, 8);
+        g.run.difficulty = 1;
+        let points = g.map.esp.clone();
+        for (i, p) in g.players.values_mut().enumerate() {
+            [p.x, p.y] = points[i % points.len()];
+        }
+        for wave in [1, 4, 8, 12, 16, 20, 24, 28, 32, 36] {
+            g.wave = wave;
+            g.enemies.clear();
+            g.plan_wave();
+            let delivered = g.enemies.len() + g.run.pending.len();
+            assert_eq!(delivered, g.run.remaining as usize);
+            assert!(!g.enemies.is_empty(), "{map}/{wave}");
+            for e in &g.enemies {
+                assert!(
+                    points
+                        .iter()
+                        .any(|[x, y]| (e.x - x).hypot(e.y - y) <= if e.boss { 0.01 } else { 125. })
+                );
+                assert!(
+                    g.objectives
+                        .iter()
+                        .all(|o| (e.x - o.x).hypot(e.y - o.y) >= o.r + e.r + 260.)
+                );
+                assert!(g.map.free(e.x, e.y, e.r));
+            }
+        }
     }
 }
 
