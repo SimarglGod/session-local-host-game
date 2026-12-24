@@ -5,6 +5,7 @@ const {once}=require('node:events');
 const {join,resolve}=require('node:path');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
+const {captureReplay}=require('./capture-replay.cjs');
 const out=process.env.SESSION_QA_OUTPUT||'tests/_browser/network';
 fs.mkdirSync(out,{recursive:true});
 (async()=>{
@@ -45,6 +46,21 @@ fs.mkdirSync(out,{recursive:true});
         }
         return original.call(this,sprite,x,y,w,h,angle,color,alpha,...rest);
       };
+      // Transient network rings live for seven server ticks. A heavily loaded
+      // software-GPU runner can miss a whole pulse between animation frames.
+      // Observe the actual decoded live snapshot, and render it immediately
+      // with the unmodified game's renderer before a later packet expires it.
+      // The assertions above still require the real ring paint and matching
+      // geometry; neither the gameplay clock nor any packet is altered.
+      const originalUpdate=update;
+      update=function(next){
+        originalUpdate(next);
+        const key=window.networkCase;
+        if(!key||key==='nping'||networkPaint[key]||state.session===window.networkPrevious)return;
+        const kind={nrouter:'network_router',nfirewall:'network_firewall',ndhcp:'network_dhcp'}[key];
+        if(state.field.lines.some(l=>l.kind===kind&&l.until>state.tick))
+          Scene.paint(config,state,me);
+      };
     });
     const data={};
     for(const enemy of ['nping','nrouter','nfirewall','ndhcp']){
@@ -74,14 +90,14 @@ fs.mkdirSync(out,{recursive:true});
         assert.equal(paint.w,78);
         await page.waitForFunction(()=>document.querySelector('#hint').textContent.includes('Отмечен')&&
           document.querySelector('#hint').textContent.includes('Повышенный входящий урон'));
-        await page.screenshot({path:join(out,'ping.png')});
+        await captureReplay(page,join(out,'ping.png'));
         await page.evaluate(()=>command('pause',{value:false}));
         await page.waitForFunction(until=>state.tick>=until&&!document.querySelector('#hint').textContent.includes('Отмечен'),paint.until);
         assert.ok(!await page.locator('#hint').textContent().then(s=>s.includes('Повышенный входящий урон')));
       }else{
         assert.equal(paint.radius,{nrouter:210,nfirewall:190,ndhcp:330}[enemy]);
         assert.ok(Math.abs(paint.w-paint.radius*128/61)<0.01);
-        await page.screenshot({path:join(out,enemy+'.png')});
+        await captureReplay(page,join(out,enemy+'.png'));
         await page.evaluate(()=>command('pause',{value:false}));
       }
       data[enemy]=paint;

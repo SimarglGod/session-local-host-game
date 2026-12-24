@@ -65,6 +65,15 @@ jobs:
           SESSION_PAIRED_REPORT: ../paired-talents.json
       - run: cargo build --manifest-path server-v2/Cargo.toml --release --locked --target x86_64-pc-windows-msvc
       - run: python tools/package_v2.py target/x86_64-pc-windows-msvc/release/session-server.exe Session-v2-win64.zip
+      - name: Hash the Windows candidate before browser tests
+        run: Get-FileHash -Algorithm SHA256 Session-v2-win64.zip
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: Session-v2-win64-candidate
+          path: Session-v2-win64.zip
+          retention-days: 14
+          if-no-files-found: error
+          overwrite: true
       - run: npm ci --prefix tests --ignore-scripts
       - run: node tests/node_modules/playwright/cli.js install chromium --only-shell
       - run: node tests/finish-progression-drawer.cjs
