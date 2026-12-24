@@ -90,7 +90,11 @@ async function observerHud(url,output=process.env.SESSION_OBSERVER_OUTPUT||'test
     assert.equal(self(s).ammo,30);
     assert.deepEqual(self(s).gauges.bars,[]);
     assert.equal(report.newClass.hidden,false);
-    assert.ok(report.newClass.labels.includes('R   •   Ампула'));
+    assert.ok(report.newClass.labels.includes('ЛКМ · Обычные'));
+    assert.ok(report.newClass.labels.includes('ПКМ · Мутаген'));
+    assert.ok(report.newClass.labels.includes('0 / 30'));
+    assert.deepEqual(self(s).gauges.experiment,[0,30]);
+    assert.equal(self(s).gauges.experiment_held??false,false);
     assert.ok(!report.newClass.labels.includes('Ракетные ячейки'));
     fs.mkdirSync(dirname(output),{recursive:true});
     fs.writeFileSync(output,JSON.stringify(report,null,2)+'\n');
