@@ -1322,7 +1322,10 @@ async function mapsAndModes(url){
         // After the wave there are no regular combat packets. A resume
         // must keep its last active samples and the unclaimed reward.
         const saved=await page.evaluate(()=>{
-          const sample=historySeconds.find(s=>s.server&&s.packed&&s.fps>0);
+          // The standard export is a rolling 120-sample window. The
+          // first entry may legitimately roll out during a slow CI resume.
+          // Preserve a recent active entry and verify its exact identity.
+          const sample=historySeconds.findLast(s=>s.phase==='practice'&&s.server&&s.packed&&s.fps>0);
           const before={sample,resumes,session:state.session,offer:me.offer,id:me.id};
           ws.close();
           return before;
@@ -1335,7 +1338,7 @@ async function mapsAndModes(url){
         const stats=JSON.parse(fs.readFileSync(await file.path(),'utf8'));
         assert.ok(stats.resumes>saved.resumes);
         assert.ok(stats.historySeconds.some(s=>s.resumes===stats.resumes));
-        assert.deepEqual(stats.historySeconds.find(s=>s.server&&s.packed&&s.fps>0),saved.sample);
+        assert.deepEqual(stats.historySeconds.find(s=>s.at===saved.sample.at&&s.tick===saved.sample.tick&&s.resumes===saved.sample.resumes),saved.sample);
         assert.deepEqual(await page.evaluate(()=>me.offer),saved.offer);
         assert.equal(await page.locator('#decisions button').count(),5);
       }
