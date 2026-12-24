@@ -42,7 +42,17 @@ fs.mkdirSync(out,{recursive:true});
         return draw.call(this,s,x,y,...args);
       };
     });
-    await page.goto(address+'?bench');
+    // Functional input/reload checks must not depend on a software WebGL
+    // compositor keeping up with a 64 Hz server. Real WebGL images are an
+    // explicit local option; CI uses the shipped Canvas2D fallback and a 20
+    // FPS cap, with unchanged server clock and genuine mouse/keyboard events.
+    await page.goto(address+(liveImages?'?bench':'?canvas&bench'));
+    if(!liveImages){
+      await page.locator('#display > summary').click();
+      await page.selectOption('#fpsLimit','20');
+      await page.selectOption('#sceneScale','0.5');
+      await page.keyboard.press('Escape');
+    }
     await page.selectOption('#mapChoice','campus');
     await page.selectOption('#modeChoice','campaign');
     await page.waitForFunction(()=>state?.mode==='campaign');
@@ -52,12 +62,15 @@ fs.mkdirSync(out,{recursive:true});
     await page.click('#ready');
     await page.click('#start');
     await page.waitForFunction(()=>state?.phase==='practice'&&me.class===7&&state.mode==='campaign');
-    const capture=()=>page.evaluate(()=>({
-      tick:state.tick,wave:state.wave,mode:state.mode,phase:state.phase,ammo:me.ammo,reload:me.reload,
-      special:me.gauges.experiment,held:!!me.gauges.experiment_held,activation:me.kit.active,cd:me.secondary_until,
-      needles:state.field.needles.filter(n=>n.owner===me.id).map(n=>({id:n.id,experimental:n.experimental,x:n.x,y:n.y})),
-      labels:window.patcherLabels.slice(),hint:document.querySelector('#hint').textContent
-    }));
+    await page.evaluate(()=>{
+      window.patcherWitness=()=>({
+        tick:state.tick,wave:state.wave,mode:state.mode,phase:state.phase,ammo:me.ammo,reload:me.reload,
+        special:me.gauges.experiment.slice(),held:!!me.gauges.experiment_held,activation:me.kit.active,cd:me.secondary_until,
+        needles:state.field.needles.filter(n=>n.owner===me.id).map(n=>({id:n.id,experimental:n.experimental,x:n.x,y:n.y})),
+        labels:window.patcherLabels.slice(),hint:document.querySelector('#hint').textContent
+      });
+    });
+    const capture=()=>page.evaluate(()=>window.patcherWitness());
     const waitShot=()=>page.waitForFunction(()=>me.ammo<=27&&state.field.needles.some(n=>n.owner===me.id&&!n.experimental));
     await page.mouse.move(900,384);
     const start=await capture();
@@ -75,10 +88,12 @@ fs.mkdirSync(out,{recursive:true});
     // needle creation. Await multiple independent shots, not activation.
     await page.mouse.down({button:'right'});
     await page.mouse.down({button:'left'});
-    await page.waitForFunction(before=>me.gauges.experiment_held&&me.gauges.experiment[0]<=25&&
-      me.ammo===before&&state.field.needles.some(n=>n.owner===me.id&&n.experimental)&&
-      window.patcherLabels.includes('ПКМ · Эксперимент')&&window.patcherLabels.includes('✓ Заряжена'),primaryBefore.ammo);
-    const both=await capture();
+    const bothHandle=await page.waitForFunction(before=>me.gauges.experiment_held&&me.gauges.experiment[0]<=25&&
+      me.gauges.experiment[0]>0&&me.ammo===before&&state.field.needles.some(n=>n.owner===me.id&&n.experimental)&&
+      window.patcherLabels.includes('ПКМ · Эксперимент')&&window.patcherLabels.includes('✓ Заряжена')&&window.patcherWitness(),
+      primaryBefore.ammo,{polling:20});
+    const both=await bothHandle.jsonValue();
+    await bothHandle.dispose();
     assert.equal(both.ammo,primaryBefore.ammo);
     assert.ok(both.special[0]<27);
     assert.ok(both.needles.some(n=>n.experimental));
@@ -86,18 +101,23 @@ fs.mkdirSync(out,{recursive:true});
     if(liveImages)await page.screenshot({path:join(out,'02-rmb-and-lmb-live.png')});
     // R affects only normal magazine; held RMB continues firing.
     await page.keyboard.press('KeyR');
-    await page.waitForFunction(()=>me.reload>0&&me.gauges.experiment_held);
-    const loading=await capture();
+    const loadHandle=await page.waitForFunction(()=>me.reload>0&&me.gauges.experiment_held&&me.gauges.experiment[0]>0&&window.patcherWitness(),null,{polling:20});
+    const loading=await loadHandle.jsonValue();
+    await loadHandle.dispose();
     // Observe at least one actual experimental shot while the ordinary
     // reload is running. Then release before the finite special clip has
     // emptied; waiting for the entire reload while holding both buttons
     // legitimately exhausted it on software-rendered Windows runners.
-    await page.waitForFunction(before=>me.gauges.experiment_held&&me.reload>0&&
-      me.gauges.experiment[0]<before&&me.gauges.experiment[0]>0,loading.special[0],{polling:20});
-    const whileReloading=await capture();
-    assert.ok(whileReloading.reload>0&&whileReloading.special[0]<loading.special[0]);
+    const reloadHandle=await page.waitForFunction(before=>me.gauges.experiment_held&&me.reload>0&&
+      me.gauges.experiment[0]<before&&me.gauges.experiment[0]>0&&window.patcherWitness(),loading.special[0],{polling:20});
+    // The returned object is the same authoritative frame that satisfied
+    // the predicate. Release immediately (before reading its immutable
+    // values); a second capture after the wait can observe a later tick.
     await page.mouse.up({button:'left'});
     await page.mouse.up({button:'right'});
+    const whileReloading=await reloadHandle.jsonValue();
+    await reloadHandle.dispose();
+    assert.ok(whileReloading.reload>0&&whileReloading.special[0]<loading.special[0], JSON.stringify({loading,whileReloading}));
     await page.waitForFunction(()=>!me.gauges.experiment_held&&window.patcherLabels.includes('ЛКМ · Обычные'),null,{polling:20});
     const released=await capture();
     assert.ok(released.special[0]>0,JSON.stringify({both,loading,whileReloading,released}));

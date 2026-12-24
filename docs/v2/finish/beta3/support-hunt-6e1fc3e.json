@@ -1,0 +1,254 @@
+{
+  "commit": "6e1fc3e52d17c5a08ab5329d085c438cffdcf2fe",
+  "run": 51490145186,
+  "seed": 211,
+  "support_hunt": true,
+  "artifacts": {
+    "campus-hard-4": {
+      "id": 17727389646,
+      "sha256": "41f1246b1fd6096685cecccacfb8d86d0e4cae123e5ce67871b110b34c9c8764"
+    },
+    "campus-hard-8": {
+      "id": 17729765448,
+      "sha256": "3f75e51d7e259ee641123d9f7af6186e5f18b981454788263ce7963ab5d717e2"
+    },
+    "campus-normal-4": {
+      "id": 17729082900,
+      "sha256": "c9607a5638b3e5dd45c76c692e6fa0bde5e868327d5208ac136067f3b17f115a"
+    },
+    "campus-normal-8": {
+      "id": 17729930426,
+      "sha256": "6319228dafb9df749a750039006f8117883e68810fcd450c6556495441724a61"
+    },
+    "complex-hard-4": {
+      "id": 17728757317,
+      "sha256": "9920eff6c4c06413441c47c7002d046b4e798159bae35b45f12f6a32dcfdfba1"
+    },
+    "complex-normal-4": {
+      "id": 17729425612,
+      "sha256": "9c62506bdb24954896a219c4aca84558687df50f13e52d72bc6a81c8ba71af88"
+    },
+    "twin-normal-8": {
+      "id": 17728598187,
+      "sha256": "b31a8293ec081ac3cdb69b8663bd37146addd7d8671a7bee1fd90cb488ef26c3"
+    }
+  },
+  "rows": [
+    {
+      "map": "campus",
+      "difficulty": 1,
+      "size": 4,
+      "original_wave": 26,
+      "original_phase": "timeout",
+      "phase": "lost",
+      "wave": 28,
+      "minutes": 62.3,
+      "tick": 239421,
+      "objective_hp": [
+        0.0
+      ],
+      "remaining": 7,
+      "terminal_profiles": {
+        "demon": 1,
+        "nnet": 6
+      },
+      "teacher_wave_seconds": [
+        114.02,
+        95.25,
+        67.59,
+        45.03,
+        43.89,
+        40.16
+      ]
+    },
+    {
+      "map": "campus",
+      "difficulty": 1,
+      "size": 8,
+      "original_wave": 17,
+      "original_phase": "timeout",
+      "phase": "won",
+      "wave": 36,
+      "minutes": 72.3,
+      "tick": 277780,
+      "objective_hp": [
+        700.0
+      ],
+      "remaining": 0,
+      "terminal_profiles": {},
+      "teacher_wave_seconds": [
+        190.34,
+        110.42,
+        54.16,
+        56.33,
+        40.12,
+        29.69,
+        17.81,
+        2.19,
+        10.11
+      ]
+    },
+    {
+      "map": "campus",
+      "difficulty": 2,
+      "size": 4,
+      "original_wave": 15,
+      "original_phase": "timeout",
+      "phase": "timeout",
+      "wave": 31,
+      "minutes": 118.5,
+      "tick": 454915,
+      "objective_hp": [
+        700.0
+      ],
+      "remaining": 32,
+      "terminal_profiles": {
+        "admin": 8,
+        "nfirewall": 6,
+        "scheduler": 4,
+        "amplifier": 5,
+        "homework": 5,
+        "parasite": 1,
+        "dspmodule": 3
+      },
+      "teacher_wave_seconds": [
+        137.41,
+        121.44,
+        84.7,
+        58.47,
+        36.59,
+        50.34,
+        44.92
+      ]
+    },
+    {
+      "map": "campus",
+      "difficulty": 2,
+      "size": 8,
+      "original_wave": 14,
+      "original_phase": "timeout",
+      "phase": "timeout",
+      "wave": 29,
+      "minutes": 118.6,
+      "tick": 455307,
+      "objective_hp": [
+        700.0
+      ],
+      "remaining": 16,
+      "terminal_profiles": {
+        "nfirewall": 6,
+        "admin": 5,
+        "amplifier": 2,
+        "dspmodule": 3
+      },
+      "teacher_wave_seconds": [
+        181.5,
+        164.11,
+        125.88,
+        75.91,
+        42.84,
+        41.19,
+        44.88
+      ]
+    },
+    {
+      "map": "complex",
+      "difficulty": 1,
+      "size": 4,
+      "original_wave": 25,
+      "original_phase": "timeout",
+      "phase": "timeout",
+      "wave": 29,
+      "minutes": 118.7,
+      "tick": 455759,
+      "objective_hp": [
+        700.0
+      ],
+      "remaining": 18,
+      "terminal_profiles": {
+        "homework": 3,
+        "parasite": 2,
+        "admin": 2,
+        "nfirewall": 5,
+        "amplifier": 1,
+        "dspmodule": 5
+      },
+      "teacher_wave_seconds": [
+        107.14,
+        76.52,
+        58.64,
+        51.66,
+        34.41,
+        37.95,
+        42.67
+      ]
+    },
+    {
+      "map": "complex",
+      "difficulty": 2,
+      "size": 4,
+      "original_wave": 15,
+      "original_phase": "timeout",
+      "phase": "timeout",
+      "wave": 29,
+      "minutes": 118.7,
+      "tick": 455763,
+      "objective_hp": [
+        700.0
+      ],
+      "remaining": 49,
+      "terminal_profiles": {
+        "scheduler": 11,
+        "parasite": 5,
+        "homework": 5,
+        "nfirewall": 8,
+        "amplifier": 4,
+        "admin": 8,
+        "dspmodule": 8
+      },
+      "teacher_wave_seconds": [
+        159.5,
+        52.23,
+        56.44,
+        49.12,
+        42.89,
+        57.88,
+        55.84
+      ]
+    },
+    {
+      "map": "twin",
+      "difficulty": 1,
+      "size": 8,
+      "original_wave": 15,
+      "original_phase": "timeout",
+      "phase": "timeout",
+      "wave": 29,
+      "minutes": 118.6,
+      "tick": 455307,
+      "objective_hp": [
+        700.0,
+        700.0
+      ],
+      "remaining": 71,
+      "terminal_profiles": {
+        "admin": 17,
+        "amplifier": 10,
+        "nfirewall": 9,
+        "parasite": 13,
+        "scheduler": 8,
+        "homework": 8,
+        "dspmodule": 6
+      },
+      "teacher_wave_seconds": [
+        201.2,
+        72.3,
+        75.22,
+        48.83,
+        3.28,
+        39.5,
+        37.62
+      ]
+    }
+  ]
+}
