@@ -5,6 +5,7 @@ const {once}=require('node:events');
 const {resolve,join}=require('node:path');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
+const {captureReplay}=require('./capture-replay.cjs');
 const out=process.env.SESSION_QA_OUTPUT||'tests/_browser/twin-solo-lane';
 fs.mkdirSync(out,{recursive:true});
 (async()=>{
@@ -44,20 +45,26 @@ fs.mkdirSync(out,{recursive:true});
     const before=await page.evaluate(()=>({tick:state.tick,text:$('boss').textContent,cue:state.run.solo_lane}));
     assert.ok(before.tick<before.cue.opens_at);
     assert.equal(before.cue.opens_at,512);
-    await page.screenshot({path:join(out,'announced.png')});
+    await captureReplay(page,join(out,'announced.png'));
     await page.waitForFunction(()=>state.tick>=state.run.solo_lane.opens_at&&state.enemies.length>0&&
       document.getElementById('boss').textContent.includes('Атака из северной аудитории · Врагов'),null,{timeout:30000});
     const after=await page.evaluate(()=>({tick:state.tick,text:$('boss').textContent,enemies:state.enemies,
       critical:state.objectives.filter(o=>o.critical),witness:laneWitness}));
     assert.equal(after.critical.length,2);
     assert.deepEqual(before.cue.point,[2240,520]);
-    assert.ok(after.enemies.every(e=>Math.hypot(e.x-2240,e.y-520)<=140));
+    // The HUD assertion may run long after the first packet, especially
+    // under software rendering. Test spawn position in the first actual
+    // received attack snapshot, not after enemies have already walked.
+    const first=after.witness.find(w=>w.tick>=w.opens&&w.enemies.length>0);
+    fs.writeFileSync(join(out,'twin-solo-lane-witness.json'),JSON.stringify({before,first,after},null,2)+'\n');
+    assert.ok(first&&first.enemies.length>=1);
+    assert.ok(first.enemies.every(e=>Math.hypot(e.x-2240,e.y-520)<=140),JSON.stringify(first));
     assert.ok(after.witness.filter(w=>w.tick<w.opens).every(w=>w.enemies.length===0&&w.critical===2));
     assert.ok(after.witness.some(w=>w.tick<w.opens&&w.enemies.length===0));
     assert.ok(after.witness.some(w=>w.tick>=w.opens&&w.enemies.length>0));
-    await page.screenshot({path:join(out,'attack.png')});
+    await captureReplay(page,join(out,'attack.png'));
     assert.deepEqual(errors,[]);
-    fs.writeFileSync(join(out,'twin-solo-lane.json'),JSON.stringify({before,after},null,2)+'\n');
+    fs.writeFileSync(join(out,'twin-solo-lane.json'),JSON.stringify({before,first,after},null,2)+'\n');
     console.log('PASS real Twin solo northern marked gate cue, travel countdown, first attack and both bases');
   }finally{await browser?.close();server.kill();}
 })().catch(err=>{console.error(err);process.exitCode=1;});
