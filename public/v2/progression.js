@@ -16,10 +16,10 @@ function toggleRewards(){
   setDesk(deskPage==='reward'?null:'reward');
   return true;
 }
-$('reward-button').onclick=toggleRewards;
-$('shop-button').onclick=()=>setDesk(deskPage==='shop'?null:'shop');
-$('vote-button').onclick=()=>setDesk(deskPage==='vote'?null:'vote');
-$('close-desk').onclick=()=>setDesk(null);
+document.getElementById('reward-button').onclick=toggleRewards;
+document.getElementById('shop-button').onclick=()=>setDesk(deskPage==='shop'?null:'shop');
+document.getElementById('vote-button').onclick=()=>setDesk(deskPage==='vote'?null:'vote');
+document.getElementById('close-desk').onclick=()=>setDesk(null);
 function drawProgression(){
   const {phase,wave,run,players}=state;
   const panel=$('break'),toolbar=$('progress-tools');

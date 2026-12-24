@@ -217,6 +217,16 @@ impl Game {
             .map(|cue| cue.side);
         let start =
             forced.unwrap_or((self.wave as usize - 1 + self.run.pending.len()) % points.len());
+        // All three Twin gates lie on the exact middle axis. Alternate
+        // small spawn offsets within each marked room; otherwise the
+        // symmetric flow resolves every tie toward the first developer.
+        let twin_target = (self.map_id == "twin" && !boss).then(|| {
+            if forced.is_some() {
+                (self.wave - (self.wave - 1) / 4) as usize % 2
+            } else {
+                (self.wave as usize + self.run.pending.len()) % 2
+            }
+        });
         let mut fallback = None;
         let mut best = -1.;
         for n in 0..if forced.is_some() { 1 } else { points.len() } {
@@ -225,10 +235,20 @@ impl Game {
             // including the entire boss body. The first candidate is exact.
             for j in 0..49 {
                 let angle = j as f32 * 2.399963;
-                let d = if boss { 0. } else { (j as f32).sqrt() * 18. };
-                let point = [x + angle.cos() * d, y + angle.sin() * d];
+                let d = if boss {
+                    0.
+                } else if twin_target.is_some() {
+                    (j as f32).sqrt() * 8.
+                } else {
+                    (j as f32).sqrt() * 18.
+                };
+                let offset = twin_target.map_or(0., |side| if side == 0 { -64. } else { 64. });
+                let point = [x + offset + angle.cos() * d, y + angle.sin() * d];
                 if !self.map.free(point[0], point[1], radius.max(22.))
-                    || self.flow.route(point).is_none()
+                    || self
+                        .flow
+                        .route(point)
+                        .is_none_or(|(goal, _)| twin_target.is_some_and(|side| goal != side))
                     || self
                         .objectives
                         .iter()

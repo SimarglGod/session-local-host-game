@@ -253,8 +253,9 @@ async function supportAuras(url,output=process.env.SESSION_SUPPORT_OUTPUT||'test
       assert.deepEqual([r['linger-no'].early,r['linger-no'].late],[10,10]);
       assert.deepEqual([r.linger.early,r.linger.late],[11,10]);
       near(r.move.speed/r['move-no'].speed,1.076923);
-      near(r['armor-no'].hostile,8/1.1);
-      near(r.armor.hostile,8/1.15);
+      // The live beta scenario has two players: hostile output +2%.
+      near(r['armor-no'].hostile,8*1.02/1.1);
+      near(r.armor.hostile,8*1.02/1.15);
       near(r.regen.healed-r['regen-no'].healed,1);
       assert.equal(r['haste-no'].delay,256);
       assert.equal(r.haste.delay,223);

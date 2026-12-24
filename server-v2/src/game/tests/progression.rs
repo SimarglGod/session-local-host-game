@@ -1246,6 +1246,32 @@ fn live_roster_hp_damage_and_ordinary_wave_count_grow_with_party_and_wave() {
 }
 
 #[test]
+fn twin_central_gates_distribute_ordinary_spawns_to_both_critical_routes() {
+    let mut g = room("twin", Mode::Campaign, 8);
+    g.run.difficulty = 1;
+    g.wave = 1;
+    g.enemies.clear();
+    g.plan_wave();
+    for second in 6..=17 {
+        g.tick = second * HZ;
+        g.campaign_attacks();
+    }
+    let mut sides = [0, 0];
+    for e in &g.enemies {
+        assert!(
+            g.map
+                .esp
+                .iter()
+                .any(|[x, y]| (e.x - x).hypot(e.y - y) <= 125.)
+        );
+        let (goal, _) = g.flow.route([e.x, e.y]).unwrap();
+        sides[goal] += 1;
+    }
+    assert!(sides.iter().all(|&n| n > 0));
+    assert!(usize::abs_diff(sides[0], sides[1]) <= 1, "{sides:?}");
+}
+
+#[test]
 fn marked_gate_camping_never_spawns_in_developer_rooms_or_loses_pending() {
     for map in ["campus", "complex", "twin"] {
         let mut g = room(map, Mode::Campaign, 8);

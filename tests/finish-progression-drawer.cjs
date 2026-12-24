@@ -17,7 +17,6 @@ const root=path.resolve(__dirname,'..');
     await page.goto('http://game.test/');
     await page.addStyleTag({path:path.join(root,'public/v2/style.css')});
     await page.evaluate(()=>{
-      window.$=id=>document.getElementById(id);
       window.replay=false;
       window.state={session:2,phase:'shop',mode:'campaign',wave:3,tick:320,
         run:{left:45*64,vote_wave:3,vote_left:20*64,ballot:[0,1,2],projects:[]}};
@@ -30,10 +29,12 @@ const root=path.resolve(__dirname,'..');
       window.talentEffect=data=>data.effect;
       window.clearInput=()=>{};window.input=()=>{};
       window.commands=[];window.command=(op,fields)=>commands.push({op,...fields});
-      $('status').hidden=true;
+      document.getElementById('status').hidden=true;
     });
     for(const file of ['comms.js','progression.js'])await page.addScriptTag({path:path.join(root,'public/v2',file)});
     await page.evaluate(()=>{
+      // Actual index.html loads progression.js before client.js defines $.
+      window.$=id=>document.getElementById(id);
       window.addEventListener('keydown',e=>Comms.keyboard(e));
       drawProgression();
     });

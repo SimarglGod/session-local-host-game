@@ -1189,8 +1189,7 @@ fn campaign(
                         .flatten()
                 };
                 let threatened = lane_enemy.is_some_and(|(x, y)| (x - ox).hypot(y - oy) < 720.);
-                let cleanup = routed_guard
-                    && guard_variant == 2
+                let cleanup = (routed_guard && guard_variant == 2 || beta_rules)
                     && wave % 4 != 0
                     && !foes.is_empty()
                     && foes.len() <= 12
@@ -1203,7 +1202,7 @@ fn campaign(
                         && goals.len() == 1
                         && size >= 4
                         && matches!(role, "context" | "deployer")
-                        && (wave % 4 == 0 || g.run.remaining > 2);
+                        && (wave % 4 == 0 || g.run.remaining > 2 && !cleanup);
                 let (tx, ty) = if guard || cleanup || solo_route {
                     lane_enemy.or(nearest)
                 } else {
