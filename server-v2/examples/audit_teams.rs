@@ -895,6 +895,7 @@ fn campaign(
     let mut g = Game::default();
     g.set_offline_campaign_seed(seed).unwrap();
     let beta_rules = std::env::var("SESSION_AUDIT_BETA_RULES").as_deref() == Ok("1");
+    let support_hunt = std::env::var("SESSION_AUDIT_SUPPORT_HUNT").as_deref() == Ok("1");
     g.set_offline_beta_rules(beta_rules).unwrap();
     let opening_period = std::env::var("SESSION_AUDIT_OPENING_PERIOD").map_or(HZ, |s| {
         s.parse().expect("invalid opening deployment period")
@@ -1192,7 +1193,12 @@ fn campaign(
                 let cleanup = (routed_guard && guard_variant == 2 || beta_rules)
                     && wave % 4 != 0
                     && !foes.is_empty()
-                    && foes.len() <= 12
+                    && (foes.len() <= 12
+                        || beta_rules
+                            && support_hunt
+                            && foes.iter().all(|e| {
+                                matches!(e["art"].as_str(), Some("scheduler" | "nfirewall"))
+                            }))
                     && foes.len() as u32 == g.run.remaining;
                 let guard = routed_guard
                     && (i < 2
@@ -1644,7 +1650,7 @@ fn main() {
     });
     let report = json!({"seed":seed,"policy":policy_name,"party_order":party,"hz":HZ,
         "offline_opening_spawn_period":opening_period,
-        "offline_beta_rules":std::env::var("SESSION_AUDIT_BETA_RULES").as_deref()==Ok("1"),"offline_opening_party_count":matches!(std::env::var("SESSION_AUDIT_PARTY_COUNT").as_deref(),Ok("1"|"all")),
+        "offline_beta_rules":std::env::var("SESSION_AUDIT_BETA_RULES").as_deref()==Ok("1"),"support_hunt":std::env::var("SESSION_AUDIT_SUPPORT_HUNT").as_deref()==Ok("1"),"offline_opening_party_count":matches!(std::env::var("SESSION_AUDIT_PARTY_COUNT").as_deref(),Ok("1"|"all")),
         "offline_party_count_all":std::env::var("SESSION_AUDIT_PARTY_COUNT").as_deref()==Ok("all"),"runs":rows});
     std::fs::write(path, serde_json::to_string_pretty(&report).unwrap() + "\n").unwrap();
 }

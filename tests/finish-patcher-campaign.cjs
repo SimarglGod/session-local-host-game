@@ -88,14 +88,23 @@ fs.mkdirSync(out,{recursive:true});
     await page.keyboard.press('KeyR');
     await page.waitForFunction(()=>me.reload>0&&me.gauges.experiment_held);
     const loading=await capture();
-    await page.waitForFunction(before=>me.ammo===30&&me.reload===0&&me.gauges.experiment[0]<before&&
-      me.gauges.experiment_held,loading.special[0]);
-    const reloaded=await capture();
+    // Observe at least one actual experimental shot while the ordinary
+    // reload is running. Then release before the finite special clip has
+    // emptied; waiting for the entire reload while holding both buttons
+    // legitimately exhausted it on software-rendered Windows runners.
+    await page.waitForFunction(before=>me.gauges.experiment_held&&me.reload>0&&
+      me.gauges.experiment[0]<before&&me.gauges.experiment[0]>0,loading.special[0],{polling:20});
+    const whileReloading=await capture();
+    assert.ok(whileReloading.reload>0&&whileReloading.special[0]<loading.special[0]);
     await page.mouse.up({button:'left'});
     await page.mouse.up({button:'right'});
-    await page.waitForFunction(()=>!me.gauges.experiment_held&&window.patcherLabels.includes('ЛКМ · Обычные'));
-    await page.waitForTimeout(150);
-    const saved=await capture();
+    await page.waitForFunction(()=>!me.gauges.experiment_held&&window.patcherLabels.includes('ЛКМ · Обычные'),null,{polling:20});
+    const released=await capture();
+    assert.ok(released.special[0]>0,JSON.stringify({both,loading,whileReloading,released}));
+    await page.waitForFunction(()=>me.ammo===30&&me.reload===0,null,{polling:20});
+    const reloaded=await capture();
+    assert.deepEqual(reloaded.special,released.special,'ordinary reload must leave stored experimental rounds unchanged');
+    const saved=reloaded;
     assert.ok(saved.special[0]>0);
     // Let the old timed activation end with unused rounds in the clip.
     await page.waitForFunction(t=>state.tick>t+8&&state.phase==='practice'&&window.patcherLabels.includes('✓ Заряжена'),saved.activation,{timeout:15000});
@@ -124,7 +133,7 @@ fs.mkdirSync(out,{recursive:true});
     assert.ok(frames.filter(f=>!f.secondary&&f.fire).length>=4,'real LMB only frames');
     assert.deepEqual(errors,[]);
     fs.writeFileSync(join(out,'actual-campaign.json'),JSON.stringify({
-      start,normal,primaryBefore,both,loading,reloaded,saved,expired,returned,resumedBefore,resumed,frames
+      start,normal,primaryBefore,both,loading,whileReloading,released,reloaded,saved,expired,returned,resumedBefore,resumed,frames
     },null,2)+'\n');
     console.log('PASS actual campaign: RMB/ LMB separate, mutual exclusion, normal reload, stored experimental rounds survive timer and resume');
   }finally{await browser?.close();server.kill();}
