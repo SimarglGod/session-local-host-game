@@ -1,0 +1,621 @@
+{
+  "commit": "0dd9eeca926d2bbf86fb4606689af062bddd36cb",
+  "run": 51488137224,
+  "seed": 211,
+  "artifacts": {
+    "campus-hard": {
+      "id": 17727728469,
+      "sha256": "c3b2960e0d163b3186dd0948594f2eaf0f63ab1da774d223ec199d29d1969217"
+    },
+    "campus-normal": {
+      "id": 17728545952,
+      "sha256": "3ac337abd48aa02ad578b1a947be444b7b6cad5e3583d09c6b0afcf1c49e9984"
+    },
+    "complex-hard": {
+      "id": 17728082629,
+      "sha256": "d5f64fcd20f23558822c8c9be3b9cb3d87d786b2eab4bf7f8a37528221923141"
+    },
+    "complex-normal": {
+      "id": 17728057524,
+      "sha256": "3a13234fc498014e9eacb4d733b14401c20696c70435ea05870d3d32bbf8305a"
+    },
+    "twin-hard": {
+      "id": 17727822873,
+      "sha256": "ac8c9cc54efb5f35ffb758e53bebb3ff94f8fd41c19a37c43a008175374a8c90"
+    },
+    "twin-normal": {
+      "id": 17727844560,
+      "sha256": "8a0047263897455c207fd59cb041eae0cbed6759025eceb908680a20b1714a1f"
+    }
+  },
+  "rows": [
+    {
+      "map": "campus",
+      "difficulty": 1,
+      "size": 1,
+      "phase": "lost",
+      "wave": 6,
+      "tick": 43825,
+      "minutes": 11.4,
+      "objective_hp": [
+        470.6
+      ],
+      "critical_zero": false,
+      "all_players_zero": true,
+      "remaining": 11,
+      "terminal_profiles": {
+        "homework": 3,
+        "much": 3,
+        "spacejunk": 2,
+        "many": 1,
+        "textbook": 1,
+        "debris": 1
+      },
+      "teacher_wave_seconds": [
+        216.5
+      ]
+    },
+    {
+      "map": "campus",
+      "difficulty": 1,
+      "size": 2,
+      "phase": "lost",
+      "wave": 7,
+      "tick": 65489,
+      "minutes": 17.1,
+      "objective_hp": [
+        465.43
+      ],
+      "critical_zero": false,
+      "all_players_zero": true,
+      "remaining": 28,
+      "terminal_profiles": {
+        "homework": 14,
+        "much": 2,
+        "spacejunk": 3,
+        "many": 1,
+        "textbook": 1,
+        "debris": 7
+      },
+      "teacher_wave_seconds": [
+        255.91
+      ]
+    },
+    {
+      "map": "campus",
+      "difficulty": 1,
+      "size": 4,
+      "phase": "timeout",
+      "wave": 26,
+      "tick": 455896,
+      "minutes": 118.7,
+      "objective_hp": [
+        336.13
+      ],
+      "critical_zero": false,
+      "all_players_zero": false,
+      "remaining": 14,
+      "terminal_profiles": {
+        "nfirewall": 9,
+        "scheduler": 5
+      },
+      "teacher_wave_seconds": [
+        114.02,
+        95.25,
+        67.59,
+        79.17,
+        59.38,
+        37.44
+      ]
+    },
+    {
+      "map": "campus",
+      "difficulty": 1,
+      "size": 8,
+      "phase": "timeout",
+      "wave": 17,
+      "tick": 457666,
+      "minutes": 119.2,
+      "objective_hp": [
+        668.79
+      ],
+      "critical_zero": false,
+      "all_players_zero": false,
+      "remaining": 13,
+      "terminal_profiles": {
+        "scheduler": 13
+      },
+      "teacher_wave_seconds": [
+        190.34,
+        110.42,
+        54.16,
+        50.53
+      ]
+    },
+    {
+      "map": "campus",
+      "difficulty": 2,
+      "size": 1,
+      "phase": "lost",
+      "wave": 4,
+      "tick": 26704,
+      "minutes": 7.0,
+      "objective_hp": [
+        0.0
+      ],
+      "critical_zero": true,
+      "all_players_zero": false,
+      "remaining": 1,
+      "terminal_profiles": {
+        "shizik": 1
+      },
+      "teacher_wave_seconds": []
+    },
+    {
+      "map": "campus",
+      "difficulty": 2,
+      "size": 2,
+      "phase": "lost",
+      "wave": 2,
+      "tick": 15593,
+      "minutes": 4.1,
+      "objective_hp": [
+        0.0
+      ],
+      "critical_zero": true,
+      "all_players_zero": false,
+      "remaining": 14,
+      "terminal_profiles": {
+        "spacejunk": 5,
+        "ufo": 1,
+        "antilev": 1,
+        "debris": 7
+      },
+      "teacher_wave_seconds": []
+    },
+    {
+      "map": "campus",
+      "difficulty": 2,
+      "size": 4,
+      "phase": "timeout",
+      "wave": 15,
+      "tick": 458053,
+      "minutes": 119.3,
+      "objective_hp": [
+        162.73
+      ],
+      "critical_zero": false,
+      "all_players_zero": false,
+      "remaining": 13,
+      "terminal_profiles": {
+        "scheduler": 13
+      },
+      "teacher_wave_seconds": [
+        137.41,
+        121.44,
+        84.7
+      ]
+    },
+    {
+      "map": "campus",
+      "difficulty": 2,
+      "size": 8,
+      "phase": "timeout",
+      "wave": 14,
+      "tick": 458249,
+      "minutes": 119.3,
+      "objective_hp": [
+        700.0
+      ],
+      "critical_zero": false,
+      "all_players_zero": false,
+      "remaining": 19,
+      "terminal_profiles": {
+        "scheduler": 19
+      },
+      "teacher_wave_seconds": [
+        181.5,
+        164.11,
+        125.88
+      ]
+    },
+    {
+      "map": "complex",
+      "difficulty": 1,
+      "size": 1,
+      "phase": "lost",
+      "wave": 6,
+      "tick": 44016,
+      "minutes": 11.5,
+      "objective_hp": [
+        689.58
+      ],
+      "critical_zero": false,
+      "all_players_zero": true,
+      "remaining": 16,
+      "terminal_profiles": {
+        "homework": 2,
+        "spacejunk": 3,
+        "much": 4,
+        "debris": 7
+      },
+      "teacher_wave_seconds": [
+        209.0
+      ]
+    },
+    {
+      "map": "complex",
+      "difficulty": 1,
+      "size": 2,
+      "phase": "lost",
+      "wave": 7,
+      "tick": 64154,
+      "minutes": 16.7,
+      "objective_hp": [
+        604.36
+      ],
+      "critical_zero": false,
+      "all_players_zero": true,
+      "remaining": 61,
+      "terminal_profiles": {
+        "homework": 12,
+        "spacejunk": 7,
+        "much": 4,
+        "many": 2,
+        "textbook": 4,
+        "ufo": 2,
+        "debris": 21,
+        "ginger": 2,
+        "badlaunch": 1,
+        "antilev": 1,
+        "reptiloid": 2,
+        "many_little": 3
+      },
+      "teacher_wave_seconds": [
+        242.0
+      ]
+    },
+    {
+      "map": "complex",
+      "difficulty": 1,
+      "size": 4,
+      "phase": "timeout",
+      "wave": 25,
+      "tick": 456482,
+      "minutes": 118.9,
+      "objective_hp": [
+        700.0
+      ],
+      "critical_zero": false,
+      "all_players_zero": false,
+      "remaining": 15,
+      "terminal_profiles": {
+        "nfirewall": 10,
+        "scheduler": 5
+      },
+      "teacher_wave_seconds": [
+        107.14,
+        76.52,
+        58.64,
+        51.66,
+        34.41,
+        37.95
+      ]
+    },
+    {
+      "map": "complex",
+      "difficulty": 1,
+      "size": 8,
+      "phase": "won",
+      "wave": 36,
+      "tick": 257566,
+      "minutes": 67.1,
+      "objective_hp": [
+        700.0
+      ],
+      "critical_zero": false,
+      "all_players_zero": false,
+      "remaining": 0,
+      "terminal_profiles": {},
+      "teacher_wave_seconds": [
+        139.61,
+        58.5,
+        52.06,
+        46.58,
+        24.33,
+        38.33,
+        18.86,
+        11.25,
+        6.48
+      ]
+    },
+    {
+      "map": "complex",
+      "difficulty": 2,
+      "size": 1,
+      "phase": "lost",
+      "wave": 24,
+      "tick": 246411,
+      "minutes": 64.2,
+      "objective_hp": [
+        0.0
+      ],
+      "critical_zero": true,
+      "all_players_zero": false,
+      "remaining": 1,
+      "terminal_profiles": {
+        "svinomatka": 1
+      },
+      "teacher_wave_seconds": [
+        416.97,
+        639.56,
+        291.16,
+        190.48,
+        84.69
+      ]
+    },
+    {
+      "map": "complex",
+      "difficulty": 2,
+      "size": 2,
+      "phase": "lost",
+      "wave": 3,
+      "tick": 27012,
+      "minutes": 7.0,
+      "objective_hp": [
+        0.0
+      ],
+      "critical_zero": true,
+      "all_players_zero": false,
+      "remaining": 38,
+      "terminal_profiles": {
+        "spacejunk": 6,
+        "ufo": 6,
+        "antilev": 2,
+        "debris": 10,
+        "badlaunch": 1
+      },
+      "teacher_wave_seconds": []
+    },
+    {
+      "map": "complex",
+      "difficulty": 2,
+      "size": 4,
+      "phase": "timeout",
+      "wave": 15,
+      "tick": 458249,
+      "minutes": 119.3,
+      "objective_hp": [
+        700.0
+      ],
+      "critical_zero": false,
+      "all_players_zero": false,
+      "remaining": 15,
+      "terminal_profiles": {
+        "scheduler": 15
+      },
+      "teacher_wave_seconds": [
+        159.5,
+        52.23,
+        56.44
+      ]
+    },
+    {
+      "map": "complex",
+      "difficulty": 2,
+      "size": 8,
+      "phase": "won",
+      "wave": 36,
+      "tick": 303856,
+      "minutes": 79.1,
+      "objective_hp": [
+        700.0
+      ],
+      "critical_zero": false,
+      "all_players_zero": false,
+      "remaining": 0,
+      "terminal_profiles": {},
+      "teacher_wave_seconds": [
+        198.62,
+        182.23,
+        33.0,
+        45.94,
+        17.86,
+        28.53,
+        17.17,
+        7.19,
+        6.48
+      ]
+    },
+    {
+      "map": "twin",
+      "difficulty": 1,
+      "size": 1,
+      "phase": "lost",
+      "wave": 4,
+      "tick": 36306,
+      "minutes": 9.5,
+      "objective_hp": [
+        0.0,
+        700.0
+      ],
+      "critical_zero": true,
+      "all_players_zero": false,
+      "remaining": 2,
+      "terminal_profiles": {
+        "shizik": 1,
+        "antilev": 1
+      },
+      "teacher_wave_seconds": []
+    },
+    {
+      "map": "twin",
+      "difficulty": 1,
+      "size": 2,
+      "phase": "lost",
+      "wave": 6,
+      "tick": 66300,
+      "minutes": 17.3,
+      "objective_hp": [
+        560.46,
+        0.0
+      ],
+      "critical_zero": true,
+      "all_players_zero": false,
+      "remaining": 24,
+      "terminal_profiles": {
+        "homework": 9,
+        "textbook": 2,
+        "much": 3,
+        "ufo": 1,
+        "many": 1,
+        "debris": 4,
+        "many_little": 4
+      },
+      "teacher_wave_seconds": [
+        308.69
+      ]
+    },
+    {
+      "map": "twin",
+      "difficulty": 1,
+      "size": 4,
+      "phase": "lost",
+      "wave": 7,
+      "tick": 74757,
+      "minutes": 19.5,
+      "objective_hp": [
+        0.0,
+        447.13
+      ],
+      "critical_zero": true,
+      "all_players_zero": false,
+      "remaining": 129,
+      "terminal_profiles": {
+        "much": 8,
+        "homework": 6,
+        "spacejunk": 6,
+        "textbook": 3,
+        "many": 5,
+        "ufo": 4,
+        "debris": 11,
+        "reptiloid": 2,
+        "badlaunch": 1,
+        "many_little": 13,
+        "ginger": 2
+      },
+      "teacher_wave_seconds": [
+        202.39
+      ]
+    },
+    {
+      "map": "twin",
+      "difficulty": 1,
+      "size": 8,
+      "phase": "timeout",
+      "wave": 15,
+      "tick": 458053,
+      "minutes": 119.3,
+      "objective_hp": [
+        409.21,
+        500.0
+      ],
+      "critical_zero": false,
+      "all_players_zero": false,
+      "remaining": 15,
+      "terminal_profiles": {
+        "scheduler": 15
+      },
+      "teacher_wave_seconds": [
+        201.2,
+        72.3,
+        75.22
+      ]
+    },
+    {
+      "map": "twin",
+      "difficulty": 2,
+      "size": 1,
+      "phase": "lost",
+      "wave": 4,
+      "tick": 24881,
+      "minutes": 6.5,
+      "objective_hp": [
+        0.0,
+        431.0
+      ],
+      "critical_zero": true,
+      "all_players_zero": false,
+      "remaining": 4,
+      "terminal_profiles": {
+        "shizik": 1,
+        "antilev": 3
+      },
+      "teacher_wave_seconds": []
+    },
+    {
+      "map": "twin",
+      "difficulty": 2,
+      "size": 2,
+      "phase": "lost",
+      "wave": 2,
+      "tick": 17508,
+      "minutes": 4.6,
+      "objective_hp": [
+        166.07,
+        0.0
+      ],
+      "critical_zero": true,
+      "all_players_zero": false,
+      "remaining": 22,
+      "terminal_profiles": {
+        "ufo": 1,
+        "spacejunk": 3,
+        "antilev": 1,
+        "debris": 17
+      },
+      "teacher_wave_seconds": []
+    },
+    {
+      "map": "twin",
+      "difficulty": 2,
+      "size": 4,
+      "phase": "lost",
+      "wave": 4,
+      "tick": 47062,
+      "minutes": 12.3,
+      "objective_hp": [
+        0.0,
+        316.87
+      ],
+      "critical_zero": true,
+      "all_players_zero": false,
+      "remaining": 1,
+      "terminal_profiles": {
+        "shizik": 1
+      },
+      "teacher_wave_seconds": []
+    },
+    {
+      "map": "twin",
+      "difficulty": 2,
+      "size": 8,
+      "phase": "lost",
+      "wave": 4,
+      "tick": 34333,
+      "minutes": 8.9,
+      "objective_hp": [
+        0.0,
+        428.46
+      ],
+      "critical_zero": true,
+      "all_players_zero": false,
+      "remaining": 2,
+      "terminal_profiles": {
+        "shizik": 1,
+        "antilev": 1
+      },
+      "teacher_wave_seconds": []
+    }
+  ]
+}
