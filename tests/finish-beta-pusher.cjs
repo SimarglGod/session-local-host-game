@@ -5,6 +5,7 @@ const {once}=require('node:events');
 const {resolve,join}=require('node:path');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
+const {captureReplay}=require('./capture-replay.cjs');
 const out=process.env.SESSION_QA_OUTPUT||'tests/_browser/beta-pusher';
 const replay=JSON.parse(fs.readFileSync(process.env.SESSION_PUSHER_ARC_REPLAY,'utf8'));
 assert.equal(replay[1].replay_label,'pusher-arc-ring');
@@ -60,7 +61,7 @@ fs.mkdirSync(out,{recursive:true});
       assert.ok(Math.abs(paintedRing.w-ring.d*2.08)<0.01);
       assert.deepEqual(errors,[]);
       const file=mode+'-pusher-arc-ring.png';
-      await page.screenshot({path:join(out,file)});
+      await captureReplay(page,join(out,file));
       rows.push({mode,data,file});
       await page.close();
     }

@@ -5,6 +5,7 @@ const {once}=require('node:events');
 const {resolve,join}=require('node:path');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
+const {captureReplay}=require('./capture-replay.cjs');
 const out=process.env.SESSION_QA_OUTPUT||'tests/_browser/beta-visual-abilities';
 const replay=JSON.parse(fs.readFileSync(process.env.SESSION_BETA_VISUAL_REPLAY,'utf8'));
 const labels=['sweep-sector','compiler-primary','compiler-overdrive','orchestrator-special-agent'];
@@ -84,7 +85,7 @@ fs.mkdirSync(out,{recursive:true});
           assert.ok(frame.painted.specialGlow);
         }
         const file=mode+(fail?'-fallback':'')+'-'+label+'.png';
-        await page.screenshot({path:join(out,file)});
+        await captureReplay(page,join(out,file));
         data.push({label,frame,file});
       }
       assert.deepEqual(errors,[]);

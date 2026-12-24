@@ -5,6 +5,7 @@ const {once}=require('node:events');
 const {resolve,join}=require('node:path');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
+const {captureReplay}=require('./capture-replay.cjs');
 const out=process.env.SESSION_QA_OUTPUT||'tests/_browser/deployer-visual';
 const [welcome,barrels]=JSON.parse(fs.readFileSync(process.env.SESSION_BARREL_REPLAY,'utf8'));
 const [,disabled,online]=JSON.parse(fs.readFileSync(process.env.SESSION_SERVER_REPLAY,'utf8'));
@@ -15,10 +16,10 @@ fs.mkdirSync(out,{recursive:true});
   let browser;
   try{
     const url=(await once(server.stdout,'data'))[0].toString().trim().split(' ').pop();
-    browser=await chromium.launch({executablePath:process.env.SESSION_CHROMIUM,
-      args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
     const rows=[];
     for(const [mode,fail] of [['webgl2',false],['webgl2',true],['canvas2d',true]]){
+      browser=await chromium.launch({executablePath:process.env.SESSION_CHROMIUM,
+        args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
       const page=await browser.newPage({viewport:{width:1366,height:768}});
       const errors=[];let failures=0;
       page.on('pageerror',err=>errors.push(err.message));
@@ -67,11 +68,13 @@ fs.mkdirSync(out,{recursive:true});
           assert.equal(data.painted.server.alpha,i===1?0.35:1);
         }
         const file=mode+(fail?'-fallback':'-svg')+'-'+label+'.png';
-        await page.screenshot({path:join(out,file)});
         rows.push({mode,fail,label,data,atlas,file});
+        fs.writeFileSync(join(out,'deployer-visual-assertions.json'),JSON.stringify(rows,null,2)+'\n');
+        await captureReplay(page,join(out,file));
       }
       assert.deepEqual(errors,[]);
       await page.close();
+      await browser.close();browser=undefined;
     }
     assert.equal(rows.length,9);
     fs.writeFileSync(join(out,'deployer-visual.json'),JSON.stringify(rows,null,2)+'\n');
