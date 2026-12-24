@@ -1,6 +1,10 @@
 use serde::Deserialize;
 use std::collections::{HashMap, HashSet};
 
+// Beta 3 balance override, deliberately separate from the archived design.
+// A 360-degree talent cannot have the same hit budget as an aimed front.
+pub(crate) const PUSHER_RING_PERCENT: u32 = 20;
+
 #[derive(Deserialize)]
 #[serde(rename_all = "snake_case")]
 enum Rule {
@@ -83,13 +87,18 @@ impl Catalog {
         let shop: HashMap<String, Modifier> =
             serde_json::from_str(include_str!("../data/shop.json")).unwrap();
         let mut cards = HashMap::new();
-        for c in doc.talents {
+        for mut c in doc.talents {
+            if c.id == "pusher.wave.006" {
+                c.effect = format!("Дополнительная круговая волна с {PUSHER_RING_PERCENT}% урона");
+            }
             assert_eq!(rules.contains_key(&c.id), !c.requires_text.is_empty());
             assert_eq!(shop.contains_key(&c.id), c.source == "shop");
             assert!(cards.insert(c.id.clone(), c).is_none());
         }
-        let effects: HashMap<String, Effect> =
+        let mut effects: HashMap<String, Effect> =
             serde_json::from_str(include_str!("../data/effects.json")).unwrap();
+        effects.get_mut("pusher.wave.006").unwrap().params =
+            serde_json::json!([format!("{PUSHER_RING_PERCENT}%")]);
         assert_eq!(cards.len(), effects.len());
         assert!(cards.keys().all(|id| effects.contains_key(id)));
         Self {

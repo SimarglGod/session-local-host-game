@@ -113,7 +113,7 @@ fn sustained(g: &mut Game, id: u32, t: u32) {
     p.control.aim = if t < 183 { 0. } else { 1.4 };
     p.shift = t == 8 || t == 290;
     p.secondary = t == 256;
-    p.clinic.alt_held = id == 8 && p.kit.active > t && p.fire;
+    p.clinic.alt_held = id == 8 && p.experiment_hud(t)[0] > 0 && p.fire;
     p.interact = true;
     p.dir = if (176..215).contains(&t) {
         [0., -1.]
@@ -156,7 +156,7 @@ fn advance(g: &mut Game, id: u32, t: u32) {
     p.control.press = matches!(t, 3 | 84 | 157);
     p.fire = t >= 3 && t % 80 < 65;
     p.secondary = t == 22;
-    p.clinic.alt_held = id == 8 && p.kit.active > t && p.fire;
+    p.clinic.alt_held = id == 8 && p.experiment_hud(t)[0] > 0 && p.fire;
     p.shift = t == 100;
     p.interact = true;
     p.dir = if (110..145).contains(&t) {
@@ -231,7 +231,7 @@ fn late(g: &mut Game, id: u32, t: u32) {
         p.control.action = Some(super::super::specialists::Action::Cycle);
     }
     p.secondary = t == 45 && id != 5 || t == 319;
-    p.clinic.alt_held = id == 8 && p.kit.active > t && p.fire;
+    p.clinic.alt_held = id == 8 && p.experiment_hud(t)[0] > 0 && p.fire;
     p.shift = t == 35 && id != 8 || t == 285;
     p.interact = true;
     p.dir = if (220..255).contains(&t) {
@@ -366,7 +366,7 @@ fn team(g: &mut Game, id: u32, t: u32) {
     p.control.press = matches!(t, 1 | 256 | 465);
     p.fire = !matches!(id, 4 | 6) && t > 22;
     p.secondary = t == 210;
-    p.clinic.alt_held = id == 8 && p.kit.active > t && p.fire;
+    p.clinic.alt_held = id == 8 && p.experiment_hud(t)[0] > 0 && p.fire;
     p.shift = t == 330;
     if t == 246 {
         p.control.action = Some(super::super::specialists::Action::Cycle);
@@ -459,7 +459,7 @@ fn specialist_step(g: &mut Game, id: u32, t: u32) {
     p.interact = true;
     p.shift = t == 1 || t == 205;
     p.secondary = t == 100;
-    p.clinic.alt_held = id == 8 && p.kit.active > t && p.fire;
+    p.clinic.alt_held = id == 8 && p.experiment_hud(t)[0] > 0 && p.fire;
     if id == 4 && t == 2 {
         p.kit.profile = 2;
     }

@@ -15,7 +15,14 @@ assert len(enabled) == len(fixture["playable"]) and enabled.keys() <= design.key
 assert len(design) == 1044 and len(fixture["projects"]) == 15
 for key, card in enabled.items():
     for field in ("scope", "source", "name", "effect", "rarity"):
-        assert card[field] == design[key][field]
+        expected = design[key][field]
+        # The archived design is hash-pinned. Beta 3's single explicit
+        # balance correction keeps the ID and exact archived text while
+        # verifying the live welcome advertises the newly measured damage.
+        if key == "pusher.wave.006" and field == "effect":
+            assert expected == "Дополнительная круговая волна с 40% урона"
+            expected = "Дополнительная круговая волна с 20% урона"
+        assert card[field] == expected, (key, field, card[field], expected)
     assert card["max"] == design[key]["max_level"]
 
 lines = ["# Доступность талантов", "",

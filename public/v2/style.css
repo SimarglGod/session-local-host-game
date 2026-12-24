@@ -7,6 +7,7 @@ body.waiting:before {content:"";position:fixed;inset:0;z-index:-1;background:lin
 header,.brand,label,button,.eyebrow,.person,#timing,.meter {display:flex;align-items:center;gap:12px}
 header {padding:12px 3vw;background:#1a1d23ed;border-bottom:1px solid var(--line);height:68px;position:relative;z-index:2}
 .brand {font-size:21px;font-weight:900;letter-spacing:3px}
+#buildBadge {font-size:11px;white-space:nowrap;color:var(--sub);font-variant-numeric:tabular-nums}
 i {display:inline-block;width:6px;height:22px;border-radius:1px;background:var(--amber);box-shadow:9px 0 var(--amber),18px 0 var(--amber);transform:skew(-22deg);margin:0 20px 0 5px}
 .mode {border-left:1px solid #ffffff3b;padding-left:22px;margin-left:10px}
 .mode,label,.note,small {color:var(--sub);font-size:14px}
@@ -132,39 +133,66 @@ h3 {font-size:17px;margin:6px 0}
 body:has(#sandbox:not([hidden])) #minimap {display:none}
 
 #money,#purse {color:var(--amber)}
-#progress-tools {position:fixed;top:76px;right:2vw;z-index:3;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px;max-width:min(465px,94vw)}
-#progress-tools button {padding:6px 9px;font-size:12px;border-radius:6px;background:#232830ed}
-#progress-tools button.available,#progress-tools #vote-button:not([hidden]){border-color:var(--amber);color:var(--amber)}
-#progress-tools button[aria-expanded=true]{background:#494239;border-color:var(--amber)}
-#progress-tools small {letter-spacing:.3px;font-size:12px;padding:4px 8px;background:#252930ed;border-radius:6px}
-#break {position:fixed;top:116px;right:2vw;width:min(410px,94vw);max-height:min(65vh,calc(100vh - 255px));overflow:auto;z-index:3;border:1px solid var(--line);border-radius:12px;background:#21252df7;box-shadow:0 12px 32px #0007;overscroll-behavior:contain}
-#desk {padding:12px}
-#desk .eyebrow {letter-spacing:.3px;gap:7px;font-size:10px;flex-wrap:wrap}
-#close-desk {padding:4px 7px;border-radius:5px;font-size:12px;margin-left:2px}
-#seconds {font:600 12px monospace;color:white}
-#desk h2 {margin:9px 0 4px;font-size:20px;letter-spacing:-.3px}
-#subtitle {max-width:none;font-size:12px;line-height:1.35;margin:5px 0 12px}
-#decisions {display:grid;grid-template-columns:1fr;gap:7px}
-#actions {display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:12px}
-#actions label{font-size:12px}
-#actions select,#actions button {padding:7px 9px;font-size:12px}
-#actions input {font:inherit;width:66px;background:#32363e;border-radius:6px;padding:5px;color:white;border:1px solid var(--line)}
-#proceed {margin-left:auto}
-#desk .pick {--accent:#c0c6d6;display:flex;flex-direction:column;align-items:flex-start;text-align:left;justify-content:start;padding:9px;gap:4px;min-height:0;background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 10%,#21252d),#292d36 72%);border-left:3px solid var(--accent);border-radius:7px}
-#desk .pick:enabled:is(:hover,:focus-visible),#desk .selected {border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);opacity:1}
+/* Campaign actions are an edge HUD, not a screen overlay. The dense
+   numbered rows deliberately leave the center and lower combat HUD free. */
+#campaign-actions{position:fixed;top:76px;right:2vw;width:min(304px,94vw);display:grid;justify-items:end;gap:5px;pointer-events:none;z-index:3}
+#progress-tools {display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:4px;max-width:100%;pointer-events:auto}
+#progress-tools button {padding:5px 8px;min-height:26px;font-size:11px;gap:3px;border-radius:4px;background:#161d27e8;color:#b8c6d9;border:1px solid #53647869}
+#progress-tools button.available,#progress-tools #vote-button:not([hidden]){border-color:#d8aa62;color:#ffe1a0}
+#progress-tools button[aria-expanded=true]{background:#342c25;border-color:var(--amber);color:#fff3d4}
+#progress-tools small {letter-spacing:.2px;text-transform:none;font-size:11px;padding:4px 7px;background:#151c26e8;border:1px solid #435260;border-radius:4px}
+#break {width:100%;max-height:min(53vh,calc(100vh - 260px));overflow:auto;pointer-events:auto;border:1px solid #4d5e75;border-top:2px solid #879eb9;border-radius:8px;background:#111720f5;box-shadow:0 6px 21px #0006;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#586273 transparent}
+#break[data-page=shop] {border-top-color:#a1dbbf}
+#break[data-page=vote] {border-top-color:#85c9f8}
+#break.legend-mode {border-color:#947648;border-top-color:#ffbf67}
+#desk {padding:9px}
+#desk .eyebrow {color:#b4c0d0;letter-spacing:.1px;gap:7px;font-size:10px;flex-wrap:wrap;line-height:1.15}
+#purse {color:#ffdc91;font-weight:700;font-variant-numeric:tabular-nums}
+#close-desk {padding:3px 6px;border-radius:4px;font-size:12px;margin-left:0;background:#202936;min-height:22px}
+#seconds {font:600 11px monospace;color:#e3ecf7;white-space:nowrap}
+#desk h2 {margin:8px 0 2px;font-size:17px;font-weight:750;letter-spacing:.2px;line-height:1.15}
+#break.legend-mode h2 {color:#ffcf80}
+#subtitle {max-width:none;color:#a6b3c5;font-size:11px;line-height:1.25;margin:4px 0 9px}
+#decisions {display:grid;grid-template-columns:1fr;gap:4px}
+#actions {display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:8px}
+#actions:empty {display:none}
+#actions label{font-size:11px}
+#actions select,#actions button {padding:5px 7px;font-size:11px;min-height:25px;border-radius:4px}
+#actions input {font:inherit;font-size:11px;width:62px;background:#202936;border-radius:4px;padding:5px;color:white;border:1px solid #4b5c70}
+#actions.shop-actions{display:grid;grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr)}
+#actions.shop-actions label{grid-column:1/-1;justify-content:space-between}
+#actions.shop-actions select{min-width:0;width:100%}
+#actions.shop-actions label select{width:auto;max-width:62%}
+#actions.shop-actions .shop-pending{grid-column:1/-1;background:#302a22;color:#ffe0a6;border-color:#947648}
+#proceed {grid-column:1/-1;width:100%;margin:1px 0 0;background:#cbe9d8;color:#14251e;border-color:#a9d8c0}
+#desk .choice-row{position:relative;min-width:0}
+#desk .choice-row.has-details{border:1px solid #60708657;border-radius:5px;background:#141d28}
+#desk .pick {--accent:#b9c9de;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;justify-items:start;text-align:left;width:100%;min-height:39px;padding:5px 7px;gap:6px;border:1px solid #687c963d;border-left:3px solid var(--accent);border-radius:5px;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 10%,#192331),#121b27 72%)}
+#desk .has-details .pick{width:calc(100% - 25px);grid-template-columns:20px minmax(0,1fr) auto;border-color:transparent;border-left-color:var(--accent);border-radius:4px 0 0 4px;min-height:44px}
+#desk .pick:enabled:is(:hover,:focus-visible),#desk .selected {border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset;opacity:1}
 #desk .U {--accent:#83e5bb}
 #desk .R {--accent:#84c7ff}
 #desk .E {--accent:#d4a0ff}
-#desk .L,#desk .project {--accent:var(--amber)}
-#desk .pick small {letter-spacing:.5px;font-size:10px}
-#desk .pick small,#desk .pick b {color:var(--accent)}
-#desk .pick strong {font-size:15px;line-height:1.15;hyphens:auto;overflow-wrap:anywhere}
-#desk .pick span {color:#dae0eb;font:400 12px/1.35 "Segoe UI",sans-serif}
-#desk .pick b {margin-top:auto;font-size:11px}
-#desk .preview {padding:4px 0;border-top:1px solid #ffffff24;width:100%;font:600 11px/1.3 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums;color:#e3efff;overflow-wrap:anywhere}
-#desk .preview::before {content:"Без временных эффектов";display:block;color:#a8b7ce;font-size:10px;font-weight:400}
-@media(min-width:1000px){#break[data-page=shop] #decisions{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:850px){#progress-tools{top:110px;max-width:90vw}#break{top:158px;max-height:55vh}}
+#desk .L {--accent:#ffcf80}
+#desk .project {--accent:#90d5fa}
+#desk .choice-main {min-width:0;display:grid;gap:2px}
+#desk .choice-key {display:grid;place-items:center;align-self:start;margin-top:1px;width:19px;height:20px;border:1px solid color-mix(in srgb,var(--accent) 50%,#354454);border-radius:3px;background:#121b24;color:var(--accent);font:700 11px/1 monospace}
+#desk .pick small {letter-spacing:0;text-transform:none;font-size:10px;line-height:1.1;color:#9eafc5;overflow-wrap:anywhere}
+#desk .pick small:empty{display:none}
+#desk .pick strong {font-size:12px;font-weight:750;line-height:1.18;color:#f0f5ff;overflow-wrap:anywhere;hyphens:auto}
+#desk .choice-brief{color:#bdc9d8;font:400 10px/1.2 'Segoe UI',sans-serif;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden}
+#desk .pick .choice-foot {color:var(--accent);font-size:10px;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
+#break[data-page=shop] .pick .choice-foot {font-size:16px;font-weight:800}
+#desk .choice-effect {display:block;color:#bbc8d8;font:400 11px/1.3 "Segoe UI",sans-serif;overflow-wrap:anywhere}
+#break[data-page=shop] .pick:disabled{opacity:.55}
+#desk .choice-detail summary{position:absolute;top:9px;right:3px;display:grid;place-items:center;width:22px;height:24px;padding:0;list-style:none;border:1px solid #4e6078;border-radius:4px;background:#1e2939;color:#b8cee9;font-size:15px;cursor:pointer}
+#desk .choice-detail summary::-webkit-details-marker{display:none}
+#desk .choice-detail[open] summary{color:#ffe3a3;border-color:#b39461}
+#desk .choice-body{padding:7px 8px;margin:0 4px 4px;border-top:1px solid #687c9647;background:#111925;border-radius:0 0 4px 4px}
+#desk .choice-body small{display:block;color:#d4b28b;letter-spacing:0;margin-top:5px;text-transform:none;font-size:10px}
+#desk .preview {padding:5px 0 0;border-top:1px solid #ffffff24;margin-top:5px;width:100%;font:600 11px/1.3 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums;color:#d9e8fc;overflow-wrap:anywhere}
+#desk .preview::before {content:"Постоянные параметры";display:block;color:#8da2bf;font-size:10px;font-weight:400}
+@media(max-width:850px){#campaign-actions{top:110px;width:min(304px,90vw)}#break{max-height:48vh}}
 #controls {max-height:70vh;overflow:auto}
 @media(max-width:850px){#timing{top:105px;flex-wrap:wrap}}
 
@@ -195,8 +223,8 @@ body:has(#sandbox:not([hidden])) #minimap {display:none}
 .teamScores :is(td,th):first-child {text-align:left;font-weight:600}
 @media(max-width:620px){.sheetMetrics{grid-template-columns:repeat(2,1fr)}#controls .sheetTop {flex-wrap:wrap}#controls{padding:14px}#result{padding:12px}}
 
-#desk .pick em {display:block;color:#86e2b9;font-style:normal}
-#desk .pick em+em {color:#ff979a;margin-top:8px}
+#desk .choice-effect em {display:block;color:#86e2b9;font-style:normal}
+#desk .choice-effect em+em {color:#ff979a;margin-top:5px}
 #display {position:relative}
 #display summary {border:1px solid var(--line);border-radius:8px;padding:9px 12px;color:#e5e9f1;cursor:pointer;font-size:14px;font-weight:600;white-space:nowrap}
 #display[open] summary,#display summary:hover {background:#32363e;border-color:#ffffff75}

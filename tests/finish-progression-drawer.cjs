@@ -6,7 +6,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const root=path.resolve(__dirname,'..');
 (async()=>{
-  const browser=await chromium.launch({executablePath:process.env.SESSION_CHROMIUM,headless:true});
+  const browser=await chromium.launch({executablePath:process.env.SESSION_CHROMIUM,headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
   try{
     const page=await browser.newPage({viewport:{width:1366,height:768}});
     const errors=[];
@@ -40,12 +40,14 @@ const root=path.resolve(__dirname,'..');
     });
     assert.equal(await page.locator('#break').getAttribute('data-page'),'shop');
     const box=await page.locator('#break').boundingBox();
-    assert.ok(box.width<1366*.5&&box.height<768*.7);
+    assert.ok(box.width<=305&&box.height<=768*.54);
     assert.ok(await page.locator('[data-price="150"]').isDisabled());
     await page.keyboard.press('KeyC');
     await page.waitForSelector('#break[data-page=reward]');
     assert.equal(await page.locator('#decisions button').count(),3);
     await page.keyboard.press('KeyC');
+    await page.waitForSelector('#break[data-page=shop]');
+    await page.keyboard.press('Escape');
     await page.waitForSelector('#break',{state:'hidden'});
     await page.evaluate(()=>drawProgression());
     assert.ok(!(await page.locator('#break').isVisible()),'routine updates must not reopen a collapsed drawer');
@@ -58,10 +60,17 @@ const root=path.resolve(__dirname,'..');
     await page.waitForSelector('#break',{state:'hidden'});
     assert.ok(await page.locator('#vote-button').isVisible());
     await page.click('#vote-button');
-    await page.locator('#decisions .project').first().click();
+    await page.keyboard.press('Digit1');
     assert.deepEqual(await page.evaluate(()=>commands.at(-1)),{op:'vote',wave:3,project:0});
     await page.keyboard.press('KeyC');
-    await page.locator('#decisions [data-talent=t1]').click();
+    await page.locator('#decisions .choice-row').first().locator('summary').click();
+    assert.ok(await page.locator('#decisions .choice-row').first().locator('.choice-body').isVisible());
+    assert.ok(await page.evaluate(()=>{
+      const previous=$('decisions').querySelector('.pick');
+      me.wallet+=10;state.tick+=64;drawProgression();
+      return previous===$('decisions').querySelector('.pick')&&$('decisions').querySelector('details').open;
+    }),'combat telemetry changes must not replace the card or close its details');
+    await page.keyboard.press('Digit1');
     assert.deepEqual(await page.evaluate(()=>commands.at(-1)),{op:'choose',offer:5,talent:'t1'});
     await page.evaluate(()=>{
       me.offer={id:6,choices:['t1','t2','t3','t4','t5'],source:'boss',wave:4,expires_at:400+45*64,queued:0};
@@ -74,6 +83,9 @@ const root=path.resolve(__dirname,'..');
     assert.equal(await page.locator('#decisions button').count(),5);
     await page.keyboard.press('KeyC');
     await page.waitForSelector('#break',{state:'hidden'});
+    const n=await page.evaluate(()=>commands.length);
+    await page.keyboard.press('Digit1');
+    assert.equal(await page.evaluate(()=>commands.length),n,'closed tray must not consume choice keys');
     assert.deepEqual(errors,[]);
     console.log('PASS compact shop, C toggling, nonmodal ballot and queued legendary drawer');
   }finally{await browser.close();}

@@ -1099,6 +1099,32 @@ fn beta_ability_geometry_uses_real_casts_and_special_agent_snapshot() {
 }
 
 #[test]
+fn fading_sweep_stays_visible_but_never_turns_into_a_continuous_attack() {
+    let mut g = lab_gun(true);
+    sweep(&mut g, 1);
+    let visual = &g.snapshot()["sweeps"][0];
+    assert_eq!(
+        (visual["start"].as_u64(), visual["end"].as_u64()),
+        (Some(1), Some(28))
+    );
+    assert_eq!(g.enemies[0].hp, 960.);
+    let projectile = hostile_at(&mut g, 1950., 2050., 0.);
+    // The target and shot remain in range throughout the visible fade.
+    for t in 2..28 {
+        g.tick = t;
+        g.abilities();
+        assert_eq!(g.sweeps.len(), 1);
+        assert_eq!(g.enemies[0].hp, 960.);
+        assert!(g.bullets.iter().any(|b| b.id == projectile));
+    }
+    g.tick = 28;
+    g.abilities();
+    assert!(g.sweeps.is_empty());
+    assert_eq!(g.enemies[0].hp, 960.);
+    assert!(g.bullets.iter().any(|b| b.id == projectile));
+}
+
+#[test]
 fn converted_hostile_projectile_applies_compatible_penetration_and_fragments() {
     let mut cases = Vec::new();
     for modified in [false, true] {

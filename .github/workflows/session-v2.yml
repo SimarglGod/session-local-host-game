@@ -78,12 +78,14 @@ jobs:
       - run: node tests/node_modules/playwright/cli.js install chromium --only-shell
       - run: node tests/finish-progression-drawer.cjs
       - run: Expand-Archive -LiteralPath Session-v2-win64.zip -DestinationPath 'Проверка сборки'
+      - run: node tests/finish-build-fresh.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - run: ./tests/check-playtest-summary.ps1 -PackageRoot 'Проверка сборки'
       - run: node tests/finish-sheet.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - run: node tests/finish-twin-solo-lane.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - run: node tests/finish-beta-map-spawns.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - run: node tests/finish-patcher-dose.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - run: node tests/finish-patcher-magazines.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+      - run: node tests/finish-patcher-campaign.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - run: node tests/finish-reserve-hud.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - run: node tests/finish-layout.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - run: node tests/finish-controls.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
@@ -123,6 +125,13 @@ jobs:
           New-Item -ItemType Directory -Force tests/_browser/beta-pusher
           $env:SESSION_PUSHER_ARC_REPLAY = (Resolve-Path tests/_browser/finish-rust/pusher-arc-replay.json).Path
           node tests/finish-beta-pusher.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+
+      - name: Confirm live Beta 3 mouse casts and special agents
+        run: node tests/finish-live-cast-visuals.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+      - name: Confirm live Pusher arcs and actual ring damage
+        run: node tests/finish-beta-pusher-live.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+      - name: Capture actual class HUDs
+        run: node tests/finish-beta3-eight-hud.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
 
       - name: Verify actual IX warning and unchanged release in WebGL
         run: |
@@ -165,8 +174,10 @@ jobs:
             tests/_browser/v2/eight-start-failure.json
             tests/_browser/v2/eight-restart-failure.json
             tests/_browser/v2/eight-restart-witness.json
+            tests/_browser/build-fresh/build-fresh.json
             tests/_browser/patcher-dose/dose-q.json
             tests/_browser/patcher-magazines/reload-hud.json
+            tests/_browser/patcher-campaign/
             tests/_browser/reserve-hud/
             tests/_browser/layout/
             tests/_browser/controls/
@@ -200,6 +211,15 @@ jobs:
             tests/_browser/finish-rust/pusher-arc-replay.json
             tests/_browser/beta-pusher/
             tests/_browser/beta-visual-abilities/
+            tests/_browser/live-cast-visuals/
+            tests/_browser/beta-pusher-live/
+            tests/_browser/beta3-eight-hud/
+            tests/_browser/finish-rust/beta3-actual-scaling.json
+            tests/_browser/v2/market.png
+            tests/_browser/v2/reward.png
+            tests/_browser/v2/preview.png
+            tests/_browser/v2/ballot-live.png
+            tests/_browser/v2/legendary-live.png
             tests/_browser/twin-solo-lane/
             tests/_browser/beta-map-spawns/
             tests/_browser/finish-rust/campaign-income.json

@@ -21,6 +21,8 @@ pub(super) struct Gauges {
     pub primary: [u32; 2],
     #[serde(skip_serializing_if = "Option::is_none")]
     pub experiment: Option<[u32; 2]>,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub experiment_held: bool,
 }
 fn clock(pair: &mut [u32; 2], end: u32, now: u32) {
     if end <= now {
@@ -135,8 +137,10 @@ impl Player {
             _ => (&[], &[]),
         };
         let experiment = (c == 7).then(|| self.experiment_hud(now));
+        let experiment_held = c == 7 && self.clinic.alt_held;
         let g = &mut self.gauges;
         g.experiment = experiment;
+        g.experiment_held = experiment_held;
         g.limit = limit;
         g.cap = cap;
         g.slots = slots;

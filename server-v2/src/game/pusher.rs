@@ -506,7 +506,8 @@ impl Front {
         // width/range talents; bow the front backwards towards its edges.
         // Match the exact arc rendered by scene.js. At birth, the arc's
         // edges cannot extend behind the launch point.
-        let sag = (self.width * 0.30).min(self.d);
+        // A deeper bow remains recognizable even beside the concurrent ring.
+        let sag = (self.width * 0.65).min(self.d);
         if along + r < last - sag || along - r > self.d || across > self.width + r {
             return false;
         }
@@ -713,7 +714,7 @@ impl Player {
             if self.skill(6) > 0 {
                 f.fronts.push(Front {
                     circle: true,
-                    power: power * 0.4,
+                    power: power * (crate::catalog::PUSHER_RING_PERCENT as f32 / 100.),
                     ..front
                 });
             }
@@ -1526,7 +1527,9 @@ mod tests {
                         e.hp = 10000.;
                         e.max_hp = 10000.;
                         if group == 0 {
-                            e.y += e.r + 97.;
+                            // The deeper bow reaches farther sideways later in
+                            // its travel. This body is in the +15% band only.
+                            e.y += e.r + 109.;
                         } else {
                             e.x = 1800. + 430. + e.r + 30.;
                         }
@@ -3673,18 +3676,18 @@ mod tests {
             w.intersects(1000. + along, 1000. + across, r, 190., (0., 1.))
         };
         assert!(hit(200., 0., 0.1));
-        assert!(hit(170., 100., 0.1)); // arc tip
-        assert!(hit(170., -100., 0.1));
-        assert!(hit(169., 101., 2.)); // body touches rounded endpoint
+        assert!(hit(135., 100., 0.1)); // arc tip
+        assert!(hit(135., -100., 0.1));
+        assert!(hit(134., 101., 2.)); // body touches rounded endpoint
         assert!(!hit(200., 100., 2.)); // old rectangle would hit
         assert!(!hit(180., 0., 2.)); // not yet in swept band
         assert!(!hit(211., 0., 2.));
-        assert!(!hit(170., 106., 2.));
-        assert!(w.intersects(900., 1170., 0.1, 190., (1., 0.)));
+        assert!(!hit(135., 106., 2.));
+        assert!(w.intersects(900., 1135., 0.1, 190., (1., 0.)));
     }
 
     #[test]
-    fn pusher_circle_ring_hits_once_at_forty_percent_and_does_not_duplicate_or_cross_walls() {
+    fn pusher_circle_ring_hits_once_at_twenty_percent_and_does_not_duplicate_or_cross_walls() {
         for split in [false, true] {
             let mut g = crate::game::tests::room("campus", Mode::Sandbox, 7);
             g.enemies.clear();
@@ -3714,7 +3717,7 @@ mod tests {
                 assert!(g.field.fronts.iter().filter(|w| w.circle).count() <= 1);
             }
             let lost: Vec<_> = g.enemies.iter().map(|e| 10000. - e.hp).collect();
-            assert_eq!(lost, vec![16., 0., 16.]);
+            assert_eq!(lost, vec![8., 0., 8.]);
             for (e, damage) in g.enemies.iter().zip(lost) {
                 assert_eq!(
                     g.field.resonance.get(&e.id).map_or(0, |v| v.0),
@@ -3777,7 +3780,7 @@ mod tests {
                 .iter()
                 .all(|w| w.d == 202.5 && w.origin == [1800., 2050.])
         );
-        assert!(fronts.iter().any(|w| w.circle && w.power == 16.));
+        assert!(fronts.iter().any(|w| w.circle && w.power == 8.));
         assert!(
             fronts
                 .iter()
@@ -3801,7 +3804,7 @@ mod tests {
             (None, 1, [40., 0., 0., 0., 0.]),
             (Some("pusher.wave.004"), 3, [40., 40., 40., 0., 0.]),
             (Some("pusher.wave.005"), 2, [40., 0., 0., 40., 0.]),
-            (Some("pusher.wave.006"), 2, [56., 16., 16., 16., 16.]),
+            (Some("pusher.wave.006"), 2, [48., 8., 8., 8., 8.]),
         ];
         let owner = 7;
         let mut rows = vec![];
@@ -3873,7 +3876,7 @@ mod tests {
         g.players.get_mut(&7).unwrap().spawn([1800., 2050.]);
         g.lab_level(1, 7, "pusher.wave.015", 5, false).unwrap();
         g.lab_level(1, 7, "pusher.wave.020", 1, false).unwrap();
-        for pos in [[1900., 2050.], [2110., 2050.], [2000., 2165.]] {
+        for pos in [[1900., 2050.], [2110., 2050.], [2005., 2176.]] {
             g.spawn("reptiloid", pos).unwrap();
         }
         for e in &mut g.enemies {

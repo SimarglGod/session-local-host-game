@@ -5,12 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Сессия · Защита разработчика</title>
 <link rel="icon" href="/assets/players/spamer.svg">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=b3">
 </head>
 <body>
 <canvas id="arena"></canvas>
 <header>
   <div class="brand"><i></i>СЕССИЯ</div>
+  <small id="buildBadge" title="Версия клиента и сервера">2.1.3 Б3</small>
   <span class="mode">Корпус · Тренировка</span>
   <div class="spacer"></div>
   <label>Графика <select id="quality" aria-label="Графика">
@@ -136,6 +137,7 @@
   <div id="options"></div>
   <p id="detail"></p>
 </dialog>
+<div id="campaign-actions">
 <nav id="progress-tools" aria-label="Развитие" hidden>
   <button id="reward-button" aria-controls="break">Улучшения [C]</button>
   <button id="shop-button" aria-controls="break" hidden>Магазин</button>
@@ -143,23 +145,24 @@
   <small id="progress-short" hidden></small>
 </nav>
 <section id="break" hidden aria-labelledby="breakTitle"><div id="desk">
-  <div class="eyebrow"><span id="round"></span><span class="spacer"></span><span id="purse"></span><span id="seconds"></span><button id="close-desk" aria-label="Свернуть меню">✕</button></div>
+  <div class="eyebrow"><span id="round"></span><span class="spacer"></span><span id="purse"></span><span id="seconds"></span><button id="close-desk" aria-label="Свернуть меню" title="Esc">✕</button></div>
   <h2 id="breakTitle"></h2><p id="subtitle"></p>
   <div id="decisions"></div>
   <div id="actions"></div>
 </div></section>
+</div>
 <div id="result" hidden><div class="eyebrow">Тренировка</div><h2></h2><div id="scoreboard"></div><p></p></div>
 <div role="status" id="status">Подключение…</div>
 <pre id="stats" hidden></pre>
-<script src="/js/atlas.js"></script>
-<script src="/js/render.js"></script>
-<script src="scene.js"></script>
-<script src="offers.js"></script>
-<script src="snapshot.js"></script>
-<script src="progression.js"></script>
-<script src="sheet.js"></script>
-<script src="gauges.js"></script>
-<script src="lab.js"></script>
-<script src="comms.js"></script>
-<script src="client.js"></script>
+<script src="/js/atlas.js?v=b3"></script>
+<script src="/js/render.js?v=b3"></script>
+<script src="scene.js?v=b3"></script>
+<script src="offers.js?v=b3"></script>
+<script src="snapshot.js?v=b3"></script>
+<script src="progression.js?v=b3"></script>
+<script src="sheet.js?v=b3"></script>
+<script src="gauges.js?v=b3"></script>
+<script src="lab.js?v=b3"></script>
+<script src="comms.js?v=b3"></script>
+<script src="client.js?v=b3"></script>
 </body></html>

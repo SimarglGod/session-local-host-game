@@ -1072,13 +1072,13 @@ async function specialists(url){
   }finally{await browser.close();}
 }
 async function mapsAndModes(url){
-  const browser=await chromium.launch({executablePath:process.env.SESSION_CHROMIUM,headless:true,args:['--enable-unsafe-swiftshader']});
+  const browser=await chromium.launch({executablePath:process.env.SESSION_CHROMIUM,headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
   const errors=[];
   try {
     const page=await browser.newPage({viewport:{width:1366,height:768}});
     page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
     page.on('dialog',d=>d.accept());
-    page.setDefaultTimeout(7500);
+    page.setDefaultTimeout(15000);
     await page.goto(url);
     async function launch(map,mode,index){
       await page.selectOption('#mapChoice',map);
@@ -1091,6 +1091,32 @@ async function mapsAndModes(url){
       await page.waitForFunction(()=>state.phase==='practice' && state.tick>0 && G.render.inst>0);
     }
     const stageResumes=[];
+    async function fightWithOpenTray(label){
+      // Use physical browser pointer/keyboard events, not direct command
+      // injection. The menu must leave the aim center usable and cannot
+      // suppress the movement, LMB action or authoritative tick.
+      const before=await page.evaluate(()=>{
+        const map=config.maps[state.map_id],x=me.x,y=me.y;
+        const free=(x,y)=>map.rects.every(([a,b,w,h])=>Math.hypot(x-Math.max(a*map.cell,Math.min(x,(a+w)*map.cell)),y-Math.max(b*map.cell,Math.min(y,(b+h)*map.cell)))>25);
+        const dir=[['KeyA',-1,0],['KeyD',1,0],['KeyW',0,-1],['KeyS',0,1]];
+        const safe=dir.find(([,dx,dy])=>free(x+dx*90,y+dy*90))||dir.find(([,dx,dy])=>free(x+dx*30,y+dy*30));
+        return {key:safe?.[0],x,y,tick:state.tick,ack:me.ack,primary:me.primary_until,
+          aimHit:document.elementFromPoint(innerWidth/2,innerHeight/2)===document.getElementById('arena')};
+      });
+      assert.ok(before.aimHit,label+' obscures aiming center');
+      assert.ok(before.key,label+' no walkable direction for the fixture');
+      await page.mouse.move(683,384);
+      await page.keyboard.down(before.key);
+      await page.mouse.down();
+      try{
+        await page.waitForFunction(b=>state.phase==='practice'&&!$('break').hidden&&
+          state.tick>b.tick+6&&me.ack>b.ack&&Math.hypot(me.x-b.x,me.y-b.y)>5&&me.primary_until>b.primary,before,{timeout:10000});
+        await page.screenshot({path:join(out,label+'-live.png')});
+      }finally{
+        await page.mouse.up();
+        await page.keyboard.up(before.key);
+      }
+    }
     // Navigate the real marked-gate campaign with ordinary client input.
     // The test no longer assumes mobs spawn next to the developer. It does
     // not modify HP, grant cards, teleport, or invoke sandbox commands.
@@ -1258,11 +1284,13 @@ async function mapsAndModes(url){
     await driveCampaign(1,120);
     await page.waitForSelector('#break[data-page=shop]');
     const compact=await page.locator('#break').boundingBox();
-    assert.ok(compact.width<1366*.5&&compact.height<768*.7);
+    assert.ok(compact.width<=305&&compact.height<=768*.54);
     await page.keyboard.press('KeyC');
     await page.waitForSelector('#break[data-page=reward]');
     assert.equal(await page.locator('#decisions .pick').count(),3);
     await page.keyboard.press('KeyC');
+    await page.waitForSelector('#break[data-page=shop]');
+    await page.keyboard.press('Escape');
     await page.waitForSelector('#break',{state:'hidden'});
     await page.keyboard.press('KeyC');
     await page.waitForSelector('#break[data-page=reward]');
@@ -1279,11 +1307,14 @@ async function mapsAndModes(url){
       const button=page.locator('#decisions [data-talent="'+id+'"]');
       const title=await button.getAttribute('title');
       assert.ok(title.includes(id));
-      assert.equal(await button.locator('.preview div').count(),offer.preview[id].length);
+      const row=page.locator('#decisions .choice-row').filter({has:page.locator('[data-talent="'+id+'"]')});
+      assert.equal(await row.locator('.preview div').count(),offer.preview[id].length);
       for(const [name,from,to] of offer.preview[id]){
         assert.ok(title.includes(name+' '+from+' → '+to));
       }
     }
+    await page.locator('#decisions .choice-row').first().locator('summary').click();
+    await page.waitForSelector('#decisions .choice-row:first-child .choice-body');
     await page.screenshot({path:join(out,'preview.png')});
     await resumeStage('shop');
     await page.reload();
@@ -1302,10 +1333,9 @@ async function mapsAndModes(url){
         await page.waitForSelector('#break[data-page=vote]');
         assert.equal(await page.locator('#decisions .project').count(),3);
         await page.screenshot({path:join(out,'ballot.png')});
-        const voteTick=await page.evaluate(()=>state.tick);
-        await page.waitForFunction(t=>state.tick>t+4,voteTick);
+        await fightWithOpenTray('ballot');
         await resumeStage('practice','vote');
-        await page.locator('#decisions .project').first().click();
+        await page.keyboard.press('Digit1');
         await page.waitForFunction(()=>state.run.projects.length===1&&state.phase==='practice');
       }
       if(wave===4){
@@ -1353,15 +1383,12 @@ async function mapsAndModes(url){
         await page.waitForSelector('#break[data-page=reward]');
         assert.equal(await page.locator('#decisions button').count(),5);
         assert.equal(await page.evaluate(()=>me.offer.id),pending.id);
-        const t=await page.evaluate(()=>state.tick);
-        await page.keyboard.down('KeyA');
-        await page.waitForFunction(x=>state.tick>x+4,t);
-        await page.keyboard.up('KeyA');
+        await fightWithOpenTray('legendary');
         await page.keyboard.press('KeyC');
         await page.waitForSelector('#break',{state:'hidden'});
         await page.keyboard.press('KeyC');
         await page.waitForSelector('#break[data-page=reward]');
-        await page.locator('#decisions button').first().click();
+        await page.keyboard.press('Digit1');
         await page.waitForFunction(k=>me.levels[k]===1&&state.phase==='practice',pending.choices[0]);
       }else{
         await page.locator('#decisions button').first().click();

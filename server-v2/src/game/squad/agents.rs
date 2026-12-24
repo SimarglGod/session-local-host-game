@@ -46,6 +46,7 @@ impl Army {
 #[derive(Default)]
 pub(super) struct Agent {
     pub special: u8,
+    scaled: bool,
     factor: f32,
     fused: bool,
     junior: bool,
@@ -57,10 +58,13 @@ pub(super) struct Agent {
 }
 // Only serialize this small visual discriminator, not private AI/counters.
 // 1 = legendary Super Agent; 2/3 = personal/developer guard;
-// 4 = elite or fused agent (still consumes a regular slot).
+// 4 = elite/fused ordinary agent; 5 = temporary Scaling (RMB) agent.
+// Distinguish the source, not a heuristic on HP or expiry.
 fn display_kind(agent: &Agent) -> u8 {
     if agent.special != 0 {
         agent.special
+    } else if agent.scaled {
+        5
     } else if agent.fused || agent.factor >= 3. {
         4
     } else {
@@ -246,6 +250,7 @@ pub(super) fn orders(
                 .map(|u| {
                     let mut a = spawn(next, p.id, [u.x, u.y], u.profile, u.agent.factor * factor);
                     a.until = p.kit.active;
+                    a.agent.scaled = true;
                     a.escort = u.escort;
                     a
                 })
@@ -256,6 +261,7 @@ pub(super) fn orders(
             for _ in 0..=p.skill(66) {
                 let mut a = spawn(next, p.id, [x, y], 0, factor);
                 a.until = p.kit.active;
+                a.agent.scaled = true;
                 a.escort = Some(id);
                 units.push(a);
             }

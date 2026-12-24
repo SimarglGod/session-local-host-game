@@ -3269,6 +3269,43 @@ fn army_superagent_respawns_and_personal_helpers_are_outside_the_cap() {
 }
 
 #[test]
+fn scaling_agents_are_identified_by_rmb_origin_not_health_or_profile() {
+    for clone in [false, true] {
+        let mut g = fixture(3);
+        g.map.rects.clear();
+        if clone {
+            give(&mut g, "orchestrator.wave.068", 1);
+        }
+        place(&mut g, 0, 100.);
+        g.tick += 1;
+        let p = g.players.get_mut(&1).unwrap();
+        p.control.press = false;
+        p.secondary = true;
+        g.specialists();
+        let snap = g.snapshot();
+        let units = snap["field"]["units"].as_array().unwrap();
+        assert_eq!(units.len(), if clone { 3 } else { 2 });
+        assert_eq!(
+            units
+                .iter()
+                .filter(|u| u["agent_kind"].as_u64() == Some(5))
+                .count(),
+            if clone { 2 } else { 1 }
+        );
+        let regular = units
+            .iter()
+            .find(|u| u.get("agent_kind").is_none())
+            .unwrap();
+        assert_eq!(regular["until"].as_u64(), Some(0));
+        for scaled in units.iter().filter(|u| u["agent_kind"].as_u64() == Some(5)) {
+            assert!(scaled["until"].as_u64().unwrap() > u64::from(g.tick));
+            assert_eq!(scaled["max_hp"], regular["max_hp"]);
+            assert_eq!(scaled["profile"], regular["profile"]);
+        }
+    }
+}
+
+#[test]
 fn army_manual_rescue_requires_a_fallen_player_and_spends_one_regular_agent() {
     for learned in [false, true] {
         let mut g = fixture(3);
@@ -4468,6 +4505,62 @@ fn compiler_secondary_width_count_and_optical_inheritance_hit_actual_targets() {
         assert_eq!(g.enemies[0].hp, 9950.);
         assert_eq!(g.enemies[1].hp, if learned { 9950. } else { 10000. });
     }
+}
+
+#[test]
+fn compiler_full_compilation_restores_prototype_reach_without_free_piercing() {
+    for pierce in [false, true] {
+        let mut g = fixture(4);
+        g.map.rects.clear();
+        // Both targets lie beyond the unmodified primary range.
+        enemy(&mut g, 2800.);
+        enemy(&mut g, 3200.);
+        if pierce {
+            give(&mut g, "compiler.wave.001", 1);
+        }
+        give(&mut g, "compiler.wave.038", 1);
+        let p = g.players.get_mut(&1).unwrap();
+        p.fire = true;
+        g.specialists();
+        assert_eq!(g.field.lines[0].width, 16.);
+        assert_eq!(g.field.lines[0].end[0] - g.field.lines[0].start[0], 760.);
+        assert!(g.enemies.iter().all(|e| e.hp == 10000.));
+        g.tick += HZ / 8;
+        g.players.get_mut(&1).unwrap().secondary = true;
+        g.abilities();
+        g.specialists();
+        let line = g
+            .field
+            .lines
+            .iter()
+            .find(|l| l.kind == "overdrive")
+            .unwrap();
+        assert_eq!(line.width, 58.);
+        let travel = line.end[0] - line.start[0];
+        if pierce {
+            assert_eq!(travel, 1700.);
+        } else {
+            assert!(travel > 760. && travel < 1000.);
+        }
+        assert_eq!(g.enemies[0].hp, 9950.);
+        assert_eq!(g.enemies[1].hp, if pierce { 9950. } else { 10000. });
+    }
+    let mut g = fixture(4);
+    g.map.rects.clear();
+    wall(&mut g, 2500.);
+    enemy(&mut g, 2800.);
+    give(&mut g, "compiler.wave.001", 1);
+    g.players.get_mut(&1).unwrap().secondary = true;
+    g.abilities();
+    g.specialists();
+    let line = g
+        .field
+        .lines
+        .iter()
+        .find(|l| l.kind == "overdrive")
+        .unwrap();
+    assert!(line.end[0] < 2500.);
+    assert_eq!(g.enemies[0].hp, 10000.);
 }
 
 #[test]

@@ -93,7 +93,7 @@ const sheets=(()=>{
         (s?.needle?'   ·   Урон шприца '+format(s.needle[1]):'')+
         '   ·   Мутации '+k.mutations;
       nodes.push(el('div','sheetNotice',line));
-      if(me.levels['patcher.wave.103'])nodes.push(el('div','sheetRisk','Обычные шприцы ранят союзников. Включите ПКМ для безопасного лечения.'));
+      if(me.levels['patcher.wave.103'])nodes.push(el('div','sheetRisk','Обычные шприцы ранят союзников. Удерживайте ПКМ для безопасного лечения из отдельной обоймы.'));
     }
     if(me.class===5)nodes.push(el('div','sheetNotice',Comms.hints('Q · '+structures[k.profile]+'    V · Перенести    X · Демонтаж')));
     if(me.class===3)nodes.push(el('div','sheetNotice',Comms.hints('V · '+profiles[k.profile]+'    Q · '+orders[k.order])));

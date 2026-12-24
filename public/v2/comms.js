@@ -62,12 +62,14 @@ const Comms=(()=>{
     if(e.code==='Enter'&&!e.repeat&&!replay&&state&&state.phase!=='lobby'){
       clearInput();input();chat.hidden=false;messages.hidden=!messages.textContent;chat.focus();e.preventDefault();return true;
     }
+    if(e.code==='Escape'&&!e.repeat&&!by('display').open&&closeProgression()){e.preventDefault();return true;}
     if(e.code==='Escape'&&!replay&&!document.querySelector('dialog[open]')&&!by('display').open&&by('pause').hidden){
       clearInput();input();by('display').open=true;return true;
     }
     if(action(e.code)==='KeyH'&&!e.repeat&&state?.phase==='practice'){
       command('talk',{body:'',help:true});return true;
     }
+    if(!e.repeat&&!e.target.matches('select')&&selectProgressionKey(e.code)){e.preventDefault();return true;}
     if(action(e.code)==='KeyC'&&!e.repeat&&toggleRewards()){
       e.preventDefault();return true;
     }

@@ -70,6 +70,7 @@ pub(super) struct Sweep {
     angle: f32,
     length: f32,
     half_width: f32,
+    start: u32,
     end: u32,
 }
 impl Sweep {
@@ -449,7 +450,9 @@ impl Game {
             }
             if now < p.stats.suppressed_until {
                 p.secondary = false;
-                p.clinic.alt_held = false;
+                // Do not turn a physically held Patcher RMB into LMB
+                // during suppression. patcher() blocks its experimental
+                // emission until suppression ends; input still owns mode.
                 p.shift = false;
             } else {
                 p.stats.suppressed_until = 0;
@@ -476,7 +479,11 @@ impl Game {
                                 angle: p.angle + direction as f32 * TAU / 4.,
                                 length: 250. * scale,
                                 half_width: 100. * scale,
-                                end: now + 10,
+                                start: now,
+                                // Python's 0.42 s cone effect: only the
+                                // cast causes damage; the fading wave is
+                                // a readable visual trace of the sweep.
+                                end: now + (0.42 * HZ as f32).ceil() as u32,
                             });
                         }
                         // A cross is one cast with four visible arms. Evaluate the union

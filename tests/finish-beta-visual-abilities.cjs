@@ -43,7 +43,7 @@ fs.mkdirSync(out,{recursive:true});
             const unit=state.field.units.find(u=>Math.hypot(u.x-x,u.y-y)<0.02);
             if(unit&&['agent','superAgent','ag4'].includes(sprite?.name))
               visualBeta.agents.push({id:unit.id,key:sprite.name,width:w});
-            if(unit?.agent_kind===1&&sprite===A.sprites.glow&&color.css==='#ffdb64')
+            if(unit?.agent_kind===1&&sprite===A.sprites.glow&&color.css==='#dca2ff')
               visualBeta.specialGlow=true;
           }
           return original.call(this,sprite,x,y,w,h,angle,color,alpha,...rest);
@@ -80,7 +80,7 @@ fs.mkdirSync(out,{recursive:true});
           const regular=frame.actual.units.find(u=>u.kind===0);
           const a=frame.painted.agents.find(u=>u.id===special.id);
           const b=frame.painted.agents.find(u=>u.id===regular.id);
-          assert.equal(a.key,fail?'agent':'superAgent');
+          assert.equal(a.key,'superAgent');
           assert.equal(b.key,'agent');
           assert.ok(frame.painted.specialGlow);
         }
@@ -93,6 +93,6 @@ fs.mkdirSync(out,{recursive:true});
       await page.close();
     }
     fs.writeFileSync(join(out,'beta-visual-abilities.json'),JSON.stringify(rows,null,2)+'\n');
-    console.log('PASS actual circle-sector Sweep, 58 px Full Compilation, special agent SVG and fallback');
+    console.log('PASS actual circle-sector Sweep, 58 px Full Compilation, procedural special agent, even without the old SVG');
   }finally{await browser?.close();server.kill();}
 })().catch(err=>{console.error(err);process.exitCode=1;});

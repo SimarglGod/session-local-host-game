@@ -13,7 +13,7 @@ fs.mkdirSync(out,{recursive:true});
   let browser;
   try {
     const url=(await once(server.stdout,'data'))[0].toString().trim().split(' ').pop();
-    browser=await chromium.launch();
+    browser=await chromium.launch({executablePath:process.env.SESSION_CHROMIUM});
     const page=await browser.newPage({viewport:{width:1366,height:768},deviceScaleFactor:1.25});
     const errors=[];
     page.on('pageerror',err=>errors.push(err.message));
@@ -42,8 +42,10 @@ fs.mkdirSync(out,{recursive:true});
       command('level',{player:me.id,talent:'patcher.wave.082',level:1,prepare:false});
       command('level',{player:me.id,talent:'patcher.wave.092',level:1,prepare:false});
       command('level',{player:me.id,talent:'patcher.wave.106',level:1,prepare:false});
+      // Large legal sandbox volley spends each magazine in one actual click.
+      command('level',{player:me.id,talent:'patcher.wave.003',level:15,prepare:false});
     });
-    await page.waitForFunction(()=>me.gauges.alt_stock?.[0]===2&&me.gauges.shift_stock?.[0]===2&&me.levels['patcher.wave.106']===1);
+    await page.waitForFunction(()=>me.gauges.alt_stock?.[0]===2&&me.gauges.shift_stock?.[0]===2&&me.levels['patcher.wave.106']===1&&me.levels['patcher.wave.003']===15);
     await page.waitForFunction(()=>reserveLabels['56/83']==='✓ Готово'&&reserveLabels['654/83']==='✓ Готово');
     // Wait for a valid historical state, then use an actual keyboard Shift.
     await page.waitForFunction(()=>state.tick>=4*config.hz+16);

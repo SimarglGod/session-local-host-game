@@ -55,6 +55,41 @@ const Scene = (() => {
     R.renderScale = Number(sceneScale.value)||{high:1,medium:0.9,low:0.7}[quality.value];
     R.resize();
   }
+  // These class silhouettes are deliberately not just rescaled copies of
+  // the yellow assault circle. They work with either renderer and even
+  // if an optional SVG cannot be loaded.
+  function agentBadge(name,kind){
+    A.add(name,96,96,(ctx)=>{
+      ctx.translate(48,48);
+      const poly=(points,fill,stroke,width=4)=>{
+        ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
+        ctx.closePath();ctx.fillStyle=fill;ctx.fill();
+        ctx.lineWidth=width;ctx.lineJoin='round';ctx.strokeStyle=stroke;ctx.stroke();
+      };
+      if(kind==='legend'){
+        // Amethyst eight-pointed hull and an ivory crown.
+        const pts=Array.from({length:16},(_,i)=>{
+          const a=i*Math.PI/8,r=i%2?25:44;return [Math.cos(a)*r,Math.sin(a)*r];
+        });
+        poly(pts,'#542c88','#e1b4ff',5);
+        poly([[-21,12],[-25,-15],[-10,-5],[0,-23],[10,-5],[25,-15],[21,12]],'#fff4c2','#f8db62',4);
+        poly([[-16,18],[16,18],[16,12],[-16,12]],'#fbe57f','#fff4d5',2);
+      }else if(kind==='scaled'){
+        // Scaling (RMB): blue angular drone with long fins and cyan eye.
+        poly([[-39,-34],[2,-29],[42,0],[2,29],[-39,34],[-22,0]],'#123656','#a0f4ff',5);
+        poly([[-20,-29],[-31,-8],[-15,-8],[9,-19]],'#1b6d9d','#4bc9ff',3);
+        poly([[-20,29],[-31,8],[-15,8],[9,19]],'#1b6d9d','#4bc9ff',3);
+        poly([[-16,-12],[21,0],[-16,12],[-5,0]],'#e5fdff','#5fe8ff',4);
+      }else if(kind==='elite'){
+        poly([[0,-41],[42,0],[0,41],[-42,0]],'#6b441b','#ffc375',5);
+        poly([[0,-23],[25,0],[0,23],[-25,0]],'#f4ad42','#fff2bc',4);
+        poly([[-13,-11],[13,0],[-13,11]],'#fff5d5','#fff5d5',2);
+      }else{
+        poly([[-34,-31],[32,-31],[35,14],[0,43],[-35,14]],'#164d43','#a4ffe2',5);
+        poly([[-14,-8],[-4,-8],[-4,-18],[4,-18],[4,-8],[14,-8],[14,1],[4,1],[4,12],[-4,12],[-4,1],[-14,1]],'#e0ffec','#e0ffec',2);
+      }
+    });
+  }
   async function init(config){
     if (art) return art;
     A.init();
@@ -74,6 +109,8 @@ const Scene = (() => {
     ['#ff88be','#fdab76','#d7adff','#71eabc','#81cbff','#ffdb71','#70efff','#bfccdb'].forEach((color,i)=>A.st(i,color));
     A.ag(4,'А','#ffe392');A.ag(8,'Т','#ffd462');A.ag(16,'С','#ffe392');
     A.ag(256,'Д','#ffd462');
+    agentBadge('superAgent','legend');agentBadge('scaledAgent','scaled');
+    agentBadge('eliteAgent','elite');agentBadge('guardAgent','guard');
     config.classes.forEach((key,i)=>A.pl(i,names[i],colors[i]));
     config.roster.forEach(({key,fam,role,boss},i)=>{monsters.push(key);A.et(i,key,fam,role,boss)});
     A.pk(0,'missile','#8bd2ff','');
@@ -86,6 +123,8 @@ const Scene = (() => {
   const rect=(x,y,w,h,c,a=1)=>R.rect(x,y,w,h,R.col(c),a);
   const sprite=(key,x,y,size,color,alpha=1,angle=0)=>
     R.spr(A.sprites[key],x,y,size,size,angle,color?R.col(color):R.WHITE,alpha,0);
+  const agentArt=kind=>kind===1?'superAgent':kind===4?'eliteAgent':kind===5?'scaledAgent':'guardAgent';
+  const agentInk=kind=>kind===1?'#dca2ff':kind===4?'#ffc375':kind===5?'#68eaff':'#94f4d0';
   function rescueFraction(player){
     return Math.max(0,Math.min(1,player.rescue_progress??(player.rescue/config.revive)));
   }
@@ -173,31 +212,40 @@ const Scene = (() => {
     }
     for(const field of f.aftershocks)sprite('ring',...field.pos,160,'#71e6ef',0.5);
     const reach=Math.hypot(me.x-camera[0],me.y-camera[1]);
+    // Draw the weaker full rings first, using their own thin
+    // lavender-blue edge. Their simultaneous radius used to hide the
+    // actual aimed arc (same color, thick stroke, drawn on top).
     for(const wave of f.fronts){
-      if(wave.start>s.tick)continue;
+      if(!wave.circle||wave.start>s.tick)continue;
+      const {origin:[x,y],d}=wave;
+      if(d>0&&Math.abs(Math.hypot(x-me.x,y-me.y)-d)<=reach+d*0.04+12)
+        sprite('auraEdge',x,y,d*128/63,'#9cc9ff',0.62);
+    }
+    for(const wave of f.fronts){
+      if(wave.circle||wave.start>s.tick)continue;
+      // The leading crest is the real swept arc used by body/shot contacts.
+      // Stronger bow, visible bright core, and a fading wake communicate
+      // movement rather than a straight beam or a second full circle.
       const {origin:[x,y],angle:a,d,width:w}=wave;
-      if(wave.circle){
-        if(Math.abs(Math.hypot(x-me.x,y-me.y)-d)<=reach+d*0.04+12)
-          sprite('ring',x,y,d*2.08,'#5bfadd');
-        continue;
-      }
-      // Circular bow: projected half-width and height are the same
-      // quantities used for server-side swept body/shot contacts.
-      const c=Math.cos(a),sn=Math.sin(a),sag=Math.min(w*0.30,d);
-      if(!(sag>0) || Math.hypot(x+c*d-me.x,y+sn*d-me.y)>reach+w+sag+12)continue;
+      const c=Math.cos(a),sn=Math.sin(a),sag=Math.min(w*0.65,d);
+      if(!(sag>0) || Math.hypot(x+c*d-me.x,y+sn*d-me.y)>reach+w+sag+24)continue;
       const r=(w*w+sag*sag)/(2*sag),half=Math.asin(Math.min(1,w/r));
-      const n=Math.max(6,Math.min(low?12:24,Math.ceil(Math.sqrt(sag*scale)*2)));
-      // Two nested arcs rather than a solid beam: preserve visibility
-      // of hostile projectiles underneath the wave. Cull only offscreen
-      // drawing; every physical contact remains on the server.
+      const n=Math.max(8,Math.min(low?16:32,Math.ceil(Math.sqrt(sag*scale)*2.5)));
       let px,py;
       for(let j=0;j<=n;j++){
         const t=-half+2*half*j/n;
         const along=d-r+r*Math.cos(t),across=r*Math.sin(t);
         const u=x+c*along-sn*across,v=y+sn*along+c*across;
         if(j){
-          segment(px-c*6,py-sn*6,u-c*6,v-sn*6,3,'#5bfadd',0.48);
-          segment(px,py,u,v,5,'#5bfadd');
+          // A restrained aqua wake and strong white-aqua crest. No opaque
+          // area fill, so enemy shots remain legible through the effect.
+          // The soft line tile overlaps adjoining chords by two world
+          // pixels, preventing the glow from resembling separate bricks.
+          const mx=(px+u)/2,my=(py+v)/2;
+          const len=Math.hypot(u-px,v-py)+2,rot=Math.atan2(v-py,u-px);
+          R.spr(A.sprites.line,mx-c*15,my-sn*15,len,18,rot,R.col('#35d6bc'),0.45,0);
+          R.spr(A.sprites.line,mx,my,len,28,rot,R.col('#4efbe1'),0.95,0);
+          segment(px,py,u,v,4,'#e3fff8');
         }
         px=u;py=v;
       }
@@ -220,25 +268,24 @@ const Scene = (() => {
         }
         for(let i=0;i<level;i++)rect(x-13+i*7,y+28,5,4,'#ffb4db');
       }else{
-        const kind=unit.agent_kind||0,superAgent=kind===1||kind===4,guard=kind===2||kind===3;
-        const body=superAgent&&A.sprites.superAgent?'superAgent':A.sprites.agent?'agent':'ag4';
-        // Crown silhouette from the original super-agent SVG, and three
-        // bright orbit markers remain recognizable even without that asset.
-        if(superAgent){
-          sprite('glow',x,y,88,'#ffdb64',0.6);
+        const kind=unit.agent_kind||0,scaled=kind===5,guard=kind===2||kind===3;
+        const body=kind?agentArt(kind):A.sprites.agent?'agent':'ag4';
+        const ink=agentInk(kind);
+        if(kind){
+          sprite('glow',x,y,87,ink,0.55);
+          // Not another large yellow circle: three luminous, directional
+          // markers around each special hull remain readable when zoomed out.
           for(let i=0;i<3;i++){
             const a=s.tick/hz*1.6+i*Math.PI*2/3;
-            sprite('disc',x+Math.cos(a)*33,y+Math.sin(a)*33,8,'#ffe182',0.95);
+            const px=x+Math.cos(a)*32,py=y+Math.sin(a)*32;
+            R.spr(A.sprites.white,px,py,12,4,a+Math.PI/2,R.col(ink),0.92,0);
           }
         }
-        sprite(body,x,y,superAgent?60:unit.profile===1?50:41,null,1,angle);
-        if(unit.profile)sprite(unit.profile===1?'ag8':unit.profile===2?'ag16':'ag256',x,y,36,null,1,angle);
-        if(guard){
-          const ink=kind===2?'#8fdfff':'#9aecc9';
-          sprite('ring',x,y,56,ink,0.92);
-          sprite('disc',x,y-30,9,ink);
-        }
-        if(until)sprite('ring',x,y,49,'#ffd264',0.7);
+        // Special bodies need not be bigger than an ordinary heavy agent.
+        sprite(body,x,y,kind?49:unit.profile===1?50:41,null,1,kind===1||guard?0:angle);
+        if(unit.profile)sprite(unit.profile===1?'ag8':unit.profile===2?'ag16':'ag256',
+          kind?x+17:x,kind?y+14:y,kind?21:36,null,1,kind?0:angle);
+        if(until)sprite('ring',x,y,55,scaled?'#7cefff':'#ffd264',0.68);
       }
       rect(x-18,y+21,36,3,'#151921');
       rect(x-18,y+21,36*hp/max,3,turret?'#ffabdf':'#ffdd71');
@@ -275,6 +322,7 @@ const Scene = (() => {
     // Coincident friendly lightning must not hide terrain and telegraphs.
     // Normalize the alpha of dense fans, keeping every visible segment.
     const arcs=f.lines.length>128?f.lines.reduce((n,l)=>n+(l.kind==='arc'),0):0;
+    const overdrive=[];
     for(const l of f.lines){
       if(l.kind==='homework_pulse'){
         const [x,y]=l.start,fade=Math.max(0,Math.min(1,2*(l.until-s.tick)/hz));
@@ -404,14 +452,42 @@ const Scene = (() => {
       }
       const aim=l.kind==='aim',beam=l.kind==='beam'||l.kind==='overdrive';
       const color=l.kind==='roll'?'#ffaf55':l.kind==='link'?'#65b4dc':l.kind==='wall'?'#79859f':l.kind.startsWith('laser_')?'#ff8bdf':l.kind==='arc'?'#86d8ff':l.kind==='turret'?'#ffabdf':l.kind==='agent'?'#ffe177':l.kind==='overdrive'?'#ff471f':'#ff9b46';
-      segment(...l.start,...l.end,aim?2:l.width,color,l.kind==='roll'?0.24:aim?0.48:l.kind==='thermal'?0.18:0.87);
-      if(beam){
-        if(l.kind==='overdrive'){
-          segment(...l.start,...l.end,l.width*1.3,'#ff662e',0.26);
-          segment(...l.start,...l.end,l.width*0.55,'#ffb34e',0.85);
+      if(l.kind==='overdrive'){
+        // Keep the hard 58 px (or upgraded) footprint aligned with the
+        // server. Batch soft bloom after all normal segments to avoid two
+        // GPU flushes per ray when a late build has many emitters.
+        segment(...l.start,...l.end,l.width,color,0.32);
+        overdrive.push(l);
+      }else{
+        segment(...l.start,...l.end,aim?2:l.width,color,l.kind==='roll'?0.24:aim?0.48:l.kind==='thermal'?0.18:0.87);
+        if(beam){
+          segment(...l.start,...l.end,5,'#fff6ca');
+          sprite('glow',...l.end,76,color,0.8);
         }
-        segment(...l.start,...l.end,l.kind==='overdrive'?Math.max(5,l.width*0.22):5,'#fff6ca');
-        sprite('glow',...l.end,l.kind==='overdrive'?l.width*2.2:76,color,0.8);
+      }
+    }
+    if(overdrive.length){
+      const pulse=0.5+0.5*Math.sin(s.tick*0.48);
+      R.blend(true);
+      for(const l of overdrive){
+        const [x,y]=l.start,[ex,ey]=l.end,dx=ex-x,dy=ey-y;
+        const length=Math.hypot(dx,dy),angle=Math.atan2(dy,dx);
+        const mx=(x+ex)/2,my=(y+ey)/2;
+        R.spr(A.sprites.line,mx,my,length,l.width*(2.5+0.3*pulse),angle,R.col('#ff5a37'),0.70,0);
+        R.spr(A.sprites.line,mx,my,length,l.width*1.36,angle,R.col('#ffd477'),0.97,0);
+        R.spr(A.sprites.line,mx,my,length,l.width*0.64,angle,R.col('#fffbea'),1,0);
+        sprite('glow',x,y,l.width*2.35,'#ffd16a',0.58);
+        sprite('glow',ex,ey,l.width*(2.5+0.35*pulse),'#ffc36b',0.78);
+      }
+      R.blend(false);
+      for(const l of overdrive){
+        const [ex,ey]=l.end,angle=Math.atan2(ey-l.start[1],ex-l.start[0]);
+        sprite('ring',ex,ey,l.width*(0.78+0.22*pulse),'#fff4c2',0.92);
+        for(let i=0;i<4;i++){
+          const a=angle+i*Math.PI/2+s.tick*0.035,r=l.width*0.5;
+          segment(ex+Math.cos(a)*r,ey+Math.sin(a)*r,ex+Math.cos(a)*(r+11),
+            ey+Math.sin(a)*(r+11),3,'#ffe9b2',0.85);
+        }
       }
     }
     for(const d of f.drones)sprite('autoDrone',d.x,d.y,35,null,1,d.angle);
@@ -422,9 +498,22 @@ const Scene = (() => {
       sprite('glow',x,y,shot.r*5,color,0.85);
     }
     for(const n of f.needles){
-      if(n.experimental)sprite('glow',n.x,n.y,36,'#b6ff44',0.9);
-      if(n.hostile)sprite('glow',n.x,n.y,39,'#ff424d',0.95);
-      sprite('pk1',n.x,n.y,28,n.hostile?'#ff737d':null,1,n.angle);
+      if(n.experimental){
+        // Experimental syringe has its own cyan energy shell, diamond
+        // silhouette and luminous trace, not just a tinted ordinary sprite.
+        const nx=Math.cos(n.angle),ny=Math.sin(n.angle),x=n.x,y=n.y;
+        const cyan='#62deff';
+        sprite('glow',x,y,48,cyan,0.9);
+        segment(x-nx*37,y-ny*37,x,y,6,cyan,0.8);
+        segment(x-nx*29,y-ny*29,x,y,2,'#efffff');
+        sprite('pk1',x,y,30,'#a8eeff',1,n.angle);
+        const diamond=[[x+nx*16,y+ny*16],[x-ny*10,y+nx*10],
+          [x-nx*16,y-ny*16],[x+ny*10,y-nx*10]];
+        for(let i=0;i<4;i++)segment(...diamond[i],...diamond[(i+1)%4],2.5,cyan);
+      }else{
+        if(n.hostile)sprite('glow',n.x,n.y,39,'#ff424d',0.95);
+        sprite('pk1',n.x,n.y,28,n.hostile?'#ff737d':null,1,n.angle);
+      }
     }
     if(me.kit.preview && me.hp>0){
       const [x,y,ok]=me.kit.preview,ink=ok?'#73f2b3':'#ff737d';
@@ -501,14 +590,31 @@ const Scene = (() => {
     }
     for(const area of s.sweeps){
       const {x,y,length,half_width,angle}=area;
+      const start=area.start??area.end-10;
+      const age=Math.max(0,Math.min(1,(s.tick-start)/Math.max(1,area.end-start)));
+      const fade=Math.pow(1-age,0.65);
       const half=Math.asin(Math.min(1,half_width/length));
-      R.sector(x,y,length,angle,2*half,R.col('#ff5f55'),0.30);
+      // Instant damage, persistent fading visual trace. The broad boundary
+      // is the exact authoritative cast footprint; the traveling arc is
+      // only a flash within the already resolved area.
+      R.sector(x,y,length,angle,2*half,R.col('#ff5f55'),0.12+0.38*fade);
       const n=low?12:24;
-      for(let i=0;i<n;i++){
-        const a=angle-half+2*half*i/n,b=angle-half+2*half*(i+1)/n;
-        segment(x+length*Math.cos(a),y+length*Math.sin(a),x+length*Math.cos(b),y+length*Math.sin(b),4,'#ffaba3');
+      const stroke=(radius,width,ink,alpha)=>{
+        for(let i=0;i<n;i++){
+          const a=angle-half+2*half*i/n,b=angle-half+2*half*(i+1)/n;
+          segment(x+radius*Math.cos(a),y+radius*Math.sin(a),
+            x+radius*Math.cos(b),y+radius*Math.sin(b),width,ink,alpha);
+        }
+      };
+      const progress=Math.min(1,age/0.55),front=length*(0.17+0.83*progress);
+      if(progress<1){
+        R.sector(x,y,front,angle,2*half,R.col('#ffb097'),0.24*fade);
+        stroke(front,10,'#ff765c',0.75*fade);stroke(front,4,'#fff0c8',fade);
       }
-      for(const a of [angle-half,angle+half])segment(x,y,x+length*Math.cos(a),y+length*Math.sin(a),2,'#ffaba3',0.8);
+      stroke(length,7,'#ff765c',0.82*fade);
+      stroke(length,3,'#fff3da',fade);
+      for(const a of [angle-half,angle+half])
+        segment(x,y,x+length*Math.cos(a),y+length*Math.sin(a),4,'#ffb29c',0.86*fade);
     }
     for(const e of s.enemies){
       if(s.field.controlled[e.id])sprite('ring',e.x,e.y,e.r*2.7,'#4eafff');
@@ -581,6 +687,16 @@ const Scene = (() => {
       if(p.stats?.marked_until>s.tick)sprite('ring',p.x,p.y,78,'#ffb360',0.8);
       if(p.stats?.vulnerable_until>s.tick)sprite('warn',p.x,p.y-40,25,'#ff827d',0.86);
       if(p.dash_ticks)sprite('glow',p.x,p.y,89,colors[p.class],0.7);
+      if(p.class===4&&p.hp>0&&p.kit.active>s.tick){
+        // Active compiler corona is visible even if the ray is blocked
+        // before it can form a segment.
+        sprite('glow',p.x,p.y,108,'#ffaf55',0.75);
+        sprite('ring',p.x,p.y,82+5*Math.sin(s.tick*0.48),'#ffc96b',0.92);
+        for(let i=0;i<3;i++){
+          const a=p.angle+s.tick*0.045+i*2*Math.PI/3;
+          R.spr(A.sprites.white,p.x+Math.cos(a)*42,p.y+Math.sin(a)*42,15,4,a,R.col('#fff3bc'),0.95,0);
+        }
+      }
       if(p.id===me.id) sprite('ring',p.x,p.y,49,'#ffffff',0.95);
       sprite('pl'+p.class,p.x,p.y,40,null,fade);
       if([0,1,4,6,7].includes(p.class) && A.sprites['wp'+p.class]){
@@ -595,6 +711,26 @@ const Scene = (() => {
         rect(p.x-10,p.y-3,20,6,'#ffe9b2');rect(p.x-3,p.y-10,6,20,'#ffe9b2');
         rect(p.x-25,p.y+33,50,5,'#333844');rect(p.x-25,p.y+33,50*rescueFraction(p),5,'#7aeac0');
       }
+    }
+    // A personal agent naturally escorts its owner within 30–68 px and
+    // can overlap the player silhouette. Preserve the true body position
+    // (and collision geometry), but put a compact tethered badge above
+    // that overlapping agent after player paint. Only one badge per kind
+    // and overlapped player, so mass creation does not flood the screen.
+    const overlapped=new Set();
+    for(const unit of s.field.units){
+      const kind=unit.agent_kind;
+      if(unit.turret||!kind||unit.hp<=0)continue;
+      const player=s.players.find(p=>p.hp>0&&Math.hypot(unit.x-p.x,unit.y-p.y)<46);
+      if(!player)continue;
+      const key=player.id+':'+kind;
+      if(overlapped.has(key))continue;
+      overlapped.add(key);
+      const ox=kind===1?-20:kind===5?20:kind===4?0:-35,oy=kind===4?-69:-53;
+      const x=player.x+ox,y=player.y+oy,ink=agentInk(kind);
+      segment(unit.x,unit.y-8,x,y+12,1.8,ink,0.65);
+      sprite('disc',x,y,34,'#172337',0.95);
+      sprite(agentArt(kind),x,y,31,null,1,0);
     }
     for(const b of s.bullets){
       if(b.kind==='hostile'){

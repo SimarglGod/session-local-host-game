@@ -2,10 +2,11 @@ use axum::{
     Router,
     body::Bytes,
     extract::{
-        State,
+        Request as HttpRequest, State,
         ws::{Message, WebSocket, WebSocketUpgrade},
     },
-    http::{HeaderMap, StatusCode},
+    http::{HeaderMap, HeaderValue, StatusCode, header::CACHE_CONTROL},
+    middleware::{self, Next},
     response::{IntoResponse, Redirect, Response},
     routing::get,
 };
@@ -434,6 +435,25 @@ async fn upgrade(State(hub): State<Hub>, headers: HeaderMap, ws: WebSocketUpgrad
         .on_upgrade(move |socket| handle(socket, hub))
 }
 
+// Localhost has a stable origin across different extracted builds. Do not
+// let an older browser client/atlas survive a server upgrade through HTTP
+// heuristic caching. This affects static startup requests, not WebSocket
+// snapshots or per-frame rendering. Assets are loaded once per browser page.
+async fn fresh_client_files(request: HttpRequest, next: Next) -> Response {
+    let path = request.uri().path();
+    let local_file = path == "/"
+        || path.starts_with("/v2")
+        || path.starts_with("/js/")
+        || path.starts_with("/assets/");
+    let mut response = next.run(request).await;
+    if local_file {
+        response
+            .headers_mut()
+            .insert(CACHE_CONTROL, HeaderValue::from_static("no-store"));
+    }
+    response
+}
+
 #[tokio::main]
 async fn main() -> std::io::Result<()> {
     let addr: SocketAddr = std::env::args()
@@ -454,7 +474,8 @@ async fn main() -> std::io::Result<()> {
         .with_state(hub)
         .nest_service("/assets", ServeDir::new("public/assets"))
         .nest_service("/js", ServeDir::new("public/js"))
-        .nest_service("/v2", ServeDir::new("public/v2"));
+        .nest_service("/v2", ServeDir::new("public/v2"))
+        .layer(middleware::from_fn(fresh_client_files));
     let listener = tokio::net::TcpListener::bind(addr).await?;
     println!("Session v2 practice http://{}/v2/", listener.local_addr()?);
     axum::serve(listener, app).await

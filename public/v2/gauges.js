@@ -49,10 +49,10 @@ const Gauges=(()=>{
     box(0,0,width,height,'#0e121bef',16);
     box(112,6,486,88,'#1b2230',10);
     box(135,5,440,2,time<lit?paper:ink,1);
-    function ability(x,title,pair,active,stock,reserves){
+    function ability(x,title,pair,active,stock,reserves,loaded=false){
       const on=active>s.tick,waiting=pair[1]>s.tick;
       // A reserve may be ready while another charge is recovering.
-      const ready=stock?stock[0]>0:!waiting;
+      const ready=loaded||(stock?stock[0]>0:!waiting);
       const color=on?amber:ready?ink:muted;
       arc(x,39,23,progress(pair),color);
       text(stock?title+' '+stock.join('/'):title,x,44,13,paper,'center');
@@ -65,20 +65,26 @@ const Gauges=(()=>{
           rail(x-32+i*w,63,w-2,4,v,i<stock[0]?ink:amber,1,1);
         }
       }
-      if(ready&&waiting&&!on){
+      if(loaded){
+        // Recharge restores a future spray charge; it never disables
+        // physical rounds already in the hand.
+        text('✓ Заряжена',x,73,12,'#72ddff','center');
+        text(on?'Эффект '+secs(active):waiting?'Заряд '+secs(pair[1]):'Готово',x,90,10,muted,'center');
+      }else if(ready&&waiting&&!on){
         text('✓ Готово',x,73,13,ink,'center');
         text('+1 '+secs(pair[1]),x,90,11,muted,'center');
       }else text(on?'● '+secs(active):waiting?secs(pair[1]):'✓ Готово',x,83,13,color,'center');
     }
-    ability(56,'ПКМ',g.alt,c===2?g.aux:c===6?s.field.pull?.end:k.active,g.alt_stock,g.alt_bars);
+    ability(56,'ПКМ',g.alt,c===2?g.aux:c===6?s.field.pull?.end:k.active,g.alt_stock,g.alt_bars,
+      c===7&&g.experiment?.[0]>0);
     ability(654,'Shift',g.shift,p.boost_until,g.shift_stock,g.shift_bars);
     const badge=(title,number)=>{text(title,132,28,14,ink,'left',302);text(number,578,28,15,paper,'right',145);};
     let foot='',cells=0;
     const loading=bars.length?secs(bars[0][1]):'';
     const stock=()=>k.stock+' / '+(k.stock+bars.length);
     if(c===0||c===7){
-      badge(c===0?'R   •   Лента патронов':'R   •   Ампула',p.ammo+' / '+g.cap);
       if(c===0){
+        badge('R   •   Лента патронов',p.ammo+' / '+g.cap);
         const n=Math.max(1,g.slots),ready=Math.max(0,n-bars.length),count=Math.min(4,n);
         const h=32/count;
         for(let i=0;i<count;i++){
@@ -90,22 +96,36 @@ const Gauges=(()=>{
         }
         foot='Магазинов '+n+'   •   готово '+ready+'   •   в работе '+bars.length+(loading?'   •   ближайший '+loading:'');
       }else{
+        // Two clearly separated magazines. Cyan denotes the experimental
+        // physical rounds, green ordinary rounds. Highlight only the mode
+        // selected by the real input (both buttons => RMB).
+        const [special,specialCap]=g.experiment||[0,30],alt=g.experiment_held===true;
+        const cyan='#72ddff',normal=alt?muted:ink,chosen=alt?cyan:ink;
+        box(127,10,286,56,alt?'#171f2b':'#24394a',7);
+        box(420,10,162,56,alt?'#184254':'#171f2b',7);
+        box(alt?420:127,10,alt?162:286,3,chosen,2);
+        text('ЛКМ · Обычные',134,26,13,normal,'left',179);
+        text(p.ammo+' / '+g.cap,406,26,14,paper,'right',85);
+        text('ПКМ · Мутаген',427,26,13,cyan,'left',145);
+        text(special+' / '+specialCap,575,40,16,paper,'right',145);
         if(g.slots>1){
           const loaded=p.ammo>0&&bars.length<g.slots;
           for(let i=0;i<2;i++){
-            const active=loaded&&i===0,bar=bars[i-(loaded?1:0)],y=36+i*16;
-            rail(132,y,279,12,active?p.ammo/g.cap:bar?progress(bar):1,
+            const active=loaded&&i===0,bar=bars[i-(loaded?1:0)],y=32+i*15;
+            rail(134,y,218,11,active?p.ammo/g.cap:bar?progress(bar):1,
               active?ink:bar?amber:'#77c6ac',active?g.cap:1);
-            text(active?'▶':bar?secs(bar[1]):'✓',454,y+10,11,active?ink:paper,'right',42);
+            text(active?'▶':bar?secs(bar[1]):'✓',406,y+10,11,active?ink:paper,'right',49);
           }
-        }else rail(132,38,327,22,bars.length?progress(bars[0]):p.ammo/g.cap,bars.length?amber:ink,bars.length?1:g.cap,11);
-        const [special,specialCap]=g.experiment||[0,30];
-        rail(479,38,100,10,special/Math.max(1,specialCap),'#84ead7',specialCap,5);
-        text('ПКМ '+special+'/'+specialCap,579,59,11,'#84ead7','right',100);
-        for(let i=0;i<5;i++)box(479+21*i,63,15,8,i<k.hits?ink:track,3);
+        }else rail(134,35,272,21,bars.length?progress(bars[0]):p.ammo/g.cap,bars.length?amber:ink,bars.length?1:g.cap,5);
+        rail(427,45,148,13,special/Math.max(1,specialCap),cyan,specialCap,4);
         const [factor,doubled,extra]=k.formula||[1,1,0];
+        const mode=alt?(special?'ПКМ · Эксперимент':'ПКМ · Ожидание обоймы'):'ЛКМ · Обычные';
         const waitText=g.slots>1?(p.ammo===0&&loading):loading;
-        foot=(waitText||'Q · Доза ×'+(extra===100?doubled:factor))+'   •   Лечение '+k.hits+'/5   •   '+(p.levels?.['patcher.wave.103']?'⚠ ЛКМ по своим':'ПКМ безопасен');
+        text(mode,132,78,13,chosen,'left',278);
+        const risk=p.levels?.['patcher.wave.103']?'⚠ ЛКМ ранит своих':'ПКМ безопасен';
+        text(risk,578,78,11,p.levels?.['patcher.wave.103']?amber:cyan,'right',180);
+        text((waitText?'R · '+waitText:'Q · Доза ×'+(extra===100?doubled:factor))+' · Лечение '+k.hits+'/5',132,92,11,muted,'left',330);
+        for(let i=0;i<5;i++)box(479+19*i,85,13,7,i<k.hits?ink:track,3);
       }
     }else if(c===2){
       const over=g.aux>s.tick;

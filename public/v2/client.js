@@ -26,7 +26,7 @@ const guide=[
   ['Лазер','Мощный луч','Свободный ход','Удерживайте луч на цели для нагрева'],
   ['Строительство','Разгон сети','Барьер','Удерживайте E для ремонта или улучшения. Q меняет тип, V переносит, X разбирает здание'],
   ['Волна','Сингулярность','Инерция','Восемь попаданий открывают разрыв'],
-  ['Инъекция','Мутаген','Откат','Лечите союзников на линии выстрела. R перезаряжает, Q показывает состав']
+  ['Обычные шприцы','Удерживайте: отдельная обойма мутагена','Откат','Лечите союзников на линии выстрела. ПКМ не тратит ЛКМ; отпустите её для обычного огня. R перезаряжает ЛКМ, Q показывает состав']
 ];
 const structures=['Турель','Артиллерия','Лазер','Станция','Генератор','Перехватчик','Узел','Стена','Сервер'];
 const profiles=['Штурмовой','Тяжёлый','Снайпер','Диверсант'];
@@ -129,7 +129,9 @@ async function setup(packet,socket=null){
   if(config?.token!==packet.token || config?.id!==packet.id) measuredSession=null;
   config=packet;
   Lab.setup(packet);
-  document.title='Сессия · клиент 2.1.3 beta2 · сервер '+(packet.build||'архив');
+  document.title='Сессия · клиент 2.1.3 beta3 · сервер '+(packet.build||'архив');
+  const badge=$('buildBadge');
+  if(badge){const match=packet.build==='2.1.3 • Бета 3';badge.textContent=match?'2.1.3 Б3':'Клиент Б3 / '+(packet.build||'архив');badge.title='Клиент 2.1.3 Бета 3 · сервер '+(packet.build||'архив');badge.style.color=match?'var(--sub)':'#ffb360';}
   $('mapChoice').replaceChildren(...Object.entries(config.maps).map(([id,m])=>new Option(m.title,id)));
   status('');
   document.querySelectorAll('.duration').forEach(el=>el.textContent=packet.limit/packet.hz);
@@ -295,10 +297,11 @@ function paintHud(){
   const magazine=me.reload?'Перезарядка '+(me.reload/config.hz).toFixed(1)+' с':me.ammo+' · R';
   const unitCount=state.field.units.filter(u=>u.owner===me.id && !u.until).length;
   const stock=k.stock+(k.next_charge?' · +1 через '+secs(k.next_charge)+' с':'');
+  const specialClip=me.gauges?.experiment||[0,30];
   const resource=['Патроны '+magazine,'Ракеты '+me.missiles,ability('Расширение',me.primary_until),
     profiles[k.profile]+' · '+orders[k.order]+' · '+unitCount+'/'+(k.slots||5)+' · Заряды '+stock,'Энергия '+Math.round(k.power*100)+'%',
     k.progress?'Улучшение '+Math.floor(100*k.progress/(3*config.hz))+'%':(k.moving?'Перенос':structures[k.profile])+' · '+unitCount+'/'+(k.slots||8)+' · Заряды '+stock,
-    'Волны '+stock,'Шприцы '+magazine+' · '+k.hits+'/5'];
+    'Волны '+stock,'ЛКМ '+magazine+' · ПКМ '+specialClip.join('/')+' · '+(me.gauges?.experiment_held?'Мутаген':'Обычные')];
   const statusKey=(label,end,active,stock,pair)=>stock
     ? label+' '+stock.join('/')+(secs(active)>0?' ● '+secs(active):stock[0]?'':' · '+secs(pair[1])+' с')
     : secs(active)>0?label+' ● '+secs(active):ability(label,end);

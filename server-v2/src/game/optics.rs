@@ -338,7 +338,12 @@ impl Game {
             } else {
                 1.
             };
-        let range = 760. * (1. + p.bonus("compiler.range")) * (1. + p.skill(61) as f32);
+        // The prototype gave Full Compilation its own 1700 px reach.
+        // This is NOT pierce: walls and the first body still stop it
+        // unless the player's actual piercing talent says otherwise.
+        let range = (if alt { 1700. } else { 760. })
+            * (1. + p.bonus("compiler.range"))
+            * (1. + p.skill(61) as f32);
         let power = if alt {
             50. * (1. + p.bonus("compiler.secondary_damage")) * (1. + 2. * p.skill(67) as f32)
         } else {

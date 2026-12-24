@@ -354,6 +354,9 @@ pub(super) struct Needle {
     share: bool,
     dose: f32,
     experimental: bool,
+    // A delayed hit may extend only the magazine which launched it.
+    #[serde(skip)]
+    experiment_serial: u32,
     #[serde(skip)]
     healed: Vec<u32>,
 }
@@ -657,6 +660,7 @@ impl Game {
         if let Some(p) = self.players.values_mut().find(|p| p.class == Some(7)) {
             if p.hp <= 0. {
                 p.clinic.alt_held = false;
+                p.clinic.alt_ammo = 0;
                 p.secondary = false;
                 p.control.history.clear();
                 p.clinic.snapshots.clear();
@@ -691,9 +695,9 @@ impl Game {
                 // latched so a short click between simulation ticks is not lost.
                 let experimental = p.clinic.alt_held || std::mem::take(&mut p.secondary);
                 p.secondary = false;
-                if p.kit.active <= now {
-                    p.clinic.alt_ammo = 0;
-                }
+                // The activation clock belongs to duration-based talents,
+                // not to stored rounds. Releasing RMB or waiting out that
+                // clock must never throw away the independent magazine.
                 if experimental
                     && now >= p.stats.suppressed_until
                     && p.clinic.alt_ammo == 0
@@ -727,8 +731,7 @@ impl Game {
                     * (p.rate() + 0.6 * p.skill(98) as f32 + 0.5 * p.skill(103) as f32)
                     * (1. - 0.3 * p.skill(99) as f32);
                 while if experimental {
-                    now < p.kit.active
-                        && now >= p.stats.suppressed_until
+                    now >= p.stats.suppressed_until
                         && p.clinic.alt_ammo > 0
                         && super::specialists::cadence_due(&mut p.clinic.alt_cadence, now, rate, HZ)
                 } else {
@@ -771,6 +774,7 @@ impl Game {
                             remaining: 648.,
                             dose,
                             experimental,
+                            experiment_serial: p.clinic.experiment_serial,
                             healed: vec![],
                             pierced: vec![],
                             formula: Formula::mix(p, dose * (1. + 0.2 * p.skill(48) as f32)),
@@ -1008,12 +1012,27 @@ impl Game {
                     owner.mutation_returns(now, negative_events, &mut self.rng, &mut self.journal);
                     if first
                         && s.experimental
-                        && owner.kit.active > now
+                        && s.experiment_serial == owner.clinic.experiment_serial
                         && owner.level("patcher.boss.008") > 0
                     {
-                        let time = HZ + owner.clinic.extension_remainder;
-                        owner.kit.active += time / 10;
-                        owner.clinic.extension_remainder = time % 10;
+                        // An extra tenth-second restores its equivalent in
+                        // rounds: half a round at 30 rounds per six seconds.
+                        // Preserve the actual timed bonus while it is active.
+                        if owner.kit.active > now {
+                            let time = HZ + owner.clinic.extension_remainder;
+                            owner.kit.active += time / 10;
+                            owner.clinic.extension_remainder = time % 10;
+                        }
+                        let credit = owner
+                            .clinic
+                            .extension_ammo_remainder
+                            .saturating_add(owner.clinic.experiment_base_mag);
+                        owner.clinic.extension_ammo_remainder = credit % 60;
+                        owner.clinic.alt_ammo = owner
+                            .clinic
+                            .alt_ammo
+                            .saturating_add(credit / 60)
+                            .min(owner.clinic.alt_capacity);
                     }
                     if first {
                         owner.kit.hits += 1;
@@ -1188,6 +1207,9 @@ pub(super) struct Clinic {
     alt_ammo: u32,
     alt_cadence: f64,
     alt_capacity: u32,
+    experiment_serial: u32,
+    experiment_base_mag: u32,
+    extension_ammo_remainder: u32,
     alts: Vec<u32>,
     shifts: Vec<u32>,
     trail: Option<[f32; 2]>,
@@ -1425,8 +1447,8 @@ impl Player {
             .saturating_mul(self.experiment_duration())
             .div_ceil(6 * HZ)
     }
-    pub(super) fn experiment_hud(&self, now: u32) -> [u32; 2] {
-        if self.kit.active > now {
+    pub(super) fn experiment_hud(&self, _now: u32) -> [u32; 2] {
+        if self.clinic.alt_capacity > 0 && self.clinic.alt_ammo > 0 {
             [self.clinic.alt_ammo, self.clinic.alt_capacity]
         } else {
             [0, self.experiment_capacity()]
@@ -1435,14 +1457,19 @@ impl Player {
     #[cfg(test)]
     pub(super) fn prime_test_experiment(&mut self, deadline: u32) {
         self.kit.active = deadline;
+        self.load_experiment_magazine();
+    }
+    fn load_experiment_magazine(&mut self) {
+        self.clinic.extension_ammo_remainder = 0;
+        self.clinic.experiment_serial = self.clinic.experiment_serial.wrapping_add(1);
+        self.clinic.experiment_base_mag = self.magazine();
         self.clinic.alt_capacity = self.experiment_capacity();
         self.clinic.alt_ammo = self.clinic.alt_capacity;
     }
     fn activate(&mut self, now: u32) {
         self.clinic.extension_remainder = 0;
         self.kit.active = now + self.experiment_duration();
-        self.clinic.alt_capacity = self.experiment_capacity();
-        self.clinic.alt_ammo = self.clinic.alt_capacity;
+        self.load_experiment_magazine();
         self.clinic.activated = true;
     }
     fn clinic_ability(&mut self, now: u32, shift: bool, consume: bool) -> bool {
@@ -3133,6 +3160,79 @@ mod tests {
     }
 
     #[test]
+    fn suppression_blocks_held_rmb_without_falling_through_to_lmb() {
+        let mut g = patcher_fixture();
+        let p = g.players.get_mut(&8).unwrap();
+        p.fire = true;
+        p.clinic.alt_held = true;
+        p.secondary = true;
+        p.stats.suppressed_until = 5;
+        g.tick = 1;
+        g.abilities();
+        g.patcher();
+        assert!(g.field.needles.is_empty());
+        assert_eq!(g.players[&8].ammo, 30);
+        assert!(g.players[&8].clinic.alt_held);
+        assert_eq!(g.players[&8].experiment_hud(g.tick), [0, 30]);
+        g.tick = 5;
+        g.abilities();
+        g.patcher();
+        assert_eq!(g.field.needles.len(), 1);
+        assert!(g.field.needles[0].experimental);
+        assert_eq!(g.players[&8].ammo, 30);
+        assert_eq!(g.players[&8].experiment_hud(g.tick), [29, 30]);
+    }
+
+    #[test]
+    fn loaded_experimental_rounds_survive_timer_and_normal_reload() {
+        let mut g = patcher_fixture();
+        let p = g.players.get_mut(&8).unwrap();
+        p.ammo = 7;
+        p.secondary = true;
+        g.tick = 1;
+        g.patcher();
+        assert_eq!(g.players[&8].experiment_hud(g.tick), [29, 30]);
+        assert_eq!(g.players[&8].ammo, 7);
+        let activation = g.players[&8].kit.active;
+        let cooldown = g.players[&8].secondary_until;
+        g.tick = activation + 1;
+        g.field.needles.clear();
+        // LMB is ordinary even with a still-loaded experimental magazine.
+        g.players.get_mut(&8).unwrap().control.press = true;
+        g.patcher();
+        assert!(!g.field.needles[0].experimental);
+        assert_eq!(g.players[&8].ammo, 6);
+        assert_eq!(g.players[&8].experiment_hud(g.tick), [29, 30]);
+        let p = g.players.get_mut(&8).unwrap();
+        p.control.press = false;
+        p.start_patcher_reload(g.tick);
+        let reload = p.reload;
+        p.secondary = true;
+        g.field.needles.clear();
+        g.tick += 1;
+        g.patcher();
+        // RMB remains useful after the timer and during ordinary reload.
+        assert!(g.field.needles[0].experimental);
+        assert_eq!(g.players[&8].ammo, 6);
+        assert_eq!(g.players[&8].reload, reload - 1);
+        assert_eq!(g.players[&8].experiment_hud(g.tick), [28, 30]);
+        for _ in 1..reload {
+            g.tick += 1;
+            g.patcher();
+        }
+        assert_eq!(g.players[&8].ammo, 30);
+        assert_eq!(g.players[&8].experiment_hud(g.tick), [28, 30]);
+        // A ready ability charge cannot replace a partly used magazine.
+        g.field.needles.clear();
+        g.tick = cooldown + 1;
+        g.players.get_mut(&8).unwrap().secondary = true;
+        g.patcher();
+        assert_eq!(g.players[&8].experiment_hud(g.tick), [27, 30]);
+        assert_eq!(g.players[&8].secondary_until, cooldown);
+        assert!(g.field.needles[0].experimental);
+    }
+
+    #[test]
     fn patcher_wave_ability_reserves_match_real_casts_rewind_refund_and_hud() {
         for rank in 0..=3 {
             let mut g = patcher_fixture();
@@ -3200,6 +3300,7 @@ mod tests {
             assert_eq!(g.players[&8].x, 1850.);
             let t = start + alt - HZ;
             g.tick = t;
+            g.players.get_mut(&8).unwrap().clinic.alt_ammo = 0;
             g.players.get_mut(&8).unwrap().secondary = true;
             g.patcher();
             assert_eq!(g.players[&8].kit.active, t + 6 * HZ);
@@ -3229,8 +3330,8 @@ mod tests {
             assert!(
                 (before - p.hp - 1000. / (100. + armor) * (1. - 0.1 * rank as f32)).abs() < 0.001
             );
-            // Fire at the final valid tick and inspect magazine spending
-            // before the following tick expires the remaining stock.
+            // Fire during the timed bonus; remaining stored rounds
+            // survive its expiration and are independent of normal ammo.
             g.players.get_mut(&8).unwrap().secondary = true;
             g.tick = expiry - 1;
             g.patcher();
@@ -3243,7 +3344,10 @@ mod tests {
                 g.tick = t;
                 g.patcher();
             }
-            assert_eq!(g.players[&8].clinic.alt_ammo, 0);
+            assert_eq!(
+                g.players[&8].clinic.alt_ammo,
+                30 + 5 * rank - 2 * (rank + 1)
+            );
             assert_eq!(g.enemies[0].hp, 1000. - 9. * (rank + 1) as f32);
             assert_eq!(g.enemies[0].condition.mutations, rank + 1);
             let p = g.players.get_mut(&8).unwrap();
@@ -3254,6 +3358,10 @@ mod tests {
             let hp = g.enemies[0].hp;
             injection(&mut g, expiry + HZ);
             assert_eq!(g.players[&8].ammo, 29);
+            assert_eq!(
+                g.players[&8].clinic.alt_ammo,
+                30 + 5 * rank - 2 * (rank + 1)
+            );
             assert_eq!(g.enemies[0].hp, hp - 9.);
             assert_eq!(g.enemies[0].condition.mutations, rank + 1);
         }
@@ -3585,6 +3693,7 @@ mod tests {
             let duration = if learned { 6 * HZ * 3 / 5 } else { 6 * HZ };
             assert_eq!(g.players[&8].kit.active, 1 + duration);
             assert_eq!(g.players[&8].secondary_until, 1 + cd);
+            g.players.get_mut(&8).unwrap().clinic.alt_ammo = 0;
             g.tick = cd;
             g.players.get_mut(&8).unwrap().secondary = true;
             g.patcher();
@@ -3785,6 +3894,9 @@ mod tests {
                 assert_eq!(g.players[&8].kit.active, expected);
             }
             assert_eq!(g.players[&8].control.syringes, 10);
+            // 11s = 55 rounds; ten independent shots spend 10.
+            // Legendary extension grants 5 rounds (+0.1s per shot at 5/s).
+            assert_eq!(g.players[&8].clinic.alt_ammo, if learned { 50 } else { 45 });
             assert_eq!(g.enemies[0].condition.mutations, 10);
             assert_eq!(g.enemies[1].condition.mutations, 10);
         }

@@ -28,10 +28,9 @@ fs.mkdirSync(out,{recursive:true});
       await page.evaluate(()=>{
         const r=G.render,original=r.spr,scene=Scene.paint,A=G.atlas;
         r.spr=function(sprite,x,y,w,h,angle,color,alpha,...rest){
-          if(color?.css==='#5bfadd'){
-            if(sprite===A.sprites.white&&h===5)visualPusher.segments.push({x,y,w,angle});
-            if(sprite===A.sprites.ring)visualPusher.rings.push({x,y,w,h});
-          }
+          if(color?.css==='#e3fff8'&&sprite===A.sprites.white&&h===4)
+            visualPusher.segments.push({x,y,w,angle});
+          if(color?.css==='#9cc9ff'&&sprite===A.sprites.auraEdge)visualPusher.rings.push({x,y,w,h});
           return original.call(this,sprite,x,y,w,h,angle,color,alpha,...rest);
         };
         Scene.paint=function(...args){
@@ -44,7 +43,7 @@ fs.mkdirSync(out,{recursive:true});
       const arc=data.actual.find(w=>!w.circle),ring=data.actual.find(w=>w.circle);
       assert.ok(arc&&ring);
       const [x,y]=arc.origin,d=arc.d,w=arc.width;
-      const sag=Math.min(w*0.30,d),r=(w*w+sag*sag)/(2*sag),c=Math.cos(arc.angle),s=Math.sin(arc.angle);
+      const sag=Math.min(w*0.65,d),r=(w*w+sag*sag)/(2*sag),c=Math.cos(arc.angle),s=Math.sin(arc.angle);
       const cx=x+c*(d-r),cy=y+s*(d-r);
       const points=data.painted.segments.flatMap(seg=>[-1,1].map(sign=>[
         seg.x+sign*Math.cos(seg.angle)*seg.w/2,
@@ -55,10 +54,10 @@ fs.mkdirSync(out,{recursive:true});
       const along=points.map(([u,v])=>(u-x)*c+(v-y)*s);
       assert.ok(Math.abs(Math.min(...along)-(d-sag))<0.02);
       assert.ok(Math.max(...along)>d-2);
-      assert.ok(Math.max(...along)-Math.min(...along)>20,'front remained flat');
+      assert.ok(Math.max(...along)-Math.min(...along)>50,'front remained shallow');
       const paintedRing=data.painted.rings[0];
       assert.deepEqual([paintedRing.x,paintedRing.y],ring.origin);
-      assert.ok(Math.abs(paintedRing.w-ring.d*2.08)<0.01);
+      assert.ok(Math.abs(paintedRing.w-ring.d*128/63)<0.01);
       assert.deepEqual(errors,[]);
       const file=mode+'-pusher-arc-ring.png';
       await captureReplay(page,join(out,file));

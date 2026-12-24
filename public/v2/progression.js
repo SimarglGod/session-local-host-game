@@ -1,30 +1,47 @@
 'use strict';
 // A non-modal drawer. Only its own bounds receive pointer events; combat
 // continues and the reward/vote state remains authoritative on the server.
-let lastDesk='',deskPage=null,deskSession=null,deskPhase=null,deskWave=null,deskOffer=null;
+let lastDesk='',deskPage=null,deskReturn=null,deskSession=null,deskPhase=null,deskWave=null,deskOffer=null;
 function deskAvailable(){
   return !replay&&state&&me&&['campaign','endless'].includes(state.mode)&&
     ['practice','shop','reward','vote','countdown'].includes(state.phase);
 }
-function setDesk(page){
+function setDesk(page,back=null){
   if(!deskAvailable())return;
   if(document.activeElement?.closest('#break'))document.activeElement.blur();
-  deskPage=page;lastDesk='';drawProgression();
+  deskPage=page;deskReturn=back;lastDesk='';drawProgression();
 }
 function toggleRewards(){
   if(!deskAvailable())return false;
-  setDesk(deskPage==='reward'?null:'reward');
+  if(deskPage==='reward'){
+    const back=deskReturn==='shop'&&state.phase==='shop'?'shop':deskReturn==='vote'&&state.run.ballot.length?'vote':null;
+    setDesk(back);
+  }else{
+    setDesk('reward',deskPage);
+  }
   return true;
+}
+function closeProgression(){
+  if(!deskAvailable()||!deskPage)return false;
+  setDesk(null);return true;
+}
+function selectProgressionKey(code){
+  if(!deskAvailable()||$('break').hidden||$('break').dataset.page!==deskPage||!['reward','vote'].includes(deskPage))return false;
+  const match=code.match(/^(?:Digit|Numpad)([1-5])$/);
+  if(!match)return false;
+  const button=$('decisions').querySelectorAll('button.pick')[Number(match[1])-1];
+  if(!button||button.disabled)return false;
+  button.click();return true;
 }
 document.getElementById('reward-button').onclick=toggleRewards;
 document.getElementById('shop-button').onclick=()=>setDesk(deskPage==='shop'?null:'shop');
 document.getElementById('vote-button').onclick=()=>setDesk(deskPage==='vote'?null:'vote');
-document.getElementById('close-desk').onclick=()=>setDesk(null);
+document.getElementById('close-desk').onclick=()=>closeProgression();
 function drawProgression(){
   const {phase,wave,run,players}=state;
   const panel=$('break'),toolbar=$('progress-tools');
   if(!deskAvailable()){
-    panel.hidden=toolbar.hidden=true;lastDesk='';deskPage=null;
+    panel.hidden=toolbar.hidden=true;lastDesk='';deskPage=deskReturn=null;
     deskSession=deskPhase=deskWave=deskOffer=null;return;
   }
   toolbar.hidden=false;
@@ -32,6 +49,7 @@ function drawProgression(){
   const offer=me.offer,paid=offer&&(offer.source==='shop'||offer.source==null&&phase==='shop');
   const entering=deskSession!==state.session||deskPhase!==phase||deskWave!==wave;
   if(entering){
+    deskReturn=null;
     // Market opens once per actual break, never steals input again after collapse.
     // The final reward has no subsequent combat, so display it on arrival.
     if(canShop)deskPage=paid?'reward':'shop';
@@ -39,54 +57,73 @@ function drawProgression(){
     else if(phase==='vote')deskPage='vote';
     else if(deskPage==='shop'||phase==='practice')deskPage=null;
   }else if(paid&&deskOffer!==offer.id){
-    deskPage='reward';
+    deskPage='reward';deskReturn='shop';
   }else if(canShop&&deskPage==='reward'&&deskOffer!=null&&!offer){
-    deskPage='shop';
+    deskPage='shop';deskReturn=null;
   }
   deskSession=state.session;deskPhase=phase;deskWave=wave;deskOffer=offer?.id??null;
-  if(deskPage==='shop'&&!canShop||deskPage==='vote'&&!canVote)deskPage=null;
+  if(deskPage==='shop'&&!canShop||deskPage==='vote'&&!canVote)deskPage=deskReturn=null;
   const rewardButton=$('reward-button'),shopButton=$('shop-button'),voteButton=$('vote-button');
   const label=(el,text)=>{if(el.textContent!==text)el.textContent=text;};
   const badge=offer?1+(offer.queued||0):0;
-  label(rewardButton,Comms.hints('Улучшения [C]')+' · '+badge);
+  label(rewardButton,Comms.hints('[C]')+' '+(offer?.source==='boss'?'Легенда':'Таланты')+(badge?' · '+badge:''));
+  rewardButton.title=Comms.hints('C — открыть/свернуть улучшения');
   rewardButton.classList.toggle('available',badge>0);
   shopButton.hidden=!canShop;
   label(shopButton,me.confirmed?'Магазин · готов':'Магазин');
   voteButton.hidden=!canVote;
-  label(voteButton,me.vote!=null?'Проект · голос принят':'Проект · голосовать');
+  label(voteButton,me.vote!=null?'Голос ✓':'Проект '+Math.ceil((run.vote_left??run.left)/config.hz)+'с');
   for(const [button,page] of [[rewardButton,'reward'],[shopButton,'shop'],[voteButton,'vote']]){
     const expanded=String(deskPage===page);
     if(button.getAttribute('aria-expanded')!==expanded)button.setAttribute('aria-expanded',expanded);
   }
   const short=$('progress-short');
   short.hidden=!['shop','countdown'].includes(phase);
-  label(short,(phase==='countdown'?'Волна '+(wave+1)+' · ':'До боя · ')+Math.ceil(run.left/config.hz)+' с');
+  label(short,(phase==='countdown'?'Волна '+(wave+1)+' · ':'Перерыв · ')+Math.ceil(run.left/config.hz)+' с');
   panel.hidden=!deskPage;
   if(panel.hidden){lastDesk='';return;}
   panel.dataset.page=deskPage;
+  panel.classList.toggle('legend-mode',deskPage==='reward'&&offer?.source==='boss');
   const voteWave=run.vote_wave||wave;
   const left=deskPage==='vote'?(run.vote_left??run.left):deskPage==='reward'&&offer?.expires_at&&phase!=='reward'?
     Math.max(0,offer.expires_at-state.tick):run.left;
   const suffix=(deskPage==='vote'&&run.vote_wave||deskPage==='reward'&&offer?.expires_at&&phase!=='reward')&&phase!=='practice'?' с боя':' с';
   label($('seconds'),left?Math.ceil(left/config.hz)+suffix:'');
-  const key=JSON.stringify([state.session,wave,phase,deskPage,offer?.id,offer?.queued,me.wallet,me.last_tx,run.ballot,run.projects,players.map(p=>[p.confirmed,p.vote,p.online])]);
+  $('seconds').title=deskPage==='shop'?'До следующей волны':'До автоматического решения';
+  label($('round'),deskPage==='vote'?'Волна '+voteWave+' · проект':
+    deskPage==='reward'&&offer?'Волна '+(offer.wave||wave)+' · выбор':'Этап '+Math.ceil(wave/4)+' · Волна '+wave);
+  label($('purse'),me.wallet+' ₽');
+  // Currency and the active timer tick while the player is aiming. They
+  // update only their text: never replace an active card or its info toggle
+  // when unrelated enemies are killed or another player gets ready.
+  const relevant=deskPage==='reward'?[offer?.id,offer?.queued]:
+    deskPage==='vote'?[voteWave,run.ballot,run.projects,players.map(p=>[p.vote,p.online])]:
+    [offer?.id,me.wallet,me.last_tx,me.confirmed,run.projects,players.map(p=>[p.id,p.class,p.online])];
+  const key=JSON.stringify([state.session,wave,phase,deskPage,...relevant]);
   if(key===lastDesk)return;
   lastDesk=key;
   const decisions=$('decisions'),actions=$('actions');
   const focus=$('focus')?.value||'any',amount=$('amount')?.value||'50',to=$('to')?.value;
-  decisions.replaceChildren();actions.replaceChildren();
-  $('round').textContent=deskPage==='vote'?'Волна '+voteWave+' · проект':
-    deskPage==='reward'&&offer?'Волна '+(offer.wave||wave)+' · выбор':'Этап '+Math.ceil(wave/4)+' · Волна '+wave;
-  $('purse').textContent=me.wallet+' ₽';
+  const openDetails=new Set(Array.from(decisions.querySelectorAll('details[open]'),el=>el.dataset.choice));
+  decisions.replaceChildren();actions.replaceChildren();actions.classList.remove('shop-actions');
   const title=(head,body)=>{$('breakTitle').textContent=head;$('subtitle').textContent=body;};
   const node=(type,label)=>{const n=document.createElement(type);n.textContent=label;return n};
   const button=(label,fn)=>{const n=node('button',label);n.onclick=fn;return n};
-  const card=(data,caption,footer,fn)=>{
-    const b=button('',fn);
-    b.className='pick '+(data.rarity||'project');
+  const card=(data,caption,footer,fn,number=null)=>{
+    const row=node('div','');row.className='choice-row';
+    const b=button('',fn);b.className='pick '+(data.rarity||'project');
     const effect=talentEffect(data);
     b.title=effect+(data.requires?' · Требуется '+data.requires:'');
-    const text=node('span',effect);
+    const main=node('div','');main.className='choice-main';
+    main.append(node('strong',data.name),node('small',caption));
+    if(number!=null){
+      const key=node('kbd',String(number));key.className='choice-key';
+      b.append(key);
+    }
+    const foot=node('b',footer);foot.className='choice-foot';
+    b.append(main,foot);
+    row.append(b);decisions.append(row);
+    const text=node('span',effect);text.className='choice-effect';
     const split=effect.match(/^(.+?);\s*(−.+)$/);
     if(data.id==='patcher.wave.103'){
       const [bonus]=data.effect.split(';');
@@ -94,8 +131,25 @@ function drawProgression(){
     }else if(split){
       text.replaceChildren(node('em',split[1]),node('em',split[2]));
     }
-    b.append(node('small',caption),node('strong',data.name),text,node('b',footer));
-    decisions.append(b);
+    if(number!=null){
+      // A concise row stays visible in combat; descriptions and exact
+      // parameter previews are available on demand, not over the battle.
+      row.classList.add('has-details');
+      const brief=node('span',effect);brief.className='choice-brief';
+      brief.setAttribute('aria-hidden','true');main.append(brief);
+      const detail=node('details','');detail.className='choice-detail';
+      detail.dataset.choice=data.id||'project-'+number;
+      const summary=node('summary','ⓘ');summary.title='Показать описание';
+      summary.setAttribute('aria-label','Описание: '+data.name);
+      const body=node('div','');body.className='choice-body';body.append(text);
+      if(data.requires)body.append(node('small','Требуется: '+data.requires));
+      detail.append(summary,body);row.append(detail);detail.open=openDetails.has(detail.dataset.choice);
+      detail.ontoggle=()=>{
+        if(detail.isConnected&&detail.open)for(const other of decisions.querySelectorAll('details[open]'))if(other!==detail)other.open=false;
+      };
+    }else{
+      main.append(text);
+    }
     return b;
   };
   if(deskPage==='reward'){
@@ -105,14 +159,15 @@ function drawProgression(){
     }
     const {id,choices}=offer;
     const source=offer.source||(phase==='shop'?'shop':wave%4===0?'boss':'wave');
-    title(source==='shop'?'Купленное улучшение':source==='boss'?'Награда преподавателя':'Выберите талант',
-      'Выберите карточку. Можно свернуть [C] и вернуться к выбору позже.'+(offer.queued?' В очереди ещё '+offer.queued+'.':'')+' По истечении времени сервер применит первую.');
+    panel.classList.toggle('legend-mode',source==='boss');
+    title(source==='shop'?'Куплено':source==='boss'?'Легендарный талант':'Улучшение',
+      Comms.hints('1–5 — выбрать · C — свернуть.')+(offer.queued?' В очереди ещё '+offer.queued+'.':'')+' ⓘ — описание.');
     const labels={C:'Обычный',U:'Необычный',R:'Редкий',E:'Эпический',L:'Легендарный'};
-    for(const key of choices){
+    for(const [index,key] of choices.entries()){
       const data=config.playable.find(t=>t.id===key),level=me.levels[key]||0;
       if(!data)continue;
       const scope=data.scope==='common'?'Общий':Scene.names[me.class];
-      const b=card(data,labels[data.rarity]+' · '+scope,'Уровень '+level+' → '+(level+1),()=>command('choose',{offer:id,talent:key}));
+      const b=card(data,labels[data.rarity]+' · '+scope,'ур. '+level+' → '+(level+1),()=>command('choose',{offer:id,talent:key}),index+1);
       b.dataset.talent=key;
       b.title=[source==='shop'?'Магазин':source==='boss'?'Преподаватель':'Волна',key].join(' · ')+'\n'+b.title;
       const rows=offer.preview?.[key];
@@ -127,34 +182,37 @@ function drawProgression(){
           const line=node('div',name+' '+(same?from:fmt.format(from))+' → '+(same?to:fmt.format(to)));
           diff.append(line);
         }
-        b.insertBefore(diff,b.lastChild);
+        b.closest('.choice-row').querySelector('.choice-body').append(diff);
       }
     }
   }else if(deskPage==='vote'){
     const online=players.filter(p=>p.online);
-    title('Проект команды','У каждого участника один голос. Бой не ждёт голосования.');
-    for(const i of run.ballot){
+    title('Проект команды','1–3 — голосовать · бой продолжается.');
+    for(const [index,i] of run.ballot.entries()){
       const n=online.filter(p=>p.vote===i).length;
       const level=run.projects.filter(k=>k===i).length;
-      const b=card(config.projects[i],'Проект · Уровень '+(level+1),(me.vote===i?'Ваш выбор  ·  ':'')+'Голоса '+n+' / '+online.length,()=>command('vote',{wave:voteWave,project:i}));
+      const b=card(config.projects[i],'ур. '+(level+1), (me.vote===i?'✓ ':'')+n+'/'+online.length,()=>command('vote',{wave:voteWave,project:i}),index+1);
       b.disabled=me.vote!=null;
       b.classList.toggle('selected',me.vote===i);
     }
   }else if(canShop){
     const discount=run.projects.includes(10);
-    title('Магазин', 'Пакет даёт выбор из трёх улучшений.'+(discount?' Скидка команды 10%.':'')+(me.confirmed?' Вы уже готовы.':''));
+    title('Магазин','Три пакета · выбор из 3.'+(discount?' Скидка 10%.':'')+(me.confirmed?' Вы готовы.':''));
+    $('actions').classList.add('shop-actions');
     const selector=node('select','');selector.id='focus';selector.setAttribute('aria-label','Фокус магазина');
     for(const [k,v] of Object.entries({any:'Без фокуса',attack:'Атака',defense:'Защита',special:'Специализация'}))selector.add(new Option(v,k));
     selector.value=focus;
     const label=node('label','Направление');label.append(selector);actions.append(label);
     [150,300,500].forEach((price,i)=>{
       const cost=discount?price*9/10:price;
-      const data={name:cost+' ₽',rarity:['U','R','E'][i],effect:['От обычных до редких','От необычных до эпических','Только редкие и эпические'][i]};
-      const b=card(data,['Базовый','Продвинутый','Высший'][i],offer?'Сначала выберите награду':cost>me.wallet?'Не хватает '+(cost-me.wallet)+' ₽':'Купить  →',()=>command('buy',{price,wave,focus:selector.value,tx:me.last_tx+1}));
+      const data={name:['Базовый','Продвинутый','Высший'][i],rarity:['U','R','E'][i],effect:['От обычных до редких','От необычных до эпических','Только редкие и эпические'][i]};
+      const b=card(data,'',cost+' ₽',()=>command('buy',{price,wave,focus:selector.value,tx:me.last_tx+1}));
+      b.title+=offer?' · Сначала выберите награду':cost>me.wallet?' · Не хватает '+(cost-me.wallet)+' ₽':' · Купить';
+      b.setAttribute('aria-label',data.name+' · '+cost+' ₽');
       b.dataset.price=price;b.disabled=cost>me.wallet||!!offer||me.confirmed;
     });
     selector.disabled=!!offer||me.confirmed;
-    if(offer)actions.append(button('Открыть награду',()=>setDesk('reward')));
+    if(offer){const notice=button('Награда ждёт выбора →',()=>setDesk('reward','shop'));notice.className='shop-pending';actions.append(notice);}
     if(players.length>1){
       const target=node('select','');target.id='to';target.setAttribute('aria-label','Получатель перевода');
       for(const p of players.filter(p=>p.id!==me.id))target.add(new Option(Scene.names[p.class],p.id));
@@ -164,7 +222,7 @@ function drawProgression(){
       target.disabled=input.disabled=give.disabled=!!offer||me.confirmed;
       actions.append(target,input,give);
     }
-    const proceed=button(me.confirmed?'Вы готовы':'Готов к бою',()=>command('continue',{wave}));
+    const proceed=button(me.confirmed?'Готов ✓':'Готов к бою',()=>command('continue',{wave}));
     proceed.id='proceed';proceed.className='primary';proceed.disabled=!!paid||me.confirmed;actions.append(proceed);
   }
 }

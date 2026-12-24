@@ -20,7 +20,7 @@ fs.mkdirSync(out,{recursive:true});
       window.ampouleLabels={};
       const draw=CanvasRenderingContext2D.prototype.fillText;
       CanvasRenderingContext2D.prototype.fillText=function(s,x,y,...args){
-        if(this.canvas.id==='gauges'&&x===454&&[46,62].includes(y)){
+        if(this.canvas.id==='gauges'&&x===406&&[42,57].includes(y)){
           if(typeof state!=='undefined'&&state&&typeof me!=='undefined'&&me?.gauges?.slots===2){
             window.ampouleLabels[y]={text:s,tick:state.tick};
           }
@@ -56,7 +56,7 @@ fs.mkdirSync(out,{recursive:true});
         {tick:state.tick,ammo:me.ammo,bars};
     },[first,second],{polling:10,timeout:6000}).then(h=>h.jsonValue());
     const drawn=await page.waitForFunction(()=>{
-      const {46:first,62:second}=window.ampouleLabels;
+      const {42:first,57:second}=window.ampouleLabels;
       return me.ammo===0&&first?.text.includes('с')&&second?.text.includes('с')&&
         first.tick===second.tick&&{first,second};
     }).then(h=>h.jsonValue());
@@ -84,7 +84,7 @@ fs.mkdirSync(out,{recursive:true});
       me.gauges.experiment[1]===30&&me.ammo===30&&state.field.needles.length>1&&
       state.field.needles.every(n=>n.experimental)&&{tick:state.tick,ammo:me.ammo,special:me.gauges.experiment})
       .then(h=>h.jsonValue());
-    await page.screenshot({path:join(out,'experiment-magazine.png')});
+    if(process.env.SESSION_CAPTURE_PATCHER_IMAGES==='1')await page.screenshot({path:join(out,'experiment-magazine.png')});
     await page.mouse.up({button:'right'});
     const normal=await page.waitForFunction(()=>me.ammo<30&&state.field.needles.some(n=>!n.experimental)&&
       {tick:state.tick,ammo:me.ammo,special:me.gauges.experiment}).then(h=>h.jsonValue());

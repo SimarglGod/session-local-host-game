@@ -1358,3 +1358,62 @@ fn offline_party_count_continuity_keeps_boss_rosters_and_rewards() {
         assert_eq!(candidate < old, size < 8);
     }
 }
+
+#[test]
+fn actual_spawned_reptiloid_hp_and_melee_damage_grow_across_live_campaign() {
+    // Execute the real profile spawn and its contact attack, not only the
+    // scaling helpers. Repeated same-profile observations isolate party/wave
+    // scaling from the changing enemy composition.
+    let index = campaign::roster()
+        .iter()
+        .position(|t| t.key == "reptiloid")
+        .unwrap();
+    let mut measurements = vec![];
+    for difficulty in 0..=3 {
+        let mut previous_party = vec![(0., 0.); 36];
+        for size in 1..=8 {
+            let mut g = room("campus", Mode::Campaign, size);
+            g.run.difficulty = difficulty;
+            let mut previous_wave = (0., 0.);
+            for wave in 1..=36 {
+                g.wave = wave;
+                g.tick = 1;
+                g.enemies.clear();
+                let point = [1800., 2050.];
+                assert!(g.map.free(point[0], point[1], 40.));
+                for p in g.players.values_mut() {
+                    p.spawn([2600., 1800.]);
+                }
+                g.players.get_mut(&1).unwrap().spawn(point);
+                g.spawn_profile(index, point);
+                let hp = g.enemies[0].hp;
+                let before = g.players[&1].hp;
+                g.act_mobs();
+                let damage = before - g.players[&1].hp;
+                assert!(damage > 0., "{difficulty}/{size}/{wave}");
+                let old_party = previous_party[(wave - 1) as usize];
+                assert!(
+                    hp > previous_wave.0 && damage > previous_wave.1,
+                    "wave {difficulty}/{size}/{wave}: {hp}/{damage} <= {:?}",
+                    previous_wave
+                );
+                assert!(
+                    hp > old_party.0 && damage > old_party.1,
+                    "party {difficulty}/{size}/{wave}: {hp}/{damage} <= {:?}",
+                    old_party
+                );
+                previous_wave = (hp, damage);
+                previous_party[(wave - 1) as usize] = previous_wave;
+                measurements.push(json!({"difficulty":difficulty,"players":size,"wave":wave,"spawned_hp":hp,"actual_melee_damage":damage}));
+            }
+        }
+    }
+    assert_eq!(measurements.len(), 1152);
+    if let Some(dir) = std::env::var_os("FINISH_EVIDENCE") {
+        std::fs::write(
+            std::path::Path::new(&dir).join("beta3-actual-scaling.json"),
+            serde_json::to_string_pretty(&measurements).unwrap() + "\n",
+        )
+        .unwrap();
+    }
+}
