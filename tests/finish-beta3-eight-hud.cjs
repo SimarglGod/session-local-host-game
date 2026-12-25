@@ -20,25 +20,41 @@ fs.mkdirSync(out,{recursive:true});
       const errors=[];p.on('pageerror',err=>errors.push(err.message));
       try{
         const url=(await once(server.stdout,'data'))[0].toString().trim().split(' ').pop();
-        await p.goto(url+'?canvas&v=b3');
-        await p.waitForFunction(()=>config?.build==='2.1.3 • Бета 3'&&document.querySelector('.slot'));
+        await p.goto(url+'?canvas&v=b4');
+        await p.waitForFunction(()=>config?.build==='2.1.3 • Бета 4'&&document.querySelector('.slot'));
         await p.locator('.slot').nth(i).click();
         await p.waitForFunction(i=>me.class===i,i);
         await p.click('#ready');
         await p.waitForFunction(()=>me.ready);
         await p.click('#start');
         await p.waitForFunction(i=>state?.phase==='practice'&&me.class===i&&me.hp>0&&lastFrame>0&&!document.querySelector('#gauges').hidden,i,{timeout:30000});
-        const data=await p.evaluate(()=>({build:config.build,session:state.session,tick:state.tick,player:me.id,kind:me.class,
+        const data=await p.evaluate(()=>{flushHud();return {build:config.build,session:state.session,tick:state.tick,player:me.id,kind:me.class,
           renderer:G.render.mode,badge:document.getElementById('buildBadge').textContent,
-          hud:document.querySelector('#gauges').getBoundingClientRect().toJSON()}));
-        assert.equal(data.renderer,'canvas2d');assert.equal(data.badge,'2.1.3 Б3');
+          hud:document.querySelector('#gauges').getBoundingClientRect().toJSON(),
+          playerHP:Number(document.querySelector('#player .hp-track').getAttribute('aria-valuenow')),
+          serverHP:Math.ceil(me.hp),shield:Number(document.querySelector('#player .shield-track').getAttribute('aria-valuenow')),
+          serverShield:Math.ceil(me.protection.shield),
+          developerHP:Number(document.querySelector('#developer .hp-track').getAttribute('aria-valuenow')),
+          serverDeveloperHP:Math.ceil(state.objectives.find(o=>o.critical).hp),
+          bossBar:document.querySelectorAll('#boss-bars .boss-track').length,
+          bossData:BattleHUD.bossesOf(state).filter(b=>b.hp>0).length,
+          bossPhases:document.querySelectorAll('#boss-bars .phase-label:not([hidden])').length,
+          summonRows:document.querySelectorAll('#team .unit-track:not([hidden])').length,
+          health:document.querySelector('#player').getBoundingClientRect().toJSON(),
+          map:document.querySelector('#minimap').getBoundingClientRect().toJSON()};});
+        assert.equal(data.renderer,'canvas2d');assert.equal(data.badge,'2.1.3 Б4');
         assert.ok(data.hud.width>0&&data.hud.height>0&&data.hud.right<=1366&&data.hud.bottom<=768,JSON.stringify(data));
+        assert.equal(data.playerHP,data.serverHP);assert.equal(data.shield,data.serverShield);
+        assert.equal(data.developerHP,data.serverDeveloperHP);assert.equal(data.bossBar,data.bossData);assert.equal(data.bossPhases,0,'training has no B4 health phases');
+        assert.equal(data.summonRows,i===3||i===5?1:0);
+        assert.ok(data.health.bottom<=data.hud.top&&data.map.left>data.hud.right&&data.map.bottom<=768);
+
         await captureReplay(p,join(out,key+'.png'));
         assert.deepEqual(errors,[]);
         rows.push({...data,key});console.log('PASS actual class HUD',key);
       }finally{await p.close();server.kill();}
     }
     fs.writeFileSync(join(out,'eight-hud.json'),JSON.stringify(rows,null,2)+'\n');
-    console.log('PASS eight separate live Beta3 class HUD screenshots (software Canvas2D, layout only)');
+    console.log('PASS eight separate live Beta4 class HUD screenshots (software Canvas2D, layout only)');
   }finally{await browser?.close();}
 })().catch(err=>{console.error(err);process.exitCode=1;});

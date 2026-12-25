@@ -1,0 +1,236 @@
+'use strict';
+// Health and phase data are never inferred from a local hit, threshold or
+// animation. Every number below is backed by the most recent server state.
+const BattleHUD=(()=>{
+  const roman=['','I','II','III','IV','V','VI','VII','VIII','IX'];
+  const labels=['Шизик','Пряниковая дама','Надоеда','Старец','Безумец','Свиноматка','Демон','Жирный самородок','Чистое зло'];
+  const keys=['shizik','pryanik','nadoeda','starets','bezumets','svinomatka','demon','samorodok','chistoe_zlo'];
+  const lines=[
+    ['Проверим, что вы знаете о физике.','Перейдём к опытам.','Время сложных задач.','Последний эксперимент!'],
+    ['Сладкого зачёта не будет.','Не теряйте концентрацию.','Держите дистанцию!','А теперь последний вопрос.'],
+    ['Я ещё не закончил!','Запомните это правило.','Не расслабляйтесь!','Ещё один обязательный вопрос.'],
+    ['Начнём с основ.','Дальше будет труднее.','Пора применить знания.','Покажите, чему научились.'],
+    ['Никаких шаблонных решений!','Изменим условия.','Теперь всё наоборот!','Выдержите хаос!'],
+    ['Приготовьтесь к проверке.','Поднимем нагрузку.','Терпение заканчивается.','Ни шага назад!'],
+    ['Откройте экзаменационные билеты.','Круг замыкается.','Последствия неизбежны.','Время расплаты.'],
+    ['Оценка зависит от результата.','Увеличим давление.','Становится тесно?','Устоите против последнего удара?'],
+    ['Итак, начнём итоговый экзамен.','Вам ещё рано праздновать.','Последний рубеж близко.','Докажите, что достойны зачёта.']
+  ];
+  const text=(el,value)=>{value=String(value);if(el.textContent!==value)el.textContent=value;};
+  const by=id=>document.getElementById(id);
+  const make=(tag,cls,content)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(content!=null)text(el,content);return el;};
+  const value=n=>Math.max(0,Math.ceil(Number(n)||0));
+  const percent=(n,max)=>Math.max(0,Math.min(100,max>0?(Number(n)||0)/max*100:0));
+  function line(cls){
+    const track=make('div','health-track '+cls);
+    track.append(make('div','health-fill'));
+    track.setAttribute('role','meter');
+    track.setAttribute('aria-valuemin','0');
+    return track;
+  }
+  function fill(track,hp,max,label){
+    const amount=value(hp),cap=Math.max(amount,value(max),1);
+    const width=percent(hp,max).toFixed(2)+'%';
+    if(track.firstElementChild.style.width!==width)track.firstElementChild.style.width=width;
+    if(track.getAttribute('aria-valuenow')!==String(amount))track.setAttribute('aria-valuenow',amount);
+    if(track.getAttribute('aria-valuemax')!==String(cap))track.setAttribute('aria-valuemax',cap);
+    if(track.getAttribute('aria-label')!==label)track.setAttribute('aria-label',label);
+    if(track.title!==label)track.title=label;
+  }
+  function row(type){
+    const node=make('section','health-row '+type);
+    const head=make('div','health-label');
+    const name=make('strong'),hp=make('span');
+    head.append(name,hp);
+    const hpTrack=line('hp-track');
+    const barrierHead=make('div','health-sub');
+    const barrierLabel=make('span'),barrierValue=make('span');
+    barrierHead.append(barrierLabel,barrierValue);
+    const shieldTrack=line('shield-track');
+    const unitHead=make('div','health-sub unit-caption'),unitLabel=make('span'),unitValue=make('span'),unitTrack=line('unit-track');
+    unitHead.append(unitLabel,unitValue);
+    node.append(head,hpTrack,barrierHead,shieldTrack,unitHead,unitTrack);
+    unitHead.hidden=unitTrack.hidden=true;
+    return {node,name,hp,hpTrack,barrierHead,barrierLabel,barrierValue,shieldTrack,unitHead,unitLabel,unitValue,unitTrack};
+  }
+  function health(r,label,hp,max,shield,barrier='Щит'){
+    text(r.name,label);text(r.hp,value(hp)+' / '+value(max));
+    fill(r.hpTrack,hp,max,'HP '+label+': '+value(hp)+' / '+value(max));
+    text(r.barrierLabel,barrier);text(r.barrierValue,value(shield));
+    fill(r.shieldTrack,shield,Math.max(max,shield),barrier+' '+label+': '+value(shield));
+  }
+  const devRows=new Map(),teamRows=new Map(),bossRows=new Map();
+  let personal,devKey='',teamKey='',bossKey='';
+  function reconcile(container,rows,items,makeRow,signature,previous,heading=''){
+    if(signature===previous)return;
+    const live=new Set(items.map(x=>x.id));
+    for(const [id,r] of rows)if(!live.has(id)){r.node.remove();rows.delete(id);}
+    const nodes=heading?[make('div','hud-heading',heading)]:[];
+    for(const item of items){
+      if(!rows.has(item.id))rows.set(item.id,makeRow());
+      nodes.push(rows.get(item.id).node);
+    }
+    container.replaceChildren(...nodes);
+  }
+  function paintHealth(s,c,p){
+    const targets=s.objectives.filter(o=>o.critical),players=s.players.filter(x=>x.class!=null);
+    const dk=targets.map(x=>x.id).join('/'),tk=players.map(x=>x.id).join('/');
+    reconcile(by('developer'),devRows,targets,()=>row('developer-health'),dk,devKey,'РАЗРАБОТЧИК');devKey=dk;
+    reconcile(by('team'),teamRows,players,()=>row('player-health'),tk,teamKey,'КОМАНДА');teamKey=tk;
+    targets.forEach((o,i)=>health(devRows.get(o.id),targets.length>1?'Разработчик '+(i===0?'А':'Б'):'Разработчик',o.hp,o.max_hp,o.protection?.shield,'Барьер'));
+    const sums=new Map();
+    for(const u of s.field?.units||[]){
+      if(!(u.hp>0))continue;
+      const aggregate=sums.get(u.owner)||{count:0,hp:0,max:0};
+      aggregate.count++;aggregate.hp+=u.hp;aggregate.max+=u.max_hp;
+      sums.set(u.owner,aggregate);
+    }
+    const seconds=until=>Math.max(0,Math.ceil((until-s.tick)/c.hz));
+    for(const player of players){
+      const r=teamRows.get(player.id),label=Scene.names[player.class]+(player.id===p.id?' · Вы':'');
+      health(r,label,player.hp,player.max_hp,player.protection?.shield);
+      const status=!player.online?'Нет связи':player.dead?'Погиб':player.downed_until?'✚ '+seconds(player.downed_until)+' с':'';
+      if(status)text(r.hp,status);
+      if(r.node.dataset.class!==String(player.class)){r.node.dataset.class=player.class;r.name.style.color=Scene.colors[player.class];}
+      r.node.classList.toggle('inactive',!player.online||player.dead);
+      const summoned=player.class===3||player.class===5;
+      r.unitHead.hidden=r.unitTrack.hidden=!summoned;
+      if(summoned){
+        const a=sums.get(player.id)||{count:0,hp:0,max:0};
+        text(r.unitLabel,(player.class===3?'Агенты':'Постройки')+' · '+a.count);
+        text(r.unitValue,a.count?value(a.hp)+' / '+value(a.max):'—');
+        fill(r.unitTrack,a.hp,a.max,'HP призванных юнитов: '+value(a.hp)+' / '+value(a.max));
+      }
+    }
+    if(!personal){personal=row('personal-health');by('player').replaceChildren(personal.node);}
+    health(personal,Scene.names[p.class]||'Игрок',p.hp,p.max_hp,p.protection?.shield);
+    personal.node.classList.toggle('inactive',p.dead);
+  }
+  const bossesOf=s=>Array.isArray(s.bosses)?s.bosses:(s.enemies||[]).filter(e=>e.boss).map(e=>({
+    id:e.id,kind:e.art,hp:e.hp,max_hp:e.max_hp,shield:e.protection?.shield||0,phase:null,phases:null
+  }));
+  const identity=(boss,c)=>{
+    const idx=keys.indexOf(boss.kind);
+    return (idx>=0?labels[idx]:c.roster?.find(b=>b.key===boss.kind)?.name)||boss.kind||'Преподаватель';
+  };
+  function bossRow(){
+    const node=make('section','boss-health');
+    const head=make('div','health-label'),name=make('strong'),phase=make('span','phase-label'),hp=make('span');
+    head.append(name,phase,hp);
+    const hpTrack=line('boss-track');
+    const marks=make('div','boss-phases');
+    const shieldTrack=line('shield-track');
+    const shieldLabel=make('div','boss-shield-label');
+    node.append(head,hpTrack,marks,shieldLabel,shieldTrack);
+    return {node,name,phase,hp,hpTrack,marks,shieldTrack,shieldLabel};
+  }
+  function paintBosses(s,c){
+    const bosses=bossesOf(s).filter(b=>b.hp>0);
+    const el=by('boss-bars'),sig=bosses.map(b=>b.id).join('/');
+    el.hidden=!bosses.length;
+    reconcile(el,bossRows,bosses,bossRow,sig,bossKey);bossKey=sig;
+    for(const b of bosses){
+      const r=bossRows.get(b.id),name=identity(b,c),idx=keys.indexOf(b.kind);
+      text(r.name,(idx>=0?roman[idx+1]+' · ':'')+name);
+      text(r.hp,value(b.hp)+' / '+value(b.max_hp)+' HP');
+      fill(r.hpTrack,b.hp,b.max_hp,'HP '+name+': '+value(b.hp)+' / '+value(b.max_hp));
+      r.phase.hidden=!b.phase;
+      text(r.phase,b.phase?'ФАЗА '+(roman[b.phase]||b.phase)+(b.phases?' / '+(roman[b.phases]||b.phases):''):'');
+      r.marks.hidden=!b.phase||!b.phases;
+      if(!r.marks.hidden){
+        const total=Math.min(12,b.phases);
+        if(r.marks.children.length!==total)r.marks.replaceChildren(...Array.from({length:total},(_,i)=>make('span','',roman[i+1]||String(i+1))));
+        for(const [i,mark] of [...r.marks.children].entries()){
+          mark.classList.toggle('current',i+1===b.phase);
+          mark.classList.toggle('passed',i+1<b.phase);
+        }
+      }
+      r.shieldTrack.hidden=r.shieldLabel.hidden=!(b.shield>0);
+      if(b.shield>0){text(r.shieldLabel,'Щит · '+value(b.shield));fill(r.shieldTrack,b.shield,Math.max(b.max_hp,b.shield),'Щит '+name+': '+value(b.shield));}
+    }
+  }
+  let session=null,lastEvent=0,known=new Map(),lastProjects=[],notices=[],active=null,timer=0;
+  function finishNotice(){
+    active=null;timer=0;by('battle-announcement').hidden=true;
+    if(notices.length)startNotice(notices.shift());
+  }
+  function startNotice(n){
+    active=n;
+    const el=by('battle-announcement');
+    el.hidden=false;el.dataset.kind=n.kind;
+    text(el.children[0],n.label);text(el.children[1],n.title);text(el.children[2],n.line);
+    clearTimeout(timer);
+    timer=setTimeout(finishNotice,n.kind==='project'?3000:2400);
+  }
+  function queue(n){
+    // Rapid phase jumps never leave stale taunts on screen after a teacher
+    // is defeated. Other teachers and project notifications keep their order.
+    notices=notices.filter(m=>m.key!==n.key);
+    if(!active||active.key===n.key){startNotice(n);return;}
+    notices.push(n);
+    if(notices.length>8)notices.shift();
+  }
+  function announce(kind,b,c,phase=b.phase){
+    const name=identity(b,c),idx=keys.indexOf(b.kind);
+    const n={kind,key:'teacher:'+b.id,title:name,line:''};
+    if(kind==='spawn'){
+      n.label='ПРЕПОДАВАТЕЛЬ ПРИБЫЛ';n.line=lines[idx]?.[0]||'Начинается экзамен.';
+    }else if(kind==='phase'){
+      n.label='НОВАЯ ФАЗА '+(roman[phase]||phase);n.line=lines[idx]?.[Math.min(3,(phase||1)-1)]||'Новый этап экзамена.';
+    }else{
+      n.label='ПРЕПОДАВАТЕЛЬ ПОБЕЖДЁН';n.line='Экзамен завершён. Команда выдержала испытание.';
+    }
+    queue(n);
+  }
+  function observe(s,c){
+    const fresh=session!==s.session,previous=fresh?new Map():known;
+    if(fresh){
+      session=s.session;lastEvent=0;known=new Map();lastProjects=[];notices=[];clearTimeout(timer);active=null;timer=0;by('battle-announcement').hidden=true;
+    }
+    if(s.phase==='lobby'){notices=[];clearTimeout(timer);finishNotice();known.clear();lastProjects=[];return;}
+    const current=new Map(bossesOf(s).filter(b=>b.hp>0).map(b=>[b.id,b]));
+    // Snapshot events are monotonically ordered; only the newly received
+    // tail matters. A dense AoE fight must not rebuild/filter the full
+    // half-second history for a handful of boss announcements each tick.
+    const tail=s.events||[],events=[];
+    for(let i=tail.length-1;i>=0&&tail[i].id>lastEvent;i--){
+      const e=tail[i];
+      if(e.kind==='teacher_spawn'||e.kind==='teacher_phase'||e.kind==='teacher_defeat'||e.kind==='enemy_defeated'&&previous.has(e.target))
+        events.push(e);
+    }
+    events.reverse();
+    const handled=new Set();
+    for(const e of events){
+      if(e.kind!=='teacher_spawn'&&e.kind!=='teacher_phase'&&e.kind!=='teacher_defeat')continue;
+      const b=current.get(e.actor)||previous.get(e.actor)||{id:e.actor,kind:keys[e.target],phase:e.amount};
+      // Don't narrate already finished events from an old reconnect snapshot.
+      if(fresh&&s.tick-e.tick>(c.hz||64)*2)continue;
+      const kind=e.kind.slice(8);
+      announce(kind,b,c,kind==='phase'?e.amount:b.phase);
+      handled.add(e.actor+':'+kind);
+    }
+    // State changes are also authoritative, e.g. a reconnect can skip a
+    // phase event. Do not mistake a reset or an offscreen entity for a kill.
+    for(const b of current.values()){
+      const p=previous.get(b.id);
+      if(!p&&(!fresh||s.tick<=(c.hz||64)*2)&&!handled.has(b.id+':spawn'))announce('spawn',b,c);
+      else if(p&&b.phase>0&&p.phase>0&&b.phase!==p.phase&&!handled.has(b.id+':phase'))announce('phase',b,c);
+    }
+    if(!fresh)for(const e of events){
+      if(e.kind==='enemy_defeated'&&previous.has(e.target)&&!current.has(e.target)&&!handled.has(e.target+':defeat'))
+        announce('defeat',previous.get(e.target),c);
+    }
+    if(tail.length)lastEvent=Math.max(lastEvent,tail[tail.length-1].id);
+    known=current;
+    const projects=s.run?.projects||[];
+    if(!fresh&&projects.length>lastProjects.length){
+      for(const idx of projects.slice(lastProjects.length)){
+        const p=c.projects?.[idx];if(!p)continue;
+        queue({kind:'project',key:'project:'+idx,title:p.name,label:'НОВЫЙ ПРОЕКТ ГОТОВ',line:p.effect||'Проект уже работает.'});
+      }
+    }
+    lastProjects=projects.slice();
+  }
+  function paint(s,c,p){paintHealth(s,c,p);paintBosses(s,c);}
+  return {observe,paint,bossesOf};
+})();

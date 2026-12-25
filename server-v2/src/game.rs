@@ -15,7 +15,7 @@ mod exam;
 mod gauges;
 mod infection;
 pub mod lab;
-pub const BUILD: &str = "2.1.3 • Бета 3";
+pub const BUILD: &str = "2.1.3 • Бета 4";
 mod nav;
 mod network;
 mod optics;
@@ -450,6 +450,63 @@ struct Enemy {
     max_hp: f32,
 }
 #[derive(Serialize)]
+struct EnemyView<'a> {
+    #[serde(flatten)]
+    enemy: &'a Enemy,
+    spawn_tick: u32,
+    spawn_pos: [f32; 2],
+}
+impl<'a> From<&'a Enemy> for EnemyView<'a> {
+    fn from(enemy: &'a Enemy) -> Self {
+        Self {
+            enemy,
+            spawn_tick: enemy.motion.born_tick,
+            spawn_pos: enemy.motion.born_pos,
+        }
+    }
+}
+#[derive(Serialize)]
+struct BossView {
+    id: u32,
+    kind: &'static str,
+    hp: f32,
+    max_hp: f32,
+    shield: f32,
+    phase: u8,
+    phases: u8,
+    phase_tick: u32,
+    x: f32,
+    y: f32,
+}
+impl Game {
+    fn boss_views(&self) -> Vec<BossView> {
+        self.enemies
+            .iter()
+            .filter(|e| e.boss && e.hp > 0.)
+            .map(|e| BossView {
+                id: e.id,
+                kind: e.art,
+                hp: e.hp,
+                max_hp: e.max_hp,
+                shield: e.protection.total_shield(),
+                phase: if self.beta4_combat() {
+                    e.motion.teacher_phase.max(1)
+                } else {
+                    0
+                },
+                phases: if self.beta4_combat() { 4 } else { 0 },
+                phase_tick: if self.beta4_combat() {
+                    e.motion.teacher_phase_tick
+                } else {
+                    0
+                },
+                x: e.x,
+                y: e.y,
+            })
+            .collect()
+    }
+}
+#[derive(Serialize)]
 struct Bullet {
     #[serde(skip)]
     flight: spam::Flight,
@@ -786,7 +843,7 @@ impl Game {
                 {
                     return Err("invalid_text");
                 }
-                if help && self.phase != "practice" {
+                if help && !self.simulation_active() {
                     return Err("in_progress");
                 }
                 let p = &self.players[&id];
@@ -895,11 +952,12 @@ impl Game {
                 shift,
                 secondary,
             } => {
-                let p = self.players.get_mut(&id).unwrap();
                 if self.paused {
                     return Err("paused");
                 }
-                if self.phase != "practice"
+                let active = self.simulation_active();
+                let p = self.players.get_mut(&id).unwrap();
+                if !active
                     || seq <= p.ack
                     || !angle.is_finite()
                     || !(0.0..=10000.).contains(&cursor)
@@ -1053,11 +1111,15 @@ impl Game {
         });
     }
     pub fn step(&mut self) {
-        if self.intermission() && self.players.values().any(|p| p.online) {
+        if self.paused || !self.players.values().any(|p| p.online) {
+            return;
+        }
+        let break_tick = self.intermission();
+        if break_tick && !self.live_decisions() {
             self.advance_intermission();
             return;
         }
-        if self.paused || self.phase != "practice" || !self.players.values().any(|p| p.online) {
+        if !self.simulation_active() {
             return;
         }
         self.tick += 1;
@@ -1143,7 +1205,7 @@ impl Game {
         if self.mode.campaign() || self.scenario.is_some() {
             self.split_mobs();
         }
-        if self.mode.campaign() {
+        if self.mode.campaign() && !break_tick {
             self.credit();
         }
         self.enemies.retain(|e| e.hp > 0.);
@@ -1168,7 +1230,9 @@ impl Game {
                 self.advance_mobs();
             }
         }
-        if self.mode.campaign() || self.scenario.as_ref().is_some_and(|s| !s.stationary) {
+        if !break_tick
+            && (self.mode.campaign() || self.scenario.as_ref().is_some_and(|s| !s.stationary))
+        {
             self.campaign_attacks();
         }
         if !self.field.dough.is_empty() {
@@ -1303,6 +1367,11 @@ impl Game {
             || self.players.values().all(|p| p.hp <= 0.)
         {
             self.phase = "lost";
+        } else if break_tick {
+            // Complete the entire last break tick before deploying the next
+            // wave. This avoids age-zero spawns, double advancing the clock,
+            // or immediately finishing the already-cleared wave again.
+            self.advance_intermission();
         } else if self.mode != Mode::Sandbox
             && ((!self.mode.campaign() && self.tick - self.wave_start >= LIMIT)
                 || (self.enemies.is_empty() && self.run.pending.is_empty()))
@@ -1316,6 +1385,26 @@ impl Game {
         json!({"op":"welcome","build":BUILD,"children":profiles::children(),"roster":campaign::roster(),"projects":serde_json::from_str::<BTreeMap<String,Value>>(include_str!("../data/projects.json")).unwrap().into_values().collect::<Vec<_>>(),"playable":self.playable(),"v":PROTOCOL,"id":id,"hz":HZ,"limit":LIMIT,"dev_max":DEV_MAX,"maps":maps(),"reach":combat::REACH,"revive":combat::REVIVE,
             "classes":CLASSES,"hp":HP,"card":{"id":CARD,"name":card.name,"effect":card.effect,
                 "rarity":card.rarity,"before":HP[0],"after":HP[0] as f64 + amount,"unit":unit}})
+    }
+    /// Explicit local LAN measurement; this does not serialize the battlefield
+    /// or personal identity. Journal rows are actual server events, not guesses.
+    pub fn telemetry_summary(&self, after_event: u64) -> (Value, u64) {
+        let teacher_events: Vec<_> = self
+            .journal
+            .events
+            .iter()
+            .filter(|e| e.id > after_event && e.kind.starts_with("teacher_"))
+            .collect();
+        (
+            json!({"session":self.session,"tick":self.tick,"wave":self.wave,"phase":self.phase,"mode":self.mode,"map":self.map_id,
+                "paused":self.paused,"online":self.players.values().filter(|p|p.online).count(),"enemies":self.enemies.len(),
+                "bullets":self.bullets.len(),"diagnostics":self.diagnostics,"bosses":self.boss_views(),"teacher_events":teacher_events,
+                "players":self.players.values().map(|p|json!({"slot":p.id,"class":p.class,"online":p.online,"hp":p.hp,
+                    "shield":p.protection.total_shield(),"wallet":p.wallet,"levels":p.levels})).collect::<Vec<_>>(),
+                "objectives":self.objectives.iter().map(|o|json!({"id":o.id,"kind":o.kind,"hp":o.hp,"shield":o.protection.total_shield()})).collect::<Vec<_>>()
+            }),
+            self.journal.seq,
+        )
     }
     /// Serialize borrowed entities once, then share the encoded packet between sockets.
     /// Keep simulation frequency independent of rendering and network load.
@@ -1370,7 +1459,8 @@ impl Game {
             diagnostics: Option<Diagnostics>,
             wave_start: u32,
             objectives: &'a [Objective],
-            enemies: &'a [Enemy],
+            enemies: Vec<EnemyView<'a>>,
+            bosses: Vec<BossView>,
             bullets: &'a [Bullet],
             #[serde(skip_serializing_if = "Vec::is_empty")]
             bursts: Vec<stream::Burst>,
@@ -1434,7 +1524,8 @@ impl Game {
                 diagnostics: self.diagnostics,
                 wave_start: self.wave_start,
                 objectives: &self.objectives,
-                enemies: &self.enemies,
+                enemies: self.enemies.iter().map(EnemyView::from).collect(),
+                bosses: self.boss_views(),
                 bullets,
                 bursts,
                 threats: &self.threats,

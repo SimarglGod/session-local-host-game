@@ -60,6 +60,8 @@ struct Hello {
     binary_full_shots: bool,
     #[serde(default)]
     binary_full_fronts: bool,
+    #[serde(default)]
+    binary_moving: bool,
     token: Option<String>,
 }
 #[derive(Deserialize)]
@@ -69,9 +71,148 @@ struct Envelope {
     command: Command,
 }
 
+// Local benchmark samples are accepted only in the instrumented host mode.
+// No names, chat, addresses, tokens, browser agents, or arbitrary text.
+#[derive(Deserialize, serde::Serialize)]
+#[serde(deny_unknown_fields)]
+struct BenchRow {
+    session: u32,
+    tick: u32,
+    seconds: f64,
+    fps: u32,
+    low1: u32,
+    bytes_per_second: u64,
+    frame_count: u32,
+    frame_over50: u32,
+    frame_times_us: Vec<u32>,
+    frame_p95: Option<f64>,
+    frame_p99: Option<f64>,
+    frame_max: Option<f64>,
+    render_p95: Option<f64>,
+    decode_p95: Option<f64>,
+    restore_p95: Option<f64>,
+    heap: Option<u64>,
+    queue: u64,
+    visible: bool,
+    online: u32,
+    online_min: u32,
+    phase: String,
+    paused: bool,
+    continuous: bool,
+    width: u32,
+    height: u32,
+    fps_limit: u32,
+    quality: String,
+    renderer: String,
+}
+impl BenchRow {
+    fn valid(&self) -> bool {
+        self.seconds > 0.25
+            && self.seconds < 120.
+            && self.online <= 8
+            && self.online_min <= self.online
+            && matches!(
+                self.phase.as_str(),
+                "practice" | "shop" | "countdown" | "vote" | "reward" | "won" | "lost"
+            )
+            && self.width <= 16384
+            && self.height <= 16384
+            && matches!(self.quality.as_str(), "high" | "medium" | "low")
+            && matches!(self.renderer.as_str(), "webgl2" | "canvas2d")
+            && self.frame_over50 <= self.frame_count
+            && self.frame_times_us.len() <= 120
+            && self.frame_times_us.len() <= self.frame_count as usize
+            && self.frame_times_us.iter().all(|&v| v <= 120_000_000)
+    }
+}
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct BenchEnvelope {
+    bench: BenchRow,
+}
+struct LocalTelemetry {
+    tx: std::sync::mpsc::SyncSender<Value>,
+    missed: u64,
+    session: u32,
+    last_event: u64,
+    last_levels: HashMap<u32, Value>,
+}
+impl LocalTelemetry {
+    fn open() -> Option<Self> {
+        let dir = std::env::var_os("SESSION_TELEMETRY_DIR")?;
+        let path = std::path::PathBuf::from(dir).join("live-bench.jsonl");
+        let file = match std::fs::OpenOptions::new()
+            .create_new(true)
+            .write(true)
+            .open(&path)
+        {
+            Ok(f) => f,
+            Err(err) => {
+                eprintln!("Local telemetry unavailable: {err}");
+                return None;
+            }
+        };
+        let (tx, rx) = std::sync::mpsc::sync_channel::<Value>(256);
+        std::thread::spawn(move || {
+            use std::io::Write;
+            let mut out = std::io::BufWriter::new(file);
+            while let Ok(row) = rx.recv() {
+                if serde_json::to_writer(&mut out, &row).is_err()
+                    || out.write_all(b"\n").is_err()
+                    || out.flush().is_err()
+                {
+                    eprintln!("Local telemetry write failed");
+                    break;
+                }
+            }
+        });
+        Some(Self {
+            tx,
+            missed: 0,
+            session: 0,
+            last_event: 0,
+            last_levels: HashMap::new(),
+        })
+    }
+    fn record(&mut self, row: Value) {
+        if self.tx.try_send(row).is_err() {
+            self.missed += 1;
+        }
+    }
+    fn server(&mut self, game: &Game) {
+        if self.session != game.session {
+            self.session = game.session;
+            self.last_event = 0;
+            self.last_levels.clear();
+        }
+        let (mut row, last) = game.telemetry_summary(self.last_event);
+        self.last_event = last;
+        if let Some(players) = row["players"].as_array_mut() {
+            for p in players {
+                if let Some(slot) = p["slot"].as_u64().map(|n| n as u32) {
+                    if self.last_levels.get(&slot) == Some(&p["levels"]) {
+                        p.as_object_mut().unwrap().remove("levels");
+                    } else {
+                        self.last_levels.insert(slot, p["levels"].clone());
+                    }
+                }
+            }
+        }
+        self.record(
+            json!({"source":"server","time_ms":unix_ms(),"dropped":self.missed,"sample":row}),
+        );
+    }
+}
+fn unix_ms() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_millis() as u64
+}
 enum Request {
     Join(
         Option<String>,
+        bool,
         bool,
         bool,
         bool,
@@ -81,12 +222,14 @@ enum Request {
         oneshot::Sender<Result<(u32, Value, Snapshots)>>,
     ),
     Act(u32, Envelope, oneshot::Sender<Result<()>>),
+    Bench(u32, BenchRow),
     Report(u32, u32, oneshot::Sender<Result<Value>>),
     Leave(u32),
 }
 
 struct Room {
     game: Game,
+    telemetry: Option<LocalTelemetry>,
     next_id: u32,
     tokens: HashMap<String, u32>,
     offline: HashMap<u32, Instant>,
@@ -97,12 +240,14 @@ struct Room {
     legacy_aftershocks: std::collections::HashSet<u32>,
     legacy_full_shots: std::collections::HashSet<u32>,
     legacy_full_fronts: std::collections::HashSet<u32>,
+    legacy_moving: std::collections::HashSet<u32>,
     delivered: HashMap<u32, Option<Arc<AtomicU64>>>,
 }
 impl Room {
     fn new() -> Self {
         Self {
             game: Game::default(),
+            telemetry: LocalTelemetry::open(),
             tokens: HashMap::new(),
             offline: HashMap::new(),
             next_id: 0,
@@ -113,13 +258,14 @@ impl Room {
             legacy_aftershocks: Default::default(),
             legacy_full_shots: Default::default(),
             legacy_full_fronts: Default::default(),
+            legacy_moving: Default::default(),
             delivered: HashMap::new(),
         }
     }
 
     #[cfg(test)]
     fn connect(&mut self, token: Option<String>) -> Result<(u32, Value, Snapshots)> {
-        self.connect_with_formats(token, false, false, false, false, false, None)
+        self.connect_with_formats(token, false, false, false, false, false, false, None)
     }
 
     fn connect_with_formats(
@@ -130,6 +276,7 @@ impl Room {
         binary_aftershocks: bool,
         binary_full_shots: bool,
         binary_full_fronts: bool,
+        binary_moving: bool,
         progress: Option<Arc<AtomicU64>>,
     ) -> Result<(u32, Value, Snapshots)> {
         let (token, id) = if let Some(token) = token {
@@ -151,6 +298,7 @@ impl Room {
         };
         let mut welcome = self.game.welcome(id);
         welcome["token"] = json!(token);
+        welcome["local_bench"] = json!(self.telemetry.is_some());
         if progress.is_some() && !front_tables {
             self.legacy_delta.insert(id);
         }
@@ -167,6 +315,9 @@ impl Room {
         }
         if !binary_full_fronts {
             self.legacy_full_fronts.insert(id);
+        }
+        if !binary_moving {
+            self.legacy_moving.insert(id);
         }
         self.delivered.insert(id, progress);
         self.publish();
@@ -185,6 +336,7 @@ impl Room {
         self.stream.binary_aftershocks = self.legacy_aftershocks.is_empty();
         self.stream.binary_full_shots = self.legacy_full_shots.is_empty();
         self.stream.binary_full_fronts = self.legacy_full_fronts.is_empty();
+        self.stream.binary_moving = self.legacy_moving.is_empty();
         self.snapshots
             .send_replace(self.stream.publish(&self.game, all));
     }
@@ -195,11 +347,15 @@ impl Room {
         self.legacy_aftershocks.remove(&id);
         self.legacy_full_shots.remove(&id);
         self.legacy_full_fronts.remove(&id);
+        self.legacy_moving.remove(&id);
         self.game.disconnect(id);
         self.offline.insert(id, Instant::now());
         self.publish();
     }
     fn cleanup(&mut self) {
+        if let Some(log) = &mut self.telemetry {
+            log.server(&self.game);
+        }
         let g = &mut self.game;
         let expired = |id: &u32| {
             self.offline
@@ -279,26 +435,34 @@ async fn simulate(mut rx: mpsc::Receiver<Request>) {
             _=clock.tick()=>{
                 steps=steps.wrapping_add(1);
                 if steps%HZ==0{room.cleanup();}
-                if room.game.intermission() && room.snapshots.receiver_count()>0{
+                if room.game.simulation_active() && room.snapshots.receiver_count()>0{
+                    let started=Instant::now();
+                    let phase=room.game.phase;
+                    room.game.step();
+                    let published=room.game.snapshot_due() || room.game.phase!=phase;
+                    if published{room.publish();}
+                    samples.record(&mut room.game,started.elapsed().as_micros()as u64,rx.len(),published);
+                }else if room.game.intermission() && !room.game.paused && room.snapshots.receiver_count()>0{
+                    // Explicit historical offline calibration only.
                     let phase=room.game.phase;
                     room.game.step();
                     if room.game.phase!=phase || room.game.run.left%16==0{room.publish();}
-                }else if room.game.phase=="practice" && !room.game.paused && room.snapshots.receiver_count()>0{
-                    let started=Instant::now();
-                    room.game.step();
-                    let published=room.game.snapshot_due() || room.game.phase!="practice";
-                    if published{room.publish();}
-                    samples.record(&mut room.game,started.elapsed().as_micros()as u64,rx.len(),published);
                 }
             }
             req=rx.recv()=>match req{
                 None=>break,
-                Some(Request::Join(token,front_tables,binary_front_rows,binary_aftershocks,binary_full_shots,binary_full_fronts,progress,tx))=>{
-                    let result=room.connect_with_formats(token,front_tables,binary_front_rows,binary_aftershocks,binary_full_shots,binary_full_fronts,progress);
+                Some(Request::Join(token,front_tables,binary_front_rows,binary_aftershocks,binary_full_shots,binary_full_fronts,binary_moving,progress,tx))=>{
+                    let result=room.connect_with_formats(token,front_tables,binary_front_rows,binary_aftershocks,binary_full_shots,binary_full_fronts,binary_moving,progress);
                     if let Err(Ok((id,_,_)))=tx.send(result){room.leave(id)}
                 }
                 Some(Request::Report(id,session,tx))=>{let _=tx.send(room.game.lab_report(id,session));}
                 Some(Request::Leave(id))=>room.leave(id),
+                Some(Request::Bench(id,sample))=>{
+                    if room.game.session==sample.session && room.game.players.get(&id).is_some_and(|p|p.online)
+                        && let Some(log)=&mut room.telemetry {
+                        log.record(json!({"source":"client","slot":id,"time_ms":unix_ms(),"sample":sample}));
+                    }
+                }
                 Some(Request::Act(id,envelope,tx))=>{
                     // F2 level edits can arrive in batches. The next regular
                     // snapshot includes all of them. A paused room needs a push.
@@ -345,6 +509,7 @@ async fn handle(mut ws: WebSocket, hub: Hub) {
             hello.binary_aftershocks,
             hello.binary_full_shots,
             hello.binary_full_fronts,
+            hello.binary_moving,
             progress.clone(),
             tx,
         ))
@@ -367,6 +532,8 @@ async fn handle(mut ws: WebSocket, hub: Hub) {
         let mut ping = interval(Duration::from_secs(5));
         let mut last_seen = Instant::now();
         let mut last_chat = None::<Instant>;
+        let mut last_bench = None::<Instant>;
+        let local_bench = welcome["local_bench"] == true;
         loop {
             tokio::select! {
                 _=ping.tick()=>{
@@ -390,6 +557,15 @@ async fn handle(mut ws: WebSocket, hub: Hub) {
                         Some(Ok(Message::Pong(_)|Message::Ping(_)))=>continue,
                         _=>break,
                     };
+                    if data.starts_with(b"{\"bench\":") {
+                        if local_bench && last_bench.is_none_or(|s|s.elapsed()>=Duration::from_millis(750))
+                            && let Ok(bench)=serde_json::from_slice::<BenchEnvelope>(&data)
+                            && bench.bench.valid() {
+                            last_bench=Some(Instant::now());
+                            let _=hub.try_send(Request::Bench(id,bench.bench));
+                        }
+                        continue;
+                    }
                     let Ok(env)=serde_json::from_slice::<Envelope>(&data)else{
                         if !error(&mut ws,"invalid_command").await{break}
                         continue

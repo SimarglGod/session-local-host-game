@@ -188,11 +188,16 @@ impl Game {
         }
         self.next += 1;
         self.journal.note_enemy(self.next, art);
+        let mut motion = campaign::Motion::default();
+        motion.born_tick = self.tick;
+        motion.born_pos = [x, y];
+        motion.teacher_phase = u8::from(art == "shizik");
+        motion.teacher_phase_tick = if art == "shizik" { self.tick } else { 0 };
         self.enemies.push(Enemy {
             spectral: false,
             signal: Default::default(),
             status: Default::default(),
-            motion: Default::default(),
+            motion,
             condition: Default::default(),
             id: self.next,
             boss: art == "shizik",
@@ -210,11 +215,12 @@ impl Game {
         });
         Ok(())
     }
-    pub(super) fn spawn_wave(&mut self) {
+    /// Retire completed-wave transient objects once, before a live break.
+    /// Newly cast abilities in the break are not retired again at the next
+    /// wave's entrance. Historical training keeps its original reset point.
+    pub(super) fn retire_wave_effects(&mut self) {
         self.field.new_wave();
         for p in self.players.values_mut() {
-            p.stats.last_chance = false;
-            p.aura_state.rescued = false;
             p.optics.lingering.clear();
             p.optics.bursts.clear();
             p.optics.main = None;
@@ -225,6 +231,20 @@ impl Game {
             p.physics.new_wave();
             p.computer.repeat.clear();
         }
+    }
+    fn reset_wave_passives(&mut self) {
+        for p in self.players.values_mut() {
+            p.stats.last_chance = false;
+            p.aura_state.rescued = false;
+        }
+    }
+    pub(super) fn spawn_wave_after_live_break(&mut self) {
+        self.reset_wave_passives();
+        self.plan_wave();
+    }
+    pub(super) fn spawn_wave(&mut self) {
+        self.retire_wave_effects();
+        self.reset_wave_passives();
         if self.mode.campaign() {
             self.plan_wave();
             return;

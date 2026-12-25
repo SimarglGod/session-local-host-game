@@ -6,6 +6,7 @@ const encoder=new TextEncoder(),decoder=new TextDecoder();
 let decoded=0,packed=0,received=0;
 let ws,config,state,me,seq=0,fire=false,altFire=false,angle=0,lastSent=0,bytes=0,frames=0;
 let reconnectTimer=0,hudDirty=false,lastGaugeFrame=0;
+const arenaPacer=new FramePacer(),gaugePacer=new FramePacer();
 // Roster slots survive disconnects; benchmark only observed online peers.
 let measuredOnlineMin=null,measuredSocketContinuous=false;
 function reconnect(socket,delay){
@@ -17,6 +18,7 @@ function reconnect(socket,delay){
   },delay);
 }
 const keys=new Set();
+const activePhase=s=>!!s&&['practice','shop','countdown','reward','vote'].includes(s.phase);
 let cursorPixels=0;
 const guide=[
   ['Огонь очередями','Антиспам','Рывок','R перезаряжает магазин'],
@@ -73,7 +75,7 @@ function connect(){
   socket.binaryType='arraybuffer';
   socket.onopen=()=>{
     if(ws!==socket)return;
-    send({v:8,delta:true,lz4:true,front_tables:true,shot_tables:true,shape_runs:true,binary_shots:true,binary_front_rows:true,binary_aftershocks:true,binary_full_shots:true,binary_full_fronts:true,token:sessionStorage.getItem('v2.token')});
+    send({v:8,delta:true,lz4:true,front_tables:true,shot_tables:true,shape_runs:true,binary_shots:true,binary_front_rows:true,binary_aftershocks:true,binary_full_shots:true,binary_full_fronts:true,binary_moving:true,token:sessionStorage.getItem('v2.token')});
   };
   socket.onclose=()=>{
     if(ws!==socket)return;
@@ -129,9 +131,9 @@ async function setup(packet,socket=null){
   if(config?.token!==packet.token || config?.id!==packet.id) measuredSession=null;
   config=packet;
   Lab.setup(packet);
-  document.title='Сессия · клиент 2.1.3 beta3 · сервер '+(packet.build||'архив');
+  document.title='Сессия · клиент 2.1.3 beta4 · сервер '+(packet.build||'архив');
   const badge=$('buildBadge');
-  if(badge){const match=packet.build==='2.1.3 • Бета 3';badge.textContent=match?'2.1.3 Б3':'Клиент Б3 / '+(packet.build||'архив');badge.title='Клиент 2.1.3 Бета 3 · сервер '+(packet.build||'архив');badge.style.color=match?'var(--sub)':'#ffb360';}
+  if(badge){const match=packet.build==='2.1.3 • Бета 4';badge.textContent=match?'2.1.3 Б4':'Клиент Б4 / '+(packet.build||'архив');badge.title='Клиент 2.1.3 Бета 4 · сервер '+(packet.build||'архив');badge.style.color=match?'var(--sub)':'#ffb360';}
   $('mapChoice').replaceChildren(...Object.entries(config.maps).map(([id,m])=>new Option(m.title,id)));
   status('');
   document.querySelectorAll('.duration').forEach(el=>el.textContent=packet.limit/packet.hz);
@@ -186,12 +188,6 @@ function lobby(){
   $('start').hidden=state.host!==me.id;
   $('start').disabled=!state.players.every(p=>p.online && p.ready);
 }
-function meter(id,label,health,max){
-  const el=$(id);
-  if(!el.children.length)el.innerHTML='<span></span><div></div>';
-  el.firstChild.textContent=label+' · '+Math.ceil(health)+' / '+max;
-  el.style.setProperty('--hp',health/max*100+'%');
-}
 function update(next){
   const applyAt=performance.now();
   const reset=next.session!==state?.session;
@@ -202,10 +198,11 @@ function update(next){
   me=state.players.find(p=>p.id===config.id);
   const online=next.players.filter(p=>p.online).length;
   const socketOpen=!replay&&ws?.readyState===WebSocket.OPEN&&!!me?.online;
-  if(reset||next.paused||next.phase!=='practice')clearInput();
+  if(reset||next.paused||!activePhase(next))clearInput();
   if(reset){
     seq=0;
     lastFrame=lastGaugeFrame=0;
+    arenaPacer.reset();gaugePacer.reset();
     // Discard the incomplete interval and frame timings across sockets.
     // Keep completed samples on a resume, even after the last combat tick.
     lastActive=0;
@@ -229,11 +226,12 @@ function update(next){
     measuredSocketContinuous=measuredSocketContinuous&&socketOpen;
   }
   Comms.receive(state,reset);seq=Math.max(seq,me.ack);
+  if(!replay)BattleHUD.observe(state,config);
   if(state.phase!=='lobby')Gauges.observe(state,me);
   if(reset||state.phase==='lobby'||me.id!==state.host||state.mode!=='sandbox'||state.phase!=='practice')$('sandbox').hidden=true;
-  const urgent=reset||phaseChanged||replay||state.phase!=='practice'||
+  const urgent=reset||phaseChanged||replay||!activePhase(state)||
     previous?.class!==me.class||!!(previous?.hp>0)!==!!(me.hp>0);
-  if(urgent&&!(me.hp>0&&state.phase==='practice'))$('gauges').hidden=true;
+  if(urgent&&!(me.hp>0&&activePhase(state)))$('gauges').hidden=true;
   hudDirty=true;
   cost.apply.push(performance.now()-applyAt);
   // Accept every authoritative packet immediately, including delta bases.
@@ -274,22 +272,16 @@ function paintHud(){
   $('money').title=state.run.projects.map(i=>config.projects[i].name).join('\n');
   $('time').textContent=series?'Волна '+state.wave+(state.mode==='campaign'?'/36':''):state.mode==='sandbox'?(me.id===state.host?'F2':'∞'):(state.mode==='drill'?state.wave+'/3 · ':'')+
     Math.ceil((config.limit-state.tick+state.wave_start)/config.hz)+' с';
-  const bosses=state.enemies.filter(e=>e.boss);
-  $('boss').textContent=bosses.length?bosses.map(e=>config.roster.find(t=>t.key===e.art).name+' '+Math.ceil(100*e.hp/e.max_hp)+'%').join(' · '):'Врагов '+(series?state.run.remaining:state.enemies.length);
+  const bosses=BattleHUD.bossesOf(state).filter(e=>e.hp>0);
+  $('boss').textContent=bosses.length?(bosses.length>1?'Преподаватели':'Преподаватель'):'Врагов '+(series?state.run.remaining:state.enemies.length);
   const lane=state.run.solo_lane;
   if(lane&&state.phase==='practice'&&!bosses.length){
     const side=lane.point?['из северной аудитории','из центральной аудитории','из южной аудитории'][lane.side]:lane.side===1?'справа (Б)':'слева (А)';
     const eta=Math.max(0,Math.ceil((lane.opens_at-state.tick)/config.hz));
     $('boss').textContent=eta?'Атака '+side+' через '+eta+' с':'Атака '+side+' · Врагов '+state.run.remaining;
   }
-  const targets=state.objectives.filter(o=>o.critical);
   $('minimap').title=state.objectives.map(o=>names[o.kind]+' '+Math.ceil(o.hp)+' / '+o.max_hp).join('\n');
-  const total=targets.reduce((hp,o)=>hp+o.hp,0);
-  const shield=targets[0].protection.shield;
-  const title=targets.length===1?'Разработчик'+(shield?' ◈ '+Math.ceil(shield):''):
-    targets.map((o,i)=>(i?'Б ':'А ')+Math.ceil(o.hp)+(o.protection.shield?' ◈ '+Math.ceil(o.protection.shield):'')).join('   ');
-  meter('developer',title,total,targets.reduce((sum,o)=>sum+o.max_hp,0));
-  meter('player',Scene.names[me.class]+(me.protection.shield?' ◈ '+Math.ceil(me.protection.shield):''),me.hp,me.max_hp);
+  BattleHUD.paint(state,config,me);
   const secs=until=>Math.ceil(Math.max(0,until-state.tick)/config.hz);
   const ability=(key,until)=>key+' '+(secs(until)||'✓');
   if(!$('sandbox').hidden)syncGrants();
@@ -327,7 +319,7 @@ function paintHud(){
   if(marked)$('hint').textContent+=' · '+marked;
   if(vulnerable)$('hint').textContent+=' · '+vulnerable;
   Gauges.setNotice($('hint').textContent);
-  if(me.gauges && me.hp>0 && state.phase==='practice'){
+  if(me.gauges && me.hp>0 && activePhase(state)){
     const alerts=[];
     if(me.kit.confirm>state.tick)alerts.push('Сервер отключит здания на 30 с. Ещё раз X для демонтажа');
     if(me.stats.tonic.until>state.tick)alerts.push('Препараты '+secs(me.stats.tonic.until)+' с');
@@ -340,7 +332,6 @@ function paintHud(){
   }
   drawSheet();
   const team=state.players.filter(p=>p.id!==me.id);
-  $('team').textContent=team.map(p=>Scene.names[p.class]+'   '+(!p.online?'Нет связи':p.dead?'Погиб':p.downed_until?'✚ '+secs(p.downed_until)+' с':Math.ceil(p.hp)+' HP'+(p.protection.shield>0?' · ◇ '+Math.ceil(p.protection.shield):''))).join('\n');
   const point=me.kit.preview;
   const target=point && state.field.units.filter(u=>u.owner===me.id && !u.until && Math.hypot(u.x-point[0],u.y-point[1])<=48)
     .sort((a,b)=>Math.hypot(a.x-point[0],a.y-point[1])-Math.hypot(b.x-point[0],b.y-point[1]))[0];
@@ -402,7 +393,7 @@ $('restart').onclick=()=>{if(confirm('Начать сессию заново д�
 $('back').onclick=()=>{if(confirm('Вернуть всю команду в лобби?'))command('lobby',{confirm:true});};
 function clearInput(){keys.clear();fire=false;altFire=false;}
 function input(shift=false,secondary=false,action=null){
-  if(replay || state?.phase!=='practice' || state.paused || !me?.online || ws?.readyState!==WebSocket.OPEN)return;
+  if(replay || !activePhase(state) || state.paused || !me?.online || ws?.readyState!==WebSocket.OPEN)return;
   const held=code=>Number(keys.has('Key'+code));
   command('input',{cursor:Math.min(10000,cursorPixels/Scene.scale),action,seq:++seq,dx:held('D')-held('A'),dy:held('S')-held('W'),angle,fire,reload:!!held('R'),interact:!!held('E'),shift,secondary:secondary||(me.class===7&&altFire)});
   lastSent=performance.now();
@@ -421,14 +412,14 @@ window.addEventListener('keydown',e=>{
     e.preventDefault();if(!e.repeat){$('sandbox').hidden=!$('sandbox').hidden;syncGrants();}return;
   }
   if(e.target.closest?.('input,textarea'))return;
-  if(e.code==='Tab' && state?.phase==='practice')e.preventDefault();
-  if(!e.repeat && state?.phase==='practice' && !state.paused){
+  if(e.code==='Tab' && activePhase(state)){e.preventDefault();if(!e.repeat){keys.add('Tab');drawSheet();}return;}
+  if(!e.repeat && activePhase(state) && !state.paused){
     const code=Comms.action(e.code);keys.add(code);
     const build=me.class===5;
     input(code.startsWith('Shift'),false,code==='KeyQ'?(build?'profile':'cycle'):code==='KeyX'?'remove':code==='KeyV'?(build?'cycle':'profile'):null);
   }
 });
-window.addEventListener('keyup',e=>{keys.delete(Comms.action(e.code));input();});
+window.addEventListener('keyup',e=>{keys.delete(Comms.action(e.code));if(e.code==='Tab'&&state&&me)drawSheet();input();});
 function aim(e){cursorPixels=Math.hypot(e.clientX-innerWidth/2,e.clientY-innerHeight/2);angle=Math.atan2(e.clientY-innerHeight/2,e.clientX-innerWidth/2);}
 window.addEventListener('pointermove',aim);
 window.addEventListener('contextmenu',e=>{if(e.target===G.render.canvas)e.preventDefault();});
@@ -468,13 +459,13 @@ function draw(t){
   flushHud();
   // The chosen FPS limit applies to both canvases. Gauges still interpolate
   // from real arrivals and game time, rather than advancing by paint count.
-  if(!lastGaugeFrame||t-lastGaugeFrame>=Scene.frameInterval){
+  if(gaugePacer.due(t,Scene.frameInterval)){
     const before=performance.now();
     Gauges.paint(t,state,me,config?.hz,ws?.readyState===WebSocket.OPEN&&!replay);
-    if(state?.phase==='practice')cost.gauges.push(performance.now()-before);
+    if(activePhase(state))cost.gauges.push(performance.now()-before);
     lastGaugeFrame=t;
   }
-  if(state && state.phase!=='lobby' && t-lastFrame>=Scene.frameInterval){
+  if(state && state.phase!=='lobby' && arenaPacer.due(t,Scene.frameInterval)){
     const paintAt=performance.now();
     Scene.paint(config,state,me);
     cost.render.push(performance.now()-paintAt);
@@ -498,6 +489,7 @@ setInterval(()=>{
     const queue=ws?.bufferedAmount||0;
     const heap=performance.memory?.usedJSHeapSize??null;
     const objects=state.field.units.length+state.field.drones.length+state.field.fronts.length+state.field.echoes.length;
+    const frameTimesUs=benchmark&&config.local_bench?cost.frame.slice(0,120).map(n=>Math.max(0,Math.round(n*1000))):[];
     const ms=Object.fromEntries(Object.entries(cost).map(([k,v])=>[k,distribution(v)]));
     const onlinePlayers=state.players.filter(p=>p.online).length;
     const socketOpen=!replay&&ws?.readyState===WebSocket.OPEN&&!!me?.online;
@@ -509,6 +501,16 @@ setInterval(()=>{
     if(benchmark){
       benchLog.push(historySeconds.at(-1));
       if(benchLog.length>9000)benchLog.shift();
+      // Opt-in local host backup: bounded numeric sample, not chat or identity.
+      // Shift+F3 remains the full independent export on each client.
+      if(config.local_bench&&socketOpen&&queue<8192){
+        send({bench:{session:state.session,tick:state.tick,seconds,fps:Math.max(0,rate),low1:Math.max(0,low),
+          bytes_per_second:traffic,frame_count:ms.frame?.count||0,frame_over50:ms.frame?.over50||0,frame_times_us:frameTimesUs,
+          frame_p95:ms.frame?.p95??null,frame_p99:ms.frame?.p99??null,frame_max:ms.frame?.max??null,
+          render_p95:ms.render?.p95??null,decode_p95:ms.decode?.p95??null,restore_p95:ms.restore?.p95??null,
+          heap,queue,visible:!document.hidden,online:onlinePlayers,online_min:Math.min(measuredOnlineMin??onlinePlayers,onlinePlayers),phase:state.phase,paused:state.paused,continuous:measuredSocketContinuous&&socketOpen,
+          width:innerWidth,height:innerHeight,fps_limit:Number($('fpsLimit').value)||0,quality:$('quality').value,renderer:G.render.mode}});
+      }
     }
     if(historySeconds.length>120)historySeconds.shift();
     $('stats').textContent=G.render.mode+' · '+rate+' FPS · 1% low '+low+'\n'+config.hz+' Гц · тик '+state.tick+

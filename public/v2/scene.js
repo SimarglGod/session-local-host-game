@@ -4,6 +4,32 @@ const Scene = (() => {
   const colors = ['#fa6469','#5c9aff','#c490fe','#f8db62','#ff934b','#ff88be','#52dbc7','#66df8d'];
   const names = ['Спамер','Автокомплит','Контекст','Оркестратор','Компилятор','Деплойер','Пушер','Патчер'];
   const monsters = [];
+  const enemyArt = new Map();
+  const familyInk=['#82dd9a','#ffbf86','#a2b5ff','#d5a3ff','#f9e27a','#8dccff','#6ee9f3','#ffae77','#ff9db0'];
+  const phaseInk=['#e3e9f7','#ffd38e','#ff9fb5','#ffecaa'];
+  const gateRoles=['swarm','ranged','special','elite','siege','support','boss','child'];
+  const heavyGateRoles=new Set(['elite','siege','support','special']);
+  // Only adjacent authoritative snapshots can produce a movement trail.
+  // Reconnects, new sessions, replay seeks and teleports never invent one.
+  let priorEnemyFrame=null, enemyMotion=new Map();
+  function trackMotion(s,hz){
+    if(priorEnemyFrame?.source===s)return;
+    const previous=priorEnemyFrame;
+    const dt=previous&&s.session===previous.session?s.tick-previous.tick:0;
+    const usable=dt>0&&dt<=hz*.35;
+    const positions=new Map(), motion=new Map();
+    for(const e of s.enemies){
+      positions.set(e.id,e);
+      if(!usable)continue;
+      const old=previous.positions.get(e.id);
+      if(!old)continue;
+      const dx=e.x-old.x,dy=e.y-old.y,d=Math.hypot(dx,dy),speed=d*hz/dt;
+      // Do not stretch a trail between teleported / newly corrected bodies.
+      if(speed>=80&&speed<=900&&d<=Math.max(24,e.r*1.8))
+        motion.set(e.id,{angle:Math.atan2(dy,dx),dx:dx/d,dy:dy/d,speed});
+    }
+    priorEnemyFrame={source:s,positions,session:s.session,tick:s.tick};enemyMotion=motion;
+  }
   const randomCues={random_spread:['#ffd17f',1],random_aimed:['#ff8b79',2],
     random_ring:['#cab1ff',3],random_burst:['#ff9cde',4]};
   const regalia=['#7bdfdc','#ffba7d','#93b3ff','#ce9dfa','#f7e15e','#ff8aaf','#51deff','#ff934b','#f4e3ca'];
@@ -20,10 +46,11 @@ const Scene = (() => {
     zoom=Math.min(1.55,Math.max(0.55,zoom*Math.exp(-0.001*e.deltaY)));
   },{passive:false});
   function overview(map,s,me,w,h){
-    const k=Math.min(348/map.w,238/map.h);
-    mini.clearRect(0,0,360,250);
+    const mw=mini.canvas.width,mh=mini.canvas.height;
+    const k=Math.min((mw-12)/map.w,(mh-12)/map.h);
+    mini.clearRect(0,0,mw,mh);
     mini.save();
-    mini.translate((360-map.w*k)/2,(250-map.h*k)/2);
+    mini.translate((mw-map.w*k)/2,(mh-map.h*k)/2);
     mini.fillStyle='#575e68';mini.fillRect(0,0,map.w*k,map.h*k);
     const tile=map.cell*k;
     mini.fillStyle='#24282f';
@@ -31,7 +58,25 @@ const Scene = (() => {
     function dot(obj,r,color){
       mini.fillStyle=color;mini.beginPath();mini.arc(obj.x*k,obj.y*k,r,0,Math.PI*2);mini.fill();
     }
-    for(const e of s.enemies)dot(e,e.boss?7:4,'#ff746f');
+    // Batch ordinary blips. At very high density, small squares keep all
+    // occupied map locations visible without thousands of per-dot paths.
+    mini.fillStyle='#ff746f';
+    if(s.enemies.length>400){
+      for(const e of s.enemies)if(!e.boss)mini.fillRect(e.x*k-1.5,e.y*k-1.5,3,3);
+    }else{
+      mini.beginPath();
+      for(const e of s.enemies)if(!e.boss){
+        const x=e.x*k,y=e.y*k;mini.moveTo(x+3.4,y);mini.arc(x,y,3.4,0,Math.PI*2);
+      }
+      mini.fill();
+    }
+    // Boss diamonds are visible above the red crowd even at map-scale.
+    mini.fillStyle='#ffcb86';mini.strokeStyle='#fff4d0';mini.lineWidth=1.5;
+    for(const e of s.enemies)if(e.boss){
+      const x=e.x*k,y=e.y*k,r=8;mini.beginPath();
+      mini.moveTo(x,y-r);mini.lineTo(x+r,y);mini.lineTo(x,y+r);mini.lineTo(x-r,y);mini.closePath();
+      mini.fill();mini.stroke();
+    }
     for(const o of s.objectives)dot(o,o.critical?10:7,o.hp<=0?'#222':o.critical?'#6cbaff':'#8cddcb');
     if(s.run.solo_lane&&s.phase==='practice'){
       const point=s.run.solo_lane.point;
@@ -51,7 +96,7 @@ const Scene = (() => {
     localStorage.setItem('v2.quality',quality.value);
     localStorage.setItem('v2.sceneScale',sceneScale.value);
     localStorage.setItem('v2.fpsLimit',fpsLimit.value);
-    frameInterval=Number(fpsLimit.value)?1000/Number(fpsLimit.value)-0.25:quality.value==='low'?32:15;
+    frameInterval=Number(fpsLimit.value)?1000/Number(fpsLimit.value):quality.value==='low'?32:15;
     R.renderScale = Number(sceneScale.value)||{high:1,medium:0.9,low:0.7}[quality.value];
     R.resize();
   }
@@ -90,6 +135,85 @@ const Scene = (() => {
       }
     });
   }
+  // Monochrome role marks are baked once into the same sprite atlas.
+  // Spawn rings and faint chassis marks use shape as well as family color:
+  // they remain differentiable when color isn't, and require no DOM particles.
+  function roleGlyph(role){
+    A.add('enemyGate_'+role,64,64,c=>{
+      c.translate(32,32);c.strokeStyle='#fff';c.fillStyle='#fff';
+      c.lineWidth=3.5;c.lineJoin='round';c.lineCap='round';
+      const path=(pts,close=false)=>{
+        c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));
+        if(close)c.closePath();c.stroke();
+      };
+      const repeat=(n,fn)=>{
+        for(let i=0;i<n;i++){c.save();c.rotate(i*2*Math.PI/n);fn();c.restore();}
+      };
+      if(role==='swarm'){
+        // Three inward chevrons, like a fast-moving pack.
+        repeat(3,()=>path([[-10,-26],[0,-16],[10,-26]]));
+      }else if(role==='ranged'){
+        repeat(4,()=>{path([[-8,-27],[8,-27]]);path([[0,-24],[0,-17]]);});
+      }else if(role==='support'){
+        // Four plus signs, distinct from a crosshair.
+        repeat(4,()=>{path([[-6,-23],[6,-23]]);path([[0,-29],[0,-17]]);});
+      }else if(role==='elite'){
+        path([[0,-30],[30,0],[0,30],[-30,0]],true);
+        repeat(4,()=>path([[-6,-22],[0,-26],[6,-22]]));
+      }else if(role==='siege'){
+        repeat(4,()=>{path([[-15,-27],[-27,-27],[-27,-15]]);path([[-20,-20],[-14,-14]]);});
+      }else if(role==='special'){
+        repeat(4,()=>{c.beginPath();c.arc(0,0,26,-Math.PI*.62,-Math.PI*.38);c.stroke();
+          path([[0,-27],[6,-21],[0,-17]]);});
+      }else if(role==='boss'){
+        repeat(8,()=>path([[-7,-24],[0,-31],[7,-24]]));
+      }else{
+        repeat(4,()=>path([[-5,-24],[5,-24]]));
+      }
+    });
+  }
+  const enemyProfile=e=>enemyArt.get(e.art)||{index:0,role:e.boss?'boss':'child',ink:familyInk[0],family:0};
+  function inView(x,y,margin,w,h){
+    return x+margin>=camera[0]&&x-margin<=camera[0]+w&&y+margin>=camera[1]&&y-margin<=camera[1]+h;
+  }
+  function spawnCue(e,s,hz,w,h,dense,low,clusters){
+    if(!Number.isFinite(e.spawn_tick))return;
+    const lifetime=hz*(e.boss?1.45:0.78);
+    const age=(s.tick-e.spawn_tick)/lifetime;
+    if(age<0||age>=1)return;
+    const [x,y]=e.spawn_pos||[e.x,e.y],r=e.r;
+    if(!inView(x,y,r*3+32,w,h))return;
+    const profile=enemyProfile(e),ink=e.boss?regalia[profile.family]:profile.ink;
+    // Many simultaneous arrivals share a marked gate. Blend their
+    // decoration down without dropping a single real body or arrival.
+    const group=!e.boss&&clusters?clusters.get(Math.floor(x/96)+'/'+Math.floor(y/96))||1:1;
+    const fade=(1-age)/Math.sqrt(group);
+    const gateRadius=r*(1.3+1.2*age)+9;
+    // This is an arrival signature, not a danger radius: open geometric
+    // glyphs, soft family-colored bloom, and no hostile-area fill.
+    if(!dense&&!low||e.boss)sprite('glow',x,y,gateRadius*2.4,ink,0.5*fade);
+    sprite('enemyGate_'+profile.role,x,y,gateRadius*2,ink,0.88*fade,age*.55);
+    if(e.boss||!dense&&!low)sprite('auraEdge',x,y,gateRadius*2.18,ink,0.63*fade);
+  }
+  function teacherPhaseCue(e,boss,s,hz,accent){
+    const phase=Math.min(4,Math.max(1,boss?.phase||1));
+    // Phase pips are not tied to HP estimates or a private client clock.
+    // The actual phase is serialized alongside each teacher's current HP.
+    if(boss){
+      for(let i=0;i<phase;i++){
+        const a=-Math.PI/2+(i-(phase-1)/2)*.18,r=e.r*1.52;
+        R.spr(A.sprites.white,e.x+Math.cos(a)*r,e.y+Math.sin(a)*r,
+          12+e.r*.035,5,a+Math.PI/2,R.col(phaseInk[phase-1]),0.98,0);
+      }
+    }
+    if(!Number.isFinite(boss?.phase_tick)||phase===1)return;
+    const progress=(s.tick-boss.phase_tick)/(hz*1.12);
+    if(progress<0||progress>=1)return;
+    const f=1-progress,ink=phaseInk[phase-1];
+    sprite('glow',e.x,e.y,e.r*4.1,accent,0.38*f);
+    sprite('enemyGate_boss',e.x,e.y,e.r*(2.65+1.75*progress),ink,0.94*f,progress);
+    sprite('ring',e.x,e.y,e.r*(2.6+2.4*progress),ink,0.85*f);
+  }
   async function init(config){
     if (art) return art;
     A.init();
@@ -112,10 +236,18 @@ const Scene = (() => {
     agentBadge('superAgent','legend');agentBadge('scaledAgent','scaled');
     agentBadge('eliteAgent','elite');agentBadge('guardAgent','guard');
     config.classes.forEach((key,i)=>A.pl(i,names[i],colors[i]));
-    config.roster.forEach(({key,fam,role,boss},i)=>{monsters.push(key);A.et(i,key,fam,role,boss)});
+    gateRoles.forEach(roleGlyph);
+    config.roster.forEach(({key,fam,role,boss},i)=>{
+      monsters.push(key);enemyArt.set(key,{index:i,role,ink:familyInk[fam%familyInk.length],family:fam});
+      A.et(i,key,fam,role,boss);
+    });
     A.pk(0,'missile','#8bd2ff','');
     A.pk(1,'syringe','#74f5a8','');
-    for(const key of config.children||[]){A.et(monsters.length,key,0,'child',false);monsters.push(key);}
+    for(const key of config.children||[]){
+      if(enemyArt.has(key))continue;
+      enemyArt.set(key,{index:monsters.length,role:'child',ink:familyInk[0],family:0});
+      A.et(monsters.length,key,0,'child',false);monsters.push(key);
+    }
     art=A.loadArt({cls:config.classes.map(key=>[key]),et:monsters.map((key,i)=>[i,key]),pk:[['missile',0,0,'#8bd2ff'],['syringe',0,0,'#74f5a8']]})
       .then(()=>{loaded=true});
     return art;
@@ -535,7 +667,8 @@ const Scene = (() => {
   function paint(config,s,me){
     if (!loaded || !me) return;
     const low=quality.value==='low',high=quality.value==='high';
-    const map=config.map;
+    const map=config.map,hz=config.hz;
+    trackMotion(s,hz);
     scale=Math.min(innerWidth/1050,innerHeight/860)*0.94*zoom;
     const w=innerWidth/scale,h=innerHeight/scale;
     overview(map,s,me,w,h);
@@ -616,7 +749,39 @@ const Scene = (() => {
       for(const a of [angle-half,angle+half])
         segment(x,y,x+length*Math.cos(a),y+length*Math.sin(a),4,'#ffb29c',0.86*fade);
     }
-    for(const e of s.enemies){
+    // Render all on-screen bodies and critical cues, even with thousands
+    // of active enemies. Off-screen chassis/status quads do not enter the
+    // WebGL batch (nor Canvas2D); the minimap still marks their positions.
+    const visible=s.enemies.filter(e=>inView(e.x,e.y,e.r*(e.boss?3.4:1.85)+64,w,h));
+    const dense=visible.length>160;
+    const bossState=new Map((s.bosses||[]).map(b=>[b.id,b]));
+    const birthClusters=dense?new Map():null;
+    if(birthClusters)for(const e of s.enemies){
+      if(e.boss||!Number.isFinite(e.spawn_tick)||s.tick-e.spawn_tick>=hz*.78||s.tick<e.spawn_tick)continue;
+      const [x,y]=e.spawn_pos||[e.x,e.y];
+      if(!inView(x,y,e.r*3+32,w,h))continue;
+      const cell=Math.floor(x/96)+'/'+Math.floor(y/96);
+      birthClusters.set(cell,(birthClusters.get(cell)||0)+1);
+    }
+    for(const e of s.enemies)spawnCue(e,s,hz,w,h,dense,low,birthClusters);
+    for(const e of visible){
+      const profile=enemyProfile(e),motion=enemyMotion.get(e.id);
+      if(!e.boss){
+        // Fine role silhouette behind the actual body; no rotating or
+        // scaling the collision footprint. Keep the cheap shape at low
+        // settings, and reserve continuous flourishes for readable crowds.
+        const alpha=dense ? .26 : profile.role==='swarm' ? .29 : .43;
+        // In a packed wave, preserve distinctive heavy/support frames but
+        // let the authored ordinary body glyphs speak for themselves.
+        // Every fresh arrival still gets its role-specific gate.
+        if(!dense||heavyGateRoles.has(profile.role))
+          sprite('enemyGate_'+profile.role,e.x,e.y,e.r*2.6+5,profile.ink,alpha);
+        if(motion&&!dense&&!low){
+          const len=Math.min(e.r*.85+12,8+motion.speed*.045);
+          R.spr(A.sprites.line,e.x-motion.dx*(e.r+len*.3),e.y-motion.dy*(e.r+len*.3),
+            len,Math.max(6,e.r*.5),motion.angle,R.col(profile.ink),0.38,0);
+        }
+      }
       if(s.field.controlled[e.id])sprite('ring',e.x,e.y,e.r*2.7,'#4eafff');
       const plasma=s.field.plasma?.[e.id];
       if(plasma)R.number(String(plasma),e.x-e.r-14,e.y-8,20,R.col('#80eaff'),1);
@@ -629,10 +794,11 @@ const Scene = (() => {
         const preparing=s.threats.some(t=>t.source===e.id && s.tick<t.active);
         const casting=s.threats.some(t=>t.source===e.id && s.tick>=t.active && s.tick<t.fade);
         if(preparing||casting)sprite('glow',e.x,e.y,e.r*3.1,casting?'#ff4054':'#ffb34e',0.55);
-        const school=monsters.indexOf(e.art),accent=regalia[school];
+        const school=profile.family,accent=regalia[school];
+        const teacher=bossState.get(e.id);teacherPhaseCue(e,teacher,s,hz,accent);
         const orbit=preparing?1.31+Math.sin(s.tick*0.15)*0.08:1.23;
         const count=[3,8,4,6,12,5,10,24,9][school];
-        const spin=s.tick/config.hz*(preparing?1.9:0.65)*(school%2?-1:1);
+        const spin=s.tick/hz*(preparing?1.9:0.65)*(school%2?-1:1);
         sprite('ring',e.x,e.y,e.r*2.36,accent);
         const point=i=>{
           const a=spin+i*Math.PI*2/count;
@@ -648,9 +814,14 @@ const Scene = (() => {
         }
       }
       if(e.spectral)sprite('ring',e.x,e.y,e.r*2.9,'#c7a6ff',0.82);
-      sprite('et'+monsters.indexOf(e.art),e.x,e.y,e.r*2.25,e.spectral?'#e1bee7':undefined,e.spectral?0.68:1);
-      rect(e.x-e.r,e.y+e.r+12,e.r*2,4,'#191a1f');
-      rect(e.x-e.r,e.y+e.r+12,e.r*2*e.hp/e.max_hp,4,boss?'#cfabff':'#fa787c');
+      sprite('et'+profile.index,e.x,e.y,e.r*2.25,e.spectral?'#e1bee7':undefined,e.spectral?0.68:1);
+      // At swarm density, a full red bar repeated under every undamaged
+      // body adds no information and hides the bodies behind it. Keep
+      // every injured bar, boss bar, and independent shield/heat marker.
+      if(!dense||boss||e.hp<e.max_hp){
+        rect(e.x-e.r,e.y+e.r+12,e.r*2,4,'#191a1f');
+        rect(e.x-e.r,e.y+e.r+12,e.r*2*e.hp/e.max_hp,4,boss?'#cfabff':'#fa787c');
+      }
       if(e.protection.shield>0){
         sprite('ring',e.x,e.y,e.r*2.7,'#76e3ff',0.85);
         rect(e.x-e.r,e.y+e.r+6,e.r*2*Math.min(1,e.protection.shield/(e.art==='resistor'?26:60)),4,'#76e3ff');
@@ -747,6 +918,18 @@ const Scene = (() => {
       }
     }
     for(const ev of s.events){
+      if(ev.kind==='teacher_defeat'){
+        // Gold shards and two rings signal a real defeat distinct from a
+        // harmful blast. Coordinates and event tick are authoritative.
+        const age=(s.tick-ev.tick)/(hz*.5);
+        if(age>=0&&age<1&&inView(ev.x,ev.y,220,w,h)){
+          const f=1-age,r=55+age*145;
+          sprite('glow',ev.x,ev.y,r*2.7,'#ffe1a0',0.62*f);
+          sprite('enemyGate_boss',ev.x,ev.y,r*2,'#fff0bd',0.8*f,age);
+          sprite('ring',ev.x,ev.y,r*2,'#fff4ca',0.9*f);
+        }
+        continue;
+      }
       const progress=(s.tick-ev.tick)/(config.hz*0.45);
       if(progress<0.7 && ev.kind==='blast'){
         sprite('ring',ev.x,ev.y,ev.amount*128/61,'#ffb375',0.7-progress);

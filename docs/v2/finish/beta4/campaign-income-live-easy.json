@@ -1,0 +1,134 @@
+{
+  "build": "2.1.3 • Бета 4",
+  "serverSha256": "1c68564418314dea5341c03a8d5d082bb3fdb6decc692af345662e9bceebe51b",
+  "map": "campus",
+  "mode": "campaign",
+  "difficulty": 0,
+  "party": 1,
+  "class": "context",
+  "income": [
+    {
+      "wave": 1,
+      "tick": 256,
+      "credited": 9,
+      "wallet": 9,
+      "remaining": 5
+    },
+    {
+      "wave": 1,
+      "tick": 480,
+      "credited": 28,
+      "wallet": 28,
+      "remaining": 6
+    },
+    {
+      "wave": 1,
+      "tick": 928,
+      "credited": 47,
+      "wallet": 47,
+      "remaining": 6
+    },
+    {
+      "wave": 2,
+      "tick": 1670,
+      "credited": 19,
+      "wallet": 76,
+      "remaining": 7
+    },
+    {
+      "wave": 2,
+      "tick": 1688,
+      "credited": 28,
+      "wallet": 85,
+      "remaining": 7
+    },
+    {
+      "wave": 2,
+      "tick": 1852,
+      "credited": 47,
+      "wallet": 104,
+      "remaining": 7
+    },
+    {
+      "wave": 2,
+      "tick": 2016,
+      "credited": 66,
+      "wallet": 123,
+      "remaining": 6
+    },
+    {
+      "wave": 2,
+      "tick": 2420,
+      "credited": 85,
+      "wallet": 142,
+      "remaining": 6
+    },
+    {
+      "wave": 2,
+      "tick": 2438,
+      "credited": 95,
+      "wallet": 152,
+      "remaining": 4
+    },
+    {
+      "wave": 2,
+      "tick": 2566,
+      "credited": 114,
+      "wallet": 171,
+      "remaining": 4
+    }
+  ],
+  "breaks": [
+    {
+      "wave": 1,
+      "before": {
+        "tick": 1222,
+        "x": 1580.4838,
+        "y": 1559.9995,
+        "wallet": 57,
+        "credited": 57
+      },
+      "after": {
+        "tick": 1248,
+        "x": 1619.8588,
+        "y": 1559.9995,
+        "wallet": 57,
+        "primary_until": 1444
+      }
+    },
+    {
+      "wave": 2,
+      "before": {
+        "tick": 2588,
+        "x": 2329.044,
+        "y": 1560,
+        "wallet": 171,
+        "credited": 114
+      },
+      "after": {
+        "tick": 2692,
+        "x": 2368.419,
+        "y": 1560,
+        "wallet": 171,
+        "primary_until": 2888
+      }
+    }
+  ],
+  "bought": {
+    "wave": 2,
+    "id": 147,
+    "choices": [
+      "context.shop.019",
+      "common.shop.041",
+      "common.shop.033"
+    ],
+    "walletBefore": 171,
+    "walletAfter": 21,
+    "chosen": {
+      "wave": 3,
+      "tick": 2887,
+      "wallet": 21,
+      "level": 1
+    }
+  }
+}

@@ -20,7 +20,11 @@ with ZipFile(args.output, "w", ZIP_DEFLATED, compresslevel=9) as bundle:
     bundle.write(ROOT / "docs/v2/finish/PLAYTEST_HANDOFF.md", "PLAYTEST_HANDOFF.txt")
     bundle.write(ROOT / "tools/measure_v2.ps1", "measure.ps1")
     bundle.write(ROOT / "tools/review_v2.ps1", "review-playtest.ps1")
-    bundle.writestr("start.bat", '@echo off\r\ncd /d "%~dp0"\r\necho Open http://127.0.0.1:8088/v2/?v=b3 in your browser.\r\nsession-server.exe\r\nif errorlevel 1 pause\r\n')
+    bundle.write(ROOT / "tools/start_lan_v2.ps1", "start-lan.ps1")
+    launcher = '@echo off\r\ncd /d "%~dp0"\r\npowershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File "%~dp0start-lan.ps1"\r\nif errorlevel 1 pause\r\n'
+    bundle.writestr("start.bat", launcher)
+    bundle.writestr("start-lan.bat", launcher)
+    bundle.writestr("start-local.bat", '@echo off\r\ncd /d "%~dp0"\r\necho Open http://127.0.0.1:8088/v2/?v=b4 in your browser.\r\nsession-server.exe\r\nif errorlevel 1 pause\r\n')
     for path in paths:
         bundle.write(path, path.relative_to(ROOT).as_posix())
 with ZipFile(args.output) as bundle:

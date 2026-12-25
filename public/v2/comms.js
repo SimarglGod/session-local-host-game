@@ -66,7 +66,7 @@ const Comms=(()=>{
     if(e.code==='Escape'&&!replay&&!document.querySelector('dialog[open]')&&!by('display').open&&by('pause').hidden){
       clearInput();input();by('display').open=true;return true;
     }
-    if(action(e.code)==='KeyH'&&!e.repeat&&state?.phase==='practice'){
+    if(action(e.code)==='KeyH'&&!e.repeat&&activePhase(state)){
       command('talk',{body:'',help:true});return true;
     }
     if(!e.repeat&&!e.target.matches('select')&&selectProgressionKey(e.code)){e.preventDefault();return true;}

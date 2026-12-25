@@ -121,6 +121,13 @@ pub(super) struct Brain {
     variance: Variance,
 }
 impl Brain {
+    #[cfg(test)]
+    pub(super) fn parent_id(&self) -> u32 {
+        self.parent
+    }
+    pub(super) fn initialize_spawn(&mut self, now: u32) {
+        self.born = now;
+    }
     pub(super) fn parasite_factor(&self, now: u32) -> f32 {
         1. - self
             .parasite_weak
@@ -225,6 +232,53 @@ fn recursion(art: &str) -> bool {
 }
 
 type Spawn = (&'static str, u32, [f32; 2], usize);
+
+/// Immutable start-of-tick positions retain exactly the original target
+/// ordering, but nearby queries don't scan every army unit for each support.
+#[derive(Default)]
+struct PositionIndex {
+    buckets: std::collections::HashMap<(i32, i32), Vec<usize>>,
+}
+impl PositionIndex {
+    const CELL: f32 = 200.;
+    fn new(points: impl Iterator<Item = [f32; 2]>) -> Self {
+        let mut this = Self::default();
+        for (i, [x, y]) in points.enumerate() {
+            this.buckets
+                .entry((
+                    (x / Self::CELL).floor() as i32,
+                    (y / Self::CELL).floor() as i32,
+                ))
+                .or_default()
+                .push(i);
+        }
+        this
+    }
+    fn insert(&mut self, i: usize, [x, y]: [f32; 2]) {
+        self.buckets
+            .entry((
+                (x / Self::CELL).floor() as i32,
+                (y / Self::CELL).floor() as i32,
+            ))
+            .or_default()
+            .push(i);
+    }
+    fn within(&self, [x, y]: [f32; 2], radius: f32) -> impl Iterator<Item = usize> + '_ {
+        let xs =
+            ((x - radius) / Self::CELL).floor() as i32..=((x + radius) / Self::CELL).floor() as i32;
+        let ys =
+            ((y - radius) / Self::CELL).floor() as i32..=((y + radius) / Self::CELL).floor() as i32;
+        ys.flat_map(move |cy| {
+            xs.clone()
+                .flat_map(move |cx| self.buckets.get(&(cx, cy)).into_iter().flatten().copied())
+        })
+    }
+    fn ordered(&self, pos: [f32; 2], radius: f32) -> Vec<usize> {
+        let mut ids: Vec<_> = self.within(pos, radius).collect();
+        ids.sort_unstable();
+        ids
+    }
+}
 fn child_position(
     map: &Map,
     [x, y]: [f32; 2],
@@ -333,6 +387,8 @@ impl Game {
                 self.next += 1;
                 let hp = self.mob_hp(t.hp) * health;
                 let mut motion = campaign::Motion::default();
+                motion.born_tick = self.tick;
+                motion.born_pos = [x, y];
                 motion.brain.parent = parent;
                 motion.brain.teacher = teacher;
                 motion.brain.born = self.tick;
@@ -352,7 +408,12 @@ impl Game {
                     hp,
                     max_hp: hp,
                     r,
-                    speed: t.spd * 0.72,
+                    speed: t.spd
+                        * if self.beta4_combat() {
+                            0.90 + 0.025 * ((self.wave - 1) / 4).min(12) as f32
+                        } else {
+                            0.72
+                        },
                     weight: 0,
                     boss: false,
                     elite: false,
@@ -451,6 +512,22 @@ impl Game {
             .filter(|e| e.boss && e.hp <= 0.)
             .map(|e| e.id)
             .collect();
+        if self.beta4_combat() {
+            for e in self.enemies.iter().filter(|e| gone.contains(&e.id)) {
+                let i = campaign::roster()[..9]
+                    .iter()
+                    .position(|p| p.key == e.art)
+                    .unwrap();
+                self.journal.record(
+                    self.tick,
+                    "teacher_defeat",
+                    e.id,
+                    i as u32,
+                    [e.x, e.y],
+                    e.motion.teacher_phase.max(1) as f32,
+                );
+            }
+        }
         if !gone.is_empty() {
             for e in &mut self.enemies {
                 if e.motion.brain.teacher != 0 && gone.contains(&e.motion.brain.teacher) {
@@ -523,10 +600,21 @@ impl Game {
         }
         self.children_scaled(births);
     }
-    fn start_enemy_links(&mut self, source: u32, power: f32) {
-        let Some(e) = self.enemies.iter().find(|e| e.id == source && e.hp > 0.) else {
+    fn start_enemy_links(
+        &mut self,
+        source: u32,
+        power: f32,
+        positions: &mut PositionIndex,
+        active: &mut BTreeSet<(u32, u32)>,
+    ) {
+        let Ok(i) = self.enemies.binary_search_by_key(&source, |e| e.id) else {
             return;
         };
+        let e = &self.enemies[i];
+        if e.hp <= 0. {
+            return;
+        }
+        let pair = |a: u32, b: u32| (a.min(b), a.max(b));
         let t = &profiles()[e.art];
         let origin = [e.x, e.y];
         let kind = match e.art {
@@ -543,17 +631,21 @@ impl Game {
             LinkKind::ForeignKey => t.n("rad", 520.),
             LinkKind::Ramus => t.n("rad", 340.),
         };
-        let available = self.enemies.iter().filter_map(|o| {
-            let d2 = (o.x - origin[0]).powi(2) + (o.y - origin[1]).powi(2);
-            (o.id != source
-                && o.hp > 0.
-                && o.signal.until <= self.tick
-                && !self.field.controlled.contains_key(&o.id)
-                && d2 <= radius * radius
-                && (kind != LinkKind::ForeignKey || !o.boss)
-                && (kind != LinkKind::Ramus || matches!(o.art, "ramus" | "ramus_pair")))
-            .then_some((o.id, d2))
-        });
+        let available = positions
+            .ordered(origin, radius)
+            .into_iter()
+            .filter_map(|i| {
+                let o = &self.enemies[i];
+                let d2 = (o.x - origin[0]).powi(2) + (o.y - origin[1]).powi(2);
+                (o.id != source
+                    && o.hp > 0.
+                    && o.signal.until <= self.tick
+                    && !self.field.controlled.contains_key(&o.id)
+                    && d2 <= radius * radius
+                    && (kind != LinkKind::ForeignKey || !o.boss)
+                    && (kind != LinkKind::Ramus || matches!(o.art, "ramus" | "ramus_pair")))
+                .then_some((o.id, d2))
+            });
         let mut targets: Vec<_> = if kind == LinkKind::Electric {
             available
                 .min_by(|a, b| a.1.total_cmp(&b.1).then(a.0.cmp(&b.0)))
@@ -567,13 +659,7 @@ impl Game {
                 1
             };
             available
-                .filter(|&(id, _)| {
-                    !self.field.enemy_links.iter().any(|l| {
-                        l.until > self.tick
-                            && ((l.source == source && l.target == id)
-                                || (l.target == source && l.source == id))
-                    })
-                })
+                .filter(|&(id, _)| !active.contains(&pair(source, id)))
                 .take(max)
                 .map(|(id, _)| id)
                 .collect()
@@ -582,9 +668,9 @@ impl Game {
             let child = if graph_root {
                 Some("graphnode")
             } else if may_duplicate {
-                let local = self
-                    .enemies
-                    .iter()
+                let local = positions
+                    .within(origin, 700.)
+                    .map(|i| &self.enemies[i])
                     .filter(|o| {
                         o.art == "ramus_pair"
                             && o.hp > 0.
@@ -600,6 +686,10 @@ impl Game {
                 let count = self.enemies.len();
                 self.children(vec![(art, source, origin, 1)]);
                 if self.enemies.len() > count {
+                    for i in count..self.enemies.len() {
+                        let child = &self.enemies[i];
+                        positions.insert(i, [child.x, child.y]);
+                    }
                     targets.push(self.enemies.last().unwrap().id);
                 }
             }
@@ -627,6 +717,9 @@ impl Game {
             ),
         };
         let period = f64::from(interval) * f64::from(HZ);
+        for &target in &targets {
+            active.insert(pair(source, target));
+        }
         self.field
             .enemy_links
             .extend(targets.into_iter().map(|target| EnemyLink {
@@ -744,6 +837,12 @@ impl Game {
     pub(super) fn act_mobs(&mut self) {
         let now = self.tick;
         let scale = self.intensity();
+        let live = self.beta4_combat();
+        let campaign_rate = if live {
+            0.12 + 0.025 * ((self.wave - 1) / 4).min(12) as f32
+        } else {
+            0.
+        };
         let mut zones = vec![];
         let mut following_zones = vec![];
         let mut observer_zones = vec![];
@@ -804,6 +903,7 @@ impl Game {
         } else {
             Vec::new()
         };
+        let mate_grid = PositionIndex::new(mates.iter().copied());
         let dsp_mates =
             if self.enemies.iter().any(|e| {
                 e.hp > 0. && matches!(e.art, "amplifier" | "parasite" | "admin" | "scheduler")
@@ -816,6 +916,41 @@ impl Game {
             } else {
                 Vec::new()
             };
+        let dsp_grid = PositionIndex::new(dsp_mates.iter().map(|v| v.1));
+        let dsp_ids: std::collections::HashMap<_, _> = dsp_mates
+            .iter()
+            .enumerate()
+            .map(|(i, v)| (v.0, i))
+            .collect();
+        // These three support profiles previously could remain at the gate
+        // indefinitely (a firewall even had zero nominal speed). Reposition
+        // toward an active frontline, but keep their defensive/escort roles.
+        // New target queries are staggered; no repeated full roster search per tick.
+        let frontline = if live
+            && self.enemies.iter().any(|e| {
+                e.hp > 0.
+                    && matches!(e.art, "scheduler" | "admin" | "nfirewall")
+                    && now >= e.motion.brain.mate_at
+            }) {
+            self.enemies
+                .iter()
+                .filter(|e| {
+                    e.hp > 0.
+                        && !e.boss
+                        && e.role != "support"
+                        && e.speed > 0.
+                        && now >= e.signal.until
+                        && !matches!(
+                            e.art,
+                            "graphnode" | "matrixelem" | "dspmodule" | "dspsignal"
+                        )
+                })
+                .map(|e| [e.x, e.y])
+                .collect::<Vec<_>>()
+        } else {
+            Vec::new()
+        };
+        let frontline_grid = PositionIndex::new(frontline.iter().copied());
         let mut modules: Vec<_> = dsp_mates
             .iter()
             .filter(|v| v.2 == "dspmodule")
@@ -841,6 +976,18 @@ impl Game {
         let mut dhcp_pulses = Vec::new();
         let mut link_casts = Vec::new();
         let forced = self.scenario.as_ref().is_some_and(|s| s.attack.is_some());
+        // Only the solid deployed walls can stop movement. Hundreds of
+        // support/charge/link lines are unrelated and must not be scanned
+        // by every hostile body every tick. This pass only appends such cues;
+        // the indices of actual walls stay valid until the next cleanup.
+        let walls: Vec<_> = self
+            .field
+            .lines
+            .iter()
+            .enumerate()
+            .filter(|(_, l)| l.kind == "wall")
+            .map(|(i, _)| i)
+            .collect();
         for e in self.enemies.iter_mut().filter(|e| !e.boss && e.hp > 0.) {
             let Some(t) = profiles().get(e.art) else {
                 continue;
@@ -883,7 +1030,8 @@ impl Game {
             b.homework.retain(|v| v.until > now);
             b.parasite_weak.retain(|v| v.1 > now);
             let rate = b.homework.iter().map(|v| v.rate).fold(0., f32::max);
-            let faster = |period: u32| ((period as f32 / (1. + rate)).ceil() as u32).max(1);
+            let faster =
+                |period: u32| ((period as f32 / (1. + rate + campaign_rate)).ceil() as u32).max(1);
             if e.art == "much" && b.dough_at == 0 {
                 b.dough_at = now + ticks(t.n("dough_cd", 2.1));
             }
@@ -1281,8 +1429,9 @@ impl Game {
                     t.n("attach_r", 330.)
                 };
                 let nearest = || {
-                    dsp_mates
-                        .iter()
+                    dsp_grid
+                        .within(pos, radius)
+                        .map(|i| &dsp_mates[i])
                         .filter(|v| v.0 != e.id && distance(v.1[0], v.1[1]) <= radius)
                         .min_by(|a, c| {
                             distance(a.1[0], a.1[1])
@@ -1291,9 +1440,9 @@ impl Game {
                         })
                 };
                 if e.art == "parasite" {
-                    let host = dsp_mates
-                        .iter()
-                        .find(|v| v.0 == b.parasite_host)
+                    let host = dsp_ids
+                        .get(&b.parasite_host)
+                        .map(|&i| &dsp_mates[i])
                         .or_else(nearest);
                     let new_id = host.map_or(0, |v| v.0);
                     if new_id != b.parasite_host {
@@ -1321,6 +1470,25 @@ impl Game {
                 } else if let Some(mate) = nearest() {
                     dsp_target = Some((mate.1, t.n("mate_keep", 260.)));
                 }
+            }
+            if live && matches!(e.art, "scheduler" | "admin" | "nfirewall") {
+                if now >= b.mate_at {
+                    b.mate_at = now + HZ / 2 + e.id % 11;
+                    b.mate = frontline_grid
+                        .within(pos, 680.)
+                        .filter(|&i| distance(frontline[i][0], frontline[i][1]) <= 680.)
+                        .min_by(|&a, &c| {
+                            distance(frontline[a][0], frontline[a][1])
+                                .total_cmp(&distance(frontline[c][0], frontline[c][1]))
+                                .then(a.cmp(&c))
+                        })
+                        .map(|i| frontline[i]);
+                    if b.mate.is_some() {
+                        b.detour = false;
+                    }
+                }
+                let keep = if e.art == "nfirewall" { 135. } else { 205. };
+                dsp_target = b.mate.map(|point| (point, keep));
             }
             if e.art == "dspmodule" {
                 dsp_target = module_parents.get(&b.parent).map(|&point| (point, 70.));
@@ -1458,7 +1626,9 @@ impl Game {
             if e.art == "techz" && now < b.tech_cool {
                 stride *= 0.7;
             }
-            if e.art == "singularity" && (d <= t.n("approach", 300.) || !has_focus) {
+            if e.art == "singularity"
+                && (d <= t.n("approach", 300.) && (!live || has_focus) || !live && !has_focus)
+            {
                 stride = 0.;
             }
             let attached =
@@ -1509,6 +1679,9 @@ impl Game {
                 {
                     if d < near {
                         angle += TAU / 2.;
+                    } else if live && b.pulse == 0 {
+                        angle += side * TAU / 4.;
+                        stride *= 0.35;
                     } else {
                         stride = 0.;
                     }
@@ -1524,7 +1697,14 @@ impl Game {
             } else if matches!(e.art, "admin" | "scheduler")
                 || e.art == "parasite" && !attached_parasite
             {
-                if d < keep {
+                if live && matches!(e.art, "admin" | "scheduler") {
+                    // Without a living frontline do not wait alone outside
+                    // the fight. Close to the player, then fight from cover.
+                    if has_focus && d < 210. {
+                        angle += side * TAU / 4.;
+                        stride *= 0.45;
+                    }
+                } else if d < keep {
                     angle += TAU / 2.;
                 } else if matches!(e.art, "admin" | "scheduler") {
                     stride = 0.;
@@ -1533,7 +1713,12 @@ impl Game {
                 if d < near {
                     angle += TAU / 2.;
                 } else if d <= far && !b.detour {
-                    stride = 0.;
+                    if live && has_focus && !matches!(e.art, "matrix" | "graph" | "observer") {
+                        angle += side * TAU / 4.;
+                        stride *= 0.35;
+                    } else {
+                        stride = 0.;
+                    }
                 }
             } else if matches!(e.art, "elecnode" | "dbfkey") {
                 if d < keep {
@@ -1567,7 +1752,9 @@ impl Game {
                     stride = stride.min(range * HZ as f32);
                     (angle, range)
                 } else {
-                    stride = 0.;
+                    if !live {
+                        stride = 0.;
+                    }
                     (aim, d)
                 }
             } else if e.art == "homework" {
@@ -1575,7 +1762,8 @@ impl Game {
                     b.mate_at = now + ticks(0.3);
                     let mut best = 700.;
                     b.mate = None;
-                    for &[mx, my] in &mates {
+                    for i in mate_grid.ordered(pos, 700.) {
+                        let [mx, my] = mates[i];
                         let range = distance(mx, my);
                         if range < best {
                             let heading = (my - e.y).atan2(mx - e.x);
@@ -2576,8 +2764,10 @@ impl Game {
                     )),
                     "scheduler" => {
                         let radius = t.n("rad", 300.);
-                        let mut candidates: Vec<_> = dsp_mates
-                            .iter()
+                        let mut candidates: Vec<_> = dsp_grid
+                            .ordered(pos, radius)
+                            .into_iter()
+                            .map(|i| &dsp_mates[i])
                             .filter(|v| v.0 != e.id && distance(v.1[0], v.1[1]) <= radius)
                             .map(|v| v.0)
                             .collect();
@@ -2978,8 +3168,9 @@ impl Game {
                 }
             }
             if !ghost
-                && let Some(wall) = self.field.lines.iter().find_map(|l| {
-                    if l.kind != "wall" || contact(l.start, l.end, [nx, ny], e.r + 12.).is_none() {
+                && let Some(wall) = walls.iter().find_map(|&i| {
+                    let l = &self.field.lines[i];
+                    if contact(l.start, l.end, [nx, ny], e.r + 12.).is_none() {
                         return None;
                     }
                     l.wall_owner(&self.field.units, [e.x, e.y])
@@ -3039,14 +3230,23 @@ impl Game {
                 }
             }
         }
+        let support_grid =
+            if dhcp_pulses.is_empty() && homework_pulses.is_empty() && module_pulses.is_empty() {
+                PositionIndex::default()
+            } else {
+                PositionIndex::new(self.enemies.iter().map(|e| [e.x, e.y]))
+            };
         for (source, [x, y], radius, duration, power, haste, resist) in dhcp_pulses {
-            for e in self.enemies.iter_mut().filter(|e| {
-                e.id != source
-                    && e.hp > 0.
-                    && !e.boss
-                    && now >= e.signal.until
-                    && (e.x - x).hypot(e.y - y) <= radius
-            }) {
+            for i in support_grid.within([x, y], radius) {
+                let e = &mut self.enemies[i];
+                if e.id == source
+                    || e.hp <= 0.
+                    || e.boss
+                    || now < e.signal.until
+                    || (e.x - x).hypot(e.y - y) > radius
+                {
+                    continue;
+                }
                 let b = &mut e.motion.brain;
                 b.network_buff = now + duration;
                 b.network_power = power;
@@ -3089,17 +3289,42 @@ impl Game {
                 });
             }
         }
+        // Remove previous recipients of each pulsing aura, including allies
+        // now outside its radius. Index the old links once rather than scan
+        // the whole army (and every aura per actor) again for each source.
+        let mut old_recipients = BTreeMap::<u32, Vec<usize>>::new();
+        if !homework_pulses.is_empty() {
+            let sources: BTreeSet<u32> = homework_pulses.iter().map(|v| v.0).collect();
+            for (i, e) in self.enemies.iter().enumerate() {
+                for b in &e.motion.brain.homework {
+                    if sources.contains(&b.source) {
+                        old_recipients.entry(b.source).or_default().push(i);
+                    }
+                }
+            }
+        }
         for (source, [x, y], radius, duration, power, haste, rate) in homework_pulses {
             let mut shown = 0;
-            for recipient in &mut self.enemies {
+            if let Some(indices) = old_recipients.remove(&source) {
+                for i in indices {
+                    self.enemies[i]
+                        .motion
+                        .brain
+                        .homework
+                        .retain(|b| b.source != source);
+                }
+            }
+            for i in support_grid.ordered([x, y], radius) {
+                let recipient = &mut self.enemies[i];
                 let links = &mut recipient.motion.brain.homework;
-                links.retain(|link| link.source != source);
                 if recipient.id != source
                     && recipient.hp > 0.
                     && !recipient.boss
                     && now >= recipient.signal.until
                     && (recipient.x - x).hypot(recipient.y - y) <= radius
                 {
+                    // Handles a duplicate source pulse in one tick identically.
+                    links.retain(|link| link.source != source);
                     links.push(HomeworkBuff {
                         source,
                         until: now + duration,
@@ -3143,10 +3368,13 @@ impl Game {
             }
         }
         let module = &profiles()["dspmodule"];
+        let radius = module.n("rad", 240.);
         for (source, [x, y]) in module_pulses {
-            for e in self.enemies.iter_mut().filter(|e| {
-                e.id != source && e.hp > 0. && (e.x - x).hypot(e.y - y) <= module.n("rad", 240.)
-            }) {
+            for i in support_grid.within([x, y], radius) {
+                let e = &mut self.enemies[i];
+                if e.id == source || e.hp <= 0. || (e.x - x).hypot(e.y - y) > radius {
+                    continue;
+                }
                 let (cap, rate) = if e.boss {
                     (module.n("boss_cap", 300.), module.n("boss_rate", 26.))
                 } else {
@@ -3259,8 +3487,18 @@ impl Game {
         }
         self.children(calls);
         self.children_scaled(divisions);
-        for (source, damage) in link_casts {
-            self.start_enemy_links(source, damage);
+        if !link_casts.is_empty() {
+            let mut positions = PositionIndex::new(self.enemies.iter().map(|e| [e.x, e.y]));
+            let mut active: BTreeSet<_> = self
+                .field
+                .enemy_links
+                .iter()
+                .filter(|l| l.until > now)
+                .map(|l| (l.source.min(l.target), l.source.max(l.target)))
+                .collect();
+            for (source, damage) in link_casts {
+                self.start_enemy_links(source, damage, &mut positions, &mut active);
+            }
         }
         if !self.field.enemy_links.is_empty() {
             self.advance_enemy_links();

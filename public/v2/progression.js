@@ -14,7 +14,7 @@ function setDesk(page,back=null){
 function toggleRewards(){
   if(!deskAvailable())return false;
   if(deskPage==='reward'){
-    const back=deskReturn==='shop'&&state.phase==='shop'?'shop':deskReturn==='vote'&&state.run.ballot.length?'vote':null;
+    const back=deskReturn==='shop'?'shop':deskReturn==='vote'?'vote':null;
     setDesk(back);
   }else{
     setDesk('reward',deskPage);
@@ -47,32 +47,33 @@ function drawProgression(){
   toolbar.hidden=false;
   const canShop=phase==='shop',canVote=run.ballot.length>0;
   const offer=me.offer,paid=offer&&(offer.source==='shop'||offer.source==null&&phase==='shop');
-  const entering=deskSession!==state.session||deskPhase!==phase||deskWave!==wave;
-  if(entering){
-    deskReturn=null;
-    // Market opens once per actual break, never steals input again after collapse.
-    // The final reward has no subsequent combat, so display it on arrival.
-    if(canShop)deskPage=paid?'reward':'shop';
-    else if(phase==='reward')deskPage='reward';
-    else if(phase==='vote')deskPage='vote';
-    else if(deskPage==='shop'||phase==='practice')deskPage=null;
-  }else if(paid&&deskOffer!==offer.id){
+  const first=deskSession!==state.session;
+  const enteringShop=canShop&&(first||deskPhase!=='shop'||deskWave!==wave);
+  if(first){deskPage=null;deskReturn=null;}
+  // Market opens once at the start of a break, only if no other page is
+  // selected. All tabs remain visible and an opened tab survives wave changes.
+  if(paid&&(first||deskOffer!==offer.id)&&canShop&&deskPage==='shop'){
     deskPage='reward';deskReturn='shop';
+  }else if(enteringShop&&!deskPage){
+    deskPage=paid?'reward':'shop';
+  }else if(phase==='reward'&&!deskPage&&offer){
+    deskPage='reward';
   }else if(canShop&&deskPage==='reward'&&deskOffer!=null&&!offer){
     deskPage='shop';deskReturn=null;
   }
   deskSession=state.session;deskPhase=phase;deskWave=wave;deskOffer=offer?.id??null;
-  if(deskPage==='shop'&&!canShop||deskPage==='vote'&&!canVote)deskPage=deskReturn=null;
   const rewardButton=$('reward-button'),shopButton=$('shop-button'),voteButton=$('vote-button');
   const label=(el,text)=>{if(el.textContent!==text)el.textContent=text;};
   const badge=offer?1+(offer.queued||0):0;
   label(rewardButton,Comms.hints('[C]')+' '+(offer?.source==='boss'?'Легенда':'Таланты')+(badge?' · '+badge:''));
   rewardButton.title=Comms.hints('C — открыть/свернуть улучшения');
   rewardButton.classList.toggle('available',badge>0);
-  shopButton.hidden=!canShop;
-  label(shopButton,me.confirmed?'Магазин · готов':'Магазин');
-  voteButton.hidden=!canVote;
-  label(voteButton,me.vote!=null?'Голос ✓':'Проект '+Math.ceil((run.vote_left??run.left)/config.hz)+'с');
+  shopButton.hidden=voteButton.hidden=false;
+  shopButton.title=canShop?'Магазин открыт. Покупки и переводы доступны.':'Магазин доступен для просмотра. Покупки только в перерыве.';
+  shopButton.classList.toggle('available',canShop&&!me.confirmed);
+  label(shopButton,paid?'Магазин · 1 ждёт':canShop&&!me.confirmed?'Магазин · открыт':'Магазин');
+  voteButton.classList.toggle('available',canVote&&me.vote==null);
+  label(voteButton,canVote?(me.vote!=null?'Голос ✓':'Проекты · '+Math.ceil((run.vote_left??run.left)/config.hz)+'с'):'Проекты');
   for(const [button,page] of [[rewardButton,'reward'],[shopButton,'shop'],[voteButton,'vote']]){
     const expanded=String(deskPage===page);
     if(button.getAttribute('aria-expanded')!==expanded)button.setAttribute('aria-expanded',expanded);
@@ -82,30 +83,46 @@ function drawProgression(){
   label(short,(phase==='countdown'?'Волна '+(wave+1)+' · ':'Перерыв · ')+Math.ceil(run.left/config.hz)+' с');
   panel.hidden=!deskPage;
   if(panel.hidden){lastDesk='';return;}
+  const previousPage=panel.dataset.page;
   panel.dataset.page=deskPage;
   panel.classList.toggle('legend-mode',deskPage==='reward'&&offer?.source==='boss');
   const voteWave=run.vote_wave||wave;
   const left=deskPage==='vote'?(run.vote_left??run.left):deskPage==='reward'&&offer?.expires_at&&phase!=='reward'?
     Math.max(0,offer.expires_at-state.tick):run.left;
-  const suffix=(deskPage==='vote'&&run.vote_wave||deskPage==='reward'&&offer?.expires_at&&phase!=='reward')&&phase!=='practice'?' с боя':' с';
-  label($('seconds'),left?Math.ceil(left/config.hz)+suffix:'');
-  $('seconds').title=deskPage==='shop'?'До следующей волны':'До автоматического решения';
+  label($('seconds'),
+    deskPage==='shop'&&!canShop?'Закрыт для покупок':paid&&deskPage==='reward'?'Без срока':left?Math.ceil(left/config.hz)+' с':'');
+  $('seconds').title=deskPage==='shop'?'Покупки только в межволновой перерыв':'До автоматического решения';
   label($('round'),deskPage==='vote'?'Волна '+voteWave+' · проект':
     deskPage==='reward'&&offer?'Волна '+(offer.wave||wave)+' · выбор':'Этап '+Math.ceil(wave/4)+' · Волна '+wave);
   label($('purse'),me.wallet+' ₽');
   // Currency and the active timer tick while the player is aiming. They
   // update only their text: never replace an active card or its info toggle
   // when unrelated enemies are killed or another player gets ready.
-  const relevant=deskPage==='reward'?[offer?.id,offer?.queued]:
+  const relevant=deskPage==='reward'?[offer?.id,offer?.queued,!offer?me.levels:null]:
     deskPage==='vote'?[voteWave,run.ballot,run.projects,players.map(p=>[p.vote,p.online])]:
-    [offer?.id,me.wallet,me.last_tx,me.confirmed,run.projects,players.map(p=>[p.id,p.class,p.online])];
+    [offer?.id,me.last_tx,me.confirmed,run.projects,players.map(p=>[p.id,p.class,p.online])];
   const key=JSON.stringify([state.session,wave,phase,deskPage,...relevant]);
-  if(key===lastDesk)return;
+  const refreshShop=()=>{
+    if(deskPage!=='shop')return;
+    const blocked=!canShop||!!offer||me.confirmed;
+    for(const b of $('decisions').querySelectorAll('button[data-price]')){
+      const cost=Number(b.dataset.cost);
+      b.disabled=blocked||cost>me.wallet;
+      b.title=!canShop?'Покупки доступны только в перерыве':offer?'Сначала выберите награду':
+        me.confirmed?'Вы уже готовы к бою':cost>me.wallet?'Не хватает '+(cost-me.wallet)+' ₽':'Купить пакет';
+    }
+    if($('focus'))$('focus').disabled=blocked;
+    if($('to'))$('to').disabled=blocked;
+    if($('amount')){$('amount').disabled=blocked;$('amount').max=me.wallet;}
+    if($('transfer'))$('transfer').disabled=blocked;
+  };
+  if(key===lastDesk){refreshShop();return;}
   lastDesk=key;
-  const decisions=$('decisions'),actions=$('actions');
+  const decisions=$('decisions'),actions=$('actions'),scroll=previousPage===deskPage?panel.scrollTop:0;
   const focus=$('focus')?.value||'any',amount=$('amount')?.value||'50',to=$('to')?.value;
   const openDetails=new Set(Array.from(decisions.querySelectorAll('details[open]'),el=>el.dataset.choice));
   decisions.replaceChildren();actions.replaceChildren();actions.classList.remove('shop-actions');
+  requestAnimationFrame(()=>{if(key===lastDesk)panel.scrollTop=scroll;});
   const title=(head,body)=>{$('breakTitle').textContent=head;$('subtitle').textContent=body;};
   const node=(type,label)=>{const n=document.createElement(type);n.textContent=label;return n};
   const button=(label,fn)=>{const n=node('button',label);n.onclick=fn;return n};
@@ -154,14 +171,19 @@ function drawProgression(){
   };
   if(deskPage==='reward'){
     if(!offer){
-      title('Улучшения','Нет доступных наград. Следующий выбор появится после волны или покупки.');
+      const acquired=config.playable.filter(t=>me.levels[t.id]);
+      title('Таланты','Свободных наград пока нет. Следующий выбор появится после волны или покупки.'+(acquired.length?' Уже получено: '+acquired.length+'.':''));
+      for(const data of acquired){
+        const b=card(data,(data.scope==='common'?'Общий':Scene.names[me.class]),'ур. '+me.levels[data.id],()=>{});
+        b.disabled=true;b.classList.add('read-only');
+      }
       return;
     }
     const {id,choices}=offer;
     const source=offer.source||(phase==='shop'?'shop':wave%4===0?'boss':'wave');
     panel.classList.toggle('legend-mode',source==='boss');
     title(source==='shop'?'Куплено':source==='boss'?'Легендарный талант':'Улучшение',
-      Comms.hints('1–5 — выбрать · C — свернуть.')+(offer.queued?' В очереди ещё '+offer.queued+'.':'')+' ⓘ — описание.');
+      Comms.hints('1–5 — выбрать · C — свернуть.')+(source==='shop'?' Купленный выбор сохранится до вашего решения.':'')+(offer.queued?' В очереди ещё '+offer.queued+'.':'')+' ⓘ — описание.');
     const labels={C:'Обычный',U:'Необычный',R:'Редкий',E:'Эпический',L:'Легендарный'};
     for(const [index,key] of choices.entries()){
       const data=config.playable.find(t=>t.id===key),level=me.levels[key]||0;
@@ -187,7 +209,15 @@ function drawProgression(){
     }
   }else if(deskPage==='vote'){
     const online=players.filter(p=>p.online);
-    title('Проект команды','1–3 — голосовать · бой продолжается.');
+    title('Проекты команды',canVote?'1–3 — голосовать · бой продолжается.':'Голосования сейчас нет. Все проекты можно просмотреть.');
+    if(!canVote){
+      for(const [i,data] of config.projects.entries()){
+        const level=run.projects.filter(k=>k===i).length;
+        const b=card(data,level?'Уже работает':'Не выбран',level?'ур. '+level:'—',()=>{});
+        b.disabled=true;b.classList.add('read-only');
+      }
+      return;
+    }
     for(const [index,i] of run.ballot.entries()){
       const n=online.filter(p=>p.vote===i).length;
       const level=run.projects.filter(k=>k===i).length;
@@ -195,9 +225,9 @@ function drawProgression(){
       b.disabled=me.vote!=null;
       b.classList.toggle('selected',me.vote===i);
     }
-  }else if(canShop){
+  }else if(deskPage==='shop'){
     const discount=run.projects.includes(10);
-    title('Магазин','Три пакета · выбор из 3.'+(discount?' Скидка 10%.':'')+(me.confirmed?' Вы готовы.':''));
+    title('Магазин',(canShop?'Выберите пакет. Покупки только в перерыве.':'Просмотр ассортимента. Покупки откроются в межволновой перерыв.')+(discount?' Скидка 10%.':'')+(canShop&&me.confirmed?' Вы готовы.':''));
     $('actions').classList.add('shop-actions');
     const selector=node('select','');selector.id='focus';selector.setAttribute('aria-label','Фокус магазина');
     for(const [k,v] of Object.entries({any:'Без фокуса',attack:'Атака',defense:'Защита',special:'Специализация'}))selector.add(new Option(v,k));
@@ -209,9 +239,8 @@ function drawProgression(){
       const b=card(data,'',cost+' ₽',()=>command('buy',{price,wave,focus:selector.value,tx:me.last_tx+1}));
       b.title+=offer?' · Сначала выберите награду':cost>me.wallet?' · Не хватает '+(cost-me.wallet)+' ₽':' · Купить';
       b.setAttribute('aria-label',data.name+' · '+cost+' ₽');
-      b.dataset.price=price;b.disabled=cost>me.wallet||!!offer||me.confirmed;
+      b.dataset.price=price;b.dataset.cost=cost;
     });
-    selector.disabled=!!offer||me.confirmed;
     if(offer){const notice=button('Награда ждёт выбора →',()=>setDesk('reward','shop'));notice.className='shop-pending';actions.append(notice);}
     if(players.length>1){
       const target=node('select','');target.id='to';target.setAttribute('aria-label','Получатель перевода');
@@ -219,10 +248,11 @@ function drawProgression(){
       if(to)target.value=to;
       const input=node('input','');input.type='number';input.min=1;input.max=me.wallet;input.value=amount;input.id='amount';input.setAttribute('aria-label','Сумма перевода');
       const give=button('Передать ₽',()=>command('transfer',{wave,to:Number(target.value),amount:Number(input.value),tx:me.last_tx+1}));
-      target.disabled=input.disabled=give.disabled=!!offer||me.confirmed;
+      give.id='transfer';
       actions.append(target,input,give);
     }
     const proceed=button(me.confirmed?'Готов ✓':'Готов к бою',()=>command('continue',{wave}));
-    proceed.id='proceed';proceed.className='primary';proceed.disabled=!!paid||me.confirmed;actions.append(proceed);
+    proceed.id='proceed';proceed.className='primary';proceed.disabled=!canShop||me.confirmed;actions.append(proceed);
+    refreshShop();
   }
 }

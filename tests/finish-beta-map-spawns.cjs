@@ -1,6 +1,7 @@
 // The owner's three diagrams are the source of these exact map gate counts
 // and coordinates. Verify the actual packaged server, not a local mock.
 const {chromium}=require('playwright');
+const {captureReplay}=require('./capture-replay.cjs');
 const {spawn}=require('node:child_process');
 const {once}=require('node:events');
 const {resolve,join}=require('node:path');
@@ -52,7 +53,7 @@ const expected={
           assert.ok(points.some(([x,y])=>Math.hypot(e.x-x,e.y-y)<=140),JSON.stringify({map,e}));
           assert.ok(data.objectives.every(o=>Math.hypot(e.x-o.x,e.y-o.y)>=o.r+e.r+245));
         }
-        await page.screenshot({path:join(out,map+'.png')});
+        await captureReplay(page,join(out,map+'.png'));
         assert.deepEqual(errors,[]);
         rows.push({map,points,first:data});
       }finally{await page.close();server.kill();}

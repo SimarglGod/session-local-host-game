@@ -15,7 +15,7 @@ const Lab = (() => {
       const phases=['I','II','III','IV','V','VI','VII','VIII'].slice(0,i===8?8:3);
       f.phase.replaceChildren(...phases.map((name,k)=>new Option(name,k)));
       f.phase.value=phases[Number(oldPhase)]?oldPhase:'0';
-      f.count.max=i<9?9:1000;
+      f.count.max=i<9?9:4000;
       const note=$('enemyNote');
       note.textContent=({resistor:'Щит 13 из 26 · +8 в секунду в бою · сопротивление 25%. Мишень не восстанавливает щит.',inductor:'Поворачивает ваши снаряды на 0,2 радиана в радиусе 265.',acsource:'Веер из пяти снарядов движется по синусоиде.',capacitor:'После трёх секунд зарядки остановится и покажет область взрыва. Отойдите до кольцевого залпа.'})[f.enemy.value]||'';
       note.hidden=!note.textContent;

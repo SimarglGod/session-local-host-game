@@ -73,9 +73,9 @@ const sheets=(()=>{
   }
   function sheet(){
     const panel=$('controls'),formula=me.class===7&&keys.has('KeyQ');
-    panel.hidden=!keys.has('Tab')&&!formula;
+    panel.hidden=!activePhase(state)||(!keys.has('Tab')&&!formula);
     if(panel.hidden){last='';return;}
-    const sig=[state.session,state.wave,me.id,Math.floor(state.tick/8),formula,JSON.stringify(me.levels)].join();
+    const sig=[state.session,state.wave,me.id,Math.floor(state.tick/24),formula,JSON.stringify(me.levels)].join();
     if(sig===last)return;
     last=sig;
     const old=panel.scrollTop,k=me.kit,s=me.stats.sheet,score=me.stats.score||{};

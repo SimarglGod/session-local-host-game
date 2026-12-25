@@ -35,10 +35,12 @@ pub struct Stream {
     pub binary_aftershocks: bool,
     pub binary_full_shots: bool,
     pub binary_full_fronts: bool,
+    pub binary_moving: bool,
     serial: u64,
     session: u32,
     tick: u32,
     wave: u32,
+    phase: &'static str,
     last_entity: u32,
     last_event: u64,
     last_message: u64,
@@ -154,7 +156,8 @@ struct Changes<'a> {
     sweeps: &'a [abilities::Sweep],
     run: &'a progression::Run,
     field: specialists::View<'a>,
-    enemies: Vec<&'a Enemy>,
+    enemies: Vec<EnemyView<'a>>,
+    bosses: Vec<BossView>,
     moving: Vec<(u32, f32, f32, f32, f32, u32)>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     growth: Vec<(u32, f32, f32)>,
@@ -171,7 +174,7 @@ impl Stream {
         let mut moving = Vec::new();
         for e in &g.enemies {
             if e.id > self.last_entity {
-                enemies.push(e);
+                enemies.push(EnemyView::from(e));
             } else {
                 moving.push((
                     e.id,
@@ -201,6 +204,30 @@ impl Stream {
         gone.extend(previous);
         let mut field = g.field.view(self.tick, g.tick);
         let mut data = Vec::new();
+        if self.binary_moving && moving.len() >= 64 {
+            // Exact existing enemy state; no motion prediction, no quantization, no dropped entities.
+            data.push(10);
+            let n = moving.len();
+            data.extend_from_slice(&(n as u32).to_le_bytes());
+            data.resize(5 + 24 * n, 0);
+            for (i, &(id, x, y, hp, shield, immune)) in moving.iter().enumerate() {
+                for (j, word) in [
+                    id,
+                    x.to_bits(),
+                    y.to_bits(),
+                    hp.to_bits(),
+                    shield.to_bits(),
+                    immune,
+                ]
+                .into_iter()
+                .enumerate()
+                {
+                    let offset = 5 + 4 * (j * n + i);
+                    data[offset..offset + 4].copy_from_slice(&word.to_le_bytes());
+                }
+            }
+            moving.clear();
+        }
         if self.binary_aftershocks {
             field.aftershocks.binary_prefix(&mut data);
         }
@@ -260,6 +287,7 @@ impl Stream {
                 run: &g.run,
                 field,
                 enemies,
+                bosses: g.boss_views(),
                 moving,
                 growth: g
                     .enemies
@@ -298,7 +326,11 @@ impl Stream {
         let mut full = Bytes::new();
         let delta = if self.session == g.session
             && self.wave == g.wave
-            && g.phase == "practice"
+            && self.phase == g.phase
+            && matches!(
+                g.phase,
+                "practice" | "shop" | "countdown" | "reward" | "vote"
+            )
             && self.tick > 0
             && g.tick > self.tick
             && g.tick - self.tick <= 4
@@ -321,6 +353,7 @@ impl Stream {
         self.serial += 1;
         self.session = g.session;
         self.wave = g.wave;
+        self.phase = g.phase;
         self.tick = g.tick;
         self.last_entity = g.next;
         self.last_event = g.journal.seq;
@@ -339,6 +372,72 @@ impl Stream {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn beta4_exact_moving_columns_and_global_boss_state() {
+        let mut g = crate::game::tests::room("campus", Mode::Sandbox, 8);
+        g.enemies.clear();
+        g.tick = 64;
+        for i in 0..2200 {
+            g.spawn_profile(
+                9,
+                [1500. + (i % 50) as f32 * 2., 1800. + (i / 50) as f32 * 2.],
+            );
+        }
+        g.spawn_profile(0, [1850., 1900.]);
+        // Legacy lab recipes do not claim an HP phase; the live campaign does.
+        assert_eq!(g.boss_views()[0].phases, 0);
+        g.mode = Mode::Campaign;
+        let teacher = g.enemies.last_mut().unwrap();
+        teacher.motion.teacher_phase = 2;
+        teacher.motion.teacher_phase_tick = 64;
+        let boss_id = teacher.id;
+        let mut stream = Stream::default();
+        let base = stream.encode(&g);
+        let full: Value = serde_json::from_slice(&base.select(None)).unwrap();
+        assert_eq!(full["enemies"].as_array().unwrap().len(), 2201);
+        assert_eq!(full["bosses"][0]["id"], boss_id);
+        assert_eq!(full["bosses"][0]["phase"], 2);
+        assert_eq!(full["bosses"][0]["phase_tick"], 64);
+        assert_eq!(full["enemies"][0]["spawn_tick"], 64);
+        let first_id = g.enemies[0].id;
+        g.tick += 2;
+        for (i, enemy) in g.enemies.iter_mut().enumerate() {
+            enemy.x += (i % 7) as f32 * 0.25;
+            enemy.hp = (enemy.hp - (i % 5) as f32).max(1.);
+        }
+        g.enemies.remove(0);
+        g.spawn_profile(9, [1600., 1800.]);
+        let raw = stream.changes(&g);
+        let ordinary: Value = serde_json::from_slice(&raw).unwrap();
+        stream.binary_moving = true;
+        let compact = stream.changes(&g);
+        assert_eq!(compact[0], 10);
+        let n = u32::from_le_bytes(compact[1..5].try_into().unwrap()) as usize;
+        assert_eq!(n, 2200);
+        let nested: Value = serde_json::from_slice(&compact[5 + 24 * n..]).unwrap();
+        assert_eq!(nested["moving"], json!([]));
+        assert_eq!(nested["bosses"], ordinary["bosses"]);
+        assert_eq!(nested["enemies"], ordinary["enemies"]);
+        let rows = ordinary["moving"].as_array().unwrap();
+        for (i, row) in rows.iter().enumerate() {
+            let read = |j| {
+                let k = 5 + 4 * (j * n + i);
+                u32::from_le_bytes(compact[k..k + 4].try_into().unwrap())
+            };
+            assert_eq!(read(0), row[0].as_u64().unwrap() as u32);
+            assert_ne!(read(0), first_id);
+            for j in 1..5 {
+                assert_eq!(read(j), (row[j].as_f64().unwrap() as f32).to_bits());
+            }
+            assert_eq!(read(5), row[5].as_u64().unwrap() as u32);
+        }
+        assert!(compact.len() < raw.len());
+        println!(
+            "Beta4 2200 moving rows JSON {} bytes vs exact columns {} bytes",
+            raw.len(),
+            compact.len()
+        );
+    }
     #[test]
     fn full_shot_columns_preserve_exact_bits_groups_and_order() {
         let mut g = Game::default();

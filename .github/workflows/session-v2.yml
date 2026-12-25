@@ -30,7 +30,7 @@ permissions:
 jobs:
   windows:
     runs-on: windows-2022
-    timeout-minutes: 40
+    timeout-minutes: 55
     env:
       PYTHONUTF8: '1'
       # Eight independent contexts; distribute software rendering across two processes.
@@ -77,8 +77,20 @@ jobs:
       - run: npm ci --prefix tests --ignore-scripts
       - run: node tests/node_modules/playwright/cli.js install chromium --only-shell
       - run: node tests/finish-progression-drawer.cjs
+      - run: node tests/finish-beta4-hud.cjs
+      - run: node tests/finish-beta4-frame-pacing.cjs
       - run: Expand-Archive -LiteralPath Session-v2-win64.zip -DestinationPath 'Проверка сборки'
       - run: node tests/finish-build-fresh.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+      - run: node tests/finish-beta4-lan-telemetry.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+      - run: node tests/finish-beta4-dense-network.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+      - run: node tests/finish-beta4-enemy-visuals.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+      - run: node tests/finish-beta4-spawn-live.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+      - run: node tests/finish-beta4-economy-live.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+      - name: Render authoritative Beta4 teacher phase and defeat packets
+        run: |
+          $env:SESSION_BETA4_TEACHER_REPLAY = (Resolve-Path tests/_browser/finish-rust/live-teacher.json).Path
+          node tests/finish-beta4-teacher-live-replay.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+      - run: ./tests/check-lan-launch.ps1 -PackageRoot 'Проверка сборки'
       - run: ./tests/check-playtest-summary.ps1 -PackageRoot 'Проверка сборки'
       - run: node tests/finish-sheet.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - run: node tests/finish-twin-solo-lane.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
@@ -214,6 +226,15 @@ jobs:
             tests/_browser/live-cast-visuals/
             tests/_browser/beta-pusher-live/
             tests/_browser/beta3-eight-hud/
+            tests/_browser/beta4-lan-telemetry/
+            tests/_browser/beta4-dense-network/
+            tests/_browser/finish-rust/beta4-*.json
+            tests/_browser/beta4-hud/
+            tests/_browser/beta4-enemy-visuals/
+            tests/_browser/beta4-spawn-live/
+            tests/_browser/beta4-teacher-replay/
+            tests/_browser/finish-rust/live-teacher.json
+            tests/_browser/beta4-economy-live.json
             tests/_browser/finish-rust/beta3-actual-scaling.json
             tests/_browser/v2/market.png
             tests/_browser/v2/reward.png
@@ -264,6 +285,7 @@ jobs:
       - run: npm ci --prefix tests --ignore-scripts
       - run: node tests/node_modules/playwright/cli.js install chromium --only-shell --with-deps
       - run: node tests/v2.cjs server-v2/target/release/session-server .
+      - run: node tests/finish-beta4-dense-network.cjs server-v2/target/release/session-server .
       - name: Compare synchronous and coalesced HUD on Linux
         if: github.event_name == 'push' && contains(github.event.head_commit.message, '[hud-abba]')
         env:
@@ -305,6 +327,7 @@ jobs:
           name: Session-v2-Linux-telemetry
           path: |
             tests/_browser/v2/eight-processes.json
+            tests/_browser/beta4-dense-network/
             tests/_browser/v2/online-window-witness.json
             tests/_browser/hud-abba/hud-performance-abba.json
             tests/_browser/hud-abba/hud-abba-failure.json
@@ -1121,6 +1144,45 @@ jobs:
         with:
           name: Session-v2-Beta-Party-${{ matrix.map }}-${{ matrix.difficulty }}
           path: ${{ runner.temp }}/beta-party/*.json
+          if-no-files-found: error
+
+  beta4-field-balance:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[beta4-field-balance]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        map: [campus, complex, twin]
+        party: [5, 8]
+    env:
+      RUSTUP_TOOLCHAIN: '1.94.0-x86_64-unknown-linux-gnu'
+      SESSION_AUDIT_SEED: '211'
+      SESSION_AUDIT_MAP: ${{ matrix.map }}
+      SESSION_AUDIT_DIFFICULTY: normal
+      SESSION_AUDIT_PARTY: ${{ matrix.party }}
+      SESSION_AUDIT_BETA_RULES: '1'
+      SESSION_AUDIT_SUPPORT_HUNT: '1'
+      SESSION_AUDIT_MAX_SECONDS: '3600'
+      SESSION_AUDIT_DIAGNOSTICS: '1'
+      SESSION_AUDIT_BALANCE_PROFILE: '1'
+      SESSION_AUDIT_GUARD_ROUTE: '2'
+      SESSION_AUDIT_BOSS_DODGE: '1'
+      SESSION_AUDIT_SOLO_ROUTE: '1'
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+      - name: Survey actual Beta 4 campaign, not human acceptance
+        run: |
+          mkdir -p "$RUNNER_TEMP/beta4-field"
+          cargo run --manifest-path server-v2/Cargo.toml --release --locked --example audit_teams -- "$RUNNER_TEMP/beta4-field/result.json"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: Session-v2-Beta4-Field-${{ matrix.map }}-${{ matrix.party }}
+          path: ${{ runner.temp }}/beta4-field/*.json
           if-no-files-found: error
 
   beta3-support-hunt:

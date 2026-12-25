@@ -1049,7 +1049,13 @@ fn campaign(
         }
         if matches!(g.phase, "reward" | "shop") && waves.len() < wave as usize {
             assert_eq!(g.run.remaining, 0);
-            assert_eq!(g.run.budget, g.run.credited);
+            if beta_rules {
+                // Projected authored roster income is a ceiling, not a static grant.
+                // Expirations, friendly losses and self-destructs are not paid kills.
+                assert!(g.run.credited <= g.run.budget);
+            } else {
+                assert_eq!(g.run.budget, g.run.credited);
+            }
             waves.push(g.tick - start);
         }
         if matches!(g.phase, "shop" | "vote" | "reward") || g.run.vote_wave != 0 {

@@ -2,9 +2,9 @@
 
 ## Ветка v2.1
 
-[Замечания живого теста и исправления Бета 2](docs/v2/finish/beta2/feedback.md). Новую готовую Windows-сборку ищите среди успешных [Session v2 Windows Actions](https://github.com/SimarglGod/session-local-host-game/actions/workflows/session-v2.yml) ветки v2/finish-2-1-discharge, не запускайте старый Python-прототип.
+[Отчёт Бета 3](docs/v2/finish/beta3/acceptance.md). [Бета 4 переработана по результатам реального теста впятером](docs/v2/finish/beta4/feedback.md) · [проверки и ограничения](docs/v2/finish/beta4/validation.md). Новую готовую Windows-сборку ищите среди успешных [Session v2 Windows Actions](https://github.com/SimarglGod/session-local-host-game/actions/workflows/session-v2.yml) ветки v2/finish-2-1-discharge, не запускайте старый Python-прототип.
 
-**2.1.3 • Бета 2** — [управление и запуск](docs/v2/PLAY.md), [испытания 2.1.3](docs/v2/finish/v213/report.md), [аудит](docs/v2/finish/audit.md), [контрольные таблицы и измерения](docs/v2/finish/). В Windows запускайте start.bat из распакованного архива v2. Корневой start.bat запускает Rust из исходников, если установлен Cargo; без Cargo он показывает ссылку на готовый Windows ZIP. Старый прототип: start-legacy.bat.
+**2.1.3 • Бета 4** — [управление и запуск](docs/v2/PLAY.md), [испытания 2.1.3](docs/v2/finish/v213/report.md), [аудит](docs/v2/finish/audit.md), [контрольные таблицы и измерения](docs/v2/finish/). В Windows запускайте start.bat из распакованного архива v2 для LAN или start-local.bat для одного ПК. Корневой start.bat запускает Rust из исходников, если установлен Cargo; без Cargo он показывает ссылку на готовый Windows ZIP. Старый прототип: start-legacy.bat.
 
 **Предыдущий кандидат 2.1.3 (9440a0b, до замечаний владельца):** [итоговый отчёт и сборка](docs/v2/finish/followup/final-playtest-report.md), [контрольные таблицы](docs/v2/finish/tasks.csv), [сценарий очной проверки](docs/v2/finish/PLAYTEST_HANDOFF.md). 36/38 по доступной программной части, G02 и I03 требуют очных измерений. Не объявляется окончательной аппаратной приёмкой.
 

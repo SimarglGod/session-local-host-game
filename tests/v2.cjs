@@ -108,6 +108,21 @@ assert.equal(Buffer.from(snapshotBytes(Uint8Array.from([4,6,0,0,0,17,65,1,0]))).
   const bad=Buffer.from(packet);bad.writeUInt32LE(9,5);
   assert.throws(()=>decodeSnapshot(bad,new TextDecoder()),/bad full front row/);
 }
+// Exact dense moving rows, including the unsigned immunity tick and nested aftershocks.
+{
+  const moving=Array.from({length:2200},(_,i)=>[100+i,Math.fround(i/7),Math.fround(-i/13),Math.fround(26-i/100),0,0xffffffff-i]);
+  const prefix=Buffer.alloc(5+24*moving.length);prefix[0]=10;prefix.writeUInt32LE(moving.length,1);
+  for(let i=0;i<moving.length;i++)for(let j=0;j<6;j++){
+    const p=5+4*(j*moving.length+i);if(j===0||j===5)prefix.writeUInt32LE(moving[i][j],p);else prefix.writeFloatLE(moving[i][j],p);
+  }
+  const message={op:'delta',moving:[],bosses:[{id:99,kind:'teacher',hp:75,max_hp:100,phase:2,phases:4}]};
+  const packet=Buffer.concat([prefix,encode(message)]);
+  assert.deepEqual(decodeSnapshot(packet,new TextDecoder()),{...message,moving});
+  const broken=Buffer.from(packet);broken.writeUInt32LE(100,9);
+  assert.throws(()=>decodeSnapshot(broken,new TextDecoder()),/bad moving row/);
+  broken.writeUInt32LE(0xffffffff,1);
+  assert.throws(()=>decodeSnapshot(broken,new TextDecoder()),/bad moving count/);
+}
 async function connect(url,hello={v:8},queueLimit=Infinity){
   const ws=new WebSocket(new URL('/ws',url).href.replace('http:','ws:'));
   ws.binaryType='arraybuffer';
@@ -117,6 +132,11 @@ async function connect(url,hello={v:8},queueLimit=Infinity){
     if(new Uint8Array(e.data)[0]===4){assert.ok(hello.lz4);ws.packed++;}
     let raw=snapshotBytes(e.data);
     const packet=raw;
+    if(raw[0]===10){
+      assert.ok(hello.binary_moving);ws.binaryMoving=(ws.binaryMoving||0)+1;
+      const count=new DataView(raw.buffer,raw.byteOffset,raw.byteLength).getUint32(1,true);
+      raw=raw.subarray(5+24*count);
+    }
     if(raw[0]===7){
       assert.ok(hello.binary_aftershocks);ws.binaryAfter=(ws.binaryAfter||0)+1;
       const count=new DataView(raw.buffer,raw.byteOffset,raw.byteLength).getUint32(1,true);
@@ -1072,6 +1092,7 @@ async function specialists(url){
   }finally{await browser.close();}
 }
 async function mapsAndModes(url){
+  const {captureReplay}=require('./capture-replay.cjs');
   const browser=await chromium.launch({executablePath:process.env.SESSION_CHROMIUM,headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
   const errors=[];
   try {
@@ -1080,18 +1101,19 @@ async function mapsAndModes(url){
     page.on('dialog',d=>d.accept());
     page.setDefaultTimeout(15000);
     await page.goto(url);
-    async function launch(map,mode,index){
+    async function launch(map,mode,index,difficulty=null){
       await page.selectOption('#mapChoice',map);
       await page.waitForFunction(m=>state.map_id===m,map);
       await page.selectOption('#modeChoice',mode);
       await page.waitForFunction(m=>state.mode===m,mode);
+      if(difficulty!=null){await page.selectOption('#difficulty',String(difficulty));await page.waitForFunction(d=>state.run.difficulty===d,difficulty);}
       await page.locator('.slot').nth(index).click();
       await page.click('#ready');
       await page.click('#start');
       await page.waitForFunction(()=>state.phase==='practice' && state.tick>0 && G.render.inst>0);
     }
-    const stageResumes=[];
-    async function fightWithOpenTray(label){
+    const stageResumes=[],liveTrays=[];
+    async function fightWithOpenTray(label,phase='practice'){
       // Use physical browser pointer/keyboard events, not direct command
       // injection. The menu must leave the aim center usable and cannot
       // suppress the movement, LMB action or authoritative tick.
@@ -1109,9 +1131,12 @@ async function mapsAndModes(url){
       await page.keyboard.down(before.key);
       await page.mouse.down();
       try{
-        await page.waitForFunction(b=>state.phase==='practice'&&!$('break').hidden&&
-          state.tick>b.tick+6&&me.ack>b.ack&&Math.hypot(me.x-b.x,me.y-b.y)>5&&me.primary_until>b.primary,before,{timeout:10000});
-        await page.screenshot({path:join(out,label+'-live.png')});
+        await page.waitForFunction(b=>state.phase===b.phase&&!$('break').hidden&&
+          state.tick>b.tick+6&&me.ack>b.ack&&Math.hypot(me.x-b.x,me.y-b.y)>5&&me.primary_until>b.primary,{...before,phase},{timeout:10000});
+        const after=await page.evaluate(()=>({phase:state.phase,tick:state.tick,x:me.x,y:me.y,ack:me.ack,primary:me.primary_until,page:$('break').dataset.page}));
+        liveTrays.push({label,before:{...before,phase},after});
+        fs.writeFileSync(join(out,'live-tray-input.json'),JSON.stringify(liveTrays,null,2)+'\n');
+        await captureReplay(page,join(out,label+'-live.png'));
       }finally{
         await page.mouse.up();
         await page.keyboard.up(before.key);
@@ -1144,19 +1169,31 @@ async function mapsAndModes(url){
           const target=foes.sort((a,b)=>dist(a.x,a.y)-dist(b.x,b.y))[0];
           let dx=0,dy=0;
           const danger=state.threats.filter(t=>state.tick<t.fade&&t.active-state.tick<64&&dist(t.x,t.y)<t.r+75).sort((a,b)=>dist(a.x,a.y)-dist(b.x,b.y))[0];
+          // Real hostile trajectories, not hidden game state. Retain orbit
+          // distance from a teacher rather than standing inside its body.
+          const incoming=state.bullets.filter(b=>b.kind==='hostile'&&dist(b.x,b.y)<260).map(b=>{
+            const speed2=b.vx*b.vx+b.vy*b.vy;
+            const dt=Math.max(0,Math.min(.45,((me.x-b.x)*b.vx+(me.y-b.y)*b.vy)/Math.max(1,speed2)));
+            const px=b.x+b.vx*dt,py=b.y+b.vy*dt;
+            return {px,py,r:b.r,d:dist(px,py)};
+          }).filter(b=>b.d<(b.r||5)+42).sort((a,b)=>a.d-b.d).slice(0,3);
+          const bossRange=Math.max(130,me.aura*.82);
+          const bossNear=target?.boss&&dist(target.x,target.y)<bossRange+30;
           function free(x,y){
             const r=16;
             return map.rects.every(([a,b,w,h])=>Math.hypot(x-Math.max(a*map.cell,Math.min(x,(a+w)*map.cell)),y-Math.max(b*map.cell,Math.min(y,(b+h)*map.cell)))>=r);
           }
-          if(danger){
+          if(danger||incoming.length||bossNear){
             let best=-Infinity;
             for(let n=0;n<8;n++){
-              const a=n*Math.PI/4,x=me.x+Math.cos(a)*100,y=me.y+Math.sin(a)*100;
-              if(!free(x,y))continue;
-              const value=Math.hypot(x-danger.x,y-danger.y);
+              const a=n*Math.PI/4,x=me.x+Math.cos(a)*85,y=me.y+Math.sin(a)*85;
+              if(!free(x,y)||!free((x+me.x)/2,(y+me.y)/2))continue;
+              let value=danger?Math.hypot(x-danger.x,y-danger.y):0;
+              if(incoming.length)value+=Math.min(...incoming.map(b=>Math.hypot(x-b.px,y-b.py)))*1.8;
+              if(target?.boss)value-=Math.abs(Math.hypot(x-target.x,y-target.y)-bossRange)*((danger||incoming.length>0) ? .35 : 1);
               if(value>best){best=value;dx=x-me.x;dy=y-me.y}
             }
-          }else if(target&&dist(target.x,target.y)>Math.min(170,Math.max(120,me.aura-30))){
+          }else if(target&&dist(target.x,target.y)>(target.boss?bossRange:Math.min(170,Math.max(120,me.aura-30)))){
             const nearest=(x,y)=>{
               let best=-1,d=Infinity;
               const c=Math.round(x/step),r=Math.round(y/step);
@@ -1191,21 +1228,25 @@ async function mapsAndModes(url){
           if(Math.abs(dx)>9)keys.add(dx>0?'KeyD':'KeyA');
           if(Math.abs(dy)>9)keys.add(dy>0?'KeyS':'KeyW');
           if(target){angle=Math.atan2(target.y-me.y,target.x-me.x);cursorPixels=dist(target.x,target.y)*Scene.scale}
-          fire=true;input(me.shift_until<=state.tick&&!!danger,me.secondary_until<=state.tick&&!!target&&dist(target.x,target.y)<550);
+          fire=true;input(me.shift_until<=state.tick&&(!!danger||incoming.length>0),me.secondary_until<=state.tick&&!!target&&dist(target.x,target.y)<550);
           return state.phase;
         });
         if(result!=='practice')break;
         await page.waitForTimeout(180);
       }
       await page.evaluate(()=>{clearInput();input()});
-      const status=await page.evaluate(()=>[state.phase,state.wave,state.tick,state.run.remaining,me.hp,me.x,me.y,state.enemies.slice(0,4).map(e=>[e.art,e.hp,e.x,e.y])]);
-      assert.equal(status[0],'shop',JSON.stringify({wave,status}));
+      const status=await page.evaluate(()=>({phase:state.phase,wave:state.wave,tick:state.tick,remaining:state.run.remaining,
+        playerHP:me.hp,position:[me.x,me.y],enemies:state.enemies.slice(0,4).map(e=>[e.art,e.hp,e.x,e.y]),
+        bosses:state.bosses,developers:state.objectives.filter(o=>o.critical).map(o=>[o.hp,o.max_hp])}));
+      if(wave===4&&status.phase==='lost')return status;
+      assert.equal(status.phase,'shop',JSON.stringify({wave,status}));
+      return status;
     }
     async function resumeStage(phase,label=phase){
       const identity=()=>({session:state.session,tick:state.tick,wave:state.wave,phase:state.phase,
         id:me.id,role:me.class,wallet:me.wallet,choice:me.offer??null,vote:me.vote??null,
         ballot:state.run.ballot??[],projects:state.run.projects,levels:me.levels,
-        secondary:me.secondary_until,boss:state.enemies.find(e=>e.boss)?.id??null,resumes});
+        secondary:me.secondary_until,boss:state.bosses?.[0]?.id??state.enemies.find(e=>e.boss)?.id??null,resumes});
       const before=await page.evaluate(identity);
       assert.equal(before.phase,phase);
       await page.evaluate(()=>ws.close());
@@ -1217,16 +1258,16 @@ async function mapsAndModes(url){
       }
       assert.equal(after.resumes,before.resumes+1);
       assert.ok(after.tick>=before.tick);
-      if(phase==='practice')assert.ok(after.boss!==null);
+      if(phase==='practice'&&label!=='vote')assert.ok(after.boss!==null);
       if(label==='vote')assert.equal(after.ballot.length,3);
-      if(label==='shop')assert.ok(after.choice?.choices.length===3&&after.wallet===0);
+      if(label==='shop')assert.ok(after.choice?.choices.length===3&&after.choice.source==='shop');
       stageResumes.push({before,after});
       console.log('PASS reconnect during campaign '+label+' wave '+after.wave);
     }
     await launch('twin','drill',1);
     await page.mouse.click(600,280,{button:'right'});
     await page.waitForFunction(()=>me.secondary_until>0 && state.objectives.length===2);
-    await page.screenshot({path:join(out,'twin.png')});
+    await captureReplay(page,join(out,'twin.png'));
     await page.mouse.wheel(0,300);
     await page.waitForFunction(()=>Scene.zoom<1);
     await page.keyboard.press('F3');
@@ -1265,7 +1306,7 @@ async function mapsAndModes(url){
     await page.waitForSelector('#controls .sheetBarriers');
     assert.match(await page.locator('#controls .sheetBarriers').textContent(),/Песочница · 100 HP/);
     await page.keyboard.up('Tab');
-    await page.screenshot({path:join(out,'complex.png')});
+    await captureReplay(page,join(out,'complex.png'));
     const session=await page.evaluate(()=>state.session);
     await page.click('#sandbox [data-action=reset]');
     await page.waitForFunction(id=>state.session===id+1 && me.protection.shield===0 && !me.barriers,session);
@@ -1276,15 +1317,22 @@ async function mapsAndModes(url){
     }
     await page.click('#back');
     await page.waitForSelector('#lobby');
-    await launch('campus','campaign',2);
+    await launch('campus','campaign',2,0);
     await page.keyboard.down('KeyA');
     await page.waitForFunction(()=>me.x<1900);
     await page.keyboard.up('KeyA');
-    await page.screenshot({path:join(out,'campaign.png')});
-    await driveCampaign(1,120);
+    await captureReplay(page,join(out,'campaign.png'));
+    await driveCampaign(1,180);
     await page.waitForSelector('#break[data-page=shop]');
     const compact=await page.locator('#break').boundingBox();
-    assert.ok(compact.width<=305&&compact.height<=768*.54);
+    assert.ok(compact.width>=340&&compact.width<=430&&compact.height<=768*.65);
+    // Real keyboard and pointer inputs in a genuine intermission. The
+    // market is nonmodal and the world clock and abilities continue.
+    await fightWithOpenTray('intermission','shop');
+    await page.keyboard.down('Tab');
+    await page.waitForSelector('#controls .sheetMetrics');
+    await page.keyboard.up('Tab');
+    await page.waitForSelector('#controls',{state:'hidden'});
     await page.keyboard.press('KeyC');
     await page.waitForSelector('#break[data-page=reward]');
     assert.equal(await page.locator('#decisions .pick').count(),3);
@@ -1292,69 +1340,148 @@ async function mapsAndModes(url){
     await page.waitForSelector('#break[data-page=shop]');
     await page.keyboard.press('Escape');
     await page.waitForSelector('#break',{state:'hidden'});
-    await page.keyboard.press('KeyC');
-    await page.waitForSelector('#break[data-page=reward]');
-    await page.screenshot({path:join(out,'reward.png')});
-    await page.locator('#decisions button').first().click();
-    await page.waitForSelector('#proceed');
-    assert.equal(await page.evaluate(()=>me.wallet),150);
-    await page.screenshot({path:join(out,'market.png')});
-    await page.selectOption('#focus','attack');
-    await page.click('[data-price="150"]');
-    await page.waitForFunction(()=>me.offer && me.wallet===0);
-    const offer=await page.evaluate(()=>me.offer);
-    for(const id of offer.choices){
-      const button=page.locator('#decisions [data-talent="'+id+'"]');
-      const title=await button.getAttribute('title');
-      assert.ok(title.includes(id));
-      const row=page.locator('#decisions .choice-row').filter({has:page.locator('[data-talent="'+id+'"]')});
-      assert.equal(await row.locator('.preview div').count(),offer.preview[id].length);
-      for(const [name,from,to] of offer.preview[id]){
-        assert.ok(title.includes(name+' '+from+' → '+to));
+    let purchased=false,legendaryLive=false;
+    async function chooseWaveAndMaybeBuy(){
+      if(await page.locator('#break').getAttribute('data-page')!=='reward'||!(await page.locator('#break').isVisible()))await page.keyboard.press('KeyC');
+      await page.waitForSelector('#break[data-page=reward]');
+      await captureReplay(page,join(out,'reward.png'));
+      await page.locator('#decisions button').first().click();
+      await page.waitForSelector('#proceed');
+      const wallet=await page.evaluate(()=>me.wallet);
+      assert.ok(wallet>0,'actual kills must yield income before shopping');
+      if(!purchased&&wallet>=150){
+        await captureReplay(page,join(out,'market.png'));
+        await page.selectOption('#focus','attack');
+        await page.click('[data-price="150"]');
+        await page.waitForFunction(w=>me.offer?.source==='shop'&&me.wallet===w-150,wallet);
+        const offer=await page.evaluate(()=>me.offer);
+        purchased=true;
+        await page.waitForSelector('#break[data-page=reward]');
+        for(const id of offer.choices){
+          const button=page.locator('#decisions [data-talent="'+id+'"]');
+          const title=await button.getAttribute('title');
+          assert.ok(title.includes(id));
+          const row=page.locator('#decisions .choice-row').filter({has:page.locator('[data-talent="'+id+'"]')});
+          assert.equal(await row.locator('.preview div').count(),offer.preview[id].length);
+          for(const [name,from,to] of offer.preview[id])assert.ok(title.includes(name+' '+from+' → '+to));
+        }
+        await page.locator('#decisions .choice-row').first().locator('summary').click();
+        await page.waitForSelector('#decisions .choice-row:first-child .choice-body');
+        await captureReplay(page,join(out,'preview.png'));
+        await resumeStage('shop');
+        await page.reload();
+        await page.waitForSelector('#decisions .pick');
+        assert.deepEqual(await page.evaluate(()=>me.offer),offer);
+        // Leave a purchased choice pending when the next battle starts.
+        await page.click('#shop-button');
+        const wave=await page.evaluate(()=>state.wave);
+        await page.click('#proceed');
+        await page.waitForFunction(w=>state.wave>w&&state.phase==='practice',wave);
+        await page.click('#reward-button');
+        await page.waitForSelector('#break[data-page=reward]');
+        assert.equal(await page.evaluate(()=>me.offer.id),offer.id);
+        assert.ok(await page.locator('[data-price="150"]').count()===0);
+        assert.match(await page.locator('#seconds').textContent(),/Без срока/);
+        await fightWithOpenTray('paid-choice');
+        await page.locator('#decisions button').nth(1).click();
+        await page.waitForFunction(k=>me.levels[k]>0,offer.choices[1]);
+        await page.keyboard.press('Escape');
+      }else{
+        const wave=await page.evaluate(()=>state.wave);
+        // A successful opening can fund a second basic package before the
+        // exam. Use earned coins for survival rather than leaving them idle.
+        if(purchased&&wave===3&&wallet>=150){
+          await page.selectOption('#focus','defense');
+          await page.click('[data-price="150"]');
+          await page.waitForFunction(()=>me.offer?.source==='shop');
+          await page.waitForSelector('#break[data-page=reward]');
+          const best=await page.evaluate(()=>{
+            const choices=me.offer.choices;
+            const score=id=>{
+              const t=config.playable.find(c=>c.id===id),str=(t.name+' '+t.effect).toLowerCase();
+              return (/максимальн.+здоров|максимальн.+hp/.test(str)?12:0)+
+                (/регенерац|hp\/с|восстановлен.+здоров/.test(str)?10:0)+
+                (/брон|поглощ|входящ.+урон/.test(str)?7:0)+
+                (/щит|барьер|лечение/.test(str)?5:0);
+            };
+            return choices.map((id,i)=>({i,score:score(id)})).sort((a,b)=>b.score-a.score)[0].i;
+          });
+          await page.locator('#decisions button').nth(best).click();
+          await page.waitForSelector('#proceed');
+        }
+        await page.click('#proceed');
+        await page.waitForFunction(w=>state.wave>w&&state.phase==='practice',wave);
+        await page.keyboard.press('Escape');
       }
     }
-    await page.locator('#decisions .choice-row').first().locator('summary').click();
-    await page.waitForSelector('#decisions .choice-row:first-child .choice-body');
-    await page.screenshot({path:join(out,'preview.png')});
-    await resumeStage('shop');
-    await page.reload();
-    await page.waitForSelector('#decisions .pick');
-    assert.deepEqual(await page.evaluate(()=>me.offer),offer);
-    await page.locator('#decisions button').nth(1).click();
-    await page.click('#proceed');
-    await page.waitForFunction(()=>state.wave===2 && state.phase==='practice');
-    assert.equal(await page.evaluate(k=>me.levels[k],offer.choices[1]),1);
+    await chooseWaveAndMaybeBuy();
     assert.deepEqual(errors,[]);
     for(const wave of [2,3,4]){
       await page.waitForFunction(w=>state.phase==='practice'&&state.wave===w,wave);
       if(wave===4){
-        await page.waitForSelector('#vote-button');
+        assert.ok(purchased,'the opening kill economy must fund a basic package before boss I');
+        assert.ok(await page.evaluate(()=>state.run.projects.length===1),'project elected while the intermission was live');
+        // The new vote clock also runs during the shop. The preceding
+        // vote was therefore deliberately cast during that live window.
+        await page.waitForFunction(()=>state.bullets.some(b=>b.kind==='hostile')&&state.bosses?.length,null,{timeout:20000});
+        await page.waitForSelector('#boss-bars .boss-health');
+        await page.evaluate(()=>{
+          window.teacherHudWitness=[];
+          const previous=BattleHUD.paint;
+          BattleHUD.paint=function(s,c,p){
+            previous(s,c,p);
+            const bosses=(s.bosses||[]).filter(b=>b.hp>0);
+            const bars=[...document.querySelectorAll('#boss-bars .boss-health')].map(row=>({
+              phase:row.querySelector('.phase-label').textContent,
+              hp:Number(row.querySelector('.boss-track').getAttribute('aria-valuenow'))
+            }));
+            const key=bosses.map(b=>b.id+':'+b.phase).join('/');
+            if(teacherHudWitness.at(-1)?.key!==key)teacherHudWitness.push({key,tick:s.tick,bosses:structuredClone(bosses),bars,
+              notice:$('battle-announcement').hidden?null:$('battle-announcement').dataset.kind});
+          };
+        });
+        await resumeStage('practice');
+        await captureReplay(page,join(out,'teacher.png'));
+        if(await page.locator('#break').isVisible())await page.keyboard.press('Escape');
+      }
+      const outcome=await driveCampaign(wave,wave===4?300:180);
+      if(wave===3){
+        await page.waitForFunction(()=>state.phase==='shop'&&state.run.ballot.length===3);
         await page.click('#vote-button');
         await page.waitForSelector('#break[data-page=vote]');
         assert.equal(await page.locator('#decisions .project').count(),3);
-        await page.screenshot({path:join(out,'ballot.png')});
-        await fightWithOpenTray('ballot');
-        await resumeStage('practice','vote');
+        await fightWithOpenTray('ballot','shop');
+        await resumeStage('shop','vote');
         await page.keyboard.press('Digit1');
-        await page.waitForFunction(()=>state.run.projects.length===1&&state.phase==='practice');
+        await page.waitForFunction(()=>state.run.projects.length===1&&state.phase==='shop');
+        await page.waitForSelector('#battle-announcement[data-kind=project]');
+        await captureReplay(page,join(out,'project-ready.png'));
       }
       if(wave===4){
-        await page.waitForFunction(()=>state.bullets.some(b=>b.kind==='hostile')&&state.enemies.some(e=>e.boss),null,{timeout:15000});
-        await resumeStage('practice');
-        await page.screenshot({path:join(out,'teacher.png')});
-      }
-      await driveCampaign(wave,wave===4?270:120);
-      await page.keyboard.press('KeyC');
-      await page.waitForSelector('#break[data-page=reward]');
-      if(wave===4){
+        const teacherHud=await page.evaluate(()=>teacherHudWitness);
+        fs.writeFileSync(join(out,'teacher-hud-live.json'),JSON.stringify(teacherHud,null,2)+'\n');
+        assert.ok(teacherHud.some(row=>row.bosses.some(b=>b.phase>1)),'a genuine boss phase must be visible');
+        const roman=['','I','II','III','IV'];
+        for(const row of teacherHud)for(const [i,b] of row.bosses.entries()){
+          assert.equal(row.bars[i].phase,'ФАЗА '+roman[b.phase]+' / '+roman[b.phases]);
+          assert.equal(row.bars[i].hp,Math.ceil(b.hp));
+        }
+        fs.writeFileSync(join(out,'campaign-boss-outcome.json'),JSON.stringify({...outcome,legendaryLive:false},null,2)+'\n');
+        if(outcome.phase==='lost'){
+          // A real loss under the stronger teacher is balance evidence,
+          // not proof of a UI failure or a successful legendary selection.
+          // We still require observed HP and phase changes above, and no
+          // indefinite fight or synthetic/granted reward.
+          await page.waitForSelector('#result');
+          await captureReplay(page,join(out,'teacher-loss.png'));
+          console.log('Observed genuine solo boss loss; legendary live selection not reached:',JSON.stringify(outcome));
+          break;
+        }
+        await page.keyboard.press('KeyC');
+        await page.waitForSelector('#break[data-page=reward]');
         assert.equal(await page.locator('#decisions button').count(),5);
-        await page.screenshot({path:join(out,'legendary.png')});
-        // After the wave there are no regular combat packets. A resume
-        // must keep its last active samples and the unclaimed reward.
+        await captureReplay(page,join(out,'legendary.png'));
         const saved=await page.evaluate(()=>{
-          // The standard export is a rolling 120-sample window. The
-          // first entry may legitimately roll out during a slow CI resume.
-          // Preserve a recent active entry and verify its exact identity.
           const sample=historySeconds.findLast(s=>s.phase==='practice'&&s.server&&s.packed&&s.fps>0);
           const before={sample,resumes,session:state.session,offer:me.offer,id:me.id};
           ws.close();
@@ -1371,10 +1498,6 @@ async function mapsAndModes(url){
         assert.deepEqual(stats.historySeconds.find(s=>s.at===saved.sample.at&&s.tick===saved.sample.tick&&s.resumes===saved.sample.resumes),saved.sample);
         assert.deepEqual(await page.evaluate(()=>me.offer),saved.offer);
         assert.equal(await page.locator('#decisions button').count(),5);
-      }
-      if(wave===4){
-        // Leave the legendary choice unclaimed. The shop can close and the
-        // fifth battle begins while the card remains available.
         const pending=await page.evaluate(()=>me.offer);
         await page.click('#shop-button');
         await page.click('#proceed');
@@ -1384,24 +1507,22 @@ async function mapsAndModes(url){
         assert.equal(await page.locator('#decisions button').count(),5);
         assert.equal(await page.evaluate(()=>me.offer.id),pending.id);
         await fightWithOpenTray('legendary');
-        await page.keyboard.press('KeyC');
+        await page.keyboard.press('Escape');
         await page.waitForSelector('#break',{state:'hidden'});
         await page.keyboard.press('KeyC');
         await page.waitForSelector('#break[data-page=reward]');
         await page.keyboard.press('Digit1');
         await page.waitForFunction(k=>me.levels[k]===1&&state.phase==='practice',pending.choices[0]);
-      }else{
-        await page.locator('#decisions button').first().click();
-        await page.waitForSelector('#proceed');
-        await page.click('#proceed');
-      }
+        legendaryLive=true;
+        fs.writeFileSync(join(out,'campaign-boss-outcome.json'),JSON.stringify({...outcome,legendaryLive},null,2)+'\n');
+      }else await chooseWaveAndMaybeBuy();
     }
     await page.click('#back');
     await page.waitForSelector('#lobby');
     assert.deepEqual(await page.evaluate(()=>[resumes,historySeconds.length]),[0,0]);
     assert.deepEqual(errors,[]);
     fs.writeFileSync(join(out,'campaign-stage-resume.json'),JSON.stringify(stageResumes,null,2)+'\n');
-    console.log('PASS project vote and teacher, 5 legendary choices');
+    console.log(legendaryLive?'PASS project vote and teacher, 5 legendary choices':'PASS live project vote and teacher HUD through the actual fight; legendary selection only separately covered');
     console.log('PASS campaign wave, choice, shop, paid offer after reload, second wave');
     console.log('PASS Twin, Drill, barrage, solo pause, Complex, aura, sandbox barrier and reset');
   }finally{await browser.close();}

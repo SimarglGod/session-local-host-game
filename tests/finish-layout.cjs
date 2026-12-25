@@ -1,6 +1,7 @@
 // Eight real clients share one sandbox. Geometry checks apply to visible
 // HUD elements, with chat open. This is not a GPU performance benchmark.
 const {chromium}=require('playwright');
+const {captureReplay}=require('./capture-replay.cjs');
 const {spawn}=require('node:child_process');
 const {once}=require('node:events');
 const {join,resolve}=require('node:path');
@@ -9,7 +10,7 @@ const fs=require('node:fs');
 const out=process.env.SESSION_QA_OUTPUT||'tests/_browser/layout';
 fs.mkdirSync(out,{recursive:true});
 (async()=>{
-  const browser=await chromium.launch();
+  const browser=await chromium.launch({executablePath:process.env.SESSION_CHROMIUM});
   const server=spawn(resolve(process.argv[2]),['127.0.0.1:0'],{windowsHide:true,cwd:process.argv[3]});
   try{
     const url=(await once(server.stdout,'data'))[0].toString().trim().split(' ').pop();
@@ -69,7 +70,7 @@ fs.mkdirSync(out,{recursive:true});
           assert.equal(row.resumes,0);
           assert.ok(row.boxes.chat&&row.boxes.player&&row.boxes.developer);
           assert.ok(row.box[0]>=0&&row.box[1]>=0&&row.box[2]<=width&&row.box[3]<=height);
-          if(width===1280&&preset==='high')await p.screenshot({path:join(out,'chat-'+i+'.png')});
+          if(width===1280&&preset==='high')await captureReplay(p,join(out,'chat-'+i+'.png'));
           await p.keyboard.press('Escape');
         }));
         console.log(width,preset,rows.length);

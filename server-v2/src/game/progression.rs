@@ -1,4 +1,4 @@
-//! Shop intermissions have their own clock. Live rewards and votes are independent of combat.
+//! Shop windows advance on the same live simulation clock as combat. Decisions never block the field.
 use super::*;
 use rand::{Rng, seq::SliceRandom};
 /// Independently useful mechanics. Only eligible, previously unlearned cards
@@ -86,6 +86,11 @@ pub struct Run {
     pub(super) total: u32,
     #[serde(skip)]
     pub(super) killed: u32,
+    /// Fractional personal kill currency in ten-thousandths of a coin.
+    #[serde(skip)]
+    pub(super) income_carry: u64,
+    #[serde(skip)]
+    pub(super) accounted_deaths: std::collections::BTreeSet<u32>,
 }
 fn is_zero(v: &u32) -> bool {
     *v == 0
@@ -174,11 +179,16 @@ impl Game {
     /// Preserve the deterministic historical intermission schedule only in the
     /// explicit offline calibration path. A live campaign never waits for a
     /// talent or a ballot before entering the next battle.
-    fn live_decisions(&self) -> bool {
+    pub(super) fn live_decisions(&self) -> bool {
         self.mode.campaign() && self.beta_campaign_rules()
     }
     pub fn intermission(&self) -> bool {
         matches!(self.phase, "reward" | "shop" | "vote" | "countdown")
+    }
+    /// The live campaign continues simulating between waves. The older
+    /// explicit offline calibration mode alone retains its frozen breaks.
+    pub fn simulation_active(&self) -> bool {
+        !self.paused && (self.phase == "practice" || self.live_decisions() && self.intermission())
     }
     fn change(&mut self, phase: &'static str, seconds: u32) {
         self.phase = phase;
@@ -186,18 +196,91 @@ impl Game {
     }
     fn pay(&mut self, n: u32) {
         for p in self.players.values_mut() {
-            p.wallet = p.wallet.saturating_add(n)
+            p.wallet = p.wallet.saturating_add(n);
         }
-        self.run.credited += n;
+        self.run.credited = self.run.credited.saturating_add(n);
+    }
+    /// Authored base currency: one for a basic threat, two for a complex
+    /// threat. The ranged UFO, siege Dbrat and phasing Phantom have
+    /// cost 1.7 and are already complex threats. Bosses have their legendary
+    /// reward, and derivative entities
+    /// (splits, summoned children, temporary copies) have zero weight.
+    fn base_kill_coins(weight: u32) -> u64 {
+        match weight {
+            0 => 0,
+            1..=160 => 1,
+            _ => 2,
+        }
+    }
+    /// A shared team kill is equally valuable to each class, including
+    /// support players. Normalize the *personal* share for the larger group
+    /// and the density escalation; do not normalize to actual wave clear,
+    /// damage, player health or available wallet. The resulting fraction
+    /// carries until the next kill, across waves. 10000 = one whole coin.
+    fn kill_income_rate(&self) -> u64 {
+        const PARTY: [u64; 8] = [190, 117, 91, 76, 66, 60, 55, 51];
+        const DIFFICULTY: [u64; 4] = [500, 100, 90, 80];
+        let party = PARTY[self.players.len().clamp(1, 8) - 1];
+        let difficulty = DIFFICULTY[self.run.difficulty as usize];
+        let stage = u64::from(self.wave.saturating_sub(1) / 4);
+        (party * difficulty * 100 / (100 + 40 * stage)).max(1)
+    }
+    /// Projected maximum for the existing scoreboard field; never a grant.
+    /// Capture before the first enemy is deployed from the authored roster.
+    pub(super) fn prepare_kill_economy(&mut self) {
+        self.run.accounted_deaths.clear();
+        if !self.live_decisions() {
+            return;
+        }
+        let coins: u64 = self
+            .run
+            .pending
+            .iter()
+            .copied()
+            .map(|i| Self::base_kill_coins(campaign::weight(i)))
+            .sum();
+        self.run.budget =
+            ((self.run.income_carry + coins * self.kill_income_rate()) / 10_000) as u32;
     }
     pub(super) fn credit(&mut self) {
-        let mut removed = 0;
+        let live = self.live_decisions();
+        let mut removed = 0u32;
+        let mut earned = 0u64;
+        // The authoritative hit path records enemy_defeated only once for
+        // lethal hostile damage (not friendly damage or expiring/fused mobs).
+        // A death after the prior tick's combat credit is picked up here too.
+        let defeated: std::collections::BTreeSet<_> = if live
+            && self.enemies.iter().any(|e| e.hp <= 0. && e.weight > 0)
+        {
+            self.journal
+                .events
+                .iter()
+                .rev()
+                .take_while(|ev| ev.tick >= self.tick.saturating_sub(1))
+                .filter(|ev| ev.kind == "enemy_defeated" && self.players.contains_key(&ev.actor))
+                .map(|ev| ev.target)
+                .collect()
+        } else {
+            Default::default()
+        };
         for e in self.enemies.iter().filter(|e| e.hp <= 0.) {
-            self.run.killed += e.weight;
+            if !self.run.accounted_deaths.insert(e.id) {
+                continue;
+            }
+            self.run.killed = self.run.killed.saturating_add(e.weight);
             removed += 1;
+            if live && defeated.contains(&e.id) {
+                earned += Self::base_kill_coins(e.weight);
+            }
         }
         self.run.remaining = self.run.remaining.saturating_sub(removed);
-        if self.run.total > 0 {
+        if live {
+            let value = self.run.income_carry + earned * self.kill_income_rate();
+            self.run.income_carry = value % 10_000;
+            if value >= 10_000 {
+                self.pay((value / 10_000) as u32);
+            }
+        } else if self.run.total > 0 {
             let paid = (self.run.budget as u64 * 7 * self.run.killed as u64
                 / (10 * self.run.total as u64)) as u32;
             self.pay(paid.saturating_sub(self.run.credited));
@@ -390,8 +473,10 @@ impl Game {
         Ok(())
     }
     pub(super) fn rewards(&mut self) {
-        self.pay(self.run.budget - self.run.credited);
         let live = self.live_decisions();
+        if !live {
+            self.pay(self.run.budget.saturating_sub(self.run.credited));
+        }
         let final_wave = self.mode == Mode::Campaign && self.wave == 36;
         self.change(
             if live && !final_wave {
@@ -401,16 +486,23 @@ impl Game {
             },
             45,
         );
-        self.bullets.clear();
+        if live {
+            // Defeated enemies cannot leave damaging projectiles in the shop,
+            // but friendly abilities and movement naturally continue.
+            self.bullets.retain(|b| b.kind != "hostile");
+            self.retire_wave_effects();
+        } else {
+            self.bullets.clear();
+            self.sweeps.clear();
+        }
         self.threats.clear();
-        self.sweeps.clear();
         let source = if self.wave % 4 == 0 { "boss" } else { "wave" };
         for id in self.players.keys().copied().collect::<Vec<_>>() {
             let p = self.players.get_mut(&id).unwrap();
             p.stats.completed = self.wave;
-            p.stop_input();
             p.confirmed = false;
             if !live {
+                p.stop_input();
                 p.vote = None;
             }
             p.recalculate(&self.catalog);
@@ -468,7 +560,7 @@ impl Game {
 
     pub(super) fn choose(&mut self, id: u32, offer: u32, talent: String) -> Result<()> {
         if !(matches!(self.phase, "reward" | "shop")
-            || self.live_decisions() && matches!(self.phase, "practice" | "countdown"))
+            || self.live_decisions() && (self.phase == "practice" || self.intermission()))
             || !self.players[&id]
                 .offer
                 .as_ref()
@@ -540,11 +632,7 @@ impl Game {
     pub(super) fn proceed(&mut self, id: u32, wave: u32) -> Result<()> {
         if self.live_decisions() {
             let p = &self.players[&id];
-            if self.phase != "shop"
-                || wave != self.wave
-                || p.confirmed
-                || p.offer.as_ref().is_some_and(|o| o.source == Some("shop"))
-            {
+            if self.phase != "shop" || wave != self.wave || p.confirmed {
                 return Err("shop_closed");
             }
         } else {
@@ -715,7 +803,6 @@ impl Game {
         }
     }
     fn advance_live_intermission(&mut self) {
-        self.advance_live_vote(false);
         self.run.left = self.run.left.saturating_sub(1);
         let expired = self.run.left == 0;
         match self.phase {
@@ -727,17 +814,8 @@ impl Game {
                         .filter(|p| p.online)
                         .all(|p| p.confirmed) =>
             {
-                // Only a purchased package is finalized at shop closure.
-                // Free rewards remain available for the next battle.
-                let pending: Vec<_> = self
-                    .players
-                    .values()
-                    .filter(|p| p.offer.as_ref().is_some_and(|o| o.source == Some("shop")))
-                    .map(|p| p.id)
-                    .collect();
-                for id in pending {
-                    self.default_choice(id);
-                }
+                // A paid package remains the exact live offer until the
+                // player chooses it, including during the next battle.
                 let storage = self.wave % 4 == 3 && self.module_alive("storage");
                 self.change("countdown", if storage { 2 } else { 3 });
             }
@@ -773,7 +851,7 @@ impl Game {
                 self.wave += 1;
                 self.wave_start = self.tick;
                 self.phase = "practice";
-                self.spawn_wave();
+                self.spawn_wave_after_live_break();
             }
             _ => {}
         }

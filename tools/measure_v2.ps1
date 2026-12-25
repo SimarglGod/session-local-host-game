@@ -14,12 +14,18 @@ $info = [ordered]@{
 }
 $info | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $dir 'system.json') -Encoding UTF8
 $endpoint = "$($Address.IPAddressToString):$Port"
-$server = Start-Process -FilePath $exe -ArgumentList $endpoint -WorkingDirectory $PSScriptRoot -WindowStyle Hidden -PassThru -RedirectStandardError (Join-Path $dir 'server-errors.txt') -RedirectStandardOutput (Join-Path $dir 'startup.txt')
+$previousTelemetry = $env:SESSION_TELEMETRY_DIR
+$env:SESSION_TELEMETRY_DIR = $dir
+try {
+    $server = Start-Process -FilePath $exe -ArgumentList $endpoint -WorkingDirectory $PSScriptRoot -WindowStyle Hidden -PassThru -RedirectStandardError (Join-Path $dir 'server-errors.txt') -RedirectStandardOutput (Join-Path $dir 'startup.txt')
+} finally {
+    $env:SESSION_TELEMETRY_DIR = $previousTelemetry
+}
 try {
   Start-Sleep -Seconds 1
   if ($server.HasExited) {throw "Cannot listen on $endpoint. See server-errors.txt"}
   Write-Host "Open http://$endpoint/v2/?bench on each computer. Shift+F3 exports the browser report."
-  Write-Host "Server measurements in $dir. Press Ctrl+C to stop."
+  Write-Host "Server measurements in $dir (including automatic live-bench.jsonl). Press Ctrl+C to stop."
   while (!$server.HasExited) {
     $server.Refresh()
     [pscustomobject]@{

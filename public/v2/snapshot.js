@@ -35,6 +35,25 @@ function snapshotBytes(buffer){
 }
 // Column order and offsets match stream::bursts. Decode after LZ4.
 function decodeSnapshot(data,decoder){
+  // Tag 10 is an exact little-endian moving enemy table followed by any
+  // previously negotiated delta format. The nested JSON must not duplicate rows.
+  if(data[0]===10){
+    if(data.length<6)throw Error('short moving header');
+    const view=new DataView(data.buffer,data.byteOffset,data.byteLength);
+    const count=view.getUint32(1,true),stride=4*count,end=5+6*stride;
+    if(!count||end>=data.length||data[end]===10)throw Error('bad moving count');
+    const msg=decodeSnapshot(data.subarray(end),decoder);
+    if(msg.op!=='delta'||!Array.isArray(msg.moving)||msg.moving.length)throw Error('missing moving field');
+    const moving=new Array(count);let previous=-1;
+    for(let i=0;i<count;i++){
+      const p=5+4*i,id=view.getUint32(p,true),x=view.getFloat32(p+stride,true),
+        y=view.getFloat32(p+2*stride,true),hp=view.getFloat32(p+3*stride,true),
+        shield=view.getFloat32(p+4*stride,true),immune=view.getUint32(p+5*stride,true);
+      if(id<=previous||![x,y,hp,shield].every(Number.isFinite))throw Error('bad moving row');
+      moving[i]=[id,x,y,hp,shield,immune];previous=id;
+    }
+    msg.moving=moving;return msg;
+  }
   // Tag 7 wraps four exact aftershock columns, then an ordinary full or
   // delta packet. Never infer lifetimes, IDs, positions or event order.
   if(data[0]===7){

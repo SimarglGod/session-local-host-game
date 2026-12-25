@@ -35,7 +35,7 @@ const Gauges=(()=>{
   }
   function paint(time,s,p,hz,online){
     const g=p?.gauges;
-    canvas.hidden=!g||s.phase!=='practice'||p.hp<=0;
+    canvas.hidden=!g||!activePhase(s)||p.hp<=0;
     if(canvas.hidden)return;
     const c=p.class,k=p.kit,ink=Scene.colors[c],bars=g.bars;
     const now=s.tick+(s.paused||!online?0:Math.min(0.12,Math.max(0,time-receivedAt)/1000)*hz);

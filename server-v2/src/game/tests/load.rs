@@ -68,8 +68,9 @@ fn trial(
     stream.binary_aftershocks = std::env::var("PROFILE_BINARY_AFTERSHOCKS").as_deref() != Ok("0");
     stream.binary_full_shots = std::env::var("PROFILE_BINARY_FULL_SHOTS").as_deref() == Ok("1");
     stream.binary_full_fronts = std::env::var("PROFILE_BINARY_FULL_FRONTS").as_deref() == Ok("1");
+    stream.binary_moving = std::env::var("PROFILE_BINARY_MOVING").as_deref() == Ok("1");
     let mut last = None;
-    let mut formats = [0u32; 4];
+    let mut formats = [0u32; 5];
     let mut full_shot_frames = 0u32;
     let mut full_front_frames = 0u32;
     let mut uncompressed_bytes = 0usize;
@@ -150,12 +151,18 @@ fn trial(
                 5 => 1,
                 6 => 2,
                 7 => 3,
+                10 => 4,
                 _ => 0,
             }] += 1;
             let mut offset = 0;
-            if raw[0] == 7 {
+            if raw[0] == 10 {
                 let count = u32::from_le_bytes(raw[1..5].try_into().unwrap()) as usize;
-                offset = 5 + 16 * count;
+                offset = 5 + 24 * count;
+            }
+            if raw[offset] == 7 {
+                let count =
+                    u32::from_le_bytes(raw[offset + 1..offset + 5].try_into().unwrap()) as usize;
+                offset += 5 + 16 * count;
             }
             if raw[offset] == 9 {
                 let count =
@@ -183,7 +190,7 @@ fn trial(
         "peaks":{"fronts":fronts,"aftershocks":shocks,"echoes":echoes,"bullets":shots},
         "elapsed_s":elapsed,"frames":encoding.len(),"ticks_s":g.tick as f64/elapsed,"events":g.journal.seq,
         "wire_formats":formats,"binary_front_rows":stream.binary_front_rows,"binary_aftershocks":stream.binary_aftershocks,
-        "binary_full_shots":stream.binary_full_shots,"full_shot_frames":full_shot_frames,
+        "binary_full_shots":stream.binary_full_shots,"full_shot_frames":full_shot_frames,"binary_moving":stream.binary_moving,
         "binary_full_fronts":stream.binary_full_fronts,"full_front_frames":full_front_frames,
         "uncompressed_bytes_s":uncompressed_bytes/seconds as usize,"bytes_per_second_per_client":bytes/seconds as usize,
         "serialize_us":stats(packing),"compression_us":stats(compression),"step_us":stats(sim),"tick_us":stats(full),"packet_us":stats(encoding)})
@@ -226,6 +233,30 @@ fn pressure_matrix() {
             let path = std::path::PathBuf::from(dir).join("pressure.json");
             std::fs::write(path,serde_json::to_string_pretty(&json!({"seed":211,"hz":HZ,"warmup_seconds":2,"wave":20,"talents":[],"durable_targets":true,"runs":rows})).unwrap()+"\n").unwrap();
         }
+    }
+}
+
+/// New density requested by the five-player beta; durable synthetic targets,
+/// real update / contact / abilities / transport, not a physical LAN or FPS test.
+#[test]
+#[ignore = "explicit 2500/3500 enemy release profiling"]
+fn beta4_thousands_active() {
+    assert!(!cfg!(debug_assertions));
+    let mut rows = vec![];
+    for enemies in [2500, 3500] {
+        let row = trial(8, enemies, 5000, 15, false, |_, _| {});
+        println!(
+            "{enemies} active: p95 {} us / {} B/s",
+            row["tick_us"]["p95"], row["bytes_per_second_per_client"]
+        );
+        rows.push(row);
+    }
+    if let Some(path) = std::env::var_os("SESSION_BETA4_PRESSURE_REPORT") {
+        std::fs::write(
+            path,
+            serde_json::to_string_pretty(&json!({"seed":211,"hz":HZ,"runs":rows})).unwrap() + "\n",
+        )
+        .unwrap();
     }
 }
 

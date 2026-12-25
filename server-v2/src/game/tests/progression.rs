@@ -2,10 +2,16 @@ use super::*;
 fn complete(g: &mut Game) {
     // Kill every scheduled pack through the same accounting path, without simulating DPS.
     loop {
-        for e in &mut g.enemies {
-            e.hp = 0.;
-        }
         g.tick = g.wave_start + ((g.tick - g.wave_start) / HZ + 1) * HZ - 1;
+        for e in &mut g.enemies {
+            // Synthetic lethal event to test progression independent of
+            // actual DPS. Separate tests exercise real damage/kill credit.
+            if e.hp > 0. {
+                e.hp = 0.;
+                g.journal
+                    .record(g.tick, "enemy_defeated", 1, e.id, [e.x, e.y], 0.);
+            }
+        }
         g.step();
         if g.phase != "practice" {
             break;
@@ -43,8 +49,10 @@ fn pick(g: &mut Game, id: u32) {
 #[test]
 fn full_route_and_budget() {
     let mut g = room("campus", Mode::Campaign, 2);
+    let mut expected_wallet = 0;
     for wave in 1..=36 {
         assert_eq!(g.wave, wave);
+        expected_wallet += g.run.budget;
         if wave % 4 == 0 {
             assert_eq!(
                 g.enemies[0].art,
@@ -115,12 +123,12 @@ fn full_route_and_budget() {
         for _ in 0..HZ * 3 {
             g.step()
         }
-        assert_eq!(tick, g.tick);
+        assert!(g.tick > tick);
     }
     assert_eq!(g.phase, "won");
     assert_eq!(g.run.projects.len(), 9);
     for p in g.players.values() {
-        assert_eq!(p.wallet, 4500);
+        assert_eq!(p.wallet, expected_wallet);
         assert_eq!(p.stats.projects, g.run.projects);
     }
     g.command(1, 2, Restart { confirm: true }).unwrap();
@@ -149,7 +157,7 @@ fn live_reward_and_vote_survive_break_and_never_stop_active_battle() {
     g.step();
     assert_eq!(g.phase, "practice");
     assert_eq!(g.wave, 4);
-    assert_eq!(g.run.vote_left, 20 * HZ);
+    assert_eq!(g.run.vote_left, 20 * HZ - 2);
     assert_eq!(g.players[&1].offer.as_ref().unwrap().id, offer);
     assert!(
         g.command(
@@ -229,6 +237,9 @@ fn transactions_resume_and_deadlines() {
     pick(&mut g, 1);
     pick(&mut g, 2);
     assert_eq!(g.players[&1].levels.len(), 1);
+    for p in g.players.values_mut() {
+        p.wallet = 150;
+    }
     for (price, focus) in [(500, "any"), (0, "any"), (150, "invalid")] {
         assert!(
             g.command(
@@ -254,7 +265,6 @@ fn transactions_resume_and_deadlines() {
     g.command(1, 2, buy()).unwrap();
     let saved = g.snapshot()["players"][0]["offer"].clone();
     assert!(g.command(1, 2, buy()).is_err());
-    assert!(g.command(1, 2, Continue { wave: 1 }).is_err());
     let choices = &g.players[&1].offer.as_ref().unwrap().choices;
     assert_eq!(
         choices
@@ -291,9 +301,39 @@ fn transactions_resume_and_deadlines() {
     )
     .unwrap();
     assert_eq!(g.players[&1].wallet, 110);
+    let saved = g.snapshot()["players"][0]["offer"].clone();
+    // A paid package does not block readiness and is not auto-selected when
+    // the shop closes. It remains an exact, debited offer in live combat.
+    g.command(1, 2, Continue { wave: 1 }).unwrap();
     g.run.left = 1;
     g.step();
-    assert!(g.players[&1].offer.is_none());
+    assert_eq!(g.phase, "countdown");
+    assert_eq!(g.snapshot()["players"][0]["offer"], saved);
+    g.run.left = 1;
+    g.step();
+    assert_eq!(g.phase, "practice");
+    assert_eq!(g.snapshot()["players"][0]["offer"], saved);
+    assert_eq!(g.players[&1].wallet, 110);
+    assert_eq!(g.players[&1].levels.values().sum::<u32>(), 2);
+    // No expiry is attached to purchased packages, even after 45 seconds.
+    g.tick += 46 * HZ;
+    g.decision_tick();
+    assert_eq!(g.snapshot()["players"][0]["offer"], saved);
+    assert!(
+        g.command(
+            1,
+            2,
+            Buy {
+                wave: g.wave,
+                tx: 3,
+                price: 150,
+                focus: "any".into()
+            }
+        )
+        .is_err()
+    );
+    pick(&mut g, 1);
+    assert_eq!(g.players[&1].wallet, 110);
     assert_eq!(g.players[&1].levels.values().sum::<u32>(), 3);
 }
 #[test]
@@ -488,10 +528,34 @@ fn roster_and_placement() {
             g.enemies.clear();
             g.spawn_wave();
             if wave == 1 {
-                assert_eq!(g.run.remaining, 78)
+                assert_eq!(g.run.remaining, 98)
             }
             for e in &g.enemies {
                 assert!(g.map.free(e.x, e.y, e.r), "{map} {wave} {}", e.art);
+                if e.role == "child" {
+                    // These are the already-authored orbit/companion bodies
+                    // attached to a planned gate deployment, not extra
+                    // entries teleported into a protected room. A matrix
+                    // orbit of radius 105 can extend beyond a 125px gate
+                    // offset; validate its own origin and geometry exactly.
+                    let parent = g
+                        .enemies
+                        .iter()
+                        .find(|p| p.id == e.motion.brain.parent_id())
+                        .unwrap();
+                    let limit = match e.art {
+                        "matrixelem" => 105.1,
+                        "dbtwin_pair" => 48.1,
+                        _ => panic!("unexpected initial child {}", e.art),
+                    };
+                    assert!((e.x - parent.x).hypot(e.y - parent.y) <= limit);
+                    assert!(
+                        g.objectives
+                            .iter()
+                            .all(|o| (o.x - e.x).hypot(o.y - e.y) >= o.r + e.r + 150.)
+                    );
+                    continue;
+                }
                 assert!(
                     g.map
                         .esp
@@ -829,72 +893,283 @@ fn legendary_choice_reserves_build_and_new_directions_without_duplicates() {
 }
 
 #[test]
-fn campaign_income_is_weighted_and_equal_even_for_downed_players() {
-    let mut g = room("twin", Mode::Campaign, 2);
+fn campaign_income_is_kill_only_shared_and_nonduplicating() {
+    let mut g = room("campus", Mode::Campaign, 5);
+    g.run.difficulty = 1;
+    g.enemies.clear();
+    let roster = |art| {
+        campaign::roster()
+            .iter()
+            .position(|t| t.key == art)
+            .unwrap()
+    };
+    let kinds = ["reptiloid", "ufo", "badlaunch", "spacejunk"];
+    g.run.pending = kinds.iter().map(|&art| roster(art)).collect();
+    g.run.total = g.run.pending.iter().copied().map(campaign::weight).sum();
+    g.run.remaining = kinds.len() as u32;
+    g.run.credited = 0;
+    g.run.income_carry = 0;
+    g.prepare_kill_economy();
+    assert_eq!(g.run.budget, 4); // seven base coins × 0.66, maximum floor
+    let at = g.center();
+    for art in kinds {
+        g.spawn_profile(roster(art), at);
+    }
+    g.run.pending.clear();
+    // Downed players and players without the final blow still share the kill.
+    g.players.get_mut(&2).unwrap().hp = 0.;
+    let id = g.enemies[0].id;
+    g.enemies[0].impact(g.tick, 1, 1e8, &mut g.journal);
+    assert!(
+        g.journal
+            .events
+            .iter()
+            .any(|ev| ev.kind == "enemy_defeated" && ev.target == id)
+    );
+    g.credit();
+    assert_eq!(g.run.income_carry, 6600);
+    assert_eq!(g.run.remaining, 3);
+    assert_eq!(g.run.credited, 0);
+    g.enemies[1].impact(g.tick, 3, 1e8, &mut g.journal);
+    g.credit();
+    assert_eq!(g.run.income_carry, 9800);
+    assert_eq!(g.run.credited, 1);
+    assert_eq!(g.run.remaining, 2);
+    assert!(g.players.values().all(|p| p.wallet == 1));
+    // A fused enemy expiring on its own, or an ally defeat, is not a kill.
+    g.enemies[2].hp = 0.;
+    g.enemies[3].hp = 0.;
+    let e = &g.enemies[3];
+    g.journal
+        .record(g.tick, "ally_defeated", 1, e.id, [e.x, e.y], 0.);
+    // Duplicated/summoned children have no currency weight even if killed.
+    g.children(vec![("debris", id, at, 1)]);
+    let child = g.enemies.last_mut().unwrap();
+    assert_eq!(child.weight, 0);
+    child.impact(g.tick, 1, 1e8, &mut g.journal);
+    g.credit();
+    g.credit();
+    assert_eq!(g.run.remaining, 0);
+    assert_eq!(g.run.credited, 1);
+    assert_eq!(g.run.income_carry, 9800);
+    assert!(g.players.values().all(|p| p.wallet == 1));
+    // Completing the wave is not itself a source of currency.
+    g.enemies.clear();
+    g.rewards();
+    assert_eq!(g.phase, "shop");
+    assert_eq!(g.run.credited, 1);
+    assert!(g.players.values().all(|p| p.wallet == 1));
+}
+
+#[test]
+fn live_campaign_projected_kill_income_rises_without_static_topups() {
     let mut rows = vec![];
-    for wave in 1..=36 {
-        assert_eq!(g.wave, wave);
-        let budget = [150, 150, 200, 0][(wave as usize - 1) % 4];
-        assert_eq!(g.run.budget, budget);
-        let before = g.players[&1].wallet;
-        assert_eq!(before, g.players[&2].wallet);
-        if wave % 4 != 0 {
-            // Down a player before the first credited kill. The reward
-            // must still accrue to both team members, not only the killer.
-            g.players.get_mut(&2).unwrap().hp = 0.;
-        }
-        let first = g.enemies.iter_mut().find(|e| e.weight > 0);
-        if let Some(enemy) = first {
-            enemy.hp = 0.;
-            let weight = enemy.weight;
-            let total = g.run.total;
-            g.step();
-            if g.phase == "practice" {
-                assert_eq!(
-                    g.run.credited,
-                    (u64::from(budget) * 7 * u64::from(weight) / (10 * u64::from(total))) as u32
-                );
-                assert_eq!(g.players[&1].wallet, before + g.run.credited);
-                assert_eq!(g.players[&1].wallet, g.players[&2].wallet);
+    let mut balance_violations = vec![];
+    for difficulty in 0..=3 {
+        for party in 1..=8 {
+            let mut g = room("campus", Mode::Campaign, party);
+            g.run.difficulty = difficulty;
+            let mut early = 0;
+            let mut late = 0;
+            for wave in [1, 2, 3, 4, 20, 35, 36] {
+                g.wave = wave;
+                g.enemies.clear();
+                g.plan_wave();
+                let budget = g.run.budget;
+                assert_eq!(g.run.credited, 0);
+                assert!(g.players.values().all(|p| p.wallet == 0));
+                if wave <= 3 {
+                    early += budget;
+                } else if wave % 4 == 0 {
+                    assert_eq!(budget, 0);
+                } else if wave == 35 {
+                    late = budget;
+                }
             }
-        }
-        if g.phase == "practice" {
-            complete(&mut g);
-        }
-        assert_eq!(g.phase, if wave == 36 { "reward" } else { "shop" });
-        assert_eq!(g.players[&1].wallet, before + budget);
-        assert_eq!(g.players[&2].wallet, before + budget);
-        rows.push(json!({"wave":wave,"budget":budget,"wallet":before+budget}));
-        for id in 1..=2 {
-            pick(&mut g, id);
-        }
-        if wave == 36 {
-            g.step();
-            break;
-        }
-        if g.run.vote_wave != 0 {
-            let project = *g.run.ballot.iter().find(|&&i| i != 10).unwrap();
-            for id in 1..=2 {
-                g.command(id, g.session, Vote { wave, project }).unwrap();
+            assert!(
+                early > 100 && late > early / 2,
+                "{difficulty}/{party}: early={early} late={late}"
+            );
+            if difficulty == 1 {
+                // One medium packet only with most scheduled targets actually
+                // defeated; the late roster can fund a premium packet.
+                if !(300..=360).contains(&early) || !(500..=1000).contains(&late) {
+                    balance_violations
+                        .push(format!("normal/{party}: opening {early}, final {late}"));
+                }
             }
-        }
-        for id in 1..=2 {
-            g.command(id, g.session, Continue { wave }).unwrap();
-        }
-        g.step();
-        for _ in 0..HZ * 3 {
-            g.step();
+            rows.push(json!({"difficulty":difficulty,"party":party,"opening_max":early,"last_ordinary_max":late}));
         }
     }
-    assert_eq!(g.phase, "won");
-    assert!(g.players.values().all(|p| p.wallet == 4500));
     if let Some(dir) = std::env::var_os("FINISH_EVIDENCE") {
         std::fs::write(
-            std::path::Path::new(&dir).join("campaign-income.json"),
+            std::path::Path::new(&dir).join("campaign-income-beta4.json"),
             serde_json::to_string_pretty(&rows).unwrap(),
         )
         .unwrap();
     }
+    assert!(balance_violations.is_empty(), "{balance_violations:?}");
+}
+
+#[test]
+fn input_and_cooldowns_are_live_during_shop_and_countdown() {
+    let mut g = room("campus", Mode::Campaign, 2);
+    g.enemies.clear();
+    g.run.pending.clear();
+    g.run.remaining = 0;
+    g.tick = HZ;
+    g.rewards();
+    assert_eq!(g.phase, "shop");
+    assert!(g.simulation_active());
+    let me = &g.players[&1];
+    let (x, y, ammo, start) = (me.x, me.y, me.ammo, g.tick);
+    let [dx, dy] = [[1., 0.], [-1., 0.], [0., 1.], [0., -1.]]
+        .into_iter()
+        .find(|[dx, dy]| g.map.free(x + 100. * dx, y + 100. * dy, R))
+        .unwrap();
+    let input = |seq, fire, secondary, reload| Input {
+        seq,
+        dx,
+        dy,
+        angle: 0.,
+        cursor: 0.,
+        action: None,
+        fire,
+        reload,
+        interact: false,
+        shift: false,
+        secondary,
+    };
+    g.command(1, g.session, input(1, true, true, false))
+        .unwrap();
+    for _ in 0..8 {
+        g.step();
+    }
+    assert_eq!(g.tick, start + 8);
+    assert_eq!(g.phase, "shop");
+    let p = &g.players[&1];
+    assert!((p.x - x).hypot(p.y - y) > 5.);
+    assert!(p.ammo < ammo);
+    assert!(p.secondary_until > start);
+    assert!(g.enemies.is_empty());
+    assert_eq!(g.run.remaining, 0);
+    g.command(
+        1,
+        g.session,
+        Talk {
+            body: "".into(),
+            help: true,
+        },
+    )
+    .unwrap();
+    g.command(1, g.session, input(2, false, false, true))
+        .unwrap();
+    g.run.left = 1;
+    g.step();
+    assert_eq!(g.phase, "countdown");
+    let before = g.tick;
+    let pos = [g.players[&1].x, g.players[&1].y];
+    g.command(1, g.session, input(3, false, false, false))
+        .unwrap();
+    for _ in 0..10 {
+        g.step();
+    }
+    assert_eq!(g.tick, before + 10);
+    assert_eq!(g.phase, "countdown");
+    assert_ne!([g.players[&1].x, g.players[&1].y], pos);
+    assert!(g.enemies.is_empty());
+    // The only wave deployment is at the transition, after the last tick.
+    g.run.left = 1;
+    g.step();
+    assert_eq!((g.wave, g.phase), (2, "practice"));
+    assert_eq!(g.wave_start, g.tick);
+    assert!(g.run.remaining > 0);
+    assert_eq!(
+        g.run.remaining as usize,
+        g.run.pending.len() + g.enemies.len()
+    );
+}
+
+#[test]
+fn agent_cast_in_the_break_survives_into_the_next_battle() {
+    let mut g = room("campus", Mode::Campaign, 4);
+    g.enemies.clear();
+    g.run.pending.clear();
+    g.run.remaining = 0;
+    g.tick = HZ;
+    g.rewards();
+    let owner = 4;
+    g.command(
+        owner,
+        g.session,
+        Input {
+            seq: 1,
+            dx: 0.,
+            dy: 0.,
+            angle: 0.,
+            cursor: 120.,
+            action: None,
+            fire: false,
+            reload: false,
+            interact: false,
+            shift: false,
+            secondary: true,
+        },
+    )
+    .unwrap();
+    g.step();
+    let agent = g
+        .field
+        .units
+        .iter()
+        .find(|u| u.owner == owner && serde_json::to_value(u).unwrap()["agent_kind"] == 5)
+        .unwrap();
+    let (id, expiry) = (agent.id, agent.until);
+    assert!(expiry > g.tick + HZ);
+    g.run.left = 1;
+    g.step();
+    g.run.left = 1;
+    g.step();
+    assert_eq!((g.wave, g.phase), (2, "practice"));
+    assert!(
+        g.field
+            .units
+            .iter()
+            .any(|u| u.id == id && u.until == expiry)
+    );
+}
+
+#[test]
+fn a_bought_offer_stays_ahead_of_rewards_from_later_waves() {
+    let mut g = room("campus", Mode::Campaign, 1);
+    g.enemies.clear();
+    g.run.pending.clear();
+    g.run.remaining = 0;
+    g.rewards();
+    pick(&mut g, 1);
+    g.players.get_mut(&1).unwrap().wallet = 300;
+    g.buy(1, g.wave, 1, 300, "any").unwrap();
+    let bought = g.players[&1].offer.as_ref().unwrap().id;
+    g.proceed(1, g.wave).unwrap();
+    g.step();
+    g.run.left = 1;
+    g.step();
+    assert_eq!((g.wave, g.phase), (2, "practice"));
+    g.enemies.clear();
+    g.run.pending.clear();
+    g.run.remaining = 0;
+    g.rewards();
+    let offer = g.players[&1].offer.as_ref().unwrap();
+    assert_eq!(offer.id, bought);
+    assert_eq!(offer.source, Some("shop"));
+    assert_eq!(offer.queued, 1);
+    assert_eq!(offer.expires_at, None);
+    pick(&mut g, 1);
+    let reward = g.players[&1].offer.as_ref().unwrap();
+    assert_ne!(reward.id, bought);
+    assert_eq!(reward.source, Some("wave"));
+    assert_eq!(reward.wave, Some(2));
+    assert_eq!(g.players[&1].wallet, 0);
 }
 
 #[test]
@@ -943,37 +1218,38 @@ fn offline_opening_period_preserves_roster_budget_and_live_defaults() {
         assert!(g.set_offline_opening_spawn_period(HZ * 2).is_err());
         g
     }
-    for (size, difficulty, extra) in [(1, 0, 3), (1, 1, 0), (8, 0, 0), (8, 1, 0)] {
-        let mut live = if size == 1 && difficulty == 0 {
-            // Easy solo now scales its own count; compare old pacing
-            // against an explicit historical control rather than live.
-            start(Some(HZ), size, difficulty)
-        } else {
-            start(None, size, difficulty)
-        };
+    // Historical controls must still reproduce their exact old rosters and
+    // budget at either experimental period. Live B4 deliberately differs.
+    for (size, difficulty, extra) in [(1, 0, 3), (1, 1, 1), (8, 0, 0), (8, 1, 0)] {
+        let mut fast = start(Some(HZ), size, difficulty);
         let mut slow = start(Some(HZ * 2), size, difficulty);
-        assert_eq!(live.run.pending, slow.run.pending);
-        assert_eq!(live.run.total, slow.run.total);
-        assert_eq!(live.run.budget, slow.run.budget);
-        assert_eq!(live.enemies[0].hp, slow.enemies[0].hp);
+        assert_eq!(fast.run.pending, slow.run.pending);
+        assert_eq!(fast.run.total, slow.run.total);
+        assert_eq!(fast.run.budget, slow.run.budget);
+        assert_eq!(fast.enemies[0].hp, slow.enemies[0].hp);
         for _ in 0..HZ {
-            live.step();
+            fast.step();
             slow.step();
         }
-        assert_eq!(live.run.pending.len() + extra, slow.run.pending.len());
-        assert_eq!(live.run.budget, slow.run.budget);
-        assert_eq!(live.run.total, slow.run.total);
+        assert_eq!(fast.run.pending.len() + extra, slow.run.pending.len());
+        assert_eq!(fast.run.budget, slow.run.budget);
+        assert_eq!(fast.run.total, slow.run.total);
     }
-    let mut live = start(None, 1, 1);
-    let mut fast = start(Some(HZ), 1, 1);
-    assert_eq!(live.run.pending, fast.run.pending);
+    let mut live = start(None, 5, 1);
+    let mut historical = start(Some(HZ), 5, 1);
+    let live_pending = live.run.pending.len();
+    let historical_pending = historical.run.pending.len();
+    // The historical five-person control deliberately used the full
+    // eight-person roster. Compare actual delivery speed, not raw total.
+    assert_eq!(live.run.remaining, 75);
+    assert_eq!(historical.run.remaining, 78);
     for _ in 0..HZ {
         live.step();
-        fast.step();
+        historical.step();
     }
-    assert_eq!(live.run.pending.len(), fast.run.pending.len() + 1);
-    assert_eq!(live.run.budget, fast.run.budget);
-    assert_eq!(live.run.total, fast.run.total);
+    assert!(
+        live_pending - live.run.pending.len() > historical_pending - historical.run.pending.len()
+    );
 }
 
 #[test]
@@ -1084,7 +1360,7 @@ fn live_twin_solo_announces_marked_gates_and_preserves_both_critical_bases() {
         let mut live = start(1, difficulty, "twin", Mode::Campaign, false);
         let mut control = start(1, difficulty, "twin", Mode::Campaign, true);
         assert_eq!(live.packet(), control.packet());
-        assert_eq!(live.run.remaining, if difficulty == 1 { 21 } else { 25 });
+        assert_eq!(live.run.remaining, if difficulty == 1 { 26 } else { 32 });
         assert_eq!(live.objectives.iter().filter(|o| o.critical).count(), 2);
         let cue = live.run.solo_lane.unwrap();
         assert_eq!((cue.side, cue.opens_at), (0, 8 * HZ));
@@ -1117,10 +1393,14 @@ fn live_twin_solo_announces_marked_gates_and_preserves_both_critical_bases() {
                 assert!(live.enemies.is_empty());
                 live.tick = cue.opens_at;
                 live.campaign_attacks();
-                assert_eq!(live.enemies.len(), 1);
+                assert!(!live.enemies.is_empty());
                 let [x, y] = live.map.esp[side];
                 assert_eq!(cue.point, Some([x, y]));
-                assert!((live.enemies[0].x - x).hypot(live.enemies[0].y - y) <= 125.);
+                assert!(
+                    live.enemies
+                        .iter()
+                        .all(|e| (e.x - x).hypot(e.y - y) <= 125.)
+                );
             }
         }
         assert_eq!(live.objectives.iter().filter(|o| o.critical).count(), 2);
@@ -1192,7 +1472,7 @@ fn offline_opening_party_count_is_fixed_by_party_and_preserves_live_budget() {
 #[test]
 fn live_roster_hp_damage_and_ordinary_wave_count_grow_with_party_and_wave() {
     // All four difficulties, every party size, all ordinary waves;
-    // fixed 8-player opening count and independent boss roster.
+    // Independent boss roster and stronger B4 scaling.
     for difficulty in 0..=3 {
         let mut previous = vec![0; 27];
         for size in 1..=8 {
@@ -1234,7 +1514,7 @@ fn live_roster_hp_damage_and_ordinary_wave_count_grow_with_party_and_wave() {
                     previous[ordinal] = n;
                     count = n;
                     ordinal += 1;
-                    assert_eq!(g.run.budget, if wave % 4 == 3 { 200 } else { 150 });
+                    assert!(g.run.budget > 0);
                 }
             }
         }

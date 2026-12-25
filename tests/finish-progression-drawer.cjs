@@ -17,7 +17,7 @@ const root=path.resolve(__dirname,'..');
     await page.goto('http://game.test/');
     await page.addStyleTag({path:path.join(root,'public/v2/style.css')});
     await page.evaluate(()=>{
-      window.replay=false;
+      window.replay=false;window.activePhase=s=>!!s&&['practice','shop','countdown','vote','reward'].includes(s.phase);
       window.state={session:2,phase:'shop',mode:'campaign',wave:3,tick:320,
         run:{left:45*64,vote_wave:3,vote_left:20*64,ballot:[0,1,2],projects:[]}};
       window.me={id:1,class:0,wallet:150,last_tx:0,levels:{},confirmed:false,vote:null,online:true,
@@ -40,7 +40,7 @@ const root=path.resolve(__dirname,'..');
     });
     assert.equal(await page.locator('#break').getAttribute('data-page'),'shop');
     const box=await page.locator('#break').boundingBox();
-    assert.ok(box.width<=305&&box.height<=768*.54);
+    assert.ok(box.width>=360&&box.width<=430&&box.height<=768*.65);
     assert.ok(await page.locator('[data-price="150"]').isDisabled());
     await page.keyboard.press('KeyC');
     await page.waitForSelector('#break[data-page=reward]');
@@ -57,7 +57,9 @@ const root=path.resolve(__dirname,'..');
     await page.evaluate(()=>{
       state.phase='practice';state.wave=4;drawProgression();
     });
-    await page.waitForSelector('#break',{state:'hidden'});
+    await page.waitForSelector('#break[data-page=shop]');
+    assert.ok(await page.locator('[data-price="150"]').isDisabled());
+    assert.ok(await page.locator('#shop-button').isVisible());
     assert.ok(await page.locator('#vote-button').isVisible());
     await page.click('#vote-button');
     await page.keyboard.press('Digit1');
@@ -77,16 +79,27 @@ const root=path.resolve(__dirname,'..');
       state.phase='shop';state.wave=4;state.run.ballot=[];state.run.vote_wave=0;drawProgression();
       state.phase='practice';state.wave=5;drawProgression();
     });
-    await page.waitForSelector('#break',{state:'hidden'});
-    await page.keyboard.press('KeyC');
     await page.waitForSelector('#break[data-page=reward]');
     assert.equal(await page.locator('#decisions button').count(),5);
-    await page.keyboard.press('KeyC');
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('#break',{state:'hidden'});
+    // Paid offers never disappear when the purchase window closes.
+    await page.evaluate(()=>{
+      me.offer={id:7,choices:['t1','t2','t3'],source:'shop',wave:5,queued:0};
+      drawProgression();
+    });
+    await page.click('#shop-button');
+    assert.ok(await page.locator('[data-price="150"]').isDisabled());
+    await page.locator('.shop-pending').click();
+    assert.match(await page.locator('#seconds').textContent(),/Без срока/);
+    await page.keyboard.press('Digit2');
+    assert.deepEqual(await page.evaluate(()=>commands.at(-1)),{op:'choose',offer:7,talent:'t2'});
+    await page.keyboard.press('Escape');
     await page.waitForSelector('#break',{state:'hidden'});
     const n=await page.evaluate(()=>commands.length);
     await page.keyboard.press('Digit1');
     assert.equal(await page.evaluate(()=>commands.length),n,'closed tray must not consume choice keys');
     assert.deepEqual(errors,[]);
-    console.log('PASS compact shop, C toggling, nonmodal ballot and queued legendary drawer');
+    console.log('PASS wider edge shop, read-only tabs during combat, nonmodal ballot and persistent paid drawer');
   }finally{await browser.close();}
 })().catch(err=>{console.error(err);process.exit(1);});

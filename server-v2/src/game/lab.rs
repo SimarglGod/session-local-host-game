@@ -308,7 +308,7 @@ impl Game {
             .ok_or("unknown_enemy")?;
         // The final exam has eight distinct movement cycles, not three.
         let last_phase = if idx == 8 { 7 } else { 2 };
-        if case.count > 1000
+        if case.count > 4000
             || (idx < 9 && case.count > 9)
             || case.difficulty > 3
             || !(1..=3600).contains(&case.wave)

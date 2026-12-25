@@ -13,7 +13,7 @@ fs.mkdirSync(out,{recursive:true});
   let browser;
   try{
     const url=(await once(server.stdout,'data'))[0].toString().trim().split(' ').pop();
-    browser=await chromium.launch();
+    browser=await chromium.launch({executablePath:process.env.SESSION_CHROMIUM});
     const host=await browser.newPage({viewport:{width:1366,height:768}});
     const guest=await browser.newPage({viewport:{width:1366,height:768}});
     const errors=[];
