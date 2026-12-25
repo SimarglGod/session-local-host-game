@@ -9,13 +9,18 @@ const {captureReplay}=require('./capture-replay.cjs');
 const out=process.env.SESSION_QA_OUTPUT||'tests/_browser/network';
 fs.mkdirSync(out,{recursive:true});
 (async()=>{
-  const server=spawn(resolve(process.argv[2]),['127.0.0.1:0'],{windowsHide:true,cwd:process.argv[3]||process.cwd()});
-  let browser;
-  try {
+  const browser=await chromium.launch({executablePath:process.env.SESSION_CHROMIUM,
+    args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+  const data={};
+  try{
+    // Each authored scenario is an independent sandbox, not a continuation
+    // of a paused and screenshot-captured previous public room.
+    for(const enemy of ['nping','nrouter','nfirewall','ndhcp']){
+      const server=spawn(resolve(process.argv[2]),['127.0.0.1:0'],{windowsHide:true,cwd:process.argv[3]||process.cwd()});
+      let page;
+      try{
     const address=(await once(server.stdout,'data'))[0].toString().trim().split(' ').pop();
-    browser=await chromium.launch({executablePath:process.env.SESSION_CHROMIUM,
-      args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
-    const page=await browser.newPage({viewport:{width:1366,height:768}});
+    page=await browser.newPage({viewport:{width:1366,height:768}});
     const errors=[];
     page.on('pageerror',err=>errors.push(err.message));
     await page.goto(address);
@@ -62,8 +67,6 @@ fs.mkdirSync(out,{recursive:true});
           Scene.paint(config,state,me);
       };
     });
-    const data={};
-    for(const enemy of ['nping','nrouter','nfirewall','ndhcp']){
       console.log('Network scenario:',enemy);
       const prev=await page.evaluate(enemy=>{
         window.networkCase=enemy;
@@ -74,6 +77,7 @@ fs.mkdirSync(out,{recursive:true});
         return old;
       },enemy);
       try{
+        await page.waitForFunction(({enemy,prev})=>state.session!==prev&&state.enemies.some(e=>e.art===enemy),{enemy,prev},{polling:25,timeout:10000});
         await page.waitForFunction(({enemy,prev})=>state.session!==prev&&Boolean(networkPaint[enemy]),{enemy,prev});
         await page.waitForFunction(()=>state.paused);
       }catch(err){
@@ -101,9 +105,10 @@ fs.mkdirSync(out,{recursive:true});
         await page.evaluate(()=>command('pause',{value:false}));
       }
       data[enemy]=paint;
+      assert.deepEqual(errors,[]);
+      }finally{await page?.close();server.kill();}
     }
-    assert.deepEqual(errors,[]);
     fs.writeFileSync(join(out,'network-webgl.json'),JSON.stringify(data,null,2)+'\n');
     console.log('PASS network: live WebGL marks and pulse rings; HUD expires');
-  } finally {await browser?.close();server.kill();}
+  } finally {await browser.close();}
 })().catch(err=>{console.error(err);process.exitCode=1;});

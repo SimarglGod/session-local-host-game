@@ -80,46 +80,74 @@ jobs:
       - run: node tests/finish-beta4-hud.cjs
       - run: node tests/finish-beta4-frame-pacing.cjs
       - run: Expand-Archive -LiteralPath Session-v2-win64.zip -DestinationPath 'Проверка сборки'
+        id: package_ready
       - run: ./tests/check-lan-launch.ps1 -PackageRoot 'Проверка сборки'
+        if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
       - run: node tests/finish-build-fresh.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+        if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
       - run: node tests/finish-beta4-lan-telemetry.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+        if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
       - run: node tests/finish-beta4-dense-network.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+        if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
       - run: node tests/finish-beta4-enemy-visuals.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+        if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
       - run: node tests/finish-beta4-spawn-live.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+        if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
       - run: node tests/finish-beta4-economy-live.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+        if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
       - name: Render authoritative Beta4 teacher phase and defeat packets
+        if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
         run: |
           $env:SESSION_BETA4_TEACHER_REPLAY = (Resolve-Path tests/_browser/finish-rust/live-teacher.json).Path
           node tests/finish-beta4-teacher-live-replay.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - run: ./tests/check-playtest-summary.ps1 -PackageRoot 'Проверка сборки'
+        if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
       - run: node tests/finish-sheet.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+        if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
       - run: node tests/finish-twin-solo-lane.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+        if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
       - run: node tests/finish-beta-map-spawns.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+        if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
       - run: node tests/finish-patcher-dose.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+        if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
       - run: node tests/finish-patcher-magazines.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+        if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
       - run: node tests/finish-patcher-campaign.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+        if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
       - run: node tests/finish-reserve-hud.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+        if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
       - run: node tests/finish-layout.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+        if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
       - run: node tests/finish-controls.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+        if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
       - run: node tests/finish-syserror.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+        if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
       - run: node tests/finish-syserror.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки' dblock
+        if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
       - run: node tests/finish-bezumets.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+        if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
       - run: node tests/finish-imaginary.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+        if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
       - run: node tests/finish-homework-visual.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+        if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
       - run: node tests/finish-network-visual.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+        if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
       - name: Confirm restored opponents and effects in the shipped replay renderer
+        if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
         run: |
           New-Item -ItemType Directory -Force tests/_browser/restored
           $env:SESSION_RESTORED_REPLAY = (Resolve-Path tests/_browser/finish-rust/restored-profiles-replay.json).Path
           node tests/finish-restored-visual.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
 
       - name: Verify critical rift warning and damage in actual game snapshots
+        if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
         run: |
           New-Item -ItemType Directory -Force tests/_browser/rift-warning
           $env:SESSION_RIFT_REPLAY = (Resolve-Path tests/_browser/finish-rust/rift-warning-replay.json).Path
           node tests/finish-rift-warning.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
 
       - name: Verify central server and ten actual barrels including SVG fallback
+        if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
         run: |
           New-Item -ItemType Directory -Force tests/_browser/deployer-visual
           $env:SESSION_BARREL_REPLAY = (Resolve-Path tests/_browser/finish-rust/deployer-barrel-replay.json).Path
@@ -127,31 +155,38 @@ jobs:
           node tests/finish-deployer-visual.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
 
       - name: Verify beta ability geometry and special agents in both renderers
+        if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
         run: |
           New-Item -ItemType Directory -Force tests/_browser/beta-visual-abilities
           $env:SESSION_BETA_VISUAL_REPLAY = (Resolve-Path tests/_browser/finish-rust/beta-visual-abilities-replay.json).Path
           node tests/finish-beta-visual-abilities.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
 
       - name: Verify actual directional arc and ring in both renderers
+        if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
         run: |
           New-Item -ItemType Directory -Force tests/_browser/beta-pusher
           $env:SESSION_PUSHER_ARC_REPLAY = (Resolve-Path tests/_browser/finish-rust/pusher-arc-replay.json).Path
           node tests/finish-beta-pusher.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
 
       - name: Confirm live Beta 3 mouse casts and special agents
+        if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
         run: node tests/finish-live-cast-visuals.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - name: Confirm live Pusher arcs and actual ring damage
+        if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
         run: node tests/finish-beta-pusher-live.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - name: Capture actual class HUDs
+        if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
         run: node tests/finish-beta3-eight-hud.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
 
       - name: Verify actual IX warning and unchanged release in WebGL
+        if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
         run: |
           New-Item -ItemType Directory -Force tests/_browser/exam-radial-warning
           $env:SESSION_EXAM_WARNING_REPLAY = (Resolve-Path tests/_browser/finish-rust/exam-radial-warning-replay.json).Path
           node tests/finish-exam-radial-warning.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
 
       - name: Verify the shipped rescue HUD with actual game snapshots
+        if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
         run: |
           New-Item -ItemType Directory -Force tests/_browser/rescue-hud
           $env:FINISH_EVIDENCE = (Resolve-Path tests/_browser/rescue-hud).Path
@@ -161,8 +196,9 @@ jobs:
           node tests/finish-rescue-hud.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
 
       - run: node tests/v2.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+        if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
       - name: Compare synchronous and coalesced HUD on the actual Windows build
-        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[hud-abba]')
+        if: ${{ !cancelled() && steps.package_ready.outcome == 'success' && github.event_name == 'push' && contains(github.event.head_commit.message, '[hud-abba]') }}
         env:
           SESSION_HUD_ABBA: '1'
           SESSION_QA_OUTPUT: tests/_browser/hud-abba
@@ -202,6 +238,7 @@ jobs:
             tests/_browser/imaginary/solid.png
             tests/_browser/homework/pulse.png
             tests/_browser/homework/homework-webgl.json
+            tests/_browser/homework/homework-capture.json
             tests/_browser/network/network-webgl.json
             tests/_browser/network/network-failure.json
             tests/_browser/network/ping.png
