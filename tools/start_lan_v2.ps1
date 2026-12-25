@@ -1,6 +1,12 @@
 # Select a real IPv4 interface and reuse the original, tested measurement host.
 param([string]$Address, [ValidateRange(1,65535)][int]$Port=8088)
 $ErrorActionPreference = 'Stop'
+
+# A Windows PowerShell child can inherit PowerShell 7's module search path.
+# Prefer this runtime's own inbox modules, including CIM and utility cmdlets.
+if ($PSVersionTable.PSEdition -eq 'Desktop') {
+    $env:PSModulePath = "$PSHOME\Modules;$env:PSModulePath"
+}
 $addresses = @()
 foreach ($adapter in [System.Net.NetworkInformation.NetworkInterface]::GetAllNetworkInterfaces()) {
     if ($adapter.OperationalStatus -ne 'Up' -or $adapter.NetworkInterfaceType -eq 'Loopback') { continue }

@@ -30,6 +30,12 @@ try {
         Start-Sleep -Milliseconds 250
     }
     foreach($file in @('system.json','process.csv','live-bench.jsonl')) { if (!(Test-Path (Join-Path $measurement.FullName $file))) {throw "Missing $file"} }
+    $system = Get-Content -LiteralPath (Join-Path $measurement.FullName 'system.json') -Raw | ConvertFrom-Json
+    $expected = (Get-FileHash -LiteralPath (Join-Path $root 'session-server.exe') -Algorithm SHA256).Hash
+    if ($system.binarySHA256 -ne $expected) { throw 'Launcher did not record the exact executable SHA-256.' }
+    foreach ($field in @('os','cpu','gpu')) {
+        if ($null -eq $system.PSObject.Properties[$field]) { throw "Missing system inventory field: $field" }
+    }
     if (!(Get-Content -LiteralPath $log -Raw).Contains($url)) { throw 'Launcher did not print the measured LAN URL.' }
     Write-Host "PASS packaged LAN launcher on assigned IPv4, HTTP 200 and auto logs (Windows software runner)."
 } finally {
