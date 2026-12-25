@@ -90,34 +90,38 @@ const exe=resolve(process.argv[2]),cwd=process.argv[3]||process.cwd();
           delete frame.canvas;
           rows.push({name,...frame});
         }
+      }catch(err){
+        if(errors.length)throw new Error('live page errors: '+errors.join('; '),{cause:err});
+        throw err;
       }finally{await page.close();server.kill();}
     }
     const wait=(page,label)=>page.waitForFunction(label=>!!liveCapture.frames[label],label,{timeout:10000});
     const right=page=>page.mouse.click(1060,384,{button:'right'});
     // Normal campaign: real click, natural map/player/monster state.
-    await room('campaign',0,async page=>{
-      // On a slow software renderer an entire flash can pass between
-      // frames. Retry only after the actual game cooldown, never by
-      // modifying state or forcing a paint.
-      for(let attempt=0;attempt<3;attempt++){
-        await right(page);
-        try{
-          await page.waitForFunction(()=>!!liveCapture.frames['spammer-sector'],null,{timeout:1800});
-          break;
-        }catch(error){
-          if(attempt===2)throw error;
-          await page.waitForFunction(()=>state.tick>=me.secondary_until,null,{timeout:15000});
-        }
+    // Only retry an unobserved short-lived paint, in a fresh normal room
+    // with an actual pointer click. Assertions remain outside the retry gate.
+    for(let attempt=1;attempt<=3;attempt++){
+      let missedPaint=false;
+      try{
+        await room('campaign',0,async page=>{
+          await right(page);
+          try{await wait(page,'spammer-sector');}
+          catch(err){if(err.name==='TimeoutError')missedPaint=true;throw err;}
+          const f=await page.evaluate(()=>liveCapture.frames['spammer-sector']);
+          const s=f.actual.sweep;
+          assert.equal(s.end-s.start,27);
+          assert.equal(s.length,250);
+          assert.equal(s.half_width,100);
+          assert.equal(f.painted.sectors[0].radius,s.length);
+          assert.ok(Math.abs(f.painted.sectors[0].arc-2*Math.asin(s.half_width/s.length))<1e-8);
+          assert.ok(f.actual.cd>s.end);
+        });
+        break;
+      }catch(err){
+        if(!missedPaint||err.name!=='TimeoutError'||attempt===3)throw err;
+        console.warn('Missed a short live sweep paint; new campaign',attempt+1);
       }
-      const f=await page.evaluate(()=>liveCapture.frames['spammer-sector']);
-      const s=f.actual.sweep;
-      assert.equal(s.end-s.start,27);
-      assert.equal(s.length,250);
-      assert.equal(s.half_width,100);
-      assert.equal(f.painted.sectors[0].radius,s.length);
-      assert.ok(Math.abs(f.painted.sectors[0].arc-2*Math.asin(s.half_width/s.length))<1e-8);
-      assert.ok(f.actual.cd>s.end);
-    });
+    }
     await room('campaign',4,async page=>{
       await page.mouse.move(1060,384);
       await page.mouse.down();

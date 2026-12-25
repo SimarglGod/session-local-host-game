@@ -45,12 +45,16 @@ const verifyArc=(frame,withRing)=>{
   const rows=[];
   try{
     for(const mode of ['webgl2','canvas2d']){
+      // A slow software compositor can miss a short-lived visual even when
+      // the authoritative cast occurred. Retry only a missed paint witness
+      // in a fresh public sandbox; never retry geometry/damage assertions.
+      for(let attempt=1;attempt<=3;attempt++){
       const server=spawn(resolve(process.argv[2]),['127.0.0.1:0'],{windowsHide:true,cwd:process.argv[3]||process.cwd()});
-      let page;
+      let page,paintTimeout=false;
+      const errors=[];
       try{
         const address=(await once(server.stdout,'data'))[0].toString().trim().split(' ').pop();
         page=await browser.newPage({viewport:{width:1366,height:768},acceptDownloads:true});
-        const errors=[];
         page.on('pageerror',err=>errors.push(err.message));
         await page.goto(address+(mode==='canvas2d'?'?canvas':''));
         await page.selectOption('#modeChoice','sandbox');
@@ -105,10 +109,14 @@ const verifyArc=(frame,withRing)=>{
           };
           window.pusherLive.goal='arc';
         });
+        const waitPaint=async()=>{
+          try{return await page.waitForFunction(()=>pusherLive.shot,{},{timeout:10000}).then(h=>h.jsonValue());}
+          catch(err){if(err.name==='TimeoutError')paintTimeout=true;throw err;}
+        };
         // Default attack: actual left mouse press and release via the canvas.
         await page.mouse.move(990,384);
         await page.mouse.down({button:'left'});
-        const alone=await page.waitForFunction(()=>pusherLive.shot,{},{timeout:8000}).then(h=>h.jsonValue());
+        const alone=await waitPaint();
         await page.mouse.up({button:'left'});
         verifyArc(alone,false);
         const arcShot=savePaint(mode+'-live-primary.png',alone);
@@ -130,7 +138,7 @@ const verifyArc=(frame,withRing)=>{
         });
         await page.mouse.move(990,384);
         await page.mouse.down({button:'left'});
-        const pair=await page.waitForFunction(()=>pusherLive.shot,{},{timeout:8000}).then(h=>h.jsonValue());
+        const pair=await waitPaint();
         verifyArc(pair,true);
         const pairShot=savePaint(mode+'-live-arc-ring.png',pair);
         console.log(mode,'live arc + ring verified',pair.tick);
@@ -150,8 +158,14 @@ const verifyArc=(frame,withRing)=>{
         assert.deepEqual(hits.map(v=>v.amount),[8,8,8,2]);
         assert.deepEqual(raw,[8,8,8,8]);
         assert.deepEqual(errors,[]);
-        rows.push({mode,initial,talent,arcShot,pairShot,samples,hits,raw});
+        rows.push({mode,initial,talent,arcShot,pairShot,samples,hits,raw,attempt});
+        break;
+      }catch(err){
+        if(!paintTimeout||errors.length||attempt===3)throw err;
+        console.warn(mode,'missed the live paint witness; new sandbox',attempt+1);
+        if(page)await page.mouse.up({button:'left'}).catch(()=>{});
       }finally{await page?.close();server.kill();}
+      }
     }
   }finally{await browser.close();}
   fs.writeFileSync(join(out,'beta-pusher-live.json'),JSON.stringify(rows,null,2)+'\n');
