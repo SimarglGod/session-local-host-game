@@ -28,9 +28,15 @@ fs.mkdirSync(out,{recursive:true});
       const r=G.render, original=r.spr;
       const pulse=r.col('#bf9df9'), link=r.col('#ecd7ff');
       window.homeworkPaint={};
+      window.homeworkFirst=null;
       const practice=state.session;
       ws.addEventListener('message',()=>{
-        if(window.homeworkEarly||state?.session===practice||state.tick<32||state.tick>120)return;
+        if(state?.session===practice)return;
+        const firstPulse=state.field?.lines?.filter(l=>l.kind==='homework_pulse')||[];
+        if(!window.homeworkFirst&&firstPulse.length){
+          window.homeworkFirst={tick:state.tick,until:Math.max(...firstPulse.map(l=>l.until)),count:firstPulse.length};
+        }
+        if(window.homeworkEarly||state.tick<32||state.tick>120)return;
         // Observe the same inbound snapshot before the test driver can lag behind it.
         window.homeworkEarly={
           tick:state.tick,
@@ -82,6 +88,12 @@ fs.mkdirSync(out,{recursive:true});
     await page.waitForFunction(()=>state.paused);
     await page.screenshot({path:join(out,'pulse.png')});
     const paint=await page.evaluate(()=>({...homeworkPaint,mode:G.render.mode}));
+    // A slow software GPU can render the next authentic cast instead of the
+    // first. The inbound packets, not the compositor, prove the first cast's
+    // authored timing; the captured paint must still prove a live cast.
+    const first=await page.evaluate(()=>window.homeworkFirst);
+    assert.ok(first&&first.until>=160&&first.until<=168&&first.count===2,JSON.stringify({first}));
+    assert.ok(first.tick>=128&&first.tick<first.until,JSON.stringify({first}));
     assert.equal(paint.mode,'webgl2');
     assert.ok(paint.pulse.sprite&&paint.link.sprite);
     // A rendered pulse can validly appear after the briefer link expires,
@@ -90,7 +102,7 @@ fs.mkdirSync(out,{recursive:true});
     const active=effect=>effect.tick>=128&&effect.tick<effect.until;
     assert.ok(active(paint.pulse)&&active(paint.link),JSON.stringify(paint));
     assert.ok(paint.pulse.w>470&&paint.pulse.alpha>0);
-    fs.writeFileSync(join(out,'homework-capture.json'),JSON.stringify({early,paint},null,2)+'\n');
+    fs.writeFileSync(join(out,'homework-capture.json'),JSON.stringify({early,first,paint},null,2)+'\n');
     assert.ok(paint.link.expected&&paint.link.w>0&&paint.link.h===3&&paint.link.alpha>0,
       JSON.stringify(paint.link));
     assert.ok(paint.pulse.expected,JSON.stringify(paint.pulse));
@@ -98,7 +110,7 @@ fs.mkdirSync(out,{recursive:true});
     assert.equal(paint.link.live,2);
     assert.equal(paint.pulse.until-paint.link.until,16);
     const pulseUntil=paint.pulse.until;
-    assert.ok(pulseUntil>=160&&pulseUntil<=168,JSON.stringify({pulseUntil}));
+    assert.ok(pulseUntil>=first.until,JSON.stringify({pulseUntil,first}));
     await page.evaluate(()=>command('pause',{value:false}));
     // Compare the expired cast, not the next valid cast after a slow browser resumes.
     const expiry=await page.waitForFunction(until=>{
@@ -109,7 +121,7 @@ fs.mkdirSync(out,{recursive:true});
     },pulseUntil,{polling:25,timeout:8000});
     const expired=await expiry.jsonValue();
     await expiry.dispose();
-    fs.writeFileSync(join(out,'homework-webgl.json'),JSON.stringify({early,paint,expired},null,2)+'\n');
+    fs.writeFileSync(join(out,'homework-webgl.json'),JSON.stringify({early,first,paint,expired},null,2)+'\n');
     assert.equal(expired.stale,0,JSON.stringify(expired));
     assert.deepEqual(errors,[]);
     console.log('PASS Homework: live WebGL support range, links and expiration');
