@@ -29,6 +29,9 @@ fs.mkdirSync(out,{recursive:true});
       const pulse=r.col('#bf9df9'), link=r.col('#ecd7ff');
       window.homeworkPaint={};
       window.homeworkFirst=null;
+      // Keep pulse/link observations keyed by their shared actual cast deadline.
+      // A late frame may show a pulse from cast N and the next link from N+1.
+      const byCast=new Map();
       const practice=state.session;
       ws.addEventListener('message',()=>{
         if(state?.session===practice)return;
@@ -42,14 +45,18 @@ fs.mkdirSync(out,{recursive:true});
           tick:state.tick,
           enemyCount:state.enemies.filter(e=>e.art==='homework').length,
           lines:state.field.lines.filter(l=>l.kind.startsWith('homework_')).length,
-          painted:Object.keys(homeworkPaint).length,
+          painted:byCast.size,
         };
       });
       r.spr=function(sprite,x,y,w,h,angle,color,alpha,...rest){
         if(state&&(color===pulse||color===link)){
           const key=color===pulse?'pulse':'link';
-          if(!homeworkPaint[key]){
+          if(!homeworkPaint.pulse||!homeworkPaint.link){
             const lines=state.field.lines.filter(l=>l.kind==='homework_'+key);
+            const until=Math.max(...lines.map(l=>l.until));
+            const castUntil=until+(key==='link'?16:0);
+            if(!byCast.has(castUntil))byCast.set(castUntil,{});
+            const pair=byCast.get(castUntil);
             const near=(a,b)=>Math.abs(a-b)<0.001;
             // Small links are possible when the two mobile sources nearly
             // meet. Match the actual server endpoints in this render frame;
@@ -60,13 +67,14 @@ fs.mkdirSync(out,{recursive:true});
               return near(x,(x0+x1)/2)&&near(y,(y0+y1)/2)&&
                 near(w,Math.hypot(x1-x0,y1-y0))&&near(h,l.width);
             });
-            homeworkPaint[key]={
+            if(!pair[key])pair[key]={
               tick:state.tick,x,y,w,h,alpha,kind:color===pulse?'ring':'segment',
               sprite:color===pulse?sprite===G.atlas.sprites.ring:sprite===G.atlas.sprites.white,
-              live:lines.length,until:Math.max(...lines.map(l=>l.until)),
+              live:lines.length,until,
               expected:expected||null,
             };
-            if(homeworkPaint.pulse&&homeworkPaint.link){
+            if(pair.pulse&&pair.link){
+              window.homeworkPaint=pair;
               // Freeze the captured draw, without waiting for another driver round trip.
               queueMicrotask(()=>command('pause',{value:true}));
             }
