@@ -1289,10 +1289,10 @@ async function mapsAndModes(url){
     await page.waitForFunction(()=>state.objectives.length===5 && me.aura===180);
     await page.keyboard.press('F2');
     await page.locator('#sandbox [data-action=wave]').waitFor({state:'visible'});
-    await page.locator('#sandbox [data-action=wave]').press('Enter',{timeout:30000});
+    await page.locator('#sandbox [data-action=wave]').press('Space',{timeout:30000});
     await page.waitForFunction(()=>state.wave===2);
     await page.locator('#sandbox [data-action=strike]').waitFor({state:'visible'});
-    await page.locator('#sandbox [data-action=strike]').press('Enter',{timeout:30000});
+    await page.locator('#sandbox [data-action=strike]').press('Space',{timeout:30000});
     await page.waitForFunction(()=>state.threats.length>0);
     // The test strike legitimately consumes the shield. Use a fresh,
     // empty scene to compare the precise initial balance with the HUD.
@@ -1303,7 +1303,7 @@ async function mapsAndModes(url){
     await page.waitForFunction(from=>state.session>from&&state.enemies.length===0&&state.threats.length===0,strikeSession);
     await page.keyboard.press('F2');
     await page.locator('#sandbox [data-action=barrier]').waitFor({state:'visible'});
-    await page.locator('#sandbox [data-action=barrier]').press('Enter',{timeout:30000});
+    await page.locator('#sandbox [data-action=barrier]').press('Space',{timeout:30000});
     await page.waitForFunction(()=>me.protection.shield===100 && me.barriers?.sandbox===100);
     await page.keyboard.down('Tab');
     await page.waitForSelector('#controls .sheetBarriers');
@@ -1312,7 +1312,7 @@ async function mapsAndModes(url){
     await captureReplay(page,join(out,'complex.png'));
     const session=await page.evaluate(()=>state.session);
     await page.locator('#sandbox [data-action=reset]').waitFor({state:'visible'});
-    await page.locator('#sandbox [data-action=reset]').press('Enter',{timeout:30000});
+    await page.locator('#sandbox [data-action=reset]').press('Space',{timeout:30000});
     await page.waitForFunction(id=>state.session===id+1 && me.protection.shield===0 && !me.barriers,session);
     assert.deepEqual(errors,[]);
     if(process.env.SESSION_SHIELD_SMOKE==='1'){

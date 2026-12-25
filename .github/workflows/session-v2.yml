@@ -306,6 +306,7 @@ jobs:
       SESSION_ECO_CLIENTS: '1'
       SESSION_CONTEXT_GROUPS: '2'
       SESSION_WINDOWS_TAIL: '1'
+      SESSION_MAPS_MODES: ${{ contains(github.event.head_commit.message, '[maps-only]') && '1' || '0' }}
       RUSTUP_TOOLCHAIN: '1.94.0-x86_64-pc-windows-msvc'
       CARGO_TARGET_DIR: ${{ github.workspace }}/target
       CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS: '-C target-feature=+crt-static'
