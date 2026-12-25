@@ -29,6 +29,8 @@ permissions:
 
 jobs:
   windows:
+    # Explicit diagnostic push can rerun only the independent final harness tail.
+    if: ${{ !(github.event_name == 'push' && contains(github.event.head_commit.message, '[windows-tail]')) }}
     runs-on: windows-2022
     timeout-minutes: 55
     env:
@@ -295,7 +297,50 @@ jobs:
             paired-talents.json
           if-no-files-found: warn
 
+  windows-tail:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[windows-tail]')
+    runs-on: windows-2022
+    timeout-minutes: 35
+    env:
+      PYTHONUTF8: '1'
+      SESSION_ECO_CLIENTS: '1'
+      SESSION_CONTEXT_GROUPS: '2'
+      SESSION_WINDOWS_TAIL: '1'
+      RUSTUP_TOOLCHAIN: '1.94.0-x86_64-pc-windows-msvc'
+      CARGO_TARGET_DIR: ${{ github.workspace }}/target
+      CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS: '-C target-feature=+crt-static'
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: '3.12.10'
+      - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6.2.0
+        with:
+          node-version: '24.20.0'
+          package-manager-cache: false
+      - run: rustup toolchain install $env:RUSTUP_TOOLCHAIN --profile minimal
+      - run: python tools/v2_catalog.py
+      - run: python tools/v2_roster.py
+      - run: python tools/v2_coverage.py
+      - run: python tools/verify_revision.py
+      - run: cargo build --manifest-path server-v2/Cargo.toml --release --locked --target x86_64-pc-windows-msvc
+      - run: python tools/package_v2.py target/x86_64-pc-windows-msvc/release/session-server.exe Session-v2-win64.zip
+      - run: Expand-Archive -LiteralPath Session-v2-win64.zip -DestinationPath 'Проверка сборки'
+      - run: npm ci --prefix tests --ignore-scripts
+      - run: node tests/node_modules/playwright/cli.js install chromium --only-shell
+      - name: Windows browser harness tail (maps, visuals, series, eight clients)
+        run: node tests/v2.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        if: always()
+        with:
+          name: Session-v2-Windows-tail-telemetry
+          path: tests/_browser/v2/
+          if-no-files-found: warn
+
   isolated-clients:
+    if: ${{ !(github.event_name == 'push' && contains(github.event.head_commit.message, '[windows-tail]')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:

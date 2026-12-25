@@ -1288,9 +1288,11 @@ async function mapsAndModes(url){
     await launch('complex','sandbox',2);
     await page.waitForFunction(()=>state.objectives.length===5 && me.aura===180);
     await page.keyboard.press('F2');
-    await page.click('#sandbox [data-action=wave]');
+    await page.locator('#sandbox [data-action=wave]').waitFor({state:'visible'});
+    await page.locator('#sandbox [data-action=wave]').press('Enter',{timeout:30000});
     await page.waitForFunction(()=>state.wave===2);
-    await page.click('#sandbox [data-action=strike]');
+    await page.locator('#sandbox [data-action=strike]').waitFor({state:'visible'});
+    await page.locator('#sandbox [data-action=strike]').press('Enter',{timeout:30000});
     await page.waitForFunction(()=>state.threats.length>0);
     // The test strike legitimately consumes the shield. Use a fresh,
     // empty scene to compare the precise initial balance with the HUD.
@@ -1300,7 +1302,8 @@ async function mapsAndModes(url){
     });
     await page.waitForFunction(from=>state.session>from&&state.enemies.length===0&&state.threats.length===0,strikeSession);
     await page.keyboard.press('F2');
-    await page.click('#sandbox [data-action=barrier]');
+    await page.locator('#sandbox [data-action=barrier]').waitFor({state:'visible'});
+    await page.locator('#sandbox [data-action=barrier]').press('Enter',{timeout:30000});
     await page.waitForFunction(()=>me.protection.shield===100 && me.barriers?.sandbox===100);
     await page.keyboard.down('Tab');
     await page.waitForSelector('#controls .sheetBarriers');
@@ -1308,7 +1311,8 @@ async function mapsAndModes(url){
     await page.keyboard.up('Tab');
     await captureReplay(page,join(out,'complex.png'));
     const session=await page.evaluate(()=>state.session);
-    await page.click('#sandbox [data-action=reset]');
+    await page.locator('#sandbox [data-action=reset]').waitFor({state:'visible'});
+    await page.locator('#sandbox [data-action=reset]').press('Enter',{timeout:30000});
     await page.waitForFunction(id=>state.session===id+1 && me.protection.shield===0 && !me.barriers,session);
     assert.deepEqual(errors,[]);
     if(process.env.SESSION_SHIELD_SMOKE==='1'){
@@ -1835,9 +1839,15 @@ async function visual(url){
         sandboxTargets:Number(process.env.SESSION_SHAPED_TARGETS||0),active:process.env.SESSION_SHAPED_ACTIVE==='1'
       },null,2)+'\n');
     } finally {await link.close();}
-  }]:process.env.SESSION_CONTEXT_DELTAS==='1'?[contextDeltas,deltas,mixedFrontFormats]:process.env.SESSION_EIGHT_PROCESSES==='1'?[cursorDash,observerHud,controlMissiles,controlSources,controlledConductor,inheritedCritical,returnElectric,fullAutomation,lastSignal,rewrittenElectric,autoRepeat,contextAura,contextSupport,contextSoloSupport,contextAbsolute,contextPusher,agentCombat,onlineMeasurementWindows,url=>eightPages(url,true)]:process.env.SESSION_EIGHT_CONTEXTS==='1'?[url=>eightPages(url)]:process.env.SESSION_SPECIALISTS==='1'?[specialists]:process.env.SESSION_MAPS_MODES==='1'?[mapsAndModes]:process.env.SESSION_SERIES_CUE==='1'?[seriesDivisionCue]:[cursorDash,observerHud,controlMissiles,controlSources,controlledConductor,inheritedCritical,returnElectric,fullAutomation,lastSignal,rewrittenElectric,autoRepeat,contextAura,contextSupport,contextSoloSupport,contextAbsolute,contextPusher,agentCombat,network,onlineMeasurementWindows,deltas,contextDeltas,mixedFrontFormats,mixedSession,specialists,mapsAndModes,visual,seriesDivisionCue,url=>eightPages(url,process.env.SESSION_ISOLATE_CLIENTS==='1')];
+  }]:process.env.SESSION_CONTEXT_DELTAS==='1'?[contextDeltas,deltas,mixedFrontFormats]:process.env.SESSION_EIGHT_PROCESSES==='1'?[cursorDash,observerHud,controlMissiles,controlSources,controlledConductor,inheritedCritical,returnElectric,fullAutomation,lastSignal,rewrittenElectric,autoRepeat,contextAura,contextSupport,contextSoloSupport,contextAbsolute,contextPusher,agentCombat,onlineMeasurementWindows,url=>eightPages(url,true)]:process.env.SESSION_EIGHT_CONTEXTS==='1'?[url=>eightPages(url)]:process.env.SESSION_SPECIALISTS==='1'?[specialists]:process.env.SESSION_MAPS_MODES==='1'?[mapsAndModes]:process.env.SESSION_WINDOWS_TAIL==='1'?[mapsAndModes,visual,seriesDivisionCue,url=>eightPages(url,process.env.SESSION_ISOLATE_CLIENTS==='1')]:process.env.SESSION_SERIES_CUE==='1'?[seriesDivisionCue]:[cursorDash,observerHud,controlMissiles,controlSources,controlledConductor,inheritedCritical,returnElectric,fullAutomation,lastSignal,rewrittenElectric,autoRepeat,contextAura,contextSupport,contextSoloSupport,contextAbsolute,contextPusher,agentCombat,network,onlineMeasurementWindows,deltas,contextDeltas,mixedFrontFormats,mixedSession,specialists,mapsAndModes,visual,seriesDivisionCue,url=>eightPages(url,process.env.SESSION_ISOLATE_CLIENTS==='1')];
+  const tailErrors=[];
   for(const test of scenarios){
     const [server,url]=await boot();
-    try {await test(url);} finally {server.kill();}
+    try {await test(url);} catch(err){
+      if(process.env.SESSION_WINDOWS_TAIL!=='1')throw err;
+      console.error('Independent Windows tail failed:',test.name||'eightPages',err);
+      tailErrors.push(err);
+    } finally {server.kill();}
   }
+  if(tailErrors.length)throw new AggregateError(tailErrors,'Windows tail regression failed');
 })().catch(err=>{console.error(err);process.exitCode=1;});
