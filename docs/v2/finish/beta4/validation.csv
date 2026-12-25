@@ -11,3 +11,4 @@ B4-09,Corner health minimap and class HUD,actual 8 class HUD values plus 72 8-cl
 B4-10,Teacher and project announcements without interruption,33 actual teacher packets rendered and real project notification,needs human feel
 B4-11,Kill-only economy and projected upgrade progression,32 projected cases and actual kill transactions with ownership; no static completion subsidy,needs human pacing
 B4-12,Automatic local telemetry for LAN,actual Windows LAN IPv4 launch plus 2-browser backup and local host sampler,needs physical data collection
+B4-QA,Composite F2 maps and modes browser scenario,Windows wave and strike verified; subsequent clean scenario reset wait timed out at tests/v2.cjs:1303,not fully verified; separate normal campaign and other sandbox transitions passed
