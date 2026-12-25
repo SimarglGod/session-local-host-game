@@ -13,9 +13,9 @@ const exe=resolve(process.argv[2]),cwd=process.argv[3]||process.cwd();
     args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
   const rows=[];
   try{
-    async function room(mode,classIndex,run){
+    async function room(mode,classIndex,run,viewport={width:1366,height:768}){
       const server=spawn(exe,['127.0.0.1:0'],{cwd,windowsHide:true});
-      const page=await browser.newPage({viewport:{width:1366,height:768}});
+      const page=await browser.newPage({viewport});
       const errors=[];
       page.on('pageerror',err=>errors.push(err.message));
       try{
@@ -30,12 +30,17 @@ const exe=resolve(process.argv[2]),cwd=process.argv[3]||process.cwd();
         await page.waitForFunction(()=>me.ready);
         await page.click('#start');
         await page.waitForFunction(()=>state?.phase==='practice'&&G.render.mode==='webgl2'&&lastFrame>0,null,{timeout:15000});
-        assert.ok(await page.evaluate(()=>!replay&&document.elementFromPoint(1060,384)===G.render.canvas));
+        assert.ok(await page.evaluate(({width,height})=>!replay&&document.elementFromPoint(Math.round(width*.776),Math.round(height/2))===G.render.canvas,viewport));
         await page.evaluate(()=>{
           // Record paint calls and pixels inside the actual live animation
           // frame, not snapshots reconstructed or stepped by the test.
           const r=G.render,original=r.spr,sector=r.sector,paint=Scene.paint,A=G.atlas;
-          window.liveCapture={enabled:false,frames:{}};
+          window.liveCapture={enabled:false,frames:{},firstSweep:null};
+          ws.addEventListener('message',()=>{
+            if(!liveCapture.enabled||state?.phase!=='practice'||liveCapture.firstSweep)return;
+            const sweep=state.sweeps.find(a=>a.start<=state.tick&&state.tick<a.end);
+            if(sweep)liveCapture.firstSweep={sweep:structuredClone(sweep),tick:state.tick,cd:me.secondary_until};
+          });
           r.sector=function(x,y,radius,angle,arc,color,alpha){
             if(color.css==='#ff5f55')livePaint.sectors.push({x,y,radius,angle,arc,alpha});
             return sector.apply(this,arguments);
@@ -96,15 +101,30 @@ const exe=resolve(process.argv[2]),cwd=process.argv[3]||process.cwd();
       }finally{await page.close();server.kill();}
     }
     const wait=(page,label)=>page.waitForFunction(label=>!!liveCapture.frames[label],label,{timeout:10000});
-    const right=page=>page.mouse.click(1060,384,{button:'right'});
+    // Hold a normal pointer press across input samples. A zero-duration click
+    // can be shorter than a loaded software-rendering client's sample time.
+    const right=page=>page.mouse.click(1060,384,{button:'right',delay:350});
     // Normal campaign: real click, natural map/player/monster state.
     // Only retry an unobserved short-lived paint, in a fresh normal room
     // with an actual pointer click. Assertions remain outside the retry gate.
     for(let attempt=1;attempt<=3;attempt++){
       let missedPaint=false;
+      // A smaller supported viewport gives a loaded SwiftShader runner a
+      // fair chance to paint the 27-tick cast. Geometry is identical in world space.
+      const viewport=attempt===1?{width:1366,height:768}:{width:960,height:540};
       try{
         await room('campaign',0,async page=>{
-          await right(page);
+          await page.mouse.move(Math.round(viewport.width*.776),Math.round(viewport.height/2));
+          await page.mouse.down({button:'right'});
+          try{
+            await page.waitForFunction(()=>!!liveCapture.firstSweep,null,{polling:25,timeout:5000});
+          }finally{await page.mouse.up({button:'right'});}
+          const first=await page.evaluate(()=>liveCapture.firstSweep);
+          assert.equal(first.sweep.end-first.sweep.start,27);
+          assert.equal(first.sweep.length,250);
+          assert.equal(first.sweep.half_width,100);
+          assert.ok(first.cd>first.sweep.end);
+          console.log('Actual sweep packet',JSON.stringify(first),'viewport',viewport.width);
           try{await wait(page,'spammer-sector');}
           catch(err){if(err.name==='TimeoutError')missedPaint=true;throw err;}
           const f=await page.evaluate(()=>liveCapture.frames['spammer-sector']);
@@ -115,7 +135,8 @@ const exe=resolve(process.argv[2]),cwd=process.argv[3]||process.cwd();
           assert.equal(f.painted.sectors[0].radius,s.length);
           assert.ok(Math.abs(f.painted.sectors[0].arc-2*Math.asin(s.half_width/s.length))<1e-8);
           assert.ok(f.actual.cd>s.end);
-        });
+          assert.equal(s.start,first.sweep.start);
+        },viewport);
         break;
       }catch(err){
         if(!missedPaint||err.name!=='TimeoutError'||attempt===3)throw err;
