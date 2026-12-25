@@ -80,6 +80,7 @@ jobs:
       - run: node tests/finish-beta4-hud.cjs
       - run: node tests/finish-beta4-frame-pacing.cjs
       - run: Expand-Archive -LiteralPath Session-v2-win64.zip -DestinationPath 'Проверка сборки'
+      - run: ./tests/check-lan-launch.ps1 -PackageRoot 'Проверка сборки'
       - run: node tests/finish-build-fresh.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - run: node tests/finish-beta4-lan-telemetry.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - run: node tests/finish-beta4-dense-network.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
@@ -90,7 +91,6 @@ jobs:
         run: |
           $env:SESSION_BETA4_TEACHER_REPLAY = (Resolve-Path tests/_browser/finish-rust/live-teacher.json).Path
           node tests/finish-beta4-teacher-live-replay.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
-      - run: ./tests/check-lan-launch.ps1 -PackageRoot 'Проверка сборки'
       - run: ./tests/check-playtest-summary.ps1 -PackageRoot 'Проверка сборки'
       - run: node tests/finish-sheet.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - run: node tests/finish-twin-solo-lane.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'

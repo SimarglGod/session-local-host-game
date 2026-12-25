@@ -1891,6 +1891,161 @@ mod beta4_tests {
         }
     }
 
+    /// The Campus eight-player survey reached wave 29 but two support-only
+    /// clusters never left the upper gates. Reproduce observed coordinates
+    /// and roles, not an invented empty map or forced attack profile.
+    #[test]
+    fn beta4_residual_support_clusters_leave_marked_gates() {
+        let mut g = room("campus", Mode::Campaign, 8);
+        g.wave = 29;
+        g.wave_start = g.tick;
+        g.run.pending.clear();
+        g.enemies.clear();
+        let sites = [
+            ("admin", [694., 396.]),
+            ("parasite", [697., 396.]),
+            ("amplifier", [714., 561.]),
+            ("homework", [703., 466.]),
+            ("nfirewall", [745., 471.]),
+            ("scheduler", [726., 525.]),
+            ("admin", [730., 412.]),
+            ("parasite", [730., 412.]),
+            ("amplifier", [558., 417.]),
+            ("amplifier", [535., 534.]),
+            ("admin", [3005., 606.]),
+            ("parasite", [3005., 606.]),
+            ("amplifier", [3005., 606.]),
+            ("homework", [3002., 575.]),
+            ("nfirewall", [3005., 606.]),
+            ("scheduler", [3072., 564.]),
+            ("admin", [3005., 606.]),
+            ("parasite", [3005., 606.]),
+            ("amplifier", [2986., 449.]),
+            ("amplifier", [3005., 606.]),
+        ];
+        let goal = g.center();
+        let distance = |x: f32, y: f32| (x - goal[0]).hypot(y - goal[1]);
+        let mut observed = std::collections::BTreeMap::new();
+        let mut modules = Vec::new();
+        for (key, point) in sites {
+            let i = roster().iter().position(|t| t.key == key).unwrap();
+            assert!(g.map.free(point[0], point[1], roster()[i].radius()));
+            g.spawn_profile(i, point);
+            let e = g.enemies.last().unwrap();
+            observed.insert(e.id, (e.art, distance(e.x, e.y), distance(e.x, e.y)));
+            if key == "admin" {
+                modules.push(("dspmodule", e.id, point, 1));
+            }
+        }
+        g.children(modules);
+        g.run.remaining = g.enemies.len() as u32;
+        for o in &mut g.objectives {
+            o.max_hp = 100_000.;
+            o.hp = o.max_hp;
+        }
+        // Idle durable players at the actual base, as in the old survey.
+        // No talent, enemy route, speed, position or support effect is
+        // altered after spawn. Whole normal game ticks, including heals,
+        // modules, shield pulses, parasite feeding, deaths and accounting.
+        let mut timeline = vec![];
+        let mut effects = std::collections::BTreeSet::new();
+        let mut shield_active = false;
+        let mut parasite_feeds = 0;
+        for _ in 1..=60 * HZ {
+            for p in g.players.values_mut() {
+                p.max_hp = 100_000;
+                p.hp = p.max_hp as f32;
+            }
+            for o in &mut g.objectives {
+                o.hp = o.max_hp;
+            }
+            g.step();
+            effects.extend(g.field.lines.iter().map(|l| l.kind));
+            shield_active |= g.enemies.iter().any(|e| e.protection.total_shield() > 0.);
+            for e in g.journal.events.iter().filter(|e| {
+                e.tick == g.tick
+                    && e.kind == "enemy_hit"
+                    && observed.get(&e.actor).is_some_and(|v| v.0 == "parasite")
+            }) {
+                if let Some(host) = observed.get(&e.target) {
+                    assert_ne!(host.0, "parasite", "mutual parasite feeding cycle");
+                    parasite_feeds += 1;
+                }
+            }
+            for e in &g.enemies {
+                assert!(g.map.free(e.x, e.y, e.r), "{} at {},{}", e.art, e.x, e.y);
+                if let Some(row) = observed.get_mut(&e.id) {
+                    row.2 = row.2.min(distance(e.x, e.y));
+                }
+            }
+            if g.tick % (10 * HZ) == 0 {
+                timeline.push(json!({"tick":g.tick,"alive":g.enemies.len(),"near_base":observed.values().filter(|r|r.2<=900.).count(),"progressed":observed.values().filter(|r|r.1-r.2>500.).count()}));
+            }
+            if g.phase != "practice" {
+                break;
+            }
+        }
+        let stranded:Vec<_>=g.enemies.iter().filter_map(|e|observed.get(&e.id).and_then(|r|(r.1-r.2<500.).then_some(json!({"id":e.id,"art":e.art,"pos":[e.x,e.y],"initial_distance":r.1,"closest":r.2})))).collect();
+        let reached = observed.values().filter(|r| r.2 <= 900.).count();
+        let result = json!({"wave":29,"initial_profiles":observed.len(),"reached_combat_radius":reached,"stranded":stranded,"timeline":timeline,"observed_effects":effects,"module_shield_active":shield_active,"parasite_feeds_on_other_supports":parasite_feeds});
+        println!("{result}");
+        evidence("beta4-residual-support.json", result);
+        assert!(stranded.is_empty(), "stranded support bodies: {stranded:?}");
+        assert_eq!(
+            reached,
+            observed.len(),
+            "not every initial support moved within combat radius"
+        );
+        assert!(shield_active && parasite_feeds > 0);
+        for kind in [
+            "dsp_parasite",
+            "dsp_amplifier_link",
+            "homework_link",
+            "scheduler_link",
+            "network_firewall",
+        ] {
+            assert!(effects.contains(kind), "support effect {kind} disappeared");
+        }
+    }
+
+    #[test]
+    fn beta4_orphan_amplifiers_advance_and_parasite_still_feeds() {
+        let mut g = room("campus", Mode::Campaign, 5);
+        g.wave = 29;
+        g.run.pending.clear();
+        g.enemies.clear();
+        let start = g.map.esp[1];
+        let index = |key| roster().iter().position(|t| t.key == key).unwrap();
+        for (key, offset) in [("amplifier", -20.), ("amplifier", 20.), ("parasite", 0.)] {
+            g.spawn_profile(index(key), [start[0] + offset, start[1]]);
+        }
+        let parasite = g.enemies[2].id;
+        let mut fed = false;
+        for tick in 1..=30 * HZ {
+            g.tick = tick;
+            g.act_mobs();
+            fed |= g
+                .journal
+                .events
+                .iter()
+                .any(|e| e.kind == "enemy_hit" && e.actor == parasite && e.amount > 0.);
+            g.field.lines.clear();
+            g.bullets.clear();
+            if g.enemies.iter().any(|e| e.hp <= 0.) {
+                break;
+            }
+        }
+        // The two independent amplifiers move even with only their follower
+        // nearby. The parasite still drains a real supportive ally.
+        assert!(fed);
+        assert!(
+            g.enemies
+                .iter()
+                .all(|e| (e.x - start[0]).hypot(e.y - start[1]) > 500.),
+            "orphan group remained at its gate"
+        );
+    }
+
     /// A separate release-only stress witness uses actual B4 planned mobs,
     /// every base class and normal movement/attacks. Durable endpoints are
     /// artificial only to keep the load observable; no enemy AI, spell or

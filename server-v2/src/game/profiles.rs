@@ -233,6 +233,27 @@ fn recursion(art: &str) -> bool {
 
 type Spawn = (&'static str, u32, [f32; 2], usize);
 
+// A movement anchor must make its own progress, rather than follow the
+// follower. A parasite can attach to a mobile amplifier, but amplifiers
+// cannot escort parasites (or each other). Escort supports only seek an
+// independent offensive frontline, and support followers cannot use
+// attached children as independent leaders. This is a live-campaign rule;
+// the authored isolated-profile fixtures retain their exact old targets.
+fn dependent_anchor(art: &str) -> bool {
+    matches!(
+        art,
+        "parasite" | "amplifier" | "graphnode" | "matrixelem" | "dspmodule" | "dspsignal"
+    )
+}
+fn independent_frontline(e: &Enemy, now: u32) -> bool {
+    e.hp > 0.
+        && !e.boss
+        && e.role != "support"
+        && e.speed > 0.
+        && now >= e.signal.until
+        && !dependent_anchor(e.art)
+}
+
 /// Immutable start-of-tick positions retain exactly the original target
 /// ordering, but nearby queries don't scan every army unit for each support.
 #[derive(Default)]
@@ -897,7 +918,13 @@ impl Game {
         }) {
             self.enemies
                 .iter()
-                .filter(|e| !e.boss && e.role != "support" && e.hp > 0. && now >= e.signal.until)
+                .filter(|e| {
+                    if live {
+                        independent_frontline(e, now)
+                    } else {
+                        !e.boss && e.role != "support" && e.hp > 0. && now >= e.signal.until
+                    }
+                })
                 .map(|e| [e.x, e.y])
                 .collect::<Vec<_>>()
         } else {
@@ -911,7 +938,14 @@ impl Game {
                 self.enemies
                     .iter()
                     .filter(|e| e.hp > 0. && !e.boss)
-                    .map(|e| (e.id, [e.x, e.y], e.art))
+                    .map(|e| {
+                        (
+                            e.id,
+                            [e.x, e.y],
+                            e.art,
+                            e.speed > 0. && now >= e.signal.until,
+                        )
+                    })
                     .collect::<Vec<_>>()
             } else {
                 Vec::new()
@@ -934,17 +968,7 @@ impl Game {
             }) {
             self.enemies
                 .iter()
-                .filter(|e| {
-                    e.hp > 0.
-                        && !e.boss
-                        && e.role != "support"
-                        && e.speed > 0.
-                        && now >= e.signal.until
-                        && !matches!(
-                            e.art,
-                            "graphnode" | "matrixelem" | "dspmodule" | "dspsignal"
-                        )
-                })
+                .filter(|e| independent_frontline(e, now))
                 .map(|e| [e.x, e.y])
                 .collect::<Vec<_>>()
         } else {
@@ -1428,11 +1452,18 @@ impl Game {
                 } else {
                     t.n("attach_r", 330.)
                 };
+                let allowed = |v: &&(u32, [f32; 2], &str, bool)| {
+                    v.0 != e.id
+                        && (!live
+                            || (v.3
+                                && (!dependent_anchor(v.2)
+                                    || e.art == "parasite" && v.2 == "amplifier")))
+                };
                 let nearest = || {
                     dsp_grid
                         .within(pos, radius)
                         .map(|i| &dsp_mates[i])
-                        .filter(|v| v.0 != e.id && distance(v.1[0], v.1[1]) <= radius)
+                        .filter(|v| allowed(v) && distance(v.1[0], v.1[1]) <= radius)
                         .min_by(|a, c| {
                             distance(a.1[0], a.1[1])
                                 .total_cmp(&distance(c.1[0], c.1[1]))
@@ -1443,6 +1474,7 @@ impl Game {
                     let host = dsp_ids
                         .get(&b.parasite_host)
                         .map(|&i| &dsp_mates[i])
+                        .filter(allowed)
                         .or_else(nearest);
                     let new_id = host.map_or(0, |v| v.0);
                     if new_id != b.parasite_host {
@@ -1709,6 +1741,9 @@ impl Game {
                 } else if matches!(e.art, "admin" | "scheduler") {
                     stride = 0.;
                 }
+            } else if live && e.art == "amplifier" && !has_focus {
+                // Without a valid escort, proceed toward an objective. The
+                // support pulse still buffs any eligible ally in range.
             } else if hold {
                 if d < near {
                     angle += TAU / 2.;
