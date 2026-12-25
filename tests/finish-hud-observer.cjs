@@ -30,6 +30,7 @@ function canvasProbe(){
   const painter=new Proxy({fillText(value,x,y){ink.push({value,x,y});}},{get(target,key){return target[key]??(()=>{});}});
   surface.getContext=()=>painter;
   const sandbox={document:{getElementById:()=>surface},Scene:{colors:Array(8).fill('#fff')},
+    activePhase:s=>!!s&&['practice','shop','countdown','reward','vote'].includes(s.phase),
     devicePixelRatio:1,Comms:{hints:s=>s},performance:{now:()=>1000}};
   const root=join(__dirname,'..','public','v2','gauges.js');
   const gauges=vm.runInNewContext(fs.readFileSync(root,'utf8')+'\nGauges;',sandbox);

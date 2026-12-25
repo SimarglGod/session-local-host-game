@@ -449,7 +449,8 @@ impl Game {
             // the first two teachers, where experienced players reported
             // that the old waves lost pressure.
             let pack = if stage == 0 {
-                1 + usize::from(n >= 4) + usize::from(slot == 2 && n >= 7)
+                1 + usize::from(n >= 4)
+                    + usize::from(self.map_id == "campus" && slot == 2 && n >= 7)
             } else if stage == 1 {
                 1 + n.div_ceil(4) + slot
             } else {
@@ -636,7 +637,10 @@ impl Game {
         // Offline replay can still select the exact historical period.
         let deployment_period = if self.beta4_combat() {
             let stage = (self.wave - 1) / 4;
-            if stage == 0 && self.players.len() <= 2 {
+            if stage == 0 && self.players.len() <= 2 || stage <= 1 && self.map_id != "campus" {
+                // In the first two courses the two-sided and module-rich
+                // maps need travel time between distinct fronts. Keep all
+                // authored bodies; ramp to the same late density after II.
                 HZ
             } else if stage <= 1 {
                 HZ / 2
@@ -1587,6 +1591,46 @@ mod beta4_tests {
             rows.push(json!({"wave":wave,"planned":total,"initial":initial,"after_10_seconds":g.enemies.len(),"pending":g.run.pending.len(),"pulses":pulses,"roles":roles}));
         }
         evidence("beta4-opening-pacing.json", json!(rows));
+    }
+
+    #[test]
+    fn beta4_first_course_map_cadence_preserves_roster_and_gates() {
+        let mut expected = None;
+        let mut rows = vec![];
+        for map in ["campus", "complex", "twin"] {
+            let mut g = room(map, Mode::Campaign, 8);
+            g.run.difficulty = 1;
+            g.wave = 3;
+            g.tick = 0;
+            g.wave_start = 0;
+            g.enemies.clear();
+            g.run.pending.clear();
+            g.plan_wave();
+            let planned = g.run.remaining;
+            if let Some(n) = expected {
+                assert_eq!(planned, n);
+            } else {
+                expected = Some(planned);
+            }
+            for t in 1..=10 * HZ {
+                g.tick = t;
+                g.campaign_attacks();
+            }
+            let arrivals = g.enemies.iter().filter(|e| e.weight > 0).count();
+            assert_eq!(arrivals + g.run.pending.len(), planned as usize);
+            assert_eq!(arrivals, if map == "campus" { 63 } else { 22 });
+            for e in &g.enemies {
+                assert!(g.map.free(e.x, e.y, e.r));
+                assert!(
+                    g.map
+                        .esp
+                        .iter()
+                        .any(|[x, y]| (x - e.x).hypot(y - e.y) <= 125.)
+                );
+            }
+            rows.push(json!({"map":map,"planned":planned,"arrivals_10s":arrivals,"pending":g.run.pending.len()}));
+        }
+        evidence("beta4-opening-map-cadence.json", json!(rows));
     }
 
     #[test]

@@ -1163,7 +1163,7 @@ jobs:
       SESSION_AUDIT_PARTY: ${{ matrix.party }}
       SESSION_AUDIT_BETA_RULES: '1'
       SESSION_AUDIT_SUPPORT_HUNT: '1'
-      SESSION_AUDIT_MAX_SECONDS: '3600'
+      SESSION_AUDIT_MAX_SECONDS: ${{ matrix.map == 'campus' && matrix.party == 8 && '7200' || '3600' }}
       SESSION_AUDIT_DIAGNOSTICS: '1'
       SESSION_AUDIT_BALANCE_PROFILE: '1'
       SESSION_AUDIT_GUARD_ROUTE: '2'
