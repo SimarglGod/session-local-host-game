@@ -144,8 +144,10 @@ const BattleHUD=(()=>{
     const marks=make('div','boss-phases');
     const shieldTrack=line('shield-track');
     const shieldLabel=make('div','boss-shield-label');
-    node.append(head,hpTrack,marks,shieldLabel,shieldTrack);
-    return {node,name,phase,hp,hpTrack,thresholds,marks,shieldTrack,shieldLabel};
+    const casts=make('div','boss-casts');casts.setAttribute('aria-label','Подготовка следующего действия преподавателя');
+    for(let i=0;i<2;i++)casts.append(make('span','boss-cast'));
+    node.append(head,hpTrack,marks,casts,shieldLabel,shieldTrack);
+    return {node,name,phase,hp,hpTrack,thresholds,marks,casts,shieldTrack,shieldLabel};
   }
   function paintBosses(s,c){
     const bosses=bossesOf(s).filter(b=>b.hp>0);
@@ -171,6 +173,18 @@ const BattleHUD=(()=>{
           mark.classList.toggle('current',i+1===b.phase);
           mark.classList.toggle('passed',i+1<b.phase);
           if(total===4)mark.title=['100–75% HP','75–45% HP','45–20% HP','20–0% HP'][i];
+        }
+      }
+      const cues=TeacherCues.active(b,s.tick,c.hz||64);
+      r.casts.hidden=!b.phase;
+      r.casts.dataset.active=String(cues.length>0);
+      for(const [i,el] of [...r.casts.children].entries()){
+        const cue=cues[i];
+        el.hidden=!cue;
+        if(cue){
+          text(el,cue.label+' · '+cue.seconds.replace('.',',')+' с');
+          if(el.dataset.kind!==cue.kind){el.dataset.kind=cue.kind;el.style.color=cue.color;}
+          el.title='Подготовка действия до тика '+cue.at+'; это не область попадания';
         }
       }
       r.shieldTrack.hidden=r.shieldLabel.hidden=!(b.shield>0);

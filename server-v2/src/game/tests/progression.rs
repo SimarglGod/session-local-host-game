@@ -1697,3 +1697,53 @@ fn actual_spawned_reptiloid_hp_and_melee_damage_grow_across_live_campaign() {
         .unwrap();
     }
 }
+
+#[test]
+fn disconnect_does_not_elect_a_ballot_or_advance_a_shop_without_a_player() {
+    let mut g = room("campus", Mode::Campaign, 1);
+    g.wave = 3;
+    g.enemies.clear();
+    g.run.pending.clear();
+    g.rewards();
+    assert_eq!(g.phase, "shop");
+    let ballot = g.run.ballot.clone();
+    let offer = g.players[&1].offer.as_ref().unwrap().id;
+    let (tick, left, vote_left) = (g.tick, g.run.left, g.run.vote_left);
+    g.disconnect(1);
+    for _ in 0..300 {
+        g.step();
+    }
+    // The actual room simulation freezes when no player is online.
+    assert_eq!(
+        (g.tick, g.run.left, g.run.vote_left),
+        (tick, left, vote_left)
+    );
+    assert_eq!(g.run.ballot, ballot);
+    assert!(g.run.projects.is_empty());
+    assert_eq!(g.players[&1].offer.as_ref().unwrap().id, offer);
+    // Even a direct decision/transition call cannot treat zero players as
+    // unanimous votes, confirmed shop, or fully selected rewards.
+    g.decision_tick();
+    g.advance_intermission();
+    assert_eq!(g.phase, "shop");
+    assert_eq!(g.run.ballot, ballot);
+    assert!(g.run.projects.is_empty());
+    g.players.get_mut(&1).unwrap().online = true;
+    g.command(
+        1,
+        g.session,
+        Vote {
+            wave: 3,
+            project: ballot[0],
+        },
+    )
+    .unwrap();
+    g.step();
+    assert_eq!(g.run.projects.last(), Some(&ballot[0]));
+    assert!(g.run.ballot.is_empty());
+    assert_eq!(g.phase, "shop");
+    g.command(1, g.session, Continue { wave: 3 }).unwrap();
+    g.step();
+    assert_eq!(g.phase, "countdown");
+    assert_eq!(g.players[&1].offer.as_ref().unwrap().id, offer);
+}

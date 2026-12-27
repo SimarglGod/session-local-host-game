@@ -1132,11 +1132,17 @@ async function mapsAndModes(url){
       await page.mouse.down();
       try{
         await page.waitForFunction(b=>state.phase===b.phase&&!$('break').hidden&&
-          state.tick>b.tick+6&&me.ack>b.ack&&Math.hypot(me.x-b.x,me.y-b.y)>5&&me.primary_until>b.primary,{...before,phase},{timeout:10000});
-        const after=await page.evaluate(()=>({phase:state.phase,tick:state.tick,x:me.x,y:me.y,ack:me.ack,primary:me.primary_until,page:$('break').dataset.page}));
+          state.tick>b.tick+6&&me.ack>b.ack&&Math.hypot(me.x-b.x,me.y-b.y)>5&&me.primary_until>b.primary&&
+          (b.label!=='ballot'||state.run.ballot.length===3),{...before,phase,label},{polling:25,timeout:10000});
+        const after=await page.evaluate(()=>({phase:state.phase,tick:state.tick,x:me.x,y:me.y,ack:me.ack,primary:me.primary_until,page:$('break').dataset.page,ballot:state.run.ballot,voteLeft:state.run.vote_left}));
         liveTrays.push({label,before:{...before,phase},after});
         fs.writeFileSync(join(out,'live-tray-input.json'),JSON.stringify(liveTrays,null,2)+'\n');
-        await captureReplay(page,join(out,label+'-live.png'));
+        // The ballot has a real 20-second deadline. Save the exact receipt
+        // and input proof, not a compositor screenshot while the clock runs.
+        if(label==='ballot'){
+          const packet=await page.evaluate(()=>structuredClone(state));
+          fs.writeFileSync(join(out,'ballot-live-packet.json'),JSON.stringify(packet,null,2)+'\n');
+        }else await captureReplay(page,join(out,label+'-live.png'));
       }finally{
         await page.mouse.up();
         await page.keyboard.up(before.key);
@@ -1245,13 +1251,14 @@ async function mapsAndModes(url){
     async function resumeStage(phase,label=phase){
       const identity=()=>({session:state.session,tick:state.tick,wave:state.wave,phase:state.phase,
         id:me.id,role:me.class,wallet:me.wallet,choice:me.offer??null,vote:me.vote??null,
-        ballot:state.run.ballot??[],projects:state.run.projects,levels:me.levels,
+        ballot:state.run.ballot??[],voteLeft:state.run.vote_left,projects:state.run.projects,levels:me.levels,
         secondary:me.secondary_until,boss:state.bosses?.[0]?.id??state.enemies.find(e=>e.boss)?.id??null,resumes});
       const before=await page.evaluate(identity);
       assert.equal(before.phase,phase);
+      if(label==='vote')assert.ok(before.ballot.length===3&&before.voteLeft>0,JSON.stringify(before));
       await page.evaluate(()=>ws.close());
       await page.waitForFunction(b=>state?.session===b.session && me?.id===b.id
-        && me.online && resumes>b.resumes && state.phase===b.phase,before,{timeout:15000});
+        && me.online && resumes>b.resumes && state.phase===b.phase,before,{polling:25,timeout:15000});
       const after=await page.evaluate(identity);
       for(const field of ['session','wave','phase','id','role','wallet','choice','vote','ballot','projects','levels','secondary','boss']){
         assert.deepEqual(after[field],before[field],phase+' changed '+field+' across reconnect');
@@ -1259,7 +1266,7 @@ async function mapsAndModes(url){
       assert.equal(after.resumes,before.resumes+1);
       assert.ok(after.tick>=before.tick);
       if(phase==='practice'&&label!=='vote')assert.ok(after.boss!==null);
-      if(label==='vote')assert.equal(after.ballot.length,3);
+      if(label==='vote'){assert.equal(after.ballot.length,3);assert.ok(after.voteLeft>0&&after.voteLeft<=before.voteLeft);}
       if(label==='shop')assert.ok(after.choice?.choices.length===3&&after.choice.source==='shop');
       stageResumes.push({before,after});
       console.log('PASS reconnect during campaign '+label+' wave '+after.wave);
@@ -1292,15 +1299,40 @@ async function mapsAndModes(url){
     await page.locator('#sandbox [data-action=wave]').press('Space',{timeout:30000});
     await page.waitForFunction(()=>state.wave===2);
     await page.locator('#sandbox [data-action=strike]').waitFor({state:'visible'});
-    await page.locator('#sandbox [data-action=strike]').press('Space',{timeout:30000});
-    await page.waitForFunction(()=>state.threats.length>0);
-    // The test strike legitimately consumes the shield. Use a fresh,
-    // empty scene to compare the precise initial balance with the HUD.
+    // Capture the real keyboard-activated strike at the moment it is
+    // received, then request the clean scenario without a compositor wait.
+    // A slow renderer must not let the live boss kill the player between
+    // this receipt and the reset of the scenario.
     const strikeSession=await page.evaluate(()=>{
-      command('scenario',{case:{map:'complex',enemy:'reptiloid',wave:2,difficulty:state.run.difficulty,seed:211,count:0,stationary:true}});
+      window.f2Witness={from:state.session,sent:null,strike:null,clean:null};
+      const originalCommand=command,originalUpdate=update;
+      command=function(op,extra={}){
+        if(op==='sandbox'&&extra.action==='strike')f2Witness.sent={tick:state.tick,
+          point:[me.x,me.y],known:state.threats.map(t=>t.id),source:state.enemies.find(e=>e.art==='shizik')?.id};
+        return originalCommand(op,extra);
+      };
+      update=function(next){
+        originalUpdate(next);
+        const w=f2Witness;
+        if(w.sent&&!w.strike&&next.session===w.from&&next.phase==='practice'){
+          const threat=next.threats.find(t=>!w.sent.known.includes(t.id)&&t.source===w.sent.source
+            &&Math.hypot(t.x-w.sent.point[0],t.y-w.sent.point[1])<6&&t.active>=w.sent.tick+80);
+          if(threat){w.strike={tick:next.tick,threat:structuredClone(threat)};
+            originalCommand('scenario',{case:{map:'complex',enemy:'reptiloid',wave:2,difficulty:next.run.difficulty,seed:211,count:0,stationary:true}});}
+        }
+        if(w.strike&&!w.clean&&next.session>w.from&&next.enemies.length===0&&next.threats.length===0)
+          w.clean={session:next.session,tick:next.tick,enemies:next.enemies.length,threats:next.threats.length};
+      };
+      window.finishF2Witness=()=>{command=originalCommand;update=originalUpdate;return f2Witness;};
       return state.session;
     });
-    await page.waitForFunction(from=>state.session>from&&state.enemies.length===0&&state.threats.length===0,strikeSession);
+    await page.locator('#sandbox [data-action=strike]').press('Space',{timeout:30000});
+    try{await page.waitForFunction(from=>f2Witness.strike&&f2Witness.clean?.session===from+1,strikeSession,{polling:25,timeout:15000});}
+    catch(err){console.error('F2 strike/clean receipt',await page.evaluate(()=>({witness:f2Witness,session:state.session,phase:state.phase,tick:state.tick,status:$('status').textContent,threats:state.threats})));throw err;}
+    const f2=await page.evaluate(()=>finishF2Witness());
+    assert.equal(f2.strike.threat.active+16,f2.strike.threat.fade);
+    assert.equal(f2.clean.enemies,0);assert.equal(f2.clean.threats,0);
+    fs.writeFileSync(join(out,'f2-strike-clean-receipt.json'),JSON.stringify(f2,null,2)+'\n');
     await page.keyboard.press('F2');
     await page.locator('#sandbox [data-action=barrier]').waitFor({state:'visible'});
     await page.locator('#sandbox [data-action=barrier]').press('Space',{timeout:30000});
@@ -1450,14 +1482,18 @@ async function mapsAndModes(url){
       }
       const outcome=await driveCampaign(wave,wave===4?300:180);
       if(wave===3){
-        await page.waitForFunction(()=>state.phase==='shop'&&state.run.ballot.length===3);
+        await page.waitForFunction(()=>state.phase==='shop'&&state.run.ballot.length===3,null,{polling:25});
+        // Prove reconnect with the ballot still open before expensive
+        // UI capture. The player then retains actual input and chooses.
+        await resumeStage('shop','vote');
         await page.click('#vote-button');
         await page.waitForSelector('#break[data-page=vote]');
         assert.equal(await page.locator('#decisions .project').count(),3);
         await fightWithOpenTray('ballot','shop');
-        await resumeStage('shop','vote');
+        const first=await page.evaluate(()=>state.run.ballot[0]);
+        assert.ok(Number.isInteger(first),'ballot must still be open before actual vote');
         await page.keyboard.press('Digit1');
-        await page.waitForFunction(()=>state.run.projects.length===1&&state.phase==='shop');
+        await page.waitForFunction(first=>state.run.projects.includes(first)&&state.phase==='shop',first,{polling:25});
         await page.waitForSelector('#battle-announcement[data-kind=project]');
         await captureReplay(page,join(out,'project-ready.png'));
       }

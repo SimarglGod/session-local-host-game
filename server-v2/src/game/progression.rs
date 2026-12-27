@@ -798,6 +798,13 @@ impl Game {
             }
         }
     }
+    // No decision quorum is satisfied by an empty set of online players.
+    // step() already freezes when everyone is offline; this additional
+    // invariant keeps standalone decision/transition calls safe as well.
+    fn everyone_online_has(&self, predicate: impl Fn(&Player) -> bool) -> bool {
+        let mut online = self.players.values().filter(|p| p.online);
+        online.next().is_some_and(&predicate) && online.all(predicate)
+    }
     fn advance_live_vote(&mut self, combat: bool) {
         if self.run.vote_wave == 0 || self.run.ballot.is_empty() {
             return;
@@ -805,13 +812,7 @@ impl Game {
         if combat {
             self.run.vote_left = self.run.vote_left.saturating_sub(1);
         }
-        if self.run.vote_left == 0
-            || self
-                .players
-                .values()
-                .filter(|p| p.online)
-                .all(|p| p.vote.is_some())
-        {
+        if self.run.vote_left == 0 || self.everyone_online_has(|p| p.vote.is_some()) {
             self.elect();
         }
     }
@@ -819,27 +820,13 @@ impl Game {
         self.run.left = self.run.left.saturating_sub(1);
         let expired = self.run.left == 0;
         match self.phase {
-            "shop"
-                if expired
-                    || self
-                        .players
-                        .values()
-                        .filter(|p| p.online)
-                        .all(|p| p.confirmed) =>
-            {
+            "shop" if expired || self.everyone_online_has(|p| p.confirmed) => {
                 // A paid package remains the exact live offer until the
                 // player chooses it, including during the next battle.
                 let storage = self.wave % 4 == 3 && self.module_alive("storage");
                 self.change("countdown", if storage { 2 } else { 3 });
             }
-            "reward"
-                if expired
-                    || self
-                        .players
-                        .values()
-                        .filter(|p| p.online)
-                        .all(|p| p.offer.is_none()) =>
-            {
+            "reward" if expired || self.everyone_online_has(|p| p.offer.is_none()) => {
                 // The very last wave has no next battle. Resolve remaining
                 // selections (including disconnected players) before the result.
                 let ids: Vec<_> = self.players.keys().copied().collect();
@@ -876,11 +863,10 @@ impl Game {
         }
         self.run.left = self.run.left.saturating_sub(1);
         let expired = self.run.left == 0;
-        let connected = || self.players.values().filter(|p| p.online);
         match self.phase {
             "reward" | "shop"
                 if expired
-                    || connected().all(|p| {
+                    || self.everyone_online_has(|p| {
                         if self.phase == "reward" {
                             p.offer.is_none()
                         } else {
@@ -908,7 +894,7 @@ impl Game {
                     self.change("countdown", 3)
                 }
             }
-            "vote" if expired || connected().all(|p| p.vote.is_some()) => self.elect(),
+            "vote" if expired || self.everyone_online_has(|p| p.vote.is_some()) => self.elect(),
             "countdown" if expired => {
                 self.wave += 1;
                 self.wave_start = self.tick;

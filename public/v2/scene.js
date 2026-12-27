@@ -844,6 +844,18 @@ const Scene = (() => {
         if(preparing||casting)sprite('glow',e.x,e.y,e.r*3.1,casting?'#ff4054':'#ffb34e',0.55);
         const school=profile.family,accent=regalia[school];
         const teacher=bossState.get(e.id);teacherPhaseCue(e,teacher,s,hz,accent);
+        const cue=TeacherCues.active(teacher,s.tick,hz)[0];
+        const identicalWarning=cue&&s.threats.some(t=>t.source===e.id&&t.active===cue.at&&t.fade===t.active);
+        if(cue&&cue.at-s.tick<=hz&&!identicalWarning){
+          // A narrow, non-hazard source marker; never draw an invented
+          // targeting cone, circle, or collision boundary.
+          const y=e.y-e.r*1.9-10,x=e.x;
+          const width=Math.min(48,e.r*.8+10);
+          R.spr(A.sprites.white,x,y,width,5,0,R.col('#20232c'),.95,0);
+          const advance=1-(cue.at-s.tick)/hz;
+          R.spr(A.sprites.white,x-width*(1-advance)/2,y,width*advance,4,0,R.col(cue.color),.98,0);
+          R.number(cue.seconds,x,y-10,18,R.col(cue.color),.98);
+        }
         const orbit=preparing?1.31+Math.sin(s.tick*0.15)*0.08:1.23;
         const count=[3,8,4,6,12,5,10,24,9][school];
         const spin=s.tick/hz*(preparing?1.9:0.65)*(school%2?-1:1);

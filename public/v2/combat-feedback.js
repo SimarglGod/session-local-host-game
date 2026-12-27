@@ -51,3 +51,21 @@ const CombatFeedback=(()=>{
   }
   return {frame,mode,amount};
 })();
+
+// Public teacher clocks are exact server ticks. This is a source wind-up
+// indicator, NOT a prediction of attack position, reach, or damage.
+const TeacherCues=(()=>{
+  const kinds={
+    volley:{label:'Залп',color:'#ffce8b'},
+    zone:{label:'Зона',color:'#ff9586'},
+    formation:{label:'Призыв',color:'#9ae8dd'},
+    special:{label:'Манёвр',color:'#dcafff'},
+    exam:{label:'Экзамен',color:'#efb4ff'}
+  };
+  function active(boss,tick,hz=64){
+    return (boss?.casts||[]).filter(c=>kinds[c.kind]&&Number.isInteger(c.at)&&c.at>tick&&c.at-tick<=2*hz)
+      .map(c=>({...c,...kinds[c.kind],seconds:(Math.ceil((c.at-tick)*10/hz)/10).toFixed(1)}))
+      .sort((a,b)=>a.at-b.at||a.kind.localeCompare(b.kind));
+  }
+  return {active};
+})();

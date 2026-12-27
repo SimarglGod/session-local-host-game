@@ -5,7 +5,6 @@ const {spawn}=require('node:child_process');
 const {once}=require('node:events');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
-const {captureReplay}=require('./capture-replay.cjs');
 const out=process.env.SESSION_QA_OUTPUT||'tests/_browser/polish-coordination';
 fs.mkdirSync(out,{recursive:true});
 const viewport={width:1366,height:768};
@@ -34,24 +33,54 @@ const viewport={width:1366,height:768};
     await host.waitForFunction(()=>state.players.every(p=>p.ready));
     await host.click('#start');
     await Promise.all([host,guest].map(p=>p.waitForFunction(()=>state.phase==='practice'&&state.wave===1&&lastFrame>0&&state.wave_plan?.planned>0)));
+    // Capture authoritative arrivals in update(), not a transient render
+    // frame. SwiftShader/Windows can go seconds between rAF callbacks.
+    for(const page of [host,guest])await page.evaluate(()=>{
+      window.pingWitness={marks:[],frames:[],messages:[],inputs:[],saved:null};
+      const previous=update;
+      update=function(next){
+        previous(next);
+        if(!me||!activePhase(next))return;
+        const f={tick:next.tick,session:next.session,x:me.x,y:me.y,ammo:me.ammo,
+          marks:Object.values(next.pings||{}).map(p=>({actor:p.actor,tick:p.tick,until:p.until}))};
+        pingWitness.frames.push(f);
+        if(pingWitness.frames.length>1600)pingWitness.frames.shift();
+        for(const ping of Object.values(next.pings||{})){
+          if(!pingWitness.marks.some(p=>p.actor===ping.actor&&p.tick===ping.tick))
+            pingWitness.marks.push(structuredClone(ping));
+        }
+        for(const m of next.messages||[]){
+          if(!pingWitness.messages.some(p=>p.id===m.id))pingWitness.messages.push(structuredClone(m));
+        }
+        if(!pingWitness.saved&&Object.keys(next.pings||{}).length===2)pingWitness.saved=structuredClone(next);
+      };
+      document.addEventListener('mousedown',e=>pingWitness.inputs.push({button:e.button,
+        target:e.target.id,x:e.clientX,y:e.clientY,tick:state.tick}),true);
+    });
     const intro=await host.evaluate(()=>({plan:state.wave_plan,remaining:state.run.remaining,reserve:state.reinforcements,tick:state.tick,roles:Intel.tips,roster:config.roster}));
     assert.equal(intro.plan.roles.reduce((a,b)=>a+b,0),intro.plan.planned);
     assert.ok(intro.plan.new_profiles.length>0);
     assert.ok(intro.roster.filter(r=>!r.boss).every(r=>typeof intro.roles[r.key]==='string'&&intro.roles[r.key].length>0),'each ordinary profile has a tactical hint');
-    await host.keyboard.down('Tab');await host.waitForSelector('.sheetIntel');
+    await host.bringToFront();await host.keyboard.down('Tab');await host.waitForSelector('.sheetIntel');
     const intel=await host.locator('.sheetIntel').textContent();
     for(const i of intro.plan.new_profiles)assert.match(intel,new RegExp(intro.roster[i].name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));
-    await captureReplay(host,path.join(out,'campaign-intel.png'));await host.keyboard.up('Tab');
+    await host.keyboard.up('Tab');await host.waitForFunction(()=>$('controls').hidden,null,{polling:25});
     const ids=await Promise.all([host,guest].map(p=>p.evaluate(()=>me.id)));
-    const pre=await host.evaluate(()=>({x:me.x,y:me.y,scale:Scene.scale,ammo:me.ammo,session:state.session}));
+    const pre=await host.evaluate(()=>({x:me.x,y:me.y,scale:Scene.scale,ammo:me.ammo,session:state.session,tick:state.tick}));
     const x=viewport.width/2+180,y=viewport.height/2+80;
+    assert.ok(await host.evaluate(({x,y})=>document.elementFromPoint(x,y)===G.render.canvas,{x,y}),'middle mouse target is arena');
     await host.mouse.click(x,y,{button:'middle',delay:80});
-    const observe=async(p,id)=>{await p.waitForFunction(id=>state.pings?.[id]?.until>state.tick,id,{timeout:12000});return p.evaluate(id=>state.pings[id],id)};
+    const observe=async(p,id,after=-1)=>{
+      try{await p.waitForFunction(({id,after})=>pingWitness.marks.some(m=>m.actor===id&&m.tick>after),{id,after},{polling:25,timeout:12000});}
+      catch(err){console.error('ping receipt diagnostic',await p.evaluate(()=>({tick:state.tick,marks:pingWitness.marks,inputs:pingWitness.inputs,keys:[...keys],lastTacticalPing,phase:state.phase,status:$('status').textContent})));throw err;}
+      return p.evaluate(({id,after})=>pingWitness.marks.find(m=>m.actor===id&&m.tick>after),{id,after});
+    };
     let [p1,p2]=await Promise.all([observe(host,ids[0]),observe(guest,ids[0])]);
     assert.deepEqual(p1,p2);assert.equal(p1.actor,ids[0]);assert.equal(p1.until-p1.tick,6*64);
     assert.ok(Math.hypot(p1.point[0]-(pre.x+180/pre.scale),p1.point[1]-(pre.y+80/pre.scale))<5,JSON.stringify({pre,p1}));
-    assert.equal(await host.evaluate(()=>me.ammo),pre.ammo,'middle mouse never fires');
+    assert.equal(await host.evaluate(t=>pingWitness.frames.find(f=>f.tick>=t&&f.marks.some(m=>m.actor===me.id))?.ammo,p1.tick),pre.ammo,'middle mouse never fires');
     // Read actual canvas position, then use real mouse click on the guest map.
+    await guest.bringToFront();
     const target=await guest.evaluate(()=>{
       const m=config.maps[state.map_id],c=$('minimap'),r=c.getBoundingClientRect(),k=Math.min((c.width-16)/m.w,(c.height-16)/m.h),point=m.esp[1];
       return {point,x:r.left+c.clientLeft+((c.width-m.w*k)/2+point[0]*k)*c.clientWidth/c.width,
@@ -60,10 +89,9 @@ const viewport={width:1366,height:768};
     await guest.mouse.click(target.x,target.y);
     const [g1,g2]=await Promise.all([observe(host,ids[1]),observe(guest,ids[1])]);
     assert.deepEqual(g1,g2);assert.ok(Math.hypot(g1.point[0]-target.point[0],g1.point[1]-target.point[1])<24,JSON.stringify({g1,target}));
-    await captureReplay(host,path.join(out,'host-two-markers.png'));
-    await captureReplay(guest,path.join(out,'guest-two-markers.png'));
-    await host.waitForFunction(t=>state.tick>=t+72,p1.tick);
-    await host.waitForFunction(()=>performance.now()-lastTacticalPing>=1100);
+    await host.bringToFront();
+    await host.waitForFunction(t=>state.tick>=t+72,p1.tick,{polling:25});
+    await host.waitForFunction(()=>performance.now()-lastTacticalPing>=1100,null,{polling:25});
     await host.mouse.move(900,445);
     const before=await host.evaluate(()=>{
       const map=config.maps[state.map_id],x=me.x,y=me.y;
@@ -74,18 +102,33 @@ const viewport={width:1366,height:768};
     assert.ok(before.key&&before.hp>0&&before.ammo>0,JSON.stringify(before));
     await host.keyboard.down(before.key);await host.mouse.down({button:'left'});await host.keyboard.press('KeyG');
     try{
-      await host.waitForFunction(({id,t,b})=>state.pings?.[id]?.tick>t&&me.ammo<b.ammo&&Math.hypot(me.x-b.x,me.y-b.y)>5,{id:ids[0],t:p1.tick,b:before},{timeout:6000});
+      await host.waitForFunction(({id,t,b})=>pingWitness.frames.some(f=>f.marks.some(m=>m.actor===id&&m.tick>t&&f.tick<m.until)&&f.ammo<b.ammo&&Math.hypot(f.x-b.x,f.y-b.y)>5),{id:ids[0],t:p1.tick,b:before},{polling:25,timeout:8000});
     }catch(err){
       console.error('concurrent ping/input diagnostic',JSON.stringify({before,after:await host.evaluate(()=>({x:me.x,y:me.y,tick:state.tick,phase:state.phase,hp:me.hp,primary:me.primary_until,ammo:me.ammo,keys:[...keys],fire,ping:state.pings?.[config.id],lastTacticalPing,now:performance.now(),status:$('status').textContent}))}));
       throw err;
     }finally{await host.mouse.up({button:'left'});await host.keyboard.up(before.key);}
-    const replacement=await observe(guest,ids[0]);
+    const [replacement,hostReplacement]=await Promise.all([observe(guest,ids[0],p1.tick),observe(host,ids[0],p1.tick)]);
+    assert.deepEqual(replacement,hostReplacement);
     assert.ok(replacement.tick>p1.tick&&replacement.until>p1.until);
-    await guest.keyboard.press('KeyH');
-    await host.waitForFunction(id=>state.messages?.some(m=>m.actor===id&&Array.isArray(m.point)),ids[1]);
-    await host.waitForFunction(t=>state.tick>=t&&!state.pings?.[config.id],replacement.until,{timeout:18000});
+    await guest.bringToFront();await guest.keyboard.press('KeyH');
+    await host.waitForFunction(id=>pingWitness.messages.some(m=>m.actor===id&&Array.isArray(m.point)),ids[1],{polling:25});
+    for(const p of [host,guest])await p.waitForFunction(({id,until})=>pingWitness.frames.some(f=>f.tick>=until&&!f.marks.some(m=>m.actor===id)),{id:ids[0],until:replacement.until},{polling:25,timeout:18000});
     assert.equal(await host.evaluate(()=>state.session),pre.session);
     assert.deepEqual(errors,[]);
+    // Save actual received packets/inputs, then optionally render the
+    // captured two-mark frame outside the six-second gameplay window.
+    for(const [name,p] of [['host',host],['guest',guest]]){
+      const witness=await p.evaluate(()=>pingWitness);
+      fs.writeFileSync(path.join(out,name+'-receipt.json'),JSON.stringify(witness,null,2)+'\n');
+      if(witness.saved){
+        const png=await p.evaluate(()=>{
+          const snapshot=pingWitness.saved,player=snapshot.players.find(p=>p.id===config.id);
+          Scene.paint(config,snapshot,player);
+          return G.render.canvas.toDataURL('image/png');
+        });
+        fs.writeFileSync(path.join(out,name+'-two-markers-received.png'),Buffer.from(png.split(',')[1],'base64'));
+      }
+    }
     fs.writeFileSync(path.join(out,'coordination.json'),JSON.stringify({intro:{plan:intro.plan,remaining:intro.remaining,reserve:intro.reserve,tick:intro.tick},middle:p1,guest:g1,replacement,migration:'old G movement preserved, T assigned mark',chatHelp:true,expires:true,actualInput:true},null,2)+'\n');
     console.log('PASS actual campaign intel, all profile hints, two peers, middle mouse/map/G while moving and firing, old binding migration, H help, replacement and expiry');
   }finally{await browser?.close();server.kill();}

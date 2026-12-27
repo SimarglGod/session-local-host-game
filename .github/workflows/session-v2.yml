@@ -113,6 +113,11 @@ jobs:
         run: |
           $env:SESSION_BETA4_TEACHER_REPLAY = (Resolve-Path tests/_browser/finish-rust/live-teacher.json).Path
           node tests/finish-beta4-teacher-live-replay.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+      - name: Render actual nine-teacher scheduler cues
+        if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
+        run: |
+          $env:SESSION_TEACHER_CUES = (Resolve-Path tests/_browser/finish-rust/live-teacher-cues.json).Path
+          node tests/finish-polish-teacher-cues.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - run: ./tests/check-playtest-summary.ps1 -PackageRoot 'Проверка сборки'
         if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
       - run: node tests/finish-sheet.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
@@ -283,6 +288,12 @@ jobs:
             tests/_browser/beta4-enemy-visuals/
             tests/_browser/polish-world/
             tests/_browser/polish-coordination/
+            tests/_browser/polish-teacher-cues/
+            tests/_browser/polish-combat-feedback/
+            tests/_browser/finish-rust/beta5-rift-feedback.json
+            tests/_browser/finish-rust/live-teacher-cues.json
+            tests/_browser/v2/f2-strike-clean-receipt.json
+            tests/_browser/v2/ballot-live-packet.json
             tests/_browser/beta4-spawn-live/
             tests/_browser/beta4-teacher-replay/
             tests/_browser/finish-rust/live-teacher.json
@@ -339,18 +350,47 @@ jobs:
       - run: python tools/v2_roster.py
       - run: python tools/v2_coverage.py
       - run: python tools/verify_revision.py
+      - name: Generate actual scheduler witness and validate server fixes
+        if: contains(github.event.head_commit.message, '[polish-critical]')
+        env:
+          FINISH_EVIDENCE: ${{ github.workspace }}/tests/_browser/finish-rust
+        run: |
+          New-Item -ItemType Directory -Force tests/_browser/finish-rust
+          cargo test --manifest-path server-v2/Cargo.toml --release --locked --target x86_64-pc-windows-msvc --lib beta4_teacher_phases_accelerate_live_casts_and_keep_telegraphs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo test --manifest-path server-v2/Cargo.toml --release --locked --target x86_64-pc-windows-msvc --lib late_death_tests
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo test --manifest-path server-v2/Cargo.toml --release --locked --target x86_64-pc-windows-msvc --lib disconnect_does_not_elect
       - run: cargo build --manifest-path server-v2/Cargo.toml --release --locked --target x86_64-pc-windows-msvc
       - run: python tools/package_v2.py target/x86_64-pc-windows-msvc/release/session-server.exe Session-v2-win64.zip
       - run: Expand-Archive -LiteralPath Session-v2-win64.zip -DestinationPath 'Проверка сборки'
+        id: tail_package
       - run: npm ci --prefix tests --ignore-scripts
       - run: node tests/node_modules/playwright/cli.js install chromium --only-shell
+      - name: Verify real tactical mark receipts
+        if: ${{ !cancelled() && steps.tail_package.outcome == 'success' && contains(github.event.head_commit.message, '[polish-critical]') }}
+        run: node tests/finish-polish-coordination.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+      - name: Verify real mouse ability receipts and rendering
+        if: ${{ !cancelled() && steps.tail_package.outcome == 'success' && contains(github.event.head_commit.message, '[polish-critical]') }}
+        run: node tests/finish-live-cast-visuals.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+      - name: Verify nine teacher clock cues
+        if: ${{ !cancelled() && steps.tail_package.outcome == 'success' && contains(github.event.head_commit.message, '[polish-critical]') }}
+        run: |
+          $env:SESSION_TEACHER_CUES = (Resolve-Path tests/_browser/finish-rust/live-teacher-cues.json).Path
+          node tests/finish-polish-teacher-cues.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - name: Windows browser harness tail (maps, visuals, series, eight clients)
+        if: ${{ !cancelled() && steps.tail_package.outcome == 'success' }}
         run: node tests/v2.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         if: always()
         with:
           name: Session-v2-Windows-tail-telemetry
-          path: tests/_browser/v2/
+          path: |
+            tests/_browser/v2/
+            tests/_browser/polish-coordination/
+            tests/_browser/live-cast-visuals/
+            tests/_browser/polish-teacher-cues/
+            tests/_browser/finish-rust/live-teacher-cues.json
           if-no-files-found: warn
 
   isolated-clients:

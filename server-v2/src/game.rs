@@ -478,6 +478,8 @@ struct BossView {
     phase: u8,
     phases: u8,
     phase_tick: u32,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    casts: Vec<campaign::TeacherCastCue>,
     x: f32,
     y: f32,
 }
@@ -502,6 +504,11 @@ impl Game {
                     e.motion.teacher_phase_tick
                 } else {
                     0
+                },
+                casts: if self.beta4_combat() && self.phase == "practice" {
+                    e.motion.teacher_cast_cues(e.art, self.tick)
+                } else {
+                    Vec::new()
                 },
                 x: e.x,
                 y: e.y,
@@ -1135,7 +1142,11 @@ impl Game {
         }
     }
     fn warn_circle(&mut self, x: f32, y: f32) {
-        let source = self.enemies.iter().find(|e| e.boss).map_or(0, |e| e.id);
+        let source = self
+            .enemies
+            .iter()
+            .find(|e| e.boss && e.hp > 0.)
+            .map_or(0, |e| e.id);
         self.warn_from(source, x, y, 85., 80);
     }
     fn warn_from(&mut self, source: u32, x: f32, y: f32, r: f32, delay: u32) {
@@ -1269,7 +1280,7 @@ impl Game {
         self.enemies.retain(|e| e.hp > 0.);
         self.field.cleanup(&self.enemies);
         let [dx, dy] = self.center();
-        let boss = self.enemies.iter().any(|e| e.boss);
+        let boss = self.enemies.iter().any(|e| e.boss && e.hp > 0.);
         let power = self.intensity();
         if !self.threats.is_empty() {
             self.threats.retain(|t| {
@@ -1314,6 +1325,22 @@ impl Game {
             for (x, y) in targets {
                 self.warn_circle(x, y);
             }
+        }
+        // A late death must invalidate its already-armed zones before
+        // resolving their damage this tick. Corpses still remain for the
+        // established split/credit/defeat pass on the next tick.
+        if !self.threats.is_empty() && self.enemies.iter().any(|e| e.hp <= 0.) {
+            self.threats.retain(|t| {
+                let source_died = self
+                    .enemies
+                    .binary_search_by_key(&t.source, |e| e.id)
+                    .is_ok_and(|i| self.enemies[i].hp <= 0.);
+                if source_died {
+                    self.journal
+                        .record(self.tick, "cancel", t.id, 0, [t.x, t.y], 0.);
+                }
+                !source_died
+            });
         }
         self.threats.retain(|t| self.tick < t.end);
         for t in self

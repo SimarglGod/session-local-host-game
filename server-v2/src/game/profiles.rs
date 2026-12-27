@@ -3552,3 +3552,84 @@ pub(super) fn armor(key: &str) -> Option<f32> {
         .filter(|p| p.armor > 0.)
         .map(|p| p.armor)
 }
+
+#[cfg(test)]
+mod late_death_tests {
+    use super::*;
+    #[test]
+    fn a_teacher_killed_by_a_real_singularity_detonation_cannot_cast_or_land_an_armed_zone() {
+        let mut g = crate::game::tests::room("campus", Mode::Campaign, 1);
+        g.wave = 4;
+        g.tick = 10;
+        g.enemies.clear();
+        g.run.pending.clear();
+        g.threats.clear();
+        g.bullets.clear();
+        g.map.rects.clear();
+        let at = [1800., 2050.];
+        let player_at = [2350., 2050.];
+        let p = g.players.get_mut(&1).unwrap();
+        p.spawn(player_at);
+        p.max_hp = 1000;
+        p.hp = 1000.;
+        let singular = campaign::roster()
+            .iter()
+            .position(|e| e.key == "singularity")
+            .unwrap();
+        g.spawn_profile(singular, at);
+        let source = g.enemies[0].id;
+        g.enemies[0].hp = 1000.;
+        g.enemies[0].max_hp = 1000.;
+        // Arrange the already armed, real detonation to land during act_mobs.
+        g.enemies[0].motion.brain.singular_boom = g.tick + 1;
+        g.spawn_profile(0, [at[0] + 50., at[1]]);
+        let teacher = g.enemies[1].id;
+        let weight = g.enemies[1].weight;
+        g.enemies[1].hp = 1.;
+        g.enemies[1].motion.armor = Some(0.);
+        g.enemies[1].protection = Default::default();
+        g.warn_from(teacher, player_at[0], player_at[1], 85., 1);
+        let armed = g.threats.last().unwrap().id;
+        let hp = g.players[&1].hp;
+        let wallet = g.players[&1].wallet;
+        let killed = g.run.killed;
+        g.step();
+        assert!(g.enemies.iter().any(|e| e.id == teacher && e.hp <= 0.));
+        assert!(g.journal.events.iter().any(|e| e.kind == "enemy_defeated"
+            && e.actor == source
+            && e.target == teacher
+            && e.tick == g.tick));
+        assert!(!g.journal.events.iter().any(|e| e.actor == teacher
+            && matches!(
+                e.kind,
+                "teacher_volley" | "teacher_zone" | "formation" | "teacher_phase"
+            )
+            && e.tick == g.tick));
+        assert!(g.bullets.iter().all(|b| b.owner != teacher));
+        assert!(g.threats.iter().all(|t| t.source != teacher));
+        assert_eq!(
+            g.journal
+                .events
+                .iter()
+                .filter(|e| e.kind == "cancel" && e.actor == armed)
+                .count(),
+            1
+        );
+        assert_eq!(g.players[&1].hp, hp);
+        g.step();
+        assert!(g.enemies.iter().all(|e| e.id != teacher));
+        assert_eq!(g.run.killed, killed + weight);
+        assert_eq!(
+            g.players[&1].wallet, wallet,
+            "enemy friendly-fire kill is not player income"
+        );
+        assert_eq!(
+            g.journal
+                .events
+                .iter()
+                .filter(|e| e.kind == "teacher_defeat" && e.actor == teacher)
+                .count(),
+            1
+        );
+    }
+}

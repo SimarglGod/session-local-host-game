@@ -16,6 +16,43 @@ pub(super) struct Motion {
     pub(super) teacher_phase_tick: u32,
     teacher_clock: TeacherClock,
 }
+/// Short public wind-up cues are the actual authoritative scheduler's
+/// clocks, not a prediction of target, position, direction, or damage.
+#[derive(Clone, Copy, Debug, Serialize)]
+pub(super) struct TeacherCastCue {
+    pub(super) kind: &'static str,
+    pub(super) at: u32,
+}
+impl Motion {
+    pub(super) fn teacher_cast_cues(&self, art: &str, now: u32) -> Vec<TeacherCastCue> {
+        let clock = &self.teacher_clock;
+        let final_exam = art == roster()[8].key;
+        let ram = art == roster()[7].key;
+        let complex = art == roster()[4].key;
+        let mut out = Vec::new();
+        let mut add = |kind, at: u32| {
+            if at > now && at - now <= 2 * HZ {
+                out.push(TeacherCastCue { kind, at });
+            }
+        };
+        if final_exam {
+            add("exam", clock.exam);
+        } else {
+            add("volley", clock.volley);
+            // The ram already publishes its real lane and wind-up; no
+            // speculative zone timer exists for its movement cycle.
+            if !ram {
+                add("zone", clock.zone);
+            }
+            add("formation", clock.formation);
+            if complex {
+                add("special", clock.special);
+            }
+        }
+        out.sort_by_key(|cue| (cue.at, cue.kind));
+        out
+    }
+}
 #[derive(Default)]
 struct TeacherClock {
     volley: u32,
@@ -791,13 +828,16 @@ impl Game {
                 .filter(|o| o.critical)
                 .map(|o| [o.x, o.y])
                 .collect();
-            for e in self.enemies.iter().filter(|e| e.boss) {
+            for e in self.enemies.iter().filter(|e| e.boss && e.hp > 0.) {
                 self.teacher_flows
                     .entry(e.r.to_bits())
                     .or_insert_with(|| Flow::new(&self.map, e.r + 4., &goals));
             }
         }
-        for e in self.enemies.iter_mut().filter(|e| e.boss) {
+        // act_mobs can kill a teacher (e.g. a Singularity detonation)
+        // after the early combat cleanup. Leave accounting to the next
+        // tick, but a dead actor must not execute another attack.
+        for e in self.enemies.iter_mut().filter(|e| e.boss && e.hp > 0.) {
             let i = roster()[..9].iter().position(|t| t.key == e.art).unwrap();
             // Each teacher (including the second Endless teacher) has its
             // own spawn-relative clock and health-driven, irreversible phase.
@@ -1715,6 +1755,7 @@ mod beta4_tests {
     #[test]
     fn beta4_teacher_phases_accelerate_live_casts_and_keep_telegraphs() {
         let mut reports = vec![];
+        let mut cue_reports = vec![];
         for i in 0..9 {
             let mut g = room("campus", Mode::Campaign, 5);
             g.run.difficulty = 1;
@@ -1757,6 +1798,10 @@ mod beta4_tests {
             let mut warned_length = 0.;
             let mut dash_distance = 0.;
             let mut completed_rams = 0;
+            let mut cue_checks = 0;
+            let mut cue_kinds = BTreeSet::new();
+            let mut cue_frame = None;
+            let mut cue_examples = std::collections::BTreeMap::new();
             for (phase, ratio) in [1., 0.74, 0.44, 0.19].into_iter().enumerate() {
                 let level = phase as u8 + 1;
                 g.enemies.iter_mut().find(|e| e.id == id).unwrap().hp = hp * ratio;
@@ -1767,12 +1812,69 @@ mod beta4_tests {
                 let mut phase_frame = None;
                 let mut action_frame = None;
                 for k in 0..12 * HZ {
+                    let due: Vec<_> = g
+                        .boss_views()
+                        .into_iter()
+                        .find(|b| b.id == id)
+                        .unwrap()
+                        .casts
+                        .into_iter()
+                        .filter(|c| c.at == g.tick + 1)
+                        .collect();
                     g.tick += 1;
                     g.journal.events.clear();
                     g.threats.retain(|t| t.end >= g.tick);
                     g.bullets.clear();
                     g.field.lines.clear();
                     g.campaign_attacks();
+                    for cue in due {
+                        let event = match cue.kind {
+                            "volley" => "teacher_volley",
+                            "zone" => "teacher_zone",
+                            "formation" => "formation",
+                            "special" => "teacher_j_cast",
+                            "exam" => "exam_cast",
+                            _ => panic!("unknown teacher cast cue"),
+                        };
+                        assert!(
+                            g.journal
+                                .events
+                                .iter()
+                                .any(|e| e.actor == id && e.tick == cue.at && e.kind == event),
+                            "{} scheduled {} at {} missing",
+                            roster()[i].key,
+                            cue.kind,
+                            cue.at
+                        );
+                        cue_checks += 1;
+                        cue_kinds.insert(cue.kind);
+                    }
+                    if cue_frame.is_none()
+                        && g.boss_views().iter().any(|b| {
+                            b.id == id
+                                && b.casts
+                                    .iter()
+                                    .any(|c| c.at - g.tick <= HZ && c.at - g.tick >= HZ / 4)
+                        })
+                    {
+                        cue_frame = Some(g.snapshot());
+                    }
+                    if let Some(cue) = g
+                        .boss_views()
+                        .iter()
+                        .find(|b| b.id == id)
+                        .and_then(|b| b.casts.first())
+                        .copied()
+                    {
+                        if cue.at - g.tick <= HZ
+                            && cue.at - g.tick >= HZ / 4
+                            && ((i == 0 && matches!(cue.kind, "zone" | "formation"))
+                                || (i == 4 && cue.kind == "special"))
+                            && !cue_examples.contains_key(cue.kind)
+                        {
+                            cue_examples.insert(cue.kind, g.snapshot());
+                        }
+                    }
                     let boss = g.enemies.iter().find(|e| e.id == id).unwrap();
                     assert!(g.map.free(boss.x, boss.y, boss.r));
                     assert_eq!(boss.motion.teacher_phase, level);
@@ -1860,6 +1962,21 @@ mod beta4_tests {
                 "{} counts {cast_counts:?}",
                 roster()[i].key
             );
+            assert!(cue_checks > 0);
+            assert_eq!(cue_kinds.contains("exam"), i == 8);
+            assert_eq!(cue_kinds.contains("volley"), i != 8);
+            assert_eq!(cue_kinds.contains("zone"), i < 7);
+            assert_eq!(cue_kinds.contains("formation"), i < 8);
+            assert_eq!(cue_kinds.contains("special"), i == 4);
+            if i == 0 {
+                assert!(
+                    cue_examples.contains_key("zone") && cue_examples.contains_key("formation")
+                );
+            }
+            if i == 4 {
+                assert!(cue_examples.contains_key("special"));
+            }
+            cue_reports.push(json!({"teacher":roster()[i].key,"welcome":welcome,"frame":cue_frame.unwrap(),"examples":cue_examples,"validated_due":cue_checks,"kinds":cue_kinds}));
             // Healing must not rewind an already-announced phase.
             g.enemies[0].hp = hp;
             g.tick += 1;
@@ -1878,6 +1995,7 @@ mod beta4_tests {
             reports.push(json!({"teacher":roster()[i].key,"welcome":welcome,"spawn":spawn,"phases":phases,"defeat":g.snapshot()}));
         }
         evidence("live-teacher.json", json!({"teachers":reports}));
+        evidence("live-teacher-cues.json", json!({"teachers":cue_reports}));
     }
 
     #[test]
