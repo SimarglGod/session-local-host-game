@@ -1099,8 +1099,12 @@ async function mapsAndModes(url){
     const page=await browser.newPage({viewport:{width:1366,height:768}});
     page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
     page.on('dialog',d=>d.accept());
-    page.setDefaultTimeout(15000);
-    await page.goto(url);
+    const canvasFunctional=process.env.SESSION_MAPS_CANVAS==='1';
+    page.setDefaultTimeout(canvasFunctional?30000:15000);
+    if(canvasFunctional)await page.addInitScript(()=>{
+      localStorage.setItem('v2.quality','low');localStorage.setItem('v2.fpsLimit','20');
+    });
+    await page.goto(url+(canvasFunctional?'?canvas':''));
     async function launch(map,mode,index,difficulty=null){
       await page.selectOption('#mapChoice',map);
       await page.waitForFunction(m=>state.map_id===m,map);
@@ -1110,7 +1114,7 @@ async function mapsAndModes(url){
       await page.locator('.slot').nth(index).click();
       await page.click('#ready');
       await page.click('#start');
-      await page.waitForFunction(()=>state.phase==='practice' && state.tick>0 && G.render.inst>0);
+      await page.waitForFunction(()=>state.phase==='practice' && state.tick>0 && lastFrame>0 && (G.render.mode==='canvas2d'||G.render.inst>0));
     }
     const stageResumes=[],liveTrays=[];
     async function fightWithOpenTray(label,phase='practice'){
@@ -1152,7 +1156,7 @@ async function mapsAndModes(url){
       await page.mouse.down();
       try{
         if(label==='ballot'){
-          await page.waitForFunction(()=>ballotInputWitness.after&&state.run.projects.includes(ballotInputWitness.selected),null,{polling:25,timeout:12000});
+          await page.waitForFunction(()=>ballotInputWitness.after&&state.run.projects.includes(ballotInputWitness.selected),null,{polling:25,timeout:canvasFunctional?25000:12000});
           const witness=await page.evaluate(()=>finishBallotInput());
           assert.equal(witness.after.ballot.length,3);
           assert.ok(witness.after.voteLeft>0);

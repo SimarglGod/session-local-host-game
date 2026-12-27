@@ -2338,7 +2338,7 @@ mod beta4_tests {
                     }
                 }
                 audio_frames.push(json!({"session":g.session,"tick":g.tick,"phase":g.phase,"events":events,
-                    "threats":g.threats,"objectives":g.objectives,"pings":g.pings,"messages":g.messages,
+                    "threats":g.threats,"objectives":g.objectives,"objective_risks":g.objective_risks(),"pings":g.pings,"messages":g.messages,
                     "players":g.players.values().map(|p|json!({"id":p.id,"class":p.class,"x":p.x,"y":p.y,"hp":p.hp,"online":p.online})).collect::<Vec<_>>()}));
             }
             if tick % HZ == 0 {

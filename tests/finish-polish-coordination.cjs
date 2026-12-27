@@ -30,11 +30,13 @@ const viewport={width:1366,height:768};
         KeyW:'KeyG',KeyA:'KeyA',KeyS:'KeyS',KeyD:'KeyD',KeyE:'KeyE',KeyR:'KeyR',KeyQ:'KeyQ',KeyV:'KeyV',KeyX:'KeyX',KeyH:'KeyH',KeyC:'KeyC'
       }));
     });
-    await host.goto(url);await host.waitForSelector('.slot');
+    await host.goto(url+'?canvas');await host.waitForSelector('.slot');
     await host.selectOption('#modeChoice','campaign');
     await host.selectOption('#difficulty','0');
-    await guest.goto(url);await guest.waitForSelector('.slot');
+    await guest.goto(url+'?canvas');await guest.waitForSelector('.slot');
     await host.waitForFunction(()=>state.players.length===2);
+    assert.equal(await host.evaluate(()=>G.render.mode),'canvas2d');
+    assert.equal(await guest.evaluate(()=>G.render.mode),'canvas2d');
     assert.equal(await guest.evaluate(()=>Comms.action('KeyG')),'KeyW','old binding survives migration');
     assert.equal(await guest.evaluate(()=>Comms.action('KeyT')),'KeyG','new mark avoids old binding conflict');
     await host.locator('.slot').nth(0).click();
@@ -82,7 +84,7 @@ const viewport={width:1366,height:768};
     assert.ok(await host.evaluate(({x,y})=>document.elementFromPoint(x,y)===G.render.canvas,{x,y}),'middle mouse target is arena');
     await host.mouse.click(x,y,{button:'middle',delay:80});
     const observe=async(p,id,after=-1)=>{
-      try{await p.waitForFunction(({id,after})=>pingWitness.marks.some(m=>m.actor===id&&m.tick>after),{id,after},{polling:25,timeout:12000});}
+      try{await p.waitForFunction(({id,after})=>pingWitness.marks.some(m=>m.actor===id&&m.tick>after),{id,after},{polling:25,timeout:30000});}
       catch(err){console.error('ping receipt diagnostic',await p.evaluate(()=>({tick:state.tick,marks:pingWitness.marks,inputs:pingWitness.inputs,keys:[...keys],lastTacticalPing,phase:state.phase,session:state.session,peer:me.id,online:me.online,ready:ws.readyState,sent:pingWitness.sent,lastFrame,now:performance.now(),status:$('status').textContent})));throw err;}
       return p.evaluate(({id,after})=>pingWitness.marks.find(m=>m.actor===id&&m.tick>after),{id,after});
     };
@@ -124,7 +126,7 @@ const viewport={width:1366,height:768};
     assert.ok(replacement.tick>p1.tick&&replacement.until>p1.until);
     await guest.bringToFront();await guest.keyboard.press('KeyH');
     await host.waitForFunction(id=>pingWitness.messages.some(m=>m.actor===id&&Array.isArray(m.point)),ids[1],{polling:25});
-    for(const p of [host,guest])await p.waitForFunction(({id,until})=>pingWitness.frames.some(f=>f.tick>=until&&!f.marks.some(m=>m.actor===id)),{id:ids[0],until:replacement.until},{polling:25,timeout:18000});
+    for(const p of [host,guest])await p.waitForFunction(({id,until})=>pingWitness.frames.some(f=>f.tick>=until&&!f.marks.some(m=>m.actor===id)),{id:ids[0],until:replacement.until},{polling:25,timeout:30000});
     assert.equal(await host.evaluate(()=>state.session),pre.session);
     assert.deepEqual(errors,[]);
     // Save actual received packets/inputs, then optionally render the
@@ -141,7 +143,7 @@ const viewport={width:1366,height:768};
         fs.writeFileSync(path.join(out,name+'-two-markers-received.png'),Buffer.from(png.split(',')[1],'base64'));
       }
     }
-    fs.writeFileSync(path.join(out,'coordination.json'),JSON.stringify({intro:{plan:intro.plan,remaining:intro.remaining,reserve:intro.reserve,tick:intro.tick},middle:p1,guest:g1,replacement,migration:'old G movement preserved, T assigned mark',softwareProfile:'low/70%/20 FPS',chatHelp:true,expires:true,actualInput:true},null,2)+'\n');
+    fs.writeFileSync(path.join(out,'coordination.json'),JSON.stringify({intro:{plan:intro.plan,remaining:intro.remaining,reserve:intro.reserve,tick:intro.tick},middle:p1,guest:g1,replacement,migration:'old G movement preserved, T assigned mark',softwareProfile:'Canvas2D low/70%/20 FPS',chatHelp:true,expires:true,actualInput:true},null,2)+'\n');
     console.log('PASS actual campaign intel, all profile hints, two peers, middle mouse/map/G while moving and firing, old binding migration, H help, replacement and expiry');
   }finally{await guestBrowser?.close();await browser?.close();server.kill();}
 })().catch(e=>{console.error(e);process.exitCode=1});

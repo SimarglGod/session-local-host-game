@@ -19,6 +19,7 @@ pub mod lab;
 pub const BUILD: &str = "2.1.3 • Бета 5";
 mod nav;
 mod network;
+mod objective_risk;
 mod optics;
 mod patcher;
 mod profiles;
@@ -1563,6 +1564,8 @@ impl Game {
             #[serde(skip_serializing_if = "Vec::is_empty")]
             bursts: Vec<stream::Burst>,
             threats: &'a [Threat],
+            #[serde(skip_serializing_if = "Vec::is_empty")]
+            objective_risks: Vec<objective_risk::ObjectiveRisk>,
             sweeps: &'a [abilities::Sweep],
             run: &'a progression::Run,
             #[serde(skip_serializing_if = "Option::is_none")]
@@ -1643,6 +1646,7 @@ impl Game {
                 bullets,
                 bursts,
                 threats: &self.threats,
+                objective_risks: self.objective_risks(),
                 sweeps: &self.sweeps,
                 run: &self.run,
                 wave_plan: self.run.plan.as_ref(),

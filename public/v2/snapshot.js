@@ -338,6 +338,10 @@ function restoreSnapshot(base,patch,hz){
   const echoes=base.field.echoes.filter(e=>e.end>patch.tick).concat(patch.field.echoes);
   const aftershocks=base.field.aftershocks.filter(a=>a.end>patch.tick).concat(patch.field.aftershocks);
   const events=base.events.filter(e=>patch.tick-e.tick<=hz/2).concat(patch.events);
-  return {...base,...next,op:'full',field:{...field,echoes,aftershocks},enemies,bullets,events};
+  const restored={...base,...next,op:'full',field:{...field,echoes,aftershocks},enemies,bullets,events};
+  // Risks describe the current frame, never an inherited announcement. An
+  // omitted field means no overlapping warnings, including an old server.
+  if(!Object.hasOwn(patch,'objective_risks'))delete restored.objective_risks;
+  return restored;
 }
 if(typeof module!=='undefined')module.exports=Object.assign(restoreSnapshot,{snapshotBytes,decodeSnapshot});

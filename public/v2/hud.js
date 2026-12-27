@@ -49,9 +49,11 @@ const BattleHUD=(()=>{
     const shieldTrack=line('shield-track');
     const unitHead=make('div','health-sub unit-caption'),unitLabel=make('span'),unitValue=make('span'),unitTrack=line('unit-track');
     unitHead.append(unitLabel,unitValue);
-    node.append(head,hpTrack,barrierHead,shieldTrack,unitHead,unitTrack);
+    const risk=make('div','goal-risk'),riskTime=make('b'),riskSource=make('span');
+    risk.append(riskTime,riskSource);risk.hidden=true;
+    node.append(head,hpTrack,barrierHead,shieldTrack,risk,unitHead,unitTrack);
     unitHead.hidden=unitTrack.hidden=true;
-    return {node,name,hp,impact,hpTrack,barrierHead,barrierLabel,barrierValue,shieldTrack,unitHead,unitLabel,unitValue,unitTrack};
+    return {node,name,hp,impact,hpTrack,barrierHead,barrierLabel,barrierValue,shieldTrack,risk,riskTime,riskSource,unitHead,unitLabel,unitValue,unitTrack};
   }
   function health(r,label,hp,max,shield,barrier='Щит'){
     text(r.name,label);text(r.hp,value(hp)+' / '+value(max));
@@ -93,6 +95,15 @@ const BattleHUD=(()=>{
       const r=devRows.get(o.id);
       health(r,targets.length>1?'Разработчик '+(i===0?'А':'Б'):'Разработчик',o.hp,o.max_hp,o.protection?.shield,'Барьер');
       damageCue(r,feedback.objectives.get(o.id),true);
+      const warning=(s.objective_risks||[]).find(w=>w.target===o.id&&w.at>s.tick);
+      r.risk.hidden=!warning;
+      if(warning){
+        const seconds=(Math.ceil((warning.at-s.tick)*10/c.hz)/10).toFixed(1).replace('.',',');
+        const source=c.roster?.find(t=>t.key===warning.art)?.name||warning.art||'Источник неизвестен';
+        text(r.riskTime,'△ '+seconds+' с');
+        text(r.riskSource,(warning.zones>1?'×'+warning.zones+' · ':'')+source);
+        r.risk.title='Зона сейчас накрывает разработчика · ближайшая активация через '+seconds+' с · '+source+' · зон '+warning.zones;
+      }
     });
     const sums=new Map();
     for(const u of s.field?.units||[]){

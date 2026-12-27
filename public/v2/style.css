@@ -325,7 +325,7 @@ body:not(.waiting){--hud-top:78px;--hud-edge:clamp(10px,1.35vw,26px);--hud-side:
 .player-health .health-sub{font-size:9px}
 .player-health .unit-caption{color:#d3b5f3}
 .health-row.inactive{opacity:.58}
-#hud #player{inset:auto auto calc(15px + var(--bottom-gauges)*100/710 + 7px) 50%;width:min(500px,45vw);min-width:0;transform:translateX(-50%);padding:7px 12px;background:#141d28ed;border:1px solid #708eab73;box-shadow:0 3px 15px #0007;border-radius:10px}
+#hud #player{inset:auto auto calc(15px + var(--bottom-gauges)*100/710 + 7px) 50%;width:min(500px,45vw,var(--bottom-gauges));min-width:0;transform:translateX(-50%);padding:7px 12px;background:#141d28ed;border:1px solid #708eab73;box-shadow:0 3px 15px #0007;border-radius:10px}
 #player .health-track{background:#101722;overflow:hidden;border-radius:3px}
 #player .health-track:before,#player .health-fill:before,#player .health-row:before,#player .health-label:before,#player .health-sub:before{content:none}
 #player .personal-health{display:grid;overflow:visible;background:none;border-radius:0;height:auto;gap:4px}
@@ -428,7 +428,7 @@ body:not(.waiting){--hud-top:78px;--hud-edge:clamp(10px,1.35vw,26px);--hud-side:
   .player-health .shield-track,.player-health .unit-track{height:3px}
 }
 @media(min-width:651px) and (max-width:980px){
-  body:not(.waiting){--bottom-gauges:min(610px,58vw)}
+  body:not(.waiting){--bottom-gauges:min(610px,calc(100vw - var(--hud-side) - var(--hud-side) - var(--hud-edge) - var(--hud-edge) - 16px))}
   #break{max-height:min(60vh,calc(100vh - var(--hud-top,76px) - 86px - var(--bottom-gauges)*100/710 - 112px))}
 }
 #hud #player{width:min(500px,37vw)}
@@ -535,3 +535,14 @@ button:focus-visible,select:focus-visible,summary:focus-visible {outline:2px sol
 .boss-casts .boss-cast{white-space:nowrap}
 .boss-casts .boss-cast+.boss-cast:not([hidden])::before{content:"•";color:#8793aa;margin-right:6px}
 @media(max-width:980px){.boss-casts{font-size:9px;gap:4px;letter-spacing:0}}
+
+/* Current overlapping, already visible, incoming danger is separate from
+   actual damage colors and keeps both health layers and all eight rows. */
+.goal-risk{display:flex;align-items:center;gap:5px;min-width:0;padding:2px 4px;border-radius:4px;background:#634c283d;border:1px solid #eac56e62;font-size:10px;line-height:1.1;color:#ffe0a0}
+.goal-risk b{white-space:nowrap;flex-shrink:0;color:#ffdc88;font-size:11px}
+.goal-risk span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#f4dcb3}
+@media(max-height:680px){.goal-risk{padding:1px 3px;font-size:9px;line-height:1}.goal-risk b{font-size:9px}#squad-status:has(.goal-risk:not([hidden])) #team{gap:1px}}
+@media(max-width:650px){.goal-risk{font-size:8px;gap:3px}.goal-risk b{font-size:9px}}
+@media(max-height:680px){
+  #squad-status:has(.goal-risk:not([hidden])) .player-health{padding:1px 3px;gap:0}
+}

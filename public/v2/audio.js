@@ -8,6 +8,7 @@ const BattleAudio=(()=>{
   const profiles={
     objectiveFriendly:{priority:100,type:'triangle',start:245,end:475,duration:.23,cool:.72,level:.92},
     objective:{priority:96,type:'triangle',start:185,end:112,duration:.25,cool:.65,level:1},
+    objectiveWarning:{priority:94,type:'triangle',start:310,end:610,duration:.16,cool:.55,level:.86},
     ownDown:{priority:98,type:'sine',start:400,end:112,duration:.27,cool:.75,level:1},
     down:{priority:90,type:'triangle',start:320,end:145,duration:.22,cool:.65,level:.82},
     defeat:{priority:92,type:'triangle',start:220,end:650,duration:.25,cool:1.1,level:.9},
@@ -24,8 +25,8 @@ const BattleAudio=(()=>{
     heal:{priority:18,type:'sine',start:360,end:540,duration:.08,cool:.45,level:.45,battle:true},
     hit:{priority:12,type:'triangle',start:420,end:275,duration:.055,cool:.12,level:.34,battle:true}
   };
-  const maximum=4,voices=new Set(),lastAt=new Map(),seenPings=new Map();
-  let ctx=null,session=null,lastEvent=0,lastMessage=0,lastStart=-Infinity,lastPriority=0;
+  const maximum=4,voices=new Set(),lastAt=new Map(),seenPings=new Map(),seenRisks=new Map();
+  let ctx=null,session=null,lastEvent=0,lastMessage=0,lastStart=-Infinity,lastPriority=0,pending=null;
   let played=0,maxActive=0,dropped=0,examinedEvents=0,lastKind='',counts={};
   const strength=()=>Math.max(0,Math.min(100,Number(volume?.value)||0));
   function finish(v){
@@ -37,6 +38,7 @@ const BattleAudio=(()=>{
     finish(v);
   }
   function silence(){
+    pending=null;
     if(ctx)for(const voice of [...voices])stop(voice);
   }
   async function unlock(){
@@ -83,6 +85,13 @@ const BattleAudio=(()=>{
     lastEvent=Math.max(lastEvent,s.events?.at(-1)?.id||0);
     lastMessage=Math.max(lastMessage,s.messages?.at(-1)?.seq||0);
     for(const p of Object.values(s.pings||{}))seenPings.set(p.actor,p.tick);
+    for(const [id,at] of seenRisks)if(at<=s.tick)seenRisks.delete(id);
+    for(const warning of s.objective_risks||[])if(warning.at>s.tick)seenRisks.set(warning.threat,warning.at);
+  }
+  function shortGap(kind){
+    const p=profiles[kind],t=ctx.currentTime;
+    return (mode?.value==='battle'||!p.battle)&&p.priority>=35&&
+      p.priority>lastPriority&&t-lastStart<.025&&t-(lastAt.get(kind)??-Infinity)>=p.cool;
   }
   function receive(s,me,hz=64,reset=false,archive=false){
     // A reconnect within the same session rehydrates the last half-second
@@ -92,13 +101,24 @@ const BattleAudio=(()=>{
       silence();session=s.session;baseline(s);return;
     }
     if(changed){
-      silence();session=s.session;lastEvent=lastMessage=0;seenPings.clear();lastAt.clear();
+      silence();session=s.session;lastEvent=lastMessage=0;seenPings.clear();seenRisks.clear();lastAt.clear();
       lastStart=-Infinity;lastPriority=0;
       if(s.tick>2*hz||s.phase==='lobby'){baseline(s);return;}
     }else if(reset){silence();baseline(s);return;}
-    if(s.phase==='lobby'||!me||!strength()||!ctx||ctx.state!=='running'){baseline(s);return;}
-    const candidates=new Set();
-    const note=kind=>{if(kind&&profiles[kind])candidates.add(kind);};
+    if(s.phase==='lobby'||!me||!strength()||!ctx||ctx.state!=='running'){pending=null;baseline(s);return;}
+    const candidates=new Map();
+    const note=(kind,until=s.tick+Math.ceil(hz/4),riskId=null)=>{
+      if(kind&&profiles[kind]&&until>=s.tick){
+        const old=candidates.get(kind);
+        if(!old||(riskId!=null?until<old.until:until>old.until))candidates.set(kind,{kind,until,riskId});
+      }
+    };
+    // Preserve only one briefly blocked higher-priority cue. Do not
+    // extend it just because the next snapshot still contains old events.
+    if(pending&&pending.until>=s.tick&&
+      (pending.riskId==null||(s.objective_risks||[]).some(w=>w.threat===pending.riskId&&w.at>s.tick)))
+      note(pending.kind,pending.until,pending.riskId);
+    pending=null;
     const far=hz/2,crit=new Set((s.objectives||[]).filter(o=>o.critical).map(o=>o.id));
     let threats;
     const fresh=e=>Number.isFinite(e.tick)&&e.tick<=s.tick&&s.tick-e.tick<=far;
@@ -134,6 +154,10 @@ const BattleAudio=(()=>{
         }
       }
     }
+    for(const warning of s.objective_risks||[]){
+      if(warning.at>s.tick&&!seenRisks.has(warning.threat))
+        note('objectiveWarning',Math.min(warning.at-1,s.tick+Math.ceil(hz/4)),warning.threat);
+    }
     for(const p of Object.values(s.pings||{})){
       if(seenPings.get(p.actor)!==p.tick&&p.actor!==me.id&&p.until>s.tick&&s.tick-p.tick<=hz)note('ping');
     }
@@ -143,8 +167,12 @@ const BattleAudio=(()=>{
     // Watermarks advance even when muted, so enabling sound never replays
     // missed events. Only one highest-priority eligible voice may start.
     baseline(s);
-    for(const kind of [...candidates].sort((a,b)=>profiles[b].priority-profiles[a].priority)){
-      if(play(kind))break;
+    for(const cue of [...candidates.values()].sort((a,b)=>profiles[b.kind].priority-profiles[a.kind].priority)){
+      if(play(cue.kind))break;
+      // A genuine higher-priority event arriving within 25 ms of a softer
+      // cue used to be consumed forever by the watermark. Retry it once
+      // per following receipt for at most a quarter second of game time.
+      if(shortGap(cue.kind)&&cue.until>s.tick){pending=cue;break;}
     }
   }
   if(volume){
@@ -162,7 +190,7 @@ const BattleAudio=(()=>{
   window.addEventListener('pointerdown',unlock);
   window.addEventListener('keydown',unlock);
   function diagnostics(){
-    return {played,maxActive,active:voices.size,dropped,examinedEvents,lastKind,counts:{...counts},state:ctx?.state||'uninitialized',volume:strength()};
+    return {played,maxActive,active:voices.size,dropped,examinedEvents,lastKind,pending:pending?.kind||null,counts:{...counts},state:ctx?.state||'uninitialized',volume:strength()};
   }
   return {receive,unlock,silence,diagnostics};
 })();

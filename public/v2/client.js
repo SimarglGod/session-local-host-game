@@ -247,6 +247,9 @@ function update(next){
   // A slow compositor must not postpone a received teacher phase.
   const bossPhaseChanged=priorBosses.length!==nextBosses.length||
     nextBosses.some((b,i)=>b.id!==priorBosses[i]?.id||b.phase!==priorBosses[i]?.phase);
+  const priorRisks=state?.objective_risks||[],nextRisks=next.objective_risks||[];
+  const riskChanged=priorRisks.length!==nextRisks.length||
+    nextRisks.some((r,i)=>r.target!==priorRisks[i]?.target);
   const voteChanged=next.run?.vote_wave!==state?.run?.vote_wave||
     next.run?.ballot?.length!==state?.run?.ballot?.length;
   const previous=me;
@@ -287,7 +290,7 @@ function update(next){
   if(!replay)BattleHUD.observe(state,config);
   if(state.phase!=='lobby')Gauges.observe(state,me);
   if(reset||state.phase==='lobby'||me.id!==state.host||state.mode!=='sandbox'||state.phase!=='practice')$('sandbox').hidden=true;
-  const urgent=reset||phaseChanged||bossPhaseChanged||voteChanged||replay||!activePhase(state)||
+  const urgent=reset||phaseChanged||bossPhaseChanged||riskChanged||voteChanged||replay||!activePhase(state)||
     previous?.offer?.id!==me.offer?.id||previous?.class!==me.class||!!(previous?.hp>0)!==!!(me.hp>0);
   if(urgent&&!(me.hp>0&&activePhase(state)))$('gauges').hidden=true;
   hudDirty=true;

@@ -257,6 +257,8 @@ struct Changes<'a> {
     players: Vec<&'a Player>,
     objectives: &'a [Objective],
     threats: &'a [Threat],
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    objective_risks: Vec<super::objective_risk::ObjectiveRisk>,
     sweeps: &'a [abilities::Sweep],
     run: &'a progression::Run,
     reinforcements: usize,
@@ -407,6 +409,7 @@ impl Stream {
                 players: g.players.values().collect(),
                 objectives: &g.objectives,
                 threats: &g.threats,
+                objective_risks: g.objective_risks(),
                 sweeps: &g.sweeps,
                 run: &g.run,
                 reinforcements: g.run.pending.len(),

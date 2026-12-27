@@ -38,6 +38,7 @@ jobs:
       # Eight independent contexts; distribute software rendering across two processes.
       SESSION_ECO_CLIENTS: '1'
       SESSION_CONTEXT_GROUPS: '2'
+      SESSION_MAPS_CANVAS: '1'
       RUSTUP_TOOLCHAIN: '1.94.0-x86_64-pc-windows-msvc'
       CARGO_TARGET_DIR: ${{ github.workspace }}/target
       CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS: '-C target-feature=+crt-static'
@@ -107,6 +108,13 @@ jobs:
         if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
       - run: node tests/finish-polish-audio.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
         if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
+        env:
+          SESSION_RISK_WITNESS: ${{ github.workspace }}/tests/_browser/finish-rust/objective-risk-elephant.json
+      - name: Verify actual upcoming objective risk in both renderers
+        if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
+        env:
+          SESSION_RISK_DIR: ${{ github.workspace }}/tests/_browser/finish-rust
+        run: node tests/finish-polish-objective-risk.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - name: Render actual agent rescue and reserve life packets
         if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
         env:
@@ -304,6 +312,8 @@ jobs:
             tests/_browser/polish-teacher-cues/
             tests/_browser/polish-rescue/
             tests/_browser/polish-debrief/
+            tests/_browser/polish-objective-risk/
+            tests/_browser/finish-rust/objective-risk-*.json
             tests/_browser/finish-rust/match-debrief-cases.json
             tests/_browser/finish-rust/objective-active-warning.json
             tests/_browser/finish-rust/rescue-*.json
@@ -349,6 +359,7 @@ jobs:
       SESSION_ECO_CLIENTS: '1'
       SESSION_CONTEXT_GROUPS: '2'
       SESSION_WINDOWS_TAIL: '1'
+      SESSION_MAPS_CANVAS: '1'
       SESSION_MAPS_MODES: ${{ contains(github.event.head_commit.message, '[maps-only]') && '1' || '0' }}
       RUSTUP_TOOLCHAIN: '1.94.0-x86_64-pc-windows-msvc'
       CARGO_TARGET_DIR: ${{ github.workspace }}/target
@@ -392,6 +403,15 @@ jobs:
           cargo test --manifest-path server-v2/Cargo.toml --release --locked --target x86_64-pc-windows-msvc --lib offline_objective_ledger
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           cargo test --manifest-path server-v2/Cargo.toml --release --locked --target x86_64-pc-windows-msvc --lib battle_debrief
+      - name: Generate actual upcoming objective risk witness
+        if: contains(github.event.head_commit.message, '[risk]')
+        env:
+          FINISH_EVIDENCE: ${{ github.workspace }}/tests/_browser/finish-rust
+        run: |
+          New-Item -ItemType Directory -Force tests/_browser/finish-rust
+          cargo test --manifest-path server-v2/Cargo.toml --release --locked --target x86_64-pc-windows-msvc --lib objective_risk
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo test --manifest-path server-v2/Cargo.toml --release --locked --target x86_64-pc-windows-msvc --lib postgres_elephant_retains_deliberate_siege
       - name: Capture real mixed eight-class battlefield
         if: contains(github.event.head_commit.message, '[mixed-combat]')
         env:
@@ -408,7 +428,7 @@ jobs:
       - run: npm ci --prefix tests --ignore-scripts
       - run: node tests/node_modules/playwright/cli.js install chromium --only-shell
       - name: Verify real tactical mark receipts
-        if: ${{ !cancelled() && steps.tail_package.outcome == 'success' && contains(github.event.head_commit.message, '[polish-critical]') }}
+        if: ${{ !cancelled() && steps.tail_package.outcome == 'success' && (contains(github.event.head_commit.message, '[polish-critical]') || contains(github.event.head_commit.message, '[input-proof]')) }}
         run: node tests/finish-polish-coordination.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - name: Verify real mouse ability receipts and rendering
         if: ${{ !cancelled() && steps.tail_package.outcome == 'success' && contains(github.event.head_commit.message, '[polish-critical]') }}
@@ -424,10 +444,16 @@ jobs:
           SESSION_RESCUE_WITNESS: ${{ github.workspace }}/tests/_browser/finish-rust
         run: node tests/finish-polish-rescue.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - name: Verify bounded sound routing and actual live audio
-        if: ${{ !cancelled() && steps.tail_package.outcome == 'success' && contains(github.event.head_commit.message, '[mixed-combat]') }}
+        if: ${{ !cancelled() && steps.tail_package.outcome == 'success' && (contains(github.event.head_commit.message, '[mixed-combat]') || contains(github.event.head_commit.message, '[input-proof]')) }}
         run: |
-          $env:SESSION_MIXED_COMBAT = (Resolve-Path tests/_browser/finish-rust/beta5-mixed-combat-wave35.json).Path
+          if (Test-Path tests/_browser/finish-rust/beta5-mixed-combat-wave35.json) { $env:SESSION_MIXED_COMBAT = (Resolve-Path tests/_browser/finish-rust/beta5-mixed-combat-wave35.json).Path }
+          if (Test-Path tests/_browser/finish-rust/objective-risk-elephant.json) { $env:SESSION_RISK_WITNESS = (Resolve-Path tests/_browser/finish-rust/objective-risk-elephant.json).Path }
           node tests/finish-polish-audio.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+      - name: Verify actual upcoming objective risk in both renderers
+        if: ${{ !cancelled() && steps.tail_package.outcome == 'success' && contains(github.event.head_commit.message, '[risk]') }}
+        env:
+          SESSION_RISK_DIR: ${{ github.workspace }}/tests/_browser/finish-rust
+        run: node tests/finish-polish-objective-risk.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - name: Verify actual dense warning geometry in both renderers
         if: ${{ !cancelled() && steps.tail_package.outcome == 'success' && contains(github.event.head_commit.message, '[mixed-combat]') }}
         run: |
@@ -453,6 +479,8 @@ jobs:
             tests/_browser/polish-teacher-cues/
             tests/_browser/polish-rescue/
             tests/_browser/polish-debrief/
+            tests/_browser/polish-objective-risk/
+            tests/_browser/finish-rust/objective-risk-*.json
             tests/_browser/finish-rust/match-debrief-cases.json
             tests/_browser/finish-rust/objective-active-warning.json
             tests/_browser/finish-rust/rescue-*.json

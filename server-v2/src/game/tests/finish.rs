@@ -3689,11 +3689,19 @@ fn postgres_elephant_retains_deliberate_siege_with_its_own_damage_scale() {
     let z = g.threats.iter().find(|t| t.source == source).unwrap();
     let active = z.active;
     assert_eq!((z.x, z.y, z.r, active), (point[0], point[1], 135., 69));
+    let before = g.snapshot();
+    let risk = &before["objective_risks"][0];
+    assert_eq!(risk["art"], "dbelephant");
+    assert_eq!(risk["at"], active);
+    assert_eq!(risk["target"], g.objectives[0].id);
+    assert_eq!(risk["threat"], z.id);
     while g.tick < active - 1 {
         g.step();
         assert_eq!((g.players[&1].hp, g.objectives[0].hp), (hp, base));
     }
     g.step();
+    let after_hit = g.snapshot();
+    assert!(after_hit.get("objective_risks").is_none());
     let player_loss = hp - g.players[&1].hp;
     let base_loss = base - g.objectives[0].hp;
     assert!(
@@ -3713,6 +3721,10 @@ fn postgres_elephant_retains_deliberate_siege_with_its_own_damage_scale() {
             "warn":1, "hit":active, "radius":135, "player_hp_lost":player_loss,
             "base_hp_lost":base_loss
         }),
+    );
+    evidence(
+        "objective-risk-elephant.json",
+        json!({"welcome":g.welcome(1),"before":before,"after":after_hit}),
     );
 }
 
@@ -7454,4 +7466,71 @@ fn battle_debrief_keeps_totals_but_retires_old_source_ids_at_wave_end() {
             .all(|e| g.journal.objective_sources.get(&e.id) == Some(&e.art))
     );
     assert_eq!(g.journal.objective_losses[&goal].summarize(goal), before);
+}
+
+#[test]
+fn objective_risk_reports_only_current_overlapping_warning_shapes_and_clears_on_wire() {
+    let mut g = room("twin", Mode::Sandbox, 8);
+    g.map.rects.clear();
+    g.tick = 1;
+    let source = g.enemies.iter().find(|e| e.boss).unwrap().id;
+    let art = g.enemies.iter().find(|e| e.id == source).unwrap().art;
+    let a = [g.objectives[0].x, g.objectives[0].y];
+    let b = [g.objectives[1].x, g.objectives[1].y];
+    let a_id = g.objectives[0].id;
+    let b_id = g.objectives[1].id;
+    g.warn_from(source, a[0], a[1], 85., 1);
+    let nearest = g.threats.last().unwrap().id;
+    g.warn_from(source, a[0], a[1], 85., 5);
+    g.warn_from(source, b[0], b[1], 85., 4);
+    // These visually overlapping circles cannot damage the developer.
+    g.warn_from(source, b[0], b[1], 85., 1);
+    g.threats.last_mut().unwrap().hits_objectives = false;
+    g.warn_from(source, b[0], b[1], 85., 2);
+    g.threats.last_mut().unwrap().objective_multiplier = 0.;
+    g.warn_from(source, a[0], a[1] + 600., 85., 1);
+    let mut stream = stream::Stream::default();
+    let start = stream.publish(&g, true);
+    let before: Value = serde_json::from_slice(&start.select(None)).unwrap();
+    assert_eq!(before["objective_risks"].as_array().unwrap().len(), 2);
+    let r = &before["objective_risks"][0];
+    assert_eq!(r["target"], a_id);
+    assert_eq!(r["zones"], 2);
+    assert_eq!(r["at"], 2);
+    assert_eq!(r["threat"], nearest);
+    assert_eq!(r["art"], art);
+    assert_eq!(before["objective_risks"][1]["target"], b_id);
+    assert_eq!(before["objective_risks"][1]["zones"], 1);
+    assert_eq!(before["objective_risks"][1]["at"], 5);
+    g.step();
+    let during = g.snapshot();
+    assert_eq!(
+        during["objective_risks"][0]["zones"], 1,
+        "the actual hit is no longer an upcoming warning"
+    );
+    assert!(g.journal.events.iter().any(|e| e.kind == "objective_hit"
+        && e.actor == nearest
+        && e.target == a_id
+        && e.amount > 0.));
+    let frame = stream.publish(&g, true);
+    let delta: Value = serde_json::from_slice(&frame.select(Some(start.id))).unwrap();
+    assert_eq!(delta["op"], "delta");
+    assert_eq!(delta["objective_risks"], during["objective_risks"]);
+    // Kill the actual source and resolve the existing step cancellation.
+    g.enemies.iter_mut().find(|e| e.id == source).unwrap().hp = 0.;
+    g.step();
+    let cleared = g.snapshot();
+    assert!(cleared.get("objective_risks").is_none());
+    assert!(g.journal.events.iter().any(|e| e.kind == "cancel"));
+    let after = stream.publish(&g, true);
+    let clear_delta: Value = serde_json::from_slice(&after.select(Some(frame.id))).unwrap();
+    assert_eq!(clear_delta["op"], "delta");
+    assert!(clear_delta.get("objective_risks").is_none());
+    let recovery: Value = serde_json::from_slice(&stream.encode(&g).select(None)).unwrap();
+    assert!(recovery.get("objective_risks").is_none());
+    evidence(
+        "objective-risk-twin.json",
+        json!({"welcome":g.welcome(1),"before":before,"during":during,
+        "cleared":cleared,"delta":delta,"clear_delta":clear_delta,"recovery":recovery}),
+    );
 }

@@ -98,6 +98,11 @@ const Scene = (() => {
     for(const o of s.objectives){
       const r=o.critical?8:5;dot(o,r+2,'#15212e');dot(o,r,o.hp<=0?'#444b56':o.critical?'#89d8ff':'#8cddcb');
       if(o.critical&&o.hp>0&&o.hp<o.max_hp){mini.strokeStyle='#f3d091';mini.lineWidth=1.5;mini.beginPath();mini.arc(o.x*k,o.y*k,r+4,-Math.PI/2,-Math.PI/2+Math.PI*2*o.hp/o.max_hp);mini.stroke();}
+      const risk=(s.objective_risks||[]).find(w=>w.target===o.id&&w.at>s.tick);
+      if(risk){
+        mini.strokeStyle='#ffd166';mini.lineWidth=2;mini.setLineDash([4,3]);mini.beginPath();
+        mini.arc(o.x*k,o.y*k,r+10,0,Math.PI*2);mini.stroke();mini.setLineDash([]);
+      }
       const impact=feedback.objectives.get(o.id);
       if(impact){
         const x=o.x*k,y=o.y*k;
@@ -1119,6 +1124,39 @@ const Scene = (() => {
         segment(k.x+x*radius,k.y+y*radius,k.x+x*(radius+9),k.y+y*(radius+9),2.5,color,alpha);
       }
       if(k.mine&&!low)sprite('glow',k.x,k.y,45,color,.3*fade);
+    }
+    // Already-visible warning coverage, separate from actual damage.
+    // The marker does not claim that a moving or interruptible zone will hit.
+    for(const risk of s.objective_risks||[]){
+      if(risk.at<=s.tick)continue;
+      const o=s.objectives.find(o=>o.id===risk.target&&o.critical&&o.hp>0);if(!o)continue;
+      const dx=o.x-me.x,dy=o.y-me.y;
+      const edge=Math.max(Math.abs(dx)/Math.max(32,w/2-62/scale),Math.abs(dy)/Math.max(32,h/2-160/scale));
+      const x=edge>1?me.x+dx/edge:o.x,y=edge>1?me.y+dy/edge:o.y;
+      const color='#ffd166',r=edge>1?23/scale:o.r+25;
+      const seconds=(Math.ceil((risk.at-s.tick)*10/hz)/10).toFixed(1);
+      const triangle=(cx,cy,radius)=>{
+        for(let i=0;i<3;i++){
+          const a=-Math.PI/2+i*Math.PI*2/3,b=a+Math.PI*2/3;
+          segment(cx+radius*Math.cos(a),cy+radius*Math.sin(a),cx+radius*Math.cos(b),cy+radius*Math.sin(b),2.5/scale,color,.95);
+        }
+      };
+      if(edge>1){
+        triangle(x,y,r);
+        R.number(seconds,x,y-r-16/scale,15/scale,R.col(color),1);
+        sprite('arrow',x,y,20/scale,color,.95,Math.atan2(dy,dx));
+      }else{
+        // Three perimeter ticks never cross the objective silhouette. The
+        // badge sits to its side, avoiding the centered zone countdown.
+        for(let i=0;i<3;i++){
+          const a=Math.PI/2+i*Math.PI*2/3,px=x+r*Math.cos(a),py=y+r*Math.sin(a);
+          const tx=10/scale*Math.sin(a),ty=-10/scale*Math.cos(a);
+          segment(px-tx,py-ty,px+tx,py+ty,3/scale,color,.95);
+        }
+        const bx=x+r*.85,by=y-r*.85;
+        triangle(bx,by,9/scale);
+        R.number(seconds,bx+27/scale,by,15/scale,R.col(color),1);
+      }
     }
     // Recent critical objective damage has an unmistakable bearing cue,
     // even when the team is fighting in another room. A square is hostile
