@@ -45,16 +45,26 @@ const Scene = (() => {
     e.preventDefault();
     zoom=Math.min(1.55,Math.max(0.55,zoom*Math.exp(-0.001*e.deltaY)));
   },{passive:false});
+  let miniBase=null,miniMap=null;
   function overview(map,s,me,w,h){
     const mw=mini.canvas.width,mh=mini.canvas.height;
-    const k=Math.min((mw-12)/map.w,(mh-12)/map.h);
-    mini.clearRect(0,0,mw,mh);
-    mini.save();
-    mini.translate((mw-map.w*k)/2,(mh-map.h*k)/2);
-    mini.fillStyle='#575e68';mini.fillRect(0,0,map.w*k,map.h*k);
-    const tile=map.cell*k;
-    mini.fillStyle='#24282f';
-    for(const [x,y,w,h] of map.rects)mini.fillRect(x*tile,y*tile,w*tile,h*tile);
+    const k=Math.min((mw-16)/map.w,(mh-16)/map.h),ox=(mw-map.w*k)/2,oy=(mh-map.h*k)/2;
+    // Cache immutable geometry and exact entrance markers. Dynamic bodies
+    // and danger remain painted every arena frame.
+    if(miniMap!==map||miniBase?.width!==mw||miniBase?.height!==mh){
+      miniBase=document.createElement('canvas');miniBase.width=mw;miniBase.height=mh;
+      miniMap=map;
+      const c=miniBase.getContext('2d');c.translate(ox,oy);
+      c.fillStyle='#455666';c.fillRect(0,0,map.w*k,map.h*k);
+      const tile=map.cell*k;c.fillStyle='#182533';
+      for(const [x,y,w,h] of map.rects)c.fillRect(x*tile,y*tile,w*tile,h*tile);
+      c.strokeStyle='#6c8193';c.lineWidth=1;c.strokeRect(0,0,map.w*k,map.h*k);
+      for(const [x,y] of map.esp||[]){
+        c.fillStyle='#d4a272';c.beginPath();c.moveTo(x*k,y*k-4);c.lineTo(x*k+4,y*k);c.lineTo(x*k,y*k+4);c.lineTo(x*k-4,y*k);c.closePath();c.fill();
+      }
+    }
+    mini.clearRect(0,0,mw,mh);mini.drawImage(miniBase,0,0);
+    mini.save();mini.translate(ox,oy);
     function dot(obj,r,color){
       mini.fillStyle=color;mini.beginPath();mini.arc(obj.x*k,obj.y*k,r,0,Math.PI*2);mini.fill();
     }
@@ -70,6 +80,14 @@ const Scene = (() => {
       }
       mini.fill();
     }
+    // Authoritative danger areas are in the map too; warning is outlined,
+    // active harm is filled. The arena retains every full-size cue.
+    for(const t of s.threats||[]){
+      if(s.tick>=t.fade)continue;
+      mini.beginPath();mini.arc(t.x*k,t.y*k,Math.max(2,t.r*k),0,Math.PI*2);
+      if(s.tick<t.active){mini.strokeStyle='#ffcc77';mini.lineWidth=1.1;mini.stroke();}
+      else{mini.fillStyle='#ff40547a';mini.fill();}
+    }
     // Boss diamonds are visible above the red crowd even at map-scale.
     mini.fillStyle='#ffcb86';mini.strokeStyle='#fff4d0';mini.lineWidth=1.5;
     for(const e of s.enemies)if(e.boss){
@@ -77,7 +95,10 @@ const Scene = (() => {
       mini.moveTo(x,y-r);mini.lineTo(x+r,y);mini.lineTo(x,y+r);mini.lineTo(x-r,y);mini.closePath();
       mini.fill();mini.stroke();
     }
-    for(const o of s.objectives)dot(o,o.critical?10:7,o.hp<=0?'#222':o.critical?'#6cbaff':'#8cddcb');
+    for(const o of s.objectives){
+      const r=o.critical?8:5;dot(o,r+2,'#15212e');dot(o,r,o.hp<=0?'#444b56':o.critical?'#89d8ff':'#8cddcb');
+      if(o.critical&&o.hp>0&&o.hp<o.max_hp){mini.strokeStyle='#f3d091';mini.lineWidth=1.5;mini.beginPath();mini.arc(o.x*k,o.y*k,r+4,-Math.PI/2,-Math.PI/2+Math.PI*2*o.hp/o.max_hp);mini.stroke();}
+    }
     if(s.run.solo_lane&&s.phase==='practice'){
       const point=s.run.solo_lane.point;
       const target=point?{x:point[0],y:point[1]}:s.objectives.filter(o=>o.critical)[s.run.solo_lane.side];
@@ -217,6 +238,7 @@ const Scene = (() => {
   async function init(config){
     if (art) return art;
     A.init();
+    WorldArt.prepare();
     R.init(document.querySelector('canvas'),new URLSearchParams(location.search).has('canvas'));
     quality.value = localStorage.getItem('v2.quality') || 'high';
     if (!quality.value) quality.value='high';
@@ -675,22 +697,7 @@ const Scene = (() => {
     camera=[me.x-w/2,me.y-h/2];
     const [x0,y0]=camera;
     R.begin(x0,y0,w,h);
-    rect(0,0,map.w,map.h,'#292d33');
-    const k=map.cell;
-    for(let x=Math.floor(x0/k)*k;x<x0+w;x+=k)
-      rect(x,0,1,map.h,'#404650',0.45);
-    for(let y=Math.floor(y0/k)*k;y<y0+h;y+=k)
-      rect(0,y,map.w,1,'#404650',0.45);
-    if(!low) for(let x=Math.floor(x0/160)*160;x<x0+w;x+=160)
-      for(let y=Math.floor(y0/160)*160;y<y0+h;y+=160){
-        rect(x-4,y,9,1,'#626b77');rect(x,y-4,1,9,'#626b77');
-      }
-    for(const [a,b,c,d] of map.rects){
-      const x=a*k,y=b*k,bw=c*k,bh=d*k;
-      rect(x,y,bw,bh,'#626b77');rect(x+2,y+2,bw-4,bh-4,'#464c55');
-      rect(x+7,y+7,bw-14,bh-14,'#343940');
-      if(!low) for(let i=12;i<bw-14;i+=40) rect(x+i,y+10,9,3,'#626b77');
-    }
+    WorldArt.paint(map,s.map_id,camera,w,h,low);
     for(const o of s.objectives){
       if(o.critical&&o.hp>0){
         const installed=s.run.projects.slice(-9);
@@ -831,6 +838,9 @@ const Scene = (() => {
       if(heat)rect(e.x-e.r,e.y+e.r+18,e.r*2*Math.min(heat,100)/100,4,'#ff9134');
       if(s.field.weakened[e.id])sprite('ring',e.x,e.y,e.r*2.35,'#93ff80',0.65);
     }
+    const closeWarnings=(s.threats||[]).filter(t=>s.tick<t.active&&Math.hypot(t.x-me.x,t.y-me.y)-t.r<220)
+      .sort((a,b)=>a.active-b.active).slice(0,4);
+    const timedWarnings=new Set(closeWarnings.map(t=>t.id));
     for(const t of s.threats){
       const warn=s.tick<t.active,live=!warn && s.tick<t.fade;
       const color=warn?'#ffb34e':live?'#ff4054':'#c6ccd6';
@@ -840,6 +850,7 @@ const Scene = (() => {
         const edge=Math.max(Math.abs(dx)/(w/2-30/scale),Math.abs(dy)/(h/2-92/scale));
         if(edge>1)sprite('arrow',me.x+dx/edge,me.y+dy/edge,32/scale,color,1,Math.atan2(dy,dx));
       }
+      if(!inView(t.x,t.y,t.r+45,w,h))continue;
       sprite('disc',t.x,t.y,diameter*128/124,color,warn?0.12:live?0.5:0.05);
       // The outer edge of the source ring is at pixel 61 of 64.
       sprite('ring',t.x,t.y,diameter*64/61,color,warn||live?1:0.22);
@@ -850,6 +861,10 @@ const Scene = (() => {
             15,3,a,R.col(color),1,0);
         }
         sprite('warn',t.x,t.y-44,32,color);
+        if(timedWarnings.has(t.id)){
+          const seconds=(Math.max(1,Math.ceil((t.active-s.tick)*10/hz))/10).toFixed(1);
+          R.number(seconds,t.x,t.y-70,24,R.col('#fff1d3'),1);
+        }
       }
     }
     for(const p of s.players){

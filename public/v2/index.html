@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Сессия · Защита разработчика</title>
 <link rel="icon" href="/assets/players/spamer.svg">
-<link rel="stylesheet" href="style.css?v=b4">
+<link rel="stylesheet" href="style.css?v=b5">
 </head>
 <body>
 <canvas id="arena"></canvas>
 <header>
   <div class="brand"><i></i>СЕССИЯ</div>
-  <small id="buildBadge" title="Версия клиента и сервера">2.1.3 Б4</small>
+  <small id="buildBadge" title="Версия клиента и сервера">2.1.3 Б5</small>
   <span class="mode">Корпус · Тренировка</span>
   <div class="spacer"></div>
   <label>Графика <select id="quality" aria-label="Графика">
@@ -62,7 +62,13 @@
         <option value="0">Легко</option><option value="1">Обычно</option><option value="2">Сложно</option><option value="3">Кошмар</option>
       </select></label>
     </div>
+    <div class="map-preview">
+      <div class="map-preview-title"><strong id="mapPreviewName"></strong><span id="mapPreviewMeta"></span></div>
+      <canvas id="mapPreview" width="560" height="300" role="img" aria-label="Схема карты"></canvas>
+      <div class="map-preview-legend"><span><i></i>Разработчик</span><span><i></i>Вход врагов</span></div>
+    </div>
     <div class="eyebrow">Команда <span id="count"></span></div>
+    <div id="readySummary" aria-live="polite"></div>
     <div id="roster"></div>
     <div class="spacer"></div>
     <button id="release">Освободить класс</button>
@@ -157,17 +163,18 @@
 <div id="result" hidden><div class="eyebrow">Тренировка</div><h2></h2><div id="scoreboard"></div><p></p></div>
 <div role="status" id="status">Подключение…</div>
 <pre id="stats" hidden></pre>
-<script src="/js/atlas.js?v=b4"></script>
-<script src="/js/render.js?v=b4"></script>
-<script src="scene.js?v=b4"></script>
-<script src="offers.js?v=b4"></script>
-<script src="snapshot.js?v=b4"></script>
-<script src="progression.js?v=b4"></script>
-<script src="sheet.js?v=b4"></script>
-<script src="gauges.js?v=b4"></script>
-<script src="lab.js?v=b4"></script>
-<script src="comms.js?v=b4"></script>
-<script src="hud.js?v=b4"></script>
-<script src="pacing.js?v=b4"></script>
-<script src="client.js?v=b4"></script>
+<script src="/js/atlas.js?v=b5"></script>
+<script src="/js/render.js?v=b5"></script>
+<script src="world-art.js?v=b5"></script>
+<script src="scene.js?v=b5"></script>
+<script src="offers.js?v=b5"></script>
+<script src="snapshot.js?v=b5"></script>
+<script src="progression.js?v=b5"></script>
+<script src="sheet.js?v=b5"></script>
+<script src="gauges.js?v=b5"></script>
+<script src="lab.js?v=b5"></script>
+<script src="comms.js?v=b5"></script>
+<script src="hud.js?v=b5"></script>
+<script src="pacing.js?v=b5"></script>
+<script src="client.js?v=b5"></script>
 </body></html>

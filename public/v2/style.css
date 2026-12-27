@@ -396,3 +396,68 @@ body:not(.waiting){--hud-top:78px;--hud-edge:clamp(10px,1.35vw,26px);--hud-side:
   #break{max-height:min(60vh,calc(100vh - var(--hud-top,76px) - 86px - var(--bottom-gauges)*100/710 - 112px))}
 }
 #hud #player{width:min(500px,37vw)}
+
+/* Control-room identity: restrained ambient texture, explicit role cards
+   and a real map preview. Gameplay surfaces remain behind the combat HUD. */
+body.waiting:before {
+  background:radial-gradient(ellipse at 16% 17%,#29404d55 0,transparent 50%),
+    radial-gradient(ellipse at 82% 81%,#744a3338 0,transparent 53%),
+    repeating-linear-gradient(115deg,#50697b0a 0 1px,transparent 1px 24px),#141a23;
+}
+main {align-items:start;gap:3vw}
+main h1 {font-weight:800;color:#eef5fb;text-shadow:0 2px 22px #8ec8f01a}
+#classes {gap:10px}
+.slot {
+  min-width:0;overflow:hidden;isolation:isolate;border:1px solid #52667b76;border-radius:9px;
+  background:radial-gradient(ellipse at 50% 30%,color-mix(in srgb,var(--ink) 15%,#263444),#19232e 85%);
+  padding:12px 5px 9px;gap:3px;position:relative;box-shadow:inset 0 1px 0 #ffffff15,0 4px 14px #0b101a26;
+}
+.slot:before {content:"";position:absolute;inset:0 2px auto;height:2px;background:linear-gradient(90deg,transparent,var(--ink),transparent);opacity:.66}
+.slot img {width:clamp(56px,5.8vw,86px);height:clamp(56px,5.8vw,86px);filter:drop-shadow(0 4px 10px color-mix(in srgb,var(--ink) 24%,transparent));}
+.slot strong {font-size:clamp(13px,1.1vw,17px)}
+.slot .class-role {color:var(--ink);font-size:10.5px;letter-spacing:0;text-transform:none;white-space:normal;line-height:1.15;text-align:center;min-height:14px}
+.slot span {font-size:12px;font-variant-numeric:tabular-nums;color:#b6c5d2}
+.slot:hover:enabled {background:radial-gradient(ellipse at 50% 30%,color-mix(in srgb,var(--ink) 25%,#2b3b4b),#1d2937 85%);border-color:var(--ink)}
+.slot[aria-pressed=true] {background:radial-gradient(ellipse at 50% 30%,color-mix(in srgb,var(--ink) 22%,#293948),#1d2937 88%);}
+main aside {background:linear-gradient(150deg,#202b39,#1a232f 70%);border-color:#52657b80;border-radius:10px;box-shadow:0 14px 40px #0005;gap:7px}
+#settings {margin-bottom:3px}
+.map-preview {background:#131d28;border:1px solid #405364;border-radius:6px;padding:7px 8px;display:grid;gap:4px}
+.map-preview-title {display:flex;align-items:center;justify-content:space-between;gap:4px;min-width:0}
+.map-preview-title strong {font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#d9e5ee}
+.map-preview-title span {font-size:9px;color:#9baebf;white-space:nowrap}
+#mapPreview {position:static;inset:auto;width:100%;height:auto;aspect-ratio:560/300;object-fit:contain;border-radius:3px;z-index:auto;display:block;background:#111b25}
+.map-preview-legend {display:flex;gap:12px;justify-content:center;flex-wrap:wrap;color:#b4c5d4;font-size:9.5px}
+.map-preview-legend span {display:flex;align-items:center;gap:4px}
+.map-preview-legend i {margin:0;background:#8bdaf7;width:7px;height:7px;transform:none;box-shadow:none;border-radius:50%}
+.map-preview-legend span:last-child i {border-radius:0;background:#e8ad71;transform:rotate(45deg)}
+#readySummary {font-size:11px;color:#92c7bb;font-variant-numeric:tabular-nums;margin-top:-7px}
+#roster {max-height:215px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#roster .person {min-height:27px;padding:5px 0;gap:5px}
+#roster .person b {font-size:12px}
+main aside .primary {background:linear-gradient(110deg,#ffca76,#f1aa53);box-shadow:inset 0 1px #ffe2af;color:#1b1920}
+button:focus-visible,select:focus-visible,summary:focus-visible {outline:2px solid #ffcf82;outline-offset:2px}
+@media(min-width:981px) and (max-height:820px) {
+  .slot {padding:10px 4px 7px}
+  .slot img {width:68px;height:68px}
+  main aside {padding:14px}
+  #mapPreview {max-height:122px}
+  #roster {max-height:175px}
+}
+@media(max-width:650px) {
+  .map-preview-title span{white-space:normal;text-align:right}
+  .slot img{width:62px;height:62px}
+}
+/* Four phases map to actual HP thresholds rather than four equal visual
+   chunks. The authoritative phase badge remains the primary state. */
+.boss-track {position:relative}
+.boss-thresholds {position:absolute;inset:0;pointer-events:none}
+.boss-threshold {position:absolute;top:-1px;bottom:-1px;height:auto;width:2px;transform:none;margin:0;border-radius:0;box-shadow:none;background:#fff1d6ba}
+.boss-health[data-phase="1"] .phase-label{background:#394350;color:#dceafa}
+.boss-health[data-phase="2"] .phase-label{background:#613d2e;color:#ffe1a4}
+.boss-health[data-phase="3"] .phase-label{background:#713446;color:#ffd2e0}
+.boss-health[data-phase="4"] .phase-label{background:#773e32;color:#fff2b5;border:1px solid #e5a85d65}
+#battle-announcement {background:linear-gradient(90deg,#10172100,#131b2670 15%,#131b2670 85%,#10172100);top:35.5%;padding:6px 12px 9px}
+#battle-announcement strong{font-size:clamp(19px,2.3vw,31px)}
+#minimap {border-color:#7e95a9b0;background:#141e29}
+#hud #player,#squad-status {background:linear-gradient(115deg,#17212ce8,#111b27eb);border-color:#5e788e80}
+#hud #player .hp-track .health-fill {box-shadow:inset 0 1px 0 #ffffff47}

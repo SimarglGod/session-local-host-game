@@ -127,13 +127,34 @@ function connect(){
     }
   };
 }
+const classRoles=['Сдерживание толпы','Ракеты и цепи','Поле поддержки','Командование агентами','Луч и мощность','Инженерная оборона','Контроль пространства','Лечение и мутагены'];
+let previewMap=null;
+function paintLobbyMap(id){
+  const m=config.maps[id],canvas=$('mapPreview'),ctx=canvas.getContext('2d');
+  if(!m||previewMap===id)return;
+  previewMap=id;
+  $('mapPreviewName').textContent=m.title;
+  $('mapPreviewMeta').textContent=m.esp.length+' · точки входа';
+  canvas.setAttribute('aria-label',m.title+': '+m.esp.length+' точек входа противников; '+m.devs.filter(o=>o[0]==='dev').length+' разработчиков');
+  const cw=canvas.width,ch=canvas.height,k=Math.min((cw-32)/m.w,(ch-24)/m.h),dx=(cw-m.w*k)/2,dy=(ch-m.h*k)/2;
+  ctx.clearRect(0,0,cw,ch);ctx.save();ctx.translate(dx,dy);ctx.fillStyle='#33434f';ctx.fillRect(0,0,m.w*k,m.h*k);
+  ctx.fillStyle='#121b25';for(const [x,y,w,h] of m.rects)ctx.fillRect(x*m.cell*k,y*m.cell*k,w*m.cell*k,h*m.cell*k);
+  ctx.lineWidth=2;ctx.strokeStyle='#536678';ctx.strokeRect(0,0,m.w*k,m.h*k);
+  for(const [i,[x,y]] of m.esp.entries()){
+    ctx.fillStyle='#e8ad71';ctx.beginPath();ctx.moveTo(x*k,y*k-7);ctx.lineTo(x*k+7,y*k);ctx.lineTo(x*k,y*k+7);ctx.lineTo(x*k-7,y*k);ctx.closePath();ctx.fill();
+    ctx.font='600 14px Segoe UI,sans-serif';ctx.fillStyle='#faddb8';ctx.textAlign='center';ctx.fillText(String(i+1),x*k,y*k-12);
+  }
+  for(const [kind,x,y] of m.devs){ctx.fillStyle=kind==='dev'?'#8bdaf7':'#8bc5b6';ctx.beginPath();ctx.arc(x*k,y*k,kind==='dev'?9:5,0,Math.PI*2);ctx.fill();}
+  ctx.restore();
+}
 async function setup(packet,socket=null){
   if(config?.token!==packet.token || config?.id!==packet.id) measuredSession=null;
   config=packet;
+  previewMap=null;
   Lab.setup(packet);
-  document.title='Сессия · клиент 2.1.3 beta4 · сервер '+(packet.build||'архив');
+  document.title='Сессия · клиент 2.1.3 beta5 · сервер '+(packet.build||'архив');
   const badge=$('buildBadge');
-  if(badge){const match=packet.build==='2.1.3 • Бета 4';badge.textContent=match?'2.1.3 Б4':'Клиент Б4 / '+(packet.build||'архив');badge.title='Клиент 2.1.3 Бета 4 · сервер '+(packet.build||'архив');badge.style.color=match?'var(--sub)':'#ffb360';}
+  if(badge){const match=packet.build==='2.1.3 • Бета 5';badge.textContent=replay?'Архив · '+(packet.build||'повтор'):match?'2.1.3 Б5':'Клиент Б5 / '+(packet.build||'архив');badge.title='Клиент 2.1.3 Бета 5 · сервер '+(packet.build||'архив');badge.style.color=match||replay?'var(--sub)':'#ffb360';}
   $('mapChoice').replaceChildren(...Object.entries(config.maps).map(([id,m])=>new Option(m.title,id)));
   status('');
   document.querySelectorAll('.duration').forEach(el=>el.textContent=packet.limit/packet.hz);
@@ -145,9 +166,11 @@ async function setup(packet,socket=null){
     const button=document.createElement('button');
     button.className='slot';
     button.style.setProperty('--ink',Scene.colors[i]);
-    button.innerHTML='<img alt=""><strong></strong><span></span>';
+    button.innerHTML='<img alt=""><strong></strong><small class="class-role"></small><span></span>';
     button.firstChild.src='/'+manifest['pl_'+key];
     button.querySelector('strong').textContent=Scene.names[i];
+    button.querySelector('.class-role').textContent=classRoles[i];
+    button.title=describe(i);
     button.onclick=()=>command('select',{class:key});
     return button;
   }));
@@ -156,6 +179,7 @@ async function setup(packet,socket=null){
 function lobby(){
   $('guide').textContent=describe(me.class);
   $('mapChoice').value=state.map_id;
+  paintLobbyMap(state.map_id);
   $('modeChoice').value=state.mode;
   $('modeChoice').disabled=$('mapChoice').disabled=state.host!==me.id;
   const campaign=['campaign','endless'].includes(state.mode);
@@ -166,6 +190,8 @@ function lobby(){
     'Защитите '+(state.map_id==='twin'?'обоих разработчиков':'разработчика')+
     (state.mode==='drill'?' в трёх волнах по ':' в течение ')+config.limit/config.hz+' с. Для спасения союзника удерживайте E.';
   $('count').textContent=state.players.length+' / '+config.classes.length;
+  const ready=state.players.filter(p=>p.online&&p.ready).length;
+  $('readySummary').textContent='В сети '+state.players.filter(p=>p.online).length+' · готово '+ready+' / '+state.players.length;
   $('role').textContent=(me.id===state.host?'Хост':'Участник')+'  /  Игрок '+me.id;
   Array.from($('classes').children).forEach((btn,i)=>{
     btn.disabled=state.players.some(p=>p.id!==me.id && p.class===i);

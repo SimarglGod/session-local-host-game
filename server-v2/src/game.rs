@@ -15,7 +15,7 @@ mod exam;
 mod gauges;
 mod infection;
 pub mod lab;
-pub const BUILD: &str = "2.1.3 • Бета 4";
+pub const BUILD: &str = "2.1.3 • Бета 5";
 mod nav;
 mod network;
 mod optics;

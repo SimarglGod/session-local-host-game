@@ -118,11 +118,16 @@ const BattleHUD=(()=>{
     const head=make('div','health-label'),name=make('strong'),phase=make('span','phase-label'),hp=make('span');
     head.append(name,phase,hp);
     const hpTrack=line('boss-track');
+    const thresholds=make('div','boss-thresholds');
+    for(const threshold of [20,45,75]){
+      const marker=make('i','boss-threshold');marker.style.left=threshold+'%';marker.title=threshold+'% HP';thresholds.append(marker);
+    }
+    thresholds.hidden=true;hpTrack.append(thresholds);
     const marks=make('div','boss-phases');
     const shieldTrack=line('shield-track');
     const shieldLabel=make('div','boss-shield-label');
     node.append(head,hpTrack,marks,shieldLabel,shieldTrack);
-    return {node,name,phase,hp,hpTrack,marks,shieldTrack,shieldLabel};
+    return {node,name,phase,hp,hpTrack,thresholds,marks,shieldTrack,shieldLabel};
   }
   function paintBosses(s,c){
     const bosses=bossesOf(s).filter(b=>b.hp>0);
@@ -135,6 +140,10 @@ const BattleHUD=(()=>{
       text(r.hp,value(b.hp)+' / '+value(b.max_hp)+' HP');
       fill(r.hpTrack,b.hp,b.max_hp,'HP '+name+': '+value(b.hp)+' / '+value(b.max_hp));
       r.phase.hidden=!b.phase;
+      r.thresholds.hidden=b.phases!==4||!b.phase;
+      r.node.dataset.phase=b.phase||0;
+      const next=b.phases===4?[75,45,20][b.phase-1]:undefined;
+      r.phase.title=next?'Следующая фаза при '+next+'% HP':'Текущая фаза';
       text(r.phase,b.phase?'ФАЗА '+(roman[b.phase]||b.phase)+(b.phases?' / '+(roman[b.phases]||b.phases):''):'');
       r.marks.hidden=!b.phase||!b.phases;
       if(!r.marks.hidden){
@@ -143,6 +152,7 @@ const BattleHUD=(()=>{
         for(const [i,mark] of [...r.marks.children].entries()){
           mark.classList.toggle('current',i+1===b.phase);
           mark.classList.toggle('passed',i+1<b.phase);
+          if(total===4)mark.title=['100–75% HP','75–45% HP','45–20% HP','20–0% HP'][i];
         }
       }
       r.shieldTrack.hidden=r.shieldLabel.hidden=!(b.shield>0);

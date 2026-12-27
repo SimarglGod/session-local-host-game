@@ -20,8 +20,8 @@ fs.mkdirSync(out,{recursive:true});
       const errors=[];p.on('pageerror',err=>errors.push(err.message));
       try{
         const url=(await once(server.stdout,'data'))[0].toString().trim().split(' ').pop();
-        await p.goto(url+'?canvas&v=b4');
-        await p.waitForFunction(()=>config?.build==='2.1.3 • Бета 4'&&document.querySelector('.slot'));
+        await p.goto(url+'?canvas&v=b5');
+        await p.waitForFunction(()=>config?.build==='2.1.3 • Бета 5'&&document.querySelector('.slot'));
         await p.locator('.slot').nth(i).click();
         await p.waitForFunction(i=>me.class===i,i);
         await p.click('#ready');
@@ -42,7 +42,7 @@ fs.mkdirSync(out,{recursive:true});
           summonRows:document.querySelectorAll('#team .unit-track:not([hidden])').length,
           health:document.querySelector('#player').getBoundingClientRect().toJSON(),
           map:document.querySelector('#minimap').getBoundingClientRect().toJSON()};});
-        assert.equal(data.renderer,'canvas2d');assert.equal(data.badge,'2.1.3 Б4');
+        assert.equal(data.renderer,'canvas2d');assert.equal(data.badge,'2.1.3 Б5');
         assert.ok(data.hud.width>0&&data.hud.height>0&&data.hud.right<=1366&&data.hud.bottom<=768,JSON.stringify(data));
         assert.equal(data.playerHP,data.serverHP);assert.equal(data.shield,data.serverShield);
         assert.equal(data.developerHP,data.serverDeveloperHP);assert.equal(data.bossBar,data.bossData);assert.equal(data.bossPhases,0,'training has no B4 health phases');

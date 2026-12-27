@@ -26,20 +26,20 @@ fs.mkdirSync(out,{recursive:true});
     });
     for(let i=0;i<2;i++){
       const before=replies.length;
-      await page.goto(url+'?v=b4');
-      await page.waitForFunction(()=>config?.build==='2.1.3 • Бета 4'&&document.getElementById('buildBadge')?.textContent==='2.1.3 Б4'&&document.querySelector('.slot'));
+      await page.goto(url+'?v=b5');
+      await page.waitForFunction(()=>config?.build==='2.1.3 • Бета 5'&&document.getElementById('buildBadge')?.textContent==='2.1.3 Б5'&&document.querySelector('.slot'));
       const actual=replies.slice(before);
       for(const path of staticFiles){
         const row=actual.find(x=>x.path===path);
         assert.ok(row,JSON.stringify({path,actual}));
         assert.equal(row.status,200);
         assert.equal(row.cache,'no-store');
-        if(path.endsWith('.js')||path.endsWith('.css'))assert.equal(row.query,'?v=b4');
+        if(path.endsWith('.js')||path.endsWith('.css'))assert.equal(row.query,'?v=b5');
       }
     }
     assert.deepEqual(errors,[]);
     const witness=await page.evaluate(()=>({title:document.title,server:config.build,badge:document.getElementById('buildBadge').textContent}));
     fs.writeFileSync(join(out,'build-fresh.json'),JSON.stringify({witness,replies},null,2)+'\n');
-    console.log('PASS actual browser: Beta 4 badge, versioned scripts and fresh static resources after reload');
+    console.log('PASS actual browser: Beta 5 badge, versioned scripts and fresh static resources after reload');
   }finally{await browser?.close();server.kill();}
 })().catch(err=>{console.error(err);process.exitCode=1;});
