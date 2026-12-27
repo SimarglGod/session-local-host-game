@@ -479,6 +479,13 @@ jobs:
           $env:SESSION_MIXED_COMBAT = (Resolve-Path tests/_browser/finish-rust/beta5-mixed-combat-wave35.json).Path
           $env:SESSION_COMPARE_DANGER = '1'
           node tests/finish-polish-mixed-visual.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+      - name: Verify exact minimap reuse and personal focus in real dense frames
+        if: ${{ !cancelled() && steps.tail_package.outcome == 'success' && contains(github.event.head_commit.message, '[mixed-combat]') }}
+        env:
+          SESSION_MINIMAP_ITERATIONS: '3'
+        run: |
+          $env:SESSION_MIXED_COMBAT = (Resolve-Path tests/_browser/finish-rust/beta5-mixed-combat-wave35.json).Path
+          node tests/finish-polish-minimap.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - name: Verify actual debrief, final host log and report
         if: ${{ !cancelled() && steps.tail_package.outcome == 'success' && contains(github.event.head_commit.message, '[debrief]') }}
         env:
@@ -505,6 +512,7 @@ jobs:
             tests/_browser/finish-rust/rescue-*.json
             tests/_browser/polish-audio/
             tests/_browser/polish-mixed-visual/
+            tests/_browser/polish-minimap/
             tests/_browser/finish-rust/beta4-mixed-wave35.json
             tests/_browser/finish-rust/live-teacher-cues.json
           if-no-files-found: warn

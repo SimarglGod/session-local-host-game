@@ -45,12 +45,19 @@ const Scene = (() => {
     e.preventDefault();
     zoom=Math.min(1.55,Math.max(0.55,zoom*Math.exp(-0.001*e.deltaY)));
   },{passive:false});
-  let miniBase=null,miniMap=null;
+  let miniBase=null,miniMap=null,miniFrame=null;
   function overview(map,s,me,w,h,feedback,hz){
     const mw=mini.canvas.width,mh=mini.canvas.height;
+    // Every visible map primitive is a function of the authoritative
+    // snapshot and the camera dimensions. Between network arrivals neither
+    // the enemies nor the pulsing help marker advance. Do not repaint an
+    // identical map at 60 FPS when the room publishes at 16–32 Hz.
+    if(miniFrame?.source===s&&miniFrame.tick===s.tick&&miniFrame.map===map&&
+      miniFrame.id===me.id&&miniFrame.x===me.x&&miniFrame.y===me.y&&
+      miniFrame.w===w&&miniFrame.h===h&&miniFrame.mw===mw&&miniFrame.mh===mh)return;
     const k=Math.min((mw-16)/map.w,(mh-16)/map.h),ox=(mw-map.w*k)/2,oy=(mh-map.h*k)/2;
     // Cache immutable geometry and exact entrance markers. Dynamic bodies
-    // and danger remain painted every arena frame.
+    // and danger are painted on each new authoritative frame or view change.
     if(miniMap!==map||miniBase?.width!==mw||miniBase?.height!==mh){
       miniBase=document.createElement('canvas');miniBase.width=mw;miniBase.height=mh;
       miniMap=map;
@@ -145,6 +152,7 @@ const Scene = (() => {
       mini.beginPath();mini.arc(x*k,y*k,14+Math.sin(s.tick/8)*2,0,Math.PI*2);mini.stroke();
     }
     mini.restore();
+    miniFrame={source:s,tick:s.tick,map,id:me.id,x:me.x,y:me.y,w,h,mw,mh};
   }
   let loaded = false, art, camera, scale;
   function preset(){
@@ -230,6 +238,55 @@ const Scene = (() => {
   const enemyProfile=e=>enemyArt.get(e.art)||{index:0,role:e.boss?'boss':'child',ink:familyInk[0],family:0};
   function inView(x,y,margin,w,h){
     return x+margin>=camera[0]&&x-margin<=camera[0]+w&&y+margin>=camera[1]&&y-margin<=camera[1]+h;
+  }
+  // Bearing markers describe directions, not collision geometry. The
+  // former fixed screen margin put both Twin goals behind the squad and
+  // replay/shop panels. Pull only off-arena indicators along the same ray
+  // until their entire small badge fits in the unobstructed arena.
+  let bearingRects=[],bearingDirty=true,bearingMeasured=0,bearingWatch,bearingReady=false,bearingWidth=0,bearingHeight=0;
+  const bearingPanelSelector='header,#squad-status,#timing,#boss-bars,#progress-tools,#break,#player,#gauges,#minimap,#hint,#rescue,#controls,#replay,#battle-announcement,#sandbox,#chat,#messages,#stats,#status,#result';
+  function watchBearingPanels(){
+    if(!window.ResizeObserver)return;
+    bearingWatch=new ResizeObserver(()=>{bearingDirty=true;});
+    for(const node of document.querySelectorAll(bearingPanelSelector))bearingWatch.observe(node);
+    window.addEventListener('resize',()=>{bearingDirty=true;});
+  }
+  function bearingPoint(dx,dy,edge,margin){
+    const vx=dx/edge*scale,vy=dy/edge*scale,cx=innerWidth/2,cy=innerHeight/2;
+    if(!bearingReady){
+      bearingReady=true;
+      const now=performance.now();
+      // ResizeObserver handles drawers/rows changing dimensions. In
+      // addition, update at most ten times per second for position-only CSS
+      // changes; many concurrent arrows share the same geometry.
+      if(bearingDirty||bearingWidth!==innerWidth||bearingHeight!==innerHeight||now-bearingMeasured>=100){
+        bearingRects=[...document.querySelectorAll(bearingPanelSelector)].map(n=>n.getBoundingClientRect())
+          .filter(r=>r.width>0&&r.height>0);
+        bearingDirty=false;bearingMeasured=now;bearingWidth=innerWidth;bearingHeight=innerHeight;
+      }
+    }
+    let at=1;
+    const inset=2/Math.max(1,Math.hypot(vx,vy));
+    // Work back toward the viewer through possibly overlapping panels.
+    // The usual case is a single intersection; avoid per-arrow dictionaries
+    // and allocate no intermediary arrays even in very dense rooms.
+    for(let i=0;i<bearingRects.length;i++){
+      const px=cx+vx*at,py=cy+vy*at;
+      let earlier=at;
+      for(const r of bearingRects){
+        const l=r.left-margin,t=r.top-margin,rgt=r.right+margin,b=r.bottom+margin;
+        if(px<l||px>rgt||py<t||py>b)continue;
+        const enterX=vx>0?(l-cx)/vx:vx<0?(rgt-cx)/vx:-Infinity;
+        const enterY=vy>0?(t-cy)/vy:vy<0?(b-cy)/vy:-Infinity;
+        earlier=Math.min(earlier,Math.max(enterX,enterY)-inset);
+      }
+      if(earlier===at)break;
+      at=earlier;
+    }
+    // A user-opened central modal may cover the whole ray. Keep the
+    // original bearing rather than piling markers on the player's body.
+    if(at<=.05)at=1;
+    return [camera[0]+(cx+vx*at)/scale,camera[1]+(cy+vy*at)/scale];
   }
   function spawnCue(e,s,hz,w,h,dense,low,clusters){
     if(!Number.isFinite(e.spawn_tick))return;
@@ -317,6 +374,20 @@ const Scene = (() => {
       if(dashed)ctx.setLineDash([10,6]);
       ctx.beginPath();ctx.arc(64,64,60,0,Math.PI*2);ctx.stroke();
     });
+    // A personal locator remains visible over dense projectile/effect
+    // stacks. Only the four corners are painted; the actual body, incoming
+    // shots, and targeting area inside stay untouched.
+    A.add('selfFocus',128,128,c=>{
+      c.lineCap='round';c.lineJoin='round';
+      const corners=[[1,1],[-1,1],[-1,-1],[1,-1]];
+      for(const [color,width] of [['#101923',9],['#fff7dd',4]]){
+        c.strokeStyle=color;c.lineWidth=width;
+        for(const [sx,sy] of corners){
+          c.beginPath();c.moveTo(64+sx*29,64+sy*48);c.lineTo(64+sx*48,64+sy*48);
+          c.lineTo(64+sx*48,64+sy*29);c.stroke();
+        }
+      }
+    });
     const combatNumbers=document.getElementById('combatNumbers');
     if(combatNumbers){
       const saved=localStorage.getItem('v2.combatNumbers');
@@ -324,6 +395,7 @@ const Scene = (() => {
       combatNumbers.addEventListener('change',()=>localStorage.setItem('v2.combatNumbers',combatNumbers.value));
     }
     R.init(document.querySelector('canvas'),new URLSearchParams(location.search).has('canvas'));
+    watchBearingPanels();
     // Canvas2D already clips native drawing efficiently; the measured
     // extra JavaScript checks regressed its software-rendered median.
     R.cullSprites=R.mode==='webgl2';
@@ -785,7 +857,7 @@ const Scene = (() => {
     const w=innerWidth/scale,h=innerHeight/scale;
     const feedback=CombatFeedback.frame(s,me,hz);
     overview(map,s,me,w,h,feedback,hz);
-    camera=[me.x-w/2,me.y-h/2];
+    camera=[me.x-w/2,me.y-h/2];bearingReady=false;
     const [x0,y0]=camera;
     R.begin(x0,y0,w,h);
     WorldArt.paint(map,s.map_id,camera,w,h,low);
@@ -819,7 +891,7 @@ const Scene = (() => {
       const verticalMargin=dy<0?Math.min(innerHeight*.33,180):Math.min(innerHeight*.38,214);
       const edge=Math.max(Math.abs(dx)/Math.max(30,w/2-42/scale),Math.abs(dy)/Math.max(30,h/2-verticalMargin/scale));
       const fade=Math.min(1,(p.until-s.tick)/hz),ink='#8af1ff';
-      const px=edge>1?me.x+dx/edge:x,py=edge>1?me.y+dy/edge:y;
+      const [px,py]=edge>1?bearingPoint(dx,dy,edge,28):[x,y];
       if(edge>1){
         // Small bearing cue, away from header, boss bar and lower gauges.
         sprite('arrow',px,py,29/scale,ink,fade,Math.atan2(dy,dx));
@@ -970,8 +1042,10 @@ const Scene = (() => {
         const dx=t.x-me.x,dy=t.y-me.y,angle=Math.atan2(dy,dx);
         const edge=Math.max(Math.abs(dx)/(w/2-30/scale),Math.abs(dy)/(h/2-92/scale));
         const bearing=Math.min(23,Math.floor((angle+Math.PI)/Math.PI*12));
-        if(edge>1)sprite('arrow',me.x+dx/edge,me.y+dy/edge,32/scale,color,
-          focus||live?1:Math.min(1,1.3/Math.sqrt(Math.max(1,density.bearings[bearing]))),angle);
+        if(edge>1){
+          const [px,py]=bearingPoint(dx,dy,edge,22);
+          sprite('arrow',px,py,32/scale,color,focus||live?1:Math.min(1,1.3/Math.sqrt(Math.max(1,density.bearings[bearing]))),angle);
+        }
       }
       if(!inView(t.x,t.y,t.r+45,w,h))continue;
       const overlap=density.map.get(t.id);
@@ -1065,8 +1139,10 @@ const Scene = (() => {
       sprite('disc',x,y,34,'#172337',0.95);
       sprite(agentArt(kind),x,y,31,null,1,0);
     }
+    let localHostile=0;
     for(const b of s.bullets){
       if(b.kind==='hostile'){
+        if(!dense&&localHostile<12&&(b.x-me.x)**2+(b.y-me.y)**2<90**2)localHostile++;
         sprite('disc',b.x,b.y,b.r*2,'#ff365a');sprite('ring',b.x,b.y,b.r*2.6,'#fff0ee');
       }else if(b.kind==='shard'||b.kind==='drone'){
         const ink=b.kind==='shard'?'#ffc894':'#77ddff';
@@ -1146,7 +1222,7 @@ const Scene = (() => {
       const o=s.objectives.find(o=>o.id===risk.target&&o.critical&&o.hp>0);if(!o)continue;
       const dx=o.x-me.x,dy=o.y-me.y;
       const edge=Math.max(Math.abs(dx)/Math.max(32,w/2-62/scale),Math.abs(dy)/Math.max(32,h/2-160/scale));
-      const x=edge>1?me.x+dx/edge:o.x,y=edge>1?me.y+dy/edge:o.y;
+      const [x,y]=edge>1?bearingPoint(dx,dy,edge,feedback.objectives.has(o.id)?65:49):[o.x,o.y];
       const color='#ffd166',r=edge>1?23/scale:o.r+25;
       const seconds=(Math.ceil((risk.at-s.tick)*10/hz)/10).toFixed(1);
       const triangle=(cx,cy,radius)=>{
@@ -1179,7 +1255,7 @@ const Scene = (() => {
       const hit=feedback.objectives.get(o.id);if(!hit||!o.critical)continue;
       const dx=o.x-me.x,dy=o.y-me.y,fade=1-(s.tick-hit.tick)/(hz*.45);
       const edge=Math.max(Math.abs(dx)/Math.max(32,w/2-48/scale),Math.abs(dy)/Math.max(32,h/2-150/scale));
-      const x=edge>1?me.x+dx/edge:o.x,y=edge>1?me.y+dy/edge:o.y;
+      const [x,y]=edge>1?bearingPoint(dx,dy,edge,30):[o.x,o.y];
       for(const [active,color,rotation] of [[hit.hostile>0,'#ff846d',0],[hit.friendly>0,'#f9a2ef',Math.PI/4]]){
         if(!active)continue;
         const r=edge>1?17/scale:o.r+21;
@@ -1190,6 +1266,8 @@ const Scene = (() => {
         if(edge>1)sprite('arrow',x,y,25/scale,color,fade,Math.atan2(dy,dx));
       }
     }
+    if(me.hp>0&&(dense||localHostile>=12))
+      sprite('selfFocus',me.x,me.y,Math.max(72/scale,72),null,.98);
     R.flush();
   }
   return {init,paint,names,colors,rescueFraction,agentRescueFraction,get frameInterval(){return frameInterval;},get zoom(){return zoom;},get scale(){return scale||1;}};

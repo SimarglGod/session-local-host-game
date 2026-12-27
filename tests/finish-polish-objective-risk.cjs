@@ -31,6 +31,27 @@ assert.ok(!('objective_risks'in twin.recovery));
       for(const [i,frame] of frames.entries()){
         await page.selectOption('#frame',{index:i});
         await page.waitForFunction(label=>state.replay_label===label,frame.replay_label,{polling:25});
+        // A world bearing should be visible, not behind the actual HUD.
+        // Capture the real arrow submission in screen space, independent
+        // of the rendering backend and the HUD implementation.
+        const inspectBearings=()=>page.evaluate(()=>{
+          const R=G.render,old=R.spr,arrows=[];let locators=0;
+          R.spr=function(sprite,x,y,w,h,angle,col,...rest){
+            if(sprite?.name==='arrow'&&col?.css==='#ffd166')arrows.push({x,y,w,angle});
+            if(sprite?.name==='selfFocus')locators++;
+            return old.call(this,sprite,x,y,w,h,angle,col,...rest);
+          };
+          try{Scene.paint(config,{...state},me);}finally{R.spr=old;}
+          if(locators)throw Error('Sparse risk fixture unexpectedly drew personal dense locator');
+          const panels=[...document.querySelectorAll('header,#squad-status,#timing,#boss-bars,#progress-tools,#break,#player,#gauges,#minimap,#hint,#replay,#battle-announcement')].map(n=>n.getBoundingClientRect()).filter(r=>r.width>0&&r.height>0);
+          return arrows.map(a=>{
+            const x=(a.x-R.camX)*Scene.scale,y=(a.y-R.camY)*Scene.scale;
+            const clear=panels.every(r=>x+14<r.left||x-14>r.right||y+14<r.top||y-14>r.bottom);
+            const target=state.objectives.filter(o=>o.critical).find(o=>Math.abs(Math.atan2(o.y-me.y,o.x-me.x)-a.angle)<.00001);
+            const cross=target?Math.abs((a.x-me.x)*(target.y-me.y)-(a.y-me.y)*(target.x-me.x))/Math.hypot(target.x-me.x,target.y-me.y):null;
+            return {x,y,clear,target:target?.id,cross};
+          });
+        });
         const result=await page.evaluate(()=>{
           const R=G.render,previous=R.number,seen=[];
           R.number=function(str,x,y,size,col,alpha){
@@ -40,7 +61,7 @@ assert.ok(!('objective_risks'in twin.recovery));
           const mini=document.getElementById('minimap').getContext('2d'),stroke=mini.stroke,minimap=[];
           mini.stroke=function(){if(this.strokeStyle==='#ffd166')minimap.push(true);return stroke.apply(this,arguments);};
           let png;
-          try{Scene.paint(config,state,me);png=R.canvas.toDataURL('image/png');}finally{R.number=previous;mini.stroke=stroke;}
+          try{Scene.paint(config,{...state},me);png=R.canvas.toDataURL('image/png');}finally{R.number=previous;mini.stroke=stroke;}
           return {seen,minimap:minimap.length,png,
             cards:[...document.querySelectorAll('#developer .health-row')].map(r=>({
               name:r.querySelector('.health-label strong').textContent,risk:r.querySelector('.goal-risk').hidden?null:r.querySelector('.goal-risk').textContent,
@@ -63,6 +84,12 @@ assert.ok(!('objective_risks'in twin.recovery));
           }
         }
         if(caseName==='twin'&&keys[i]==='during')assert.equal(result.cards[0].impact,'hostile','upcoming exposure and actual damage both remain visible');
+        if(caseName==='twin'&&expected.length){
+          result.bearings=await inspectBearings();
+          assert.deepEqual(result.bearings.map(a=>a.target).sort(),expected.map(a=>a.target).sort());
+          assert.ok(result.bearings.every(a=>a.clear&&a.cross<.001),JSON.stringify(result.bearings));
+        }
+
         fs.writeFileSync(path.join(out,renderer+'-'+frame.replay_label+'-arena.png'),Buffer.from(result.png.split(',')[1],'base64'));
         delete result.png;
         await captureReplay(page,path.join(out,renderer+'-'+frame.replay_label+'-hud.png'));
@@ -77,6 +104,9 @@ assert.ok(!('objective_risks'in twin.recovery));
           });
           assert.equal(fit.count,8);
           assert.ok(fit.bottom<=fit.clip+1&&fit.gaugeLeft>=fit.squadRight-1&&fit.gaugeRight<=fit.mapLeft+1,JSON.stringify(fit));
+          const bearings=await inspectBearings();
+          assert.ok(bearings.length===2&&bearings.every(a=>a.clear&&a.cross<.001),JSON.stringify(bearings));
+          fit.bearings=bearings;
           await captureReplay(page,path.join(out,renderer+'-twin-narrow.png'));
           await page.setViewportSize({width:1366,height:768});
           result.narrow=fit;
