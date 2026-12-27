@@ -34,6 +34,31 @@ pub(super) fn room(map: &str, mode: Mode, n: usize) -> Game {
 }
 
 #[test]
+fn offline_transfer_does_not_consume_money_or_transaction() {
+    let mut g = room("campus", Mode::Campaign, 2);
+    g.phase = "shop";
+    g.players.get_mut(&1).unwrap().wallet = 150;
+    g.players.get_mut(&2).unwrap().wallet = 20;
+    let transfer = || Transfer {
+        wave: 1,
+        tx: 1,
+        to: 2,
+        amount: 80,
+    };
+    g.disconnect(2);
+    assert_eq!(
+        g.command(1, g.session, transfer()),
+        Err("recipient_offline")
+    );
+    assert_eq!((g.players[&1].wallet, g.players[&2].wallet), (150, 20));
+    assert_eq!(g.players[&1].last_tx, 0);
+    g.players.get_mut(&2).unwrap().online = true;
+    g.command(1, g.session, transfer()).unwrap();
+    assert_eq!(g.command(1, g.session, transfer()), Err("invalid_tx"));
+    assert_eq!((g.players[&1].wallet, g.players[&2].wallet), (70, 100));
+}
+
+#[test]
 fn three_waves_and_repeatable_start() {
     for map in ["campus", "twin", "complex"] {
         let mut g = room(map, Mode::Drill, 8);

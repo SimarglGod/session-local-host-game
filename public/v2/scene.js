@@ -45,7 +45,7 @@ const Scene = (() => {
     e.preventDefault();
     zoom=Math.min(1.55,Math.max(0.55,zoom*Math.exp(-0.001*e.deltaY)));
   },{passive:false});
-  function overview(map,s,me,w,h){
+  function overview(map,s,me,w,h,hz){
     const mw=mini.canvas.width,mh=mini.canvas.height;
     const k=Math.min((mw-12)/map.w,(mh-12)/map.h);
     mini.clearRect(0,0,mw,mh);
@@ -89,6 +89,20 @@ const Scene = (() => {
     for(const p of s.players)dot(p,p.id===me.id?7:5,p.hp<=0?'#ffbf56':p.id===me.id?'#fff':colors[p.class]);
     mini.strokeStyle='#ffffff99';mini.lineWidth=2;
     mini.strokeRect((me.x-w/2)*k,(me.y-h/2)*k,w*k,h*k);
+    if(s.map_id==='twin'){
+      mini.font='bold 20px sans-serif';mini.textAlign='center';mini.textBaseline='middle';
+      mini.lineWidth=4;mini.strokeStyle='#172333';mini.fillStyle='#ddf2ff';
+      for(const o of s.objectives)if(o.critical){
+        const label=o.id===1?'А':'Б',x=o.x*k,y=o.y*k-23;
+        mini.strokeText(label,x,y);mini.fillText(label,x,y);
+      }
+    }
+    for(const m of s.messages||[]){
+      if(!m.point||s.tick-m.tick>hz*6)continue;
+      const [x,y]=m.point;
+      mini.lineWidth=3;mini.strokeStyle='#94ffca';
+      mini.beginPath();mini.arc(x*k,y*k,14+Math.sin(s.tick/8)*2,0,Math.PI*2);mini.stroke();
+    }
     mini.restore();
   }
   let loaded = false, art, camera, scale;
@@ -671,7 +685,7 @@ const Scene = (() => {
     trackMotion(s,hz);
     scale=Math.min(innerWidth/1050,innerHeight/860)*0.94*zoom;
     const w=innerWidth/scale,h=innerHeight/scale;
-    overview(map,s,me,w,h);
+    overview(map,s,me,w,h,hz);
     camera=[me.x-w/2,me.y-h/2];
     const [x0,y0]=camera;
     R.begin(x0,y0,w,h);

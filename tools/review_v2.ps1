@@ -12,6 +12,31 @@ function Percentile([double[]]$Values, [double]$Ratio) {
 function Sum-Seconds([object[]]$Rows) {
   return [Math]::Round([double](($Rows | Measure-Object -Property seconds -Sum).Sum), 1)
 }
+function Get-ReceiveGaps([object[]]$Rows) {
+  # Age at poll time cannot substitute for the intervals between packets.
+  # Pool raw intervals, never percentiles. Older/overflow windows retain
+  # their individual p95/max but cannot produce a complete pooled p95.
+  $values = [System.Collections.Generic.List[double]]::new()
+  $missing = 0
+  $worst = $null
+  $maximum = $null
+  foreach ($row in $Rows) {
+    $gap = $row.ms.gap
+    if ($null -ne $gap.p95 -and ($null -eq $worst -or $gap.p95 -gt $worst)) { $worst = $gap.p95 }
+    if ($null -ne $gap.max -and ($null -eq $maximum -or $gap.max -gt $maximum)) { $maximum = $gap.max }
+    if ($null -eq $row.receiveGapsMs -or $row.receiveGapsMs.Count -ne [int]$gap.count) {
+      $missing++
+      continue
+    }
+    $values.AddRange([double[]]$row.receiveGapsMs)
+  }
+  $p95 = $null
+  if (!$missing -and $values.Count) {
+    $values.Sort()
+    $p95 = $values[[int][Math]::Ceiling(0.95 * $values.Count) - 1]
+  }
+  return @{p95=$p95;count=$values.Count;missing=$missing;worst=$worst;maximum=$maximum}
+}
 $results = @(
   foreach ($file in $files) {
     $report = Get-Content -LiteralPath $file.FullName -Raw -Encoding UTF8 | ConvertFrom-Json
@@ -36,9 +61,9 @@ $results = @(
         $_.players -eq 8 -and ($_.onlinePlayers -lt 8 -or $_.onlineMin -lt 8 -or
         $_.socketOpen -ne $true -or $_.socketContinuous -ne $true)
       })
-      $allGap = @($active | Where-Object {$null -ne $_.activeGapMs} | ForEach-Object {$_.activeGapMs})
+      $allGap = Get-ReceiveGaps $active
       $server = @($eight | Where-Object {$null -ne $_.server})
-      $gap = @($eight | Where-Object {$null -ne $_.activeGapMs} | ForEach-Object {$_.activeGapMs})
+      $gap = Get-ReceiveGaps $eight
       $sample = $all[0]
       [ordered]@{
         report = $file.Name
@@ -62,8 +87,16 @@ $results = @(
         secondsVisibleInBattleWithEight = Sum-Seconds $eight
         fpsMedianInEightPlayerWindows = Percentile @($eight | ForEach-Object {$_.fps}) 0.5
         fpsP05InEightPlayerWindows = Percentile @($eight | ForEach-Object {$_.fps}) 0.05
-        receiveGapP95InMs = Percentile $gap 0.95
-        receiveGapP95AllVisibleBattleInMs = Percentile $allGap 0.95
+        receiveGapP95InMs = $gap.p95
+        receiveGapP95AllVisibleBattleInMs = $allGap.p95
+        receiveGapSamples = $gap.count
+        receiveGapIncompleteWindows = $gap.missing
+        receiveGapWorstWindowP95InMs = $gap.worst
+        receiveGapMaxInMs = $gap.maximum
+        lastPacketAgeP95InMs = Percentile @($eight | Where-Object {$null -ne $_.activeGapMs} | ForEach-Object {$_.activeGapMs}) 0.95
+        lastPacketAgeMaxAllVisibleBattleInMs = Percentile @($active | Where-Object {$null -ne $_.activeGapMs} | ForEach-Object {$_.activeGapMs}) 1
+        hostTickIntervalMaxInMs = Percentile @($server | Where-Object {$null -ne $_.server.tick_interval_max_us} | ForEach-Object {$_.server.tick_interval_max_us / 1000}) 1
+        hostTickLateMaxInMs = Percentile @($server | Where-Object {$null -ne $_.server.tick_late_max_us} | ForEach-Object {$_.server.tick_late_max_us / 1000}) 1
         hostP95MedianInMs = Percentile @($server | ForEach-Object {$_.server.tick_p95_us / 1000}) 0.5
         hostP99WorstWindowInMs = Percentile @($server | ForEach-Object {$_.server.tick_p99_us / 1000}) 1
         windowsWithHostDiagnostics = $server.Count

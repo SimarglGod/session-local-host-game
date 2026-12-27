@@ -79,6 +79,7 @@ jobs:
       - run: npm ci --prefix tests --ignore-scripts
       - run: node tests/node_modules/playwright/cli.js install chromium --only-shell
       - run: node tests/finish-progression-drawer.cjs
+      - run: node tests/finish-beta5-client.cjs
       - run: node tests/finish-beta4-hud.cjs
       - run: node tests/finish-beta4-frame-pacing.cjs
       - run: Expand-Archive -LiteralPath Session-v2-win64.zip -DestinationPath 'Проверка сборки'
@@ -219,6 +220,11 @@ jobs:
           path: |
             tests/_browser/v2/eight-contexts.json
             tests/_browser/v2/online-window-witness.json
+            tests/_browser/v2/sandbox-barrier.json
+            tests/_browser/v2/sandbox-barrier-failure.png
+            tests/_browser/v2/complex-barrier.png
+            tests/_browser/v2/maps-and-modes.json
+            tests/_browser/v2/maps-and-modes-failure.png
             tests/_browser/hud-abba/hud-performance-abba.json
             tests/_browser/hud-abba/hud-abba-failure.json
             tests/_browser/v2/eight-start-failure.json

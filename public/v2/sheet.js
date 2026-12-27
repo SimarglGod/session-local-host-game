@@ -34,7 +34,8 @@ const sheets=(()=>{
     const active=state.players.filter(p=>p.hp>0).length;
     summary.append(el('span','','В строю '+active+'/'+state.players.length));
     for(const o of state.objectives.filter(o=>o.critical)){
-      const line=el('span','','Цель '+o.id+' · '+format(Math.max(0,o.hp))+' / '+format(o.max_hp)+' HP');
+      const label=state.map_id==='twin'?objectiveName(state,o):'Цель '+o.id;
+      const line=el('span','',label+' · '+format(Math.max(0,o.hp))+' / '+format(o.max_hp)+' HP');
       if(o.protection.shield>0)line.textContent+=' · щит '+format(o.protection.shield);
       summary.append(line);
     }

@@ -15,7 +15,7 @@ mod exam;
 mod gauges;
 mod infection;
 pub mod lab;
-pub const BUILD: &str = "2.1.3 • Бета 4";
+pub const BUILD: &str = "2.1.3 • Бета 5";
 mod nav;
 mod network;
 mod optics;
@@ -671,9 +671,14 @@ impl Journal {
 pub struct Diagnostics {
     pub tick_p95_us: u64,
     pub tick_p99_us: u64,
+    pub tick_interval_p95_us: u64,
+    pub tick_interval_max_us: u64,
+    pub tick_late_p95_us: u64,
+    pub tick_late_max_us: u64,
     pub over_budget: u32,
     pub queue_peak: usize,
     pub snapshots: u32,
+    pub extra_snapshots: u32,
 }
 pub struct Game {
     #[cfg(test)]

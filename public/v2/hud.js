@@ -178,7 +178,8 @@ const BattleHUD=(()=>{
     }else if(kind==='phase'){
       n.label='НОВАЯ ФАЗА '+(roman[phase]||phase);n.line=lines[idx]?.[Math.min(3,(phase||1)-1)]||'Новый этап экзамена.';
     }else{
-      n.label='ПРЕПОДАВАТЕЛЬ ПОБЕЖДЁН';n.line='Экзамен завершён. Команда выдержала испытание.';
+      // One kill does not imply a cleared wave. The live counters stay visible.
+      n.label='ПРЕПОДАВАТЕЛЬ ПОБЕЖДЁН';
     }
     queue(n);
   }

@@ -41,6 +41,9 @@ const log=join(dir,'live-bench.jsonl');
     }
     for(const s of slots){assert.ok(s.bench>0);const samples=rows.filter(r=>r.source==='client'&&r.slot===s.id&&r.sample.session===s.session&&r.sample.online===2);assert.ok(samples.length,JSON.stringify({s,rows}));assert.ok(samples.some(r=>r.sample.width===1280&&r.sample.height===720&&r.sample.renderer==='canvas2d'&&r.sample.phase==='practice'&&r.sample.online_min===2&&Array.isArray(r.sample.frame_times_us)&&r.sample.frame_times_us.length>0));}
     assert.ok(rows.some(r=>r.source==='server'&&r.sample.online===2&&r.sample.phase==='practice'&&r.sample.diagnostics));
+    const observed=rows.filter(r=>r.source==='server'&&r.sample.diagnostics);
+    assert.ok(observed.some(r=>r.full_sent>0&&r.delta_sent>0&&r.sample.diagnostics.tick_interval_max_us>0));
+    assert.ok(observed.every(r=>r.bench_queue_dropped===0&&r.dropped===0&&r.gap===false));
     assert.ok(rows.every(r=>r.source==='server'||r.source==='client'));
     assert.ok(rows.filter(r=>r.source==='client').every(r=>!('token'in r.sample)&&!('userAgent'in r.sample)&&!('messages'in r.sample)));
     assert.deepEqual(errors,[]);

@@ -37,6 +37,13 @@ const Comms=(()=>{
   sound.value=localStorage.getItem('v2.sound')||'0';
   sound.onchange=()=>{localStorage.setItem('v2.sound',sound.value);unlock();ping(690);};
   window.addEventListener('pointerdown',unlock);
+  // A mouse click should not trap the next chat shortcut on a button.
+  // Keep keyboard focus and the browser's native activation for keyboard users.
+  window.addEventListener('click',e=>{
+    if(!e.detail||!activePhase(state))return;
+    const control=e.target.closest('button,summary');
+    if(control&&control===document.activeElement)control.blur();
+  });
   function close(){chat.hidden=true;chat.blur();chat.value='';messages.hidden=true;}
   function keyboard(e){
     if(e.isComposing)return true;
@@ -57,7 +64,9 @@ const Comms=(()=>{
       }
       return true;
     }
+    if(e.code==='F2'&&e.target.closest?.('#sandbox'))return false;
     if(e.target.matches('input,textarea')&&e.code!=='Escape')return true;
+    if(['Enter','NumpadEnter','Space'].includes(e.code)&&e.target.matches('button,summary,select,a[href]'))return true;
     if(by('display').open&&e.code!=='Escape')return true;
     if(e.code==='Enter'&&!e.repeat&&!replay&&state&&state.phase!=='lobby'){
       clearInput();input();chat.hidden=false;messages.hidden=!messages.textContent;chat.focus();e.preventDefault();return true;
@@ -67,7 +76,8 @@ const Comms=(()=>{
       clearInput();input();by('display').open=true;return true;
     }
     if(action(e.code)==='KeyH'&&!e.repeat&&activePhase(state)){
-      command('talk',{body:'',help:true});return true;
+      if(!state.paused)command('talk',{body:'',help:true});
+      return true;
     }
     if(!e.repeat&&!e.target.matches('select')&&selectProgressionKey(e.code)){e.preventDefault();return true;}
     if(action(e.code)==='KeyC'&&!e.repeat&&toggleRewards()){
@@ -88,12 +98,16 @@ const Comms=(()=>{
       clearTimeout(timer);timer=setTimeout(()=>{if(chat.hidden)messages.hidden=true;},6500);
       ping(newest.point?880:520);
     }
-    const event=s.events?.at(-1);
-    if(event&&event.id>lastEvent){
-      if(event.kind==='down'||event.kind==='telegraph')ping(260);
-      if(event.kind==='revived')ping(760);
-      lastEvent=event.id;
+    // Snapshots overlap. Coalesce only their new events, alarms before revives.
+    const events=s.events||[];
+    let tone=0;
+    for(let i=events.length-1;i>=0&&events[i].id>lastEvent;i--){
+      const kind=events[i].kind;
+      if(kind==='down'||kind==='telegraph'){tone=260;break;}
+      if(kind==='revived')tone=760;
     }
+    if(events.length)lastEvent=Math.max(lastEvent,events[events.length-1].id);
+    if(tone)ping(tone);
   }
   const hints=s=>s.replace(/\b[WASDERQVXHC]\b/g,x=>layout['Key'+x]?.slice(3)||x);
   return {receive,action,keyboard,hints};

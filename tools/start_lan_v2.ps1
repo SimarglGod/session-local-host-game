@@ -19,7 +19,7 @@ foreach ($adapter in [System.Net.NetworkInformation.NetworkInterface]::GetAllNet
     }
 }
 $addresses = @($addresses | Sort-Object @{Expression='Gateway';Descending=$true}, Adapter, IP)
-Write-Host 'Session 2.1.3 Beta 4 - LAN for 8 players'
+Write-Host 'Session 2.1.3 Beta 5 - LAN for 8 players'
 Write-Host 'Use a trusted local network only. Do not expose this server to the Internet.'
 if ($addresses.Count -eq 0) { throw 'No active LAN IPv4 address found. Connect to Wi-Fi or Ethernet and try again.' }
 for ($i=0; $i -lt $addresses.Count; $i++) {

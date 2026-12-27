@@ -47,7 +47,8 @@ const messages={
   invalid_tx:'Проверьте сумму и получателя',shop_closed:'Магазин закрыт',invalid_offer:'Выбор уже принят или время истекло',
   no_boss:'Шизик побеждён. Начните новую волну.',
   full:'Все восемь мест заняты',duplicate:'Это место уже занято в другой вкладке',
-  in_progress:'Тренировка уже идёт',version:'Версия клиента устарела',occupied:'Класс уже занят',
+  in_progress:'Игра уже идёт',version:'Версия клиента устарела',occupied:'Класс уже занят',
+  recipient_offline:'Получатель не в сети. Деньги остались у вас.',
   not_ready:'Дождитесь готовности команды',host_only:'Доступно только хосту'
 };
 function status(text){
@@ -71,6 +72,8 @@ function connect(){
   hudDirty=false;
   clearInput();
   const socket=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws');
+  // config can belong to a previous connection until this socket joins.
+  let joined=false;
   ws=socket;
   socket.binaryType='arraybuffer';
   socket.onopen=()=>{
@@ -99,17 +102,18 @@ function connect(){
     catch(error){console.warn('Snapshot decoding failed',error);socket.close();return;}
     if(packet.op==='lab_report'){Lab.save(packet);return;}
     if(packet.op==='error'){
-      if(packet.code==='expired'){sessionStorage.removeItem('v2.token');return;}
-      if(['version','full','in_progress'].includes(packet.code)){
+      if(!joined&&packet.code==='expired'){sessionStorage.removeItem('v2.token');return;}
+      if(!joined&&['version','full','in_progress'].includes(packet.code)){
         socket.onclose=null;
         if(packet.code==='in_progress'||packet.code==='full')reconnect(socket,5000);
       }
-      if(packet.code==='duplicate'){status('Ожидаем освобождения подключения…');return;}
+      if(!joined&&packet.code==='duplicate'){status('Ожидаем освобождения подключения…');return;}
       if(!['stale_session','invalid_input','paused'].includes(packet.code)){
-        status(messages[packet.code]||packet.code);
-        if(config)setTimeout(()=>{if(ws===socket&&socket.readyState===WebSocket.OPEN)status('');},2200);
+        status(joined&&packet.code==='in_progress'?'Сейчас действие недоступно':messages[packet.code]||packet.code);
+        if(joined)setTimeout(()=>{if(ws===socket&&socket.readyState===WebSocket.OPEN)status('');},2200);
       }
     }else if(packet.op==='welcome'){
+      joined=true;
       sessionStorage.setItem('v2.token',packet.token);
       setup(packet,socket);
     }else if(packet.op==='full'||packet.op==='delta'){
@@ -131,9 +135,9 @@ async function setup(packet,socket=null){
   if(config?.token!==packet.token || config?.id!==packet.id) measuredSession=null;
   config=packet;
   Lab.setup(packet);
-  document.title='Сессия · клиент 2.1.3 beta4 · сервер '+(packet.build||'архив');
+  document.title='Сессия · клиент 2.1.3 beta5 · сервер '+(packet.build||'архив');
   const badge=$('buildBadge');
-  if(badge){const match=packet.build==='2.1.3 • Бета 4';badge.textContent=match?'2.1.3 Б4':'Клиент Б4 / '+(packet.build||'архив');badge.title='Клиент 2.1.3 Бета 4 · сервер '+(packet.build||'архив');badge.style.color=match?'var(--sub)':'#ffb360';}
+  if(badge){const match=packet.build==='2.1.3 • Бета 5';badge.textContent=match?'2.1.3 Б5':'Клиент Б5 / '+(packet.build||'архив');badge.title='Клиент 2.1.3 Бета 5 · сервер '+(packet.build||'архив');badge.style.color=match?'var(--sub)':'#ffb360';}
   $('mapChoice').replaceChildren(...Object.entries(config.maps).map(([id,m])=>new Option(m.title,id)));
   status('');
   document.querySelectorAll('.duration').forEach(el=>el.textContent=packet.limit/packet.hz);
@@ -165,6 +169,8 @@ function lobby(){
   $('mission').textContent=campaign?(state.mode==='campaign'?'Защитите разработчиков в 36 волнах и победите 9 преподавателей.':'Все семейства врагов с первой волны. После девятого этапа преподаватели выступают парами.'):state.mode==='sandbox'?'Хост управляет сценой через F2. Для спасения союзника удерживайте E.':
     'Защитите '+(state.map_id==='twin'?'обоих разработчиков':'разработчика')+
     (state.mode==='drill'?' в трёх волнах по ':' в течение ')+config.limit/config.hz+' с. Для спасения союзника удерживайте E.';
+  if(campaign&&state.map_id==='twin')$('mission').textContent+=' Потеря любого из двух разработчиков означает поражение.';
+  if(campaign&&state.map_id==='complex')$('mission').textContent+=' Защитите разработчика. Остальные четыре модуля помогают обороне.';
   $('count').textContent=state.players.length+' / '+config.classes.length;
   $('role').textContent=(me.id===state.host?'Хост':'Участник')+'  /  Игрок '+me.id;
   Array.from($('classes').children).forEach((btn,i)=>{
@@ -263,7 +269,7 @@ function paintHud(){
   if(!$('result').hidden){
     drawScoreboard();
     $('result').querySelector('.eyebrow').textContent=modes[state.mode]+' · Волна '+state.wave;
-    $('result').querySelector('h2').textContent=state.phase==='won'?'Зачёт!':'Попробуйте ещё';
+    $('result').querySelector('h2').textContent=state.phase==='won'?'Зачёт!':lossReason(state);
     $('result').querySelector('p').textContent=me.id===state.host?'Начните заново или вернитесь в лобби.':'Ожидаем решения хоста.';
   }
   const series=['campaign','endless'].includes(state.mode);
@@ -280,7 +286,7 @@ function paintHud(){
     const eta=Math.max(0,Math.ceil((lane.opens_at-state.tick)/config.hz));
     $('boss').textContent=eta?'Атака '+side+' через '+eta+' с':'Атака '+side+' · Врагов '+state.run.remaining;
   }
-  $('minimap').title=state.objectives.map(o=>names[o.kind]+' '+Math.ceil(o.hp)+' / '+o.max_hp).join('\n');
+  $('minimap').title=state.objectives.map(o=>objectiveName(state,o)+' '+Math.ceil(o.hp)+' / '+o.max_hp).join('\n');
   BattleHUD.paint(state,config,me);
   const secs=until=>Math.ceil(Math.max(0,until-state.tick)/config.hz);
   const ability=(key,until)=>key+' '+(secs(until)||'✓');
@@ -342,6 +348,15 @@ function paintHud(){
     .sort((a,b)=>Math.hypot(a.x-me.x,a.y-me.y)-Math.hypot(b.x-me.x,b.y-me.y))[0];
   $('rescue').textContent=me.dead?'Возвращение после волны':me.downed_until?'До гибели '+secs(me.downed_until)+' с':
     ally?'Удерживайте E · '+Math.floor(Scene.rescueFraction(ally)*100)+'%':selection;
+}
+function objectiveName(s,o){
+  return s.map_id==='twin'&&o.critical?'Разработчик '+(o.id===1?'А':'Б'):names[o.kind];
+}
+function lossReason(s){
+  const fallen=s.objectives.filter(o=>o.critical&&o.hp<=0);
+  if(fallen.length>1)return 'Оба разработчика погибли';
+  if(fallen.length)return objectiveName(s,fallen[0])+' погиб';
+  return s.players.every(p=>p.hp<=0)?'Вся команда выбыла':'Попробуйте ещё';
 }
 $('difficulty').onchange=()=>command('difficulty',{value:Number($('difficulty').value)});
 $('mapChoice').onchange=$('modeChoice').onchange=()=>command('configure',{map:$('mapChoice').value,mode:$('modeChoice').value});
@@ -409,9 +424,19 @@ window.addEventListener('keydown',e=>{
   if(e.code==='Escape' && $('display').open){$('display').open=false;return;}
   if(e.code==='Escape' && !$('pause').hidden && !e.repeat){$('pause').click();return;}
   if(e.code==='F2' && !replay && state?.mode==='sandbox' && me?.id===state.host && state.phase==='practice'){
-    e.preventDefault();if(!e.repeat){$('sandbox').hidden=!$('sandbox').hidden;syncGrants();}return;
+    e.preventDefault();
+    if(!e.repeat){
+      const panel=$('sandbox');
+      panel.hidden=!panel.hidden;
+      if(!panel.hidden){
+        syncGrants();
+        panel.querySelector('[data-action=wave]').focus();
+      }else if(panel.contains(document.activeElement))document.activeElement.blur();
+    }
+    return;
   }
   if(e.target.closest?.('input,textarea'))return;
+  if(e.code==='Tab' && e.target.closest?.('#sandbox'))return;
   if(e.code==='Tab' && activePhase(state)){e.preventDefault();if(!e.repeat){keys.add('Tab');drawSheet();}return;}
   if(!e.repeat && activePhase(state) && !state.paused){
     const code=Comms.action(e.code);keys.add(code);
@@ -490,6 +515,8 @@ setInterval(()=>{
     const heap=performance.memory?.usedJSHeapSize??null;
     const objects=state.field.units.length+state.field.drones.length+state.field.fronts.length+state.field.echoes.length;
     const frameTimesUs=benchmark&&config.local_bench?cost.frame.slice(0,120).map(n=>Math.max(0,Math.round(n*1000))):[];
+    // Keep complete windows for the local pooled percentile. distribution drains the arrays.
+    const receiveGapsMs=benchmark&&cost.gap.length<=128?cost.gap.map(n=>+n.toFixed(3)):undefined;
     const ms=Object.fromEntries(Object.entries(cost).map(([k,v])=>[k,distribution(v)]));
     const onlinePlayers=state.players.filter(p=>p.online).length;
     const socketOpen=!replay&&ws?.readyState===WebSocket.OPEN&&!!me?.online;
@@ -499,7 +526,7 @@ setInterval(()=>{
       bytesPerSecond:traffic,enemies:state.enemies.length,bullets:state.bullets.length,players:state.players.length,
       onlinePlayers,onlineMin:Math.min(measuredOnlineMin??onlinePlayers,onlinePlayers),socketOpen,socketContinuous:measuredSocketContinuous&&socketOpen});
     if(benchmark){
-      benchLog.push(historySeconds.at(-1));
+      benchLog.push({...historySeconds.at(-1),receiveGapsMs});
       if(benchLog.length>9000)benchLog.shift();
       // Opt-in local host backup: bounded numeric sample, not chat or identity.
       // Shift+F3 remains the full independent export on each client.

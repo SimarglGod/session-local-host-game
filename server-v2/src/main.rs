@@ -35,6 +35,10 @@ use session_server::game::stream::{Frame, Stream};
 type Snapshots = watch::Receiver<Frame>;
 type Hub = mpsc::Sender<Request>;
 const TIMEOUT: Duration = Duration::from_secs(5);
+// Process totals across all sockets. Count completed snapshot writes only.
+static BENCH_QUEUE_DROPPED: AtomicU64 = AtomicU64::new(0);
+static FULL_SENT: AtomicU64 = AtomicU64::new(0);
+static DELTA_SENT: AtomicU64 = AtomicU64::new(0);
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -133,6 +137,7 @@ struct BenchEnvelope {
 struct LocalTelemetry {
     tx: std::sync::mpsc::SyncSender<Value>,
     missed: u64,
+    gap: bool,
     session: u32,
     last_event: u64,
     last_levels: HashMap<u32, Value>,
@@ -166,41 +171,59 @@ impl LocalTelemetry {
                 }
             }
         });
-        Some(Self {
+        Some(Self::new(tx))
+    }
+    fn new(tx: std::sync::mpsc::SyncSender<Value>) -> Self {
+        Self {
             tx,
             missed: 0,
+            gap: false,
             session: 0,
             last_event: 0,
             last_levels: HashMap::new(),
-        })
+        }
     }
-    fn record(&mut self, row: Value) {
+    fn record(&mut self, row: Value) -> bool {
         if self.tx.try_send(row).is_err() {
             self.missed += 1;
+            self.gap = true;
+            return false;
         }
+        true
     }
     fn server(&mut self, game: &Game) {
-        if self.session != game.session {
-            self.session = game.session;
-            self.last_event = 0;
-            self.last_levels.clear();
-        }
-        let (mut row, last) = game.telemetry_summary(self.last_event);
-        self.last_event = last;
+        // A saturated writer must not advance the delta base. Replay any
+        // events still retained by the game and include all levels after a gap.
+        let new_session = self.session != game.session;
+        let baseline = new_session || self.gap;
+        let (mut row, last) = game.telemetry_summary(if new_session { 0 } else { self.last_event });
+        let mut changed_levels = Vec::new();
         if let Some(players) = row["players"].as_array_mut() {
             for p in players {
                 if let Some(slot) = p["slot"].as_u64().map(|n| n as u32) {
-                    if self.last_levels.get(&slot) == Some(&p["levels"]) {
+                    if !baseline && self.last_levels.get(&slot) == Some(&p["levels"]) {
                         p.as_object_mut().unwrap().remove("levels");
                     } else {
-                        self.last_levels.insert(slot, p["levels"].clone());
+                        changed_levels.push((slot, p["levels"].clone()));
                     }
                 }
             }
         }
-        self.record(
-            json!({"source":"server","time_ms":unix_ms(),"dropped":self.missed,"sample":row}),
-        );
+        if self.record(json!({
+            "source":"server","time_ms":unix_ms(),"dropped":self.missed,"gap":self.gap,
+            "bench_queue_dropped":BENCH_QUEUE_DROPPED.load(Ordering::Relaxed),
+            "full_sent":FULL_SENT.load(Ordering::Relaxed),
+            "delta_sent":DELTA_SENT.load(Ordering::Relaxed),
+            "sample":row
+        })) {
+            self.session = game.session;
+            self.last_event = last;
+            self.gap = false;
+            if baseline {
+                self.last_levels.clear();
+            }
+            self.last_levels.extend(changed_levels);
+        }
     }
 }
 fn unix_ms() -> u64 {
@@ -391,28 +414,68 @@ impl Room {
 struct SampleWindow {
     session: u32,
     steps: Vec<u64>,
+    intervals: Vec<u64>,
+    delays: Vec<u64>,
+    previous_start: Option<Instant>,
+    previous_frame: Option<u64>,
     queued: usize,
     snapshots: u32,
+    extra_snapshots: u32,
 }
 impl SampleWindow {
-    fn record(&mut self, game: &mut Game, micros: u64, queued: usize, published: bool) {
+    fn idle(&mut self) {
+        self.previous_start = None;
+        self.previous_frame = None;
+    }
+    fn record(
+        &mut self,
+        room: &mut Room,
+        scheduled: Instant,
+        started: Instant,
+        micros: u64,
+        queued: usize,
+        published: bool,
+    ) {
+        let game = &mut room.game;
         if self.session != game.session {
             *self = Self {
                 session: game.session,
                 ..Default::default()
             };
         }
+        if let Some(previous) = self.previous_start.replace(started) {
+            self.intervals
+                .push(started.duration_since(previous).as_micros() as u64);
+        }
+        self.delays
+            .push(started.saturating_duration_since(scheduled).as_micros() as u64);
+        // The stream serial includes joins, leaves, cleanup and command
+        // publications. Exclude the current tick's ordinary publication.
+        let frame = room.stream.last_id();
+        if let Some(previous) = self.previous_frame.replace(frame) {
+            self.extra_snapshots += (frame - previous) as u32 - u32::from(published);
+        }
         self.steps.push(micros);
         self.queued = self.queued.max(queued);
         self.snapshots += u32::from(published);
         if self.steps.len() == HZ as usize {
             self.steps.sort_unstable();
-            let percentile = |p: usize| self.steps[(p * self.steps.len()).div_ceil(100) - 1];
+            self.intervals.sort_unstable();
+            self.delays.sort_unstable();
+            let percentile = |samples: &[u64], p: usize| {
+                let rank = (p * samples.len()).div_ceil(100);
+                if rank == 0 { 0 } else { samples[rank - 1] }
+            };
             game.diagnostics = Some(session_server::game::Diagnostics {
-                tick_p95_us: percentile(95),
-                tick_p99_us: percentile(99),
+                tick_p95_us: percentile(&self.steps, 95),
+                tick_p99_us: percentile(&self.steps, 99),
+                tick_interval_p95_us: percentile(&self.intervals, 95),
+                tick_interval_max_us: percentile(&self.intervals, 100),
+                tick_late_p95_us: percentile(&self.delays, 95),
+                tick_late_max_us: percentile(&self.delays, 100),
                 queue_peak: self.queued,
                 snapshots: self.snapshots,
+                extra_snapshots: self.extra_snapshots,
                 over_budget: self
                     .steps
                     .iter()
@@ -420,7 +483,10 @@ impl SampleWindow {
                     .count() as u32,
             });
             self.steps.clear();
+            self.intervals.clear();
+            self.delays.clear();
             self.snapshots = 0;
+            self.extra_snapshots = 0;
             self.queued = 0;
         }
     }
@@ -432,7 +498,7 @@ async fn simulate(mut rx: mpsc::Receiver<Request>) {
     let mut samples = SampleWindow::default();
     loop {
         tokio::select! {
-            _=clock.tick()=>{
+            scheduled=clock.tick()=>{
                 steps=steps.wrapping_add(1);
                 if steps%HZ==0{room.cleanup();}
                 if room.game.simulation_active() && room.snapshots.receiver_count()>0{
@@ -441,8 +507,11 @@ async fn simulate(mut rx: mpsc::Receiver<Request>) {
                     room.game.step();
                     let published=room.game.snapshot_due() || room.game.phase!=phase;
                     if published{room.publish();}
-                    samples.record(&mut room.game,started.elapsed().as_micros()as u64,rx.len(),published);
-                }else if room.game.intermission() && !room.game.paused && room.snapshots.receiver_count()>0{
+                    samples.record(&mut room,scheduled.into_std(),started,started.elapsed().as_micros()as u64,rx.len(),published);
+                    continue;
+                }
+                samples.idle();
+                if room.game.intermission() && !room.game.paused && room.snapshots.receiver_count()>0{
                     // Explicit historical offline calibration only.
                     let phase=room.game.phase;
                     room.game.step();
@@ -543,8 +612,12 @@ async fn handle(mut ws: WebSocket, hub: Hub) {
                 changed=snapshots.changed()=>{
                     if changed.is_err(){break}
                     let frame=snapshots.borrow_and_update().clone();
-                    let data=frame.wire(last,hello.lz4);
+                    let (data,delta)=frame.wire_with_kind(last,hello.lz4);
                     if data.is_empty()||!send(&mut ws,data).await{break}
+                    if local_bench {
+                        let counter=if delta{&DELTA_SENT}else{&FULL_SENT};
+                        counter.fetch_add(1,Ordering::Relaxed);
+                    }
                     if let Some(sent)=&progress {
                         last=Some(frame.id);
                         sent.store(frame.id,Ordering::Release);
@@ -562,7 +635,9 @@ async fn handle(mut ws: WebSocket, hub: Hub) {
                             && let Ok(bench)=serde_json::from_slice::<BenchEnvelope>(&data)
                             && bench.bench.valid() {
                             last_bench=Some(Instant::now());
-                            let _=hub.try_send(Request::Bench(id,bench.bench));
+                            if hub.try_send(Request::Bench(id,bench.bench)).is_err(){
+                                BENCH_QUEUE_DROPPED.fetch_add(1,Ordering::Relaxed);
+                            }
                         }
                         continue;
                     }
@@ -660,6 +735,73 @@ async fn main() -> std::io::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn telemetry_resumes_with_a_complete_baseline_after_queue_pressure() {
+        let (tx, rx) = std::sync::mpsc::sync_channel(1);
+        let mut log = LocalTelemetry::new(tx);
+        let mut game = Game::default();
+        game.join(1).unwrap();
+        log.server(&game);
+        let first = rx.try_recv().unwrap();
+        assert_eq!(first["gap"], false);
+        assert!(first["sample"]["players"][0]["levels"].is_object());
+        game.join(2).unwrap();
+        assert!(log.record(json!({"source":"client"})));
+        log.server(&game);
+        assert_eq!(log.last_levels.len(), 1);
+        assert_eq!(rx.try_recv().unwrap()["source"], "client");
+        log.server(&game);
+        let recovered = rx.try_recv().unwrap();
+        assert_eq!(recovered["gap"], true);
+        assert_eq!(recovered["dropped"], 1);
+        assert!(recovered["sample"]["players"][0]["levels"].is_object());
+        assert!(recovered["sample"]["players"][1]["levels"].is_object());
+        assert_eq!(log.last_levels.len(), 2);
+        log.server(&game);
+        let resumed = rx.try_recv().unwrap();
+        assert_eq!(resumed["gap"], false);
+        assert_eq!(resumed["dropped"], 1);
+        assert!(resumed["sample"]["players"][0].get("levels").is_none());
+    }
+
+    #[test]
+    fn tick_window_distinguishes_schedule_from_work_and_excludes_pauses() {
+        let mut room = Room::new();
+        let mut samples = SampleWindow::default();
+        let mut due = Instant::now();
+        for i in 0..HZ {
+            if i == 2 {
+                room.publish();
+            }
+            if i == 4 {
+                samples.idle();
+                due += Duration::from_secs(30);
+            }
+            let delay = if i == 8 { 2000 } else { 100 };
+            let published = i % 2 == 0;
+            if published {
+                room.publish();
+            }
+            samples.record(
+                &mut room,
+                due,
+                due + Duration::from_micros(delay),
+                300,
+                0,
+                published,
+            );
+            due += Duration::from_micros(15_625);
+        }
+        let result = room.game.diagnostics.unwrap();
+        assert_eq!(result.tick_p99_us, 300);
+        assert_eq!(result.tick_interval_p95_us, 15_625);
+        assert_eq!(result.tick_interval_max_us, 17_525);
+        assert_eq!(result.tick_late_p95_us, 100);
+        assert_eq!(result.tick_late_max_us, 2000);
+        assert_eq!(result.snapshots, HZ / 2);
+        assert_eq!(result.extra_snapshots, 1);
+    }
+
     #[test]
     fn host_timeout_when_everyone_is_offline() {
         let mut room = Room::new();

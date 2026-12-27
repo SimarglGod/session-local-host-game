@@ -114,7 +114,12 @@ function drawProgression(){
     if($('focus'))$('focus').disabled=blocked;
     if($('to'))$('to').disabled=blocked;
     if($('amount')){$('amount').disabled=blocked;$('amount').max=me.wallet;}
-    if($('transfer'))$('transfer').disabled=blocked;
+    const give=$('transfer');
+    if(give){
+      const online=players.some(p=>p.id===Number($('to').value)&&p.online);
+      give.disabled=blocked||!online;
+      give.title=online?'':'Получатель не в сети';
+    }
   };
   if(key===lastDesk){refreshShop();return;}
   lastDesk=key;
@@ -244,10 +249,20 @@ function drawProgression(){
     if(offer){const notice=button('Награда ждёт выбора →',()=>setDesk('reward','shop'));notice.className='shop-pending';actions.append(notice);}
     if(players.length>1){
       const target=node('select','');target.id='to';target.setAttribute('aria-label','Получатель перевода');
-      for(const p of players.filter(p=>p.id!==me.id))target.add(new Option(Scene.names[p.class],p.id));
+      for(const p of players.filter(p=>p.id!==me.id)){
+        const option=new Option(Scene.names[p.class]+(p.online?'':' · нет связи'),p.id);
+        option.disabled=!p.online;
+        target.add(option);
+      }
+      // Never silently redirect a prepared transfer when its recipient disconnects.
       if(to)target.value=to;
+      target.onchange=refreshShop;
       const input=node('input','');input.type='number';input.min=1;input.max=me.wallet;input.value=amount;input.id='amount';input.setAttribute('aria-label','Сумма перевода');
-      const give=button('Передать ₽',()=>command('transfer',{wave,to:Number(target.value),amount:Number(input.value),tx:me.last_tx+1}));
+      const give=button('Передать ₽',()=>{
+        const id=Number(target.value);
+        if(!state?.players.some(p=>p.id===id&&p.online)){status(messages.recipient_offline);return;}
+        command('transfer',{wave,to:id,amount:Number(input.value),tx:me.last_tx+1});
+      });
       give.id='transfer';
       actions.append(target,input,give);
     }
