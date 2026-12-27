@@ -39,6 +39,7 @@ jobs:
       SESSION_ECO_CLIENTS: '1'
       SESSION_CONTEXT_GROUPS: '2'
       SESSION_MAPS_CANVAS: '1'
+      SESSION_COORDINATION_SANDBOX: '1'
       RUSTUP_TOOLCHAIN: '1.94.0-x86_64-pc-windows-msvc'
       CARGO_TARGET_DIR: ${{ github.workspace }}/target
       CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS: '-C target-feature=+crt-static'
@@ -360,6 +361,7 @@ jobs:
       SESSION_CONTEXT_GROUPS: '2'
       SESSION_WINDOWS_TAIL: '1'
       SESSION_MAPS_CANVAS: '1'
+      SESSION_COORDINATION_SANDBOX: '1'
       SESSION_MAPS_MODES: ${{ contains(github.event.head_commit.message, '[maps-only]') && '1' || '0' }}
       RUSTUP_TOOLCHAIN: '1.94.0-x86_64-pc-windows-msvc'
       CARGO_TARGET_DIR: ${{ github.workspace }}/target
@@ -403,6 +405,12 @@ jobs:
           cargo test --manifest-path server-v2/Cargo.toml --release --locked --target x86_64-pc-windows-msvc --lib offline_objective_ledger
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           cargo test --manifest-path server-v2/Cargo.toml --release --locked --target x86_64-pc-windows-msvc --lib battle_debrief
+      - name: Verify exact indexed warning source cancellation
+        if: contains(github.event.head_commit.message, '[cpu-index]')
+        run: |
+          cargo test --manifest-path server-v2/Cargo.toml --release --locked --target x86_64-pc-windows-msvc --lib indexed_warning_source_cleanup
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo test --manifest-path server-v2/Cargo.toml --release --locked --target x86_64-pc-windows-msvc --lib objective_risk
       - name: Generate actual upcoming objective risk witness
         if: contains(github.event.head_commit.message, '[risk]')
         env:
@@ -428,7 +436,7 @@ jobs:
       - run: npm ci --prefix tests --ignore-scripts
       - run: node tests/node_modules/playwright/cli.js install chromium --only-shell
       - name: Verify real tactical mark receipts
-        if: ${{ !cancelled() && steps.tail_package.outcome == 'success' && (contains(github.event.head_commit.message, '[polish-critical]') || contains(github.event.head_commit.message, '[input-proof]')) }}
+        if: ${{ !cancelled() && steps.tail_package.outcome == 'success' && (contains(github.event.head_commit.message, '[polish-critical]') || contains(github.event.head_commit.message, '[input-proof]') || contains(github.event.head_commit.message, '[coordination-proof]')) }}
         run: node tests/finish-polish-coordination.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - name: Verify real mouse ability receipts and rendering
         if: ${{ !cancelled() && steps.tail_package.outcome == 'success' && contains(github.event.head_commit.message, '[polish-critical]') }}

@@ -7534,3 +7534,39 @@ fn objective_risk_reports_only_current_overlapping_warning_shapes_and_clears_on_
         "cleared":cleared,"delta":delta,"clear_delta":clear_delta,"recovery":recovery}),
     );
 }
+
+#[test]
+fn indexed_warning_source_cleanup_preserves_real_cancel_order_and_live_owner() {
+    let mut g = room("campus", Mode::Sandbox, 1);
+    let live = g.enemies[0].id;
+    let dead = g.enemies[1].id;
+    let unknown = g.next + 10_000;
+    let [x, y] = g.center();
+    g.warn_from(dead, x, y, 50., 80);
+    let first_cancel = g.threats.last().unwrap().id;
+    g.warn_from(live, x, y, 50., 80);
+    let surviving = g.threats.last().unwrap().id;
+    g.warn_from(unknown, x, y, 50., 80);
+    let second_cancel = g.threats.last().unwrap().id;
+    g.enemies.iter_mut().find(|e| e.id == dead).unwrap().hp = 0.;
+    g.step();
+    assert_eq!(
+        g.threats
+            .iter()
+            .filter(|t| t.id <= second_cancel)
+            .map(|t| t.id)
+            .collect::<Vec<_>>(),
+        [surviving]
+    );
+    assert_eq!(
+        g.journal
+            .events
+            .iter()
+            .filter(|e| e.kind == "cancel")
+            .map(|e| e.actor)
+            .collect::<Vec<_>>(),
+        [first_cancel, second_cancel]
+    );
+    assert!(g.enemies.windows(2).all(|w| w[0].id < w[1].id));
+    assert!(g.enemies.iter().any(|e| e.id == live && e.hp > 0.));
+}

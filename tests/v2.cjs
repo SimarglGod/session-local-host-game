@@ -1092,7 +1092,7 @@ async function specialists(url){
   }finally{await browser.close();}
 }
 async function mapsAndModes(url){
-  const {captureReplay}=require('./capture-replay.cjs');
+  const {captureReplay:capturePage}=require('./capture-replay.cjs');
   const browser=await chromium.launch({executablePath:process.env.SESSION_CHROMIUM,headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
   const errors=[];
   try {
@@ -1105,6 +1105,23 @@ async function mapsAndModes(url){
       localStorage.setItem('v2.quality','low');localStorage.setItem('v2.fpsLimit','20');
     });
     await page.goto(url+(canvasFunctional?'?canvas':''));
+    const captureReplay=async(p,file)=>{
+      if(!canvasFunctional)return capturePage(p,file);
+      // The Windows functional software lane previously reached the real
+      // legendary offer but hung after "fonts loaded" taking a compositor
+      // screenshot. Preserve actual canvas pixels and actual visible DOM/
+      // authoritative state separately; don't block gameplay verification
+      // on that screenshot mechanism. Local full-page captures remain.
+      const evidence=await p.evaluate(()=>({
+        png:G.render.canvas.toDataURL('image/png'),phase:state.phase,tick:state.tick,
+        session:state.session,wave:state.wave,offer:me.offer,ballot:state.run.ballot,
+        visible:[...document.querySelectorAll('#break,#controls,#result,#boss-bars,#battle-announcement')]
+          .filter(el=>!el.hidden).map(el=>({id:el.id,text:el.innerText,page:el.dataset.page}))
+      }));
+      fs.writeFileSync(file.replace(/\.png$/,'-arena.png'),Buffer.from(evidence.png.split(',')[1],'base64'));
+      delete evidence.png;
+      fs.writeFileSync(file.replace(/\.png$/,'-ui.json'),JSON.stringify(evidence,null,2)+'\n');
+    };
     async function launch(map,mode,index,difficulty=null){
       await page.selectOption('#mapChoice',map);
       await page.waitForFunction(m=>state.map_id===m,map);

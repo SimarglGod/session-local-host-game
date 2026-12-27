@@ -2241,6 +2241,11 @@ mod beta4_tests {
         // plus a small actual event/threat trajectory for audio analysis.
         // Sampling and serialization are outside all step timing.
         let capture = std::env::var_os("SESSION_CAPTURE_COMBAT_FRAME").is_some();
+        let verify_warning_index = std::env::var_os("SESSION_VERIFY_WARNING_INDEX").is_some();
+        let mut warning_checks = 0u64;
+        let mut linear_comparisons = 0u64;
+        let mut indexed_comparisons = 0u64;
+        let mut warning_lookup_batches = vec![];
         let mut best_hits = (0usize, Value::Null);
         let mut best_warnings = (0usize, Value::Null);
         let mut audio_frames = vec![];
@@ -2295,6 +2300,65 @@ mod beta4_tests {
             peak_enemies = peak_enemies.max(g.enemies.len());
             peak_bullets = peak_bullets.max(g.bullets.len());
             peak_lines = peak_lines.max(g.field.lines.len());
+            if verify_warning_index && tick % (HZ / 4) == 0 {
+                assert!(g.enemies.windows(2).all(|w| w[0].id < w[1].id));
+                for t in &g.threats {
+                    let linear = g.enemies.iter().any(|e| {
+                        linear_comparisons += 1;
+                        e.id == t.source && e.hp > 0.
+                    });
+                    let indexed = g
+                        .enemies
+                        .binary_search_by_key(&t.source, |e| {
+                            indexed_comparisons += 1;
+                            e.id
+                        })
+                        .is_ok_and(|i| g.enemies[i].hp > 0.);
+                    assert_eq!(linear, indexed, "source {}", t.source);
+                    warning_checks += 1;
+                }
+                if !g.threats.is_empty() {
+                    let mut linear_us = vec![];
+                    let mut indexed_us = vec![];
+                    let mut found = None;
+                    // Isolate the membership stage on each actual sampled
+                    // game state, ABBA to reduce cache/order bias. Neither
+                    // variant mutates the state or counts toward step timing.
+                    for indexed in [false, true, true, false] {
+                        let now = Instant::now();
+                        let enemies = std::hint::black_box(&g.enemies);
+                        let threats = std::hint::black_box(&g.threats);
+                        let found_now = if indexed {
+                            threats
+                                .iter()
+                                .filter(|t| {
+                                    enemies
+                                        .binary_search_by_key(&t.source, |e| e.id)
+                                        .is_ok_and(|i| enemies[i].hp > 0.)
+                                })
+                                .count()
+                        } else {
+                            threats
+                                .iter()
+                                .filter(|t| enemies.iter().any(|e| e.id == t.source && e.hp > 0.))
+                                .count()
+                        };
+                        std::hint::black_box(found_now);
+                        let us = now.elapsed().as_secs_f64() * 1e6;
+                        if let Some(before) = found {
+                            assert_eq!(found_now, before);
+                        }
+                        found = Some(found_now);
+                        if indexed {
+                            indexed_us.push(us);
+                        } else {
+                            linear_us.push(us);
+                        }
+                    }
+                    warning_lookup_batches.push(json!({"tick":tick,"enemies":g.enemies.len(),
+                        "warnings":g.threats.len(),"linear_us":linear_us,"indexed_us":indexed_us}));
+                }
+            }
             if capture && high && tick % (HZ / 4) == 0 {
                 let events: Vec<_> = g
                     .journal
@@ -2373,6 +2437,18 @@ mod beta4_tests {
         let result = json!({"map":"campus","wave":wave,"difficulty":1,"players":8,"initial_roster_remaining_including_children":initial,"seconds_simulated":seconds,"seconds_wall":wall.elapsed().as_secs_f64(),"peak_enemies":peak_enemies,"peak_bullets":peak_bullets,"peak_lines":peak_lines,"distinct_profiles":kinds,"payload_bytes_per_client_simulated_second":total_bytes as f64/seconds as f64,"high_payload_bytes_per_simulated_second":high_bytes as f64/high_seconds,"high_frames":high_frames,"binary_moving":stream.binary_moving,"binary_lines":stream.binary_lines,"binary_enemies":stream.binary_enemies,"binary_xor_moving":stream.binary_xor_moving,"step":stats(steps),"step_plus_packet":stats(complete),"high_step":stats(high_steps),"high_step_plus_packet":stats(high_complete),"timeline":timeline,"field_samples":field_samples});
         println!("{}", serde_json::to_string(&result).unwrap());
         evidence(&format!("beta4-mixed-wave{wave}.json"), result);
+        if verify_warning_index {
+            assert!(warning_checks > 0 && indexed_comparisons < linear_comparisons);
+            evidence(
+                &format!("warning-index-wave{wave}.json"),
+                json!({
+                    "sample_period_ticks":HZ/4,"warning_checks":warning_checks,
+                    "linear_comparisons":linear_comparisons,"indexed_comparisons":indexed_comparisons,
+                    "lookup_batches":warning_lookup_batches,
+                    "note":"actual seeded game state, comparison and isolated ABBA membership measurements outside step timing"
+                }),
+            );
+        }
         if capture {
             assert!(best_hits.0 > 0 && best_warnings.0 > 0 && !audio_frames.is_empty());
             evidence(

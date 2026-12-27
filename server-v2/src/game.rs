@@ -1289,8 +1289,16 @@ impl Game {
         let boss = self.enemies.iter().any(|e| e.boss && e.hp > 0.);
         let power = self.intensity();
         if !self.threats.is_empty() {
+            // Enemy IDs are monotonically allocated at spawn; retaining dead
+            // bodies preserves order. The same index is already used below
+            // for following zones, damage intensity and late source death.
+            debug_assert!(self.enemies.windows(2).all(|w| w[0].id < w[1].id));
             self.threats.retain(|t| {
-                if self.enemies.iter().any(|e| e.id == t.source && e.hp > 0.) {
+                if self
+                    .enemies
+                    .binary_search_by_key(&t.source, |e| e.id)
+                    .is_ok_and(|i| self.enemies[i].hp > 0.)
+                {
                     return true;
                 }
                 self.journal

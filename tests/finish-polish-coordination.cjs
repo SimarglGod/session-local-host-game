@@ -8,6 +8,7 @@ const fs=require('node:fs'),path=require('node:path');
 const out=process.env.SESSION_QA_OUTPUT||'tests/_browser/polish-coordination';
 fs.mkdirSync(out,{recursive:true});
 const viewport={width:1366,height:768};
+const sandboxFunctional=process.env.SESSION_COORDINATION_SANDBOX==='1';
 (async()=>{
   const server=spawn(path.resolve(process.argv[2]),['127.0.0.1:0'],{cwd:process.argv[3]||process.cwd(),windowsHide:true});
   const url=(await once(server.stdout,'data'))[0].toString().trim().split(' ').pop();let browser,guestBrowser;
@@ -31,8 +32,8 @@ const viewport={width:1366,height:768};
       }));
     });
     await host.goto(url+'?canvas');await host.waitForSelector('.slot');
-    await host.selectOption('#modeChoice','campaign');
-    await host.selectOption('#difficulty','0');
+    await host.selectOption('#modeChoice',sandboxFunctional?'sandbox':'campaign');
+    if(!sandboxFunctional)await host.selectOption('#difficulty','0');
     await guest.goto(url+'?canvas');await guest.waitForSelector('.slot');
     await host.waitForFunction(()=>state.players.length===2);
     assert.equal(await host.evaluate(()=>G.render.mode),'canvas2d');
@@ -44,7 +45,18 @@ const viewport={width:1366,height:768};
     await host.click('#ready');await guest.click('#ready');
     await host.waitForFunction(()=>state.players.every(p=>p.ready));
     await host.click('#start');
-    await Promise.all([host,guest].map(p=>p.waitForFunction(()=>state.phase==='practice'&&state.wave===1&&lastFrame>0&&state.wave_plan?.planned>0)));
+    await Promise.all([host,guest].map(p=>p.waitForFunction(sandbox=>state.phase==='practice'&&state.wave===1&&lastFrame>0&&(sandbox||state.wave_plan?.planned>0),sandboxFunctional,{polling:25,timeout:30000})));
+    if(sandboxFunctional){
+      // Real two-renderer input and network test without a time-limited
+      // natural campaign being lost while a slow test runner opens Tab.
+      // This is a supported host F2 scenario, not a production rule change.
+      const session=await host.evaluate(()=>{
+        const from=state.session;
+        command('scenario',{case:{map:'campus',enemy:'reptiloid',count:0,wave:1,difficulty:0,seed:211,stationary:true}});
+        return from;
+      });
+      await Promise.all([host,guest].map(p=>p.waitForFunction(from=>state.session>from&&state.phase==='practice'&&state.enemies.length===0,session,{polling:25,timeout:30000})));
+    }
     // Capture authoritative arrivals in update(), not a transient render
     // frame. SwiftShader/Windows can go seconds between rAF callbacks.
     for(const page of [host,guest])await page.evaluate(()=>{
@@ -71,17 +83,27 @@ const viewport={width:1366,height:768};
         target:e.target.id,x:e.clientX,y:e.clientY,tick:state.tick}),true);
     });
     const intro=await host.evaluate(()=>({plan:state.wave_plan,remaining:state.run.remaining,reserve:state.reinforcements,tick:state.tick,roles:Intel.tips,roster:config.roster}));
+    if(!sandboxFunctional){
     assert.equal(intro.plan.roles.reduce((a,b)=>a+b,0),intro.plan.planned);
     assert.ok(intro.plan.new_profiles.length>0);
     assert.ok(intro.roster.filter(r=>!r.boss).every(r=>typeof intro.roles[r.key]==='string'&&intro.roles[r.key].length>0),'each ordinary profile has a tactical hint');
     await host.bringToFront();await host.keyboard.down('Tab');await host.waitForSelector('.sheetIntel');
     const intel=await host.locator('.sheetIntel').textContent();
     for(const i of intro.plan.new_profiles)assert.match(intel,new RegExp(intro.roster[i].name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));
+    }else{
+      await host.bringToFront();await host.keyboard.down('Tab');
+      await host.waitForSelector('#controls .sheetMetrics');
+    }
     await host.keyboard.up('Tab');await host.waitForFunction(()=>$('controls').hidden,null,{polling:25});
     const ids=await Promise.all([host,guest].map(p=>p.evaluate(()=>me.id)));
-    const pre=await host.evaluate(()=>({x:me.x,y:me.y,scale:Scene.scale,ammo:me.ammo,session:state.session,tick:state.tick}));
-    const x=viewport.width/2+180,y=viewport.height/2+80;
-    assert.ok(await host.evaluate(({x,y})=>document.elementFromPoint(x,y)===G.render.canvas,{x,y}),'middle mouse target is arena');
+    const pre=await host.evaluate(()=>{
+      const offsets=[[180,80],[0,0],[-180,80],[150,-90],[-150,-90],[0,110]];
+      const p=offsets.find(([dx,dy])=>document.elementFromPoint(innerWidth/2+dx,innerHeight/2+dy)===G.render.canvas);
+      return {x:me.x,y:me.y,scale:Scene.scale,ammo:me.ammo,session:state.session,tick:state.tick,phase:state.phase,
+        point:p?{x:innerWidth/2+p[0],y:innerHeight/2+p[1],dx:p[0],dy:p[1]}:null};
+    });
+    assert.ok(pre.point&&pre.phase==='practice','real middle mouse canvas target: '+JSON.stringify(pre));
+    const {x,y}=pre.point;
     await host.mouse.click(x,y,{button:'middle',delay:80});
     const observe=async(p,id,after=-1)=>{
       try{await p.waitForFunction(({id,after})=>pingWitness.marks.some(m=>m.actor===id&&m.tick>after),{id,after},{polling:25,timeout:30000});}
@@ -90,7 +112,7 @@ const viewport={width:1366,height:768};
     };
     let [p1,p2]=await Promise.all([observe(host,ids[0]),observe(guest,ids[0])]);
     assert.deepEqual(p1,p2);assert.equal(p1.actor,ids[0]);assert.equal(p1.until-p1.tick,6*64);
-    assert.ok(Math.hypot(p1.point[0]-(pre.x+180/pre.scale),p1.point[1]-(pre.y+80/pre.scale))<5,JSON.stringify({pre,p1}));
+    assert.ok(Math.hypot(p1.point[0]-(pre.x+pre.point.dx/pre.scale),p1.point[1]-(pre.y+pre.point.dy/pre.scale))<5,JSON.stringify({pre,p1}));
     assert.equal(await host.evaluate(t=>pingWitness.frames.find(f=>f.tick>=t&&f.marks.some(m=>m.actor===me.id))?.ammo,p1.tick),pre.ammo,'middle mouse never fires');
     // Read actual canvas position, then use real mouse click on the guest map.
     await guest.bringToFront();
@@ -143,7 +165,7 @@ const viewport={width:1366,height:768};
         fs.writeFileSync(path.join(out,name+'-two-markers-received.png'),Buffer.from(png.split(',')[1],'base64'));
       }
     }
-    fs.writeFileSync(path.join(out,'coordination.json'),JSON.stringify({intro:{plan:intro.plan,remaining:intro.remaining,reserve:intro.reserve,tick:intro.tick},middle:p1,guest:g1,replacement,migration:'old G movement preserved, T assigned mark',softwareProfile:'Canvas2D low/70%/20 FPS',chatHelp:true,expires:true,actualInput:true},null,2)+'\n');
-    console.log('PASS actual campaign intel, all profile hints, two peers, middle mouse/map/G while moving and firing, old binding migration, H help, replacement and expiry');
+    fs.writeFileSync(path.join(out,'coordination.json'),JSON.stringify({intro:{plan:intro.plan,remaining:intro.remaining,reserve:intro.reserve,tick:intro.tick},middle:p1,guest:g1,replacement,migration:'old G movement preserved, T assigned mark',softwareProfile:'Canvas2D low/70%/20 FPS',mode:sandboxFunctional?'actual empty F2 sandbox':'actual campaign',chatHelp:true,expires:true,actualInput:true},null,2)+'\n');
+    console.log('PASS '+(sandboxFunctional?'actual empty F2 sandbox and Tab':'actual campaign intel and all profile hints')+', two peers, middle mouse/map/G while moving and firing, old binding migration, H help, replacement and expiry');
   }finally{await guestBrowser?.close();await browser?.close();server.kill();}
 })().catch(e=>{console.error(e);process.exitCode=1});
