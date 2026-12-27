@@ -20,9 +20,17 @@ const sandboxFunctional=process.env.SESSION_COORDINATION_SANDBOX==='1';
     // This is an input/network proof on a software-rendered runner, not a
     // High/60 FPS benchmark. Use the actual supported low/20 FPS profile
     // for both live peer tabs to avoid starving their WebSocket callbacks.
-    const errors=[],sockets=[];for(const p of [host,guest]){
+    const errors=[],sockets=[],receipts=new Map([[host,[]],[guest,[]]]);
+    for(const p of [host,guest]){
+      // Only a new authoritative mark, actual compound input receipt,
+      // help message or expiry crosses this observation binding. Node
+      // does not repeatedly send Playwright evaluations into an already
+      // busy software renderer waiting for a marker that lasts six game
+      // seconds. The actual game WebSocket/input is untouched.
+      await p.exposeFunction('qaCoordinationReceipt',row=>{receipts.get(p).push(row);});
       p.on('pageerror',e=>errors.push(e.message));
       const peer=p===host?'host':'guest';
+      p.on('console',m=>{if(m.type()==='warning'&&/^Snapshot (decoding failed|base mismatch)/.test(m.text()))sockets.push({peer,event:m.text().split(' ').slice(0,3).join(' ')});});
       p.on('websocket',socket=>{sockets.push({peer,event:'open'});socket.on('close',()=>sockets.push({peer,event:'close'}));socket.on('socketerror',()=>sockets.push({peer,event:'error'}));});
       await p.addInitScript(()=>{if(location.protocol==='http:'){
         localStorage.setItem('v2.quality','low');localStorage.setItem('v2.sceneScale','0.7');localStorage.setItem('v2.fpsLimit','20');
@@ -77,22 +85,57 @@ const sandboxFunctional=process.env.SESSION_COORDINATION_SANDBOX==='1';
     // Capture authoritative arrivals in update(), not a transient render
     // frame. SwiftShader/Windows can go seconds between rAF callbacks.
     for(const page of [host,guest])await page.evaluate(()=>{
-      window.pingWitness={marks:[],frames:[],messages:[],inputs:[],sent:[],saved:null};
-      const originalSend=send;send=function(data){if(data?.command?.op==='ping')pingWitness.sent.push({tick:state.tick,session:state.session,point:data.command.point,readyState:ws.readyState});return originalSend(data);};
+      window.pingWitness={marks:[],frames:[],messages:[],inputs:[],sent:[],received:[],expired:[],activeInputs:[],saved:null,compound:null};
+      const emit=(kind,fields)=>{
+        const row={kind,...fields};
+        qaCoordinationReceipt(row).catch(()=>{});
+      };
+      const originalSend=send;send=function(data){
+        const c=data?.command;
+        if(c?.op==='ping'){
+          const row={tick:state.tick,session:state.session,point:c.point,readyState:ws.readyState,keys:[...keys],fire,ack:me?.ack,bufferedBefore:ws.bufferedAmount};
+          pingWitness.sent.push(row);
+          const sent=originalSend(data);row.bufferedAfter=ws.bufferedAmount;return sent;
+        }
+        if(c?.op==='input'&&fire&&(c.dx||c.dy)&&pingWitness.compound){
+          const row={tick:state.tick,session:state.session,seq:c.seq,dx:c.dx,dy:c.dy,fire:c.fire,ack:me?.ack,bufferedBefore:ws.bufferedAmount};
+          pingWitness.activeInputs.push(row);if(pingWitness.activeInputs.length>512)pingWitness.activeInputs.shift();
+          pingWitness.compound.firstInput??=row;
+        }
+        return originalSend(data);
+      };
       const previous=update;
       update=function(next){
         previous(next);
         if(!me||!activePhase(next))return;
-        const f={tick:next.tick,session:next.session,x:me.x,y:me.y,ammo:me.ammo,
+        const f={tick:next.tick,session:next.session,x:me.x,y:me.y,ammo:me.ammo,ack:me.ack,
           marks:Object.values(next.pings||{}).map(p=>({actor:p.actor,tick:p.tick,until:p.until}))};
         pingWitness.frames.push(f);
         if(pingWitness.frames.length>1600)pingWitness.frames.shift();
         for(const ping of Object.values(next.pings||{})){
-          if(!pingWitness.marks.some(p=>p.actor===ping.actor&&p.tick===ping.tick))
-            pingWitness.marks.push(structuredClone(ping));
+          if(!pingWitness.marks.some(p=>p.actor===ping.actor&&p.tick===ping.tick)){
+            const mark=structuredClone(ping),receipt={mark,receivedTick:next.tick,session:next.session};
+            pingWitness.marks.push(mark);pingWitness.received.push(receipt);emit('mark',receipt);
+          }
+        }
+        for(const mark of pingWitness.marks){
+          if(next.tick<mark.until||f.marks.some(p=>p.actor===mark.actor&&p.tick===mark.tick)||
+             pingWitness.expired.some(p=>p.actor===mark.actor&&p.tick===mark.tick))continue;
+          const receipt={actor:mark.actor,tick:mark.tick,until:mark.until,receivedTick:next.tick,session:next.session};
+          pingWitness.expired.push(receipt);emit('expiry',receipt);
         }
         for(const m of next.messages||[]){
-          if(!pingWitness.messages.some(p=>p.id===m.id))pingWitness.messages.push(structuredClone(m));
+          if(!pingWitness.messages.some(p=>p.seq===m.seq)){
+            pingWitness.messages.push(structuredClone(m));
+            if(Array.isArray(m.point))emit('help',{actor:m.actor,seq:m.seq,tick:m.tick,point:m.point,receivedTick:next.tick,session:next.session});
+          }
+        }
+        const test=pingWitness.compound;
+        if(test&&!test.result&&test.firstInput&&test.firstInput.seq<=f.ack&&
+           f.marks.some(m=>m.actor===test.id&&m.tick>test.after&&f.tick<m.until)&&
+           f.ammo<test.before.ammo&&Math.hypot(f.x-test.before.x,f.y-test.before.y)>5){
+          test.result={frame:structuredClone(f),firstInput:test.firstInput};
+          emit('compound',test.result);
         }
         if(!pingWitness.saved&&Object.keys(next.pings||{}).length===2)pingWitness.saved=structuredClone(next);
       };
@@ -122,10 +165,27 @@ const sandboxFunctional=process.env.SESSION_COORDINATION_SANDBOX==='1';
     assert.ok(pre.point&&pre.phase==='practice','real middle mouse canvas target: '+JSON.stringify(pre));
     const {x,y}=pre.point;
     await host.mouse.click(x,y,{button:'middle',delay:80});
+    const awaitObserved=async(p,match,getWitness,label,timeout=30000)=>{
+      const end=Date.now()+timeout;
+      while(Date.now()<end){
+        const row=receipts.get(p).find(match);if(row)return row;
+        await new Promise(resolve=>setTimeout(resolve,25));
+      }
+      // A late Playwright dispatch does not invalidate a receipt already
+      // captured within the actual simulation window. Inspect that
+      // immutable in-update witness once, never infer from a later state.
+      const saved=await p.evaluate(getWitness);
+      const witnessed=saved.find(match);
+      if(witnessed){console.log('Retained authoritative receipt after test dispatch delay',label);return witnessed;}
+      console.error(label+' receipt diagnostic',await p.evaluate(()=>({tick:state?.tick,marks:pingWitness.marks,inputs:pingWitness.inputs,keys:[...keys],lastTacticalPing,phase:state?.phase,session:state?.session,peer:me?.id,online:me?.online,ready:ws?.readyState,sent:pingWitness.sent,activeInputs:pingWitness.activeInputs.slice(-10),lastFrame,now:performance.now(),status:$('status').textContent})));
+      throw Error('Missing actual '+label+' receipt');
+    };
     const observe=async(p,id,after=-1)=>{
-      try{await p.waitForFunction(({id,after})=>pingWitness.marks.some(m=>m.actor===id&&m.tick>after),{id,after},{polling:25,timeout:30000});}
-      catch(err){console.error('ping receipt diagnostic',await p.evaluate(()=>({tick:state.tick,marks:pingWitness.marks,inputs:pingWitness.inputs,keys:[...keys],lastTacticalPing,phase:state.phase,session:state.session,peer:me.id,online:me.online,ready:ws.readyState,sent:pingWitness.sent,lastFrame,now:performance.now(),status:$('status').textContent})));throw err;}
-      return p.evaluate(({id,after})=>pingWitness.marks.find(m=>m.actor===id&&m.tick>after),{id,after});
+      const row=await awaitObserved(p,r=>r.kind==='mark'&&r.mark.actor===id&&r.mark.tick>after,
+        ()=>pingWitness.received.map(x=>({kind:'mark',...x})),'ping');
+      assert.ok(row.receivedTick>=row.mark.tick&&row.receivedTick<row.mark.until,JSON.stringify(row));
+      assert.equal(row.session,pre.session);
+      return row.mark;
     };
     let [p1,p2]=await Promise.all([observe(host,ids[0]),observe(guest,ids[0])]);
     assert.deepEqual(p1,p2);assert.equal(p1.actor,ids[0]);assert.equal(p1.until-p1.tick,6*64);
@@ -148,24 +208,37 @@ const sandboxFunctional=process.env.SESSION_COORDINATION_SANDBOX==='1';
     await host.mouse.move(900,445);
     const before=await host.evaluate(()=>{
       const map=config.maps[state.map_id],x=me.x,y=me.y;
-      const free=(u,v)=>map.rects.every(([a,b,w,h])=>Math.hypot(u-Math.max(a*map.cell,Math.min(u,(a+w)*map.cell)),v-Math.max(b*map.cell,Math.min(v,(b+h)*map.cell)))>25);
-      const dir=[['KeyA',-1,0],['KeyD',1,0],['KeyW',0,-1],['KeyS',0,1]].find(([,dx,dy])=>free(x+dx*90,y+dy*90));
+      const free=(u,v)=>u>=16&&v>=16&&u<=map.w-16&&v<=map.h-16&&map.rects.every(([a,b,w,h])=>{
+        const sx=Math.max(0,a*map.cell-Math.max(x,u),Math.min(x,u)-(a+w)*map.cell);
+        const sy=Math.max(0,b*map.cell-Math.max(y,v),Math.min(y,v)-(b+h)*map.cell);
+        return sx*sx+sy*sy>=16*16;
+      });
+      const dirs=[['KeyA',-1,0],['KeyD',1,0],['KeyW',0,-1],['KeyS',0,1]];
+      const dir=[180,90,30,12].map(distance=>dirs.find(([,dx,dy])=>free(x+dx*distance,y+dy*distance))).find(Boolean);
       return {x,y,tick:state.tick,primary:me.primary_until,key:dir?.[0],hp:me.hp,ammo:me.ammo,phase:state.phase,ping:state.pings?.[config.id]};
     });
     assert.ok(before.key&&before.hp>0&&before.ammo>0,JSON.stringify(before));
+    await host.evaluate(({id,after,before})=>{pingWitness.compound={id,after,before,firstInput:null,result:null};},{id:ids[0],after:p1.tick,before});
     await host.keyboard.down(before.key);await host.mouse.down({button:'left'});await host.keyboard.press('KeyG');
+    let concurrent;
     try{
-      await host.waitForFunction(({id,t,b})=>pingWitness.frames.some(f=>f.marks.some(m=>m.actor===id&&m.tick>t&&f.tick<m.until)&&f.ammo<b.ammo&&Math.hypot(f.x-b.x,f.y-b.y)>5),{id:ids[0],t:p1.tick,b:before},{polling:25,timeout:8000});
-    }catch(err){
-      console.error('concurrent ping/input diagnostic',JSON.stringify({before,after:await host.evaluate(()=>({x:me.x,y:me.y,tick:state.tick,phase:state.phase,hp:me.hp,primary:me.primary_until,ammo:me.ammo,keys:[...keys],fire,ping:state.pings?.[config.id],lastTacticalPing,now:performance.now(),status:$('status').textContent}))}));
-      throw err;
+      concurrent=await awaitObserved(host,r=>r.kind==='compound',
+        ()=>pingWitness.compound?.result?[{kind:'compound',...pingWitness.compound.result}]:[],'simultaneous input and mark');
+      const f=concurrent.frame,first=concurrent.firstInput;
+      assert.ok(first.fire&&(first.dx||first.dy)&&f.ack>=first.seq,JSON.stringify(concurrent));
+      assert.ok(f.ammo<before.ammo&&Math.hypot(f.x-before.x,f.y-before.y)>5,JSON.stringify(concurrent));
     }finally{await host.mouse.up({button:'left'});await host.keyboard.up(before.key);}
+    const sent=await host.evaluate(()=>pingWitness.sent.at(-1));
+    assert.ok(sent.fire&&sent.keys.includes(before.key),JSON.stringify(sent));
     const [replacement,hostReplacement]=await Promise.all([observe(guest,ids[0],p1.tick),observe(host,ids[0],p1.tick)]);
     assert.deepEqual(replacement,hostReplacement);
     assert.ok(replacement.tick>p1.tick&&replacement.until>p1.until);
     await guest.bringToFront();await guest.keyboard.press('KeyH');
-    await host.waitForFunction(id=>pingWitness.messages.some(m=>m.actor===id&&Array.isArray(m.point)),ids[1],{polling:25});
-    for(const p of [host,guest])await p.waitForFunction(({id,until})=>pingWitness.frames.some(f=>f.tick>=until&&!f.marks.some(m=>m.actor===id)),{id:ids[0],until:replacement.until},{polling:25,timeout:30000});
+    await awaitObserved(host,r=>r.kind==='help'&&r.actor===ids[1],()=>pingWitness.messages.filter(m=>Array.isArray(m.point)).map(m=>({kind:'help',...m})),'H help');
+    for(const p of [host,guest]){
+      const expiry=await awaitObserved(p,r=>r.kind==='expiry'&&r.actor===ids[0]&&r.tick===replacement.tick,()=>pingWitness.expired.map(r=>({kind:'expiry',...r})),'mark expiry');
+      assert.ok(expiry.receivedTick>=replacement.until);
+    }
     assert.equal(await host.evaluate(()=>state.session),pre.session);
     assert.deepEqual(errors,[]);
     // Save actual received packets/inputs, then optionally render the
@@ -182,7 +255,7 @@ const sandboxFunctional=process.env.SESSION_COORDINATION_SANDBOX==='1';
         fs.writeFileSync(path.join(out,name+'-two-markers-received.png'),Buffer.from(png.split(',')[1],'base64'));
       }
     }
-    fs.writeFileSync(path.join(out,'coordination.json'),JSON.stringify({intro:{plan:intro.plan,remaining:intro.remaining,reserve:intro.reserve,tick:intro.tick},middle:p1,guest:g1,replacement,migration:'old G movement preserved, T assigned mark',softwareProfile:'Canvas2D low/70%/20 FPS',mode:sandboxFunctional?'actual empty F2 sandbox':'actual campaign',chatHelp:true,expires:true,actualInput:true,sockets},null,2)+'\n');
+    fs.writeFileSync(path.join(out,'coordination.json'),JSON.stringify({intro:{plan:intro.plan,remaining:intro.remaining,reserve:intro.reserve,tick:intro.tick},middle:p1,guest:g1,replacement,concurrent,sent,migration:'old G movement preserved, T assigned mark',softwareProfile:'Canvas2D low/70%/20 FPS',mode:sandboxFunctional?'actual empty F2 sandbox':'actual campaign',chatHelp:true,expires:true,actualInput:true,sockets},null,2)+'\n');
     console.log('PASS '+(sandboxFunctional?'actual empty F2 sandbox and Tab':'actual campaign intel and all profile hints')+', two peers, middle mouse/map/G while moving and firing, old binding migration, H help, replacement and expiry');
   }finally{await guestBrowser?.close();await browser?.close();server.kill();}
 })().catch(e=>{console.error(e);process.exitCode=1});

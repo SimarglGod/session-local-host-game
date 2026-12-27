@@ -344,6 +344,50 @@ const Scene = (() => {
     }
     return dangerCache={s,x0,y0,w,h,list,dense,map,bearings};
   }
+  // Red hostile bodies remain distinct at all distances. In an actual
+  // late mixed wave there can be >5000 projectiles and >200 packed into
+  // local 3×3 cells, where white halos form a wall of glare. Temper only
+  // the far crowded decoration; do not merge, hide, resize or predict any
+  // projectile. Near the player and large shots always keep full contrast.
+  let projectileStyleCache=null;
+  function projectileCrowd(s,me){
+    let cache=projectileStyleCache;
+    const bullets=s.bullets;
+    if(cache?.source!==s){
+      cache=projectileStyleCache={source:s,base:null,alpha:null};
+      if(bullets.length<96)return null;
+      const buckets=new Map(),cell=48,stride=65536,keys=new Int32Array(bullets.length);
+      let count=0;
+      for(let i=0;i<bullets.length;i++){
+        const b=bullets[i];if(b.kind!=='hostile')continue;
+        // These small signed world-cell indices have disjoint x/y ranges on
+        // every real map, including the border. No rounding of coordinates
+        // is used for painting or collision — only for visual density.
+        const key=Math.floor(b.x/cell)+Math.floor(b.y/cell)*stride;
+        keys[i]=key;buckets.set(key,(buckets.get(key)||0)+1);count++;
+      }
+      if(count<96)return null;
+      const styles=new Map();
+      for(const key of buckets.keys()){
+        let local=0;
+        for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++)local+=buckets.get(key+x+y*stride)||0;
+        styles.set(key,local>12?Math.max(.42,Math.sqrt(12/local)):1);
+      }
+      cache.base=new Float32Array(bullets.length);
+      for(let i=0;i<bullets.length;i++)cache.base[i]=bullets[i].kind==='hostile'?(styles.get(keys[i])??1):1;
+    }
+    if(!cache.base)return null;
+    // The local safety priority is also immutable between authoritative
+    // receipts. A changed observer must recompute from real positions.
+    if(cache.alpha&&cache.viewer===me.id&&cache.x===me.x&&cache.y===me.y)return cache.alpha;
+    const alpha=new Float32Array(bullets.length);
+    for(let i=0;i<bullets.length;i++){
+      const b=bullets[i];
+      alpha[i]=b.kind!=='hostile'||b.r>=14||(b.x-me.x)**2+(b.y-me.y)**2<=(180+b.r)**2?1:cache.base[i];
+    }
+    cache.viewer=me.id;cache.x=me.x;cache.y=me.y;cache.alpha=alpha;
+    return alpha;
+  }
   function teacherPhaseCue(e,boss,s,hz,accent){
     const phase=Math.min(4,Math.max(1,boss?.phase||1));
     // Phase pips are not tied to HP estimates or a private client clock.
@@ -1140,10 +1184,16 @@ const Scene = (() => {
       sprite(agentArt(kind),x,y,31,null,1,0);
     }
     let localHostile=0;
-    for(const b of s.bullets){
+    const bulletStyles=projectileCrowd(s,me);
+    for(let i=0;i<s.bullets.length;i++){
+      const b=s.bullets[i];
       if(b.kind==='hostile'){
         if(!dense&&localHostile<12&&(b.x-me.x)**2+(b.y-me.y)**2<90**2)localHostile++;
-        sprite('disc',b.x,b.y,b.r*2,'#ff365a');sprite('ring',b.x,b.y,b.r*2.6,'#fff0ee');
+        const halo=bulletStyles?.[i]??1;
+        // White outer glints are the main source of stacked glare; retain
+        // a strong red core plus the same visible edge for each shot.
+        const body=halo===1?1:.82+.18*halo;
+        sprite('disc',b.x,b.y,b.r*2,'#ff365a',body);sprite('ring',b.x,b.y,b.r*2.6,'#fff0ee',halo);
       }else if(b.kind==='shard'||b.kind==='drone'){
         const ink=b.kind==='shard'?'#ffc894':'#77ddff';
         segment(b.x,b.y,b.x-b.vx/65,b.y-b.vy/65,3,ink);

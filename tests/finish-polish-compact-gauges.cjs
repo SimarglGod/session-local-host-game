@@ -82,6 +82,6 @@ const colors=['#fa6469','#5c9aff','#c490fe','#f8db62','#ff934b','#ff88be','#52db
   // Controlled checks on actual inputs and captured UI numbers. Pixel
   // evidence is saved separately, don't duplicate its base64 in the report.
   fs.writeFileSync(path.join(out,'layout-witness.json'),JSON.stringify(rows.map(({png,...r})=>r),null,2)+'\n');
-  console.log('PASS actual eight-class compact gauges and wide pixel equality',rows.length);
+  console.log('PASS actual eight-class compact gauges'+(variants.length===2?' and wide pixel equality':''),rows.length);
  }finally{await browser.close();}
 })().catch(err=>{console.error(err);process.exitCode=1;});

@@ -432,7 +432,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           cargo test --manifest-path server-v2/Cargo.toml --release --locked --target x86_64-pc-windows-msvc --lib postgres_elephant_retains_deliberate_siege
       - name: Capture real mixed eight-class battlefield
-        if: contains(github.event.head_commit.message, '[mixed-combat]') || contains(github.event.head_commit.message, '[compact-hud]')
+        if: contains(github.event.head_commit.message, '[mixed-combat]') || contains(github.event.head_commit.message, '[compact-hud]') || contains(github.event.head_commit.message, '[projectile-contrast]')
         env:
           SESSION_CAPTURE_COMBAT_FRAME: '1'
           SESSION_MIX_WAVE: '35'
@@ -504,6 +504,11 @@ jobs:
           node tests/finish-patcher-magazines.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node tests/finish-reserve-hud.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+      - name: Verify every hostile projectile stays visible at its exact radius
+        if: ${{ !cancelled() && steps.tail_package.outcome == 'success' && contains(github.event.head_commit.message, '[projectile-contrast]') }}
+        run: |
+          $env:SESSION_MIXED_COMBAT = (Resolve-Path tests/_browser/finish-rust/beta5-mixed-combat-wave35.json).Path
+          node tests/finish-polish-projectile-contrast.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - name: Verify actual debrief, final host log and report
         if: ${{ !cancelled() && steps.tail_package.outcome == 'success' && contains(github.event.head_commit.message, '[debrief]') }}
         env:
@@ -531,6 +536,7 @@ jobs:
             tests/_browser/polish-audio/
             tests/_browser/polish-mixed-visual/
             tests/_browser/polish-minimap/
+            tests/_browser/polish-projectile-contrast/
             tests/_browser/polish-compact-gauges/
             tests/_browser/beta3-eight-hud/
             tests/_browser/beta4-hud/

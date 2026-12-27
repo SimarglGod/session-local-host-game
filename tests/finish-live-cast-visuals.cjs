@@ -29,8 +29,24 @@ const exe=resolve(process.argv[2]),cwd=process.argv[3]||process.cwd();
         await page.locator('.slot').nth(classIndex).click();
         await page.click('#ready');
         await page.waitForFunction(()=>me.ready);
+        if(mode==='sandbox')await page.evaluate(()=>{
+          // This is a visual grant fixture. The actual ordinary sandbox
+          // can destroy an agent while Windows software rendering stalls
+          // a sequence of UI clicks. Enter the supported empty scenario
+          // on the first running receipt before waiting on a renderer.
+          window.legendFixture=null;
+          const previous=update;
+          update=function(next){
+            previous(next);
+            if(!legendFixture&&next.phase==='practice'&&next.mode==='sandbox'&&me?.id===next.host){
+              legendFixture={from:next.session,tick:next.tick};
+              command('scenario',{case:{map:'complex',enemy:'reptiloid',count:0,wave:1,difficulty:0,seed:211,stationary:true}});
+            }
+          };
+        });
         await page.click('#start');
-        await page.waitForFunction(()=>state?.phase==='practice'&&G.render.mode==='webgl2'&&lastFrame>0,null,{timeout:15000});
+        await page.waitForFunction(sandbox=>state?.phase==='practice'&&G.render.mode==='webgl2'&&lastFrame>0&&
+          (!sandbox||legendFixture&&state.session===legendFixture.from+1&&state.enemies.length===0),mode==='sandbox',{timeout:30000,polling:25});
         assert.ok(await page.evaluate(({width,height})=>!replay&&document.elementFromPoint(Math.round(width*.776),Math.round(height/2))===G.render.canvas,viewport));
         await page.evaluate(()=>{
           // Real input must produce the actual authoritative packet. Store
@@ -38,7 +54,12 @@ const exe=resolve(process.argv[2]),cwd=process.argv[3]||process.cwd();
           // then use exactly the shipped renderer on those unchanged bytes.
           // Short casts retain their real 27-tick lifetime.
           const r=G.render,original=r.spr,sector=r.sector,paint=Scene.paint,A=G.atlas;
-          window.liveCapture={enabled:false,frames:{},packets:{},firstSweep:null};
+          window.liveCapture={enabled:false,frames:{},packets:{},firstSweep:null,grant:null};
+          const originalCommand=command;
+          command=function(op,extra={}){
+            if(op==='grant'&&extra.talent==='orchestrator.boss.010'&&extra.player===me.id)liveCapture.grant={tick:state.tick,session:state.session,player:me.id,talent:extra.talent};
+            return originalCommand(op,extra);
+          };
           let drawing=null;
           const previous=update;
           update=function(next){
@@ -63,7 +84,7 @@ const exe=resolve(process.argv[2]),cwd=process.argv[3]||process.cwd();
             if(liveCapture.agentAfter!==undefined&&tick>=liveCapture.agentAfter){
               const units=next.field.units.filter(u=>!u.turret&&u.owner===me.id);
               if(units.some(u=>!u.agent_kind)&&units.some(u=>u.agent_kind===5))take('orchestrator-scaled-agent',{units});
-              if(units.some(u=>!u.agent_kind)&&units.some(u=>u.agent_kind===1))take('orchestrator-super-agent',{units});
+              if(liveCapture.grant?.session===next.session&&units.some(u=>!u.agent_kind)&&units.some(u=>u.agent_kind===1))take('orchestrator-super-agent',{units,grant:liveCapture.grant});
             }
           };
           r.sector=function(x,y,radius,angle,arc,color,alpha){
@@ -110,6 +131,7 @@ const exe=resolve(process.argv[2]),cwd=process.argv[3]||process.cwd();
           rows.push({name,...frame});
         }
       }catch(err){
+        try{const failure=await page.evaluate(()=>({session:state?.session,tick:state?.tick,phase:state?.phase,me:me?.id,units:state?.field.units,grant:window.liveCapture?.grant,packetKeys:Object.keys(window.liveCapture?.packets||{})}));fs.writeFileSync(join(out,mode+'-'+classIndex+'-failure.json'),JSON.stringify(failure,null,2)+'\n');console.error('authoritative cast diagnostic',JSON.stringify(failure));}catch{}
         if(errors.length)throw new Error('live page errors: '+errors.join('; '),{cause:err});
         throw err;
       }finally{await page.close();server.kill();}
@@ -179,15 +201,18 @@ const exe=resolve(process.argv[2]),cwd=process.argv[3]||process.cwd();
       await page.waitForFunction(()=>state.field.units.some(u=>!u.turret&&!u.agent_kind),null,{polling:25});
       await page.keyboard.press('F2');
       await page.selectOption('#talent','orchestrator.boss.010');
+      // Arm the receipt BEFORE the physical Give click; no delayed IPC
+      // between the actual grant and observing its first live packet.
+      await page.evaluate(()=>{liveCapture.agentAfter=state.tick;});
       await page.click('#give');
-      await page.waitForFunction(()=>state.field.units.some(u=>u.agent_kind===1),null,{polling:25});
-      await page.keyboard.press('F2');
-      const tick=await page.evaluate(()=>state.tick);
-      await page.evaluate(tick=>liveCapture.agentAfter=tick+24,tick);
       await wait(page,'orchestrator-super-agent');
+      await page.keyboard.press('F2');
       const f=await page.evaluate(()=>liveCapture.frames['orchestrator-super-agent']);
-      const u=f.actual.units.find(u=>u.agent_kind===1);
+      const u=f.actual.units.find(u=>u.agent_kind===1),regular=f.actual.units.find(u=>!u.agent_kind);
+      assert.equal(f.actual.grant.talent,'orchestrator.boss.010');assert.equal(f.actual.grant.session,f.session);
+      assert.ok(f.tick>=f.actual.grant.tick);
       assert.equal(f.painted.agents.find(v=>v.id===u.id).key,'superAgent');
+      assert.equal(f.painted.agents.find(v=>v.id===regular.id).key,'agent');
     });
     assert.equal(rows.filter(r=>r.mode==='campaign').length,4);
     assert.ok(rows.some(r=>r.name==='orchestrator-super-agent'&&r.mode==='sandbox'));
