@@ -16,7 +16,7 @@ fs.mkdirSync(out,{recursive:true});
     const url=(await once(server.stdout,'data'))[0].toString().trim().split(' ').pop();
     browser=await chromium.launch({executablePath:process.env.SESSION_CHROMIUM,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
     const page=await browser.newPage({viewport:{width:1366,height:768}});
-    const staticFiles=['/v2/','/v2/client.js','/v2/scene.js','/v2/hud.js','/v2/pacing.js','/v2/style.css','/js/atlas.js','/js/render.js','/assets/sprites.json'];
+    const staticFiles=['/v2/','/v2/client.js','/v2/scene.js','/v2/hud.js','/v2/progression.js','/v2/pacing.js','/v2/style.css','/js/atlas.js','/js/render.js','/assets/sprites.json'];
     const replies=[];
     const errors=[];
     page.on('pageerror',err=>errors.push(err.message));
@@ -26,7 +26,7 @@ fs.mkdirSync(out,{recursive:true});
     });
     for(let i=0;i<2;i++){
       const before=replies.length;
-      await page.goto(url+'?v=b5');
+      await page.goto(url+'?v=b5ui');
       await page.waitForFunction(()=>config?.build==='2.1.3 • Бета 5'&&document.getElementById('buildBadge')?.textContent==='2.1.3 Б5'&&document.querySelector('.slot'));
       const actual=replies.slice(before);
       for(const path of staticFiles){
@@ -34,7 +34,7 @@ fs.mkdirSync(out,{recursive:true});
         assert.ok(row,JSON.stringify({path,actual}));
         assert.equal(row.status,200);
         assert.equal(row.cache,'no-store');
-        if(path.endsWith('.js')||path.endsWith('.css'))assert.equal(row.query,'?v=b5');
+        if(path.endsWith('.js')||path.endsWith('.css'))assert.equal(row.query,'?v=b5ui');
       }
     }
     assert.deepEqual(errors,[]);

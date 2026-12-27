@@ -86,6 +86,8 @@ jobs:
         id: package_ready
       - run: ./tests/check-lan-launch.ps1 -PackageRoot 'Проверка сборки'
         if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
+      - run: node tests/finish-beta5-ui.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+        if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
       - run: node tests/finish-build-fresh.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
         if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
       - run: node tests/finish-beta4-lan-telemetry.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'

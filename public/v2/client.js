@@ -20,6 +20,7 @@ function reconnect(socket,delay){
 const keys=new Set();
 const activePhase=s=>!!s&&['practice','shop','countdown','reward','vote'].includes(s.phase);
 let cursorPixels=0;
+const specialties=['Огонь очередями','Самонаведение','Урон аурой','Вызов агентов','Лазер','Постройки','Ударные волны','Лечение'];
 const guide=[
   ['Огонь очередями','Антиспам','Рывок','R перезаряжает магазин'],
   ['Самонаведение','Круговой залп','Скачок','Каждая из трёх ракет восстанавливается отдельно'],
@@ -149,7 +150,8 @@ async function setup(packet,socket=null){
     const button=document.createElement('button');
     button.className='slot';
     button.style.setProperty('--ink',Scene.colors[i]);
-    button.innerHTML='<img alt=""><strong></strong><span></span>';
+    button.innerHTML='<img alt=""><strong></strong><span class="specialty"></span><span></span>';
+    button.querySelector('.specialty').textContent=specialties[i];
     button.firstChild.src='/'+manifest['pl_'+key];
     button.querySelector('strong').textContent=Scene.names[i];
     button.onclick=()=>command('select',{class:key});
@@ -157,8 +159,23 @@ async function setup(packet,socket=null){
   }));
   if(state?.phase==='lobby') lobby();
 }
+let rosterKey='';
 function lobby(){
-  $('guide').textContent=describe(me.class);
+  const help=$('guide'),description=describe(me.class);
+  if(help.dataset.description!==description){
+    help.dataset.description=description;
+    help.style.setProperty('--ink',Scene.colors[me.class]||'var(--amber)');
+    if(me.class==null)help.textContent=description;
+    else{
+      const keys=document.createElement('span');
+      keys.className='skills';
+      for(const [i,name] of ['ЛКМ','ПКМ','Shift'].entries()){
+        const skill=document.createElement('span'),key=document.createElement('kbd');
+        key.textContent=name;skill.append(key,' '+guide[me.class][i]);keys.append(skill);
+      }
+      help.replaceChildren(keys,description.split('\n')[1]);
+    }
+  }
   $('mapChoice').value=state.map_id;
   $('modeChoice').value=state.mode;
   $('modeChoice').disabled=$('mapChoice').disabled=state.host!==me.id;
@@ -178,21 +195,38 @@ function lobby(){
     btn.setAttribute('aria-pressed',String(me.class===i));
     btn.lastChild.textContent=btn.disabled?'Занято':config.hp[i]+' HP';
   });
-  $('roster').replaceChildren(...state.players.map(p=>{
-    const row=document.createElement('div');
-    row.className='person';
-    row.innerHTML='<b></b><span></span>';
-    row.firstChild.textContent=(p.id===me.id?'Вы':('№'+p.id))+' · '+(Scene.names[p.class]||'Без класса');
-    row.firstChild.style.color=Scene.colors[p.class]||'inherit';
-    row.lastChild.textContent=!p.online?'Нет связи':p.ready?'Готов':'Выбор';
-    row.lastChild.className=p.ready?'ok':'';
-    return row;
-  }));
+  const host=me.id===state.host,ready=state.players.filter(p=>p.online&&p.ready).length;
+  const offline=state.players.filter(p=>!p.online).length,all=ready===state.players.length;
+  $('settings-title').textContent=host?'Параметры игры':'Настройки меняет хост';
+  $('ready-count').textContent='Готовы '+ready+' из '+state.players.length;
+  const note=me.class==null?'Выберите свободный класс':!me.ready?'Подтвердите готовность':
+    offline?'Нет связи с игроками · '+offline:!all?'Ждём игроков · '+(state.players.length-ready):
+    host?'Вся команда готова':'Ждём запуска от хоста';
+  if($('ready-note').textContent!==note)$('ready-note').textContent=note;
+  const roster=$('roster'),slots=$('classes').children;
+  const key=JSON.stringify([me.id,slots.length,state.players.map(p=>[p.id,p.class,p.online,p.ready])]);
+  if(key!==rosterKey){
+    rosterKey=key;
+    roster.replaceChildren(...state.players.map(p=>{
+      const row=document.createElement('div');
+      row.className='person';
+      row.innerHTML='<b></b><span></span>';
+      row.firstChild.textContent=(p.id===me.id?'Вы':('№'+p.id))+' · '+(Scene.names[p.class]||'Без класса');
+      row.firstChild.style.color=Scene.colors[p.class]||'inherit';
+      row.lastChild.textContent=!p.online?'Нет связи':p.ready?'Готов':'Выбор';
+      row.lastChild.className=p.online&&p.ready?'ok':'';
+      const icon=slots[p.class]?.firstChild;
+      if(icon)row.prepend(icon.cloneNode());
+      return row;
+    }));
+  }
   $('release').disabled=me.class===null;
   $('ready').disabled=me.class===null;
   $('ready').textContent=me.ready?'Отменить готовность':'Я готов';
-  $('start').hidden=state.host!==me.id;
-  $('start').disabled=!state.players.every(p=>p.online && p.ready);
+  $('ready').classList.toggle('primary',!me.ready&&me.class!=null);
+  $('start').hidden=!host;
+  $('start').disabled=!all;
+  $('start').classList.toggle('primary',all);
 }
 function update(next){
   const applyAt=performance.now();

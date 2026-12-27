@@ -75,6 +75,30 @@ const [cfg,fixture]=JSON.parse(fs.readFileSync(path.join(root,'public/v2/replay.
       results.push({...r,projectTray});
       if(width!==1280)await captureReplay(page,path.join(out,'layout-'+width+'.png'));
     }
+    // HP always owns its full capacity. Damage must not move the start of the shield.
+    for(const [hp,shield] of [[100,0],[70,100],[20,100],[20,400],[0,400],[90,0]]){
+      const samples=await page.evaluate(([hp,shield])=>{
+        me.hp=hp;me.protection.shield=shield;
+        BattleHUD.paint(state,config,me);
+        return ['#player','#team .player-health','#developer .developer-health','.boss-health'].map(selector=>{
+          const row=document.querySelector(selector);
+          const hp=row.querySelector('.hp-track,.boss-track'),shield=row.querySelector('.shield-track');
+          const size=el=>el.getBoundingClientRect();
+          return {selector,hp:size(hp).width,remaining:size(hp.firstElementChild).width,
+            shield:size(shield.firstElementChild).width,bar:size(row.querySelector('.vital-track')).width,
+            seam:size(shield).left-size(hp).right,dy:size(shield).top-size(hp).top};
+        });
+      },[hp,shield]);
+      if(hp===20&&shield===400)await page.locator('#player').screenshot({path:path.join(out,'shield-400.png')});
+      for(const [i,s] of samples.entries()){
+        const [current,max,extra]=[[hp,100,shield],[hp,100,shield],[438,700,122],[94,100,20]][i];
+        const unit=s.bar/(max+extra);
+        assert.ok(s.bar>0&&Math.abs(s.seam)<.5&&Math.abs(s.dy)<.5,JSON.stringify(s));
+        assert.ok(Math.abs(s.hp-max*unit)<.5&&Math.abs(s.remaining-current*unit)<.5&&
+          Math.abs(s.shield-extra*unit)<.5,JSON.stringify(s));
+      }
+    }
+    await page.evaluate(()=>{me.hp=95;me.protection.shield=12;BattleHUD.paint(state,config,me);});
     assert.equal(await page.locator('#developer .developer-health').count(),2);
     assert.equal(await page.locator('#team .player-health').count(),8);
     assert.equal(await page.locator('#player .hp-track').getAttribute('aria-valuenow'),'95');
@@ -117,6 +141,6 @@ const [cfg,fixture]=JSON.parse(fs.readFileSync(path.join(root,'public/v2/replay.
     assert.ok(await page.locator('#reward-button').isVisible());
     assert.deepEqual(errors,[]);
     fs.writeFileSync(path.join(out,'layout.json'),JSON.stringify(results,null,2)+'\n');
-    console.log('PASS 8 player health rows, separate bars, two summon classes, 4 layouts (including 960×620), multi-boss phase and project notices, scrollable Tab during shop, persistent locked drawers');
+    console.log('PASS 8 player health rows, proportional HP + shield segments, two summon classes, 4 layouts (including 960×620), multi-boss phase and project notices, scrollable Tab during shop, persistent locked drawers');
   }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

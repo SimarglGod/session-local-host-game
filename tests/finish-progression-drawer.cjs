@@ -42,6 +42,23 @@ const root=path.resolve(__dirname,'..');
     const box=await page.locator('#break').boundingBox();
     assert.ok(box.width>=360&&box.width<=430&&box.height<=768*.65);
     assert.ok(await page.locator('[data-price="150"]').isDisabled());
+    assert.equal(await page.textContent('#buy-150'),'Ждёт награда');
+    await page.evaluate(()=>{window.savedOffer=me.offer;me.offer=null;drawProgression();});
+    assert.equal(await page.textContent('#buy-150'),'Купить');
+    assert.equal(await page.textContent('#buy-500'),'Не хватает 350 ₽');
+    await page.selectOption('#focus','attack');
+    await page.evaluate(()=>{me.wallet=375;drawProgression();});
+    assert.equal(await page.textContent('#buy-500'),'Не хватает 125 ₽');
+    assert.equal(await page.inputValue('#focus'),'attack');
+    await page.evaluate(()=>{me.wallet=150;me.offer=savedOffer;drawProgression();});
+    await page.setViewportSize({width:390,height:720});
+    await page.evaluate(()=>{$('break').scrollTop=$('break').scrollHeight;});
+    assert.ok(await page.evaluate(()=>{
+      const panel=$('break'),seconds=$('seconds').getBoundingClientRect();
+      return panel.scrollTop>0&&seconds.top>=panel.getBoundingClientRect().top&&
+        seconds.bottom<=panel.getBoundingClientRect().bottom&&panel.scrollWidth<=panel.clientWidth+1;
+    }),'the shop countdown stays readable after scrolling');
+    await page.setViewportSize({width:1366,height:768});
     await page.keyboard.press('KeyC');
     await page.waitForSelector('#break[data-page=reward]');
     assert.equal(await page.locator('#decisions button').count(),3);
@@ -81,6 +98,14 @@ const root=path.resolve(__dirname,'..');
     });
     await page.waitForSelector('#break[data-page=reward]');
     assert.equal(await page.locator('#decisions button').count(),5);
+    await page.evaluate(()=>{config.playable[0].rarity='L';config.playable[0].name='Легендарный талант';lastDesk='';drawProgression();});
+    for(const width of [390,700,760,960]){
+      await page.setViewportSize({width,height:720});
+      const size=await page.evaluate(()=>({main:document.querySelector('.choice-main').clientWidth,
+        extra:$('break').scrollWidth-$('break').clientWidth}));
+      assert.ok(size.main>=90&&size.extra<=1,JSON.stringify({width,size}));
+    }
+    await page.setViewportSize({width:1366,height:768});
     await page.keyboard.press('Escape');
     await page.waitForSelector('#break',{state:'hidden'});
     // Paid offers never disappear when the purchase window closes.

@@ -79,7 +79,7 @@ function drawProgression(){
     if(button.getAttribute('aria-expanded')!==expanded)button.setAttribute('aria-expanded',expanded);
   }
   const short=$('progress-short');
-  short.hidden=!['shop','countdown'].includes(phase);
+  short.hidden=!['shop','countdown'].includes(phase)||(canShop&&deskPage==='shop');
   label(short,(phase==='countdown'?'Волна '+(wave+1)+' · ':'Перерыв · ')+Math.ceil(run.left/config.hz)+' с');
   panel.hidden=!deskPage;
   if(panel.hidden){lastDesk='';return;}
@@ -110,6 +110,8 @@ function drawProgression(){
       b.disabled=blocked||cost>me.wallet;
       b.title=!canShop?'Покупки доступны только в перерыве':offer?'Сначала выберите награду':
         me.confirmed?'Вы уже готовы к бою':cost>me.wallet?'Не хватает '+(cost-me.wallet)+' ₽':'Купить пакет';
+      label(b.querySelector('.buy-state'),!canShop?'В перерыве':offer?'Ждёт награда':
+        me.confirmed?'Вы готовы':cost>me.wallet?b.title:'Купить');
     }
     if($('focus'))$('focus').disabled=blocked;
     if($('to'))$('to').disabled=blocked;
@@ -126,7 +128,7 @@ function drawProgression(){
   const decisions=$('decisions'),actions=$('actions'),scroll=previousPage===deskPage?panel.scrollTop:0;
   const focus=$('focus')?.value||'any',amount=$('amount')?.value||'50',to=$('to')?.value;
   const openDetails=new Set(Array.from(decisions.querySelectorAll('details[open]'),el=>el.dataset.choice));
-  decisions.replaceChildren();actions.replaceChildren();actions.classList.remove('shop-actions');
+  decisions.replaceChildren();$('shop-focus').replaceChildren();actions.replaceChildren();actions.classList.remove('shop-actions');
   requestAnimationFrame(()=>{if(key===lastDesk)panel.scrollTop=scroll;});
   const title=(head,body)=>{$('breakTitle').textContent=head;$('subtitle').textContent=body;};
   const node=(type,label)=>{const n=document.createElement(type);n.textContent=label;return n};
@@ -187,7 +189,7 @@ function drawProgression(){
     const {id,choices}=offer;
     const source=offer.source||(phase==='shop'?'shop':wave%4===0?'boss':'wave');
     panel.classList.toggle('legend-mode',source==='boss');
-    title(source==='shop'?'Куплено':source==='boss'?'Легендарный талант':'Улучшение',
+    title(source==='shop'?'Куплено':source==='boss'?'Легендарный талант':'Выберите талант',
       Comms.hints('1–5 — выбрать · C — свернуть.')+(source==='shop'?' Купленный выбор сохранится до вашего решения.':'')+(offer.queued?' В очереди ещё '+offer.queued+'.':'')+' ⓘ — описание.');
     const labels={C:'Обычный',U:'Необычный',R:'Редкий',E:'Эпический',L:'Легендарный'};
     for(const [index,key] of choices.entries()){
@@ -196,6 +198,9 @@ function drawProgression(){
       const scope=data.scope==='common'?'Общий':Scene.names[me.class];
       const b=card(data,labels[data.rarity]+' · '+scope,'ур. '+level+' → '+(level+1),()=>command('choose',{offer:id,talent:key}),index+1);
       b.dataset.talent=key;
+      const rarity=node('span',labels[data.rarity]);rarity.className='rarity';
+      b.querySelector('.choice-foot').prepend(rarity);
+      b.querySelector('small').textContent=scope;
       b.title=[source==='shop'?'Магазин':source==='boss'?'Преподаватель':'Волна',key].join(' · ')+'\n'+b.title;
       const rows=offer.preview?.[key];
       if(rows?.length){
@@ -232,17 +237,19 @@ function drawProgression(){
     }
   }else if(deskPage==='shop'){
     const discount=run.projects.includes(10);
-    title('Магазин',(canShop?'Выберите пакет. Покупки только в перерыве.':'Просмотр ассортимента. Покупки откроются в межволновой перерыв.')+(discount?' Скидка 10%.':'')+(canShop&&me.confirmed?' Вы готовы.':''));
+    title('Магазин',(canShop?'':'Покупки откроются в перерыве. ')+(discount?'Скидка 10%.':'')+(canShop&&me.confirmed?' Вы готовы.':''));
     $('actions').classList.add('shop-actions');
     const selector=node('select','');selector.id='focus';selector.setAttribute('aria-label','Фокус магазина');
     for(const [k,v] of Object.entries({any:'Без фокуса',attack:'Атака',defense:'Защита',special:'Специализация'}))selector.add(new Option(v,k));
     selector.value=focus;
-    const label=node('label','Направление');label.append(selector);actions.append(label);
+    const label=node('label','Направление');label.append(selector);$('shop-focus').append(label);
     [150,300,500].forEach((price,i)=>{
       const cost=discount?price*9/10:price;
       const data={name:['Базовый','Продвинутый','Высший'][i],rarity:['U','R','E'][i],effect:['От обычных до редких','От необычных до эпических','Только редкие и эпические'][i]};
       const b=card(data,'',cost+' ₽',()=>command('buy',{price,wave,focus:selector.value,tx:me.last_tx+1}));
-      b.title+=offer?' · Сначала выберите награду':cost>me.wallet?' · Не хватает '+(cost-me.wallet)+' ₽':' · Купить';
+      const action=node('span','');action.className='buy-state';action.id='buy-'+price;
+      b.querySelector('.choice-foot').append(action);
+      b.setAttribute('aria-describedby',action.id);
       b.setAttribute('aria-label',data.name+' · '+cost+' ₽');
       b.dataset.price=price;b.dataset.cost=cost;
     });
