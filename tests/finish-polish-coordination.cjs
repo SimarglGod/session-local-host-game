@@ -8,19 +8,28 @@ const fs=require('node:fs'),path=require('node:path');
 const out=process.env.SESSION_QA_OUTPUT||'tests/_browser/polish-coordination';
 fs.mkdirSync(out,{recursive:true});
 const viewport={width:1366,height:768};
+const cpuRate=Number(process.env.SESSION_COORDINATION_CPU_RATE||1);
+assert.ok(Number.isFinite(cpuRate)&&cpuRate>=1&&cpuRate<=8);
 const sandboxFunctional=process.env.SESSION_COORDINATION_SANDBOX==='1';
 (async()=>{
-  const server=spawn(path.resolve(process.argv[2]),['127.0.0.1:0'],{cwd:process.argv[3]||process.cwd(),windowsHide:true});
-  const url=(await once(server.stdout,'data'))[0].toString().trim().split(' ').pop();let browser,guestBrowser;
+  const logDir=fs.mkdtempSync(path.join(path.resolve(out),'authority-'));
+  const server=spawn(path.resolve(process.argv[2]),['127.0.0.1:0'],{cwd:process.argv[3]||process.cwd(),windowsHide:true,env:{...process.env,SESSION_TELEMETRY_DIR:logDir,SESSION_TRACE_COORDINATION:'1'}});
+  const url=(await once(server.stdout,'data'))[0].toString().trim().split(' ').pop();let browser,guestBrowser,host,guest;
+  const errors=[],sockets=[],serverStderr=[],transport={};
+  server.stderr.on('data',data=>{serverStderr.push(data.toString());if(serverStderr.length>200)serverStderr.shift();});
   try{
     const launch={executablePath:process.env.SESSION_CHROMIUM,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-background-timer-throttling','--disable-renderer-backgrounding']};
     browser=await chromium.launch(launch);
     guestBrowser=await chromium.launch(launch);
-    const host=await browser.newPage({viewport}),guest=await guestBrowser.newPage({viewport});
+    host=await browser.newPage({viewport});guest=await guestBrowser.newPage({viewport});
     // This is an input/network proof on a software-rendered runner, not a
     // High/60 FPS benchmark. Use the actual supported low/20 FPS profile
     // for both live peer tabs to avoid starving their WebSocket callbacks.
-    const errors=[],sockets=[],receipts=new Map([[host,[]],[guest,[]]]);
+    const receipts=new Map([[host,[]],[guest,[]]]);
+    if(cpuRate>1)for(const p of [host,guest]){
+      const cdp=await p.context().newCDPSession(p);
+      await cdp.send('Emulation.setCPUThrottlingRate',{rate:cpuRate});
+    }
     for(const p of [host,guest]){
       // Only a new authoritative mark, actual compound input receipt,
       // help message or expiry crosses this observation binding. Node
@@ -31,7 +40,18 @@ const sandboxFunctional=process.env.SESSION_COORDINATION_SANDBOX==='1';
       p.on('pageerror',e=>errors.push(e.message));
       const peer=p===host?'host':'guest';
       p.on('console',m=>{if(m.type()==='warning'&&/^Snapshot (decoding failed|base mismatch)/.test(m.text()))sockets.push({peer,event:m.text().split(' ').slice(0,3).join(' ')});});
-      p.on('websocket',socket=>{sockets.push({peer,event:'open'});socket.on('close',()=>sockets.push({peer,event:'close'}));socket.on('socketerror',()=>sockets.push({peer,event:'error'}));});
+      p.on('websocket',socket=>{
+        sockets.push({peer,event:'open'});
+        const trace=transport[peer]={sent:0,received:0,lastReceived:null,pings:[]};
+        socket.on('framesent',({payload})=>{
+          trace.sent++;const data=Buffer.isBuffer(payload)?payload.toString('utf8'):payload;
+          if(data.includes('\"op\":\"ping\"')){
+            try{const msg=JSON.parse(data);trace.pings.push({session:msg.session,point:msg.command.point,at:Date.now()});}catch{}
+          }
+        });
+        socket.on('framereceived',({payload})=>{trace.received++;trace.lastReceived={at:Date.now(),size:payload.length};});
+        socket.on('close',()=>sockets.push({peer,event:'close'}));socket.on('socketerror',()=>sockets.push({peer,event:'error'}));
+      });
       await p.addInitScript(()=>{if(location.protocol==='http:'){
         localStorage.setItem('v2.quality','low');localStorage.setItem('v2.sceneScale','0.7');localStorage.setItem('v2.fpsLimit','20');
       }});
@@ -85,7 +105,16 @@ const sandboxFunctional=process.env.SESSION_COORDINATION_SANDBOX==='1';
     // Capture authoritative arrivals in update(), not a transient render
     // frame. SwiftShader/Windows can go seconds between rAF callbacks.
     for(const page of [host,guest])await page.evaluate(()=>{
-      window.pingWitness={marks:[],frames:[],messages:[],inputs:[],sent:[],received:[],expired:[],activeInputs:[],saved:null,compound:null};
+      window.pingWitness={marks:[],frames:[],messages:[],inputs:[],sent:[],received:[],expired:[],activeInputs:[],packetErrors:[],rawPacketCount:0,rawLast:null,saved:null,compound:null};
+      const originalDecode=decodeSnapshot;decodeSnapshot=function(data,decoder){
+        const packet=originalDecode(data,decoder);
+        if(packet.op==='error')pingWitness.packetErrors.push({code:packet.code,tick:state?.tick,at:performance.now()});
+        if(packet.op==='full'||packet.op==='delta'){
+          pingWitness.rawPacketCount++;
+          pingWitness.rawLast={op:packet.op,tick:packet.tick,snapshot_id:packet.snapshot_id,base_id:packet.base_id,at:performance.now()};
+        }
+        return packet;
+      };
       const emit=(kind,fields)=>{
         const row={kind,...fields};
         qaCoordinationReceipt(row).catch(()=>{});
@@ -255,7 +284,18 @@ const sandboxFunctional=process.env.SESSION_COORDINATION_SANDBOX==='1';
         fs.writeFileSync(path.join(out,name+'-two-markers-received.png'),Buffer.from(png.split(',')[1],'base64'));
       }
     }
-    fs.writeFileSync(path.join(out,'coordination.json'),JSON.stringify({intro:{plan:intro.plan,remaining:intro.remaining,reserve:intro.reserve,tick:intro.tick},middle:p1,guest:g1,replacement,concurrent,sent,migration:'old G movement preserved, T assigned mark',softwareProfile:'Canvas2D low/70%/20 FPS',mode:sandboxFunctional?'actual empty F2 sandbox':'actual campaign',chatHelp:true,expires:true,actualInput:true,sockets},null,2)+'\n');
+    fs.writeFileSync(path.join(out,'coordination.json'),JSON.stringify({intro:{plan:intro.plan,remaining:intro.remaining,reserve:intro.reserve,tick:intro.tick},middle:p1,guest:g1,replacement,concurrent,sent,migration:'old G movement preserved, T assigned mark',softwareProfile:'Canvas2D low/70%/20 FPS',mode:sandboxFunctional?'actual empty F2 sandbox':'actual campaign',cpuRate,chatHelp:true,expires:true,actualInput:true,sockets,transport,serverStderr},null,2)+'\n');
     console.log('PASS '+(sandboxFunctional?'actual empty F2 sandbox and Tab':'actual campaign intel and all profile hints')+', two peers, middle mouse/map/G while moving and firing, old binding migration, H help, replacement and expiry');
+  }catch(error){
+    const inspect=async(p)=>{
+      if(!p||p.isClosed())return null;
+      let timer;
+      try{return await Promise.race([p.evaluate(()=>({tick:state?.tick,session:state?.session,phase:state?.phase,me:{id:me?.id,x:me?.x,y:me?.y,hp:me?.hp,ammo:me?.ammo,ack:me?.ack},
+        visible:!document.hidden,focused:document.hasFocus(),ws:ws?.readyState,buffered:ws?.bufferedAmount,now:performance.now(),lastFrame,keys:[...keys],fire,
+        stats:historySeconds.slice(-15),witness:window.pingWitness??null})),new Promise(resolve=>{timer=setTimeout(()=>resolve({error:'browser diagnostic timeout'}),5000);})]);}
+      catch(e){return {error:String(e)};}finally{clearTimeout(timer);}
+    };
+    fs.writeFileSync(path.join(out,'coordination-failure.json'),JSON.stringify({error:String(error),cpuRate,errors,sockets,serverStderr,transport,host:await inspect(host),guest:await inspect(guest)},null,2)+'\n');
+    throw error;
   }finally{await guestBrowser?.close();await browser?.close();server.kill();}
 })().catch(e=>{console.error(e);process.exitCode=1});

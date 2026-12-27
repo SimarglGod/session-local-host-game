@@ -68,6 +68,12 @@ jobs:
       - run: cargo test --manifest-path server-v2/Cargo.toml --release --locked --target x86_64-pc-windows-msvc --lib paired_talent_probe -- --ignored --nocapture
         env:
           SESSION_PAIRED_REPORT: ../paired-talents.json
+      - name: Capture actual mixed eight-class wave 35 for renderer regressions
+        env:
+          SESSION_CAPTURE_COMBAT_FRAME: '1'
+          SESSION_MIX_WAVE: '35'
+          FINISH_EVIDENCE: ${{ github.workspace }}/tests/_browser/finish-rust
+        run: cargo test --manifest-path server-v2/Cargo.toml --release --locked --target x86_64-pc-windows-msvc --lib beta4_mixed_live_roster_stress -- --ignored --nocapture
       - run: cargo build --manifest-path server-v2/Cargo.toml --release --locked --target x86_64-pc-windows-msvc
       - run: python tools/package_v2.py target/x86_64-pc-windows-msvc/release/session-server.exe Session-v2-win64.zip
       - name: Hash the Windows candidate before browser tests
@@ -116,6 +122,26 @@ jobs:
         if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
         env:
           SESSION_RISK_WITNESS: ${{ github.workspace }}/tests/_browser/finish-rust/objective-risk-elephant.json
+      - name: Verify exact geometry and minimap reuse in actual dense combat
+        if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
+        env:
+          SESSION_MINIMAP_ITERATIONS: '3'
+          SESSION_COMPARE_DANGER: '1'
+          SESSION_MIXED_COMBAT: ${{ github.workspace }}/tests/_browser/finish-rust/beta5-mixed-combat-wave35.json
+        run: |
+          node tests/finish-polish-mixed-visual.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node tests/finish-polish-minimap.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+      - name: Verify every hostile projectile in both actual renderers
+        if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
+        env:
+          SESSION_MIXED_COMBAT: ${{ github.workspace }}/tests/_browser/finish-rust/beta5-mixed-combat-wave35.json
+        run: node tests/finish-polish-projectile-contrast.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+      - name: Verify compact HUD for eight classes at five screen sizes
+        if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
+        env:
+          SESSION_MIXED_COMBAT: ${{ github.workspace }}/tests/_browser/finish-rust/beta5-mixed-combat-wave35.json
+        run: node tests/finish-polish-compact-gauges.cjs
       - name: Verify actual upcoming objective risk in both renderers
         if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
         env:
@@ -321,6 +347,11 @@ jobs:
             tests/_browser/beta4-enemy-visuals/
             tests/_browser/polish-world/
             tests/_browser/polish-coordination/
+            tests/_browser/polish-mixed-visual/
+            tests/_browser/polish-minimap/
+            tests/_browser/polish-projectile-contrast/
+            tests/_browser/polish-compact-gauges/
+            tests/_browser/finish-rust/beta5-mixed-combat-wave35.json
             tests/_browser/polish-teacher-cues/
             tests/_browser/polish-rescue/
             tests/_browser/polish-debrief/
@@ -577,6 +608,10 @@ jobs:
       - run: node tests/finish-beta4-dense-network.cjs server-v2/target/release/session-server .
       - run: node tests/finish-polish-dense-codec.cjs server-v2/target/release/session-server .
       - run: node tests/finish-polish-event-codec.cjs server-v2/target/release/session-server .
+      - name: Verify actual natural campaign tactical cooperation
+        run: node tests/finish-polish-coordination.cjs server-v2/target/release/session-server .
+        env:
+          SESSION_QA_OUTPUT: tests/_browser/polish-coordination-campaign
       - name: Compare synchronous and coalesced HUD on Linux
         if: github.event_name == 'push' && contains(github.event.head_commit.message, '[hud-abba]')
         env:
@@ -620,6 +655,7 @@ jobs:
             tests/_browser/v2/eight-processes.json
             tests/_browser/beta4-dense-network/
             tests/_browser/polish-event-codec/
+            tests/_browser/polish-coordination-campaign/
             tests/_browser/v2/online-window-witness.json
             tests/_browser/hud-abba/hud-performance-abba.json
             tests/_browser/hud-abba/hud-abba-failure.json

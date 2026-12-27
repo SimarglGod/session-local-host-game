@@ -564,6 +564,9 @@ impl SampleWindow {
 }
 async fn simulate(mut rx: mpsc::Receiver<Request>) {
     let mut room = Room::new();
+    // Opt-in QA only: correlate a live coordination receipt with the
+    // authoritative frame and socket, without names or command payloads.
+    let trace_coordination = std::env::var_os("SESSION_TRACE_COORDINATION").is_some();
     let mut clock = interval(Duration::from_secs_f64(1. / HZ as f64));
     let mut steps = 0u32;
     let mut samples = SampleWindow::default();
@@ -608,8 +611,10 @@ async fn simulate(mut rx: mpsc::Receiver<Request>) {
                     // snapshot includes all of them. A paused room needs a push.
                     let input=matches!(envelope.command,Command::Input{..})
                         || !room.game.paused && matches!(envelope.command,Command::Level{..});
+                    let mark=trace_coordination && matches!(envelope.command,Command::Ping{..});
                     let result=room.game.command(id,envelope.session,envelope.command);
                     if !input && result.is_ok(){room.publish();}
+                    if mark {eprintln!("Coordination authority time_ms={} slot={} session={} tick={} frame={} result={:?}",unix_ms(),id,room.game.session,room.game.tick,room.stream.last_id(),result);}
                     let _=tx.send(result);
                 }
             }
@@ -679,6 +684,7 @@ async fn handle(mut ws: WebSocket, hub: Hub) {
         let mut last_ping = None::<Instant>;
         let mut last_bench = None::<Instant>;
         let local_bench = welcome["local_bench"] == true;
+        let trace_coordination = std::env::var_os("SESSION_TRACE_COORDINATION").is_some();
         loop {
             tokio::select! {
                 _=ping.tick()=>{
@@ -689,7 +695,9 @@ async fn handle(mut ws: WebSocket, hub: Hub) {
                     if changed.is_err(){break}
                     let frame=snapshots.borrow_and_update().clone();
                     let (data,delta)=frame.wire_with_kind(last,hello.lz4);
+                    let started=trace_coordination.then(Instant::now);
                     if data.is_empty()||!send(&mut ws,data).await{break}
+                    if let Some(start)=started && start.elapsed()>=Duration::from_millis(100) {eprintln!("Coordination slow write time_ms={} slot={} frame={} elapsed_ms={}",unix_ms(),id,frame.id,start.elapsed().as_millis());}
                     if local_bench {
                         let counter=if delta{&DELTA_SENT}else{&FULL_SENT};
                         counter.fetch_add(1,Ordering::Relaxed);
@@ -727,6 +735,7 @@ async fn handle(mut ws: WebSocket, hub: Hub) {
                         last_chat=Some(Instant::now());
                     }
                     if matches!(env.command,Command::Ping{..}){
+                        if trace_coordination {eprintln!("Coordination socket time_ms={} slot={} session={}",unix_ms(),id,env.session);}
                         // Bound rejected/spammed messages too; the simulation
                         // independently enforces one new mark per slot/second.
                         if last_ping.is_some_and(|s|s.elapsed()<Duration::from_millis(250)){continue}
