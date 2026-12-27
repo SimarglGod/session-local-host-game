@@ -4201,6 +4201,12 @@ mod tests {
                 assert_eq!(event.actor, owner);
                 assert_eq!(event.target, g.objectives[0].id);
                 near(event.amount, damage * 0.1);
+                let live =
+                    g.journal.objective_losses[&g.objectives[0].id].summarize(g.objectives[0].id);
+                assert_eq!(live["sources"][0]["art"], "pusher");
+                assert_eq!(live["sources"][0]["attack"], "rift");
+                assert_eq!(live["last"]["owner"], owner);
+                assert_eq!(live["total"]["hp"], row["hp_lost"]);
             }
             assert_eq!(ordinary, g.objectives[1].hp);
             let friendly_events: Vec<_> = g

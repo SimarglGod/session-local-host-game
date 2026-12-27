@@ -16,11 +16,96 @@ const sheets=(()=>{
     value.title=String(n);
     return value;
   }
+  const attackLabels={contact:'Контакт',siege:'Осадная атака',attached:'Прикрепление',
+    projectile:'Снаряд',telegraph:'Предупреждённая зона',rift:'Дружественный разрыв'};
+  function sourceName(row){
+    const label=row.art==='pusher'&&row.attack==='rift'?'Пушер':config.roster?.find(p=>p.key===row.art)?.name;
+    return label||row.art||'Неизвестный источник';
+  }
+  function elapsed(ticks){
+    const seconds=Math.floor(ticks/config.hz);
+    return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+  }
+  function resultReport(){
+    const report={schema:'session-debrief-v1',build:config.build,archive:replay,session:state.session,
+      map:state.map_id,mode:state.mode,difficulty:state.run?.difficulty,phase:state.phase,wave:state.wave,
+      tick:state.tick,hz:config.hz,projects:state.run?.projects||[],
+      objectives:state.objectives,players:state.players.map(p=>({id:p.id,class:config.classes[p.class],
+        hp:p.hp,max_hp:p.max_hp,shield:p.protection?.shield||0,score:p.stats.score,levels:p.levels})),
+      debrief:state.debrief||null};
+    const link=document.createElement('a');
+    link.download='session-result-'+state.session+'-'+state.tick+'.json';
+    const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));
+    link.href=url;link.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+  }
+  function lossRow(row,maximum){
+    const node=el('div','lossRow'),labels=el('div','lossLabels'),name=el('b','',sourceName(row));
+    const value=el('span','lossValue',format(row.hp)+' HP · '+format(row.shield)+' щит');
+    labels.append(name,el('small','',attackLabels[row.attack]||row.attack));
+    const track=el('div','lossTrack'),hp=el('span','lossHp'),shield=el('span','lossShield');
+    hp.style.width=(maximum?row.hp/maximum*100:0)+'%';
+    shield.style.width=(maximum?row.shield/maximum*100:0)+'%';
+    track.append(hp,shield);
+    node.title=sourceName(row)+' · '+(attackLabels[row.attack]||row.attack)+' · '+row.hits+' попаданий';
+    node.append(labels,value,track);
+    return node;
+  }
   function board(){
     const out=$('scoreboard');
-    const sign=state.session+'-'+state.tick;
+    const sign=[state.session,state.tick,state.phase,state.debrief?.reason,state.debrief?.destroyed?.join(',')].join('-');
     if(sign===lastResult)return;
     lastResult=sign;
+    const goals=state.objectives.filter(o=>o.critical);
+    const goalName=id=>goals.length>1?'Разработчик '+String.fromCharCode(1040+goals.findIndex(o=>o.id===id)):'Разработчик';
+    const data=state.debrief;
+    const destroyed=data?.destroyed||goals.filter(o=>o.hp<=0).map(o=>o.id);
+    const active=state.players.filter(p=>p.hp>0).length;
+    const reason=data?.reason||(state.phase==='won'?'victory':destroyed.length?(active?'critical':'critical_and_party'):active?'unknown':'party');
+    const reasonText={
+      victory:'Задача выполнена',
+      critical:destroyed.map(goalName).join(', ')+' · потеряна критическая цель',
+      critical_and_party:'Потеряна критическая цель и пала вся команда',
+      party:data?'Вся команда пала, доступного спасения не осталось':'Вся команда пала',
+      unknown:'Причина поражения не записана'
+    };
+    const status=el('div','resultCause '+(reason==='victory'?'resultWin':'resultLoss'));
+    status.dataset.reason=reason;
+    status.append(el('strong','',reasonText[reason]||reasonText.unknown));
+    if(reason==='critical_and_party')status.append(el('small','',destroyed.map(goalName).join(', ')));
+    const summary=el('div','resultSummary');
+    summary.append(el('span','','В строю '+active+'/'+state.players.length),
+      el('span','','Время сессии '+elapsed(data?.ticks??state.tick)),
+      el('span','','Проекты '+(state.run?.projects?.length||0)));
+    const cards=el('div','resultGoals');
+    for(const o of goals){
+      const card=el('section','resultGoal'+(o.hp<=0?' goalLost':''));
+      card.dataset.goal=String(o.id);
+      const head=el('div','goalHead');head.append(el('b','',goalName(o.id)),el('span','',o.hp<=0?'Уничтожен':format(o.hp)+' / '+format(o.max_hp)+' HP'));
+      card.append(head);
+      const meter=el('div','goalMeter'),fill=el('span','');
+      fill.style.width=Math.max(0,Math.min(100,o.max_hp?o.hp/o.max_hp*100:0))+'%';
+      meter.append(fill);card.append(meter);
+      const g=data?.goals?.find(row=>row.id===o.id);
+      const remain=el('div','goalRemaining','Остаток щита: '+format(o.protection?.shield||0));
+      card.append(remain);
+      if(g){
+        const total=el('div','goalTotal','За сессию потеряно '+format(g.total.hp)+' HP и '+format(g.total.shield)+' щита');
+        card.append(total);
+        const maximum=Math.max(0,...g.sources.map(row=>row.hp+row.shield));
+        for(const row of g.sources.slice(0,3))card.append(lossRow(row,maximum));
+        if(g.sources.length>3){
+          const more=el('details','lossMore');
+          more.append(el('summary','','Ещё источники · '+(g.sources.length-3)));
+          for(const row of g.sources.slice(3))more.append(lossRow(row,maximum));
+          card.append(more);
+        }
+        if(g.last){
+          const last=el('div','lossLast','Последний урон: '+sourceName(g.last)+' · '+(attackLabels[g.last.attack]||g.last.attack)+' · '+elapsed(g.last.tick));
+          card.append(last);
+        }else card.append(el('div','lossLast','Полученный урон не зафиксирован'));
+      }else card.append(el('div','lossLast','В старом кадре нет разбиения по источникам'));
+      cards.append(card);
+    }
     const table=el('table','teamScores'),header=table.createTHead().insertRow();
     for(const text of ['Класс','Урон','Побеждено','Спасено','Лечение','Поглощено','Получено'])header.append(el('th','',text));
     const body=table.createTBody();
@@ -30,15 +115,11 @@ const sheets=(()=>{
       name.style.color=Scene.colors[player.class];
       for(const value of [s.dealt,s.defeated,s.rescues,s.healed,s.absorbed,s.received])row.insertCell().append(number(value||0));
     }
-    const summary=el('div','resultSummary');
-    const active=state.players.filter(p=>p.hp>0).length;
-    summary.append(el('span','','В строю '+active+'/'+state.players.length));
-    for(const o of state.objectives.filter(o=>o.critical)){
-      const line=el('span','','Цель '+o.id+' · '+format(Math.max(0,o.hp))+' / '+format(o.max_hp)+' HP');
-      if(o.protection.shield>0)line.textContent+=' · щит '+format(o.protection.shield);
-      summary.append(line);
-    }
-    out.replaceChildren(summary,table);
+    const scroll=el('div','resultTable');scroll.append(table);
+    const caption=el('div','resultLegend','Источники показаны за всю сессию. Последний удар не всегда определяет причину поражения.');
+    const save=el('button','resultSave','Сохранить отчёт JSON');save.type='button';save.onclick=resultReport;
+    const toolbar=el('div','resultToolbar');toolbar.append(summary,save);
+    out.replaceChildren(status,toolbar,cards,caption,scroll);
   }
   const sources={
     aura:'Барьерная аура',generator:'Генератор',station:'Медстанция',module:'Барьерный модуль',

@@ -141,6 +141,7 @@ struct LocalTelemetry {
     missed: u64,
     session: u32,
     last_event: u64,
+    final_logged: bool,
     last_levels: HashMap<u32, Value>,
 }
 impl LocalTelemetry {
@@ -177,18 +178,23 @@ impl LocalTelemetry {
             missed: 0,
             session: 0,
             last_event: 0,
+            final_logged: false,
             last_levels: HashMap::new(),
         })
     }
-    fn record(&mut self, row: Value) {
+    fn record(&mut self, row: Value) -> bool {
         if self.tx.try_send(row).is_err() {
             self.missed += 1;
+            false
+        } else {
+            true
         }
     }
     fn server(&mut self, game: &Game) {
         if self.session != game.session {
             self.session = game.session;
             self.last_event = 0;
+            self.final_logged = false;
             self.last_levels.clear();
         }
         let (mut row, last) = game.telemetry_summary(self.last_event);
@@ -204,9 +210,21 @@ impl LocalTelemetry {
                 }
             }
         }
-        self.record(
+        let final_result = if self.final_logged {
+            None
+        } else {
+            game.match_debrief()
+        };
+        let has_final = final_result.is_some();
+        if let Some(debrief) = final_result {
+            row["debrief"] = debrief;
+        }
+        if self.record(
             json!({"source":"server","time_ms":unix_ms(),"dropped":self.missed,"sample":row}),
-        );
+        ) && has_final
+        {
+            self.final_logged = true;
+        }
     }
 }
 fn unix_ms() -> u64 {
@@ -371,6 +389,14 @@ impl Room {
         self.stream.binary_xor_moving = self.legacy_xor_moving.is_empty();
         self.snapshots
             .send_replace(self.stream.publish(&self.game, all));
+        // Persist the actual outcome at receipt, even if the host immediately
+        // restarts before the ordinary one-second measurement sample.
+        if matches!(self.game.phase, "won" | "lost")
+            && let Some(log) = &mut self.telemetry
+            && (!log.final_logged || log.session != self.game.session)
+        {
+            log.server(&self.game);
+        }
     }
     fn leave(&mut self, id: u32) {
         self.delivered.remove(&id);

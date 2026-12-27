@@ -39,13 +39,14 @@ impl Objective {
 
 impl Journal {
     pub(super) fn note_enemy(&mut self, id: u32, art: &'static str) {
+        self.objective_sources.insert(id, art);
         if let Some(trace) = &mut self.offline_objectives {
             trace.actors.insert(id, art);
         }
     }
 
-    /// The damage and ordinary event are unchanged; only opted-in offline
-    /// surveys retain the authoritative source and before/after health layers.
+    /// The damage and ordinary event are unchanged. Critical losses are
+    /// aggregated in the session debrief and offline surveys retain raw rows.
     pub(super) fn damage_objective(
         &mut self,
         tick: u32,
@@ -55,8 +56,31 @@ impl Journal {
         target: &mut Objective,
         raw: f32,
     ) {
-        let before = (target.hp, target.protection.shield);
+        let before_hp = f64::from(target.hp);
+        let before_shield =
+            f64::from(target.protection.shield) + f64::from(target.protection.ally_shield);
         let amount = target.damage(tick, raw);
+        let hp_lost = before_hp - f64::from(target.hp);
+        let shield_lost = before_shield
+            - f64::from(target.protection.shield)
+            - f64::from(target.protection.ally_shield);
+        let art = if attack == "rift" {
+            Some("pusher")
+        } else {
+            self.objective_sources.get(&owner).copied()
+        };
+        if target.critical && amount > 0. {
+            self.objective_losses.entry(target.id).or_default().record(
+                tick,
+                art,
+                attack,
+                executor,
+                owner,
+                hp_lost,
+                shield_lost,
+                amount,
+            );
+        }
         // Friendly critical rifts used to remove real HP without a visible
         // damage event. Keep their provenance distinct from enemy pressure.
         let recorded = attack != "rift" || amount > 0.;
@@ -78,7 +102,7 @@ impl Journal {
             let art = if attack == "rift" {
                 Some("pusher")
             } else {
-                trace.actors.get(&owner).copied()
+                trace.actors.get(&owner).copied().or(art)
             };
             let source = art.map(|art| {
                 if attack == "projectile" {
@@ -92,8 +116,8 @@ impl Journal {
                 "actor":executor,"owner":owner,
                 "source":source,"art":art,"attack":attack,"target":target.id,
                 "raw":raw,"armor":target.armor,"reduction":target.reduction,
-                "amount":amount,"hp_lost":before.0-target.hp,
-                "shield_lost":before.1-target.protection.shield
+                "amount":amount,"hp_lost":hp_lost,
+                "shield_lost":shield_lost
             }));
         }
     }
@@ -366,6 +390,7 @@ impl Game {
         self.sweeps.clear();
         self.enemies.clear();
         self.bullets.clear();
+        self.journal.objective_sources.clear();
         self.spawn_wave();
     }
     pub(super) fn sandbox(&mut self, id: u32, action: &str) -> Result<()> {
@@ -377,6 +402,7 @@ impl Game {
                 self.threats.clear();
                 self.bullets.clear();
                 self.sweeps.clear();
+                self.journal.objective_sources.clear();
                 self.wave += 1;
                 self.wave_start = self.tick;
                 self.spawn_wave();

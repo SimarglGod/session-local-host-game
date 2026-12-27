@@ -11,6 +11,7 @@ use barrier::{Barriers, Source};
 mod campaign;
 mod combat;
 mod context;
+mod debrief;
 mod exam;
 mod gauges;
 mod infection;
@@ -600,6 +601,8 @@ struct ShieldCredit {
 struct Journal {
     trace: Option<std::collections::VecDeque<Value>>,
     offline_objectives: Option<ObjectiveJournal>,
+    objective_sources: BTreeMap<u32, &'static str>,
+    objective_losses: BTreeMap<u32, debrief::GoalLoss>,
     offline_buildings: Option<std::collections::BTreeSet<u32>>,
     healing: Vec<HealCredit>,
     absorption: Vec<ShieldCredit>,
@@ -1388,15 +1391,13 @@ impl Game {
                         && (o.x - t.x).hypot(o.y - t.y) <= t.r + o.r
                         && (!self.mode.campaign() || struck.insert((o.id, t.source)))
                     {
-                        let amount =
-                            o.damage(self.tick, t.damage * intensity * t.objective_multiplier);
-                        self.journal.record(
+                        self.journal.damage_objective(
                             self.tick,
-                            "objective_hit",
+                            "telegraph",
                             t.id,
-                            o.id,
-                            [o.x, o.y],
-                            amount,
+                            t.source,
+                            o,
+                            t.damage * intensity * t.objective_multiplier,
                         );
                     }
                 }
@@ -1566,6 +1567,8 @@ impl Game {
             run: &'a progression::Run,
             #[serde(skip_serializing_if = "Option::is_none")]
             wave_plan: Option<&'a progression::WavePlan>,
+            #[serde(skip_serializing_if = "Option::is_none")]
+            debrief: Option<Value>,
             reinforcements: usize,
             field: specialists::View<'a>,
             events: Vec<&'a Event>,
@@ -1643,6 +1646,7 @@ impl Game {
                 sweeps: &self.sweeps,
                 run: &self.run,
                 wave_plan: self.run.plan.as_ref(),
+                debrief: self.match_debrief(),
                 reinforcements: self.run.pending.len(),
                 field,
                 events: self

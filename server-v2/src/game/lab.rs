@@ -345,6 +345,7 @@ impl Game {
         self.run.difficulty = case.difficulty;
         self.reset(true);
         self.enemies.clear();
+        self.journal.objective_sources.clear();
         self.rng = StdRng::seed_from_u64(case.seed as u64);
         self.discharge_rng = StdRng::seed_from_u64(case.seed as u64);
         self.wave = case.wave;

@@ -2958,6 +2958,14 @@ fn offline_objective_ledger_identifies_projectile_after_its_owner_dies() {
     let expected = 20. * measured.intensity() * 0.6 * 0.9 * 100. / 120. - 3.;
     assert!((lost - expected).abs() < 0.001);
     assert!(measured.drain_offline_objective_trace().is_empty());
+    assert!(measured.match_debrief().is_none());
+    let live = measured.journal.objective_losses[&measured.objectives[0].id]
+        .summarize(measured.objectives[0].id);
+    assert_eq!(live["sources"][0]["art"], "ufo");
+    assert_eq!(live["sources"][0]["attack"], "projectile");
+    assert_eq!(live["last"]["owner"], owner);
+    assert_eq!(live["total"]["hp"], row["hp_lost"]);
+    assert_eq!(live["total"]["shield"], row["shield_lost"]);
     evidence("objective-source-after-death.json", json!(rows));
 }
 #[test]
@@ -7284,4 +7292,166 @@ fn mixed_common_stats_and_same_tick_shield_vampirism_use_actual_layers() {
             "second_hit":loss,"healed_once":healed}));
     }
     evidence("mixed-common-layers.json", json!(rows));
+}
+
+#[test]
+fn offline_objective_ledger_counts_authoritative_active_teacher_warning() {
+    let mut g = lab("shizik");
+    g.map.rects.clear();
+    let (x, y) = (g.objectives[0].x, g.objectives[0].y);
+    g.players.get_mut(&1).unwrap().spawn([x + 410., y]);
+    let owner = g.enemies[0].id;
+    g.enemies[0].x = x + 750.;
+    g.enemies[0].y = y;
+    g.objectives[0].armor = 0.;
+    g.objectives[0].reduction = 0.;
+    g.objectives[0].protection.shield = 3.;
+    g.objectives[0].protection.ally_shield = 4.;
+    let hp = g.objectives[0].hp;
+    g.start_offline_objective_trace();
+    g.warn_from(owner, x, y, 85., 1);
+    let threat = g.threats.last().unwrap().id;
+    g.step();
+    assert!(g.objectives[0].hp < hp);
+    assert_eq!(g.objectives[0].protection.total_shield(), 0.);
+    let hit = g
+        .journal
+        .events
+        .iter()
+        .find(|e| e.actor == threat && e.kind == "objective_hit")
+        .unwrap();
+    let hit_id = hit.id;
+    let hit_amount = hit.amount;
+    let rows = g.drain_offline_objective_trace();
+    let row = rows
+        .iter()
+        .find(|r| r["actor"] == threat)
+        .expect("real active teacher warning must appear in objective ledger");
+    assert_eq!(row["source"], "shizik");
+    assert_eq!(row["attack"], "telegraph");
+    assert_eq!(row["owner"], owner);
+    assert_eq!(row["event"], hit_id);
+    assert_eq!(row["shield_lost"], 7.);
+    assert!((row["hp_lost"].as_f64().unwrap() - f64::from(hp - g.objectives[0].hp)).abs() < 0.001);
+    assert!((row["amount"].as_f64().unwrap() - f64::from(hit_amount)).abs() < 0.001);
+    evidence("objective-active-warning.json", json!(rows));
+}
+
+#[test]
+fn battle_debrief_comes_only_from_actual_final_state_and_survives_full_frames() {
+    let mut cases = vec![];
+    for reason in ["critical", "critical_and_party", "party", "victory"] {
+        let mut g = room(
+            if reason.starts_with("critical") {
+                "twin"
+            } else {
+                "campus"
+            },
+            if reason == "victory" {
+                Mode::Practice
+            } else {
+                Mode::Sandbox
+            },
+            8,
+        );
+        let mut stream = stream::Stream::default();
+        assert!(g.match_debrief().is_none());
+        assert!(g.snapshot().get("debrief").is_none());
+        let base = stream.encode(&g);
+        let amount = if reason.starts_with("critical") {
+            let owner = g
+                .enemies
+                .iter()
+                .find(|e| e.boss)
+                .map(|e| e.id)
+                .unwrap_or_else(|| g.enemies[0].id);
+            let goal = &mut g.objectives[0];
+            goal.hp = 10.;
+            goal.protection.shield = 1.;
+            goal.protection.ally_shield = 2.;
+            let (x, y) = (goal.x, goal.y);
+            g.map.rects.clear();
+            g.warn_from(owner, x, y, 85., 1);
+            Some((owner, g.threats.last().unwrap().id, g.objectives[0].id))
+        } else {
+            None
+        };
+        if reason == "party" || reason == "critical_and_party" {
+            for p in g.players.values_mut() {
+                p.hit(g.tick, 100000.);
+            }
+        }
+        if reason == "victory" {
+            g.enemies.clear();
+            g.tick = LIMIT - 1;
+        }
+        g.step();
+        assert_eq!(g.phase, if reason == "victory" { "won" } else { "lost" });
+        let result = g.match_debrief().unwrap();
+        assert_eq!(result["reason"], reason);
+        if let Some((owner, threat, goal)) = amount {
+            assert_eq!(result["destroyed"], json!([goal]));
+            let a = &result["goals"][0];
+            assert_eq!(a["id"], goal);
+            assert_eq!(a["total"], json!({"hp":10.,"shield":3.,"hits":1}));
+            assert_eq!(a["sources"][0]["attack"], "telegraph");
+            assert!(a["sources"][0]["art"].is_string());
+            assert_eq!(a["last"]["owner"], owner);
+            assert_eq!(a["last"]["actor"], threat);
+            assert_eq!(result["goals"][1]["total"]["hp"], 0.);
+        } else {
+            assert_eq!(result["destroyed"], json!([]));
+        }
+        let frame = stream.encode(&g);
+        let decoded: Value = serde_json::from_slice(&frame.select(Some(base.id))).unwrap();
+        assert_eq!(
+            decoded["op"], "full",
+            "terminal state must not require an old delta base"
+        );
+        assert_eq!(decoded["debrief"], result);
+        let reconnect: Value = serde_json::from_slice(&stream.encode(&g).select(None)).unwrap();
+        assert_eq!(reconnect["debrief"], result);
+        cases.push(json!({"reason":reason,"welcome":g.welcome(1),"state":g.snapshot()}));
+        g.command(1, g.session, Command::Restart { confirm: true })
+            .unwrap();
+        assert!(g.match_debrief().is_none());
+        assert!(g.journal.objective_losses.is_empty());
+    }
+    evidence("match-debrief-cases.json", json!(cases));
+}
+
+#[test]
+fn battle_debrief_keeps_totals_but_retires_old_source_ids_at_wave_end() {
+    let mut g = room("campus", Mode::Drill, 1);
+    let enemy = g.enemies[0].id;
+    let art = g.enemies[0].art;
+    let goal = g.objectives[0].id;
+    // These calls are controlled ledger boundaries, not enemy AI tests:
+    // live active telegraphs, projectiles and rifts are checked separately.
+    let o = &mut g.objectives[0];
+    o.armor = 0.;
+    o.protection.shield = 5.;
+    o.protection.ally_shield = 3.;
+    g.journal
+        .damage_objective(1, "contact", enemy, enemy, o, 10.);
+    g.journal.damage_objective(2, "rift", 1, 1, o, 4.);
+    g.journal.damage_objective(3, "siege", 99999, 99999, o, 2.);
+    o.protection.immune_until = 5;
+    g.journal
+        .damage_objective(4, "projectile", 88888, enemy, o, 100.);
+    let before = g.journal.objective_losses[&goal].summarize(goal);
+    assert_eq!(before["total"], json!({"hp":8.,"shield":8.,"hits":3}));
+    assert_eq!(before["sources"].as_array().unwrap().len(), 3);
+    assert_eq!(before["sources"][0]["art"], art);
+    assert_eq!(before["sources"][1]["art"], "pusher");
+    assert!(before["sources"][2]["art"].is_null());
+    assert_eq!(before["last"]["tick"], 3);
+    g.finish_wave();
+    assert!(!g.journal.objective_sources.contains_key(&enemy));
+    assert!(
+        g.enemies
+            .iter()
+            .all(|e| g.journal.objective_sources.get(&e.id) == Some(&e.art))
+    );
+    assert_eq!(g.journal.objective_losses[&goal].summarize(goal), before);
 }

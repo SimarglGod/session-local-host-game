@@ -322,7 +322,7 @@ function paintHud(){
     drawScoreboard();
     $('result').querySelector('.eyebrow').textContent=modes[state.mode]+' · Волна '+state.wave;
     $('result').querySelector('h2').textContent=state.phase==='won'?'Зачёт!':'Попробуйте ещё';
-    $('result').querySelector('p').textContent=me.id===state.host?'Начните заново или вернитесь в лобби.':'Ожидаем решения хоста.';
+    $('result-note').textContent=me.id===state.host?'Начните заново или вернитесь в лобби.':'Ожидаем решения хоста.';
   }
   const series=['campaign','endless'].includes(state.mode);
   $('money').hidden=!series;

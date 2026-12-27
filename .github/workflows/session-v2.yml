@@ -90,6 +90,11 @@ jobs:
         if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
       - run: node tests/finish-beta4-lan-telemetry.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
         if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
+      - name: Verify actual debrief, final host log and report
+        if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
+        env:
+          SESSION_DEBRIEF_CASES: ${{ github.workspace }}/tests/_browser/finish-rust/match-debrief-cases.json
+        run: node tests/finish-polish-debrief.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - run: node tests/finish-beta4-dense-network.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
         if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
       - run: node tests/finish-polish-dense-codec.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
@@ -298,6 +303,9 @@ jobs:
             tests/_browser/polish-coordination/
             tests/_browser/polish-teacher-cues/
             tests/_browser/polish-rescue/
+            tests/_browser/polish-debrief/
+            tests/_browser/finish-rust/match-debrief-cases.json
+            tests/_browser/finish-rust/objective-active-warning.json
             tests/_browser/finish-rust/rescue-*.json
             tests/_browser/polish-audio/
             tests/_browser/polish-combat-feedback/
@@ -375,6 +383,15 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $env:SESSION_RESCUE_WITNESS = (Resolve-Path tests/_browser/finish-rust).Path
           cargo test --manifest-path server-v2/Cargo.toml --release --locked --target x86_64-pc-windows-msvc --lib fallen_solo_orchestrator
+      - name: Generate actual objective attribution and debrief witness
+        if: contains(github.event.head_commit.message, '[debrief]')
+        env:
+          FINISH_EVIDENCE: ${{ github.workspace }}/tests/_browser/finish-rust
+        run: |
+          New-Item -ItemType Directory -Force tests/_browser/finish-rust
+          cargo test --manifest-path server-v2/Cargo.toml --release --locked --target x86_64-pc-windows-msvc --lib offline_objective_ledger
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo test --manifest-path server-v2/Cargo.toml --release --locked --target x86_64-pc-windows-msvc --lib battle_debrief
       - name: Capture real mixed eight-class battlefield
         if: contains(github.event.head_commit.message, '[mixed-combat]')
         env:
@@ -417,8 +434,13 @@ jobs:
           $env:SESSION_MIXED_COMBAT = (Resolve-Path tests/_browser/finish-rust/beta5-mixed-combat-wave35.json).Path
           $env:SESSION_COMPARE_DANGER = '1'
           node tests/finish-polish-mixed-visual.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+      - name: Verify actual debrief, final host log and report
+        if: ${{ !cancelled() && steps.tail_package.outcome == 'success' && contains(github.event.head_commit.message, '[debrief]') }}
+        env:
+          SESSION_DEBRIEF_CASES: ${{ github.workspace }}/tests/_browser/finish-rust/match-debrief-cases.json
+        run: node tests/finish-polish-debrief.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - name: Windows browser harness tail (maps, visuals, series, eight clients)
-        if: ${{ !cancelled() && steps.tail_package.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.tail_package.outcome == 'success' && !contains(github.event.head_commit.message, '[debrief-only]') }}
         run: node tests/v2.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         if: always()
@@ -430,6 +452,9 @@ jobs:
             tests/_browser/live-cast-visuals/
             tests/_browser/polish-teacher-cues/
             tests/_browser/polish-rescue/
+            tests/_browser/polish-debrief/
+            tests/_browser/finish-rust/match-debrief-cases.json
+            tests/_browser/finish-rust/objective-active-warning.json
             tests/_browser/finish-rust/rescue-*.json
             tests/_browser/polish-audio/
             tests/_browser/polish-mixed-visual/

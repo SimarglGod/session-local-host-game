@@ -216,6 +216,42 @@ body:has(#sandbox:not([hidden])) #minimap {display:none}
 .sheetRow>div.sheetRisk {color:#ff979a;margin-top:4px}
 .sheetRow span {flex-shrink:0;color:#e6edf7}
 #result {top:50%;transform:translate(-50%,-50%);max-width:94vw;max-height:76vh;overflow:auto}
+#result {width:min(860px,94vw);top:calc(50% + 32px);max-height:calc(100vh - 94px);z-index:6;padding:20px 24px;background:#222b35fa}
+#result .eyebrow {justify-content:center}
+#result h2 {font-size:clamp(27px,3vw,40px);margin:7px 0 14px}
+#result-note {font-size:12px;margin:12px auto 0}
+.resultCause {padding:9px 12px;border-radius:9px;display:grid;gap:3px;text-align:center;font-size:15px}
+.resultCause small {font-size:12px;letter-spacing:0;text-transform:none;color:inherit}
+.resultLoss {background:#66353a70;border:1px solid #ff8a7e70;color:#ffd2c8}
+.resultWin {background:#26534480;border:1px solid #7bdcb27a;color:#baf6d9}
+.resultGoals {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:9px;text-align:left}
+.resultGoal {padding:10px 12px;border:1px solid #ffffff24;background:#18232d;border-radius:10px;min-width:0}
+.resultGoal.goalLost {border-color:#fd8e736d}
+.goalHead {display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}
+.goalHead span {color:#99dfc2;font-size:12px}
+.goalLost .goalHead span {color:#ffb2a2}
+.goalMeter {height:5px;border-radius:4px;background:#303b46;overflow:hidden;margin:5px 0}
+.goalMeter span {display:block;height:100%;background:#72d7a8}
+.goalRemaining,.goalTotal,.lossLast,.resultLegend {font-size:11px;color:var(--sub)}
+.goalTotal {font-weight:600;margin:7px 0 5px;color:#dce6f4}
+.lossRow {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 9px;padding:5px 0;border-top:1px solid #ffffff12}
+.lossLabels {display:flex;align-items:baseline;gap:5px;flex-wrap:wrap;min-width:0;font-size:12px}
+.lossLabels small {font-size:10px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--sub)}
+.lossValue {font-size:11px;font-variant-numeric:tabular-nums;align-self:center;color:#d9e3f2}
+.lossTrack {height:3px;grid-column:1/-1;display:flex;border-radius:3px;background:#283642;overflow:hidden}
+.lossTrack span {height:100%;display:block}
+.lossHp {background:#eda894}
+.lossShield {background:#88c9ed}
+.lossLast {margin:6px 0 0}
+.lossMore summary {font-size:11px;cursor:pointer;color:#9ac8e9;padding:4px 0}
+.resultLegend {margin:6px 0 12px}
+.resultTable {overflow-x:auto}
+.resultToolbar {display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 10px;flex-wrap:wrap}
+.resultToolbar .resultSummary {margin:4px 0;justify-content:flex-start;gap:5px 14px}
+.resultSave {margin:0;background:#304756;color:#d3edf9;padding:7px 11px;font-size:12px}
+#result .teamScores {width:100%;font-size:13px}
+#result .teamScores td,#result .teamScores th {padding:5px 7px}
+@media(max-width:620px){#result {width:94vw;padding:12px}.goalHead{font-size:13px}.lossLabels{font-size:11px}}
 .resultSummary {display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;font-size:13px;color:var(--sub);margin:8px 0 14px}
 .teamScores {border-collapse:collapse;min-width:min(580px,80vw);font-variant-numeric:tabular-nums;font-size:14px}
 .teamScores th {font-size:12px;color:var(--sub);font-weight:500}

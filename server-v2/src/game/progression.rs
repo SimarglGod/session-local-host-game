@@ -509,6 +509,9 @@ impl Game {
             self.sweeps.clear();
         }
         self.threats.clear();
+        // Hostile shots and threats are now retired. Retain only the finite
+        // per-profile damage totals, never an Endless history of entity IDs.
+        self.journal.objective_sources.clear();
         let source = if self.wave % 4 == 0 { "boss" } else { "wave" };
         for id in self.players.keys().copied().collect::<Vec<_>>() {
             let p = self.players.get_mut(&id).unwrap();
