@@ -432,7 +432,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           cargo test --manifest-path server-v2/Cargo.toml --release --locked --target x86_64-pc-windows-msvc --lib postgres_elephant_retains_deliberate_siege
       - name: Capture real mixed eight-class battlefield
-        if: contains(github.event.head_commit.message, '[mixed-combat]')
+        if: contains(github.event.head_commit.message, '[mixed-combat]') || contains(github.event.head_commit.message, '[compact-hud]')
         env:
           SESSION_CAPTURE_COMBAT_FRAME: '1'
           SESSION_MIX_WAVE: '35'
@@ -486,6 +486,24 @@ jobs:
         run: |
           $env:SESSION_MIXED_COMBAT = (Resolve-Path tests/_browser/finish-rust/beta5-mixed-combat-wave35.json).Path
           node tests/finish-polish-minimap.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+      - name: Verify all eight compact class panels in actual engine frames
+        if: ${{ !cancelled() && steps.tail_package.outcome == 'success' && contains(github.event.head_commit.message, '[compact-hud]') }}
+        run: |
+          $env:SESSION_MIXED_COMBAT = (Resolve-Path tests/_browser/finish-rust/beta5-mixed-combat-wave35.json).Path
+          node tests/finish-polish-compact-gauges.cjs
+      - name: Verify narrow class HUD and physical reserve and magazine controls
+        if: ${{ !cancelled() && steps.tail_package.outcome == 'success' && contains(github.event.head_commit.message, '[compact-hud]') }}
+        env:
+          SESSION_COMPACT_HUD: '1'
+          SESSION_CAPTURE_PATCHER_IMAGES: '1'
+        run: |
+          node tests/finish-beta4-hud.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node tests/finish-beta3-eight-hud.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node tests/finish-patcher-magazines.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node tests/finish-reserve-hud.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - name: Verify actual debrief, final host log and report
         if: ${{ !cancelled() && steps.tail_package.outcome == 'success' && contains(github.event.head_commit.message, '[debrief]') }}
         env:
@@ -513,6 +531,11 @@ jobs:
             tests/_browser/polish-audio/
             tests/_browser/polish-mixed-visual/
             tests/_browser/polish-minimap/
+            tests/_browser/polish-compact-gauges/
+            tests/_browser/beta3-eight-hud/
+            tests/_browser/beta4-hud/
+            tests/_browser/patcher-magazines/
+            tests/_browser/reserve-hud/
             tests/_browser/finish-rust/beta4-mixed-wave35.json
             tests/_browser/finish-rust/live-teacher-cues.json
           if-no-files-found: warn

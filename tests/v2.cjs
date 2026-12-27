@@ -1519,11 +1519,35 @@ async function mapsAndModes(url,standalone=false){
     async function chooseWaveAndMaybeBuy(){
       if(await page.locator('#break').getAttribute('data-page')!=='reward'||!(await page.locator('#break').isVisible()))await page.keyboard.press('KeyC');
       await page.waitForSelector('#break[data-page=reward]');
+      // All of this UI is live: a screenshot or Windows IPC may consume
+      // the remainder of an intermission. Assert the real selected talent
+      // independently of whether the shop later auto-advances.
+      const reward=await page.evaluate(()=>{
+        const choice=$('decisions').querySelector('button.pick')?.dataset.talent;
+        if(!choice||!me.offer)throw Error('Missing displayed wave reward');
+        return {wave:state.wave,talent:choice,level:me.levels[choice]||0,offer:me.offer.id,tick:state.tick};
+      });
       await captureReplay(page,join(out,'reward.png'));
       await page.locator('#decisions button').first().click();
-      await page.waitForSelector('#proceed');
-      const wallet=await page.evaluate(()=>me.wallet);
+      await page.waitForFunction(r=>(me?.levels?.[r.talent]||0)>r.level,reward,{polling:25});
+      const shop=await page.evaluate(()=>{
+        if(state.phase==='shop'&&deskPage!=='shop')$('shop-button').click();
+        return {phase:state.phase,wave:state.wave,tick:state.tick,left:state.run.left,wallet:me.wallet,offer:me.offer?.id,proceed:!!$('proceed')};
+      });
+      record('actual-wave-reward',{reward,shop});
+      const wallet=shop.wallet;
       assert.ok(wallet>0,'actual kills must yield income before shopping');
+      if(shop.phase!=='shop'){
+        // Real automatic countdown is a supported path, not a bypass of
+        // the purchase/ballot checks. Before boss I we still require a
+        // bought package; the natural reward was actually chosen above.
+        assert.ok(['countdown','practice'].includes(shop.phase)&&shop.wave>=reward.wave,JSON.stringify(shop));
+        await page.waitForFunction(w=>state?.phase==='practice'&&state.wave>w,reward.wave,{polling:25});
+        if(await page.locator('#break').isVisible())await page.keyboard.press('Escape');
+        return;
+      }
+      await page.waitForSelector('#break[data-page=shop]');
+      await page.waitForSelector('#proceed');
       if(!purchased&&wallet>=150){
         await captureReplay(page,join(out,'market.png'));
         await page.selectOption('#focus','attack');

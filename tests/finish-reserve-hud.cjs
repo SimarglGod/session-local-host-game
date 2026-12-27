@@ -14,23 +14,29 @@ fs.mkdirSync(out,{recursive:true});
   try {
     const url=(await once(server.stdout,'data'))[0].toString().trim().split(' ').pop();
     browser=await chromium.launch({executablePath:process.env.SESSION_CHROMIUM});
-    const page=await browser.newPage({viewport:{width:1366,height:768},deviceScaleFactor:1.25});
+    const compact=process.env.SESSION_COMPACT_HUD==='1';
+    const page=await browser.newPage({viewport:compact?{width:800,height:600}:{width:1366,height:768},deviceScaleFactor:1.25});
     const errors=[];
     page.on('pageerror',err=>errors.push(err.message));
-    await page.addInitScript(()=>{
-      window.reserveLabels={};
-      const draw=CanvasRenderingContext2D.prototype.fillText,clear=CanvasRenderingContext2D.prototype.clearRect;
+    await page.addInitScript(compact=>{
+      window.reserveLabels={};window.reserveRails=[];
+      const draw=CanvasRenderingContext2D.prototype.fillText,clear=CanvasRenderingContext2D.prototype.clearRect,round=CanvasRenderingContext2D.prototype.roundRect;
+      CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,...args){if(compact&&this.canvas.id==='gauges'&&y===33&&h===3)reserveRails.push({x,w,color:this.fillStyle});return round.call(this,x,y,w,h,...args);};
       CanvasRenderingContext2D.prototype.clearRect=function(...args){
-        if(this.canvas.id==='gauges')window.reserveLabels={};
+        if(this.canvas.id==='gauges'){window.reserveLabels={};window.reserveRails=[];}
         return clear.apply(this,args);
       };
       CanvasRenderingContext2D.prototype.fillText=function(s,x,y,...args){
-        if(this.canvas.id==='gauges'&&[56,654].includes(x)){
-          window.reserveLabels[x+'/'+y]=s;
+        if(this.canvas.id==='gauges'){
+          if(compact){
+            const key=x<this.canvas.clientWidth/2?56:654;
+            if(y===16&&this.textAlign==='right'){reserveLabels[key+'/83']=s;reserveLabels[key+'/73']=s;}
+            if(y===29)reserveLabels[key+'/90']=s;
+          }else if([56,654].includes(x))reserveLabels[x+'/'+y]=s;
         }
         return draw.call(this,s,x,y,...args);
       };
-    });
+    },compact);
     await page.goto(url+'?canvas');
     await page.selectOption('#modeChoice','sandbox');
     await page.waitForFunction(()=>state?.mode==='sandbox');
@@ -52,18 +58,21 @@ fs.mkdirSync(out,{recursive:true});
     await page.keyboard.press('Shift');
     const shift=await page.waitForFunction(()=>me.gauges.shift_stock?.[0]===1&&me.gauges.shift[1]>state.tick&&
       reserveLabels['654/73']==='✓ Готово'&&reserveLabels['654/90']?.startsWith('+1 ')&&
-      {tick:state.tick,stock:me.gauges.shift_stock,labels:{...reserveLabels},due:me.gauges.shift[1],bars:me.gauges.shift_bars})
+      {tick:state.tick,stock:me.gauges.shift_stock,labels:{...reserveLabels},rails:[...reserveRails],due:me.gauges.shift[1],bars:me.gauges.shift_bars})
       .then(h=>h.jsonValue());
-    await page.mouse.click(830,350,{button:'right'});
+    await page.mouse.click(compact?500:830,compact?260:350,{button:'right'});
     await page.waitForFunction(()=>me.gauges.alt_stock?.[0]===1&&me.kit.active>state.tick&&reserveLabels['56/83']?.startsWith('● '));
     const alt=await page.waitForFunction(()=>me.kit.active<=state.tick&&me.gauges.alt_stock?.[0]===1&&
       me.gauges.alt[1]>state.tick&&reserveLabels['56/73']==='✓ Готово'&&reserveLabels['56/90']?.startsWith('+1 ')&&
-      {tick:state.tick,stock:me.gauges.alt_stock,labels:{...reserveLabels},due:me.gauges.alt[1],bars:me.gauges.alt_bars},{},{timeout:20000})
+      {tick:state.tick,stock:me.gauges.alt_stock,labels:{...reserveLabels},rails:[...reserveRails],due:me.gauges.alt[1],bars:me.gauges.alt_bars},{},{timeout:20000})
       .then(h=>h.jsonValue());
     await page.screenshot({path:join(out,'reserve-ready.png')});
-    await page.mouse.click(830,350,{button:'right'});
+    await page.mouse.click(compact?500:830,compact?260:350,{button:'right'});
     const empty=await page.waitForFunction(()=>me.gauges.alt_stock?.[0]===0&&me.kit.active>state.tick&&
-      reserveLabels['56/83']?.startsWith('● ')&&{tick:state.tick,stock:me.gauges.alt_stock,labels:{...reserveLabels},bars:me.gauges.alt_bars}).then(h=>h.jsonValue());
+      reserveLabels['56/83']?.startsWith('● ')&&{tick:state.tick,stock:me.gauges.alt_stock,labels:{...reserveLabels},rails:[...reserveRails],bars:me.gauges.alt_bars}).then(h=>h.jsonValue());
+    if(compact){
+      for(const row of [shift,alt,empty])assert.equal(new Set(row.rails.map(r=>r.x)).size,4,'two independent rails for each ability');
+    }
     assert.equal(empty.stock[0],0);
     assert.equal(shift.bars.length,1);assert.equal(shift.bars[0][1],shift.due);
     assert.equal(alt.bars.length,1);assert.equal(alt.bars[0][1],alt.due);
@@ -74,7 +83,7 @@ fs.mkdirSync(out,{recursive:true});
       {tick:state.tick,stock:me.gauges.alt_stock,bars:me.gauges.alt_bars}).then(h=>h.jsonValue());
     assert.deepEqual(refill.bars[0],empty.bars[1]);
     assert.deepEqual(errors,[]);
-    fs.writeFileSync(join(out,'reserve-hud.json'),JSON.stringify({shift,alt,empty,refill},null,2)+'\n');
+    fs.writeFileSync(join(out,'reserve-hud.json'),JSON.stringify({compact,shift,alt,empty,refill},null,2)+'\n');
     console.log('PASS actual reserves are ready while other charge recovers');
   }finally{await browser?.close();server.kill();}
 })().catch(err=>{console.error(err);process.exitCode=1;});

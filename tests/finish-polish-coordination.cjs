@@ -46,19 +46,33 @@ const sandboxFunctional=process.env.SESSION_COORDINATION_SANDBOX==='1';
     await guest.locator('.slot').nth(7).click();
     await host.click('#ready');await guest.click('#ready');
     await host.waitForFunction(()=>state.players.every(p=>p.ready));
-    await host.click('#start');
-    await Promise.all([host,guest].map(p=>p.waitForFunction(sandbox=>state.phase==='practice'&&state.wave===1&&lastFrame>0&&(sandbox||state.wave_plan?.planned>0),sandboxFunctional,{polling:25,timeout:30000})));
     if(sandboxFunctional){
-      // Real two-renderer input and network test without a time-limited
-      // natural campaign being lost while a slow test runner opens Tab.
-      // This is a supported host F2 scenario, not a production rule change.
-      const session=await host.evaluate(()=>{
-        const from=state.session;
-        command('scenario',{case:{map:'campus',enemy:'reptiloid',count:0,wave:1,difficulty:0,seed:211,stationary:true}});
-        return from;
+      // Windows previously spent 13+ game seconds waiting for the two
+      // software-rendered canvases before setting up the empty F2 fixture;
+      // the actual ordinary sandbox was lost by tick 849. Install the
+      // scenario receipt on the host's first running packet, then verify
+      // that exact new session on both clients. The real Start click and
+      // server scenario command are unchanged; no game clock is extended.
+      await host.evaluate(()=>{
+        window.coordinationStart=null;
+        const previous=update;
+        update=function(next){
+          previous(next);
+          if(!coordinationStart&&next.phase==='practice'&&next.mode==='sandbox'&&me?.id===next.host){
+            coordinationStart={from:next.session,tick:next.tick};
+            command('scenario',{case:{map:'campus',enemy:'reptiloid',count:0,wave:1,difficulty:0,seed:211,stationary:true}});
+          }
+        };
       });
-      try{await Promise.all([host,guest].map(p=>p.waitForFunction(from=>state?.session===from+1&&state.phase==='practice'&&state.enemies.length===0&&me?.online&&ws?.readyState===WebSocket.OPEN,session,{polling:25,timeout:30000})));}
-      catch(err){console.error('F2 authoritative session receipt',sockets,await Promise.all([host,guest].map(p=>p.evaluate(()=>({session:state?.session,tick:state?.tick,phase:state?.phase,online:me?.online,ready:ws?.readyState,status:$('status').textContent})))));throw err;}
+    }
+    await host.click('#start');
+    if(sandboxFunctional){
+      await host.waitForFunction(()=>coordinationStart&&state?.session===coordinationStart.from+1&&state.phase==='practice',null,{polling:25,timeout:30000});
+      const start=await host.evaluate(()=>coordinationStart);
+      try{await Promise.all([host,guest].map(p=>p.waitForFunction(from=>state?.session===from+1&&state.phase==='practice'&&state.enemies.length===0&&me?.online&&ws?.readyState===WebSocket.OPEN&&lastFrame>0,start.from,{polling:25,timeout:30000})));}
+      catch(err){console.error('F2 authoritative session receipt',start,sockets,await Promise.all([host,guest].map(p=>p.evaluate(()=>({session:state?.session,tick:state?.tick,phase:state?.phase,online:me?.online,ready:ws?.readyState,status:$('status').textContent})))));throw err;}
+    }else{
+      await Promise.all([host,guest].map(p=>p.waitForFunction(()=>state?.phase==='practice'&&state.wave===1&&lastFrame>0&&state.wave_plan?.planned>0,null,{polling:25,timeout:30000})));
     }
     // Capture authoritative arrivals in update(), not a transient render
     // frame. SwiftShader/Windows can go seconds between rAF callbacks.

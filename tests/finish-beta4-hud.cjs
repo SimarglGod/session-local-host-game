@@ -31,8 +31,8 @@ const [cfg,fixture]=JSON.parse(fs.readFileSync(path.join(root,'public/v2/replay.
       state.objectives=[{...fixture.objectives[0],hp:438,max_hp:700,protection:{shield:122}},
         {...fixture.objectives[0],id:2,hp:680,max_hp:700,protection:{shield:83}}];
       state.run={left:1200,ballot:[],projects:[],remaining:120,budget:500,credited:300};
-      state.bosses=[{id:501,kind:'shizik',hp:94,max_hp:100,phase:1,phases:4,shield:20},
-        {id:502,kind:'pryanik',hp:54,max_hp:100,phase:2,phases:4,shield:0}];
+      state.bosses=[{id:501,kind:'shizik',hp:94,max_hp:100,phase:1,phases:4,shield:20,casts:[{kind:'zone',at:932},{kind:'volley',at:948}]},
+        {id:502,kind:'pryanik',hp:54,max_hp:100,phase:2,phases:4,shield:0,casts:[{kind:'special',at:964}]}];
       state.events=[];
       state.field.units=[{id:6,owner:4,hp:72,max_hp:120},{id:7,owner:4,hp:80,max_hp:80},{id:8,owner:6,hp:150,max_hp:200}];
       window.me=state.players[0];window.Scene={names,colors};window.$=id=>document.getElementById(id);
@@ -60,6 +60,7 @@ const [cfg,fixture]=JSON.parse(fs.readFileSync(path.join(root,'public/v2/replay.
       const inside=b=>b.left>=0&&b.top>=0&&b.right<=width+.5&&b.bottom<=height+.5;
       const overlap=(a,b)=>Math.max(a.left,b.left)<Math.min(a.right,b.right)-.5&&Math.max(a.top,b.top)<Math.min(a.bottom,b.bottom)-.5;
       for(const k of ['squad','map','tray','toolbar','health','gauges','boss'])assert.ok(inside(r[k]),k+' '+JSON.stringify(r));
+      if(width<=980)assert.ok(r.boss.bottom<height/2-5,JSON.stringify(r.boss));
       assert.equal(r.unitRows,2);assert.ok(r.map.width>=(width<981?160:190)&&r.map.bottom>=height-15);
       assert.ok(!overlap(r.squad,r.boss)&&!overlap(r.boss,r.toolbar)&&!overlap(r.boss,r.tray)&&!overlap(r.tray,r.map)&&!overlap(r.health,r.gauges)&&!overlap(r.health,r.tray)&&!overlap(r.squad,r.gauges)&&!overlap(r.gauges,r.map),JSON.stringify(r));
       assert.ok(r.squadScroll<=r.squad.height+1,JSON.stringify(r));
@@ -105,6 +106,7 @@ const [cfg,fixture]=JSON.parse(fs.readFileSync(path.join(root,'public/v2/replay.
     assert.equal(await page.locator('#developer .shield-track').first().getAttribute('aria-valuenow'),'122');
     assert.equal(await page.locator('#team .unit-track:not([hidden])').first().getAttribute('aria-valuenow'),'152');
     assert.equal(await page.locator('#boss-bars .boss-health').count(),2);
+    assert.match(await page.locator('#boss-bars .boss-casts').first().textContent(),/Зона.*Залп/);
     await page.evaluate(()=>{
       state.tick=910;
       state.bosses[0].hp=42;state.bosses[0].phase=3;

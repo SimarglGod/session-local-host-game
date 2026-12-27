@@ -13,10 +13,10 @@ fs.mkdirSync(out,{recursive:true});
   let browser;
   try{
     browser=await chromium.launch({executablePath:process.env.SESSION_CHROMIUM,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
-    const rows=[];
+    const rows=[],compact=process.env.SESSION_COMPACT_HUD==='1',viewport=compact?{width:800,height:600}:{width:1366,height:768};
     for(const [i,key] of ['spammer','autocomplete','context','orchestrator','compiler','deployer','pusher','patcher'].entries()){
       const server=spawn(resolve(process.argv[2]),['127.0.0.1:0'],{windowsHide:true,cwd:process.argv[3]||process.cwd()});
-      const p=await browser.newPage({viewport:{width:1366,height:768}});
+      const p=await browser.newPage({viewport});
       const errors=[];p.on('pageerror',err=>errors.push(err.message));
       try{
         const url=(await once(server.stdout,'data'))[0].toString().trim().split(' ').pop();
@@ -43,15 +43,16 @@ fs.mkdirSync(out,{recursive:true});
           health:document.querySelector('#player').getBoundingClientRect().toJSON(),
           map:document.querySelector('#minimap').getBoundingClientRect().toJSON()};});
         assert.equal(data.renderer,'canvas2d');assert.equal(data.badge,'2.1.3 Б5');
-        assert.ok(data.hud.width>0&&data.hud.height>0&&data.hud.right<=1366&&data.hud.bottom<=768,JSON.stringify(data));
+        assert.ok(data.hud.width>0&&data.hud.height>0&&data.hud.right<=viewport.width&&data.hud.bottom<=viewport.height,JSON.stringify(data));
         assert.equal(data.playerHP,data.serverHP);assert.equal(data.shield,data.serverShield);
         assert.equal(data.developerHP,data.serverDeveloperHP);assert.equal(data.bossBar,data.bossData);assert.equal(data.bossPhases,0,'training has no B4 health phases');
         assert.equal(data.summonRows,i===3||i===5?1:0);
-        assert.ok(data.health.bottom<=data.hud.top&&data.map.left>data.hud.right&&data.map.bottom<=768);
+        assert.ok(data.health.bottom<=data.hud.top&&data.map.left>data.hud.right&&data.map.bottom<=viewport.height);
 
+        if(compact)assert.ok(Math.abs(data.hud.height-136)<.5,'actual compact gauge height');
         await captureReplay(p,join(out,key+'.png'));
         assert.deepEqual(errors,[]);
-        rows.push({...data,key});console.log('PASS actual class HUD',key);
+        rows.push({...data,key,compact,viewport});console.log('PASS actual class HUD',key);
       }finally{await p.close();server.kill();}
     }
     fs.writeFileSync(join(out,'eight-hud.json'),JSON.stringify(rows,null,2)+'\n');
