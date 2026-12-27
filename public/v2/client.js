@@ -362,7 +362,7 @@ function paintHud(){
     statusKey('Shift',me.shift_until,me.boost_until,me.gauges?.shift_stock,me.gauges?.shift)+'   /   Tab';
   if(me.class===5&&k.offline>state.tick)$('hint').textContent+=' · Сеть отключена на '+secs(k.offline)+' с';
   if(me.class===5&&k.confirm>state.tick)$('hint').textContent='Сервер отключит здания на 30 с. Ещё раз X для демонтажа';
-  if(me.hp<=0&&me.levels?.['orchestrator.boss.014'])$('hint').textContent+=' · X пожертвовать агентом';
+
   if(me.levels?.['patcher.wave.103'])$('hint').textContent+=' · ЛКМ: огонь по союзникам!';
   if(me.stats.tonic.until>state.tick)$('hint').textContent+=' · Препараты '+secs(me.stats.tonic.until)+' с';
   if(me.stats.slow_until>state.tick)$('hint').textContent+=' · Замедление '+secs(me.stats.slow_until)+' с';
@@ -400,8 +400,15 @@ function paintHud(){
       target.hp<target.max_hp?' · E ремонт':target.level<4?' · E улучшить':'':'')+' · X убрать':'';
   const ally=team.filter(p=>p.downed_until && Math.hypot(me.x-p.x,me.y-p.y)<=config.reach)
     .sort((a,b)=>Math.hypot(a.x-me.x,a.y-me.y)-Math.hypot(b.x-me.x,b.y-me.y))[0];
-  $('rescue').textContent=me.dead?'Возвращение после волны':me.downed_until?'До гибели '+secs(me.downed_until)+' с':
-    ally?'Удерживайте E · '+Math.floor(Scene.rescueFraction(ally)*100)+'%':selection;
+  const agent=me.agent_rescue;
+  const reserve=agent?.manual_at!=null
+    ? (agent.manual_at<=state.tick?'X — резервная жизнь (1 агент)':'Резервная жизнь через '+secs(agent.manual_at)+' с'):'';
+  const medical=agent?.medical_ticks!=null
+    ? 'Агент-спасатель '+Math.floor(100*Scene.agentRescueFraction(me))+'%':'';
+  $('rescue').textContent=['lost','won'].includes(state.phase)?'':me.dead?'Возвращение после волны':
+    me.downed_until?['До гибели '+secs(me.downed_until)+' с',reserve,medical].filter(Boolean).join(' · '):
+    ally?['Удерживайте E · '+Math.floor(Scene.rescueFraction(ally)*100)+'%',
+      ally.agent_rescue?.medical_ticks!=null?'Агент '+Math.floor(Scene.agentRescueFraction(ally)*100)+'%':''].filter(Boolean).join(' · '):selection;
 }
 $('difficulty').onchange=()=>command('difficulty',{value:Number($('difficulty').value)});
 $('mapChoice').onchange=$('modeChoice').onchange=()=>command('configure',{map:$('mapChoice').value,mode:$('modeChoice').value});

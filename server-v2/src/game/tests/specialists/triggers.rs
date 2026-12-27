@@ -5309,3 +5309,154 @@ fn compiler_continuity_draws_coincident_residuals_once_without_losing_power() {
         assert!(g.field.lines.is_empty());
     }
 }
+
+#[test]
+fn fallen_solo_orchestrator_can_use_reserve_life_through_real_step_and_input() {
+    let mut g = fixture(3);
+    give(&mut g, "orchestrator.boss.014", 1);
+    place(&mut g, 0, 100.);
+    place(&mut g, 0, 100.);
+    assert_eq!(g.field.units.len(), 2);
+    let now = g.tick;
+    assert!(g.players.get_mut(&1).unwrap().hit(now, 10000.) > 0.);
+    assert_eq!(g.players[&1].hp, 0.);
+    g.step();
+    assert_eq!(
+        g.phase, "practice",
+        "a usable reserve life must not lose the room"
+    );
+    let before = g.snapshot();
+    assert_eq!(before["players"][0]["agent_rescue"]["manual_at"], 0);
+    let cmd = Command::Input {
+        seq: 1,
+        dx: 0.,
+        dy: 0.,
+        angle: 0.,
+        cursor: 100.,
+        action: Some(Action::Remove),
+        fire: false,
+        reload: false,
+        interact: false,
+        shift: false,
+        secondary: false,
+    };
+    g.command(1, g.session, cmd).unwrap();
+    g.step();
+    assert_eq!(g.phase, "practice");
+    let p = &g.players[&1];
+    assert_eq!(p.hp, p.max_hp as f32 * 0.3);
+    assert_eq!(p.downed_until, 0);
+    assert_eq!(p.protection.immune_until, g.tick + 2 * HZ);
+    assert_eq!(p.rescue, 0);
+    assert_eq!(p.rescue_progress, 0.);
+    assert_eq!(p.helper, None);
+    assert_eq!(
+        g.field.units.len(),
+        1,
+        "the X press must not also dismiss another agent"
+    );
+    assert_eq!(
+        g.journal
+            .events
+            .iter()
+            .filter(|e| e.kind == "revived" && e.target == 1)
+            .count(),
+        1
+    );
+    if let Some(dir) = std::env::var_os("SESSION_RESCUE_WITNESS") {
+        let witness = json!({"welcome":g.welcome(1),"before":before,"after":g.snapshot()});
+        std::fs::write(
+            std::path::PathBuf::from(dir).join("rescue-manual.json"),
+            serde_json::to_vec_pretty(&witness).unwrap(),
+        )
+        .unwrap();
+    }
+}
+
+#[test]
+fn fallen_solo_orchestrator_waits_only_for_a_real_medical_agent_rescue() {
+    for learned in [false, true] {
+        let mut g = fixture(3);
+        give(&mut g, "orchestrator.wave.022", 1);
+        if learned {
+            give(&mut g, "orchestrator.wave.026", 1);
+        }
+        place(&mut g, 0, 100.);
+        let now = g.tick;
+        g.players.get_mut(&1).unwrap().hit(now, 10000.);
+        g.step();
+        if !learned {
+            assert_eq!(g.phase, "lost");
+            continue;
+        }
+        assert_eq!(g.phase, "practice");
+        assert_eq!(g.players[&1].hp, 0.);
+        for _ in 1..(3 * HZ / 2) {
+            g.step();
+        }
+        let before = g.snapshot();
+        assert_eq!(
+            before["players"][0]["agent_rescue"]["medical_ticks"],
+            3 * HZ / 2
+        );
+        for _ in 3 * HZ / 2..3 * HZ {
+            g.step();
+        }
+        assert_eq!(g.phase, "practice");
+        assert_eq!(g.players[&1].hp, g.players[&1].max_hp as f32 * 0.3);
+        assert_eq!(g.players[&1].protection.immune_until, g.tick + 2 * HZ);
+        assert!(g.players[&1].agent_rescue.is_none());
+        if let Some(dir) = std::env::var_os("SESSION_RESCUE_WITNESS") {
+            let witness = json!({"welcome":g.welcome(1),"before":before,"after":g.snapshot()});
+            std::fs::write(
+                std::path::PathBuf::from(dir).join("rescue-medical.json"),
+                serde_json::to_vec_pretty(&witness).unwrap(),
+            )
+            .unwrap();
+        }
+    }
+}
+
+#[test]
+fn fallen_solo_orchestrator_cannot_delay_loss_without_a_viable_rescue() {
+    for case in [
+        "no_agent",
+        "objective_destroyed",
+        "expired",
+        "too_far",
+        "short_lived",
+    ] {
+        let mut g = fixture(3);
+        give(&mut g, "orchestrator.wave.022", 1);
+        give(&mut g, "orchestrator.wave.026", 1);
+        if case == "no_agent" || case == "objective_destroyed" {
+            give(&mut g, "orchestrator.boss.014", 1);
+        }
+        if case != "no_agent" {
+            place(&mut g, 0, 100.);
+        }
+        let now = g.tick;
+        g.players.get_mut(&1).unwrap().hit(now, 10000.);
+        match case {
+            "objective_destroyed" => g.objectives.iter_mut().find(|o| o.critical).unwrap().hp = 0.,
+            "expired" => g.players.get_mut(&1).unwrap().downed_until = g.tick + 2,
+            "too_far" => g.field.units[0].x += 999.,
+            "short_lived" => g.field.units[0].until = g.tick + HZ,
+            _ => {}
+        }
+        g.step();
+        assert_eq!(g.phase, "lost", "{case}");
+    }
+    let mut g = fixture(3);
+    give(&mut g, "orchestrator.wave.022", 1);
+    give(&mut g, "orchestrator.wave.026", 1);
+    place(&mut g, 0, 100.);
+    let now = g.tick;
+    g.players.get_mut(&1).unwrap().hit(now, 10000.);
+    g.step();
+    assert_eq!(g.phase, "practice");
+    g.field.units[0].hp = 0.;
+    g.step();
+    assert_eq!(g.phase, "lost");
+    assert!(g.players[&1].agent_rescue.is_none());
+}

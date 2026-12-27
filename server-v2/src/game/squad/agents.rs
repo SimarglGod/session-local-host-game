@@ -13,6 +13,9 @@ pub(in crate::game) struct Army {
     rescue: u32,
 }
 impl Army {
+    pub(in crate::game) fn clear_medical_rescue(&mut self) {
+        self.rescue = 0;
+    }
     pub(in crate::game) fn pending_charge_deadlines(&self, shift: bool) -> &[u32] {
         if shift { &self.shift } else { &self.alt }
     }
@@ -608,6 +611,58 @@ impl Game {
         }
     }
 
+    /// Publish only real currently usable agent-rescue paths. In particular,
+    /// a party wipe may wait for a living agent beside a fallen player, or
+    /// an online Orchestrator with a usable reserve-life command. Neither a
+    /// dead/expired unit nor an action after the death deadline qualifies.
+    pub(in crate::game) fn refresh_agent_rescues(&mut self) -> bool {
+        let t = self.tick;
+        let owner = self.players.values().find(|p| p.class == Some(3));
+        let medical = owner.filter(|p| p.skill(26) > 0).map(|p| p.id);
+        let manual = owner
+            .filter(|p| {
+                p.online
+                    && p.hp <= 0.
+                    && p.legend(14) > 0
+                    && t.saturating_add(1).max(p.army.sacrifice) < p.downed_until
+                    && self
+                        .field
+                        .units
+                        .iter()
+                        .any(|u| u.owner == p.id && u.hp > 0. && u.regular())
+            })
+            .map(|p| (p.id, p.army.sacrifice));
+        let mut pending = false;
+        for p in self.players.values_mut() {
+            p.agent_rescue = None;
+            if p.hp > 0. || p.downed_until <= t {
+                continue;
+            }
+            let manual_at = manual.filter(|(id, _)| *id == p.id).map(|(_, at)| at);
+            let medical_ticks = medical
+                .filter(|&owner| {
+                    let completion = t.saturating_add((3 * HZ).saturating_sub(p.army.rescue));
+                    completion < p.downed_until
+                        && self.field.units.iter().any(|u| {
+                            u.owner == owner
+                                && !u.turret
+                                && u.hp > 0.
+                                && (u.until == 0 || u.until > completion)
+                                && u.dist(p.x, p.y) < 180.
+                        })
+                })
+                .map(|_| p.army.rescue);
+            if manual_at.is_some() || medical_ticks.is_some() {
+                p.agent_rescue = Some(super::super::combat::AgentRescue {
+                    manual_at,
+                    medical_ticks,
+                });
+                pending = true;
+            }
+        }
+        pending
+    }
+
     pub(in crate::game) fn army_support(&mut self) {
         let t = self.tick;
         for p in self.players.values_mut() {
@@ -622,12 +677,23 @@ impl Game {
             && owner.legend(14) > 0
             && owner.control.action == Some(Action::Remove)
             && t >= owner.army.sacrifice
-            && let Some(i) = self.field.units.iter().position(Unit::regular)
+            && let Some(i) = self
+                .field
+                .units
+                .iter()
+                .position(|u| u.owner == owner.id && u.hp > 0. && u.regular())
         {
             self.field.units.remove(i);
-            owner.hp = 0.3 * owner.max_hp as f32;
-            owner.downed_until = 0;
+            owner.revive(t, 0.3);
             owner.army.sacrifice = t + 30 * HZ;
+            self.journal.record(
+                t,
+                "revived",
+                owner.id,
+                owner.id,
+                [owner.x, owner.y],
+                owner.hp,
+            );
         }
         let provider = owner.id;
         let skills: [u32; 89] = std::array::from_fn(|k| owner.skill(k));
@@ -682,11 +748,13 @@ impl Game {
         }
         interceptions.finish(&mut self.bullets);
         for p in self.players.values_mut() {
-            let nearby = self
-                .field
-                .units
-                .iter()
-                .filter(|u| !u.turret && u.hp > 0. && u.dist(p.x, p.y) < 180.);
+            let nearby = self.field.units.iter().filter(|u| {
+                u.owner == provider
+                    && !u.turret
+                    && u.hp > 0.
+                    && (u.until == 0 || u.until > t)
+                    && u.dist(p.x, p.y) < 180.
+            });
             let guard = nearby.clone().find(|u| {
                 u.escort == Some(p.id) && (order == 2 || u.until > 0 || u.agent.special == 2)
             });
@@ -699,15 +767,16 @@ impl Game {
                 if w(26) > 0. && p.downed_until > t {
                     p.army.rescue += 1;
                     if p.army.rescue >= 3 * HZ {
-                        p.hp = 0.3 * p.max_hp as f32;
-                        p.downed_until = 0;
-                        p.army.rescue = 0;
+                        p.revive(t, 0.3);
                         self.journal
                             .record(t, "revived", provider, p.id, [p.x, p.y], p.hp);
                     }
+                } else {
+                    p.army.rescue = 0;
                 }
                 continue;
             }
+            p.army.rescue = 0;
             let received = p.received_buff_factor();
             let b = &mut p.army.buff;
             b.damage = 0.1 * w(34) * amp;

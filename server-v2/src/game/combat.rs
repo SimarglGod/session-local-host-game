@@ -4,6 +4,14 @@ use serde::{Serialize, Serializer, ser::SerializeStruct};
 pub(super) const REVIVE: u32 = HZ * 5 / 2;
 pub(super) const REACH: f32 = 70.;
 
+#[derive(Serialize)]
+pub(super) struct AgentRescue {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub manual_at: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub medical_ticks: Option<u32>,
+}
+
 #[derive(Default)]
 pub struct Protection {
     pub shield: f32,
@@ -58,11 +66,12 @@ impl Player {
         self.rescue = 0;
         self.rescue_progress = 0.;
         self.helper = None;
+        self.agent_rescue = None;
+        self.army.clear_medical_rescue();
         self.protection.immune_until = tick + 2 * HZ;
-        self.dir = [0.; 2];
+        self.stop_input();
+        self.walk_velocity = [0.; 2];
         self.enemy_drift = [0.; 2];
-        self.fire = false;
-        self.interact = false;
     }
 }
 

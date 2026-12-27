@@ -10,10 +10,12 @@ fs.mkdirSync(out,{recursive:true});
 const viewport={width:1366,height:768};
 (async()=>{
   const server=spawn(path.resolve(process.argv[2]),['127.0.0.1:0'],{cwd:process.argv[3]||process.cwd(),windowsHide:true});
-  const url=(await once(server.stdout,'data'))[0].toString().trim().split(' ').pop();let browser;
+  const url=(await once(server.stdout,'data'))[0].toString().trim().split(' ').pop();let browser,guestBrowser;
   try{
-    browser=await chromium.launch({executablePath:process.env.SESSION_CHROMIUM,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
-    const host=await browser.newPage({viewport}),guest=await browser.newPage({viewport});
+    const launch={executablePath:process.env.SESSION_CHROMIUM,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-background-timer-throttling','--disable-renderer-backgrounding']};
+    browser=await chromium.launch(launch);
+    guestBrowser=await chromium.launch(launch);
+    const host=await browser.newPage({viewport}),guest=await guestBrowser.newPage({viewport});
     // This is an input/network proof on a software-rendered runner, not a
     // High/60 FPS benchmark. Use the actual supported low/20 FPS profile
     // for both live peer tabs to avoid starving their WebSocket callbacks.
@@ -95,6 +97,7 @@ const viewport={width:1366,height:768};
       return {point,x:r.left+c.clientLeft+((c.width-m.w*k)/2+point[0]*k)*c.clientWidth/c.width,
         y:r.top+c.clientTop+((c.height-m.h*k)/2+point[1]*k)*c.clientHeight/c.height};
     });
+    assert.ok(await guest.evaluate(({x,y})=>document.elementFromPoint(x,y)===$('minimap'),target),'minimap click target');
     await guest.mouse.click(target.x,target.y);
     const [g1,g2]=await Promise.all([observe(host,ids[1]),observe(guest,ids[1])]);
     assert.deepEqual(g1,g2);assert.ok(Math.hypot(g1.point[0]-target.point[0],g1.point[1]-target.point[1])<24,JSON.stringify({g1,target}));
@@ -140,5 +143,5 @@ const viewport={width:1366,height:768};
     }
     fs.writeFileSync(path.join(out,'coordination.json'),JSON.stringify({intro:{plan:intro.plan,remaining:intro.remaining,reserve:intro.reserve,tick:intro.tick},middle:p1,guest:g1,replacement,migration:'old G movement preserved, T assigned mark',softwareProfile:'low/70%/20 FPS',chatHelp:true,expires:true,actualInput:true},null,2)+'\n');
     console.log('PASS actual campaign intel, all profile hints, two peers, middle mouse/map/G while moving and firing, old binding migration, H help, replacement and expiry');
-  }finally{await browser?.close();server.kill();}
+  }finally{await guestBrowser?.close();await browser?.close();server.kill();}
 })().catch(e=>{console.error(e);process.exitCode=1});

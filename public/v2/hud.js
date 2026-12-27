@@ -108,6 +108,11 @@ const BattleHUD=(()=>{
       damageCue(r,feedback.players.get(player.id));
       const status=!player.online?'Нет связи':player.dead?'Погиб':player.downed_until?'✚ '+seconds(player.downed_until)+' с':'';
       if(status)text(r.hp,status);
+      const medical=player.agent_rescue?.medical_ticks!=null
+        ? ' · агент '+Math.floor(100*Scene.agentRescueFraction(player))+'%' : '';
+      const reserve=player.agent_rescue?.manual_at!=null
+        ? ' · резерв '+(player.agent_rescue.manual_at<=s.tick?'готов':seconds(player.agent_rescue.manual_at)+' с') : '';
+      r.node.title=player.downed_until?('Спасение: '+seconds(player.downed_until)+' с'+medical+reserve):'';
       if(r.node.dataset.class!==String(player.class)){r.node.dataset.class=player.class;r.name.style.color=Scene.colors[player.class];}
       r.node.classList.toggle('inactive',!player.online||player.dead);
       const summoned=player.class===3||player.class===5;

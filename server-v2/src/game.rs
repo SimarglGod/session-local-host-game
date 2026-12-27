@@ -207,6 +207,8 @@ pub struct Player {
     #[serde(skip_serializing_if = "no_rescue_progress")]
     rescue_progress: f32,
     helper: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    agent_rescue: Option<combat::AgentRescue>,
     #[serde(skip)]
     interact: bool,
     #[serde(skip)]
@@ -1444,14 +1446,19 @@ impl Game {
         self.station_rescue();
         self.rescue_step();
         self.emergency();
+        let pending_rescue = self.refresh_agent_rescues();
         self.scoreboard();
         for p in self.players.values_mut() {
             p.read_gauges(self.tick);
         }
-        if self.objectives.iter().any(|o| o.critical && o.hp <= 0.)
-            || self.players.values().all(|p| p.hp <= 0.)
+        let all_fallen = self.players.values().all(|p| p.hp <= 0.);
+        if self.objectives.iter().any(|o| o.critical && o.hp <= 0.) || all_fallen && !pending_rescue
         {
             self.phase = "lost";
+        } else if all_fallen {
+            // An already available reserve life or nearby medical agent may
+            // still resolve. Keep the battlefield moving, without granting a
+            // free next-wave resurrection or postponing objective loss.
         } else if break_tick {
             // Complete the entire last break tick before deploying the next
             // wave. This avoids age-zero spawns, double advancing the clock,

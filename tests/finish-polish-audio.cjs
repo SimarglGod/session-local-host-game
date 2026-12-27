@@ -139,12 +139,24 @@ async function deterministic(){
     await page.locator('#display > summary').click();
     await page.locator('#sound').focus();await page.keyboard.press('Home');
     await page.waitForFunction(()=>BattleAudio.diagnostics().volume===0&&BattleAudio.diagnostics().active===0,null,{polling:25});
-    const atMute=await page.evaluate(()=>({count:nativeOscillators,tick:state.tick,hp:state.objectives[0].hp}));
+    const atMute=await page.evaluate(()=>({
+      count:nativeOscillators,session:state.session,tick:state.tick,hp:state.objectives[0].hp}));
     await page.locator('#display > summary').click();
-    await page.waitForFunction(b=>state.tick>b.tick+64&&state.objectives[0].hp<b.hp,atMute,{polling:25,timeout:15000});
-    assert.equal(await page.evaluate(()=>nativeOscillators),atMute.count,'mute stops voices despite actual continuing siege');
+    // The first real siege can finish while a slow software compositor
+    // opens the settings. Test mute against a freshly deployed real siege,
+    // not against an already destroyed objective. Keep the actual slider
+    // gesture and independent real game-event witness.
+    await page.evaluate(()=>{
+      const o=state.objectives.find(o=>o.critical),m=config.map,r=28;
+      const free=(x,y)=>m.rects.every(([a,b,w,h])=>Math.hypot(x-Math.max(a*m.cell,Math.min(x,(a+w)*m.cell)),y-Math.max(b*m.cell,Math.min(y,(b+h)*m.cell)))>r);
+      const pt=Array.from({length:12},(_,i)=>[o.x+Math.cos(i*Math.PI/6)*90,o.y+Math.sin(i*Math.PI/6)*90]).find(([x,y])=>free(x,y));
+      command('scenario',{case:{map:'campus',enemy:'techz',count:1,wave:10,difficulty:1,seed:77,point:pt,hp:10000,stationary:false}});
+    });
+    await page.waitForFunction(b=>state.session>b.session&&state.objectives.some(o=>o.critical&&o.hp<o.max_hp),atMute,{polling:25,timeout:25000});
+    assert.equal(await page.evaluate(()=>nativeOscillators),atMute.count,'mute stops voices despite actual new siege');
+    const mutedSiege=await page.evaluate(()=>({session:state.session,tick:state.tick,hp:state.objectives[0].hp,max:state.objectives[0].max_hp}));
     assert.deepEqual(errors,[]);
-    fs.writeFileSync(path.join(out,'audio-witness.json'),JSON.stringify({mock,live,mute:await page.evaluate(()=>BattleAudio.diagnostics())},null,2)+'\n');
+    fs.writeFileSync(path.join(out,'audio-witness.json'),JSON.stringify({mock,live,mutedSiege,mute:await page.evaluate(()=>BattleAudio.diagnostics())},null,2)+'\n');
     console.log('PASS bounded priority, all-off/reconnect/mute, real AudioContext own hit/kill/critical siege',live.audio.counts);
   }finally{await browser?.close();server.kill();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

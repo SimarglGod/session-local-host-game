@@ -347,6 +347,9 @@ const Scene = (() => {
     R.spr(A.sprites[key],x,y,size,size,angle,color?R.col(color):R.WHITE,alpha,0);
   const agentArt=kind=>kind===1?'superAgent':kind===4?'eliteAgent':kind===5?'scaledAgent':'guardAgent';
   const agentInk=kind=>kind===1?'#dca2ff':kind===4?'#ffc375':kind===5?'#68eaff':'#94f4d0';
+  function agentRescueFraction(player){
+    return Math.max(0,Math.min(1,(player.agent_rescue?.medical_ticks??0)/(3*config.hz)));
+  }
   function rescueFraction(player){
     return Math.max(0,Math.min(1,player.rescue_progress??(player.rescue/config.revive)));
   }
@@ -1015,6 +1018,12 @@ const Scene = (() => {
         sprite('ring',p.x,p.y,60,'#ffbb64');
         rect(p.x-10,p.y-3,20,6,'#ffe9b2');rect(p.x-3,p.y-10,6,20,'#ffe9b2');
         rect(p.x-25,p.y+33,50,5,'#333844');rect(p.x-25,p.y+33,50*rescueFraction(p),5,'#7aeac0');
+        if(p.agent_rescue?.medical_ticks!=null){
+          rect(p.x-25,p.y+41,50,4,'#283645');
+          rect(p.x-25,p.y+41,50*agentRescueFraction(p),4,'#91d9ff');
+        }
+        if(p.agent_rescue?.manual_at!=null&&p.agent_rescue.manual_at<=s.tick)
+          sprite('ring',p.x,p.y,74,'#dbc3ff',.85);
       }
     }
     // A personal agent naturally escorts its owner within 30–68 px and
@@ -1131,5 +1140,5 @@ const Scene = (() => {
     }
     R.flush();
   }
-  return {init,paint,names,colors,rescueFraction,get frameInterval(){return frameInterval;},get zoom(){return zoom;},get scale(){return scale||1;}};
+  return {init,paint,names,colors,rescueFraction,agentRescueFraction,get frameInterval(){return frameInterval;},get zoom(){return zoom;},get scale(){return scale||1;}};
 })();

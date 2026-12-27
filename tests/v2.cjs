@@ -1176,10 +1176,12 @@ async function mapsAndModes(url){
     // The test no longer assumes mobs spawn next to the developer. It does
     // not modify HP, grant cards, teleport, or invoke sandbox commands.
     async function driveCampaign(wave,seconds){
-      const deadline=Date.now()+seconds*1000;
-      while(Date.now()<deadline){
-        const result=await page.evaluate(()=>{
-          if(state.phase!=='practice')return state.phase;
+      // Drive with the same normal browser input, on the browser event
+      // loop instead of a round trip through the slow test runner per turn.
+      await page.evaluate(()=>{
+        clearInterval(window.betaCampaignDriver);
+        function drive(){
+          if(state?.phase!=='practice'){clearInput();input();return;}
           const map=config.maps[state.map_id],step=40,cols=Math.floor(map.w/step),rows=Math.floor(map.h/step),size=cols*rows;
           if(!window.betaCampaignGrid||window.betaCampaignGrid.key!==state.map_id){
             const cells=new Uint8Array(size);
@@ -1259,12 +1261,14 @@ async function mapsAndModes(url){
           if(Math.abs(dy)>9)keys.add(dy>0?'KeyS':'KeyW');
           if(target){angle=Math.atan2(target.y-me.y,target.x-me.x);cursorPixels=dist(target.x,target.y)*Scene.scale}
           fire=true;input(me.shift_until<=state.tick&&(!!danger||incoming.length>0),me.secondary_until<=state.tick&&!!target&&dist(target.x,target.y)<550);
-          return state.phase;
-        });
-        if(result!=='practice')break;
-        await page.waitForTimeout(180);
-      }
-      await page.evaluate(()=>{clearInput();input()});
+        }
+        drive();
+        window.betaCampaignDriver=setInterval(drive,180);
+      });
+      try{
+        await page.waitForFunction(()=>state.phase!=='practice',null,{polling:25,timeout:seconds*1000});
+      }catch(error){if(error.name!=='TimeoutError')throw error;}
+      finally{await page.evaluate(()=>{clearInterval(window.betaCampaignDriver);clearInput();input()});}
       const status=await page.evaluate(()=>({phase:state.phase,wave:state.wave,tick:state.tick,remaining:state.run.remaining,
         playerHP:me.hp,position:[me.x,me.y],enemies:state.enemies.slice(0,4).map(e=>[e.art,e.hp,e.x,e.y]),
         bosses:state.bosses,developers:state.objectives.filter(o=>o.critical).map(o=>[o.hp,o.max_hp])}));

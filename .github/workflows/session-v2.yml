@@ -62,6 +62,7 @@ jobs:
       - run: cargo test --manifest-path server-v2/Cargo.toml --release --locked --target x86_64-pc-windows-msvc
         env:
           FINISH_EVIDENCE: ${{ github.workspace }}/tests/_browser/finish-rust
+          SESSION_RESCUE_WITNESS: ${{ github.workspace }}/tests/_browser/finish-rust
       - run: cargo test --manifest-path server-v2/Cargo.toml --release --locked --target x86_64-pc-windows-msvc --lib paired_talent_probe -- --ignored --nocapture
         env:
           SESSION_PAIRED_REPORT: ../paired-talents.json
@@ -101,6 +102,11 @@ jobs:
         if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
       - run: node tests/finish-polish-audio.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
         if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
+      - name: Render actual agent rescue and reserve life packets
+        if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
+        env:
+          SESSION_RESCUE_WITNESS: ${{ github.workspace }}/tests/_browser/finish-rust
+        run: node tests/finish-polish-rescue.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - name: Verify actual combat feedback and exact offscreen visibility
         if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
         run: |
@@ -291,6 +297,8 @@ jobs:
             tests/_browser/polish-world/
             tests/_browser/polish-coordination/
             tests/_browser/polish-teacher-cues/
+            tests/_browser/polish-rescue/
+            tests/_browser/finish-rust/rescue-*.json
             tests/_browser/polish-audio/
             tests/_browser/polish-combat-feedback/
             tests/_browser/finish-rust/beta5-rift-feedback.json
@@ -364,6 +372,9 @@ jobs:
           cargo test --manifest-path server-v2/Cargo.toml --release --locked --target x86_64-pc-windows-msvc --lib late_death_tests
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           cargo test --manifest-path server-v2/Cargo.toml --release --locked --target x86_64-pc-windows-msvc --lib disconnect_does_not_elect
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $env:SESSION_RESCUE_WITNESS = (Resolve-Path tests/_browser/finish-rust).Path
+          cargo test --manifest-path server-v2/Cargo.toml --release --locked --target x86_64-pc-windows-msvc --lib fallen_solo_orchestrator
       - name: Capture real mixed eight-class battlefield
         if: contains(github.event.head_commit.message, '[mixed-combat]')
         env:
@@ -390,6 +401,11 @@ jobs:
         run: |
           $env:SESSION_TEACHER_CUES = (Resolve-Path tests/_browser/finish-rust/live-teacher-cues.json).Path
           node tests/finish-polish-teacher-cues.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+      - name: Verify actual rescue and reserve life
+        if: ${{ !cancelled() && steps.tail_package.outcome == 'success' && contains(github.event.head_commit.message, '[polish-critical]') }}
+        env:
+          SESSION_RESCUE_WITNESS: ${{ github.workspace }}/tests/_browser/finish-rust
+        run: node tests/finish-polish-rescue.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - name: Verify bounded sound routing and actual live audio
         if: ${{ !cancelled() && steps.tail_package.outcome == 'success' && contains(github.event.head_commit.message, '[mixed-combat]') }}
         run: |
@@ -413,6 +429,8 @@ jobs:
             tests/_browser/polish-coordination/
             tests/_browser/live-cast-visuals/
             tests/_browser/polish-teacher-cues/
+            tests/_browser/polish-rescue/
+            tests/_browser/finish-rust/rescue-*.json
             tests/_browser/polish-audio/
             tests/_browser/polish-mixed-visual/
             tests/_browser/finish-rust/beta4-mixed-wave35.json
