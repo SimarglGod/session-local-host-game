@@ -63,7 +63,10 @@ try {
   $legacyRows=@($rows | ForEach-Object {$r=$_.Clone();foreach ($field in @('onlinePlayers','onlineMin','socketOpen','socketContinuous')) {$r.Remove($field)}; $r})
   $legacy=$report.Clone(); $legacy.benchLog=$legacyRows
   $legacy | ConvertTo-Json -Depth 8 | Set-Content -Encoding UTF8 (Join-Path $case 'session-legacy.json')
-  $legacyData=@(& (Join-Path $PackageRoot 'review-playtest.ps1') -Reports $case | ConvertFrom-Json) | Where-Object {$_.report -eq 'session-legacy.json'}
+  # Windows PowerShell 5 returns the JSON array as a single pipeline item.
+  $reports = & (Join-Path $PackageRoot 'review-playtest.ps1') -Reports $case | ConvertFrom-Json
+  $legacyData = $reports | Where-Object {$_.report -eq 'session-legacy.json'}
+  if (@($legacyData).Count -ne 1) {throw 'Expected exactly one legacy report.'}
   if ($legacyData.onlineEvidence -ne 'roster-only' -or $legacyData.secondsVisibleInBattleRosterEight -ne 6 -or
       $legacyData.secondsVisibleInBattleWithEight -ne 0 -or $legacyData.windowsWithHostDiagnostics -ne 0) {
     throw ('Legacy roster-only report was counted as verified online: ' + ($legacyData | ConvertTo-Json -Depth 6))

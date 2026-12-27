@@ -1091,6 +1091,27 @@ async function specialists(url){
     console.log('PASS eight classes, live grant menu, squad, beam, construction, pull, injections and shortcuts');
   }finally{await browser.close();}
 }
+// A valid endpoint may be on the other side of a wall. Check the entire
+// axis-aligned centre path against the same 16-unit radius as Player::travel.
+function trayDirection({map,x,y}){
+  const directions=[['KeyA',-1,0],['KeyD',1,0],['KeyW',0,-1],['KeyS',0,1]];
+  for(const distance of [90,30,12])for(const [key,dx,dy] of directions){
+    const u=x+dx*distance,v=y+dy*distance;
+    if(u<16||v<16||u>map.w-16||v>map.h-16)continue;
+    const free=map.rects.every(([a,b,w,h])=>{
+      const sx=Math.max(0,a*map.cell-Math.max(x,u),Math.min(x,u)-(a+w)*map.cell);
+      const sy=Math.max(0,b*map.cell-Math.max(y,v),Math.min(y,v)-(b+h)*map.cell);
+      return sx*sx+sy*sy>=16*16;
+    });
+    if(free)return key;
+  }
+}
+// Recorded Campus wave 5 corner. The old endpoint-only test chose KeyW.
+{
+  const map={cell:40,w:3840,h:3840,rects:[[21,40,20,1],[30,41,1,23]]};
+  assert.equal(trayDirection({map,x:1296.3287,y:1657.207}),'KeyD');
+  assert.equal(trayDirection({map:{...map,rects:[]},x:16,y:16}),'KeyD');
+}
 // A separate room lets CI distinguish a sandbox regression from a problem
 // carrying the same player and socket from Drill into Sandbox and Campaign.
 async function sandboxBarrier(url){await mapsAndModes(url,true);}
@@ -1169,14 +1190,13 @@ async function mapsAndModes(url,standalone=false){
       // Use physical browser pointer/keyboard events, not direct command
       // injection. The menu must leave the aim center usable and cannot
       // suppress the movement, LMB action or authoritative tick.
-      const before=await page.evaluate(()=>{
-        const map=config.maps[state.map_id],x=me.x,y=me.y;
-        const free=(x,y)=>map.rects.every(([a,b,w,h])=>Math.hypot(x-Math.max(a*map.cell,Math.min(x,(a+w)*map.cell)),y-Math.max(b*map.cell,Math.min(y,(b+h)*map.cell)))>25);
-        const dir=[['KeyA',-1,0],['KeyD',1,0],['KeyW',0,-1],['KeyS',0,1]];
-        const safe=dir.find(([,dx,dy])=>free(x+dx*90,y+dy*90))||dir.find(([,dx,dy])=>free(x+dx*30,y+dy*30));
-        return {key:safe?.[0],x,y,tick:state.tick,ack:me.ack,primary:me.primary_until,
-          aimHit:document.elementFromPoint(innerWidth/2,innerHeight/2)===document.getElementById('arena')};
-      });
+      stage='input '+label;
+      const {map,...before}=await page.evaluate(()=>({
+        map:config.maps[state.map_id],x:me.x,y:me.y,tick:state.tick,ack:me.ack,primary:me.primary_until,
+        aimHit:document.elementFromPoint(innerWidth/2,innerHeight/2)===document.getElementById('arena')
+      }));
+      before.key=trayDirection({map,...before});
+      record('tray-input',before);
       assert.ok(before.aimHit,label+' obscures aiming center');
       assert.ok(before.key,label+' no walkable direction for the fixture');
       await page.mouse.move(683,384);
@@ -1189,6 +1209,10 @@ async function mapsAndModes(url,standalone=false){
         liveTrays.push({label,before:{...before,phase},after});
         fs.writeFileSync(join(out,'live-tray-input.json'),JSON.stringify(liveTrays,null,2)+'\n');
         await captureReplay(page,join(out,label+'-live.png'));
+      }catch(error){
+        record('tray-state',await page.evaluate(()=>({tick:state?.tick,phase:state?.phase,x:me?.x,y:me?.y,
+          primary:me?.primary_until,ack:me?.ack,visible:!$('break').hidden})));
+        throw error;
       }finally{
         await page.mouse.up();
         await page.keyboard.up(before.key);
