@@ -36,6 +36,9 @@ pub struct Stream {
     pub binary_full_shots: bool,
     pub binary_full_fronts: bool,
     pub binary_moving: bool,
+    pub binary_lines: bool,
+    pub binary_enemies: bool,
+    pub binary_xor_moving: bool,
     serial: u64,
     session: u32,
     tick: u32,
@@ -46,6 +49,7 @@ pub struct Stream {
     last_message: u64,
     last_ping: u64,
     bullet_ids: Vec<u32>,
+    prior_moving: Vec<[u32; 6]>,
 }
 #[derive(Clone, Default)]
 pub struct Frame {
@@ -138,6 +142,103 @@ pub(super) fn shot_columns<'a>(
     }
     groups
 }
+// Tag 12 preserves all public EnemyView properties. Both ordered new
+// arrivals (delta) and authoritative recovery (full) use the same columns.
+pub(super) fn enemy_columns(
+    enemies: &mut Vec<EnemyView<'_>>,
+    data: &mut Vec<u8>,
+) -> Vec<&'static str> {
+    let n = enemies.len();
+    if n < 64 || n > u32::MAX as usize {
+        return vec![];
+    }
+    let mut arts = Vec::new();
+    let mut codes = Vec::with_capacity(n);
+    for view in enemies.iter() {
+        let e = view.enemy;
+        let i = match arts.iter().position(|a| *a == e.art) {
+            Some(i) => i,
+            None if arts.len() < 256 => {
+                arts.push(e.art);
+                arts.len() - 1
+            }
+            None => return vec![],
+        };
+        codes.push((
+            i as u8,
+            u8::from(e.boss) | (u8::from(e.elite) << 1) | (u8::from(e.spectral) << 2),
+        ));
+    }
+    data.push(12);
+    data.extend_from_slice(&(n as u32).to_le_bytes());
+    let start = data.len();
+    data.resize(start + 44 * n, 0);
+    for (i, view) in enemies.iter().enumerate() {
+        let e = view.enemy;
+        for (j, word) in [
+            e.id,
+            e.x.to_bits(),
+            e.y.to_bits(),
+            e.r.to_bits(),
+            e.hp.to_bits(),
+            e.max_hp.to_bits(),
+            e.protection.total_shield().to_bits(),
+            e.protection.immune_until,
+            view.spawn_tick,
+            view.spawn_pos[0].to_bits(),
+            view.spawn_pos[1].to_bits(),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let at = start + 4 * (j * n + i);
+            data[at..at + 4].copy_from_slice(&word.to_le_bytes());
+        }
+    }
+    data.extend(codes.iter().map(|c| c.0));
+    data.extend(codes.iter().map(|c| c.1));
+    enemies.clear();
+    arts
+}
+// Exact XOR against the acknowledged snapshot base. Byte planes expose
+// repeated high bytes to LZ4. A gap always takes the ordinary full path.
+type MovingRow = (u32, f32, f32, f32, f32, u32);
+fn moving_words(row: &MovingRow) -> [u32; 6] {
+    [
+        row.0,
+        row.1.to_bits(),
+        row.2.to_bits(),
+        row.3.to_bits(),
+        row.4.to_bits(),
+        row.5,
+    ]
+}
+fn xor_moving(rows: &[MovingRow], prior: &[[u32; 6]], data: &mut Vec<u8>) -> bool {
+    let n = rows.len();
+    let base = data.len();
+    data.push(13);
+    data.extend_from_slice(&(n as u32).to_le_bytes());
+    data.resize(base + 5 + 24 * n, 0);
+    let start = base + 5;
+    let mut prev = prior.iter().peekable();
+    for (i, row) in rows.iter().enumerate() {
+        let now = moving_words(row);
+        while prev.peek().is_some_and(|p| p[0] < now[0]) {
+            prev.next();
+        }
+        let Some(old) = prev.next().filter(|p| p[0] == now[0]) else {
+            data.truncate(base);
+            return false;
+        };
+        for (j, word) in now.into_iter().enumerate() {
+            let v = if j == 0 { word } else { word ^ old[j] };
+            for (k, b) in v.to_le_bytes().into_iter().enumerate() {
+                data[start + (4 * j + k) * n + i] = b;
+            }
+        }
+    }
+    true
+}
 #[derive(Serialize)]
 struct Changes<'a> {
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -161,8 +262,11 @@ struct Changes<'a> {
     reinforcements: usize,
     field: specialists::View<'a>,
     enemies: Vec<EnemyView<'a>>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    enemy_arts: Vec<&'static str>,
     bosses: Vec<BossView>,
-    moving: Vec<(u32, f32, f32, f32, f32, u32)>,
+    moving: Vec<MovingRow>,
+    spectral_ids: Vec<u32>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     growth: Vec<(u32, f32, f32)>,
     bullets: Vec<&'a Bullet>,
@@ -208,12 +312,27 @@ impl Stream {
         gone.extend(previous);
         let mut field = g.field.view(self.tick, g.tick);
         let mut data = Vec::new();
-        if self.binary_moving && moving.len() >= 64 {
+        if self.binary_lines {
+            field.binary_lines(&mut data);
+        }
+        let enemy_arts = if self.binary_enemies {
+            enemy_columns(&mut enemies, &mut data)
+        } else {
+            vec![]
+        };
+        if self.binary_moving
+            && moving.len() >= 64
+            && self.binary_xor_moving
+            && xor_moving(&moving, &self.prior_moving, &mut data)
+        {
+            moving.clear();
+        } else if self.binary_moving && moving.len() >= 64 {
             // Exact existing enemy state; no motion prediction, no quantization, no dropped entities.
+            let base = data.len();
             data.push(10);
             let n = moving.len();
             data.extend_from_slice(&(n as u32).to_le_bytes());
-            data.resize(5 + 24 * n, 0);
+            data.resize(base + 5 + 24 * n, 0);
             for (i, &(id, x, y, hp, shield, immune)) in moving.iter().enumerate() {
                 for (j, word) in [
                     id,
@@ -226,7 +345,7 @@ impl Stream {
                 .into_iter()
                 .enumerate()
                 {
-                    let offset = 5 + 4 * (j * n + i);
+                    let offset = base + 5 + 4 * (j * n + i);
                     data[offset..offset + 4].copy_from_slice(&word.to_le_bytes());
                 }
             }
@@ -293,8 +412,15 @@ impl Stream {
                 reinforcements: g.run.pending.len(),
                 field,
                 enemies,
+                enemy_arts,
                 bosses: g.boss_views(),
                 moving,
+                spectral_ids: g
+                    .enemies
+                    .iter()
+                    .filter(|e| e.spectral)
+                    .map(|e| e.id)
+                    .collect(),
                 growth: g
                     .enemies
                     .iter()
@@ -353,6 +479,8 @@ impl Stream {
                 self.binary_aftershocks,
                 self.binary_full_shots,
                 self.binary_full_fronts,
+                self.binary_lines,
+                self.binary_enemies,
             ));
         }
         let delta = delta.filter(|d| full.is_empty() || d.len() < full.len());
@@ -365,6 +493,17 @@ impl Stream {
         self.last_event = g.journal.seq;
         self.last_message = g.message_id;
         self.last_ping = g.ping_revision;
+        self.prior_moving.clear();
+        self.prior_moving.extend(g.enemies.iter().map(|e| {
+            [
+                e.id,
+                e.x.to_bits(),
+                e.y.to_bits(),
+                e.hp.to_bits(),
+                e.protection.total_shield().to_bits(),
+                e.protection.immune_until,
+            ]
+        }));
         self.bullet_ids.clear();
         self.bullet_ids.extend(g.bullets.iter().map(|b| b.id));
         Frame {
@@ -379,6 +518,171 @@ impl Stream {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn beta5_dense_tables_exact_rows_and_xor_recovery() {
+        let mut g = crate::game::tests::room("campus", Mode::Sandbox, 8);
+        g.tick = 64;
+        g.enemies.clear();
+        for i in 0..101 {
+            g.spawn_profile(9 + i % 65, [1200. + i as f32 * 0.125, 1300.]);
+        }
+        for i in 0..80 {
+            g.field.lines.push(specialists::Line {
+                source: None,
+                wall_partner: None,
+                start: [i as f32 / 3., -2.25],
+                end: [i as f32 / 7., 9.125],
+                width: 3.75,
+                kind: if i % 2 == 0 {
+                    "wall"
+                } else {
+                    "singularity_pull"
+                },
+                until: u32::MAX - i,
+            });
+        }
+        let reference = g.snapshot();
+        let mut stream = Stream {
+            binary_lines: true,
+            binary_enemies: true,
+            binary_moving: true,
+            binary_xor_moving: true,
+            ..Default::default()
+        };
+        let full = stream.encode(&g).select(None);
+        assert_eq!(full[0], 11);
+        let n = u32::from_le_bytes(full[1..5].try_into().unwrap()) as usize;
+        assert_eq!(n, 80);
+        let head = 5 + 25 * n;
+        assert_eq!(full[head], 12);
+        let count = u32::from_le_bytes(full[head + 1..head + 5].try_into().unwrap()) as usize;
+        assert_eq!(count, g.enemies.len());
+        let inner: Value = serde_json::from_slice(&full[head + 5 + 46 * count..]).unwrap();
+        assert_eq!(inner["field"]["lines"], json!([]));
+        assert_eq!(inner["enemies"], json!([]));
+        let read = |offset: usize| u32::from_le_bytes(full[offset..offset + 4].try_into().unwrap());
+        for (i, line) in g.field.lines.iter().enumerate() {
+            for (j, value) in [
+                line.start[0].to_bits(),
+                line.start[1].to_bits(),
+                line.end[0].to_bits(),
+                line.end[1].to_bits(),
+                line.width.to_bits(),
+                line.until,
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                assert_eq!(read(5 + 4 * (j * n + i)), value);
+            }
+            assert_eq!(
+                inner["field"]["line_kinds"][full[5 + 24 * n + i] as usize],
+                line.kind
+            );
+        }
+        for (i, e) in g.enemies.iter().enumerate() {
+            let v = EnemyView::from(e);
+            for (j, value) in [
+                e.id,
+                e.x.to_bits(),
+                e.y.to_bits(),
+                e.r.to_bits(),
+                e.hp.to_bits(),
+                e.max_hp.to_bits(),
+                e.protection.total_shield().to_bits(),
+                e.protection.immune_until,
+                v.spawn_tick,
+                v.spawn_pos[0].to_bits(),
+                v.spawn_pos[1].to_bits(),
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                assert_eq!(read(head + 5 + 4 * (j * count + i)), value);
+            }
+            assert_eq!(
+                inner["enemy_arts"][full[head + 5 + 44 * count + i] as usize],
+                e.art
+            );
+            assert_eq!(
+                full[head + 5 + 45 * count + i],
+                u8::from(e.boss) | (u8::from(e.elite) << 1) | (u8::from(e.spectral) << 2)
+            );
+        }
+        assert_eq!(reference["enemies"].as_array().unwrap().len(), count);
+        let old = stream.prior_moving.clone();
+        g.tick += 4;
+        g.enemies.remove(0);
+        for (i, e) in g.enemies.iter_mut().enumerate() {
+            e.x += i as f32 / 17.;
+            e.y -= i as f32 / 13.;
+            e.hp *= 0.875;
+            e.protection.immune_until = 0xffffffff - i as u32;
+            e.spectral = i % 2 == 0;
+        }
+        let mut direct = vec![];
+        let rows: Vec<_> = g
+            .enemies
+            .iter()
+            .map(|e| {
+                (
+                    e.id,
+                    e.x,
+                    e.y,
+                    e.hp,
+                    e.protection.total_shield(),
+                    e.protection.immune_until,
+                )
+            })
+            .collect();
+        assert!(xor_moving(&rows, &old, &mut direct));
+        assert_eq!(direct[0], 13);
+        let m = rows.len();
+        for (i, row) in rows.iter().enumerate() {
+            let expected = moving_words(row);
+            let base = old.iter().find(|p| p[0] == row.0).unwrap();
+            for j in 0..6 {
+                let bytes = std::array::from_fn(|k| direct[5 + (4 * j + k) * m + i]);
+                let word = u32::from_le_bytes(bytes);
+                assert_eq!(if j == 0 { word } else { word ^ base[j] }, expected[j]);
+            }
+        }
+        let delta = stream.changes(&g);
+        assert_eq!(delta[0], 11);
+        assert_eq!(delta[head], 13);
+        let msg: Value = serde_json::from_slice(&delta[head + 5 + 24 * m..]).unwrap();
+        assert_eq!(
+            msg["spectral_ids"],
+            json!(
+                g.enemies
+                    .iter()
+                    .filter(|e| e.spectral)
+                    .map(|e| e.id)
+                    .collect::<Vec<_>>()
+            )
+        );
+        assert!(xor_moving(&rows, &[], &mut vec![]) == false);
+        let recovery = stream.encode(&g).select(None);
+        assert_eq!(recovery[0], 11);
+        assert_eq!(recovery[head], 12);
+        for i in 0..64 {
+            g.spawn_profile(9, [1500. + i as f32 / 11., 1700.]);
+        }
+        g.tick += 2;
+        let fresh = stream.changes(&g);
+        assert_eq!(fresh[0], 11);
+        assert_eq!(fresh[head], 12);
+        let arrivals = u32::from_le_bytes(fresh[head + 1..head + 5].try_into().unwrap()) as usize;
+        assert_eq!(arrivals, 64);
+        let next = head + 5 + 46 * arrivals;
+        assert_eq!(fresh[next], 13);
+        let first = u32::from_le_bytes(fresh[head + 5..head + 9].try_into().unwrap());
+        assert_eq!(first, g.enemies[g.enemies.len() - 64].id);
+        let inner: Value = serde_json::from_slice(&fresh[next + 5 + 24 * m..]).unwrap();
+        assert_eq!(inner["enemies"], json!([]));
+        assert_eq!(inner["enemy_arts"], json!([g.enemies.last().unwrap().art]));
+    }
+
     #[test]
     fn beta4_exact_moving_columns_and_global_boss_state() {
         let mut g = crate::game::tests::room("campus", Mode::Sandbox, 8);
@@ -463,7 +767,7 @@ mod tests {
                 flight: Default::default(),
             });
         }
-        let raw = g.full_packet_wire(1, false, true, false);
+        let raw = g.full_packet_wire(1, false, true, false, false, false);
         let reference: Value = serde_json::from_slice(&g.full_packet(1)).unwrap();
         assert_eq!(raw[0], 8);
         let count = u32::from_le_bytes(raw[1..5].try_into().unwrap()) as usize;

@@ -1404,7 +1404,7 @@ mod tests {
                 ..Default::default()
             })
             .collect();
-        let data = g.full_packet_wire(1, false, false, true);
+        let data = g.full_packet_wire(1, false, false, true, false, false);
         let reference: Value = serde_json::from_slice(&g.full_packet(1)).unwrap();
         assert_eq!(data[0], 9);
         let count = u32::from_le_bytes(data[1..5].try_into().unwrap()) as usize;

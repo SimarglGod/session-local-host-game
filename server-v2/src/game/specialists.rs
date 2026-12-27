@@ -125,6 +125,7 @@ pub(super) struct Field {
     pub shapes: Vec<context::Shape>,
     pub units: Vec<squad::Unit>,
     pub drones: Vec<arsenal::Drone>,
+    #[serde(skip)]
     pub lines: Vec<Line>,
     #[serde(skip)]
     pub enemy_links: Vec<profiles::EnemyLink>,
@@ -164,6 +165,9 @@ struct ShapeRun {
 pub(super) struct View<'a> {
     #[serde(flatten)]
     field: &'a Field,
+    lines: &'a [Line],
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    line_kinds: Vec<&'static str>,
     rings: context::RingView<'a>,
     shapes: &'a [context::Shape],
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -175,6 +179,51 @@ pub(super) struct View<'a> {
     pub(super) front_table: Option<pusher::FrontTable>,
 }
 impl View<'_> {
+    // Tag 11: exact public line rows, including duplicate geometries and
+    // append order. Server-only ownership never enters the transport.
+    pub(super) fn binary_lines(&mut self, data: &mut Vec<u8>) {
+        let n = self.lines.len();
+        if n < 32 || n > u32::MAX as usize {
+            return;
+        }
+        let mut kinds = Vec::new();
+        let mut indices = Vec::with_capacity(n);
+        for line in self.lines {
+            let i = match kinds.iter().position(|kind| *kind == line.kind) {
+                Some(i) => i,
+                None if kinds.len() < 256 => {
+                    kinds.push(line.kind);
+                    kinds.len() - 1
+                }
+                None => return,
+            };
+            indices.push(i as u8);
+        }
+        data.push(11);
+        data.extend_from_slice(&(n as u32).to_le_bytes());
+        let start = data.len();
+        data.resize(start + 24 * n, 0);
+        for (i, line) in self.lines.iter().enumerate() {
+            for (j, word) in [
+                line.start[0].to_bits(),
+                line.start[1].to_bits(),
+                line.end[0].to_bits(),
+                line.end[1].to_bits(),
+                line.width.to_bits(),
+                line.until,
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                let at = start + 4 * (j * n + i);
+                data[at..at + 4].copy_from_slice(&word.to_le_bytes());
+            }
+        }
+        data.extend_from_slice(&indices);
+        self.lines = &[];
+        self.line_kinds = kinds;
+    }
+
     pub fn compact_geometry(&mut self) {
         if self.shapes.len() >= 64 {
             for s in self.shapes {
@@ -213,6 +262,8 @@ impl Field {
     pub fn view(&self, after: u32, now: u32) -> View<'_> {
         View {
             field: self,
+            lines: &self.lines,
+            line_kinds: vec![],
             shapes: &self.shapes,
             shape_runs: vec![],
             rings: context::RingView {

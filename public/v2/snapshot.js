@@ -35,13 +35,72 @@ function snapshotBytes(buffer){
 }
 // Column order and offsets match stream::bursts. Decode after LZ4.
 function decodeSnapshot(data,decoder){
+  // Tag 11 is outermost and preserves every line's f32 geometry, exact
+  // tick, kind and order. A missing/duplicate dictionary is invalid.
+  if(data[0]===11){
+    if(data.length<6)throw Error('short line header');
+    const view=new DataView(data.buffer,data.byteOffset,data.byteLength);
+    const count=view.getUint32(1,true),stride=4*count,kindStart=5+6*stride,end=kindStart+count;
+    if(!count||end>=data.length||![12,13,10,7,9,8,6,5,123].includes(data[end]))throw Error('bad line count');
+    const msg=decodeSnapshot(data.subarray(end),decoder),kinds=msg.field?.line_kinds;
+    if(!['full','delta'].includes(msg.op)||!Array.isArray(msg.field?.lines)||msg.field.lines.length||
+       !Array.isArray(kinds)||!kinds.length||kinds.length>256||kinds.some(k=>typeof k!=='string'||!k.length)||
+       new Set(kinds).size!==kinds.length)throw Error('missing line table');
+    const lines=new Array(count);
+    for(let i=0;i<count;i++){
+      const p=5+4*i,ax=view.getFloat32(p,true),ay=view.getFloat32(p+stride,true),
+        bx=view.getFloat32(p+2*stride,true),by=view.getFloat32(p+3*stride,true),
+        width=view.getFloat32(p+4*stride,true),until=view.getUint32(p+5*stride,true),
+        kind=kinds[data[kindStart+i]];
+      if(kind===undefined||![ax,ay,bx,by,width].every(Number.isFinite))throw Error('bad line row');
+      lines[i]={start:[ax,ay],end:[bx,by],width,kind,until};
+    }
+    msg.field.lines=lines;delete msg.field.line_kinds;return msg;
+  }
+  // Tag 12 carries the complete public EnemyView, including spawn origin
+  // and protection. No inferred positions, HP, flags or hidden profile data.
+  if(data[0]===12){
+    if(data.length<6)throw Error('short enemy header');
+    const view=new DataView(data.buffer,data.byteOffset,data.byteLength),
+      n=view.getUint32(1,true),stride=4*n,codes=5+11*stride,end=codes+2*n;
+    if(!n||end>=data.length||![13,10,7,9,8,6,5,123].includes(data[end]))throw Error('bad enemy count');
+    const msg=decodeSnapshot(data.subarray(end),decoder),arts=msg.enemy_arts;
+    if(!['full','delta'].includes(msg.op)||!Array.isArray(msg.enemies)||msg.enemies.length||
+       !Array.isArray(arts)||!arts.length||arts.length>256||arts.some(a=>typeof a!=='string'||!a.length)||
+       new Set(arts).size!==arts.length)throw Error('missing enemy table');
+    const enemies=new Array(n);let previous=-1;
+    for(let i=0;i<n;i++){
+      const p=5+4*i,f=j=>view.getFloat32(p+j*stride,true),u=j=>view.getUint32(p+j*stride,true),
+        id=u(0),x=f(1),y=f(2),r=f(3),hp=f(4),max_hp=f(5),shield=f(6),immune_until=u(7),
+        spawn_tick=u(8),spawn_pos=[f(9),f(10)],art=arts[data[codes+i]],flags=data[codes+n+i];
+      if(id<=previous||art===undefined||flags>7||![x,y,r,hp,max_hp,shield,...spawn_pos].every(Number.isFinite))
+        throw Error('bad enemy row');
+      const enemy={id,x,y,r,hp,max_hp,protection:{shield,immune_until},boss:!!(flags&1),
+        elite:!!(flags&2),art,spawn_tick,spawn_pos};
+      if(flags&4)enemy.spectral=true;
+      enemies[i]=enemy;previous=id;
+    }
+    msg.enemies=enemies;delete msg.enemy_arts;return msg;
+  }
+  // Tag 13 uses XOR at the exact acknowledged base, not prediction. The
+  // byte planes are unpacked during restore only after base validation.
+  if(data[0]===13){
+    if(data.length<6)throw Error('short XOR header');
+    const n=new DataView(data.buffer,data.byteOffset,data.byteLength).getUint32(1,true),end=5+24*n;
+    if(!n||end>=data.length||![7,6,5,123].includes(data[end]))throw Error('bad XOR count');
+    const msg=decodeSnapshot(data.subarray(end),decoder);
+    if(msg.op!=='delta'||!Array.isArray(msg.moving)||msg.moving.length||msg.moving_xor!==undefined)
+      throw Error('missing XOR moving field');
+    msg.moving_xor={n,bytes:data.subarray(5,end)};
+    return msg;
+  }
   // Tag 10 is an exact little-endian moving enemy table followed by any
   // previously negotiated delta format. The nested JSON must not duplicate rows.
   if(data[0]===10){
     if(data.length<6)throw Error('short moving header');
     const view=new DataView(data.buffer,data.byteOffset,data.byteLength);
     const count=view.getUint32(1,true),stride=4*count,end=5+6*stride;
-    if(!count||end>=data.length||data[end]===10)throw Error('bad moving count');
+    if(!count||end>=data.length||![7,6,5,123].includes(data[end]))throw Error('bad moving count');
     const msg=decodeSnapshot(data.subarray(end),decoder);
     if(msg.op!=='delta'||!Array.isArray(msg.moving)||msg.moving.length)throw Error('missing moving field');
     const moving=new Array(count);let previous=-1;
@@ -60,7 +119,7 @@ function decodeSnapshot(data,decoder){
     if(data.length<6)throw Error('short aftershock header');
     const view=new DataView(data.buffer,data.byteOffset,data.byteLength);
     const count=view.getUint32(1,true),stride=4*count,end=5+4*stride;
-    if(!count||end>=data.length||data[end]===7)throw Error('bad aftershock count');
+    if(!count||end>=data.length||![9,8,6,5,123].includes(data[end]))throw Error('bad aftershock count');
     const msg=decodeSnapshot(data.subarray(end),decoder);
     if(!['full','delta'].includes(msg.op)||!Array.isArray(msg.field?.aftershocks)||msg.field.aftershocks.length)
       throw Error('missing aftershock field');
@@ -157,7 +216,7 @@ function restoreSnapshot(base,patch,hz){
   if(patch.op==='full')return patch;
   if(!base || patch.session!==base.session || patch.base_id!==base.snapshot_id ||
      patch.tick<=base.tick || patch.tick-base.tick>4)return null;
-  const {moving,gone,base_id,growth,bursts,...next}=patch;
+  const {moving,moving_xor,gone,base_id,growth,bursts,spectral_ids,...next}=patch;
   const {front_table:table,shape_runs:runs,...field}=patch.field;
   if(runs){
     if(!Array.isArray(runs)||!Array.isArray(field.shapes)||field.shapes.length)return null;
@@ -201,11 +260,37 @@ function restoreSnapshot(base,patch,hz){
     field.fronts=fronts;
   }
   const byId=new Map(base.enemies.map(e=>[e.id,e]));
+  if(spectral_ids!==undefined&&(!Array.isArray(spectral_ids)||spectral_ids.some(id=>!Number.isSafeInteger(id))))return null;
+  const spectral=spectral_ids===undefined?null:new Set(spectral_ids);
   const enemies=[];
-  for(const [id,x,y,hp,shield,immune_until] of moving){
+  let rows=moving;
+  if(moving_xor){
+    const {n,bytes}=moving_xor;
+    if(moving.length||!(bytes instanceof Uint8Array)||!Number.isSafeInteger(n)||n<=0||bytes.length!==24*n)return null;
+    const bits=new DataView(new ArrayBuffer(4)),f=(value,xor)=>{
+      bits.setFloat32(0,value,true);
+      bits.setUint32(0,(bits.getUint32(0,true)^xor)>>>0,true);
+      return bits.getFloat32(0,true);
+    },word=(i,j)=>{
+      const a=4*j*n+i;
+      return (bytes[a]|bytes[a+n]<<8|bytes[a+2*n]<<16|bytes[a+3*n]<<24)>>>0;
+    };
+    rows=new Array(n);let previous=-1;
+    for(let i=0;i<n;i++){
+      const id=word(i,0),e=byId.get(id);
+      if(!e||id<=previous)return null;
+      const x=f(e.x,word(i,1)),y=f(e.y,word(i,2)),hp=f(e.hp,word(i,3)),
+        shield=f(e.protection.shield,word(i,4)),immune_until=(e.protection.immune_until^word(i,5))>>>0;
+      if(![x,y,hp,shield].every(Number.isFinite))return null;
+      rows[i]=[id,x,y,hp,shield,immune_until];previous=id;
+    }
+  }
+  for(const [id,x,y,hp,shield,immune_until] of rows){
     const enemy=byId.get(id);
     if(!enemy)return null;
-    enemies.push({...enemy,x,y,hp,protection:{shield,immune_until}});
+    const row={...enemy,x,y,hp,protection:{shield,immune_until}};
+    if(spectral){if(spectral.has(id))row.spectral=true;else delete row.spectral;}
+    enemies.push(row);
   }
   enemies.push(...patch.enemies);
   if(growth?.length){

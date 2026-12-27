@@ -1488,7 +1488,7 @@ impl Game {
         self.full_packet(0)
     }
     fn full_packet(&self, snapshot_id: u64) -> Vec<u8> {
-        self.full_packet_wire(snapshot_id, false, false, false)
+        self.full_packet_wire(snapshot_id, false, false, false, false, false)
     }
     fn full_packet_wire(
         &self,
@@ -1496,6 +1496,8 @@ impl Game {
         binary_aftershocks: bool,
         binary_full_shots: bool,
         binary_full_fronts: bool,
+        binary_lines: bool,
+        binary_enemies: bool,
     ) -> Vec<u8> {
         #[derive(Serialize)]
         struct Full<'a> {
@@ -1519,6 +1521,8 @@ impl Game {
             wave_start: u32,
             objectives: &'a [Objective],
             enemies: Vec<EnemyView<'a>>,
+            #[serde(skip_serializing_if = "Vec::is_empty")]
+            enemy_arts: Vec<&'static str>,
             bosses: Vec<BossView>,
             bullets: &'a [Bullet],
             #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -1534,6 +1538,15 @@ impl Game {
         }
         let mut field = self.field.view(0, self.tick);
         let mut data = Vec::new();
+        if binary_lines {
+            field.binary_lines(&mut data);
+        }
+        let mut enemies = self.enemies.iter().map(EnemyView::from).collect();
+        let enemy_arts = if binary_enemies {
+            stream::enemy_columns(&mut enemies, &mut data)
+        } else {
+            vec![]
+        };
         if binary_aftershocks {
             field.aftershocks.binary_prefix(&mut data);
         }
@@ -1587,7 +1600,8 @@ impl Game {
                 diagnostics: self.diagnostics,
                 wave_start: self.wave_start,
                 objectives: &self.objectives,
-                enemies: self.enemies.iter().map(EnemyView::from).collect(),
+                enemies,
+                enemy_arts,
                 bosses: self.boss_views(),
                 bullets,
                 bursts,

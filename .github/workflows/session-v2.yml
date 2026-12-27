@@ -91,6 +91,8 @@ jobs:
         if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
       - run: node tests/finish-beta4-dense-network.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
         if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
+      - run: node tests/finish-polish-dense-codec.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+        if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
       - run: node tests/finish-beta4-enemy-visuals.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
         if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
       - run: node tests/finish-polish-world.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
@@ -375,6 +377,7 @@ jobs:
       - run: node tests/node_modules/playwright/cli.js install chromium --only-shell --with-deps
       - run: node tests/v2.cjs server-v2/target/release/session-server .
       - run: node tests/finish-beta4-dense-network.cjs server-v2/target/release/session-server .
+      - run: node tests/finish-polish-dense-codec.cjs server-v2/target/release/session-server .
       - name: Compare synchronous and coalesced HUD on Linux
         if: github.event_name == 'push' && contains(github.event.head_commit.message, '[hud-abba]')
         env:

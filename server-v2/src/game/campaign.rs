@@ -2102,6 +2102,9 @@ mod beta4_tests {
         stream.binary_full_shots = true;
         stream.binary_full_fronts = true;
         stream.binary_moving = std::env::var("PROFILE_BINARY_MOVING").as_deref() != Ok("0");
+        stream.binary_lines = std::env::var("PROFILE_BINARY_LINES").as_deref() != Ok("0");
+        stream.binary_enemies = std::env::var("PROFILE_BINARY_ENEMIES").as_deref() != Ok("0");
+        stream.binary_xor_moving = std::env::var("PROFILE_BINARY_XOR").as_deref() != Ok("0");
         let mut last = None;
         let mut total_bytes = 0;
         let mut high_bytes = 0;
@@ -2115,6 +2118,7 @@ mod beta4_tests {
         let mut peak_enemies = 0;
         let mut peak_bullets = 0;
         let mut peak_lines = 0;
+        let mut field_samples = vec![];
         let wall = Instant::now();
         for tick in 1..=seconds * HZ {
             // The host would otherwise lose before the entire planned wave
@@ -2167,6 +2171,17 @@ mod beta4_tests {
             peak_bullets = peak_bullets.max(g.bullets.len());
             peak_lines = peak_lines.max(g.field.lines.len());
             if tick % HZ == 0 {
+                if std::env::var_os("SESSION_PROFILE_FIELDS").is_some() {
+                    let full = g.full_packet_wire(1, true, true, true, false, false);
+                    let lines = std::mem::take(&mut g.field.lines);
+                    let without = g.full_packet_wire(1, true, true, true, false, false);
+                    let row = json!({"tick":tick,"line_count":lines.len(),
+                        "line_json":serde_json::to_vec(&lines).unwrap().len(),
+                        "full_packed":lz4_flex::block::compress(&full).len(),
+                        "without_lines_packed":lz4_flex::block::compress(&without).len()});
+                    g.field.lines = lines;
+                    field_samples.push(row);
+                }
                 kinds.extend(g.enemies.iter().map(|e| e.art));
                 let row = json!({"tick":tick,"active":g.enemies.len(),"planned_pending":g.run.pending.len(),"bullets":g.bullets.len(),"lines":g.field.lines.len(),"kinds":kinds.len(),"phase":g.phase});
                 println!("{row}");
@@ -2184,7 +2199,7 @@ mod beta4_tests {
             json!({"samples":n,"mean_us":x.iter().sum::<f64>()/n as f64,"p50_us":at(50),"p95_us":at(95),"p99_us":at(99),"max_us":x[n-1],"above_tick_budget":x.iter().filter(|&&v|v>1e6/HZ as f64).count()})
         };
         let high_seconds = high_steps.len() as f64 / HZ as f64;
-        let result = json!({"map":"campus","wave":wave,"difficulty":1,"players":8,"initial_roster_remaining_including_children":initial,"seconds_simulated":seconds,"seconds_wall":wall.elapsed().as_secs_f64(),"peak_enemies":peak_enemies,"peak_bullets":peak_bullets,"peak_lines":peak_lines,"distinct_profiles":kinds,"payload_bytes_per_client_simulated_second":total_bytes as f64/seconds as f64,"high_payload_bytes_per_simulated_second":high_bytes as f64/high_seconds,"high_frames":high_frames,"binary_moving":stream.binary_moving,"step":stats(steps),"step_plus_packet":stats(complete),"high_step":stats(high_steps),"high_step_plus_packet":stats(high_complete),"timeline":timeline});
+        let result = json!({"map":"campus","wave":wave,"difficulty":1,"players":8,"initial_roster_remaining_including_children":initial,"seconds_simulated":seconds,"seconds_wall":wall.elapsed().as_secs_f64(),"peak_enemies":peak_enemies,"peak_bullets":peak_bullets,"peak_lines":peak_lines,"distinct_profiles":kinds,"payload_bytes_per_client_simulated_second":total_bytes as f64/seconds as f64,"high_payload_bytes_per_simulated_second":high_bytes as f64/high_seconds,"high_frames":high_frames,"binary_moving":stream.binary_moving,"binary_lines":stream.binary_lines,"binary_enemies":stream.binary_enemies,"binary_xor_moving":stream.binary_xor_moving,"step":stats(steps),"step_plus_packet":stats(complete),"high_step":stats(high_steps),"high_step_plus_packet":stats(high_complete),"timeline":timeline,"field_samples":field_samples});
         println!("{}", serde_json::to_string(&result).unwrap());
         evidence(&format!("beta4-mixed-wave{wave}.json"), result);
     }
