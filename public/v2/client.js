@@ -20,6 +20,7 @@ function reconnect(socket,delay){
 const keys=new Set();
 const activePhase=s=>!!s&&['practice','shop','countdown','reward','vote'].includes(s.phase);
 let cursorPixels=0;
+const specialties=['Огонь очередями','Самонаведение','Урон аурой','Вызов агентов','Лазер','Постройки','Ударные волны','Лечение'];
 const guide=[
   ['Огонь очередями','Антиспам','Рывок','R перезаряжает магазин'],
   ['Самонаведение','Круговой залп','Скачок','Каждая из трёх ракет восстанавливается отдельно'],
@@ -47,7 +48,8 @@ const messages={
   invalid_tx:'Проверьте сумму и получателя',shop_closed:'Магазин закрыт',invalid_offer:'Выбор уже принят или время истекло',
   no_boss:'Шизик побеждён. Начните новую волну.',
   full:'Все восемь мест заняты',duplicate:'Это место уже занято в другой вкладке',
-  in_progress:'Тренировка уже идёт',version:'Версия клиента устарела',occupied:'Класс уже занят',
+  in_progress:'Игра уже идёт',version:'Версия клиента устарела',occupied:'Класс уже занят',
+  recipient_offline:'Получатель не в сети. Деньги остались у вас.',
   not_ready:'Дождитесь готовности команды',host_only:'Доступно только хосту',
   invalid_ping:'Метка вне карты',ping_unavailable:'Метки доступны во время игры'
 };
@@ -94,6 +96,8 @@ function connect(){
   hudDirty=false;
   clearInput();
   const socket=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws');
+  // config can belong to a previous connection until this socket joins.
+  let joined=false;
   ws=socket;
   socket.binaryType='arraybuffer';
   socket.onopen=()=>{
@@ -123,17 +127,18 @@ function connect(){
     catch(error){console.warn('Snapshot decoding failed',error);socket.close();return;}
     if(packet.op==='lab_report'){Lab.save(packet);return;}
     if(packet.op==='error'){
-      if(packet.code==='expired'){sessionStorage.removeItem('v2.token');return;}
-      if(['version','full','in_progress'].includes(packet.code)){
+      if(!joined&&packet.code==='expired'){sessionStorage.removeItem('v2.token');return;}
+      if(!joined&&['version','full','in_progress'].includes(packet.code)){
         socket.onclose=null;
         if(packet.code==='in_progress'||packet.code==='full')reconnect(socket,5000);
       }
-      if(packet.code==='duplicate'){status('Ожидаем освобождения подключения…');return;}
+      if(!joined&&packet.code==='duplicate'){status('Ожидаем освобождения подключения…');return;}
       if(!['stale_session','invalid_input','paused','ping_cooldown'].includes(packet.code)){
-        status(messages[packet.code]||packet.code);
-        if(config)setTimeout(()=>{if(ws===socket&&socket.readyState===WebSocket.OPEN)status('');},2200);
+        status(joined&&packet.code==='in_progress'?'Сейчас действие недоступно':messages[packet.code]||packet.code);
+        if(joined)setTimeout(()=>{if(ws===socket&&socket.readyState===WebSocket.OPEN)status('');},2200);
       }
     }else if(packet.op==='welcome'){
+      joined=true;
       sessionStorage.setItem('v2.token',packet.token);
       setup(packet,socket);
     }else if(packet.op==='full'||packet.op==='delta'){
@@ -193,15 +198,29 @@ async function setup(packet,socket=null){
     button.innerHTML='<img alt=""><strong></strong><small class="class-role"></small><span></span>';
     button.firstChild.src='/'+manifest['pl_'+key];
     button.querySelector('strong').textContent=Scene.names[i];
-    button.querySelector('.class-role').textContent=classRoles[i];
-    button.title=describe(i);
+    button.querySelector('.class-role').textContent=classRoles[i];button.title=specialties[i]+' · '+describe(i);
     button.onclick=()=>command('select',{class:key});
     return button;
   }));
   if(state?.phase==='lobby') lobby();
 }
+let rosterKey='';
 function lobby(){
-  $('guide').textContent=describe(me.class);
+  const help=$('guide'),description=describe(me.class);
+  if(help.dataset.description!==description){
+    help.dataset.description=description;
+    help.style.setProperty('--ink',Scene.colors[me.class]||'var(--amber)');
+    if(me.class==null)help.textContent=description;
+    else{
+      const keys=document.createElement('span');
+      keys.className='skills';
+      for(const [i,name] of ['ЛКМ','ПКМ','Shift'].entries()){
+        const skill=document.createElement('span'),key=document.createElement('kbd');
+        key.textContent=name;skill.append(key,' '+guide[me.class][i]);keys.append(skill);
+      }
+      help.replaceChildren(keys,description.split('\n')[1]);
+    }
+  }
   $('mapChoice').value=state.map_id;
   paintLobbyMap(state.map_id);
   $('modeChoice').value=state.mode;
@@ -213,30 +232,49 @@ function lobby(){
   $('mission').textContent=campaign?(state.mode==='campaign'?'Защитите разработчиков в 36 волнах и победите 9 преподавателей.':'Все семейства врагов с первой волны. После девятого этапа преподаватели выступают парами.'):state.mode==='sandbox'?'Хост управляет сценой через F2. Для спасения союзника удерживайте E.':
     'Защитите '+(state.map_id==='twin'?'обоих разработчиков':'разработчика')+
     (state.mode==='drill'?' в трёх волнах по ':' в течение ')+config.limit/config.hz+' с. Для спасения союзника удерживайте E.';
+  if(campaign&&state.map_id==='twin')$('mission').textContent+=' Потеря любого из двух разработчиков означает поражение.';
+  if(campaign&&state.map_id==='complex')$('mission').textContent+=' Защитите разработчика. Остальные четыре модуля помогают обороне.';
   $('count').textContent=state.players.length+' / '+config.classes.length;
   const ready=state.players.filter(p=>p.online&&p.ready).length;
-  $('readySummary').textContent='В сети '+state.players.filter(p=>p.online).length+' · готово '+ready+' / '+state.players.length;
+  $('readySummary').textContent='В сети '+state.players.filter(p=>p.online).length+' из '+state.players.length;
   $('role').textContent=(me.id===state.host?'Хост':'Участник')+'  /  Игрок '+me.id;
   Array.from($('classes').children).forEach((btn,i)=>{
     btn.disabled=state.players.some(p=>p.id!==me.id && p.class===i);
     btn.setAttribute('aria-pressed',String(me.class===i));
     btn.lastChild.textContent=btn.disabled?'Занято':config.hp[i]+' HP';
   });
-  $('roster').replaceChildren(...state.players.map(p=>{
-    const row=document.createElement('div');
-    row.className='person';
-    row.innerHTML='<b></b><span></span>';
-    row.firstChild.textContent=(p.id===me.id?'Вы':('№'+p.id))+' · '+(Scene.names[p.class]||'Без класса');
-    row.firstChild.style.color=Scene.colors[p.class]||'inherit';
-    row.lastChild.textContent=!p.online?'Нет связи':p.ready?'Готов':'Выбор';
-    row.lastChild.className=p.ready?'ok':'';
-    return row;
-  }));
+  const host=me.id===state.host;
+  const offline=state.players.filter(p=>!p.online).length,all=ready===state.players.length;
+  $('settings-title').textContent=host?'Параметры игры':'Настройки меняет хост';
+  $('ready-count').textContent='Готовы '+ready+' из '+state.players.length;
+  const note=me.class==null?'Выберите свободный класс':!me.ready?'Подтвердите готовность':
+    offline?'Нет связи с игроками · '+offline:!all?'Ждём игроков · '+(state.players.length-ready):
+    host?'Вся команда готова':'Ждём запуска от хоста';
+  if($('ready-note').textContent!==note)$('ready-note').textContent=note;
+  const roster=$('roster'),slots=$('classes').children;
+  const key=JSON.stringify([me.id,slots.length,state.players.map(p=>[p.id,p.class,p.online,p.ready])]);
+  if(key!==rosterKey){
+    rosterKey=key;
+    roster.replaceChildren(...state.players.map(p=>{
+      const row=document.createElement('div');
+      row.className='person';
+      row.innerHTML='<b></b><span></span>';
+      row.firstChild.textContent=(p.id===me.id?'Вы':('№'+p.id))+' · '+(Scene.names[p.class]||'Без класса');
+      row.firstChild.style.color=Scene.colors[p.class]||'inherit';
+      row.lastChild.textContent=!p.online?'Нет связи':p.ready?'Готов':'Выбор';
+      row.lastChild.className=p.online&&p.ready?'ok':'';
+      const icon=slots[p.class]?.firstChild;
+      if(icon)row.prepend(icon.cloneNode());
+      return row;
+    }));
+  }
   $('release').disabled=me.class===null;
   $('ready').disabled=me.class===null;
   $('ready').textContent=me.ready?'Отменить готовность':'Я готов';
-  $('start').hidden=state.host!==me.id;
-  $('start').disabled=!state.players.every(p=>p.online && p.ready);
+  $('ready').classList.toggle('primary',!me.ready&&me.class!=null);
+  $('start').hidden=!host;
+  $('start').disabled=!all;
+  $('start').classList.toggle('primary',all);
 }
 function update(next){
   const applyAt=performance.now();
@@ -324,8 +362,8 @@ function paintHud(){
   if(!$('result').hidden){
     drawScoreboard();
     $('result').querySelector('.eyebrow').textContent=modes[state.mode]+' · Волна '+state.wave;
-    $('result').querySelector('h2').textContent=state.phase==='won'?'Зачёт!':'Попробуйте ещё';
-    $('result-note').textContent=me.id===state.host?'Начните заново или вернитесь в лобби.':'Ожидаем решения хоста.';
+    $('result').querySelector('h2').textContent=state.phase==='won'?'Зачёт!':lossReason(state);
+    $('result').querySelector('#result-note').textContent=me.id===state.host?'Начните заново или вернитесь в лобби.':'Ожидаем решения хоста.';
   }
   const series=['campaign','endless'].includes(state.mode);
   $('money').hidden=!series;
@@ -343,7 +381,7 @@ function paintHud(){
     const eta=Math.max(0,Math.ceil((lane.opens_at-state.tick)/config.hz));
     $('boss').textContent=eta?'Атака '+side+' через '+eta+' с':'Атака '+side+' · Врагов '+state.run.remaining;
   }
-  $('minimap').title='ЛКМ по карте — метка отряда\n'+state.objectives.map(o=>names[o.kind]+' '+Math.ceil(o.hp)+' / '+o.max_hp).join('\n');
+  $('minimap').title='ЛКМ по карте — метка отряда\n'+state.objectives.map(o=>objectiveName(state,o)+' '+Math.ceil(o.hp)+' / '+o.max_hp).join('\n');
   BattleHUD.paint(state,config,me);
   const secs=until=>Math.ceil(Math.max(0,until-state.tick)/config.hz);
   const ability=(key,until)=>key+' '+(secs(until)||'✓');
@@ -413,6 +451,15 @@ function paintHud(){
     ally?['Удерживайте E · '+Math.floor(Scene.rescueFraction(ally)*100)+'%',
       ally.agent_rescue?.medical_ticks!=null?'Агент '+Math.floor(Scene.agentRescueFraction(ally)*100)+'%':''].filter(Boolean).join(' · '):selection;
 }
+function objectiveName(s,o){
+  return s.map_id==='twin'&&o.critical?'Разработчик '+(o.id===1?'А':'Б'):names[o.kind];
+}
+function lossReason(s){
+  const fallen=s.objectives.filter(o=>o.critical&&o.hp<=0);
+  if(fallen.length>1)return 'Оба разработчика погибли';
+  if(fallen.length)return objectiveName(s,fallen[0])+' погиб';
+  return s.players.every(p=>p.hp<=0)?'Вся команда выбыла':'Попробуйте ещё';
+}
 $('difficulty').onchange=()=>command('difficulty',{value:Number($('difficulty').value)});
 $('mapChoice').onchange=$('modeChoice').onchange=()=>command('configure',{map:$('mapChoice').value,mode:$('modeChoice').value});
 $('pause').onclick=()=>command('pause',{value:!state.paused});
@@ -479,9 +526,19 @@ window.addEventListener('keydown',e=>{
   if(e.code==='Escape' && $('display').open){$('display').open=false;return;}
   if(e.code==='Escape' && !$('pause').hidden && !e.repeat){$('pause').click();return;}
   if(e.code==='F2' && !replay && state?.mode==='sandbox' && me?.id===state.host && state.phase==='practice'){
-    e.preventDefault();if(!e.repeat){$('sandbox').hidden=!$('sandbox').hidden;syncGrants();}return;
+    e.preventDefault();
+    if(!e.repeat){
+      const panel=$('sandbox');
+      panel.hidden=!panel.hidden;
+      if(!panel.hidden){
+        syncGrants();
+        panel.querySelector('[data-action=wave]').focus();
+      }else if(panel.contains(document.activeElement))document.activeElement.blur();
+    }
+    return;
   }
   if(e.target.closest?.('input,textarea'))return;
+  if(e.code==='Tab' && e.target.closest?.('#sandbox'))return;
   if(e.code==='Tab' && activePhase(state)){e.preventDefault();if(!e.repeat){keys.add('Tab');drawSheet();}return;}
   if(!e.repeat && activePhase(state) && !state.paused){
     const code=Comms.action(e.code);keys.add(code);
@@ -562,6 +619,8 @@ setInterval(()=>{
     const heap=performance.memory?.usedJSHeapSize??null;
     const objects=state.field.units.length+state.field.drones.length+state.field.fronts.length+state.field.echoes.length;
     const frameTimesUs=benchmark&&config.local_bench?cost.frame.slice(0,120).map(n=>Math.max(0,Math.round(n*1000))):[];
+    // Keep complete windows for the local pooled percentile. distribution drains the arrays.
+    const receiveGapsMs=benchmark&&cost.gap.length<=128?cost.gap.map(n=>+n.toFixed(3)):undefined;
     const ms=Object.fromEntries(Object.entries(cost).map(([k,v])=>[k,distribution(v)]));
     const onlinePlayers=state.players.filter(p=>p.online).length;
     const socketOpen=!replay&&ws?.readyState===WebSocket.OPEN&&!!me?.online;
@@ -571,7 +630,7 @@ setInterval(()=>{
       bytesPerSecond:traffic,enemies:state.enemies.length,bullets:state.bullets.length,players:state.players.length,
       onlinePlayers,onlineMin:Math.min(measuredOnlineMin??onlinePlayers,onlinePlayers),socketOpen,socketContinuous:measuredSocketContinuous&&socketOpen});
     if(benchmark){
-      benchLog.push(historySeconds.at(-1));
+      benchLog.push({...historySeconds.at(-1),receiveGapsMs});
       if(benchLog.length>9000)benchLog.shift();
       // Opt-in local host backup: bounded numeric sample, not chat or identity.
       // Shift+F3 remains the full independent export on each client.

@@ -63,23 +63,29 @@ impl Frame {
         self.wire(last, false)
     }
     pub fn wire(&self, last: Option<u64>, packed: bool) -> Bytes {
+        self.wire_with_kind(last, packed).0
+    }
+    /// Return the actual wire payload and whether it uses a delta base.
+    pub fn wire_with_kind(&self, last: Option<u64>, packed: bool) -> (Bytes, bool) {
         if let Some(delta) = &self.delta
             && last == Some(self.id - 1)
         {
-            return if packed {
+            let data = if packed {
                 self.encoded.delta.get_or_init(|| compress(delta)).clone()
             } else {
                 delta.clone()
             };
+            return (data, true);
         }
-        if packed {
+        let data = if packed {
             self.encoded
                 .full
                 .get_or_init(|| compress(&self.full))
                 .clone()
         } else {
             self.full.clone()
-        }
+        };
+        (data, false)
     }
 }
 
@@ -820,6 +826,11 @@ mod tests {
         };
         let a = frame.wire(None, true);
         let b = frame.clone().wire(Some(5), true);
+        for packed in [false, true] {
+            assert!(!frame.wire_with_kind(None, packed).1);
+            assert!(!frame.wire_with_kind(Some(5), packed).1);
+            assert!(frame.wire_with_kind(Some(6), packed).1);
+        }
         assert_eq!(a.as_ptr(), b.as_ptr());
         assert_eq!(a[0], 4);
         assert!(a.len() < payload.len() / 5);

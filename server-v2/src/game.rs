@@ -687,9 +687,14 @@ impl Journal {
 pub struct Diagnostics {
     pub tick_p95_us: u64,
     pub tick_p99_us: u64,
+    pub tick_interval_p95_us: u64,
+    pub tick_interval_max_us: u64,
+    pub tick_late_p95_us: u64,
+    pub tick_late_max_us: u64,
     pub over_budget: u32,
     pub queue_peak: usize,
     pub snapshots: u32,
+    pub extra_snapshots: u32,
 }
 /// One expiring map mark per slot. It is communication, not a target
 /// lock or a combat action. The game clock controls lifetime and cooldown.

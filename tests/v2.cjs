@@ -1091,12 +1091,78 @@ async function specialists(url){
     console.log('PASS eight classes, live grant menu, squad, beam, construction, pull, injections and shortcuts');
   }finally{await browser.close();}
 }
-async function mapsAndModes(url){
-  const {captureReplay:capturePage}=require('./capture-replay.cjs');
+// A valid endpoint may be on the other side of a wall. Check the entire
+// axis-aligned centre path against the same 16-unit radius as Player::travel.
+function trayDirection({map,x,y}){
+  const directions=[['KeyA',-1,0],['KeyD',1,0],['KeyW',0,-1],['KeyS',0,1]];
+  for(const distance of [90,30,12])for(const [key,dx,dy] of directions){
+    const u=x+dx*distance,v=y+dy*distance;
+    if(u<16||v<16||u>map.w-16||v>map.h-16)continue;
+    const free=map.rects.every(([a,b,w,h])=>{
+      const sx=Math.max(0,a*map.cell-Math.max(x,u),Math.min(x,u)-(a+w)*map.cell);
+      const sy=Math.max(0,b*map.cell-Math.max(y,v),Math.min(y,v)-(b+h)*map.cell);
+      return sx*sx+sy*sy>=16*16;
+    });
+    if(free)return key;
+  }
+}
+// Recorded Campus wave 5 corner. The old endpoint-only test chose KeyW.
+{
+  const map={cell:40,w:3840,h:3840,rects:[[21,40,20,1],[30,41,1,23]]};
+  assert.equal(trayDirection({map,x:1296.3287,y:1657.207}),'KeyD');
+  assert.equal(trayDirection({map:{...map,rects:[]},x:16,y:16}),'KeyD');
+}
+// A separate room lets CI distinguish a sandbox regression from a problem
+// carrying the same player and socket from Drill into Sandbox and Campaign.
+async function sandboxBarrier(url){await mapsAndModes(url,true);}
+async function mapsAndModes(url,standalone=false){
+  const {captureReplay}=require('./capture-replay.cjs');
   const browser=await chromium.launch({executablePath:process.env.SESSION_CHROMIUM,headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
   const errors=[];
+  let page,stage='connect';
+  const trace=[],name=standalone?'sandbox-barrier':'maps-and-modes';
+  function record(event,fields={}){
+    trace.push({stage,event,...fields});
+    if(trace.length>48)trace.shift();
+  }
+  // Keep only counters and protocol metadata. No raw frames, tokens, chat,
+  // addresses or arbitrary exception messages in the diagnostic artifact.
+  const counters=()=>({
+    socket:ws?.readyState,online:me?.online,host:!!me&&me.id===state?.host,
+    session:state?.session,tick:state?.tick,phase:state?.phase,wave:state?.wave,
+    map:state?.map_id,mode:state?.mode,paused:state?.paused,resumes,
+    enemies:state?.enemies.length,threats:state?.threats.length,
+    shield:me?.protection.shield,sandbox:me?.barriers?.sandbox
+  });
+  async function checkpoint(step){
+    stage=step;
+    record('before',await page.evaluate(counters));
+  }
+  function saveTrace(result){
+    fs.writeFileSync(join(out,name+'.json'),JSON.stringify({result,stage,pageErrors:errors.length,trace},null,2)+'\n');
+  }
   try {
-    const page=await browser.newPage({viewport:{width:1366,height:768}});
+    page=await browser.newPage({viewport:{width:1366,height:768}});
+    page.on('websocket',socket=>{
+      record('socket');
+      socket.on('close',()=>record('close'));
+      socket.on('socketerror',()=>record('socket-error'));
+      socket.on('framereceived',({payload})=>{
+        // The server sends command errors as small, uncompressed JSON.
+        if(payload.length>256||payload[0]!==123)return;
+        try{
+          const {op,code}=JSON.parse(payload.toString());
+          if(op==='error'&&/^[a-z_]{1,48}$/.test(code))record('rejected',{code});
+        }catch{record('bad-json');}
+      });
+      socket.on('framesent',({payload})=>{
+        if(!stage.startsWith('F2')||payload[0]!==123)return;
+        try{
+          const {command:c,session}=JSON.parse(payload.toString());
+          if(c&&['sandbox','scenario','pause'].includes(c.op))record('sent',{session,op:c.op,action:c.action});
+        }catch{record('bad-command');}
+      });
+    });
     page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
     page.on('dialog',d=>d.accept());
     const canvasFunctional=process.env.SESSION_MAPS_CANVAS==='1';
@@ -1123,29 +1189,35 @@ async function mapsAndModes(url){
       fs.writeFileSync(file.replace(/\.png$/,'-ui.json'),JSON.stringify(evidence,null,2)+'\n');
     };
     async function launch(map,mode,index,difficulty=null){
+      stage='launch '+map;
+      await page.waitForFunction(()=>state?.phase==='lobby'&&me?.online&&me.id===state.host&&ws.readyState===WebSocket.OPEN);
+      const before=await page.evaluate(()=>state.session);
       await page.selectOption('#mapChoice',map);
       await page.waitForFunction(m=>state.map_id===m,map);
       await page.selectOption('#modeChoice',mode);
       await page.waitForFunction(m=>state.mode===m,mode);
       if(difficulty!=null){await page.selectOption('#difficulty',String(difficulty));await page.waitForFunction(d=>state.run.difficulty===d,difficulty);}
       await page.locator('.slot').nth(index).click();
+      await page.waitForFunction(i=>me?.class===i,index);
       await page.click('#ready');
+      await page.waitForFunction(()=>me?.ready);
       await page.click('#start');
-      await page.waitForFunction(()=>state.phase==='practice' && state.tick>0 && lastFrame>0 && (G.render.mode==='canvas2d'||G.render.inst>0));
+      await page.waitForFunction(b=>state?.session===b.before+1&&state.map_id===b.map&&state.mode===b.mode&&
+        me?.class===b.index&&state.phase==='practice'&&state.tick>0&&lastFrame>0&&(G.render.mode==='canvas2d'||G.render.inst>0),{before,map,mode,index});
+      await checkpoint(map);
     }
     const stageResumes=[],liveTrays=[];
     async function fightWithOpenTray(label,phase='practice'){
       // Use physical browser pointer/keyboard events, not direct command
       // injection. The menu must leave the aim center usable and cannot
       // suppress the movement, LMB action or authoritative tick.
-      const before=await page.evaluate(()=>{
-        const map=config.maps[state.map_id],x=me.x,y=me.y;
-        const free=(x,y)=>map.rects.every(([a,b,w,h])=>Math.hypot(x-Math.max(a*map.cell,Math.min(x,(a+w)*map.cell)),y-Math.max(b*map.cell,Math.min(y,(b+h)*map.cell)))>25);
-        const dir=[['KeyA',-1,0],['KeyD',1,0],['KeyW',0,-1],['KeyS',0,1]];
-        const safe=dir.find(([,dx,dy])=>free(x+dx*90,y+dy*90))||dir.find(([,dx,dy])=>free(x+dx*30,y+dy*30));
-        return {key:safe?.[0],x,y,tick:state.tick,ack:me.ack,primary:me.primary_until,
-          aimHit:document.elementFromPoint(innerWidth/2,innerHeight/2)===document.getElementById('arena')};
-      });
+      stage='input '+label;
+      const {map,...before}=await page.evaluate(()=>({
+        map:config.maps[state.map_id],x:me.x,y:me.y,tick:state.tick,ack:me.ack,primary:me.primary_until,
+        aimHit:document.elementFromPoint(innerWidth/2,innerHeight/2)===document.getElementById('arena')
+      }));
+      before.key=trayDirection({map,...before});
+      record('tray-input',before);
       assert.ok(before.aimHit,label+' obscures aiming center');
       assert.ok(before.key,label+' no walkable direction for the fixture');
       if(label==='ballot')await page.evaluate(b=>{
@@ -1188,6 +1260,10 @@ async function mapsAndModes(url){
         liveTrays.push({label,before:{...before,phase},after});
         fs.writeFileSync(join(out,'live-tray-input.json'),JSON.stringify(liveTrays,null,2)+'\n');
         await captureReplay(page,join(out,label+'-live.png'));
+      }catch(error){
+        record('tray-state',await page.evaluate(()=>({tick:state?.tick,phase:state?.phase,x:me?.x,y:me?.y,
+          primary:me?.primary_until,ack:me?.ack,visible:!$('break').hidden})));
+        throw error;
       }finally{
         await page.mouse.up();
         await page.keyboard.up(before.key);
@@ -1320,86 +1396,100 @@ async function mapsAndModes(url){
       stageResumes.push({before,after});
       console.log('PASS reconnect during campaign '+label+' wave '+after.wave);
     }
-    await launch('twin','drill',1);
-    await page.mouse.click(600,280,{button:'right'});
-    await page.waitForFunction(()=>me.secondary_until>0 && state.objectives.length===2);
-    await captureReplay(page,join(out,'twin.png'));
-    await page.mouse.wheel(0,300);
-    await page.waitForFunction(()=>Scene.zoom<1);
-    await page.keyboard.press('F3');
-    await page.waitForFunction(()=>document.getElementById('stats').textContent.includes('low'));
-    const [download]=await Promise.all([page.waitForEvent('download'),page.keyboard.press('Shift+F3')]);
-    const report=JSON.parse(fs.readFileSync(await download.path(),'utf8'));
-    assert.ok(report.historySeconds.length>0 && report.map==='twin' && report.historySeconds[0].players===1);
-    await page.keyboard.press('F3');
-    await page.keyboard.press('Escape');
-    await page.waitForFunction(()=>state.paused);
-    const tick=await page.evaluate(()=>state.tick);
-    await page.waitForTimeout(300);
-    assert.equal(await page.evaluate(()=>state.tick),tick);
-    await page.keyboard.press('Escape');
-    await page.waitForFunction(t=>state.tick>t,tick);
-    await page.click('#back');
-    await page.waitForSelector('#lobby');
+    async function twinDrill(){
+      await launch('twin','drill',1);
+      await page.mouse.click(600,280,{button:'right'});
+      await page.waitForFunction(()=>me.secondary_until>0 && state.objectives.length===2);
+      await captureReplay(page,join(out,'twin.png'));
+      await page.mouse.wheel(0,300);
+      await page.waitForFunction(()=>Scene.zoom<1);
+      await page.keyboard.press('F3');
+      await page.waitForFunction(()=>document.getElementById('stats').textContent.includes('low'));
+      const [download]=await Promise.all([page.waitForEvent('download'),page.keyboard.press('Shift+F3')]);
+      const report=JSON.parse(fs.readFileSync(await download.path(),'utf8'));
+      assert.ok(report.historySeconds.length>0 && report.map==='twin' && report.historySeconds[0].players===1);
+      await page.keyboard.press('F3');
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(()=>state.paused);
+      const tick=await page.evaluate(()=>state.tick);
+      await page.waitForTimeout(300);
+      assert.equal(await page.evaluate(()=>state.tick),tick);
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(t=>state.tick>t,tick);
+      await page.click('#back');
+      await page.waitForSelector('#lobby');
+    }
+    if(!standalone)await twinDrill();
     await launch('complex','sandbox',2);
+    const sandboxSession=await page.evaluate(()=>state.session);
+    const poll={polling:50};
+    async function pressAction(action,session){
+      await checkpoint('F2 '+action);
+      const button=page.locator('#sandbox [data-action='+action+']');
+      await button.waitFor({state:'visible'});
+      await page.waitForFunction(id=>state?.session===id&&me?.online&&me.id===state.host&&
+        ws.readyState===WebSocket.OPEN&&state.phase==='practice'&&state.mode==='sandbox',session,poll);
+      if(action==='wave'){
+        assert.equal(await page.evaluate(()=>document.activeElement?.dataset.action),'wave');
+        await page.keyboard.press('Tab');
+        assert.equal(await page.evaluate(()=>document.activeElement?.dataset.action),'strike');
+        await page.keyboard.press('Shift+Tab');
+        assert.equal(await page.evaluate(()=>document.activeElement?.dataset.action),'wave');
+        await page.keyboard.press('Enter');
+      }else await button.press('Space',{timeout:30000});
+    }
     await page.waitForFunction(()=>state.objectives.length===5 && me.aura===180);
     await page.keyboard.press('F2');
-    await page.locator('#sandbox [data-action=wave]').waitFor({state:'visible'});
-    await page.locator('#sandbox [data-action=wave]').press('Space',{timeout:30000});
-    await page.waitForFunction(()=>state.wave===2);
-    await page.locator('#sandbox [data-action=strike]').waitFor({state:'visible'});
-    // Capture the real keyboard-activated strike at the moment it is
-    // received, then request the clean scenario without a compositor wait.
-    // A slow renderer must not let the live boss kill the player between
-    // this receipt and the reset of the scenario.
-    const strikeSession=await page.evaluate(()=>{
-      window.f2Witness={from:state.session,sent:null,strike:null,clean:null};
-      const originalCommand=command,originalUpdate=update;
-      command=function(op,extra={}){
-        if(op==='sandbox'&&extra.action==='strike')f2Witness.sent={tick:state.tick,
-          point:[me.x,me.y],known:state.threats.map(t=>t.id),source:state.enemies.find(e=>e.art==='shizik')?.id};
-        return originalCommand(op,extra);
-      };
-      update=function(next){
-        originalUpdate(next);
-        const w=f2Witness;
-        if(w.sent&&!w.strike&&next.session===w.from&&next.phase==='practice'){
-          const threat=next.threats.find(t=>!w.sent.known.includes(t.id)&&t.source===w.sent.source
-            &&Math.hypot(t.x-w.sent.point[0],t.y-w.sent.point[1])<6&&t.active>=w.sent.tick+80);
-          if(threat){w.strike={tick:next.tick,threat:structuredClone(threat)};
-            originalCommand('scenario',{case:{map:'complex',enemy:'reptiloid',wave:2,difficulty:next.run.difficulty,seed:211,count:0,stationary:true}});}
-        }
-        if(w.strike&&!w.clean&&next.session>w.from&&next.enemies.length===0&&next.threats.length===0)
-          w.clean={session:next.session,tick:next.tick,enemies:next.enemies.length,threats:next.threats.length};
-      };
-      window.finishF2Witness=()=>{command=originalCommand;update=originalUpdate;return f2Witness;};
-      return state.session;
-    });
-    await page.locator('#sandbox [data-action=strike]').press('Space',{timeout:30000});
-    try{await page.waitForFunction(from=>f2Witness.strike&&f2Witness.clean?.session===from+1,strikeSession,{polling:25,timeout:15000});}
-    catch(err){console.error('F2 strike/clean receipt',await page.evaluate(()=>({witness:f2Witness,session:state.session,phase:state.phase,tick:state.tick,status:$('status').textContent,threats:state.threats})));throw err;}
-    const f2=await page.evaluate(()=>finishF2Witness());
-    assert.equal(f2.strike.threat.active+16,f2.strike.threat.fade);
-    assert.equal(f2.clean.enemies,0);assert.equal(f2.clean.threats,0);
-    fs.writeFileSync(join(out,'f2-strike-clean-receipt.json'),JSON.stringify(f2,null,2)+'\n');
+    await pressAction('wave',sandboxSession);
+    await page.waitForFunction(id=>state?.session===id&&state.wave===2,sandboxSession,poll);
+    // Automatic attacks can create the same kind of circle. Hold the solo
+    // clock still so only an actual button press can add a new threat.
+    await checkpoint('F2 freeze');
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(id=>state?.session===id&&state.paused,sandboxSession,poll);
+    const beforeStrike=await page.evaluate(()=>({tick:state.tick,session:state.session,
+      ids:state.threats.map(t=>t.id),source:state.enemies.find(e=>e.art==='shizik')?.id}));
+    assert.ok(Number.isInteger(beforeStrike.source),'sandbox boss missing');
+    await pressAction('strike',sandboxSession);
+    await page.waitForFunction(b=>state?.session===b.session&&state.paused&&state.tick===b.tick&&
+      state.threats.length===b.ids.length+1&&state.threats.some(t=>!b.ids.includes(t.id)&&
+        t.source===b.source&&t.x===me.x&&t.y===me.y),beforeStrike,poll);
+    // The scenario resets the clock and clears the previous strike. Observe
+    // the new generation first, then assert the contents of that exact room.
+    await checkpoint('F2 send clean scenario');
+    await page.evaluate(id=>{
+      if(!me?.online||me.id!==state?.host||ws.readyState!==WebSocket.OPEN||state.session!==id||!state.paused)
+        throw Error('Sandbox host disconnected or generation changed before scenario');
+      command('scenario',{case:{map:'complex',enemy:'reptiloid',wave:2,difficulty:state.run.difficulty,seed:211,count:0,stationary:true}});
+    },sandboxSession);
+    const cleanSession=sandboxSession+1;
+    stage='F2 wait for new session';
+    await page.waitForFunction(id=>state?.session===id&&me?.online&&ws.readyState===WebSocket.OPEN,cleanSession,poll);
+    await checkpoint('F2 verify clean scene');
+    assert.deepEqual(await page.evaluate(()=>[state.session,state.map_id,state.mode,state.wave,state.paused,
+      state.enemies.length,state.threats.length,me.protection.shield]),[cleanSession,'complex','sandbox',2,false,0,0,0]);
     await page.keyboard.press('F2');
-    await page.locator('#sandbox [data-action=barrier]').waitFor({state:'visible'});
-    await page.locator('#sandbox [data-action=barrier]').press('Space',{timeout:30000});
-    await page.waitForFunction(()=>me.protection.shield===100 && me.barriers?.sandbox===100);
+    await pressAction('barrier',cleanSession);
+    await page.waitForFunction(id=>state?.session===id&&me?.protection.shield===100&&me.barriers?.sandbox===100,cleanSession,poll);
+    await checkpoint('F2 barrier HUD');
+    await page.keyboard.press('F2');
+    await page.waitForSelector('#sandbox',{state:'hidden'});
     await page.keyboard.down('Tab');
     await page.waitForSelector('#controls .sheetBarriers');
     assert.match(await page.locator('#controls .sheetBarriers').textContent(),/Песочница · 100 HP/);
     await page.keyboard.up('Tab');
-    await captureReplay(page,join(out,'complex.png'));
-    const session=await page.evaluate(()=>state.session);
-    await page.locator('#sandbox [data-action=reset]').waitFor({state:'visible'});
-    await page.locator('#sandbox [data-action=reset]').press('Space',{timeout:30000});
-    await page.waitForFunction(id=>state.session===id+1 && me.protection.shield===0 && !me.barriers,session);
+    await captureReplay(page,join(out,standalone?'complex-barrier.png':'complex.png'));
+    await page.keyboard.press('F2');
+    await pressAction('reset',cleanSession);
+    await page.waitForFunction(id=>state?.session===id+1&&me?.online&&me.protection.shield===0&&!me.barriers,cleanSession,poll);
+    await checkpoint('F2 reset confirmed');
     assert.deepEqual(errors,[]);
-    if(process.env.SESSION_SHIELD_SMOKE==='1'){
+    if(standalone){
+      saveTrace('passed');
       console.log('PASS Complex test strike, isolated 100 HP HUD balance and reset');
       return;
     }
+    stage='back to lobby';
     await page.click('#back');
     await page.waitForSelector('#lobby');
     await launch('campus','campaign',2,0);
@@ -1624,6 +1714,18 @@ async function mapsAndModes(url){
     console.log(legendaryLive?'PASS project vote and teacher, 5 legendary choices':'PASS live project vote and teacher HUD through the actual fight; legendary selection only separately covered');
     console.log('PASS campaign wave, choice, shop, paid offer after reload, second wave');
     console.log('PASS Twin, Drill, barrage, solo pause, Complex, aura, sandbox barrier and reset');
+    saveTrace('passed');
+  }catch(error){
+    record('failure',{timeout:error.name==='TimeoutError'});
+    saveTrace('failed');
+    if(page&&!page.isClosed()){
+      try{
+        record('last',await page.evaluate(counters));
+        saveTrace('failed');
+        await page.screenshot({path:join(out,name+'-failure.png'),timeout:5000});
+      }catch{console.warn('Final browser capture unavailable, retained '+name+'.json');}
+    }
+    throw error;
   }finally{await browser.close();}
 }
 async function seriesDivisionCue(url){
@@ -1925,7 +2027,8 @@ async function visual(url){
   const contextAbsolute=url=>require('./finish-context-legends.cjs').contextLegends(url,join(out,'context-absolute.json'),[15]);
   const contextPusher=url=>require('./finish-context-pusher.cjs').contextPusher(url,join(out,'context-pusher.json'));
   const agentCombat=url=>require('./finish-orchestrator-combat.cjs').orchestratorCombat(url,join(out,'orchestrator-combat.json'));
-  const scenarios=process.env.SESSION_HUD_ABBA==='1'?[hudPerformanceABBA]:process.env.SESSION_SHAPED_LINK==='1'?[async url=>{
+  const scenarios=process.env.SESSION_SHIELD_SMOKE==='1'?[sandboxBarrier]:
+    process.env.SESSION_HUD_ABBA==='1'?[hudPerformanceABBA]:process.env.SESSION_SHAPED_LINK==='1'?[async url=>{
     const link=await require('./finish-shaped-link.cjs').shapedLink(url);
     try {
       await eightPages(link.url,true,link);
@@ -1935,6 +2038,8 @@ async function visual(url){
       },null,2)+'\n');
     } finally {await link.close();}
   }]:process.env.SESSION_CONTEXT_DELTAS==='1'?[contextDeltas,deltas,mixedFrontFormats]:process.env.SESSION_EIGHT_PROCESSES==='1'?[cursorDash,observerHud,controlMissiles,controlSources,controlledConductor,inheritedCritical,returnElectric,fullAutomation,lastSignal,rewrittenElectric,autoRepeat,contextAura,contextSupport,contextSoloSupport,contextAbsolute,contextPusher,agentCombat,onlineMeasurementWindows,url=>eightPages(url,true)]:process.env.SESSION_EIGHT_CONTEXTS==='1'?[url=>eightPages(url)]:process.env.SESSION_SPECIALISTS==='1'?[specialists]:process.env.SESSION_MAPS_MODES==='1'?[mapsAndModes]:process.env.SESSION_WINDOWS_TAIL==='1'?[mapsAndModes,visual,seriesDivisionCue,url=>eightPages(url,process.env.SESSION_ISOLATE_CLIENTS==='1')]:process.env.SESSION_SERIES_CUE==='1'?[seriesDivisionCue]:[cursorDash,observerHud,controlMissiles,controlSources,controlledConductor,inheritedCritical,returnElectric,fullAutomation,lastSignal,rewrittenElectric,autoRepeat,contextAura,contextSupport,contextSoloSupport,contextAbsolute,contextPusher,agentCombat,network,onlineMeasurementWindows,deltas,contextDeltas,mixedFrontFormats,mixedSession,specialists,mapsAndModes,visual,seriesDivisionCue,url=>eightPages(url,process.env.SESSION_ISOLATE_CLIENTS==='1')];
+  const mapsIndex=scenarios.indexOf(mapsAndModes);
+  if(mapsIndex!==-1)scenarios.splice(mapsIndex,0,sandboxBarrier);
   const tailErrors=[];
   for(const test of scenarios){
     const [server,url]=await boot();

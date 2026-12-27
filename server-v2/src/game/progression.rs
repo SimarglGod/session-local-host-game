@@ -639,6 +639,9 @@ impl Game {
             return Err("invalid_tx");
         }
         let recipient = self.players.get_mut(&to).ok_or("unknown_player")?;
+        if !recipient.online {
+            return Err("recipient_offline");
+        }
         recipient.wallet = recipient.wallet.checked_add(amount).ok_or("invalid_tx")?;
         let p = self.players.get_mut(&id).unwrap();
         p.wallet -= amount;

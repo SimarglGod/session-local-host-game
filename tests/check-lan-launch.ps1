@@ -12,7 +12,7 @@ $listener.Start(); $port = $listener.LocalEndpoint.Port; $listener.Stop()
 $before = @(Get-ChildItem -LiteralPath $root -Directory -Filter 'measurement-*' | ForEach-Object FullName)
 $log = Join-Path $root 'lan-launch-test.log'
 $errors = Join-Path $root 'lan-launch-test-errors.log'
-$hostProcess = Start-Process powershell.exe -ArgumentList @('-NoLogo','-NoProfile','-ExecutionPolicy','Bypass','-File',('"'+$launcher+'"'),'-Address',$address,'-Port',$port) -WorkingDirectory $root -PassThru -RedirectStandardOutput $log -RedirectStandardError $errors
+$hostProcess = Start-Process powershell.exe -WindowStyle Hidden -ArgumentList @('-NoLogo','-NoProfile','-ExecutionPolicy','Bypass','-File',('"'+$launcher+'"'),'-Address',$address,'-Port',$port) -WorkingDirectory $root -PassThru -RedirectStandardOutput $log -RedirectStandardError $errors
 try {
     $url = "http://${address}:${port}/v2/?bench"
     $ready=$false
@@ -39,7 +39,17 @@ try {
     if (!(Get-Content -LiteralPath $log -Raw).Contains($url)) { throw 'Launcher did not print the measured LAN URL.' }
     Write-Host "PASS packaged LAN launcher on assigned IPv4, HTTP 200 and auto logs (Windows software runner)."
 } finally {
-    # Only the exact child server with this test endpoint is stopped.
-    Get-CimInstance Win32_Process -Filter "name = 'session-server.exe'" | Where-Object { $_.CommandLine -like "*${address}:${port}*" } | ForEach-Object { Stop-Process -Id $_.ProcessId -ErrorAction SilentlyContinue }
-    if (!$hostProcess.HasExited) { Stop-Process -Id $hostProcess.Id -ErrorAction SilentlyContinue }
+    # PowerShell 7 runs in CI. Stop only the launcher we created and its child.
+    if (!$hostProcess.HasExited) {
+        if ($PSVersionTable.PSVersion.Major -ge 7) {
+            $hostProcess.Kill($true)
+        } else {
+            Get-CimInstance Win32_Process -Filter "name = 'session-server.exe' and ParentProcessId = $($hostProcess.Id)" |
+                Where-Object { $_.CommandLine -like "*${address}:${port}*" } |
+                ForEach-Object { Stop-Process -Id $_.ProcessId -ErrorAction SilentlyContinue }
+            if (!$hostProcess.HasExited) { $hostProcess.Kill() }
+        }
+        [void]$hostProcess.WaitForExit(5000)
+    }
+    $hostProcess.Dispose()
 }

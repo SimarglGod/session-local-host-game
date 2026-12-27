@@ -55,6 +55,6 @@ fs.mkdirSync(out,{recursive:true});
       }finally{await p.close();server.kill();}
     }
     fs.writeFileSync(join(out,'eight-hud.json'),JSON.stringify(rows,null,2)+'\n');
-    console.log('PASS eight separate live Beta4 class HUD screenshots (software Canvas2D, layout only)');
+    console.log('PASS eight separate live Beta5 class HUD screenshots (software Canvas2D, layout only)');
   }finally{await browser?.close();}
 })().catch(err=>{console.error(err);process.exitCode=1;});

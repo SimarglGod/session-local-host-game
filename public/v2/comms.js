@@ -29,6 +29,13 @@ const Comms=(()=>{
   }
   refresh();
   by('display').addEventListener('toggle',()=>{if(by('display').open){clearInput();input();}else{waiting=null;refresh();}});
+  // A mouse click should not trap the next chat shortcut on a button.
+  // Keep keyboard focus and the browser's native activation for keyboard users.
+  window.addEventListener('click',e=>{
+    if(!e.detail||!activePhase(state))return;
+    const control=e.target.closest('button,summary');
+    if(control&&control===document.activeElement)control.blur();
+  });
   function close(){chat.hidden=true;chat.blur();chat.value='';messages.hidden=true;}
   function keyboard(e){
     if(e.isComposing)return true;
@@ -49,7 +56,9 @@ const Comms=(()=>{
       }
       return true;
     }
+    if(e.code==='F2'&&e.target.closest?.('#sandbox'))return false;
     if(e.target.matches('input,textarea')&&e.code!=='Escape')return true;
+    if(['Enter','NumpadEnter','Space'].includes(e.code)&&e.target.matches('button,summary,select,a[href]'))return true;
     if(by('display').open&&e.code!=='Escape')return true;
     if(e.code==='Enter'&&!e.repeat&&!replay&&state&&state.phase!=='lobby'){
       clearInput();input();chat.hidden=false;messages.hidden=!messages.textContent;chat.focus();e.preventDefault();return true;
@@ -62,7 +71,8 @@ const Comms=(()=>{
       pingAtCursor();e.preventDefault();return true;
     }
     if(action(e.code)==='KeyH'&&!e.repeat&&activePhase(state)){
-      command('talk',{body:'',help:true});return true;
+      if(!state.paused)command('talk',{body:'',help:true});
+      return true;
     }
     if(!e.repeat&&!e.target.matches('select')&&selectProgressionKey(e.code)){e.preventDefault();return true;}
     if(action(e.code)==='KeyC'&&!e.repeat&&toggleRewards()){

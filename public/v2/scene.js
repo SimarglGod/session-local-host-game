@@ -46,7 +46,7 @@ const Scene = (() => {
     zoom=Math.min(1.55,Math.max(0.55,zoom*Math.exp(-0.001*e.deltaY)));
   },{passive:false});
   let miniBase=null,miniMap=null;
-  function overview(map,s,me,w,h,feedback){
+  function overview(map,s,me,w,h,feedback,hz){
     const mw=mini.canvas.width,mh=mini.canvas.height;
     const k=Math.min((mw-16)/map.w,(mh-16)/map.h),ox=(mw-map.w*k)/2,oy=(mh-map.h*k)/2;
     // Cache immutable geometry and exact entrance markers. Dynamic bodies
@@ -130,6 +130,20 @@ const Scene = (() => {
     }
     mini.strokeStyle='#ffffff99';mini.lineWidth=2;
     mini.strokeRect((me.x-w/2)*k,(me.y-h/2)*k,w*k,h*k);
+    if(s.map_id==='twin'){
+      mini.font='bold 20px sans-serif';mini.textAlign='center';mini.textBaseline='middle';
+      mini.lineWidth=4;mini.strokeStyle='#172333';mini.fillStyle='#ddf2ff';
+      for(const o of s.objectives)if(o.critical){
+        const label=o.id===1?'А':'Б',x=o.x*k,y=o.y*k-23;
+        mini.strokeText(label,x,y);mini.fillText(label,x,y);
+      }
+    }
+    for(const m of s.messages||[]){
+      if(!m.point||s.tick-m.tick>hz*6)continue;
+      const [x,y]=m.point;
+      mini.lineWidth=3;mini.strokeStyle='#94ffca';
+      mini.beginPath();mini.arc(x*k,y*k,14+Math.sin(s.tick/8)*2,0,Math.PI*2);mini.stroke();
+    }
     mini.restore();
   }
   let loaded = false, art, camera, scale;
@@ -770,7 +784,7 @@ const Scene = (() => {
     scale=Math.min(innerWidth/1050,innerHeight/860)*0.94*zoom;
     const w=innerWidth/scale,h=innerHeight/scale;
     const feedback=CombatFeedback.frame(s,me,hz);
-    overview(map,s,me,w,h,feedback);
+    overview(map,s,me,w,h,feedback,hz);
     camera=[me.x-w/2,me.y-h/2];
     const [x0,y0]=camera;
     R.begin(x0,y0,w,h);

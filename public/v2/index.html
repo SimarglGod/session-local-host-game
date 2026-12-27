@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Сессия · Защита разработчика</title>
 <link rel="icon" href="/assets/players/spamer.svg">
-<link rel="stylesheet" href="style.css?v=b5">
+<link rel="stylesheet" href="style.css?v=b5ui">
 </head>
 <body>
 <canvas id="arena"></canvas>
@@ -58,6 +58,7 @@
     <p class="note" id="guide"></p>
   </section>
   <aside>
+    <div class="eyebrow" id="settings-title">Параметры игры</div>
     <div id="settings">
       <label>Карта <select id="mapChoice" aria-label="Карта"></select></label>
       <label>Режим <select id="modeChoice" aria-label="Режим">
@@ -76,13 +77,14 @@
       <canvas id="mapPreview" width="560" height="300" role="img" aria-label="Схема карты"></canvas>
       <div class="map-preview-legend"><span><i></i>Разработчик</span><span><i></i>Вход врагов</span></div>
     </div>
-    <div class="eyebrow">Команда <span id="count"></span></div>
+    <div class="eyebrow"><span>Команда　<span id="count"></span></span><span id="ready-count"></span></div>
     <div id="readySummary" aria-live="polite"></div>
     <div id="roster"></div>
     <div class="spacer"></div>
     <button id="release">Освободить класс</button>
+    <div id="ready-note" role="status"></div>
     <button id="ready">Я готов</button>
-    <button id="start" class="primary">Начать</button>
+    <button id="start" class="primary">Начать игру　→</button>
   </aside>
 </main>
 <div id="hud" hidden>
@@ -165,6 +167,7 @@
 <section id="break" hidden aria-labelledby="breakTitle"><div id="desk">
   <div class="eyebrow"><span id="round"></span><span class="spacer"></span><span id="purse"></span><span id="seconds"></span><button id="close-desk" aria-label="Свернуть меню" title="Esc">✕</button></div>
   <h2 id="breakTitle"></h2><p id="subtitle"></p>
+  <div id="shop-focus"></div>
   <div id="decisions"></div>
   <div id="actions"></div>
 </div></section>
@@ -172,21 +175,21 @@
 <div id="result" hidden><div class="eyebrow">Тренировка</div><h2></h2><div id="scoreboard"></div><p id="result-note"></p></div>
 <div role="status" id="status">Подключение…</div>
 <pre id="stats" hidden></pre>
-<script src="/js/atlas.js?v=b5"></script>
-<script src="/js/render.js?v=b5"></script>
-<script src="world-art.js?v=b5"></script>
-<script src="combat-feedback.js?v=b5"></script>
-<script src="scene.js?v=b5"></script>
-<script src="offers.js?v=b5"></script>
-<script src="snapshot.js?v=b5"></script>
-<script src="progression.js?v=b5"></script>
-<script src="intel.js?v=b5"></script>
-<script src="sheet.js?v=b5"></script>
-<script src="gauges.js?v=b5"></script>
-<script src="lab.js?v=b5"></script>
-<script src="audio.js?v=b5"></script>
-<script src="comms.js?v=b5"></script>
-<script src="hud.js?v=b5"></script>
-<script src="pacing.js?v=b5"></script>
-<script src="client.js?v=b5"></script>
+<script src="/js/atlas.js?v=b5ui"></script>
+<script src="/js/render.js?v=b5ui"></script>
+<script src="world-art.js?v=b5ui"></script>
+<script src="combat-feedback.js?v=b5ui"></script>
+<script src="scene.js?v=b5ui"></script>
+<script src="offers.js?v=b5ui"></script>
+<script src="snapshot.js?v=b5ui"></script>
+<script src="progression.js?v=b5ui"></script>
+<script src="intel.js?v=b5ui"></script>
+<script src="sheet.js?v=b5ui"></script>
+<script src="gauges.js?v=b5ui"></script>
+<script src="lab.js?v=b5ui"></script>
+<script src="audio.js?v=b5ui"></script>
+<script src="comms.js?v=b5ui"></script>
+<script src="hud.js?v=b5ui"></script>
+<script src="pacing.js?v=b5ui"></script>
+<script src="client.js?v=b5ui"></script>
 </body></html>

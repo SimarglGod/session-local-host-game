@@ -1,8 +1,14 @@
 # СЕССИЯ — кооперативная игра
 
-## Ветка v2.1
+## 2.1.3 • Бета 5
 
-[Отчёт Бета 3](docs/v2/finish/beta3/acceptance.md). [Бета 4 переработана по результатам реального теста впятером](docs/v2/finish/beta4/feedback.md) · [проверки и ограничения](docs/v2/finish/beta4/validation.md). Новую готовую Windows-сборку ищите среди успешных [Session v2 Windows Actions](https://github.com/SimarglGod/session-local-host-game/actions/workflows/session-v2.yml) ветки v2/polish-2-1, не запускайте старый Python-прототип.
+[Запуск и изменения Беты 5](docs/v2/PLAY.md) · [Сценарий проверки по LAN](docs/v2/finish/PLAYTEST_HANDOFF.md)
+
+В этой ветке исправлены обработка соединения, управление F2, сигналы команды, переводы отключившимся игрокам и расчёт интервалов приёма. Изменения совместно с циклами доводки Беты 5. Для игры по локальной сети распакуйте Windows ZIP и запустите start.bat. Для одного ПК используйте start-local.bat. Сверьте отметку «2.1.3 Б5» в браузере.
+
+## История ветки v2.1
+
+[Отчёт Бета 3](docs/v2/finish/beta3/acceptance.md). [Бета 4 переработана по результатам реального теста впятером](docs/v2/finish/beta4/feedback.md) · [проверки и ограничения](docs/v2/finish/beta4/validation.md). Новую готовую Windows-сборку ищите среди успешных [Session v2 Windows Actions](https://github.com/SimarglGod/session-local-host-game/actions/workflows/session-v2.yml) ветки v2/polish-2-1.
 
 **2.1.3 • Бета 5 (доводка)** — [управление и запуск](docs/v2/PLAY.md), [испытания 2.1.3](docs/v2/finish/v213/report.md), [аудит](docs/v2/finish/audit.md), [контрольные таблицы и измерения](docs/v2/finish/). В Windows запускайте start.bat из распакованного архива v2 для LAN или start-local.bat для одного ПК. Корневой start.bat запускает Rust из исходников, если установлен Cargo; без Cargo он показывает ссылку на готовый Windows ZIP. Старый прототип: start-legacy.bat.
 

@@ -30,12 +30,25 @@ const BattleHUD=(()=>{
   }
   function fill(track,hp,max,label){
     const amount=value(hp),cap=Math.max(amount,value(max),1);
-    const width=percent(hp,max).toFixed(2)+'%';
+    const width=Number(percent(hp,max).toFixed(2))+'%';
     if(track.firstElementChild.style.width!==width)track.firstElementChild.style.width=width;
     if(track.getAttribute('aria-valuenow')!==String(amount))track.setAttribute('aria-valuenow',amount);
     if(track.getAttribute('aria-valuemax')!==String(cap))track.setAttribute('aria-valuemax',cap);
     if(track.getAttribute('aria-label')!==label)track.setAttribute('aria-label',label);
     if(track.title!==label)track.title=label;
+  }
+  function vitals(hpTrack,shieldTrack){
+    const bar=make('div','vital-track');
+    bar.append(hpTrack,shieldTrack);
+    return bar;
+  }
+  function paintVitals(r,label,hp,max,shield,barrier='Щит'){
+    // Reserve all max HP, including lost health. Only shield changes move the seam.
+    const capacity=Math.max(1,Number(max)||0),extra=Math.max(0,Number(shield)||0);
+    const share=percent(capacity,capacity+extra).toFixed(5)+'%';
+    if(r.share!==share){r.hpTrack.style.width=share;r.share=share;}
+    fill(r.hpTrack,hp,capacity,'HP '+label+': '+value(hp)+' / '+value(max));
+    fill(r.shieldTrack,extra,extra,barrier+' '+label+': '+value(extra));
   }
   function row(type){
     const node=make('section','health-row '+type);
@@ -51,15 +64,14 @@ const BattleHUD=(()=>{
     unitHead.append(unitLabel,unitValue);
     const risk=make('div','goal-risk'),riskTime=make('b'),riskSource=make('span');
     risk.append(riskTime,riskSource);risk.hidden=true;
-    node.append(head,hpTrack,barrierHead,shieldTrack,risk,unitHead,unitTrack);
+    node.append(head,vitals(hpTrack,shieldTrack),barrierHead,risk,unitHead,unitTrack);
     unitHead.hidden=unitTrack.hidden=true;
     return {node,name,hp,impact,hpTrack,barrierHead,barrierLabel,barrierValue,shieldTrack,risk,riskTime,riskSource,unitHead,unitLabel,unitValue,unitTrack};
   }
   function health(r,label,hp,max,shield,barrier='Щит'){
     text(r.name,label);text(r.hp,value(hp)+' / '+value(max));
-    fill(r.hpTrack,hp,max,'HP '+label+': '+value(hp)+' / '+value(max));
+    paintVitals(r,label,hp,max,shield,barrier);
     text(r.barrierLabel,barrier);text(r.barrierValue,value(shield));
-    fill(r.shieldTrack,shield,Math.max(max,shield),barrier+' '+label+': '+value(shield));
   }
   function damageCue(r,hit,annotate=false){
     const kind=hit?(hit.friendly>0?hit.hostile>0?'mixed':'friendly':'hostile'):'';
@@ -162,7 +174,7 @@ const BattleHUD=(()=>{
     const shieldLabel=make('div','boss-shield-label');
     const casts=make('div','boss-casts');casts.setAttribute('aria-label','Подготовка следующего действия преподавателя');
     for(let i=0;i<2;i++)casts.append(make('span','boss-cast'));
-    node.append(head,hpTrack,marks,casts,shieldLabel,shieldTrack);
+    node.append(head,vitals(hpTrack,shieldTrack),marks,casts,shieldLabel);
     return {node,name,phase,hp,hpTrack,thresholds,marks,casts,shieldTrack,shieldLabel};
   }
   function paintBosses(s,c){
@@ -174,7 +186,7 @@ const BattleHUD=(()=>{
       const r=bossRows.get(b.id),name=identity(b,c),idx=keys.indexOf(b.kind);
       text(r.name,(idx>=0?roman[idx+1]+' · ':'')+name);
       text(r.hp,value(b.hp)+' / '+value(b.max_hp)+' HP');
-      fill(r.hpTrack,b.hp,b.max_hp,'HP '+name+': '+value(b.hp)+' / '+value(b.max_hp));
+      paintVitals(r,name,b.hp,b.max_hp,b.shield);
       r.phase.hidden=!b.phase;
       r.thresholds.hidden=b.phases!==4||!b.phase;
       r.node.dataset.phase=b.phase||0;
@@ -203,8 +215,8 @@ const BattleHUD=(()=>{
           el.title='Подготовка действия до тика '+cue.at+'; это не область попадания';
         }
       }
-      r.shieldTrack.hidden=r.shieldLabel.hidden=!(b.shield>0);
-      if(b.shield>0){text(r.shieldLabel,'Щит · '+value(b.shield));fill(r.shieldTrack,b.shield,Math.max(b.max_hp,b.shield),'Щит '+name+': '+value(b.shield));}
+      r.shieldLabel.hidden=!(b.shield>0);
+      if(b.shield>0)text(r.shieldLabel,'Щит · '+value(b.shield));
     }
   }
   let session=null,lastEvent=0,known=new Map(),lastProjects=[],notices=[],active=null,timer=0,lastBrief=0;
@@ -236,7 +248,8 @@ const BattleHUD=(()=>{
     }else if(kind==='phase'){
       n.label='НОВАЯ ФАЗА '+(roman[phase]||phase);n.line=lines[idx]?.[Math.min(3,(phase||1)-1)]||'Новый этап экзамена.';
     }else{
-      n.label='ПРЕПОДАВАТЕЛЬ ПОБЕЖДЁН';n.line='Экзамен завершён. Команда выдержала испытание.';
+      // One kill does not imply a cleared wave. The live counters stay visible.
+      n.label='ПРЕПОДАВАТЕЛЬ ПОБЕЖДЁН';
     }
     queue(n);
   }
