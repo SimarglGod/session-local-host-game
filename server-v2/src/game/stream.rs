@@ -39,6 +39,7 @@ pub struct Stream {
     pub binary_lines: bool,
     pub binary_enemies: bool,
     pub binary_xor_moving: bool,
+    pub binary_events: bool,
     serial: u64,
     session: u32,
     tick: u32,
@@ -87,6 +88,64 @@ impl Frame {
         };
         (data, false)
     }
+}
+
+/// Tag 14 is outermost. Preserve every authoritative event, in the same
+/// order, using u64 IDs (within the JavaScript exact integer range), exact
+/// u32s and f32 bits. Byte planes improve LZ4 locality. The nested JSON
+/// holds only the per-frame kind dictionary and an empty events array.
+pub(super) fn event_columns(events: &mut Vec<&Event>, data: &mut Vec<u8>) -> Vec<&'static str> {
+    let n = events.len();
+    if n < 32 || n > u32::MAX as usize || n > MAX_BLOCK / 33 {
+        return vec![];
+    }
+    let mut kinds = Vec::new();
+    let mut codes = Vec::with_capacity(n);
+    let mut previous = None;
+    for e in events.iter() {
+        if e.id > (1u64 << 53) - 1
+            || previous.is_some_and(|id| id >= e.id)
+            || ![e.x, e.y, e.amount].iter().all(|v| v.is_finite())
+            || e.kind.is_empty()
+        {
+            return vec![];
+        }
+        previous = Some(e.id);
+        let index = if let Some(i) = kinds.iter().position(|k| *k == e.kind) {
+            i
+        } else {
+            if kinds.len() == 256 {
+                return vec![];
+            }
+            kinds.push(e.kind);
+            kinds.len() - 1
+        };
+        codes.push(index as u8);
+    }
+    let base = data.len();
+    data.push(14);
+    data.extend_from_slice(&(n as u32).to_le_bytes());
+    data.resize(base + 5 + 32 * n, 0);
+    for (i, e) in events.iter().enumerate() {
+        let words = [
+            e.id as u32,
+            (e.id >> 32) as u32,
+            e.tick,
+            e.actor,
+            e.target,
+            e.x.to_bits(),
+            e.y.to_bits(),
+            e.amount.to_bits(),
+        ];
+        for (j, word) in words.iter().enumerate() {
+            for (b, byte) in word.to_le_bytes().iter().enumerate() {
+                data[base + 5 + (4 * j + b) * n + i] = *byte;
+            }
+        }
+    }
+    data.extend_from_slice(&codes);
+    events.clear();
+    kinds
 }
 
 // Preserve append order. One header per consecutive burst, including
@@ -281,6 +340,8 @@ struct Changes<'a> {
     #[serde(skip_serializing_if = "Vec::is_empty")]
     bursts: Vec<Burst>,
     gone: Vec<u32>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    event_kinds: Vec<&'static str>,
     events: Vec<&'a Event>,
 }
 
@@ -320,6 +381,19 @@ impl Stream {
         gone.extend(previous);
         let mut field = g.field.view(self.tick, g.tick);
         let mut data = Vec::new();
+        let mut events: Vec<_> = g
+            .journal
+            .events
+            .iter()
+            .rev()
+            .take_while(|e| e.id > self.last_event)
+            .collect();
+        events.reverse();
+        let event_kinds = if self.binary_events {
+            event_columns(&mut events, &mut data)
+        } else {
+            vec![]
+        };
         if self.binary_lines {
             field.binary_lines(&mut data);
         }
@@ -439,16 +513,8 @@ impl Stream {
                 bursts,
                 bullets,
                 gone,
-                events: g
-                    .journal
-                    .events
-                    .iter()
-                    .rev()
-                    .take_while(|e| e.id > self.last_event)
-                    .collect::<Vec<_>>()
-                    .into_iter()
-                    .rev()
-                    .collect(),
+                event_kinds,
+                events,
             },
         )
         .unwrap();
@@ -490,6 +556,7 @@ impl Stream {
                 self.binary_full_fronts,
                 self.binary_lines,
                 self.binary_enemies,
+                self.binary_events,
             ));
         }
         let delta = delta.filter(|d| full.is_empty() || d.len() < full.len());
@@ -527,6 +594,84 @@ impl Stream {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn beta5_event_planes_preserve_journal_and_fallback() {
+        let mut g = crate::game::tests::room("campus", Mode::Sandbox, 8);
+        g.tick = 100;
+        g.journal.events.clear();
+        g.journal.seq = (1u64 << 32) + 99;
+        for i in 0..96 {
+            g.journal.record(
+                g.tick,
+                if i % 2 == 0 { "enemy_hit" } else { "telegraph" },
+                u32::MAX - i,
+                i,
+                [i as f32 / 7., -(i as f32) / 3.],
+                -0.125,
+            );
+        }
+        let mut modern = Stream {
+            binary_events: true,
+            ..Default::default()
+        };
+        let mut legacy = Stream::default();
+        let a = modern.encode(&g);
+        let b = legacy.encode(&g);
+        let compare = |packet: &Bytes, plain: &Bytes| {
+            assert_eq!(packet[0], 14);
+            let n = u32::from_le_bytes(packet[1..5].try_into().unwrap()) as usize;
+            let end = 5 + 33 * n;
+            let inner: Value = serde_json::from_slice(&packet[end..]).unwrap();
+            let reference: Value = serde_json::from_slice(plain).unwrap();
+            let rows = reference["events"].as_array().unwrap();
+            assert_eq!(rows.len(), n);
+            assert_eq!(inner["events"], json!([]));
+            for (i, e) in rows.iter().enumerate() {
+                let u = |j: usize| {
+                    u32::from_le_bytes(std::array::from_fn(|b| packet[5 + (4 * j + b) * n + i]))
+                };
+                assert_eq!(
+                    e["id"].as_u64().unwrap(),
+                    u(0) as u64 | ((u(1) as u64) << 32)
+                );
+                for (j, key) in [(2, "tick"), (3, "actor"), (4, "target")] {
+                    assert_eq!(u(j), e[key].as_u64().unwrap() as u32);
+                }
+                for (j, key) in [(5, "x"), (6, "y"), (7, "amount")] {
+                    assert_eq!(u(j), (e[key].as_f64().unwrap() as f32).to_bits());
+                }
+                assert_eq!(
+                    inner["event_kinds"][packet[5 + 32 * n + i] as usize],
+                    e["kind"]
+                );
+            }
+            let mut plain_without = reference;
+            let mut binary_without = inner;
+            plain_without["events"] = json!([]);
+            binary_without
+                .as_object_mut()
+                .unwrap()
+                .remove("event_kinds");
+            assert_eq!(plain_without, binary_without);
+        };
+        compare(&a.full, &b.full);
+        g.tick += 2;
+        for i in 0..64 {
+            g.journal
+                .record(g.tick, "player_hit", i, 1, [3.2, -4.5], i as f32 / 7.);
+        }
+        let a2 = modern.encode(&g);
+        let b2 = legacy.encode(&g);
+        compare(a2.delta.as_ref().unwrap(), b2.delta.as_ref().unwrap());
+        compare(&a2.full, &b2.full);
+        g.journal.events.back_mut().unwrap().id = 1u64 << 53;
+        let mut events: Vec<_> = g.journal.events.iter().collect();
+        let count = events.len();
+        let mut prefix = vec![];
+        assert!(event_columns(&mut events, &mut prefix).is_empty());
+        assert_eq!(events.len(), count);
+        assert!(prefix.is_empty());
+    }
     #[test]
     fn beta5_dense_tables_exact_rows_and_xor_recovery() {
         let mut g = crate::game::tests::room("campus", Mode::Sandbox, 8);
@@ -776,7 +921,7 @@ mod tests {
                 flight: Default::default(),
             });
         }
-        let raw = g.full_packet_wire(1, false, true, false, false, false);
+        let raw = g.full_packet_wire(1, false, true, false, false, false, false);
         let reference: Value = serde_json::from_slice(&g.full_packet(1)).unwrap();
         assert_eq!(raw[0], 8);
         let count = u32::from_le_bytes(raw[1..5].try_into().unwrap()) as usize;

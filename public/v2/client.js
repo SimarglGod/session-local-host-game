@@ -102,7 +102,7 @@ function connect(){
   socket.binaryType='arraybuffer';
   socket.onopen=()=>{
     if(ws!==socket)return;
-    send({v:8,delta:true,lz4:true,front_tables:true,shot_tables:true,shape_runs:true,binary_shots:true,binary_front_rows:true,binary_aftershocks:true,binary_full_shots:true,binary_full_fronts:true,binary_moving:true,binary_lines:true,binary_enemies:true,binary_xor_moving:true,token:sessionStorage.getItem('v2.token')});
+    send({v:8,delta:true,lz4:true,front_tables:true,shot_tables:true,shape_runs:true,binary_shots:true,binary_front_rows:true,binary_aftershocks:true,binary_full_shots:true,binary_full_fronts:true,binary_moving:true,binary_lines:true,binary_enemies:true,binary_xor_moving:true,binary_events:true,token:sessionStorage.getItem('v2.token')});
   };
   socket.onclose=()=>{
     if(ws!==socket)return;

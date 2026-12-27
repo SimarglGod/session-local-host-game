@@ -72,6 +72,8 @@ struct Hello {
     binary_enemies: bool,
     #[serde(default)]
     binary_xor_moving: bool,
+    #[serde(default)]
+    binary_events: bool,
     token: Option<String>,
 }
 #[derive(Deserialize)]
@@ -267,6 +269,7 @@ enum Request {
         bool,
         bool,
         bool,
+        bool,
         Option<Arc<AtomicU64>>,
         oneshot::Sender<Result<(u32, Value, Snapshots)>>,
     ),
@@ -293,6 +296,7 @@ struct Room {
     legacy_lines: std::collections::HashSet<u32>,
     legacy_enemies: std::collections::HashSet<u32>,
     legacy_xor_moving: std::collections::HashSet<u32>,
+    legacy_events: std::collections::HashSet<u32>,
     delivered: HashMap<u32, Option<Arc<AtomicU64>>>,
 }
 impl Room {
@@ -314,6 +318,7 @@ impl Room {
             legacy_lines: Default::default(),
             legacy_enemies: Default::default(),
             legacy_xor_moving: Default::default(),
+            legacy_events: Default::default(),
             delivered: HashMap::new(),
         }
     }
@@ -321,7 +326,7 @@ impl Room {
     #[cfg(test)]
     fn connect(&mut self, token: Option<String>) -> Result<(u32, Value, Snapshots)> {
         self.connect_with_formats(
-            token, false, false, false, false, false, false, false, false, false, None,
+            token, false, false, false, false, false, false, false, false, false, false, None,
         )
     }
 
@@ -337,6 +342,7 @@ impl Room {
         binary_lines: bool,
         binary_enemies: bool,
         binary_xor_moving: bool,
+        binary_events: bool,
         progress: Option<Arc<AtomicU64>>,
     ) -> Result<(u32, Value, Snapshots)> {
         let (token, id) = if let Some(token) = token {
@@ -388,6 +394,9 @@ impl Room {
         if !binary_xor_moving {
             self.legacy_xor_moving.insert(id);
         }
+        if !binary_events {
+            self.legacy_events.insert(id);
+        }
         self.delivered.insert(id, progress);
         self.publish();
         Ok((id, welcome, self.snapshots.subscribe()))
@@ -409,6 +418,7 @@ impl Room {
         self.stream.binary_lines = self.legacy_lines.is_empty();
         self.stream.binary_enemies = self.legacy_enemies.is_empty();
         self.stream.binary_xor_moving = self.legacy_xor_moving.is_empty();
+        self.stream.binary_events = self.legacy_events.is_empty();
         self.snapshots
             .send_replace(self.stream.publish(&self.game, all));
         // Persist the actual outcome at receipt, even if the host immediately
@@ -431,6 +441,7 @@ impl Room {
         self.legacy_lines.remove(&id);
         self.legacy_enemies.remove(&id);
         self.legacy_xor_moving.remove(&id);
+        self.legacy_events.remove(&id);
         self.game.disconnect(id);
         self.offline.insert(id, Instant::now());
         self.publish();
@@ -580,8 +591,8 @@ async fn simulate(mut rx: mpsc::Receiver<Request>) {
             }
             req=rx.recv()=>match req{
                 None=>break,
-                Some(Request::Join(token,front_tables,binary_front_rows,binary_aftershocks,binary_full_shots,binary_full_fronts,binary_moving,binary_lines,binary_enemies,binary_xor_moving,progress,tx))=>{
-                    let result=room.connect_with_formats(token,front_tables,binary_front_rows,binary_aftershocks,binary_full_shots,binary_full_fronts,binary_moving,binary_lines,binary_enemies,binary_xor_moving,progress);
+                Some(Request::Join(token,front_tables,binary_front_rows,binary_aftershocks,binary_full_shots,binary_full_fronts,binary_moving,binary_lines,binary_enemies,binary_xor_moving,binary_events,progress,tx))=>{
+                    let result=room.connect_with_formats(token,front_tables,binary_front_rows,binary_aftershocks,binary_full_shots,binary_full_fronts,binary_moving,binary_lines,binary_enemies,binary_xor_moving,binary_events,progress);
                     if let Err(Ok((id,_,_)))=tx.send(result){room.leave(id)}
                 }
                 Some(Request::Report(id,session,tx))=>{let _=tx.send(room.game.lab_report(id,session));}
@@ -642,6 +653,7 @@ async fn handle(mut ws: WebSocket, hub: Hub) {
             hello.binary_lines,
             hello.binary_enemies,
             hello.binary_xor_moving,
+            hello.binary_events,
             progress.clone(),
             tx,
         ))

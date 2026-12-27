@@ -35,6 +35,29 @@ function snapshotBytes(buffer){
 }
 // Column order and offsets match stream::bursts. Decode after LZ4.
 function decodeSnapshot(data,decoder){
+  // Event rows are the exact authoritative journal tail, not inferred effects.
+  if(data[0]===14){
+    if(data.length<6)throw Error('short event header');
+    const n=new DataView(data.buffer,data.byteOffset,data.byteLength).getUint32(1,true),
+      codes=5+32*n,end=codes+n;
+    if(n<32||end>=data.length||![11,12,13,10,7,9,8,6,5,123].includes(data[end]))
+      throw Error('bad event count');
+    const msg=decodeSnapshot(data.subarray(end),decoder),kinds=msg.event_kinds;
+    if(!['full','delta'].includes(msg.op)||!Array.isArray(msg.events)||msg.events.length||
+       !Array.isArray(kinds)||!kinds.length||kinds.length>256||kinds.some(k=>typeof k!=='string'||!k.length)||
+       new Set(kinds).size!==kinds.length)throw Error('missing event table');
+    const scratch=new DataView(new ArrayBuffer(4)),events=new Array(n);
+    let previous=-1;
+    for(let i=0;i<n;i++){
+      const u=j=>{const p=5+4*j*n+i;return (data[p]|data[p+n]<<8|data[p+2*n]<<16|data[p+3*n]<<24)>>>0;};
+      const f=j=>{scratch.setUint32(0,u(j),true);return scratch.getFloat32(0,true);};
+      const id=u(0)+u(1)*4294967296,tick=u(2),actor=u(3),target=u(4),x=f(5),y=f(6),amount=f(7),kind=kinds[data[codes+i]];
+      if(!Number.isSafeInteger(id)||id<=previous||kind===undefined||![x,y,amount].every(Number.isFinite))
+        throw Error('bad event row');
+      events[i]={id,tick,kind,actor,target,x,y,amount};previous=id;
+    }
+    msg.events=events;delete msg.event_kinds;return msg;
+  }
   // Tag 11 is outermost and preserves every line's f32 geometry, exact
   // tick, kind and order. A missing/duplicate dictionary is invalid.
   if(data[0]===11){

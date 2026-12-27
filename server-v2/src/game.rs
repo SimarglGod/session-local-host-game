@@ -1537,7 +1537,7 @@ impl Game {
         self.full_packet(0)
     }
     fn full_packet(&self, snapshot_id: u64) -> Vec<u8> {
-        self.full_packet_wire(snapshot_id, false, false, false, false, false)
+        self.full_packet_wire(snapshot_id, false, false, false, false, false, false)
     }
     fn full_packet_wire(
         &self,
@@ -1547,6 +1547,7 @@ impl Game {
         binary_full_fronts: bool,
         binary_lines: bool,
         binary_enemies: bool,
+        binary_events: bool,
     ) -> Vec<u8> {
         #[derive(Serialize)]
         struct Full<'a> {
@@ -1587,10 +1588,23 @@ impl Game {
             debrief: Option<Value>,
             reinforcements: usize,
             field: specialists::View<'a>,
+            #[serde(skip_serializing_if = "Vec::is_empty")]
+            event_kinds: Vec<&'static str>,
             events: Vec<&'a Event>,
         }
         let mut field = self.field.view(0, self.tick);
         let mut data = Vec::new();
+        let mut events: Vec<_> = self
+            .journal
+            .events
+            .iter()
+            .filter(|e| snapshot_id == 0 || self.tick - e.tick <= HZ / 2)
+            .collect();
+        let event_kinds = if binary_events {
+            stream::event_columns(&mut events, &mut data)
+        } else {
+            vec![]
+        };
         if binary_lines {
             field.binary_lines(&mut data);
         }
@@ -1666,12 +1680,8 @@ impl Game {
                 debrief: self.match_debrief(),
                 reinforcements: self.run.pending.len(),
                 field,
-                events: self
-                    .journal
-                    .events
-                    .iter()
-                    .filter(|e| snapshot_id == 0 || self.tick - e.tick <= HZ / 2)
-                    .collect(),
+                event_kinds,
+                events,
             },
         )
         .unwrap();

@@ -2223,6 +2223,7 @@ mod beta4_tests {
         stream.binary_lines = std::env::var("PROFILE_BINARY_LINES").as_deref() != Ok("0");
         stream.binary_enemies = std::env::var("PROFILE_BINARY_ENEMIES").as_deref() != Ok("0");
         stream.binary_xor_moving = std::env::var("PROFILE_BINARY_XOR").as_deref() != Ok("0");
+        stream.binary_events = std::env::var("PROFILE_BINARY_EVENTS").as_deref() != Ok("0");
         let mut last = None;
         let mut total_bytes = 0;
         let mut high_bytes = 0;
@@ -2242,6 +2243,12 @@ mod beta4_tests {
         // Sampling and serialization are outside all step timing.
         let capture = std::env::var_os("SESSION_CAPTURE_COMBAT_FRAME").is_some();
         let verify_warning_index = std::env::var_os("SESSION_VERIFY_WARNING_INDEX").is_some();
+        let event_witness = std::env::var_os("SESSION_EVENT_WITNESS").is_some();
+        let mut witness_plain = crate::game::stream::Stream::default();
+        let mut witness_packed = crate::game::stream::Stream::default();
+        witness_packed.binary_events = true;
+        let mut witness_last = None;
+
         let mut warning_checks = 0u64;
         let mut linear_comparisons = 0u64;
         let mut indexed_comparisons = 0u64;
@@ -2359,6 +2366,32 @@ mod beta4_tests {
                         "warnings":g.threats.len(),"linear_us":linear_us,"indexed_us":indexed_us}));
                 }
             }
+            if event_witness && (25 * HZ..=25 * HZ + 4).contains(&tick) && g.snapshot_due() {
+                let plain = witness_plain.encode(&g);
+                let packed = witness_packed.encode(&g);
+                let raw_plain = plain.wire(witness_last, false);
+                let raw_packed = packed.wire(witness_last, false);
+                let dir = std::env::var_os("FINISH_EVIDENCE").expect("event evidence directory");
+                let dir = std::path::Path::new(&dir);
+                let kind = if witness_last.is_none() {
+                    "full"
+                } else {
+                    "delta"
+                };
+                assert_eq!(raw_packed[0], 14, "dense event witness");
+                assert_eq!(plain.id, packed.id);
+                std::fs::write(
+                    dir.join(format!("actual-event-{wave}-{kind}-plain.bin")),
+                    raw_plain,
+                )
+                .unwrap();
+                std::fs::write(
+                    dir.join(format!("actual-event-{wave}-{kind}-packed.bin")),
+                    raw_packed,
+                )
+                .unwrap();
+                witness_last = Some(plain.id);
+            }
             if capture && high && tick % (HZ / 4) == 0 {
                 let events: Vec<_> = g
                     .journal
@@ -2407,9 +2440,9 @@ mod beta4_tests {
             }
             if tick % HZ == 0 {
                 if std::env::var_os("SESSION_PROFILE_FIELDS").is_some() {
-                    let full = g.full_packet_wire(1, true, true, true, false, false);
+                    let full = g.full_packet_wire(1, true, true, true, false, false, false);
                     let lines = std::mem::take(&mut g.field.lines);
-                    let without = g.full_packet_wire(1, true, true, true, false, false);
+                    let without = g.full_packet_wire(1, true, true, true, false, false, false);
                     let row = json!({"tick":tick,"line_count":lines.len(),
                         "line_json":serde_json::to_vec(&lines).unwrap().len(),
                         "full_packed":lz4_flex::block::compress(&full).len(),
@@ -2434,7 +2467,7 @@ mod beta4_tests {
             json!({"samples":n,"mean_us":x.iter().sum::<f64>()/n as f64,"p50_us":at(50),"p95_us":at(95),"p99_us":at(99),"max_us":x[n-1],"above_tick_budget":x.iter().filter(|&&v|v>1e6/HZ as f64).count()})
         };
         let high_seconds = high_steps.len() as f64 / HZ as f64;
-        let result = json!({"map":"campus","wave":wave,"difficulty":1,"players":8,"initial_roster_remaining_including_children":initial,"seconds_simulated":seconds,"seconds_wall":wall.elapsed().as_secs_f64(),"peak_enemies":peak_enemies,"peak_bullets":peak_bullets,"peak_lines":peak_lines,"distinct_profiles":kinds,"payload_bytes_per_client_simulated_second":total_bytes as f64/seconds as f64,"high_payload_bytes_per_simulated_second":high_bytes as f64/high_seconds,"high_frames":high_frames,"binary_moving":stream.binary_moving,"binary_lines":stream.binary_lines,"binary_enemies":stream.binary_enemies,"binary_xor_moving":stream.binary_xor_moving,"step":stats(steps),"step_plus_packet":stats(complete),"high_step":stats(high_steps),"high_step_plus_packet":stats(high_complete),"timeline":timeline,"field_samples":field_samples});
+        let result = json!({"map":"campus","wave":wave,"difficulty":1,"players":8,"initial_roster_remaining_including_children":initial,"seconds_simulated":seconds,"seconds_wall":wall.elapsed().as_secs_f64(),"peak_enemies":peak_enemies,"peak_bullets":peak_bullets,"peak_lines":peak_lines,"distinct_profiles":kinds,"payload_bytes_per_client_simulated_second":total_bytes as f64/seconds as f64,"high_payload_bytes_per_simulated_second":high_bytes as f64/high_seconds,"high_frames":high_frames,"binary_moving":stream.binary_moving,"binary_lines":stream.binary_lines,"binary_enemies":stream.binary_enemies,"binary_xor_moving":stream.binary_xor_moving,"binary_events":stream.binary_events,"step":stats(steps),"step_plus_packet":stats(complete),"high_step":stats(high_steps),"high_step_plus_packet":stats(high_complete),"timeline":timeline,"field_samples":field_samples});
         println!("{}", serde_json::to_string(&result).unwrap());
         evidence(&format!("beta4-mixed-wave{wave}.json"), result);
         if verify_warning_index {

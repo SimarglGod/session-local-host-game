@@ -20,8 +20,10 @@ const sandboxFunctional=process.env.SESSION_COORDINATION_SANDBOX==='1';
     // This is an input/network proof on a software-rendered runner, not a
     // High/60 FPS benchmark. Use the actual supported low/20 FPS profile
     // for both live peer tabs to avoid starving their WebSocket callbacks.
-    const errors=[];for(const p of [host,guest]){
+    const errors=[],sockets=[];for(const p of [host,guest]){
       p.on('pageerror',e=>errors.push(e.message));
+      const peer=p===host?'host':'guest';
+      p.on('websocket',socket=>{sockets.push({peer,event:'open'});socket.on('close',()=>sockets.push({peer,event:'close'}));socket.on('socketerror',()=>sockets.push({peer,event:'error'}));});
       await p.addInitScript(()=>{if(location.protocol==='http:'){
         localStorage.setItem('v2.quality','low');localStorage.setItem('v2.sceneScale','0.7');localStorage.setItem('v2.fpsLimit','20');
       }});
@@ -55,7 +57,8 @@ const sandboxFunctional=process.env.SESSION_COORDINATION_SANDBOX==='1';
         command('scenario',{case:{map:'campus',enemy:'reptiloid',count:0,wave:1,difficulty:0,seed:211,stationary:true}});
         return from;
       });
-      await Promise.all([host,guest].map(p=>p.waitForFunction(from=>state.session>from&&state.phase==='practice'&&state.enemies.length===0,session,{polling:25,timeout:30000})));
+      try{await Promise.all([host,guest].map(p=>p.waitForFunction(from=>state?.session===from+1&&state.phase==='practice'&&state.enemies.length===0&&me?.online&&ws?.readyState===WebSocket.OPEN,session,{polling:25,timeout:30000})));}
+      catch(err){console.error('F2 authoritative session receipt',sockets,await Promise.all([host,guest].map(p=>p.evaluate(()=>({session:state?.session,tick:state?.tick,phase:state?.phase,online:me?.online,ready:ws?.readyState,status:$('status').textContent})))));throw err;}
     }
     // Capture authoritative arrivals in update(), not a transient render
     // frame. SwiftShader/Windows can go seconds between rAF callbacks.
@@ -165,7 +168,7 @@ const sandboxFunctional=process.env.SESSION_COORDINATION_SANDBOX==='1';
         fs.writeFileSync(path.join(out,name+'-two-markers-received.png'),Buffer.from(png.split(',')[1],'base64'));
       }
     }
-    fs.writeFileSync(path.join(out,'coordination.json'),JSON.stringify({intro:{plan:intro.plan,remaining:intro.remaining,reserve:intro.reserve,tick:intro.tick},middle:p1,guest:g1,replacement,migration:'old G movement preserved, T assigned mark',softwareProfile:'Canvas2D low/70%/20 FPS',mode:sandboxFunctional?'actual empty F2 sandbox':'actual campaign',chatHelp:true,expires:true,actualInput:true},null,2)+'\n');
+    fs.writeFileSync(path.join(out,'coordination.json'),JSON.stringify({intro:{plan:intro.plan,remaining:intro.remaining,reserve:intro.reserve,tick:intro.tick},middle:p1,guest:g1,replacement,migration:'old G movement preserved, T assigned mark',softwareProfile:'Canvas2D low/70%/20 FPS',mode:sandboxFunctional?'actual empty F2 sandbox':'actual campaign',chatHelp:true,expires:true,actualInput:true,sockets},null,2)+'\n');
     console.log('PASS '+(sandboxFunctional?'actual empty F2 sandbox and Tab':'actual campaign intel and all profile hints')+', two peers, middle mouse/map/G while moving and firing, old binding migration, H help, replacement and expiry');
   }finally{await guestBrowser?.close();await browser?.close();server.kill();}
 })().catch(e=>{console.error(e);process.exitCode=1});
