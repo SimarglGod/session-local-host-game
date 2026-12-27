@@ -44,6 +44,7 @@ pub struct Stream {
     last_entity: u32,
     last_event: u64,
     last_message: u64,
+    last_ping: u64,
     bullet_ids: Vec<u32>,
 }
 #[derive(Clone, Default)]
@@ -141,6 +142,8 @@ pub(super) fn shot_columns<'a>(
 struct Changes<'a> {
     #[serde(skip_serializing_if = "Option::is_none")]
     messages: Option<&'a Vec<Value>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pings: Option<&'a BTreeMap<u32, TacticalPing>>,
     op: &'static str,
     session: u32,
     snapshot_id: u64,
@@ -155,6 +158,7 @@ struct Changes<'a> {
     threats: &'a [Threat],
     sweeps: &'a [abilities::Sweep],
     run: &'a progression::Run,
+    reinforcements: usize,
     field: specialists::View<'a>,
     enemies: Vec<EnemyView<'a>>,
     bosses: Vec<BossView>,
@@ -272,6 +276,7 @@ impl Stream {
             &mut data,
             &Changes {
                 messages: (g.message_id != self.last_message).then_some(&g.messages),
+                pings: (g.ping_revision != self.last_ping).then_some(&g.pings),
                 op: "delta",
                 session: g.session,
                 snapshot_id: self.serial + 1,
@@ -285,6 +290,7 @@ impl Stream {
                 threats: &g.threats,
                 sweeps: &g.sweeps,
                 run: &g.run,
+                reinforcements: g.run.pending.len(),
                 field,
                 enemies,
                 bosses: g.boss_views(),
@@ -358,6 +364,7 @@ impl Stream {
         self.last_entity = g.next;
         self.last_event = g.journal.seq;
         self.last_message = g.message_id;
+        self.last_ping = g.ping_revision;
         self.bullet_ids.clear();
         self.bullet_ids.extend(g.bullets.iter().map(|b| b.id));
         Frame {

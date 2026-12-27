@@ -532,6 +532,7 @@ async fn handle(mut ws: WebSocket, hub: Hub) {
         let mut ping = interval(Duration::from_secs(5));
         let mut last_seen = Instant::now();
         let mut last_chat = None::<Instant>;
+        let mut last_ping = None::<Instant>;
         let mut last_bench = None::<Instant>;
         let local_bench = welcome["local_bench"] == true;
         loop {
@@ -574,6 +575,12 @@ async fn handle(mut ws: WebSocket, hub: Hub) {
                     if matches!(env.command,Command::Talk{..}){
                         if last_chat.is_some_and(|s|s.elapsed()<Duration::from_millis(450)){continue}
                         last_chat=Some(Instant::now());
+                    }
+                    if matches!(env.command,Command::Ping{..}){
+                        // Bound rejected/spammed messages too; the simulation
+                        // independently enforces one new mark per slot/second.
+                        if last_ping.is_some_and(|s|s.elapsed()<Duration::from_millis(250)){continue}
+                        last_ping=Some(Instant::now());
                     }
                     if matches!(env.command,Command::Report){
                         let (reply,response)=oneshot::channel();

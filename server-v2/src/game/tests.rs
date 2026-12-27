@@ -320,3 +320,163 @@ mod progression;
 
 mod paired;
 mod playthrough;
+
+#[test]
+fn tactical_pings_are_bounded_authoritative_and_separate_from_chat() {
+    let mut g = room("campus", Mode::Sandbox, 8);
+    g.enemies.clear();
+    let session = g.session;
+    let [x, y] = g.map.esp[0];
+    let mut stream = stream::Stream::default();
+    g.step();
+    let first = stream.encode(&g);
+    let before = g.players[&1].hp;
+    g.command(
+        1,
+        session,
+        Talk {
+            body: "держим вход".into(),
+            help: false,
+        },
+    )
+    .unwrap();
+    for id in 1..=8 {
+        g.command(
+            id,
+            session,
+            Ping {
+                point: [x + id as f32, y],
+            },
+        )
+        .unwrap();
+    }
+    assert_eq!(g.pings.len(), 8);
+    assert_eq!(g.messages.len(), 1);
+    assert_eq!(g.players[&1].hp, before);
+    assert_eq!(
+        g.command(1, session, Ping { point: [x, y] }),
+        Err("ping_cooldown")
+    );
+    assert_eq!(
+        g.command(1, session, Ping { point: [-1., 0.] }),
+        Err("invalid_ping")
+    );
+    assert_eq!(
+        g.command(
+            1,
+            session,
+            Ping {
+                point: [f32::NAN, 0.]
+            }
+        ),
+        Err("invalid_ping")
+    );
+    assert_eq!(
+        g.command(1, session - 1, Ping { point: [x, y] }),
+        Err("stale_session")
+    );
+    g.step();
+    let frame = stream.encode(&g);
+    let wire: Value = serde_json::from_slice(&frame.select(Some(first.id))).unwrap();
+    assert_eq!(wire["pings"].as_object().unwrap().len(), 8);
+    assert_eq!(wire["pings"]["3"]["point"], json!([x + 3., y]));
+    let again = stream.encode(&g);
+    let snapshot: Value = serde_json::from_slice(&again.select(None)).unwrap();
+    assert_eq!(snapshot["pings"].as_object().unwrap().len(), 8);
+    for _ in 0..HZ {
+        g.step();
+    }
+    let replaced_at = g.tick;
+    g.command(
+        1,
+        session,
+        Ping {
+            point: [x + 40., y + 30.],
+        },
+    )
+    .unwrap();
+    assert_eq!(g.pings.len(), 8);
+    assert_eq!(g.pings[&1].until, replaced_at + 6 * HZ);
+    for _ in 0..5 * HZ {
+        g.step();
+    }
+    assert_eq!(g.pings.len(), 1);
+    assert_eq!(g.pings[&1].point, [x + 40., y + 30.]);
+    for _ in 0..HZ {
+        g.step();
+    }
+    assert!(g.pings.is_empty());
+    let wire = g.snapshot();
+    assert_eq!(wire["pings"], json!({}));
+    assert_eq!(g.messages[0]["body"], "держим вход");
+    g.command(2, session, Ping { point: [x, y] }).unwrap();
+    g.command(1, session, Lobby { confirm: true }).unwrap();
+    assert!(g.pings.is_empty());
+    assert_eq!(
+        g.command(1, g.session, Ping { point: [x, y] }),
+        Err("ping_unavailable")
+    );
+}
+
+#[test]
+fn tactical_ping_works_during_live_campaign_break_without_stopping_combat() {
+    let mut g = room("campus", Mode::Campaign, 2);
+    g.phase = "shop";
+    g.run.left = 5 * HZ;
+    g.enemies.clear();
+    let [x, y] = g.map.esp[0];
+    let session = g.session;
+    let tick = g.tick;
+    let wallets: Vec<_> = g.players.values().map(|p| p.wallet).collect();
+    g.command(2, session, Ping { point: [x, y] }).unwrap();
+    g.step();
+    assert!(g.tick > tick);
+    assert_eq!(g.pings[&2].point, [x, y]);
+    assert_eq!(
+        wallets,
+        g.players.values().map(|p| p.wallet).collect::<Vec<_>>()
+    );
+    assert_eq!(g.phase, "shop");
+}
+
+#[test]
+fn wave_briefing_matches_authored_live_roster_and_not_hidden_order() {
+    let mut g = room("campus", Mode::Campaign, 5);
+    let before = g.run.plan.clone().unwrap();
+    assert_eq!(before.wave, 1);
+    assert_eq!(before.planned, g.run.remaining);
+    assert_eq!(before.roles.iter().sum::<u32>(), before.planned);
+    assert!(!before.new_profiles.is_empty());
+    assert!(before.bosses.is_empty());
+    let mut seen = g
+        .run
+        .pending
+        .iter()
+        .copied()
+        .collect::<std::collections::BTreeSet<_>>();
+    for e in &g.enemies {
+        if let Some(i) = campaign::roster().iter().position(|t| t.key == e.art) {
+            seen.insert(i);
+        }
+    }
+    assert!(before.new_profiles.iter().all(|i| seen.contains(i)));
+    let full = g.snapshot();
+    assert_eq!(full["wave_plan"]["planned"], before.planned);
+    assert_eq!(full["reinforcements"], g.run.pending.len());
+    assert!(full["wave_plan"].get("pending").is_none());
+    let mut stream = stream::Stream::default();
+    g.step();
+    let first = stream.encode(&g);
+    g.step();
+    let next = stream.encode(&g);
+    let _ = serde_json::from_slice::<Value>(&next.select(Some(first.id))).unwrap();
+    assert_eq!(g.run.plan.as_ref(), Some(&before));
+    g.wave = 4;
+    g.enemies.clear();
+    g.plan_wave();
+    let boss = g.run.plan.as_ref().unwrap();
+    assert_eq!(boss.bosses, vec![0]);
+    assert_eq!(boss.planned, 1);
+    assert_eq!(boss.roles, [0; 6]);
+    assert!(boss.new_profiles.is_empty());
+}

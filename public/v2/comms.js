@@ -1,14 +1,20 @@
 'use strict';
 const Comms=(()=>{
   const by=id=>document.getElementById(id);
-  const fields={KeyW:'Вверх',KeyA:'Влево',KeyS:'Вниз',KeyD:'Вправо',KeyE:'Спасение',KeyR:'Перезарядка',KeyQ:'Класс',KeyV:'Профиль / перенос',KeyX:'Демонтаж',KeyH:'Помощь',KeyC:'Награда'};
+  const fields={KeyW:'Вверх',KeyA:'Влево',KeyS:'Вниз',KeyD:'Вправо',KeyE:'Спасение',KeyR:'Перезарядка',KeyQ:'Класс',KeyV:'Профиль / перенос',KeyX:'Демонтаж',KeyH:'Помощь',KeyC:'Награда',KeyG:'Тактическая метка'};
   const chat=by('chat'),messages=by('messages'),sound=by('sound');
   const layout=Object.fromEntries(Object.keys(fields).map(k=>[k,k]));
   let audio,timer,last=0,waiting=null,lastEvent=0;
+  const lastPings=new Map();
   try{
     const saved=JSON.parse(localStorage.getItem('v2.bindings'));
-    if(saved&&Object.keys(layout).every(k=>/^Key[A-Z]$/.test(saved[k]))&&new Set(Object.values(saved)).size===Object.keys(layout).length)
-      Object.assign(layout,saved);
+    const original=Object.keys(layout).filter(k=>k!=='KeyG');
+    if(saved&&original.every(k=>/^Key[A-Z]$/.test(saved[k]))&&new Set(original.map(k=>saved[k])).size===original.length){
+      for(const k of original)layout[k]=saved[k];
+      const used=new Set(original.map(k=>layout[k]));
+      layout.KeyG=(/^Key[A-Z]$/.test(saved.KeyG)&&!used.has(saved.KeyG))?saved.KeyG:
+        ['KeyG','KeyT',...Array.from('ABCDEFGHIJKLMNOPQRSTUVWXYZ',c=>'Key'+c)].find(k=>!used.has(k));
+    }
   }catch{}
   const action=code=>Object.keys(layout).find(k=>layout[k]===code)||(code in layout?'Unassigned':code);
   function refresh(){
@@ -66,6 +72,9 @@ const Comms=(()=>{
     if(e.code==='Escape'&&!replay&&!document.querySelector('dialog[open]')&&!by('display').open&&by('pause').hidden){
       clearInput();input();by('display').open=true;return true;
     }
+    if(action(e.code)==='KeyG'&&!e.repeat&&activePhase(state)){
+      pingAtCursor();e.preventDefault();return true;
+    }
     if(action(e.code)==='KeyH'&&!e.repeat&&activePhase(state)){
       command('talk',{body:'',help:true});return true;
     }
@@ -76,7 +85,12 @@ const Comms=(()=>{
     return false;
   }
   function receive(s,reset){
-    if(reset){last=lastEvent=0;messages.textContent='';close();}
+    if(reset){last=lastEvent=0;messages.textContent='';close();lastPings.clear();}
+    for(const marker of Object.values(s.pings||{})){
+      if(lastPings.get(marker.actor)===marker.tick)continue;
+      lastPings.set(marker.actor,marker.tick);
+      if(marker.actor!==me?.id&&s.tick-marker.tick<=(config.hz||64))ping(760);
+    }
     const newest=s.messages?.at(-1);
     if(newest&&newest.seq>last){
       last=newest.seq;
@@ -95,6 +109,6 @@ const Comms=(()=>{
       lastEvent=event.id;
     }
   }
-  const hints=s=>s.replace(/\b[WASDERQVXHC]\b/g,x=>layout['Key'+x]?.slice(3)||x);
+  const hints=s=>s.replace(/\b[WASDERQVXHCG]\b/g,x=>layout['Key'+x]?.slice(3)||x);
   return {receive,action,keyboard,hints};
 })();

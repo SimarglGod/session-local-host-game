@@ -86,6 +86,9 @@ pub enum Command {
         #[serde(default)]
         help: bool,
     },
+    Ping {
+        point: [f32; 2],
+    },
     Select {
         class: String,
     },
@@ -675,6 +678,16 @@ pub struct Diagnostics {
     pub queue_peak: usize,
     pub snapshots: u32,
 }
+/// One expiring map mark per slot. It is communication, not a target
+/// lock or a combat action. The game clock controls lifetime and cooldown.
+#[derive(Serialize, Clone, Copy)]
+struct TacticalPing {
+    actor: u32,
+    point: [f32; 2],
+    tick: u32,
+    until: u32,
+}
+
 pub struct Game {
     #[cfg(test)]
     stage_times: [u64; 8],
@@ -682,6 +695,8 @@ pub struct Game {
     bench_pusher: Option<[u64; 6]>,
     messages: Vec<Value>,
     message_id: u64,
+    pings: BTreeMap<u32, TacticalPing>,
+    ping_revision: u64,
     scenario: Option<lab::Scenario>,
     pub diagnostics: Option<Diagnostics>,
     pub map: Map,
@@ -732,6 +747,8 @@ impl Default for Game {
             scenario: None,
             messages: vec![],
             message_id: 0,
+            pings: BTreeMap::new(),
+            ping_revision: 0,
             map_id: "campus".into(),
             flow,
             teacher_flows: BTreeMap::new(),
@@ -852,6 +869,38 @@ impl Game {
                     self.messages.remove(0);
                 }
                 self.messages.push(json!({"seq":self.message_id,"actor":id,"body":text,"tick":self.tick,"point":help.then_some([p.x.round(),p.y.round()])}));
+            }
+            Command::Ping { point } => {
+                if !self.simulation_active() {
+                    return Err("ping_unavailable");
+                }
+                let [x, y] = point;
+                if !x.is_finite()
+                    || !y.is_finite()
+                    || x < 0.
+                    || y < 0.
+                    || x > self.map.w
+                    || y > self.map.h
+                {
+                    return Err("invalid_ping");
+                }
+                if self
+                    .pings
+                    .get(&id)
+                    .is_some_and(|p| self.tick.saturating_sub(p.tick) < HZ)
+                {
+                    return Err("ping_cooldown");
+                }
+                self.pings.insert(
+                    id,
+                    TacticalPing {
+                        actor: id,
+                        point: [x.round().min(self.map.w), y.round().min(self.map.h)],
+                        tick: self.tick,
+                        until: self.tick.saturating_add(6 * HZ),
+                    },
+                );
+                self.ping_revision = self.ping_revision.wrapping_add(1);
             }
             Command::Start | Command::Restart { .. } | Command::Lobby { .. } => {
                 if id != self.host {
@@ -1055,6 +1104,8 @@ impl Game {
         self.scenario = None;
         self.messages.clear();
         self.message_id = 0;
+        self.pings.clear();
+        self.ping_revision = 0;
         self.journal = Journal::default();
         self.diagnostics = None;
         self.sweeps.clear();
@@ -1123,6 +1174,13 @@ impl Game {
             return;
         }
         self.tick += 1;
+        if !self.pings.is_empty() {
+            let count = self.pings.len();
+            self.pings.retain(|_, p| p.until > self.tick);
+            if count != self.pings.len() {
+                self.ping_revision = self.ping_revision.wrapping_add(1);
+            }
+        }
         self.decision_tick();
         for p in self.players.values_mut() {
             p.expire_drugs(self.tick);
@@ -1443,6 +1501,7 @@ impl Game {
         struct Full<'a> {
             #[serde(skip_serializing_if = "Vec::is_empty")]
             messages: &'a Vec<Value>,
+            pings: &'a BTreeMap<u32, TacticalPing>,
             snapshot_id: u64,
             op: &'static str,
             v: u8,
@@ -1467,6 +1526,9 @@ impl Game {
             threats: &'a [Threat],
             sweeps: &'a [abilities::Sweep],
             run: &'a progression::Run,
+            #[serde(skip_serializing_if = "Option::is_none")]
+            wave_plan: Option<&'a progression::WavePlan>,
+            reinforcements: usize,
             field: specialists::View<'a>,
             events: Vec<&'a Event>,
         }
@@ -1509,6 +1571,7 @@ impl Game {
             &mut data,
             &Full {
                 messages: &self.messages,
+                pings: &self.pings,
                 snapshot_id,
                 op: "full",
                 v: PROTOCOL,
@@ -1531,6 +1594,8 @@ impl Game {
                 threats: &self.threats,
                 sweeps: &self.sweeps,
                 run: &self.run,
+                wave_plan: self.run.plan.as_ref(),
+                reinforcements: self.run.pending.len(),
                 field,
                 events: self
                     .journal

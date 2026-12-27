@@ -95,6 +95,8 @@ jobs:
         if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
       - run: node tests/finish-polish-world.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
         if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
+      - run: node tests/finish-polish-coordination.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+        if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
       - run: node tests/finish-beta4-spawn-live.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
         if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
       - run: node tests/finish-beta4-economy-live.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
@@ -273,6 +275,7 @@ jobs:
             tests/_browser/beta4-hud/
             tests/_browser/beta4-enemy-visuals/
             tests/_browser/polish-world/
+            tests/_browser/polish-coordination/
             tests/_browser/beta4-spawn-live/
             tests/_browser/beta4-teacher-replay/
             tests/_browser/finish-rust/live-teacher.json

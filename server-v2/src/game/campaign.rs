@@ -296,6 +296,28 @@ impl Game {
             }
         }
         self.run.remaining = self.run.pending.len() as u32;
+        let mut plan = progression::WavePlan {
+            wave: self.wave,
+            planned: self.run.remaining,
+            ..Default::default()
+        };
+        let role_keys = ["swarm", "ranged", "special", "elite", "siege", "support"];
+        let mut introduced = std::collections::BTreeSet::new();
+        for &index in &self.run.pending {
+            let profile = &roster()[index];
+            if profile.boss {
+                plan.bosses.push(index);
+            } else {
+                if let Some(role) = role_keys.iter().position(|&r| r == profile.role) {
+                    plan.roles[role] += 1;
+                }
+                if self.mode == Mode::Campaign && profile.fam == stage {
+                    introduced.insert(index);
+                }
+            }
+        }
+        plan.new_profiles.extend(introduced);
+        self.run.plan = Some(plan);
         self.run.total = self.run.pending.iter().copied().map(weight).sum();
         self.prepare_kill_economy();
         let policy = self.twin_solo_lane_policy();

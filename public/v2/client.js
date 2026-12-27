@@ -36,7 +36,7 @@ const orders=['Свободный бой','Следовать','Эскорт','�
 function describe(i){
   if(i==null)return 'Выберите свободный класс, чтобы посмотреть его умения. В бою удерживайте Tab для подсказки.';
   const [main,alt,shift,extra]=guide[i];
-  return 'ЛКМ · '+main+'     ПКМ · '+alt+'     Shift · '+shift+'\n'+Comms.hints(extra+' · H помощь · Enter чат');
+  return 'ЛКМ · '+main+'     ПКМ · '+alt+'     Shift · '+shift+'\n'+Comms.hints(extra+' · G/СКМ метка · H помощь · Enter чат');
 }
 const modes={campaign:'Кампания',endless:'Вечная сессия',practice:'Тренировка',drill:'Три волны',sandbox:'Песочница'};
 const names={dev:'Разработчик',power:'Энергия',compute:'Вычисления',service:'Обслуживание',storage:'Резерв'};
@@ -48,7 +48,8 @@ const messages={
   no_boss:'Шизик побеждён. Начните новую волну.',
   full:'Все восемь мест заняты',duplicate:'Это место уже занято в другой вкладке',
   in_progress:'Тренировка уже идёт',version:'Версия клиента устарела',occupied:'Класс уже занят',
-  not_ready:'Дождитесь готовности команды',host_only:'Доступно только хосту'
+  not_ready:'Дождитесь готовности команды',host_only:'Доступно только хосту',
+  invalid_ping:'Метка вне карты',ping_unavailable:'Метки доступны во время игры'
 };
 function status(text){
   $('status').hidden=!text;
@@ -60,6 +61,28 @@ function send(data){
 function command(op,extra={}){
   if(!replay && state) send({session:state.session,command:{op,...extra}});
 }
+let lastTacticalPing=-Infinity;
+function requestTacticalPing(point){
+  if(replay||!activePhase(state)||state.paused||!me?.online||ws?.readyState!==WebSocket.OPEN)return;
+  if(!point.every(Number.isFinite)||performance.now()-lastTacticalPing<1010)return;
+  const map=config.maps[state.map_id];
+  lastTacticalPing=performance.now();
+  command('ping',{point:[Math.max(0,Math.min(map.w,point[0])),Math.max(0,Math.min(map.h,point[1]))]});
+}
+function pingAtCursor(){
+  if(!me)return;
+  const d=cursorPixels/Scene.scale;
+  requestTacticalPing([me.x+Math.cos(angle)*d,me.y+Math.sin(angle)*d]);
+}
+function pingOnMinimap(e){
+  if(e.button!==0||!state)return;
+  const canvas=$('minimap'),r=canvas.getBoundingClientRect(),m=config.maps[state.map_id];
+  const k=Math.min((canvas.width-16)/m.w,(canvas.height-16)/m.h);
+  const x=((e.clientX-r.left-canvas.clientLeft)*canvas.width/canvas.clientWidth-(canvas.width-m.w*k)/2)/k;
+  const y=((e.clientY-r.top-canvas.clientTop)*canvas.height/canvas.clientHeight-(canvas.height-m.h*k)/2)/k;
+  if(x>=0&&x<=m.w&&y>=0&&y<=m.h)requestTacticalPing([x,y]);
+}
+$('minimap').addEventListener('click',pingOnMinimap);
 function connect(){
   // No command or paint may reuse the previous socket's base. A welcome
   // has maps, but no selected map or session until the first full snapshot.
@@ -105,7 +128,7 @@ function connect(){
         if(packet.code==='in_progress'||packet.code==='full')reconnect(socket,5000);
       }
       if(packet.code==='duplicate'){status('Ожидаем освобождения подключения…');return;}
-      if(!['stale_session','invalid_input','paused'].includes(packet.code)){
+      if(!['stale_session','invalid_input','paused','ping_cooldown'].includes(packet.code)){
         status(messages[packet.code]||packet.code);
         if(config)setTimeout(()=>{if(ws===socket&&socket.readyState===WebSocket.OPEN)status('');},2200);
       }
@@ -226,6 +249,7 @@ function update(next){
   const socketOpen=!replay&&ws?.readyState===WebSocket.OPEN&&!!me?.online;
   if(reset||next.paused||!activePhase(next))clearInput();
   if(reset){
+    lastTacticalPing=-Infinity;
     seq=0;
     lastFrame=lastGaugeFrame=0;
     arenaPacer.reset();gaugePacer.reset();
@@ -300,13 +324,15 @@ function paintHud(){
     Math.ceil((config.limit-state.tick+state.wave_start)/config.hz)+' с';
   const bosses=BattleHUD.bossesOf(state).filter(e=>e.hp>0);
   $('boss').textContent=bosses.length?(bosses.length>1?'Преподаватели':'Преподаватель'):'Врагов '+(series?state.run.remaining:state.enemies.length);
+  if(series&&!bosses.length&&state.phase==='practice'&&state.reinforcements>0)
+    $('boss').textContent+=' · вход '+state.reinforcements;
   const lane=state.run.solo_lane;
   if(lane&&state.phase==='practice'&&!bosses.length){
     const side=lane.point?['из северной аудитории','из центральной аудитории','из южной аудитории'][lane.side]:lane.side===1?'справа (Б)':'слева (А)';
     const eta=Math.max(0,Math.ceil((lane.opens_at-state.tick)/config.hz));
     $('boss').textContent=eta?'Атака '+side+' через '+eta+' с':'Атака '+side+' · Врагов '+state.run.remaining;
   }
-  $('minimap').title=state.objectives.map(o=>names[o.kind]+' '+Math.ceil(o.hp)+' / '+o.max_hp).join('\n');
+  $('minimap').title='ЛКМ по карте — метка отряда\n'+state.objectives.map(o=>names[o.kind]+' '+Math.ceil(o.hp)+' / '+o.max_hp).join('\n');
   BattleHUD.paint(state,config,me);
   const secs=until=>Math.ceil(Math.max(0,until-state.tick)/config.hz);
   const ability=(key,until)=>key+' '+(secs(until)||'✓');
@@ -451,8 +477,10 @@ window.addEventListener('pointermove',aim);
 window.addEventListener('contextmenu',e=>{if(e.target===G.render.canvas)e.preventDefault();});
 window.addEventListener('mousedown',e=>{
   if(e.target!==G.render.canvas || state?.paused || !$('chat').hidden || $('display').open || document.querySelector('dialog[open]'))return;
-  aim(e);if(e.button===0)fire=true;if(e.button===2)altFire=true;input(false,e.button===2);
+  aim(e);if(e.button===1){e.preventDefault();pingAtCursor();return;}
+  if(e.button===0)fire=true;if(e.button===2)altFire=true;input(false,e.button===2);
 });
+window.addEventListener('auxclick',e=>{if(e.button===1&&e.target===G.render.canvas)e.preventDefault();});
 window.addEventListener('mouseup',e=>{if(!e.button){fire=false;input();}else if(e.button===2){altFire=false;input();}});
 window.addEventListener('blur',()=>{clearInput();input();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){clearInput();input();}});

@@ -461,3 +461,19 @@ button:focus-visible,select:focus-visible,summary:focus-visible {outline:2px sol
 #minimap {border-color:#7e95a9b0;background:#141e29}
 #hud #player,#squad-status {background:linear-gradient(115deg,#17212ce8,#111b27eb);border-color:#5e788e80}
 #hud #player .hp-track .health-fill {box-shadow:inset 0 1px 0 #ffffff47}
+/* Only the minimap itself accepts pointer input; it does not turn the HUD
+   into an overlay or interfere with central combat controls. */
+#hud #minimap {pointer-events:auto;cursor:crosshair}
+#hud #minimap:hover {border-color:#8fe8f9}
+#battle-announcement[data-kind=brief]{--accent:#a6d9f2;border-color:#5d9db775;color:#dceef7}
+.sheetIntel{display:grid;gap:7px;padding:10px 12px;margin:7px 0 5px;border:1px solid #5a829a75;border-left:3px solid #83cfdf;background:#142633;border-radius:6px}
+.sheetIntel .sheetLabel{color:#a9e3f0;font-size:13px}
+.intelSummary{margin:0;font-size:12px;line-height:1.35;color:#d3e4ef}
+.intelRoles{display:flex;flex-wrap:wrap;gap:5px}
+.intelRoles span{padding:4px 7px;background:#263647;border:1px solid #5b73885c;border-radius:4px;font-size:11px;color:#e1edf7}
+.intelAdvice{font-size:12px;color:#ffe2b3;line-height:1.35}
+.intelProfiles{display:grid;gap:4px}
+.intelProfiles>small{font-size:10px;color:#91b9c8;letter-spacing:.4px}
+.intelProfile{display:grid;grid-template-columns:minmax(105px,30%) 1fr;gap:7px;padding:4px 0;border-top:1px solid #4b687746;font-size:11px;line-height:1.35}
+.intelProfile b{color:#cbe7f5}
+.intelProfile span{color:#c1cfdc}

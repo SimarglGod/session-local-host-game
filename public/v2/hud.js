@@ -159,7 +159,7 @@ const BattleHUD=(()=>{
       if(b.shield>0){text(r.shieldLabel,'Щит · '+value(b.shield));fill(r.shieldTrack,b.shield,Math.max(b.max_hp,b.shield),'Щит '+name+': '+value(b.shield));}
     }
   }
-  let session=null,lastEvent=0,known=new Map(),lastProjects=[],notices=[],active=null,timer=0;
+  let session=null,lastEvent=0,known=new Map(),lastProjects=[],notices=[],active=null,timer=0,lastBrief=0;
   function finishNotice(){
     active=null;timer=0;by('battle-announcement').hidden=true;
     if(notices.length)startNotice(notices.shift());
@@ -195,9 +195,16 @@ const BattleHUD=(()=>{
   function observe(s,c){
     const fresh=session!==s.session,previous=fresh?new Map():known;
     if(fresh){
-      session=s.session;lastEvent=0;known=new Map();lastProjects=[];notices=[];clearTimeout(timer);active=null;timer=0;by('battle-announcement').hidden=true;
+      session=s.session;lastEvent=0;known=new Map();lastProjects=[];lastBrief=0;notices=[];clearTimeout(timer);active=null;timer=0;by('battle-announcement').hidden=true;
     }
     if(s.phase==='lobby'){notices=[];clearTimeout(timer);finishNotice();known.clear();lastProjects=[];return;}
+    if(s.phase==='practice'&&lastBrief!==s.wave&&typeof Intel!=='undefined'){
+      const brief=Intel.brief(s,c);
+      if(brief&&(!fresh||s.tick-(s.wave_start||0)<=(c.hz||64)*2)){
+        lastBrief=s.wave;
+        queue({kind:'brief',key:'course:'+s.wave,title:brief.title,label:'НОВЫЙ КУРС',line:brief.line});
+      }
+    }
     const current=new Map(bossesOf(s).filter(b=>b.hp>0).map(b=>[b.id,b]));
     // Snapshot events are monotonically ordered; only the newly received
     // tail matters. A dense AoE fight must not rebuild/filter the full

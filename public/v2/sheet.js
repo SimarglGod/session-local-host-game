@@ -105,6 +105,7 @@ const sheets=(()=>{
       }
       nodes.push(grid);
     }
+    if(!formula&&typeof Intel!=='undefined'){const intel=Intel.sheet(state,config);if(intel)nodes.push(intel);}
     const projects=el('div','sheetProjects');
     for(const i of new Set(state.run.projects)){
       const chip=el('span','',config.projects[i].name+' ×'+state.run.projects.filter(v=>v===i).length);

@@ -60,6 +60,17 @@ pub struct SoloLaneCue {
     pub point: Option<[f32; 2]>,
 }
 
+/// Immutable public briefing of the actual scheduled roster. It contains
+/// counts only, never the RNG order, attack deadlines, or hidden targets.
+#[derive(Default, Serialize, Clone, Debug, PartialEq, Eq)]
+pub(super) struct WavePlan {
+    pub wave: u32,
+    pub planned: u32,
+    // swarm, ranged, special, elite, siege, support
+    pub roles: [u32; 6],
+    pub new_profiles: Vec<usize>,
+    pub bosses: Vec<usize>,
+}
 #[derive(Serialize, Default)]
 pub struct Run {
     pub difficulty: u8,
@@ -76,6 +87,8 @@ pub struct Run {
     pub budget: u32,
     pub credited: u32,
     pub remaining: u32,
+    #[serde(skip)]
+    pub(super) plan: Option<WavePlan>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub solo_lane: Option<SoloLaneCue>,
     #[serde(skip)]

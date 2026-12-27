@@ -108,6 +108,15 @@ const Scene = (() => {
       }
     }
     for(const p of s.players)dot(p,p.id===me.id?7:5,p.hp<=0?'#ffbf56':p.id===me.id?'#fff':colors[p.class]);
+    // Tactical pings have a cyan diamond, distinct from copper entrances,
+    // gold teachers and red danger. Label the real sending slot.
+    for(const p of Object.values(s.pings||{})){
+      if(p.until<=s.tick)continue;
+      const x=p.point[0]*k,y=p.point[1]*k;
+      mini.strokeStyle='#83eefb';mini.lineWidth=2;mini.beginPath();
+      mini.moveTo(x,y-8);mini.lineTo(x+8,y);mini.lineTo(x,y+8);mini.lineTo(x-8,y);mini.closePath();mini.stroke();
+      mini.fillStyle='#adf5ff';mini.font='700 12px Segoe UI,sans-serif';mini.textAlign='center';mini.fillText(String(p.actor),x,y-12);
+    }
     mini.strokeStyle='#ffffff99';mini.lineWidth=2;
     mini.strokeRect((me.x-w/2)*k,(me.y-h/2)*k,w*k,h*k);
     mini.restore();
@@ -722,6 +731,22 @@ const Scene = (() => {
       if(Math.hypot(me.x-p.x,me.y-p.y)+Math.hypot(w,h)/2>=p.aura*0.83)sprite('ring',p.x,p.y,p.aura*128/61,colors[p.class],0.22);
     }
     drawField(s,me,low,config.hz);
+    for(const p of Object.values(s.pings||{})){
+      if(p.until<=s.tick)continue;
+      const [x,y]=p.point,dx=x-me.x,dy=y-me.y;
+      const verticalMargin=dy<0?Math.min(innerHeight*.33,180):Math.min(innerHeight*.38,214);
+      const edge=Math.max(Math.abs(dx)/Math.max(30,w/2-42/scale),Math.abs(dy)/Math.max(30,h/2-verticalMargin/scale));
+      const fade=Math.min(1,(p.until-s.tick)/hz),ink='#8af1ff';
+      const px=edge>1?me.x+dx/edge:x,py=edge>1?me.y+dy/edge:y;
+      if(edge>1){
+        // Small bearing cue, away from header, boss bar and lower gauges.
+        sprite('arrow',px,py,29/scale,ink,fade,Math.atan2(dy,dx));
+        R.number(String(p.actor),px,py+20/scale,15/scale,R.col('#c9faff'),fade);
+      }else{
+        sprite('worldPing',px,py-12/scale,52/scale,ink,.82*fade,0);
+        R.number(String(p.actor),px,py-41/scale,16/scale,R.col('#c9faff'),fade);
+      }
+    }
     for(const m of s.messages||[]){
       if(!m.point||s.tick-m.tick>config.hz*6)continue;
       const [x,y]=m.point;

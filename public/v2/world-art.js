@@ -44,6 +44,15 @@ const WorldArt = (() => {
       c.globalAlpha=1;c.lineWidth=3;
       p([[-18,-8],[-2,0],[-18,8]]);p([[2,-8],[18,0],[2,8]]);
     });
+    A.add('worldPing',64,64,c=>{
+      c.translate(32,32);c.strokeStyle='#fff';c.fillStyle='#fff';c.lineWidth=3;
+      // A pointed team marker, never a hostile-area ring.
+      c.beginPath();c.moveTo(0,-29);c.lineTo(23,-6);c.lineTo(0,12);c.lineTo(-23,-6);c.closePath();c.stroke();
+      c.globalAlpha=.24;c.fill();c.globalAlpha=1;
+      c.beginPath();c.moveTo(0,12);c.lineTo(0,29);c.stroke();
+      c.beginPath();c.moveTo(-7,22);c.lineTo(0,29);c.lineTo(7,22);c.stroke();
+      c.beginPath();c.arc(0,-6,4,0,Math.PI*2);c.fill();
+    });
     A.add('worldObjective',96,96,c=>{
       c.translate(48,48);c.strokeStyle='#fff';c.lineWidth=2.5;c.fillStyle='#fff';
       for(let i=0;i<4;i++){
