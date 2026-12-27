@@ -99,6 +99,8 @@ jobs:
         if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
       - run: node tests/finish-polish-coordination.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
         if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
+      - run: node tests/finish-polish-audio.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+        if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
       - name: Verify actual combat feedback and exact offscreen visibility
         if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
         run: |
@@ -289,6 +291,7 @@ jobs:
             tests/_browser/polish-world/
             tests/_browser/polish-coordination/
             tests/_browser/polish-teacher-cues/
+            tests/_browser/polish-audio/
             tests/_browser/polish-combat-feedback/
             tests/_browser/finish-rust/beta5-rift-feedback.json
             tests/_browser/finish-rust/live-teacher-cues.json
@@ -361,6 +364,15 @@ jobs:
           cargo test --manifest-path server-v2/Cargo.toml --release --locked --target x86_64-pc-windows-msvc --lib late_death_tests
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           cargo test --manifest-path server-v2/Cargo.toml --release --locked --target x86_64-pc-windows-msvc --lib disconnect_does_not_elect
+      - name: Capture real mixed eight-class battlefield
+        if: contains(github.event.head_commit.message, '[mixed-combat]')
+        env:
+          SESSION_CAPTURE_COMBAT_FRAME: '1'
+          SESSION_MIX_WAVE: '35'
+          FINISH_EVIDENCE: ${{ github.workspace }}/tests/_browser/finish-rust
+        run: |
+          New-Item -ItemType Directory -Force tests/_browser/finish-rust
+          cargo test --manifest-path server-v2/Cargo.toml --release --locked --target x86_64-pc-windows-msvc --lib beta4_mixed_live_roster_stress -- --ignored --nocapture
       - run: cargo build --manifest-path server-v2/Cargo.toml --release --locked --target x86_64-pc-windows-msvc
       - run: python tools/package_v2.py target/x86_64-pc-windows-msvc/release/session-server.exe Session-v2-win64.zip
       - run: Expand-Archive -LiteralPath Session-v2-win64.zip -DestinationPath 'Проверка сборки'
@@ -378,6 +390,17 @@ jobs:
         run: |
           $env:SESSION_TEACHER_CUES = (Resolve-Path tests/_browser/finish-rust/live-teacher-cues.json).Path
           node tests/finish-polish-teacher-cues.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+      - name: Verify bounded sound routing and actual live audio
+        if: ${{ !cancelled() && steps.tail_package.outcome == 'success' && contains(github.event.head_commit.message, '[mixed-combat]') }}
+        run: |
+          $env:SESSION_MIXED_COMBAT = (Resolve-Path tests/_browser/finish-rust/beta5-mixed-combat-wave35.json).Path
+          node tests/finish-polish-audio.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+      - name: Verify actual dense warning geometry in both renderers
+        if: ${{ !cancelled() && steps.tail_package.outcome == 'success' && contains(github.event.head_commit.message, '[mixed-combat]') }}
+        run: |
+          $env:SESSION_MIXED_COMBAT = (Resolve-Path tests/_browser/finish-rust/beta5-mixed-combat-wave35.json).Path
+          $env:SESSION_COMPARE_DANGER = '1'
+          node tests/finish-polish-mixed-visual.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - name: Windows browser harness tail (maps, visuals, series, eight clients)
         if: ${{ !cancelled() && steps.tail_package.outcome == 'success' }}
         run: node tests/v2.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
@@ -390,6 +413,9 @@ jobs:
             tests/_browser/polish-coordination/
             tests/_browser/live-cast-visuals/
             tests/_browser/polish-teacher-cues/
+            tests/_browser/polish-audio/
+            tests/_browser/polish-mixed-visual/
+            tests/_browser/finish-rust/beta4-mixed-wave35.json
             tests/_browser/finish-rust/live-teacher-cues.json
           if-no-files-found: warn
 

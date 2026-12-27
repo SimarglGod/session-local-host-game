@@ -2,10 +2,9 @@
 const Comms=(()=>{
   const by=id=>document.getElementById(id);
   const fields={KeyW:'Вверх',KeyA:'Влево',KeyS:'Вниз',KeyD:'Вправо',KeyE:'Спасение',KeyR:'Перезарядка',KeyQ:'Класс',KeyV:'Профиль / перенос',KeyX:'Демонтаж',KeyH:'Помощь',KeyC:'Награда',KeyG:'Тактическая метка'};
-  const chat=by('chat'),messages=by('messages'),sound=by('sound');
+  const chat=by('chat'),messages=by('messages');
   const layout=Object.fromEntries(Object.keys(fields).map(k=>[k,k]));
-  let audio,timer,last=0,waiting=null,lastEvent=0;
-  const lastPings=new Map();
+  let timer,last=0,waiting=null;
   try{
     const saved=JSON.parse(localStorage.getItem('v2.bindings'));
     const original=Object.keys(layout).filter(k=>k!=='KeyG');
@@ -30,19 +29,6 @@ const Comms=(()=>{
   }
   refresh();
   by('display').addEventListener('toggle',()=>{if(by('display').open){clearInput();input();}else{waiting=null;refresh();}});
-  function ping(f){
-    if(!audio||!Number(sound.value)||audio.state!=='running')return;
-    const t=audio.currentTime,osc=audio.createOscillator(),gain=audio.createGain();
-    osc.frequency.value=f;
-    gain.gain.setValueAtTime(Number(sound.value)*.001,t);
-    gain.gain.exponentialRampToValueAtTime(.0001,t+.16);
-    osc.connect(gain);gain.connect(audio.destination);
-    osc.start(t);osc.stop(t+.17);
-  }
-  function unlock(){if(Number(sound.value)&&window.AudioContext){audio??=new AudioContext();if(audio.state==='suspended')audio.resume();}}
-  sound.value=localStorage.getItem('v2.sound')||'0';
-  sound.onchange=()=>{localStorage.setItem('v2.sound',sound.value);unlock();ping(690);};
-  window.addEventListener('pointerdown',unlock);
   function close(){chat.hidden=true;chat.blur();chat.value='';messages.hidden=true;}
   function keyboard(e){
     if(e.isComposing)return true;
@@ -85,12 +71,7 @@ const Comms=(()=>{
     return false;
   }
   function receive(s,reset){
-    if(reset){last=lastEvent=0;messages.textContent='';close();lastPings.clear();}
-    for(const marker of Object.values(s.pings||{})){
-      if(lastPings.get(marker.actor)===marker.tick)continue;
-      lastPings.set(marker.actor,marker.tick);
-      if(marker.actor!==me?.id&&s.tick-marker.tick<=(config.hz||64))ping(760);
-    }
+    if(reset){last=0;messages.textContent='';close();}
     const newest=s.messages?.at(-1);
     if(newest&&newest.seq>last){
       last=newest.seq;
@@ -100,14 +81,8 @@ const Comms=(()=>{
       }).join('\n');
       messages.hidden=false;messages.scrollTop=messages.scrollHeight;
       clearTimeout(timer);timer=setTimeout(()=>{if(chat.hidden)messages.hidden=true;},6500);
-      ping(newest.point?880:520);
     }
-    const event=s.events?.at(-1);
-    if(event&&event.id>lastEvent){
-      if(event.kind==='down'||event.kind==='telegraph')ping(260);
-      if(event.kind==='revived')ping(760);
-      lastEvent=event.id;
-    }
+    BattleAudio.receive(s,me,config.hz||64,reset,replay);
   }
   const hints=s=>s.replace(/\b[WASDERQVXHCG]\b/g,x=>layout['Key'+x]?.slice(3)||x);
   return {receive,action,keyboard,hints};

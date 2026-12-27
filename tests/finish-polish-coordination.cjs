@@ -14,7 +14,15 @@ const viewport={width:1366,height:768};
   try{
     browser=await chromium.launch({executablePath:process.env.SESSION_CHROMIUM,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
     const host=await browser.newPage({viewport}),guest=await browser.newPage({viewport});
-    const errors=[];for(const p of [host,guest])p.on('pageerror',e=>errors.push(e.message));
+    // This is an input/network proof on a software-rendered runner, not a
+    // High/60 FPS benchmark. Use the actual supported low/20 FPS profile
+    // for both live peer tabs to avoid starving their WebSocket callbacks.
+    const errors=[];for(const p of [host,guest]){
+      p.on('pageerror',e=>errors.push(e.message));
+      await p.addInitScript(()=>{if(location.protocol==='http:'){
+        localStorage.setItem('v2.quality','low');localStorage.setItem('v2.sceneScale','0.7');localStorage.setItem('v2.fpsLimit','20');
+      }});
+    }
     await guest.addInitScript(()=>{
       if(location.protocol==='http:')localStorage.setItem('v2.bindings',JSON.stringify({
         KeyW:'KeyG',KeyA:'KeyA',KeyS:'KeyS',KeyD:'KeyD',KeyE:'KeyE',KeyR:'KeyR',KeyQ:'KeyQ',KeyV:'KeyV',KeyX:'KeyX',KeyH:'KeyH',KeyC:'KeyC'
@@ -36,7 +44,8 @@ const viewport={width:1366,height:768};
     // Capture authoritative arrivals in update(), not a transient render
     // frame. SwiftShader/Windows can go seconds between rAF callbacks.
     for(const page of [host,guest])await page.evaluate(()=>{
-      window.pingWitness={marks:[],frames:[],messages:[],inputs:[],saved:null};
+      window.pingWitness={marks:[],frames:[],messages:[],inputs:[],sent:[],saved:null};
+      const originalSend=send;send=function(data){if(data?.command?.op==='ping')pingWitness.sent.push({tick:state.tick,session:state.session,point:data.command.point,readyState:ws.readyState});return originalSend(data);};
       const previous=update;
       update=function(next){
         previous(next);
@@ -72,7 +81,7 @@ const viewport={width:1366,height:768};
     await host.mouse.click(x,y,{button:'middle',delay:80});
     const observe=async(p,id,after=-1)=>{
       try{await p.waitForFunction(({id,after})=>pingWitness.marks.some(m=>m.actor===id&&m.tick>after),{id,after},{polling:25,timeout:12000});}
-      catch(err){console.error('ping receipt diagnostic',await p.evaluate(()=>({tick:state.tick,marks:pingWitness.marks,inputs:pingWitness.inputs,keys:[...keys],lastTacticalPing,phase:state.phase,status:$('status').textContent})));throw err;}
+      catch(err){console.error('ping receipt diagnostic',await p.evaluate(()=>({tick:state.tick,marks:pingWitness.marks,inputs:pingWitness.inputs,keys:[...keys],lastTacticalPing,phase:state.phase,session:state.session,peer:me.id,online:me.online,ready:ws.readyState,sent:pingWitness.sent,lastFrame,now:performance.now(),status:$('status').textContent})));throw err;}
       return p.evaluate(({id,after})=>pingWitness.marks.find(m=>m.actor===id&&m.tick>after),{id,after});
     };
     let [p1,p2]=await Promise.all([observe(host,ids[0]),observe(guest,ids[0])]);
@@ -129,7 +138,7 @@ const viewport={width:1366,height:768};
         fs.writeFileSync(path.join(out,name+'-two-markers-received.png'),Buffer.from(png.split(',')[1],'base64'));
       }
     }
-    fs.writeFileSync(path.join(out,'coordination.json'),JSON.stringify({intro:{plan:intro.plan,remaining:intro.remaining,reserve:intro.reserve,tick:intro.tick},middle:p1,guest:g1,replacement,migration:'old G movement preserved, T assigned mark',chatHelp:true,expires:true,actualInput:true},null,2)+'\n');
+    fs.writeFileSync(path.join(out,'coordination.json'),JSON.stringify({intro:{plan:intro.plan,remaining:intro.remaining,reserve:intro.reserve,tick:intro.tick},middle:p1,guest:g1,replacement,migration:'old G movement preserved, T assigned mark',softwareProfile:'low/70%/20 FPS',chatHelp:true,expires:true,actualInput:true},null,2)+'\n');
     console.log('PASS actual campaign intel, all profile hints, two peers, middle mouse/map/G while moving and firing, old binding migration, H help, replacement and expiry');
   }finally{await browser?.close();server.kill();}
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -231,6 +231,43 @@ const Scene = (() => {
     sprite('enemyGate_'+profile.role,x,y,gateRadius*2,ink,0.88*fade,age*.55);
     if(e.boss||!dense&&!low)sprite('auraEdge',x,y,gateRadius*2.18,ink,0.63*fade);
   }
+  // Every visible authoritative circle remains submitted at its actual
+  // center/radius. Conservative AABB tile overlap bounds the cumulative
+  // fill alpha, preventing hundreds of warnings from painting the room
+  // opaque. Tile overestimation is intentional, never undercounts a pixel.
+  let dangerCache=null;
+  function dangerDensity(s,x0,y0,w,h){
+    if(dangerCache?.s===s&&dangerCache.x0===x0&&dangerCache.y0===y0&&dangerCache.w===w&&dangerCache.h===h)return dangerCache;
+    const list=s.threats.filter(t=>t.x+t.r+45>=x0&&t.x-t.r-45<=x0+w&&t.y+t.r+45>=y0&&t.y-t.r-45<=y0+h);
+    const dense=list.length>12,map=new Map(),bearings=new Uint16Array(24);
+    if(dense){
+      const cell=96,cols=Math.max(1,Math.ceil(w/cell)),rows=Math.max(1,Math.ceil(h/cell));
+      const counts=[new Uint32Array(cols*rows),new Uint32Array(cols*rows),new Uint32Array(cols*rows)];
+      const total=new Uint32Array(cols*rows),clamp=(n,max)=>Math.max(0,Math.min(max,n));
+      const entries=list.map(t=>{
+        const kind=s.tick<t.active?0:s.tick<t.fade?1:2;
+        // Include texture/raster margin in the bound.
+        const r=t.r+5;
+        return {t,kind,a:clamp(Math.floor((t.x-r-x0)/cell),cols-1),b:clamp(Math.floor((t.x+r-x0)/cell),cols-1),
+          c:clamp(Math.floor((t.y-r-y0)/cell),rows-1),d:clamp(Math.floor((t.y+r-y0)/cell),rows-1)};
+      });
+      for(const e of entries)for(let y=e.c;y<=e.d;y++)for(let x=e.a;x<=e.b;x++){
+        const i=y*cols+x;counts[e.kind][i]++;total[i]++;
+      }
+      for(const e of entries){
+        let n=1,all=1;
+        for(let y=e.c;y<=e.d;y++)for(let x=e.a;x<=e.b;x++){
+          const i=y*cols+x;n=Math.max(n,counts[e.kind][i]);all=Math.max(all,total[i]);
+        }
+        map.set(e.t.id,{n,all});
+      }
+    }
+    for(const t of s.threats)if(s.tick<t.fade){
+      const angle=Math.atan2(t.y-(y0+h/2),t.x-(x0+w/2));
+      bearings[Math.min(23,Math.floor((angle+Math.PI)/Math.PI*12))]++;
+    }
+    return dangerCache={s,x0,y0,w,h,list,dense,map,bearings};
+  }
   function teacherPhaseCue(e,boss,s,hz,accent){
     const phase=Math.min(4,Math.max(1,boss?.phase||1));
     // Phase pips are not tied to HP estimates or a private client clock.
@@ -254,6 +291,13 @@ const Scene = (() => {
     if (art) return art;
     A.init();
     WorldArt.prepare();
+    // Thin source-radius outlines for overlapping hazards. Unlike the
+    // decorative thick ring their width remains small at large radii.
+    for(const [key,dashed] of [['dangerThin',false],['dangerDash',true]])A.add(key,128,128,(ctx)=>{
+      ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.lineCap='round';
+      if(dashed)ctx.setLineDash([10,6]);
+      ctx.beginPath();ctx.arc(64,64,60,0,Math.PI*2);ctx.stroke();
+    });
     const combatNumbers=document.getElementById('combatNumbers');
     if(combatNumbers){
       const saved=localStorage.getItem('v2.combatNumbers');
@@ -894,30 +938,52 @@ const Scene = (() => {
     const closeWarnings=(s.threats||[]).filter(t=>s.tick<t.active&&Math.hypot(t.x-me.x,t.y-me.y)-t.r<220)
       .sort((a,b)=>a.active-b.active).slice(0,4);
     const timedWarnings=new Set(closeWarnings.map(t=>t.id));
+    const density=dangerDensity(s,R.camX,R.camY,R.vw,R.vh);
+    const focused=[];
     for(const t of s.threats){
       const warn=s.tick<t.active,live=!warn && s.tick<t.fade;
       const color=warn?'#ffb34e':live?'#ff4054':'#c6ccd6';
-      const diameter=t.r*2;
+      const diameter=t.r*2,focus=timedWarnings.has(t.id);
       if(warn||live){
-        const dx=t.x-me.x,dy=t.y-me.y;
+        const dx=t.x-me.x,dy=t.y-me.y,angle=Math.atan2(dy,dx);
         const edge=Math.max(Math.abs(dx)/(w/2-30/scale),Math.abs(dy)/(h/2-92/scale));
-        if(edge>1)sprite('arrow',me.x+dx/edge,me.y+dy/edge,32/scale,color,1,Math.atan2(dy,dx));
+        const bearing=Math.min(23,Math.floor((angle+Math.PI)/Math.PI*12));
+        if(edge>1)sprite('arrow',me.x+dx/edge,me.y+dy/edge,32/scale,color,
+          focus||live?1:Math.min(1,1.3/Math.sqrt(Math.max(1,density.bearings[bearing]))),angle);
       }
       if(!inView(t.x,t.y,t.r+45,w,h))continue;
-      sprite('disc',t.x,t.y,diameter*128/124,color,warn?0.12:live?0.5:0.05);
-      // The outer edge of the source ring is at pixel 61 of 64.
-      sprite('ring',t.x,t.y,diameter*64/61,color,warn||live?1:0.22);
-      if(warn){
-        for(let i=0;i<12;i++){
-          const a=i*Math.PI/6;
-          R.spr(A.sprites.white,t.x+Math.cos(a)*(t.r-9),t.y+Math.sin(a)*(t.r-9),
-            15,3,a,R.col(color),1,0);
+      const overlap=density.map.get(t.id);
+      if(density.dense&&overlap){
+        const fill=warn?Math.min(.12,.23/overlap.n):live?Math.min(.5,.42/overlap.n):Math.min(.05,.08/overlap.n);
+        const outline=warn?Math.min(.8,.85/Math.sqrt(overlap.all)):live?Math.min(1,.92/Math.sqrt(overlap.n)):.28/Math.sqrt(overlap.all);
+        sprite('disc',t.x,t.y,diameter*128/124,color,fill);
+        sprite(warn?'dangerDash':'dangerThin',t.x,t.y,diameter*64/61,color,outline);
+        if(warn)sprite('warn',t.x,t.y-44,24,color,Math.min(.9,1.2/Math.sqrt(overlap.all)));
+        if(focus||live)focused.push({t,color,warn,live,focus});
+      }else{
+        sprite('disc',t.x,t.y,diameter*128/124,color,warn?0.12:live?0.5:0.05);
+        sprite('ring',t.x,t.y,diameter*64/61,color,warn||live?1:0.22);
+        if(warn){
+          for(let i=0;i<12;i++){
+            const a=i*Math.PI/6;
+            R.spr(A.sprites.white,t.x+Math.cos(a)*(t.r-9),t.y+Math.sin(a)*(t.r-9),
+              15,3,a,R.col(color),1,0);
+          }
+          sprite('warn',t.x,t.y-44,32,color);
+          if(focus)focused.push({t,color,warn,live,focus});
         }
-        sprite('warn',t.x,t.y-44,32,color);
-        if(timedWarnings.has(t.id)){
-          const seconds=(Math.max(1,Math.ceil((t.active-s.tick)*10/hz))/10).toFixed(1);
-          R.number(seconds,t.x,t.y-70,24,R.col('#fff1d3'),1);
-        }
+      }
+    }
+    // Draw imminent and actually active shapes after the full normalized
+    // batch so overlapping distant warnings cannot obscure urgency.
+    for(const {t,color,warn,live,focus} of focused){
+      if(density.dense){
+        sprite(warn?'dangerDash':'dangerThin',t.x,t.y,t.r*2*64/61,color,.96);
+        if(warn)sprite('warn',t.x,t.y-44,32,color,1);
+      }
+      if(warn&&focus){
+        const seconds=(Math.max(1,Math.ceil((t.active-s.tick)*10/hz))/10).toFixed(1);
+        R.number(seconds,t.x,t.y-70,24,R.col('#fff1d3'),1);
       }
     }
     for(const p of s.players){

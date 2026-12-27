@@ -104,6 +104,7 @@ function connect(){
     if(ws!==socket)return;
     measuredSocketContinuous=false;
     clearInput();
+    BattleAudio.silence();
     status('Восстанавливаем соединение…');
     reconnect(socket,1100);
   };
@@ -241,6 +242,13 @@ function update(next){
   const applyAt=performance.now();
   const reset=next.session!==state?.session;
   const phaseChanged=next.phase!==state?.phase||next.paused!==state?.paused;
+  const priorBosses=state?.bosses||[],nextBosses=next.bosses||[];
+  // Phase/arrival/defeat is critical public state, not ordinary HP paint.
+  // A slow compositor must not postpone a received teacher phase.
+  const bossPhaseChanged=priorBosses.length!==nextBosses.length||
+    nextBosses.some((b,i)=>b.id!==priorBosses[i]?.id||b.phase!==priorBosses[i]?.phase);
+  const voteChanged=next.run?.vote_wave!==state?.run?.vote_wave||
+    next.run?.ballot?.length!==state?.run?.ballot?.length;
   const previous=me;
   state=next;
   config.map=config.maps[state.map_id];
@@ -279,8 +287,8 @@ function update(next){
   if(!replay)BattleHUD.observe(state,config);
   if(state.phase!=='lobby')Gauges.observe(state,me);
   if(reset||state.phase==='lobby'||me.id!==state.host||state.mode!=='sandbox'||state.phase!=='practice')$('sandbox').hidden=true;
-  const urgent=reset||phaseChanged||replay||!activePhase(state)||
-    previous?.class!==me.class||!!(previous?.hp>0)!==!!(me.hp>0);
+  const urgent=reset||phaseChanged||bossPhaseChanged||voteChanged||replay||!activePhase(state)||
+    previous?.offer?.id!==me.offer?.id||previous?.class!==me.class||!!(previous?.hp>0)!==!!(me.hp>0);
   if(urgent&&!(me.hp>0&&activePhase(state)))$('gauges').hidden=true;
   hudDirty=true;
   cost.apply.push(performance.now()-applyAt);

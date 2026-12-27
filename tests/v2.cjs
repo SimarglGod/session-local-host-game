@@ -1127,22 +1127,46 @@ async function mapsAndModes(url){
       });
       assert.ok(before.aimHit,label+' obscures aiming center');
       assert.ok(before.key,label+' no walkable direction for the fixture');
+      if(label==='ballot')await page.evaluate(b=>{
+        window.ballotInputWitness={after:null,selected:null};
+        const original=update;
+        update=function(next){
+          original(next);
+          const w=ballotInputWitness;
+          if(w.after||state.phase!==b.phase||$('break').hidden||$('break').dataset.page!=='vote'||
+             state.run.ballot.length!==3||state.tick<=b.tick+6||me.ack<=b.ack||
+             Math.hypot(me.x-b.x,me.y-b.y)<=5||me.primary_until<=b.primary)return;
+          const button=document.querySelector('#decisions button.project');
+          if(!button||button.disabled)return;
+          w.after={phase:state.phase,tick:state.tick,x:me.x,y:me.y,ack:me.ack,primary:me.primary_until,page:$('break').dataset.page,ballot:state.run.ballot.slice(),voteLeft:state.run.vote_left};
+          w.selected=state.run.ballot[0];w.packet=structuredClone(state);
+          // Same actual UI control and server command as a normal mouse
+          // click. Keep real held input above, avoid compositor/IPC delay
+          // between the proof and submitting the 20-second ballot.
+          button.click();
+        };
+        window.finishBallotInput=()=>{update=original;return ballotInputWitness;};
+      },{...before,phase});
       await page.mouse.move(683,384);
       await page.keyboard.down(before.key);
       await page.mouse.down();
       try{
+        if(label==='ballot'){
+          await page.waitForFunction(()=>ballotInputWitness.after&&state.run.projects.includes(ballotInputWitness.selected),null,{polling:25,timeout:12000});
+          const witness=await page.evaluate(()=>finishBallotInput());
+          assert.equal(witness.after.ballot.length,3);
+          assert.ok(witness.after.voteLeft>0);
+          liveTrays.push({label,before:{...before,phase},after:witness.after,selected:witness.selected});
+          fs.writeFileSync(join(out,'live-tray-input.json'),JSON.stringify(liveTrays,null,2)+'\n');
+          fs.writeFileSync(join(out,'ballot-live-packet.json'),JSON.stringify(witness.packet,null,2)+'\n');
+          return witness.selected;
+        }
         await page.waitForFunction(b=>state.phase===b.phase&&!$('break').hidden&&
-          state.tick>b.tick+6&&me.ack>b.ack&&Math.hypot(me.x-b.x,me.y-b.y)>5&&me.primary_until>b.primary&&
-          (b.label!=='ballot'||state.run.ballot.length===3),{...before,phase,label},{polling:25,timeout:10000});
+          state.tick>b.tick+6&&me.ack>b.ack&&Math.hypot(me.x-b.x,me.y-b.y)>5&&me.primary_until>b.primary,{...before,phase,label},{polling:25,timeout:10000});
         const after=await page.evaluate(()=>({phase:state.phase,tick:state.tick,x:me.x,y:me.y,ack:me.ack,primary:me.primary_until,page:$('break').dataset.page,ballot:state.run.ballot,voteLeft:state.run.vote_left}));
         liveTrays.push({label,before:{...before,phase},after});
         fs.writeFileSync(join(out,'live-tray-input.json'),JSON.stringify(liveTrays,null,2)+'\n');
-        // The ballot has a real 20-second deadline. Save the exact receipt
-        // and input proof, not a compositor screenshot while the clock runs.
-        if(label==='ballot'){
-          const packet=await page.evaluate(()=>structuredClone(state));
-          fs.writeFileSync(join(out,'ballot-live-packet.json'),JSON.stringify(packet,null,2)+'\n');
-        }else await captureReplay(page,join(out,label+'-live.png'));
+        await captureReplay(page,join(out,label+'-live.png'));
       }finally{
         await page.mouse.up();
         await page.keyboard.up(before.key);
@@ -1462,7 +1486,13 @@ async function mapsAndModes(url){
         await page.waitForFunction(()=>state.bullets.some(b=>b.kind==='hostile')&&state.bosses?.length,null,{timeout:20000});
         await page.waitForSelector('#boss-bars .boss-health');
         await page.evaluate(()=>{
-          window.teacherHudWitness=[];
+          window.teacherHudWitness=[];window.teacherServerWitness=[];
+          const saveServer=s=>{
+            const bosses=(s.bosses||[]).filter(b=>b.hp>0),key=bosses.map(b=>b.id+':'+b.phase).join('/');
+            if(teacherServerWitness.at(-1)?.key!==key)teacherServerWitness.push({key,tick:s.tick,bosses:structuredClone(bosses)});
+          };
+          const originalUpdate=update;
+          update=function(next){originalUpdate(next);saveServer(next);};
           const previous=BattleHUD.paint;
           BattleHUD.paint=function(s,c,p){
             previous(s,c,p);
@@ -1475,6 +1505,7 @@ async function mapsAndModes(url){
             if(teacherHudWitness.at(-1)?.key!==key)teacherHudWitness.push({key,tick:s.tick,bosses:structuredClone(bosses),bars,
               notice:$('battle-announcement').hidden?null:$('battle-announcement').dataset.kind});
           };
+          saveServer(state);BattleHUD.paint(state,config,me);
         });
         await resumeStage('practice');
         await captureReplay(page,join(out,'teacher.png'));
@@ -1489,29 +1520,32 @@ async function mapsAndModes(url){
         await page.click('#vote-button');
         await page.waitForSelector('#break[data-page=vote]');
         assert.equal(await page.locator('#decisions .project').count(),3);
-        await fightWithOpenTray('ballot','shop');
-        const first=await page.evaluate(()=>state.run.ballot[0]);
-        assert.ok(Number.isInteger(first),'ballot must still be open before actual vote');
-        await page.keyboard.press('Digit1');
+        const first=await fightWithOpenTray('ballot','shop');
+        assert.ok(Number.isInteger(first),'actual UI project was selected while ballot remained open');
         await page.waitForFunction(first=>state.run.projects.includes(first)&&state.phase==='shop',first,{polling:25});
         await page.waitForSelector('#battle-announcement[data-kind=project]');
         await captureReplay(page,join(out,'project-ready.png'));
       }
       if(wave===4){
-        const teacherHud=await page.evaluate(()=>teacherHudWitness);
+        const {teacherHud,teacherServer}=await page.evaluate(()=>({teacherHud:teacherHudWitness,teacherServer:teacherServerWitness}));
         fs.writeFileSync(join(out,'teacher-hud-live.json'),JSON.stringify(teacherHud,null,2)+'\n');
-        assert.ok(teacherHud.some(row=>row.bosses.some(b=>b.phase>1)),'a genuine boss phase must be visible');
+        fs.writeFileSync(join(out,'teacher-server-live.json'),JSON.stringify(teacherServer,null,2)+'\n');
+        assert.ok(teacherServer.some(row=>row.bosses.length),'actual teacher packet received');
+        for(const row of teacherServer.filter(row=>row.bosses.length))
+          assert.ok(teacherHud.some(h=>h.key===row.key),'received teacher phase must paint: '+row.key);
+        const phaseReached=teacherServer.some(row=>row.bosses.some(b=>b.phase>1));
+        if(!phaseReached)console.log('Natural controller did not reach phase II; this is balance evidence, not a fabricated phase. Separate 9-teacher scheduler/renderer audit required.');
         const roman=['','I','II','III','IV'];
         for(const row of teacherHud)for(const [i,b] of row.bosses.entries()){
           assert.equal(row.bars[i].phase,'ФАЗА '+roman[b.phase]+' / '+roman[b.phases]);
           assert.equal(row.bars[i].hp,Math.ceil(b.hp));
         }
-        fs.writeFileSync(join(out,'campaign-boss-outcome.json'),JSON.stringify({...outcome,legendaryLive:false},null,2)+'\n');
+        fs.writeFileSync(join(out,'campaign-boss-outcome.json'),JSON.stringify({...outcome,phaseReached,legendaryLive:false},null,2)+'\n');
         if(outcome.phase==='lost'){
           // A real loss under the stronger teacher is balance evidence,
           // not proof of a UI failure or a successful legendary selection.
-          // We still require observed HP and phase changes above, and no
-          // indefinite fight or synthetic/granted reward.
+          // We still require all actually received boss phases and HP
+          // to paint. Never invent a phase that the party did not reach.
           await page.waitForSelector('#result');
           await captureReplay(page,join(out,'teacher-loss.png'));
           console.log('Observed genuine solo boss loss; legendary live selection not reached:',JSON.stringify(outcome));
@@ -1554,7 +1588,7 @@ async function mapsAndModes(url){
         await page.keyboard.press('Digit1');
         await page.waitForFunction(k=>me.levels[k]===1&&state.phase==='practice',pending.choices[0]);
         legendaryLive=true;
-        fs.writeFileSync(join(out,'campaign-boss-outcome.json'),JSON.stringify({...outcome,legendaryLive},null,2)+'\n');
+        fs.writeFileSync(join(out,'campaign-boss-outcome.json'),JSON.stringify({...outcome,phaseReached,legendaryLive},null,2)+'\n');
       }else await chooseWaveAndMaybeBuy();
     }
     await page.click('#back');

@@ -37,6 +37,10 @@
         <option value="off">Без чисел</option>
       </select></label>
       <label>Звук <input id="sound" type="range" min="0" max="100" value="0"></label>
+      <label>Звуковые сигналы <select id="soundMode" aria-label="Звуковые сигналы">
+        <option value="important">Важные</option>
+        <option value="battle">Весь бой</option>
+      </select></label>
       <details><summary>Привязки клавиш</summary><div id="bindings"></div></details>
       <small>Интерфейс сохраняет чёткость. Настройки действуют на этом устройстве.</small>
     </div>
@@ -180,6 +184,7 @@
 <script src="sheet.js?v=b5"></script>
 <script src="gauges.js?v=b5"></script>
 <script src="lab.js?v=b5"></script>
+<script src="audio.js?v=b5"></script>
 <script src="comms.js?v=b5"></script>
 <script src="hud.js?v=b5"></script>
 <script src="pacing.js?v=b5"></script>

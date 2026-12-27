@@ -2237,6 +2237,13 @@ mod beta4_tests {
         let mut peak_bullets = 0;
         let mut peak_lines = 0;
         let mut field_samples = vec![];
+        // Optional inspection artifacts: exact authoritative full packets,
+        // plus a small actual event/threat trajectory for audio analysis.
+        // Sampling and serialization are outside all step timing.
+        let capture = std::env::var_os("SESSION_CAPTURE_COMBAT_FRAME").is_some();
+        let mut best_hits = (0usize, Value::Null);
+        let mut best_warnings = (0usize, Value::Null);
+        let mut audio_frames = vec![];
         let wall = Instant::now();
         for tick in 1..=seconds * HZ {
             // The host would otherwise lose before the entire planned wave
@@ -2288,6 +2295,52 @@ mod beta4_tests {
             peak_enemies = peak_enemies.max(g.enemies.len());
             peak_bullets = peak_bullets.max(g.bullets.len());
             peak_lines = peak_lines.max(g.field.lines.len());
+            if capture && high && tick % (HZ / 4) == 0 {
+                let events: Vec<_> = g
+                    .journal
+                    .events
+                    .iter()
+                    .filter(|e| g.tick - e.tick <= HZ / 2)
+                    .collect();
+                let warnings = events.iter().filter(|e| e.kind == "telegraph").count();
+                // Pick an actual player with the largest visible cluster of
+                // real positive enemy-hit events; never relocate the camera.
+                let (viewer, hits) = g
+                    .players
+                    .values()
+                    .map(|p| {
+                        let n = events
+                            .iter()
+                            .filter(|e| {
+                                e.kind == "enemy_hit"
+                                    && e.amount > 0.
+                                    && (e.x - p.x).abs() < 750.
+                                    && (e.y - p.y).abs() < 450.
+                            })
+                            .count();
+                        (p.id, n)
+                    })
+                    .max_by_key(|v| v.1)
+                    .unwrap();
+                if hits > best_hits.0 || warnings > best_warnings.0 {
+                    let frame: Value = serde_json::from_slice(&g.full_packet(1)).unwrap();
+                    if hits > best_hits.0 {
+                        best_hits = (
+                            hits,
+                            json!({"viewer":viewer,"welcome":g.welcome(viewer),"frame":frame,"local_hits":hits,"telegraphs":warnings}),
+                        );
+                    }
+                    if warnings > best_warnings.0 {
+                        best_warnings = (
+                            warnings,
+                            json!({"viewer":1,"welcome":g.welcome(1),"frame":frame,"telegraphs":warnings}),
+                        );
+                    }
+                }
+                audio_frames.push(json!({"session":g.session,"tick":g.tick,"phase":g.phase,"events":events,
+                    "threats":g.threats,"objectives":g.objectives,"pings":g.pings,"messages":g.messages,
+                    "players":g.players.values().map(|p|json!({"id":p.id,"class":p.class,"x":p.x,"y":p.y,"hp":p.hp,"online":p.online})).collect::<Vec<_>>()}));
+            }
             if tick % HZ == 0 {
                 if std::env::var_os("SESSION_PROFILE_FIELDS").is_some() {
                     let full = g.full_packet_wire(1, true, true, true, false, false);
@@ -2320,5 +2373,14 @@ mod beta4_tests {
         let result = json!({"map":"campus","wave":wave,"difficulty":1,"players":8,"initial_roster_remaining_including_children":initial,"seconds_simulated":seconds,"seconds_wall":wall.elapsed().as_secs_f64(),"peak_enemies":peak_enemies,"peak_bullets":peak_bullets,"peak_lines":peak_lines,"distinct_profiles":kinds,"payload_bytes_per_client_simulated_second":total_bytes as f64/seconds as f64,"high_payload_bytes_per_simulated_second":high_bytes as f64/high_seconds,"high_frames":high_frames,"binary_moving":stream.binary_moving,"binary_lines":stream.binary_lines,"binary_enemies":stream.binary_enemies,"binary_xor_moving":stream.binary_xor_moving,"step":stats(steps),"step_plus_packet":stats(complete),"high_step":stats(high_steps),"high_step_plus_packet":stats(high_complete),"timeline":timeline,"field_samples":field_samples});
         println!("{}", serde_json::to_string(&result).unwrap());
         evidence(&format!("beta4-mixed-wave{wave}.json"), result);
+        if capture {
+            assert!(best_hits.0 > 0 && best_warnings.0 > 0 && !audio_frames.is_empty());
+            evidence(
+                &format!("beta5-mixed-combat-wave{wave}.json"),
+                json!({
+                "note":"Actual seeded eight-class combat; durable objective/player HP artificially refilled; not normal survival or hardware benchmark",
+                "wave":wave,"hits":best_hits.1,"warnings":best_warnings.1,"audio_projection":audio_frames}),
+            );
+        }
     }
 }
