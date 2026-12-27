@@ -57,12 +57,17 @@ impl Journal {
     ) {
         let before = (target.hp, target.protection.shield);
         let amount = target.damage(tick, raw);
-        // Preserve the live event stream: the critical friendly rift was
-        // previously unjournaled and is recorded only in this offline ledger.
-        if attack != "rift" {
+        // Friendly critical rifts used to remove real HP without a visible
+        // damage event. Keep their provenance distinct from enemy pressure.
+        let recorded = attack != "rift" || amount > 0.;
+        if recorded {
             self.record(
                 tick,
-                "objective_hit",
+                if attack == "rift" {
+                    "objective_friendly_hit"
+                } else {
+                    "objective_hit"
+                },
                 executor,
                 target.id,
                 [target.x, target.y],
@@ -83,7 +88,7 @@ impl Journal {
                 }
             });
             trace.rows.push(json!({
-                "event":(attack != "rift").then_some(self.seq),"tick":tick,
+                "event":recorded.then_some(self.seq),"tick":tick,
                 "actor":executor,"owner":owner,
                 "source":source,"art":art,"attack":attack,"target":target.id,
                 "raw":raw,"armor":target.armor,"reduction":target.reduction,

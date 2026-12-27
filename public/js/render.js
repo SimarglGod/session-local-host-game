@@ -5,7 +5,7 @@
   const MAX = 60000, ST = 14;
   const R = (G.render = {
     renderScale: 1, dprCap: 2, mode: 'none', gl: null, ctx: null, canvas: null, n: 0, data: new Float32Array(MAX * ST),
-    camX: 0, camY: 0, vw: 1, vh: 1, dpr: 1, inst: 0, calls: 0, add: false,
+    camX: 0, camY: 0, vw: 1, vh: 1, dpr: 1, inst: 0, calls: 0, add: false, cullSprites: false, culled: 0,
     tex: null, prog: null, uCam: null, uTex: null, vao: null, ibuf: null, qbuf: null,
   });
   const VS = '#version 300 es\n' +
@@ -143,7 +143,7 @@
   }
 
   R.begin = function (camX, camY, vw, vh) {
-    R.camX = camX; R.camY = camY; R.vw = vw; R.vh = vh; R.n = 0; R.inst = 0; R.calls = 0;
+    R.camX = camX; R.camY = camY; R.vw = vw; R.vh = vh; R.n = 0; R.inst = 0; R.calls = 0; R.culled = 0;
     if (R.mode === 'webgl2') {
       const gl = R.gl;
       if (G.atlas.dirty) uploadAtlas();
@@ -227,8 +227,25 @@
     if (surface.tex) R.gl.bindTexture(R.gl.TEXTURE_2D, R.tex);
   };
 
+  // Optional v2 visibility exclusion. No center-only checks: a long beam
+  // or rotated quad whose center is outside can still cross the viewport.
+  // Strictly separated rotated AABBs are the only discarded instances.
+  // Keep a conservative 2-world-unit raster margin at the screen border.
+  function whollyOutside(x,y,w,h,rot) {
+    const l=R.camX-2,t=R.camY-2,r=R.camX+R.vw+2,b=R.camY+R.vh+2;
+    if(x>=l&&x<=r&&y>=t&&y<=b)return false;
+    w=Math.abs(w)*.5;h=Math.abs(h)*.5;
+    const reach=w+h;
+    if(x+reach<l||x-reach>r||y+reach<t||y-reach>b)return true;
+    if(rot){
+      const c=Math.abs(Math.cos(rot)),s=Math.abs(Math.sin(rot));
+      const dx=w*c+h*s,dy=w*s+h*c;w=dx;h=dy;
+    }
+    return x+w<l||x-w>r||y+h<t||y-h>b;
+  }
   /** Спрайт атласа: центр (x, y), размеры (w, h), поворот, цвет-множитель, прозрачность, вспышка. */
   R.spr = function (s, x, y, w, h, rot, col, a, fl) {
+    if(R.cullSprites&&whollyOutside(x,y,w,h,rot)){R.culled++;return;}
     if (R.mode === 'webgl2') {
       const d = R.data, o = R.n * ST;
       d[o] = x; d[o + 1] = y; d[o + 2] = w; d[o + 3] = h;
@@ -270,6 +287,7 @@
       R.spr(sectorCoordinates, x, y, radius * 2, radius * 2, angle, color, alpha, -1 - arc / 2);
       return;
     }
+    if(R.cullSprites&&whollyOutside(x,y,radius*2,radius*2,0)){R.culled++;return;}
     const c = R.ctx;
     c.beginPath();
     c.moveTo(x, y);

@@ -99,6 +99,11 @@ jobs:
         if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
       - run: node tests/finish-polish-coordination.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
         if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
+      - name: Verify actual combat feedback and exact offscreen visibility
+        if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
+        run: |
+          $env:SESSION_RIFT_FEEDBACK = (Resolve-Path tests/_browser/finish-rust/beta5-rift-feedback.json).Path
+          node tests/finish-polish-combat-feedback.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - run: node tests/finish-beta4-spawn-live.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
         if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
       - run: node tests/finish-beta4-economy-live.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'

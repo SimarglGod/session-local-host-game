@@ -477,3 +477,16 @@ button:focus-visible,select:focus-visible,summary:focus-visible {outline:2px sol
 .intelProfile{display:grid;grid-template-columns:minmax(105px,30%) 1fr;gap:7px;padding:4px 0;border-top:1px solid #4b687746;font-size:11px;line-height:1.35}
 .intelProfile b{color:#cbe7f5}
 .intelProfile span{color:#c1cfdc}
+
+
+/* Server-reported damage, never guessed from a health bar. Different
+   shapes in the arena, text and inset bars distinguish friendly fire. */
+.health-row[data-impact="hostile"]{box-shadow:inset 3px 0 #ff846d}
+.health-row[data-impact="friendly"]{box-shadow:inset 3px 0 #f9a2ef}
+.health-row[data-impact="mixed"]{box-shadow:inset 3px 0 #f9a2ef,inset 6px 0 #ff846d}
+.developer-health[data-impact="hostile"]{border-color:#ff846daa}
+.developer-health[data-impact="friendly"],.developer-health[data-impact="mixed"]{border-color:#f9a2efaa}
+.health-sub .impact-tag{font-size:9px!important;font-weight:800;letter-spacing:.025em;color:#ffac90;flex-shrink:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.health-row[data-impact="friendly"] .impact-tag,.health-row[data-impact="mixed"] .impact-tag{color:#f9a2ef}
+#player .impact-tag{font-size:10px!important}
+@media(max-width:650px){.health-sub .impact-tag{font-size:8px!important;letter-spacing:0}}

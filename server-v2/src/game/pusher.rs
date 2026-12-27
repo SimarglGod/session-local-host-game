@@ -1319,7 +1319,7 @@ impl Game {
                             .damage_objective(now, "rift", p.id, p.id, o, damage * 0.1);
                     }
                 }
-                danger.push((field.parts.clone(), damage * 0.2));
+                danger.push((field.owner, field.parts.clone(), damage * 0.2));
             }
             field.decay(
                 &mut f.rifts,
@@ -1342,13 +1342,34 @@ impl Game {
                 0.
             };
         }
-        for (parts, damage) in danger {
+        for (owner, parts, damage) in danger {
             for player in self
                 .players
                 .values_mut()
                 .filter(|v| parts.iter().any(|d| d.contains(v.x, v.y, R)))
             {
-                player.hit(now, damage);
+                let was_alive = player.hp > 0.;
+                let amount = player.hit(now, damage);
+                if amount > 0. {
+                    self.journal.record(
+                        now,
+                        "friendly_player_hit",
+                        owner,
+                        player.id,
+                        [player.x, player.y],
+                        amount,
+                    );
+                    if was_alive && player.hp <= 0. {
+                        self.journal.record(
+                            now,
+                            "down",
+                            owner,
+                            player.id,
+                            [player.x, player.y],
+                            0.,
+                        );
+                    }
+                }
             }
         }
         self.spatial.rebuild(&self.enemies);
@@ -4152,6 +4173,13 @@ mod tests {
             let damage = g.players[&owner].rift_power(area) / HZ as f32;
             let danger = if area >= 64. { 1. } else { 0. };
             assert_eq!(danger > 0., radius >= 900.);
+            let pending_witness = (radius == 900.).then(|| g.snapshot());
+            let expected_recipients = g
+                .players
+                .values()
+                .filter(|p| danger > 0. && g.field.rifts[0].contains(p.x, p.y, R))
+                .map(|p| p.id)
+                .collect::<Vec<_>>();
             g.tick = 1 + HZ / 2;
             g.pusher();
             near(ally_hp - g.enemies[0].hp, damage * 0.2 * danger);
@@ -4163,17 +4191,105 @@ mod tests {
                 assert_eq!(row["owner"], owner);
                 assert_eq!(row["attack"], "rift");
                 near(row["hp_lost"].as_f64().unwrap() as f32, damage * 0.1);
-                assert!(row["event"].is_null());
+                let event = g
+                    .journal
+                    .events
+                    .iter()
+                    .find(|e| Some(e.id) == row["event"].as_u64())
+                    .unwrap();
+                assert_eq!(event.kind, "objective_friendly_hit");
+                assert_eq!(event.actor, owner);
+                assert_eq!(event.target, g.objectives[0].id);
+                near(event.amount, damage * 0.1);
             }
             assert_eq!(ordinary, g.objectives[1].hp);
+            let friendly_events: Vec<_> = g
+                .journal
+                .events
+                .iter()
+                .filter(|e| e.tick == g.tick && e.kind == "friendly_player_hit")
+                .collect();
+            assert_eq!(
+                friendly_events.iter().map(|e| e.target).collect::<Vec<_>>(),
+                expected_recipients
+            );
+            for event in &friendly_events {
+                assert_eq!(event.actor, owner);
+                let p = &g.players[&event.target];
+                near(event.amount, damage * 0.2 * 100. / (100. + p.armor()));
+            }
+            g.scoreboard();
             for (i, id) in [owner, 1].into_iter().enumerate() {
                 let p = &g.players[&id];
                 near(
                     before_team[i] - p.hp,
                     damage * 0.2 * danger * 100. / (100. + p.armor()),
                 );
+                near(
+                    p.stats.score.received as f32,
+                    damage * 0.2 * danger * 100. / (100. + p.armor()),
+                );
+            }
+            if let Some(before) = pending_witness
+                && let Some(dir) = std::env::var_os("FINISH_EVIDENCE")
+            {
+                let frames = json!([g.welcome(owner), before, g.snapshot()]);
+                std::fs::write(
+                    std::path::PathBuf::from(dir).join("beta5-rift-feedback.json"),
+                    serde_json::to_string_pretty(&frames).unwrap() + "\n",
+                )
+                .unwrap();
             }
         }
+    }
+
+    #[test]
+    fn critical_rift_records_actual_down_once_and_incoming_damage() {
+        let mut g = crate::game::tests::room("campus", Mode::Sandbox, 7);
+        let owner = 7;
+        let [x, y] = g.center();
+        let victim = g.players.get_mut(&1).unwrap();
+        (victim.x, victim.y) = (x, y);
+        victim.hp = 0.01;
+        g.enemies.clear();
+        g.tick = HZ;
+        Rift::insert_with_danger(
+            &mut g.field.rifts,
+            Disk { x, y, r: 1000. },
+            owner,
+            Some(g.tick),
+        );
+        g.pusher();
+        assert_eq!(g.players[&1].hp, 0.);
+        assert!(g.players[&1].downed_until > g.tick);
+        let hit = g
+            .journal
+            .events
+            .iter()
+            .find(|e| e.kind == "friendly_player_hit" && e.target == 1)
+            .unwrap();
+        assert_eq!(hit.actor, owner);
+        assert!((hit.amount - 0.01).abs() < 1e-5);
+        g.scoreboard();
+        assert!((g.players[&1].stats.score.received - 0.01).abs() < 1e-5);
+        g.tick += 1;
+        g.pusher();
+        assert_eq!(
+            g.journal
+                .events
+                .iter()
+                .filter(|e| e.kind == "friendly_player_hit" && e.target == 1)
+                .count(),
+            1
+        );
+        assert_eq!(
+            g.journal
+                .events
+                .iter()
+                .filter(|e| e.kind == "down" && e.target == 1)
+                .count(),
+            1
+        );
     }
 
     #[test]

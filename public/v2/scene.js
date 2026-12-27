@@ -46,7 +46,7 @@ const Scene = (() => {
     zoom=Math.min(1.55,Math.max(0.55,zoom*Math.exp(-0.001*e.deltaY)));
   },{passive:false});
   let miniBase=null,miniMap=null;
-  function overview(map,s,me,w,h){
+  function overview(map,s,me,w,h,feedback){
     const mw=mini.canvas.width,mh=mini.canvas.height;
     const k=Math.min((mw-16)/map.w,(mh-16)/map.h),ox=(mw-map.w*k)/2,oy=(mh-map.h*k)/2;
     // Cache immutable geometry and exact entrance markers. Dynamic bodies
@@ -98,6 +98,12 @@ const Scene = (() => {
     for(const o of s.objectives){
       const r=o.critical?8:5;dot(o,r+2,'#15212e');dot(o,r,o.hp<=0?'#444b56':o.critical?'#89d8ff':'#8cddcb');
       if(o.critical&&o.hp>0&&o.hp<o.max_hp){mini.strokeStyle='#f3d091';mini.lineWidth=1.5;mini.beginPath();mini.arc(o.x*k,o.y*k,r+4,-Math.PI/2,-Math.PI/2+Math.PI*2*o.hp/o.max_hp);mini.stroke();}
+      const impact=feedback.objectives.get(o.id);
+      if(impact){
+        const x=o.x*k,y=o.y*k;
+        if(impact.hostile>0){mini.strokeStyle='#ff846d';mini.lineWidth=2;mini.strokeRect(x-r-6,y-r-6,2*r+12,2*r+12);}
+        if(impact.friendly>0){mini.strokeStyle='#f9a2ef';mini.lineWidth=2;mini.beginPath();mini.moveTo(x,y-r-8);mini.lineTo(x+r+8,y);mini.lineTo(x,y+r+8);mini.lineTo(x-r-8,y);mini.closePath();mini.stroke();}
+      }
     }
     if(s.run.solo_lane&&s.phase==='practice'){
       const point=s.run.solo_lane.point;
@@ -248,7 +254,16 @@ const Scene = (() => {
     if (art) return art;
     A.init();
     WorldArt.prepare();
+    const combatNumbers=document.getElementById('combatNumbers');
+    if(combatNumbers){
+      const saved=localStorage.getItem('v2.combatNumbers');
+      combatNumbers.value=['own','all','off'].includes(saved)?saved:'own';
+      combatNumbers.addEventListener('change',()=>localStorage.setItem('v2.combatNumbers',combatNumbers.value));
+    }
     R.init(document.querySelector('canvas'),new URLSearchParams(location.search).has('canvas'));
+    // Canvas2D already clips native drawing efficiently; the measured
+    // extra JavaScript checks regressed its software-rendered median.
+    R.cullSprites=R.mode==='webgl2';
     quality.value = localStorage.getItem('v2.quality') || 'high';
     if (!quality.value) quality.value='high';
     for(const field of [sceneScale,fpsLimit]){
@@ -702,7 +717,8 @@ const Scene = (() => {
     trackMotion(s,hz);
     scale=Math.min(innerWidth/1050,innerHeight/860)*0.94*zoom;
     const w=innerWidth/scale,h=innerHeight/scale;
-    overview(map,s,me,w,h);
+    const feedback=CombatFeedback.frame(s,me,hz);
+    overview(map,s,me,w,h,feedback);
     camera=[me.x-w/2,me.y-h/2];
     const [x0,y0]=camera;
     R.begin(x0,y0,w,h);
@@ -975,10 +991,65 @@ const Scene = (() => {
         sprite('ring',ev.x,ev.y,ev.amount*128/61,'#ffb375',0.7-progress);
         sprite('disc',ev.x,ev.y,ev.amount*128/62,'#ff9742',(0.7-progress)*0.27);
       }
-      if(progress>=1 || !['enemy_hit','ally_hit','player_hit','heal','rewind'].includes(ev.kind))continue;
-      const color=['heal','rewind'].includes(ev.kind)?'#6af1a0':['player_hit','ally_hit'].includes(ev.kind)?'#ff8b89':'#fff0c8';
-      sprite('ring',ev.x,ev.y,34+progress*35,color,0.65*(1-progress));
-      if(!low)R.number(String(Math.ceil(ev.amount)),ev.x,ev.y-25-progress*40,18,R.col(color),1-progress);
+    }
+    // A near-continuous beam deals many genuine ticks of damage. Show the
+    // sum within the same recent server-event window, not dozens of
+    // colliding digits; teammate/NPC damage remains visible as a soft rim.
+    const numberMode=CombatFeedback.mode();
+    const ink={own:'#ffedb0',other:'#b6c7de',player:'#ff796f',friendlyPlayer:'#f9a2ef',
+      ally:'#d99cf7',objective:'#ff8b6f',friendlyObjective:'#f9a2ef',heal:'#93f5ad',unit:'#ffb58e'};
+    for(const g of feedback.hits){
+      const age=(s.tick-g.tick)/(hz*.45),fade=1-age;
+      const isObjective=g.kind==='objective'||g.kind==='friendlyObjective';
+      if(!inView(g.x,g.y,isObjective?180:100,w,h))continue;
+      const color=ink[g.kind],own=g.kind==='own',other=g.kind==='other';
+      const personal=(g.kind==='player'||g.kind==='friendlyPlayer')&&g.id===me.id;
+      const strong=own||personal||isObjective;
+      if(!other||!feedback.mixed.has(g.id)){
+        const radius=isObjective?62+age*42:own?24+age*30:personal?37+age*35:20+age*24;
+        sprite('ring',g.x,g.y,radius*2,color,(strong?.72:other?.24:.43)*fade);
+        if(strong&&!low)sprite('glow',g.x,g.y,radius*2.3,color,.16*fade);
+      }
+      // One precise number per source group. Other players' numbers are
+      // optional; receipt, healing, and damage to objectives stay visible
+      // in the default personal mode. Zero/blocked attacks never display.
+      if(numberMode!=='off'&&(numberMode==='all'||!other)){
+        const delta=(g.kind==='other'&&feedback.mixed.has(g.id)?30:0);
+        const y=g.y-(isObjective?82:own?27:39)-delta-age*23;
+        const size=strong?21:17;
+        R.number(CombatFeedback.amount(g.amount),g.x,y,color===ink.other?16:size,R.col(color),fade);
+      }
+    }
+    for(const k of feedback.kills){
+      const age=(s.tick-k.tick)/(hz*.45),fade=1-age;
+      if(!inView(k.x,k.y,90,w,h))continue;
+      // A small four-point collapse rather than another explosion. Boss
+      // defeats have their own regalia and are explicitly excluded.
+      const radius=12+age*25,color=k.mine?'#fff0b4':'#b8c6db';
+      const alpha=(k.mine?.94:.55)*fade;
+      for(let i=0;i<4;i++){
+        const a=Math.PI/4+i*Math.PI/2,x=Math.cos(a),y=Math.sin(a);
+        segment(k.x+x*radius,k.y+y*radius,k.x+x*(radius+9),k.y+y*(radius+9),2.5,color,alpha);
+      }
+      if(k.mine&&!low)sprite('glow',k.x,k.y,45,color,.3*fade);
+    }
+    // Recent critical objective damage has an unmistakable bearing cue,
+    // even when the team is fighting in another room. A square is hostile
+    // pressure; a violet diamond is friendly damage, not a new hazard.
+    for(const o of s.objectives){
+      const hit=feedback.objectives.get(o.id);if(!hit||!o.critical)continue;
+      const dx=o.x-me.x,dy=o.y-me.y,fade=1-(s.tick-hit.tick)/(hz*.45);
+      const edge=Math.max(Math.abs(dx)/Math.max(32,w/2-48/scale),Math.abs(dy)/Math.max(32,h/2-150/scale));
+      const x=edge>1?me.x+dx/edge:o.x,y=edge>1?me.y+dy/edge:o.y;
+      for(const [active,color,rotation] of [[hit.hostile>0,'#ff846d',0],[hit.friendly>0,'#f9a2ef',Math.PI/4]]){
+        if(!active)continue;
+        const r=edge>1?17/scale:o.r+21;
+        for(let i=0;i<4;i++){
+          const a=rotation+Math.PI/4+i*Math.PI/2,b=a+Math.PI/2;
+          segment(x+r*Math.SQRT2*Math.cos(a),y+r*Math.SQRT2*Math.sin(a),x+r*Math.SQRT2*Math.cos(b),y+r*Math.SQRT2*Math.sin(b),3/scale,color,.92*fade);
+        }
+        if(edge>1)sprite('arrow',x,y,25/scale,color,fade,Math.atan2(dy,dx));
+      }
     }
     R.flush();
   }

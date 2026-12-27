@@ -468,7 +468,7 @@ impl Game {
             .rev()
             .take_while(|e| e.tick == self.tick)
         {
-            let owner = if e.kind == "player_hit" {
+            let owner = if matches!(e.kind, "player_hit" | "friendly_player_hit") {
                 e.target
             } else if e.kind == "revived" {
                 self.field
@@ -486,7 +486,7 @@ impl Game {
             match e.kind {
                 "enemy_hit" => s.dealt += e.amount as f64,
                 "enemy_defeated" => s.defeated += 1,
-                "player_hit" => s.received += e.amount as f64,
+                "player_hit" | "friendly_player_hit" => s.received += e.amount as f64,
                 "placed" => s.placed += 1,
                 "revived" => s.rescues += 1,
                 _ => {}

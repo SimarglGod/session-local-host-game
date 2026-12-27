@@ -40,24 +40,35 @@ const BattleHUD=(()=>{
   function row(type){
     const node=make('section','health-row '+type);
     const head=make('div','health-label');
-    const name=make('strong'),hp=make('span');
-    head.append(name,hp);
+    const name=make('strong'),hp=make('span'),impact=make('span','impact-tag');
+    impact.hidden=true;head.append(name,hp);
     const hpTrack=line('hp-track');
     const barrierHead=make('div','health-sub');
     const barrierLabel=make('span'),barrierValue=make('span');
-    barrierHead.append(barrierLabel,barrierValue);
+    barrierHead.append(barrierLabel,impact,barrierValue);
     const shieldTrack=line('shield-track');
     const unitHead=make('div','health-sub unit-caption'),unitLabel=make('span'),unitValue=make('span'),unitTrack=line('unit-track');
     unitHead.append(unitLabel,unitValue);
     node.append(head,hpTrack,barrierHead,shieldTrack,unitHead,unitTrack);
     unitHead.hidden=unitTrack.hidden=true;
-    return {node,name,hp,hpTrack,barrierHead,barrierLabel,barrierValue,shieldTrack,unitHead,unitLabel,unitValue,unitTrack};
+    return {node,name,hp,impact,hpTrack,barrierHead,barrierLabel,barrierValue,shieldTrack,unitHead,unitLabel,unitValue,unitTrack};
   }
   function health(r,label,hp,max,shield,barrier='Щит'){
     text(r.name,label);text(r.hp,value(hp)+' / '+value(max));
     fill(r.hpTrack,hp,max,'HP '+label+': '+value(hp)+' / '+value(max));
     text(r.barrierLabel,barrier);text(r.barrierValue,value(shield));
     fill(r.shieldTrack,shield,Math.max(max,shield),barrier+' '+label+': '+value(shield));
+  }
+  function damageCue(r,hit,annotate=false){
+    const kind=hit?(hit.friendly>0?hit.hostile>0?'mixed':'friendly':'hostile'):'';
+    if(r.node.dataset.impact!==kind)r.node.dataset.impact=kind;
+    r.impact.hidden=!kind||!annotate;
+    if(kind){
+      const label=kind==='mixed'?'ДВОЙНОЙ УРОН':kind==='friendly'?'СВОЙ ОГОНЬ':'ПОД УДАРОМ';
+      const detail=[hit.hostile>0?'Урон: '+CombatFeedback.amount(hit.hostile):'',hit.friendly>0?'Свой огонь: '+CombatFeedback.amount(hit.friendly):''].filter(Boolean).join(' · ');
+      text(r.impact,label);r.impact.title=detail;
+      r.node.title=detail;
+    }else if(r.node.title)r.node.title='';
   }
   const devRows=new Map(),teamRows=new Map(),bossRows=new Map();
   let personal,devKey='',teamKey='',bossKey='';
@@ -74,10 +85,15 @@ const BattleHUD=(()=>{
   }
   function paintHealth(s,c,p){
     const targets=s.objectives.filter(o=>o.critical),players=s.players.filter(x=>x.class!=null);
+    const feedback=CombatFeedback.frame(s,p,c.hz);
     const dk=targets.map(x=>x.id).join('/'),tk=players.map(x=>x.id).join('/');
     reconcile(by('developer'),devRows,targets,()=>row('developer-health'),dk,devKey,'РАЗРАБОТЧИК');devKey=dk;
     reconcile(by('team'),teamRows,players,()=>row('player-health'),tk,teamKey,'КОМАНДА');teamKey=tk;
-    targets.forEach((o,i)=>health(devRows.get(o.id),targets.length>1?'Разработчик '+(i===0?'А':'Б'):'Разработчик',o.hp,o.max_hp,o.protection?.shield,'Барьер'));
+    targets.forEach((o,i)=>{
+      const r=devRows.get(o.id);
+      health(r,targets.length>1?'Разработчик '+(i===0?'А':'Б'):'Разработчик',o.hp,o.max_hp,o.protection?.shield,'Барьер');
+      damageCue(r,feedback.objectives.get(o.id),true);
+    });
     const sums=new Map();
     for(const u of s.field?.units||[]){
       if(!(u.hp>0))continue;
@@ -89,6 +105,7 @@ const BattleHUD=(()=>{
     for(const player of players){
       const r=teamRows.get(player.id),label=Scene.names[player.class]+(player.id===p.id?' · Вы':'');
       health(r,label,player.hp,player.max_hp,player.protection?.shield);
+      damageCue(r,feedback.players.get(player.id));
       const status=!player.online?'Нет связи':player.dead?'Погиб':player.downed_until?'✚ '+seconds(player.downed_until)+' с':'';
       if(status)text(r.hp,status);
       if(r.node.dataset.class!==String(player.class)){r.node.dataset.class=player.class;r.name.style.color=Scene.colors[player.class];}
@@ -104,6 +121,7 @@ const BattleHUD=(()=>{
     }
     if(!personal){personal=row('personal-health');by('player').replaceChildren(personal.node);}
     health(personal,Scene.names[p.class]||'Игрок',p.hp,p.max_hp,p.protection?.shield);
+    damageCue(personal,feedback.players.get(p.id),true);
     personal.node.classList.toggle('inactive',p.dead);
   }
   const bossesOf=s=>Array.isArray(s.bosses)?s.bosses:(s.enemies||[]).filter(e=>e.boss).map(e=>({

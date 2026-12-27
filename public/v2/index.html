@@ -31,6 +31,11 @@
         <option value="0.5">50%</option><option value="0.7">70%</option>
         <option value="0.85">85%</option><option value="1">100%</option>
       </select></label>
+      <label>Боевые числа <select id="combatNumbers" aria-label="Боевые числа">
+        <option value="own">Свои + защита</option>
+        <option value="all">Все попадания</option>
+        <option value="off">Без чисел</option>
+      </select></label>
       <label>Звук <input id="sound" type="range" min="0" max="100" value="0"></label>
       <details><summary>Привязки клавиш</summary><div id="bindings"></div></details>
       <small>Интерфейс сохраняет чёткость. Настройки действуют на этом устройстве.</small>
@@ -166,6 +171,7 @@
 <script src="/js/atlas.js?v=b5"></script>
 <script src="/js/render.js?v=b5"></script>
 <script src="world-art.js?v=b5"></script>
+<script src="combat-feedback.js?v=b5"></script>
 <script src="scene.js?v=b5"></script>
 <script src="offers.js?v=b5"></script>
 <script src="snapshot.js?v=b5"></script>

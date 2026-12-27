@@ -46,7 +46,7 @@ const [cfg,fixture]=JSON.parse(fs.readFileSync(path.join(root,'public/v2/replay.
       // Tall sheet exercises wheel scrolling and preserved scrollTop with updates.
       for(const card of config.playable.filter(t=>t.scope==='common').slice(0,36))me.levels[card.id]=1;
     },{cfg,fixture,names,colors});
-    for(const file of ['hud.js','progression.js','sheet.js'])await page.addScriptTag({path:path.join(root,'public/v2',file)});
+    for(const file of ['combat-feedback.js','hud.js','progression.js','sheet.js'])await page.addScriptTag({path:path.join(root,'public/v2',file)});
     await page.evaluate(()=>{BattleHUD.observe(state,config);BattleHUD.paint(state,config,me);drawProgression();});
     const results=[];
     for(const [width,height] of [[960,620],[1280,720],[1366,768],[1920,1080]]){

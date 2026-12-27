@@ -16,7 +16,7 @@ fs.mkdirSync(out,{recursive:true});
     const url=(await once(server.stdout,'data'))[0].toString().trim().split(' ').pop();
     browser=await chromium.launch({executablePath:process.env.SESSION_CHROMIUM,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
     const page=await browser.newPage({viewport:{width:1366,height:768}});
-    const staticFiles=['/v2/','/v2/client.js','/v2/scene.js','/v2/hud.js','/v2/pacing.js','/v2/style.css','/js/atlas.js','/js/render.js','/assets/sprites.json'];
+    const staticFiles=['/v2/','/v2/client.js','/v2/scene.js','/v2/combat-feedback.js','/v2/world-art.js','/v2/intel.js','/v2/hud.js','/v2/pacing.js','/v2/style.css','/js/atlas.js','/js/render.js','/assets/sprites.json'];
     const replies=[];
     const errors=[];
     page.on('pageerror',err=>errors.push(err.message));
