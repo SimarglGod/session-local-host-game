@@ -438,13 +438,19 @@ async function onlineMeasurementWindows(url){
   const browser=await chromium.launch({headless:true,executablePath:process.env.SESSION_CHROMIUM||undefined,
     args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
   const page=await browser.newPage({viewport:{width:960,height:620},acceptDownloads:true});
-  const peers=[];let resumed;
+  const peers=[];let resumed,before,gap,after,ids,stage='setup';
   try{
     const bench=new URL(url);bench.searchParams.set('bench','1');
+    // This is an actual connection-window test, not a graphics benchmark.
+    // Use the supported low profile and an empty authoritative sandbox so
+    // an unattended party cannot lose the campaign before the reconnection.
+    bench.searchParams.set('canvas','1');
+    await page.addInitScript(()=>{localStorage.setItem('v2.quality','low');localStorage.setItem('v2.sceneScale','0.7');localStorage.setItem('v2.fpsLimit','20');});
     await page.goto(bench.href);
     await page.waitForFunction(()=>me?.id===1);
     await page.locator('.slot').nth(0).click();
     await page.waitForFunction(()=>me.class===0);
+    await page.selectOption('#modeChoice','sandbox');
     for(let i=1;i<8;i++){
       const peer=await connect(url);peers.push(peer);
       peer.send(1,'select',{class:peer.first.classes[i]});
@@ -452,23 +458,36 @@ async function onlineMeasurementWindows(url){
     }
     await page.click('#ready');
     await page.waitForFunction(()=>state.players.length===8&&state.players.every(p=>p.online&&p.ready));
-    const ids=await page.evaluate(()=>state.players.map(p=>p.id));
+    ids=await page.evaluate(()=>state.players.map(p=>p.id));
+    await page.evaluate(()=>{
+      window.onlineWindowStart=null;
+      const previous=update;
+      update=function(next){
+        previous(next);
+        if(!window.onlineWindowStart&&next.phase==='practice'&&next.mode==='sandbox'&&me?.id===next.host){
+          window.onlineWindowStart={session:next.session,tick:next.tick};
+          command('scenario',{case:{map:'campus',count:0,enemy:'reptiloid',wave:1,seed:211,difficulty:1,stationary:true}});
+        }
+      };
+    });
     await page.click('#start');
+    await page.waitForFunction(()=>window.onlineWindowStart&&state.session===window.onlineWindowStart.session+1&&state.phase==='practice'&&state.enemies.length===0,null,{polling:100,timeout:30000});
+    const generation=await page.evaluate(()=>state.session);
     const sample=async(online,min,after=0)=>{
-      const h=await page.waitForFunction(([online,min,after])=>historySeconds.find(s=>s.at>after&&s.phase==='practice'&&
+      const h=await page.waitForFunction(([online,min,after,generation])=>historySeconds.find(s=>s.at>after&&s.session===generation&&s.phase==='practice'&&
         s.visible&&s.players===8&&s.onlinePlayers===online&&s.onlineMin===min&&s.socketOpen&&s.socketContinuous),
-        [online,min,after],{polling:100,timeout:15000});
+        [online,min,after,generation],{polling:100,timeout:30000});
       try{return await h.jsonValue();}finally{await h.dispose();}
     };
-    const before=await sample(8,8);
+    stage='before';before=await sample(8,8);
     const guest=peers[0];guest.ws.close();
     await page.waitForFunction(id=>state.players.length===8&&state.players.find(p=>p.id===id)?.online===false,guest.first.id);
     // Deliberately keep this exact slot offline until a real observer has
     // measured a window with seven connected peers, not seven slots.
-    const gap=await sample(7,7,before.at);
+    stage='offline';gap=await sample(7,7,before.at);
     resumed=await connect(url,{v:8,token:guest.first.token});
     assert.equal(resumed.first.id,guest.first.id);
-    const after=await sample(8,8,gap.at);
+    stage='resumed';after=await sample(8,8,gap.at);
     assert.deepEqual(await page.evaluate(()=>state.players.map(p=>p.id)),ids);
     const downloaded=page.waitForEvent('download');
     await page.evaluate(()=>exportStats());
@@ -477,6 +496,11 @@ async function onlineMeasurementWindows(url){
     for(const row of [before,gap,after])assert.ok(report.benchLog.some(s=>s.at===row.at&&s.onlinePlayers===row.onlinePlayers&&s.onlineMin===row.onlineMin));
     fs.writeFileSync(join(out,'online-window-witness.json'),JSON.stringify({ids,before,gap,after},null,2)+'\n');
     console.log('PASS exported online evidence 8 -> 7 -> 8 with eight unchanged slots');
+  }catch(error){
+    let diagnostic;
+    try{diagnostic=await page.evaluate(()=>({tick:state?.tick,session:state?.session,phase:state?.phase,players:state?.players.map(p=>({id:p.id,online:p.online,hp:p.hp})),ready:ws?.readyState,visibility:document.visibilityState,onlineMin:measuredOnlineMin,continuous:measuredSocketContinuous,history:historySeconds.slice(-30)}));}catch(e){diagnostic={error:String(e)};}
+    fs.writeFileSync(join(out,'online-window-failure.json'),JSON.stringify({error:String(error),stage,ids,before,gap,after,resumedId:resumed?.first.id,diagnostic},null,2)+'\n');
+    throw error;
   }finally{
     for(const peer of [...peers,...(resumed?[resumed]:[])])peer.ws.close();
     await browser.close();
@@ -2051,7 +2075,7 @@ async function visual(url){
   const contextAbsolute=url=>require('./finish-context-legends.cjs').contextLegends(url,join(out,'context-absolute.json'),[15]);
   const contextPusher=url=>require('./finish-context-pusher.cjs').contextPusher(url,join(out,'context-pusher.json'));
   const agentCombat=url=>require('./finish-orchestrator-combat.cjs').orchestratorCombat(url,join(out,'orchestrator-combat.json'));
-  const scenarios=process.env.SESSION_SHIELD_SMOKE==='1'?[sandboxBarrier]:
+  const scenarios=process.env.SESSION_ONLINE_WINDOWS_ONLY==='1'?[onlineMeasurementWindows]:process.env.SESSION_SHIELD_SMOKE==='1'?[sandboxBarrier]:
     process.env.SESSION_HUD_ABBA==='1'?[hudPerformanceABBA]:process.env.SESSION_SHAPED_LINK==='1'?[async url=>{
     const link=await require('./finish-shaped-link.cjs').shapedLink(url);
     try {
@@ -2068,10 +2092,11 @@ async function visual(url){
   for(const test of scenarios){
     const [server,url]=await boot();
     try {await test(url);} catch(err){
-      if(process.env.SESSION_WINDOWS_TAIL!=='1')throw err;
-      console.error('Independent Windows tail failed:',test.name||'eightPages',err);
+      // Every scenario starts a fresh server. Keep gathering independent
+      // evidence after a failed assertion, but fail the overall job.
+      console.error('Independent v2 scenario failed:',test.name||'eightPages',err);
       tailErrors.push(err);
     } finally {server.kill();}
   }
-  if(tailErrors.length)throw new AggregateError(tailErrors,'Windows tail regression failed');
+  if(tailErrors.length)throw new AggregateError(tailErrors,'Independent v2 regressions failed');
 })().catch(err=>{console.error(err);process.exitCode=1;});

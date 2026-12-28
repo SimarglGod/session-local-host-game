@@ -109,7 +109,7 @@ async function launchServer(){
       await page.waitForFunction(renderer=>state?.replay_label==='role-spawns'&&G.render.mode===renderer&&lastFrame>0,renderer,{timeout:20000});
       await page.evaluate(()=>{
         const R=G.render,original=R.spr,paint=Scene.paint;
-        window.beta4VisualRows=[];window.beta4VisualBenchmark=false;
+        window.beta4VisualRows=[];window.beta4VisualBenchmark=false;window.beta4VisualFrame=null;
         R.spr=function(sprite,x,y,w,h,angle,col,alpha){
           if(window.beta4VisualFrame&&!window.beta4VisualBenchmark){
             const row=window.beta4VisualFrame,key=sprite?.name;
@@ -137,7 +137,7 @@ async function launchServer(){
       const data=[];
       for(const [i,label] of labels.entries()){
         await page.selectOption('#frame',{index:i});
-        await page.waitForFunction(label=>beta4VisualFrame?.label===label&&beta4VisualFrame.ms>=0,
+        await page.waitForFunction(label=>window.beta4VisualFrame?.label===label&&window.beta4VisualFrame.ms>=0,
           label,{timeout:15000});
         const row=await page.evaluate(()=>beta4VisualFrame);
         if(i===0){

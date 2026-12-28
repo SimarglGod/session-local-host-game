@@ -299,6 +299,7 @@ jobs:
           path: |
             tests/_browser/v2/eight-contexts.json
             tests/_browser/v2/online-window-witness.json
+            tests/_browser/v2/online-window-failure.json
             tests/_browser/v2/sandbox-barrier.json
             tests/_browser/v2/sandbox-barrier-failure.png
             tests/_browser/v2/complex-barrier.png
@@ -407,9 +408,9 @@ jobs:
           if-no-files-found: warn
 
   windows-tail:
-    # Dedicated credit diagnostics may run alongside the complete release
+    # Dedicated receipt diagnostics may run alongside the complete release
     # suite; they are not a replacement for the full Windows/Linux jobs.
-    if: github.event_name == 'push' && (contains(github.event.head_commit.message, '[windows-tail]') || contains(github.event.head_commit.message, '[credit-proof]'))
+    if: github.event_name == 'push' && (contains(github.event.head_commit.message, '[windows-tail]') || contains(github.event.head_commit.message, '[credit-proof]') || contains(github.event.head_commit.message, '[receipt-regression]'))
     runs-on: windows-2022
     timeout-minutes: 35
     env:
@@ -518,6 +519,14 @@ jobs:
           SESSION_COORDINATION_HOLD_CREDIT: '1'
           SESSION_QA_OUTPUT: tests/_browser/polish-credit-browser
         run: node tests/finish-polish-coordination.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+      - name: Verify replay enemy visuals and missing SVG fallback
+        if: ${{ !cancelled() && steps.tail_package.outcome == 'success' && contains(github.event.head_commit.message, '[receipt-regression]') }}
+        run: node tests/finish-beta4-enemy-visuals.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+      - name: Verify actual exported online windows after one peer resumes
+        if: ${{ !cancelled() && steps.tail_package.outcome == 'success' && contains(github.event.head_commit.message, '[receipt-regression]') }}
+        env:
+          SESSION_ONLINE_WINDOWS_ONLY: '1'
+        run: node tests/v2.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - name: Verify real mouse ability receipts and rendering
         if: ${{ !cancelled() && steps.tail_package.outcome == 'success' && contains(github.event.head_commit.message, '[polish-critical]') }}
         run: node tests/finish-live-cast-visuals.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
@@ -584,7 +593,7 @@ jobs:
           SESSION_DEBRIEF_CASES: ${{ github.workspace }}/tests/_browser/finish-rust/match-debrief-cases.json
         run: node tests/finish-polish-debrief.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - name: Windows browser harness tail (maps, visuals, series, eight clients)
-        if: ${{ !cancelled() && steps.tail_package.outcome == 'success' && !contains(github.event.head_commit.message, '[debrief-only]') && !contains(github.event.head_commit.message, '[coordination-only]') }}
+        if: ${{ !cancelled() && steps.tail_package.outcome == 'success' && !contains(github.event.head_commit.message, '[debrief-only]') && !contains(github.event.head_commit.message, '[coordination-only]') && !contains(github.event.head_commit.message, '[receipt-regression]') }}
         run: node tests/v2.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         if: always()
@@ -594,6 +603,7 @@ jobs:
             tests/_browser/v2/
             tests/_browser/polish-coordination/
             tests/_browser/polish-coordination-compact/
+            tests/_browser/beta4-enemy-visuals/
             tests/_browser/polish-backpressure/
             tests/_browser/polish-credit-dense/
             tests/_browser/polish-credit-browser/
@@ -710,6 +720,7 @@ jobs:
             tests/_browser/polish-credit-dense/
             tests/_browser/polish-coordination-campaign/
             tests/_browser/v2/online-window-witness.json
+            tests/_browser/v2/online-window-failure.json
             tests/_browser/hud-abba/hud-performance-abba.json
             tests/_browser/hud-abba/hud-abba-failure.json
             tests/_browser/v2/exam-audit.json
