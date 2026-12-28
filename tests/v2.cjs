@@ -1714,44 +1714,93 @@ async function mapsAndModes(url,standalone=false){
           console.log('Observed genuine solo boss loss; legendary live selection not reached:',JSON.stringify(outcome));
           break;
         }
+        stage='legendary offer';
         await page.keyboard.press('KeyC');
         await page.waitForSelector('#break[data-page=reward]');
         assert.equal(await page.locator('#decisions button').count(),5);
+        // Keep the offer identity and exact deadline before the screenshot
+        // or a reconnect, not a phase assumption. A free legendary offer
+        // can legally auto-select at its 45-second live deadline.
+        const initial=await page.evaluate(()=>({tick:state.tick,wave:state.wave,offer:structuredClone(me.offer),levels:{...me.levels}}));
+        assert.equal(initial.offer?.source,'boss');
+        assert.equal(initial.offer.choices.length,5);
+        assert.ok(initial.offer.expires_at>initial.tick,JSON.stringify(initial));
+        record('legendary-initial',{tick:initial.tick,wave:initial.wave,offer:initial.offer.id,expires:initial.offer.expires_at});
         await captureReplay(page,join(out,'legendary.png'));
+        stage='legendary resume';
         const saved=await page.evaluate(()=>{
           const sample=historySeconds.findLast(s=>s.phase==='practice'&&s.server&&s.packed&&s.fps>0);
-          const before={sample,resumes,session:state.session,offer:me.offer,id:me.id};
+          const before={sample,resumes,session:state.session,offer:me.offer,id:me.id,role:me.class,tick:state.tick,phase:state.phase,wave:state.wave};
           ws.close();
           return before;
         });
+        record('legendary-close',{session:saved.session,tick:saved.tick,phase:saved.phase,wave:saved.wave,offer:saved.offer?.id});
         assert.ok(saved.sample);
+        // The entire point of Beta 5 is that the campaign keeps running.
+        // Do not demand the shop still be open after a slow client returns.
         await page.waitForFunction(s=>state?.session===s.session && me?.id===s.id &&
-          me.online && resumes>s.resumes && state.phase==='shop',saved,{timeout:15000});
-        await page.waitForFunction(()=>historySeconds.some(s=>s.resumes===resumes));
+          me.class===s.role&&me.online&&resumes>s.resumes,saved,{polling:100,timeout:30000});
+        await page.waitForFunction(()=>historySeconds.some(s=>s.resumes===resumes),null,{polling:100,timeout:30000});
         const [file]=await Promise.all([page.waitForEvent('download'),page.keyboard.press('Shift+F3')]);
         const stats=JSON.parse(fs.readFileSync(await file.path(),'utf8'));
         assert.ok(stats.resumes>saved.resumes);
         assert.ok(stats.historySeconds.some(s=>s.resumes===stats.resumes));
         assert.deepEqual(stats.historySeconds.find(s=>s.at===saved.sample.at&&s.tick===saved.sample.tick&&s.resumes===saved.sample.resumes),saved.sample);
-        assert.deepEqual(await page.evaluate(()=>me.offer),saved.offer);
-        assert.equal(await page.locator('#decisions button').count(),5);
-        const pending=await page.evaluate(()=>me.offer);
-        await page.click('#shop-button');
-        await page.click('#proceed');
-        await page.waitForFunction(()=>state.wave===5&&state.phase==='practice');
-        await page.keyboard.press('KeyC');
+        const inspectLegendary=()=>page.evaluate(()=>({tick:state.tick,phase:state.phase,wave:state.wave,offer:me.offer,levels:{...me.levels},tray:!$('break').hidden&&$('break').dataset.page==='reward'}));
+        const verifyAuto=now=>{
+          assert.ok(now.tick>=initial.offer.expires_at,'offer changed before its real deadline: '+JSON.stringify({initial,now}));
+          assert.notEqual(now.offer?.id,initial.offer.id);
+          const chosen=initial.offer.choices.filter(k=>(now.levels[k]||0)===(initial.levels[k]||0)+1);
+          assert.equal(chosen.length,1,'exactly one of the original legendary choices must auto-award: '+JSON.stringify({initial,now}));
+          record('legendary-auto',{tick:now.tick,wave:now.wave,phase:now.phase,selected:chosen[0]});
+          fs.writeFileSync(join(out,'campaign-boss-outcome.json'),JSON.stringify({...outcome,phaseReached,legendaryLive:false,legendaryAuto:true,legendaryResume:{initial,after:now,selected:chosen[0]}},null,2)+'\n');
+          console.log('PASS actual legendary timeout granted one original card; manual selection not witnessed in this run');
+        };
+        let now=await inspectLegendary();
+        record('legendary-restored',{tick:now.tick,wave:now.wave,phase:now.phase,offer:now.offer?.id,expires:now.offer?.expires_at});
+        if(now.offer?.id!==initial.offer.id){
+          verifyAuto(now);
+          break;
+        }
+        for(const key of ['id','source','wave','choices','expires_at'])assert.deepEqual(now.offer[key],initial.offer[key],'legendary changed '+key+' across reconnect');
+        if(now.phase==='shop'){
+          await page.evaluate(()=>{
+            if(state.phase!=='shop')return;
+            if($('break').hidden||$('break').dataset.page!=='shop')$('shop-button').click();
+            const proceed=$('proceed');
+            if(state.phase==='shop'&&proceed&&!proceed.disabled)proceed.click();
+          });
+        }
+        await page.waitForFunction(()=>state.wave>=5&&state.phase==='practice'||state.phase==='lost',null,{polling:100,timeout:30000});
+        now=await inspectLegendary();
+        if(now.offer?.id!==initial.offer.id){
+          verifyAuto(now);
+          break;
+        }
+        assert.equal(now.phase,'practice','live manual selection requires ongoing battle');
+        if(!now.tray)await page.keyboard.press('KeyC');
         await page.waitForSelector('#break[data-page=reward]');
         assert.equal(await page.locator('#decisions button').count(),5);
-        assert.equal(await page.evaluate(()=>me.offer.id),pending.id);
+        assert.equal(await page.evaluate(()=>me.offer.id),initial.offer.id);
         await fightWithOpenTray('legendary');
+        now=await inspectLegendary();
+        if(now.offer?.id!==initial.offer.id){
+          verifyAuto(now);
+          break;
+        }
         await page.keyboard.press('Escape');
         await page.waitForSelector('#break',{state:'hidden'});
         await page.keyboard.press('KeyC');
         await page.waitForSelector('#break[data-page=reward]');
+        now=await inspectLegendary();
+        if(now.offer?.id!==initial.offer.id){
+          verifyAuto(now);
+          break;
+        }
         await page.keyboard.press('Digit1');
-        await page.waitForFunction(k=>me.levels[k]===1&&state.phase==='practice',pending.choices[0]);
+        await page.waitForFunction(({k,level})=>me.levels[k]===level+1&&state.phase==='practice',{k:initial.offer.choices[0],level:initial.levels[initial.offer.choices[0]]||0});
         legendaryLive=true;
-        fs.writeFileSync(join(out,'campaign-boss-outcome.json'),JSON.stringify({...outcome,phaseReached,legendaryLive},null,2)+'\n');
+        fs.writeFileSync(join(out,'campaign-boss-outcome.json'),JSON.stringify({...outcome,phaseReached,legendaryLive,legendaryResume:{initial,after:await inspectLegendary()}},null,2)+'\n');
       }else await chooseWaveAndMaybeBuy();
     }
     await page.click('#back');
@@ -1759,7 +1808,7 @@ async function mapsAndModes(url,standalone=false){
     assert.deepEqual(await page.evaluate(()=>[resumes,historySeconds.length]),[0,0]);
     assert.deepEqual(errors,[]);
     fs.writeFileSync(join(out,'campaign-stage-resume.json'),JSON.stringify(stageResumes,null,2)+'\n');
-    console.log(legendaryLive?'PASS project vote and teacher, 5 legendary choices':'PASS live project vote and teacher HUD through the actual fight; legendary selection only separately covered');
+    console.log(legendaryLive?'PASS project vote and teacher, 5 legendary choices':'PASS live project vote and teacher HUD through the actual fight; manual legendary selection not witnessed here');
     console.log('PASS campaign wave, choice, shop, paid offer after reload, second wave');
     console.log('PASS Twin, Drill, barrage, solo pause, Complex, aura, sandbox barrier and reset');
     saveTrace('passed');
