@@ -480,6 +480,12 @@ jobs:
       - name: Verify real tactical mark receipts
         if: ${{ !cancelled() && steps.tail_package.outcome == 'success' && (contains(github.event.head_commit.message, '[polish-critical]') || contains(github.event.head_commit.message, '[input-proof]') || contains(github.event.head_commit.message, '[coordination-proof]')) }}
         run: node tests/finish-polish-coordination.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+      - name: Compare live tactical cooperation at compact software viewport
+        if: ${{ !cancelled() && steps.tail_package.outcome == 'success' && contains(github.event.head_commit.message, '[coordination-only]') }}
+        env:
+          SESSION_COORDINATION_SMALL: '1'
+          SESSION_QA_OUTPUT: tests/_browser/polish-coordination-compact
+        run: node tests/finish-polish-coordination.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - name: Verify real mouse ability receipts and rendering
         if: ${{ !cancelled() && steps.tail_package.outcome == 'success' && contains(github.event.head_commit.message, '[polish-critical]') }}
         run: node tests/finish-live-cast-visuals.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
@@ -546,7 +552,7 @@ jobs:
           SESSION_DEBRIEF_CASES: ${{ github.workspace }}/tests/_browser/finish-rust/match-debrief-cases.json
         run: node tests/finish-polish-debrief.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - name: Windows browser harness tail (maps, visuals, series, eight clients)
-        if: ${{ !cancelled() && steps.tail_package.outcome == 'success' && !contains(github.event.head_commit.message, '[debrief-only]') }}
+        if: ${{ !cancelled() && steps.tail_package.outcome == 'success' && !contains(github.event.head_commit.message, '[debrief-only]') && !contains(github.event.head_commit.message, '[coordination-only]') }}
         run: node tests/v2.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         if: always()
@@ -555,6 +561,7 @@ jobs:
           path: |
             tests/_browser/v2/
             tests/_browser/polish-coordination/
+            tests/_browser/polish-coordination-compact/
             tests/_browser/live-cast-visuals/
             tests/_browser/polish-teacher-cues/
             tests/_browser/polish-rescue/

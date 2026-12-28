@@ -7,7 +7,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const out=process.env.SESSION_QA_OUTPUT||'tests/_browser/polish-coordination';
 fs.mkdirSync(out,{recursive:true});
-const viewport={width:1366,height:768};
+const viewport=process.env.SESSION_COORDINATION_SMALL==='1'?{width:800,height:600}:{width:1366,height:768};
 const cpuRate=Number(process.env.SESSION_COORDINATION_CPU_RATE||1);
 assert.ok(Number.isFinite(cpuRate)&&cpuRate>=1&&cpuRate<=8);
 const sandboxFunctional=process.env.SESSION_COORDINATION_SANDBOX==='1';
@@ -15,7 +15,7 @@ const sandboxFunctional=process.env.SESSION_COORDINATION_SANDBOX==='1';
   const logDir=fs.mkdtempSync(path.join(path.resolve(out),'authority-'));
   const server=spawn(path.resolve(process.argv[2]),['127.0.0.1:0'],{cwd:process.argv[3]||process.cwd(),windowsHide:true,env:{...process.env,SESSION_TELEMETRY_DIR:logDir,SESSION_TRACE_COORDINATION:'1'}});
   const url=(await once(server.stdout,'data'))[0].toString().trim().split(' ').pop();let browser,guestBrowser,host,guest;
-  const errors=[],sockets=[],serverStderr=[],transport={};
+  const errors=[],sockets=[],serverStderr=[],transport={},setupWitness={};
   server.stderr.on('data',data=>{serverStderr.push(data.toString());if(serverStderr.length>200)serverStderr.shift();});
   try{
     const launch={executablePath:process.env.SESSION_CHROMIUM,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-background-timer-throttling','--disable-renderer-backgrounding']};
@@ -97,11 +97,36 @@ const sandboxFunctional=process.env.SESSION_COORDINATION_SANDBOX==='1';
     if(sandboxFunctional){
       await host.waitForFunction(()=>coordinationStart&&state?.session===coordinationStart.from+1&&state.phase==='practice',null,{polling:25,timeout:30000});
       const start=await host.evaluate(()=>coordinationStart);
-      try{await Promise.all([host,guest].map(p=>p.waitForFunction(from=>state?.session===from+1&&state.phase==='practice'&&state.enemies.length===0&&me?.online&&ws?.readyState===WebSocket.OPEN&&lastFrame>0,start.from,{polling:25,timeout:30000})));}
-      catch(err){console.error('F2 authoritative session receipt',start,sockets,await Promise.all([host,guest].map(p=>p.evaluate(()=>({session:state?.session,tick:state?.tick,phase:state?.phase,online:me?.online,ready:ws?.readyState,status:$('status').textContent})))));throw err;}
+      try{await Promise.all([host,guest].map(p=>p.waitForFunction(from=>state?.session===from+1&&state.phase==='practice'&&state.enemies.length===0&&me?.online&&ws?.readyState===WebSocket.OPEN,start.from,{polling:25,timeout:30000})));}
+      catch(err){console.error('F2 authoritative session receipt',start,sockets,await Promise.all([host,guest].map(p=>p.evaluate(()=>({session:state?.session,tick:state?.tick,phase:state?.phase,online:me?.online,ready:ws?.readyState,enemies:state?.enemies.length,lastFrame,visible:!document.hidden,status:$('status').textContent})))));throw err;}
     }else{
-      await Promise.all([host,guest].map(p=>p.waitForFunction(()=>state?.phase==='practice'&&state.wave===1&&lastFrame>0&&state.wave_plan?.planned>0,null,{polling:25,timeout:30000})));
+      await Promise.all([host,guest].map(p=>p.waitForFunction(()=>state?.phase==='practice'&&state.wave===1&&me?.online&&ws?.readyState===WebSocket.OPEN&&state.wave_plan?.planned>0,null,{polling:25,timeout:30000})));
     }
+    // A real state receipt is not a requestAnimationFrame receipt. On
+    // Windows the two software canvases may not get a compositor frame
+    // together, even though both have the exact new authoritative session.
+    // Verify shipped painting separately, one foreground peer at a time.
+    // This invokes only the public renderer on the actual current packet;
+    // it does not change state, the clock, input, or WebSocket delivery.
+    for(const [name,page] of [['host',host],['guest',guest]]){
+      await page.bringToFront();
+      const setup=await page.evaluate(()=>{
+        const source=state,player=me,R=G.render,original=R.begin;
+        let calls=0;
+        R.begin=function(...args){calls++;return original.apply(this,args);};
+        try{Scene.paint(config,source,player);}finally{R.begin=original;}
+        return {session:source.session,tick:source.tick,enemies:source.enemies.length,phase:source.phase,
+          naturalFrame:lastFrame,visible:!document.hidden,focused:document.hasFocus(),calls,
+          scale:Scene.scale,expectedScale:Math.min(innerWidth/1050,innerHeight/860)*.94*Scene.zoom,
+          width:R.canvas.width,height:R.canvas.height,canvas:!R.canvas.hidden,online:player.online};
+      });
+      setupWitness[name]=setup;
+      assert.ok(setup.calls===1&&setup.canvas&&setup.online&&setup.width>0&&setup.height>0&&
+        Math.abs(setup.scale-setup.expectedScale)<1e-8,JSON.stringify(setup));
+      if(sandboxFunctional)assert.equal(setup.enemies,0);
+    }
+    assert.equal(setupWitness.host.session,setupWitness.guest.session);
+    fs.writeFileSync(path.join(out,'setup-witness.json'),JSON.stringify(setupWitness,null,2)+'\n');
     // Capture authoritative arrivals in update(), not a transient render
     // frame. SwiftShader/Windows can go seconds between rAF callbacks.
     for(const page of [host,guest])await page.evaluate(()=>{
@@ -225,16 +250,31 @@ const sandboxFunctional=process.env.SESSION_COORDINATION_SANDBOX==='1';
     const target=await guest.evaluate(()=>{
       const m=config.maps[state.map_id],c=$('minimap'),r=c.getBoundingClientRect(),k=Math.min((c.width-16)/m.w,(c.height-16)/m.h),point=m.esp[1];
       return {point,x:r.left+c.clientLeft+((c.width-m.w*k)/2+point[0]*k)*c.clientWidth/c.width,
-        y:r.top+c.clientTop+((c.height-m.h*k)/2+point[1]*k)*c.clientHeight/c.height};
+        y:r.top+c.clientTop+((c.height-m.h*k)/2+point[1]*k)*c.clientHeight/c.height,
+        cssPerWorldX:k*c.clientWidth/c.width,cssPerWorldY:k*c.clientHeight/c.height};
     });
     assert.ok(await guest.evaluate(({x,y})=>document.elementFromPoint(x,y)===$('minimap'),target),'minimap click target');
     await guest.mouse.click(target.x,target.y);
     const [g1,g2]=await Promise.all([observe(host,ids[1]),observe(guest,ids[1])]);
-    assert.deepEqual(g1,g2);assert.ok(Math.hypot(g1.point[0]-target.point[0],g1.point[1]-target.point[1])<24,JSON.stringify({g1,target}));
+    assert.deepEqual(g1,g2);
+    // Real pointer events are integer CSS pixels. At 800×600 one pixel on
+    // the minimap covers >20 world units; a fixed 24-unit radial tolerance
+    // wrongly rejects a correct click at a fractional pixel. Verify the
+    // exact delivered event's independent inverse projection and quantize
+    // only the server's ordinary integer world point.
+    const click=await guest.evaluate(()=>pingWitness.inputs.filter(e=>e.target==='minimap'&&e.button===0).at(-1));
+    assert.ok(click&&Math.abs(click.x-target.x)<=1&&Math.abs(click.y-target.y)<=1,JSON.stringify({target,click}));
+    const projected=[target.point[0]+(click.x-target.x)/target.cssPerWorldX,target.point[1]+(click.y-target.y)/target.cssPerWorldY];
+    assert.ok(Math.hypot(g1.point[0]-projected[0],g1.point[1]-projected[1])<=Math.SQRT1_2+1e-5,JSON.stringify({g1,target,click,projected}));
     await host.bringToFront();
     await host.waitForFunction(t=>state.tick>=t+72,p1.tick,{polling:25});
     await host.waitForFunction(()=>performance.now()-lastTacticalPing>=1100,null,{polling:25});
-    await host.mouse.move(900,445);
+    const aim=await host.evaluate(()=>{
+      const offsets=[[innerWidth*.15,innerHeight*.08],[0,0],[-innerWidth*.15,innerHeight*.08],[0,-innerHeight*.1]];
+      return offsets.map(([x,y])=>[innerWidth/2+x,innerHeight/2+y]).find(([x,y])=>document.elementFromPoint(x,y)===G.render.canvas);
+    });
+    assert.ok(aim,'actual held-fire canvas target');
+    await host.mouse.move(...aim);
     const before=await host.evaluate(()=>{
       const map=config.maps[state.map_id],x=me.x,y=me.y;
       const free=(u,v)=>u>=16&&v>=16&&u<=map.w-16&&v<=map.h-16&&map.rects.every(([a,b,w,h])=>{
@@ -284,18 +324,18 @@ const sandboxFunctional=process.env.SESSION_COORDINATION_SANDBOX==='1';
         fs.writeFileSync(path.join(out,name+'-two-markers-received.png'),Buffer.from(png.split(',')[1],'base64'));
       }
     }
-    fs.writeFileSync(path.join(out,'coordination.json'),JSON.stringify({intro:{plan:intro.plan,remaining:intro.remaining,reserve:intro.reserve,tick:intro.tick},middle:p1,guest:g1,replacement,concurrent,sent,migration:'old G movement preserved, T assigned mark',softwareProfile:'Canvas2D low/70%/20 FPS',mode:sandboxFunctional?'actual empty F2 sandbox':'actual campaign',cpuRate,chatHelp:true,expires:true,actualInput:true,sockets,transport,serverStderr},null,2)+'\n');
+    fs.writeFileSync(path.join(out,'coordination.json'),JSON.stringify({intro:{plan:intro.plan,remaining:intro.remaining,reserve:intro.reserve,tick:intro.tick},middle:p1,guest:g1,minimapWitness:{target,click,projected},replacement,concurrent,sent,migration:'old G movement preserved, T assigned mark',softwareProfile:'Canvas2D low/70%/20 FPS',mode:sandboxFunctional?'actual empty F2 sandbox':'actual campaign',cpuRate,viewport,setupWitness,chatHelp:true,expires:true,actualInput:true,sockets,transport,serverStderr},null,2)+'\n');
     console.log('PASS '+(sandboxFunctional?'actual empty F2 sandbox and Tab':'actual campaign intel and all profile hints')+', two peers, middle mouse/map/G while moving and firing, old binding migration, H help, replacement and expiry');
   }catch(error){
     const inspect=async(p)=>{
       if(!p||p.isClosed())return null;
       let timer;
-      try{return await Promise.race([p.evaluate(()=>({tick:state?.tick,session:state?.session,phase:state?.phase,me:{id:me?.id,x:me?.x,y:me?.y,hp:me?.hp,ammo:me?.ammo,ack:me?.ack},
+      try{return await Promise.race([p.evaluate(()=>({tick:state?.tick,session:state?.session,phase:state?.phase,enemies:state?.enemies.length,me:{id:me?.id,x:me?.x,y:me?.y,hp:me?.hp,ammo:me?.ammo,ack:me?.ack},
         visible:!document.hidden,focused:document.hasFocus(),ws:ws?.readyState,buffered:ws?.bufferedAmount,now:performance.now(),lastFrame,keys:[...keys],fire,
         stats:historySeconds.slice(-15),witness:window.pingWitness??null})),new Promise(resolve=>{timer=setTimeout(()=>resolve({error:'browser diagnostic timeout'}),5000);})]);}
       catch(e){return {error:String(e)};}finally{clearTimeout(timer);}
     };
-    fs.writeFileSync(path.join(out,'coordination-failure.json'),JSON.stringify({error:String(error),cpuRate,errors,sockets,serverStderr,transport,host:await inspect(host),guest:await inspect(guest)},null,2)+'\n');
+    fs.writeFileSync(path.join(out,'coordination-failure.json'),JSON.stringify({error:String(error),cpuRate,viewport,errors,sockets,serverStderr,transport,setupWitness,host:await inspect(host),guest:await inspect(guest)},null,2)+'\n');
     throw error;
   }finally{await guestBrowser?.close();await browser?.close();server.kill();}
 })().catch(e=>{console.error(e);process.exitCode=1});
