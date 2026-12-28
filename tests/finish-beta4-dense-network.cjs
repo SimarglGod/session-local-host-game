@@ -11,6 +11,7 @@ const enc=x=>Buffer.from(JSON.stringify(x));
 // Allow 5% for snapshot cadence and scheduling on shared CI runners.
 // The measured rate is observed simulation ticks per real second, not FPS.
 const hz=64,minTickHz=hz*.95;
+const credit=process.env.SESSION_SNAPSHOT_CREDIT==='1';
 (async()=>{
  const server=spawn(resolve(process.argv[2]),['127.0.0.1:0'],{windowsHide:true,cwd:process.argv[3]||process.cwd()});const peers=[];
  try{
@@ -20,12 +21,13 @@ const hz=64,minTickHz=hz*.95;
    ws.onmessage=e=>{
     try{
      const raw=snapshotBytes(e.data),msg=decodeSnapshot(raw,new TextDecoder());
-     if(msg.op==='welcome'){p.hello=msg;return;}
+     if(msg.op==='welcome'){p.hello=msg;if(credit){assert.equal(msg.snapshot_credit,6);ws.send(enc({snapshot_ack:0}));}return;}
      if(msg.op==='error'){p.errors.push(msg.code);return;}
      if(msg.op!=='full'&&msg.op!=='delta')return;
      const next=restore(p.state,msg,p.hello.hz);
      if(!next){p.mismatch++;return;}
      p.state=next;
+     if(credit)ws.send(enc({snapshot_ack:next.snapshot_id}));
      if(p.lastFrameMs===undefined)return; // All eight clients start together.
      if(next.session!==3||next.enemies.length<2500){p.errors.push('fixture_changed');return;}
      const now=performance.now();
@@ -61,7 +63,7 @@ const hz=64,minTickHz=hz*.95;
     online:p.state.players.filter(q=>q.online).length,minOnline:p.minOnline,connected:p.ws.readyState===WebSocket.OPEN};
   });
   const maxGapMs=Math.max(...rows.map(r=>r.maxGapMs));
-  fs.writeFileSync(join(output,'witness.json'),JSON.stringify({elapsedMs,minTickHz,maxGapMs,rows},null,2)+'\n');
+  fs.writeFileSync(join(output,'witness.json'),JSON.stringify({credit,elapsedMs,minTickHz,maxGapMs,rows},null,2)+'\n');
   assert.ok(rows.every(r=>r.maxEnemies>=2500&&r.uniqueTicks>10&&r.tickAdvance>=64&&r.serverHz===hz&&
     r.tickHz>=minTickHz&&r.online===8&&r.minOnline===8&&r.connected&&r.exactMovingFrames>0&&!r.errors.length&&!r.mismatch),JSON.stringify(rows));
   console.log('PASS 2500 actual server enemies, all eight peers restore exact moving tables',rows.map(r=>({frames:r.frames,ticks:r.tickAdvance,tags:r.exactMovingFrames})));

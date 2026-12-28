@@ -196,6 +196,48 @@ const sandboxFunctional=process.env.SESSION_COORDINATION_SANDBOX==='1';
       document.addEventListener('mousedown',e=>pingWitness.inputs.push({button:e.button,
         target:e.target.id,x:e.clientX,y:e.clientY,tick:state.tick}),true);
     });
+    const creditWitness={};
+    if(process.env.SESSION_COORDINATION_HOLD_CREDIT==='1'){
+      assert.ok(sandboxFunctional,'credit challenge uses the actual empty F2 fixture');
+      await guest.bringToFront();
+      creditWitness.before=await guest.evaluate(()=>{
+        const original=send;window.creditChallenge={holding:true,inputs:[]};
+        send=function(data){
+          if(data?.snapshot_ack&&creditChallenge.holding)return;
+          if(data?.command?.op==='input')creditChallenge.inputs.push({seq:data.command.seq,fire:data.command.fire,tick:state.tick});
+          return original(data);
+        };
+        return {snapshot:state.snapshot_id,frames:pingWitness.rawPacketCount,window:config.snapshot_credit,seq,ack:me.ack,id:me.id};
+      });
+      assert.equal(creditWitness.before.window,6);
+      await guest.waitForFunction(()=>seq-me.ack>=12,null,{polling:25,timeout:30000});
+      const stopped=await guest.evaluate(()=>({seq,ack:me.ack,frames:pingWitness.rawPacketCount,snapshot:state.snapshot_id}));
+      const at=await host.evaluate(()=>state.tick);
+      await host.waitForFunction(t=>state.tick>=t+64,at,{polling:25,timeout:30000});
+      const stable=await guest.evaluate(()=>({seq,ack:me.ack,frames:pingWitness.rawPacketCount,snapshot:state.snapshot_id}));
+      assert.deepEqual(stable,stopped,'periodic input and snapshot queues bounded while actual receipt withheld');
+      assert.ok(stable.frames-creditWitness.before.frames<=6,JSON.stringify({stopped,before:creditWitness.before}));
+      creditWitness.stopped=stopped;creditWitness.stable=stable;
+      const target=await guest.evaluate(()=>{
+        const p=[[innerWidth/2,innerHeight/2],[innerWidth/2+80,innerHeight/2+30]].find(([x,y])=>document.elementFromPoint(x,y)===G.render.canvas);
+        return {point:p,ammo:me.ammo};
+      });
+      assert.ok(target.point&&target.ammo>0,JSON.stringify(target));
+      await guest.mouse.move(...target.point);await guest.mouse.down({button:'left'});
+      try{
+        await host.waitForFunction(({id,ammo,seq})=>{const p=state.players.find(p=>p.id===id);return p?.ammo<ammo&&p.ack>seq;},{id:creditWitness.before.id,ammo:target.ammo,seq:stable.seq},{polling:25,timeout:30000});
+        creditWitness.press=await guest.evaluate(()=>creditChallenge.inputs.find(i=>i.fire));
+        assert.ok(creditWitness.press&&creditWitness.press.seq>stable.seq,JSON.stringify(creditWitness));
+      }finally{await guest.mouse.up({button:'left'});}
+      creditWitness.release=await guest.evaluate(()=>creditChallenge.inputs.filter(i=>!i.fire&&i.seq>creditChallenge.inputs.find(j=>j.fire)?.seq).at(-1));
+      assert.ok(creditWitness.release,JSON.stringify(creditWitness));
+      await host.waitForFunction(({id,seq})=>state.players.find(p=>p.id===id)?.ack>=seq,{id:creditWitness.before.id,seq:creditWitness.release.seq},{polling:25,timeout:30000});
+      creditWitness.resume=await guest.evaluate(()=>{creditChallenge.holding=false;send({snapshot_ack:state.snapshot_id});return {snapshot:state.snapshot_id,tick:state.tick};});
+      await guest.waitForFunction(s=>state.snapshot_id>s&&me.ack>=creditChallenge.inputs.find(i=>i.fire).seq,creditWitness.resume.snapshot,{polling:25,timeout:30000});
+      creditWitness.after=await guest.evaluate(()=>({snapshot:state.snapshot_id,tick:state.tick,ack:me.ack,ammo:me.ammo,errors:pingWitness.packetErrors}));
+      assert.ok(creditWitness.after.ammo<target.ammo&&creditWitness.after.errors.length===0,JSON.stringify(creditWitness));
+      fs.writeFileSync(path.join(out,'credit-browser-witness.json'),JSON.stringify(creditWitness,null,2)+'\n');
+    }
     const intro=await host.evaluate(()=>({plan:state.wave_plan,remaining:state.run.remaining,reserve:state.reinforcements,tick:state.tick,roles:Intel.tips,roster:config.roster}));
     if(!sandboxFunctional){
     assert.equal(intro.plan.roles.reduce((a,b)=>a+b,0),intro.plan.planned);
@@ -324,7 +366,7 @@ const sandboxFunctional=process.env.SESSION_COORDINATION_SANDBOX==='1';
         fs.writeFileSync(path.join(out,name+'-two-markers-received.png'),Buffer.from(png.split(',')[1],'base64'));
       }
     }
-    fs.writeFileSync(path.join(out,'coordination.json'),JSON.stringify({intro:{plan:intro.plan,remaining:intro.remaining,reserve:intro.reserve,tick:intro.tick},middle:p1,guest:g1,minimapWitness:{target,click,projected},replacement,concurrent,sent,migration:'old G movement preserved, T assigned mark',softwareProfile:'Canvas2D low/70%/20 FPS',mode:sandboxFunctional?'actual empty F2 sandbox':'actual campaign',cpuRate,viewport,setupWitness,chatHelp:true,expires:true,actualInput:true,sockets,transport,serverStderr},null,2)+'\n');
+    fs.writeFileSync(path.join(out,'coordination.json'),JSON.stringify({intro:{plan:intro.plan,remaining:intro.remaining,reserve:intro.reserve,tick:intro.tick},middle:p1,guest:g1,minimapWitness:{target,click,projected},replacement,concurrent,sent,migration:'old G movement preserved, T assigned mark',softwareProfile:'Canvas2D low/70%/20 FPS',mode:sandboxFunctional?'actual empty F2 sandbox':'actual campaign',cpuRate,viewport,setupWitness,creditWitness,chatHelp:true,expires:true,actualInput:true,sockets,transport,serverStderr},null,2)+'\n');
     console.log('PASS '+(sandboxFunctional?'actual empty F2 sandbox and Tab':'actual campaign intel and all profile hints')+', two peers, middle mouse/map/G while moving and firing, old binding migration, H help, replacement and expiry');
   }catch(error){
     const inspect=async(p)=>{

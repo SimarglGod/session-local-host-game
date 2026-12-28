@@ -17,7 +17,7 @@ use session_server::{
     game::{Command, Game, HZ, Result},
 };
 use std::{
-    collections::HashMap,
+    collections::{HashMap, VecDeque},
     net::SocketAddr,
     sync::{
         Arc,
@@ -35,6 +35,49 @@ use session_server::game::stream::{Frame, Stream};
 type Snapshots = watch::Receiver<Frame>;
 type Hub = mpsc::Sender<Request>;
 const TIMEOUT: Duration = Duration::from_secs(5);
+// Bounded browser application receipts, not TCP write completion. The
+// default remains the legacy stream until a capable client opts in.
+const SNAPSHOT_CREDIT: usize = 6;
+#[derive(Default)]
+struct SnapshotCredit {
+    enabled: bool,
+    last_sent: Option<u64>,
+    pending: VecDeque<u64>,
+}
+impl SnapshotCredit {
+    fn available(&self) -> bool {
+        !self.enabled || self.pending.len() < SNAPSHOT_CREDIT
+    }
+    fn sent(&mut self, id: u64) {
+        self.last_sent = Some(id);
+        if self.enabled {
+            self.pending.push_back(id);
+        }
+    }
+    fn acknowledge(&mut self, id: u64) {
+        if !self.enabled {
+            // Explicit opt-in before the first applied snapshot. A legacy
+            // peer never sends this frame and gets the original behavior.
+            if id == 0 {
+                self.enabled = true;
+                if let Some(last) = self.last_sent {
+                    self.pending.push_back(last);
+                }
+            }
+            return;
+        }
+        // Cumulative ACK only for an outstanding actually transmitted ID;
+        // a future, stale or fabricated ID cannot grant additional credit.
+        if let Some(index) = self.pending.iter().position(|&n| n == id) {
+            self.pending.drain(..=index);
+        }
+    }
+}
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SnapshotAck {
+    snapshot_ack: u64,
+}
 // Process totals across all sockets. Count completed snapshot writes only.
 static BENCH_QUEUE_DROPPED: AtomicU64 = AtomicU64::new(0);
 static FULL_SENT: AtomicU64 = AtomicU64::new(0);
@@ -365,6 +408,7 @@ impl Room {
         let mut welcome = self.game.welcome(id);
         welcome["token"] = json!(token);
         welcome["local_bench"] = json!(self.telemetry.is_some());
+        welcome["snapshot_credit"] = json!(SNAPSHOT_CREDIT);
         if progress.is_some() && !front_tables {
             self.legacy_delta.insert(id);
         }
@@ -678,6 +722,7 @@ async fn handle(mut ws: WebSocket, hub: Hub) {
     if send(&mut ws, welcome.to_string().into()).await {
         snapshots.mark_changed();
         let mut last = None;
+        let mut credit = SnapshotCredit::default();
         let mut ping = interval(Duration::from_secs(5));
         let mut last_seen = Instant::now();
         let mut last_chat = None::<Instant>;
@@ -691,12 +736,13 @@ async fn handle(mut ws: WebSocket, hub: Hub) {
                     if last_seen.elapsed()>Duration::from_secs(15) ||
                         !matches!(timeout(TIMEOUT,ws.send(Message::Ping(Bytes::new()))).await,Ok(Ok(()))){break}
                 }
-                changed=snapshots.changed()=>{
+                changed=snapshots.changed(), if credit.available()=>{
                     if changed.is_err(){break}
                     let frame=snapshots.borrow_and_update().clone();
                     let (data,delta)=frame.wire_with_kind(last,hello.lz4);
                     let started=trace_coordination.then(Instant::now);
                     if data.is_empty()||!send(&mut ws,data).await{break}
+                    credit.sent(frame.id);
                     if let Some(start)=started && start.elapsed()>=Duration::from_millis(100) {eprintln!("Coordination slow write time_ms={} slot={} frame={} elapsed_ms={}",unix_ms(),id,frame.id,start.elapsed().as_millis());}
                     if local_bench {
                         let counter=if delta{&DELTA_SENT}else{&FULL_SENT};
@@ -714,6 +760,12 @@ async fn handle(mut ws: WebSocket, hub: Hub) {
                         Some(Ok(Message::Pong(_)|Message::Ping(_)))=>continue,
                         _=>break,
                     };
+                    if data.starts_with(b"{\"snapshot_ack\":") {
+                        if let Ok(ack)=serde_json::from_slice::<SnapshotAck>(&data) {
+                            credit.acknowledge(ack.snapshot_ack);
+                        }
+                        continue;
+                    }
                     if data.starts_with(b"{\"bench\":") {
                         if local_bench && last_bench.is_none_or(|s|s.elapsed()>=Duration::from_millis(750))
                             && let Ok(bench)=serde_json::from_slice::<BenchEnvelope>(&data)
@@ -826,6 +878,35 @@ async fn main() -> std::io::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn snapshot_credit_tracks_sent_frames_not_id_distance() {
+        let mut credit = SnapshotCredit::default();
+        for id in 1..=12 {
+            credit.sent(id);
+        }
+        assert!(credit.available());
+        credit.acknowledge(100); // no unsolicited activation
+        assert!(!credit.enabled);
+        credit.acknowledge(0);
+        assert_eq!(credit.pending.iter().copied().collect::<Vec<_>>(), vec![12]);
+        for id in [14, 18, 22, 25, 30] {
+            credit.sent(id);
+        }
+        assert!(!credit.available());
+        for fake in [0, 11, 13, 31, u64::MAX] {
+            credit.acknowledge(fake);
+        }
+        assert!(!credit.available());
+        credit.acknowledge(18);
+        assert_eq!(
+            credit.pending.iter().copied().collect::<Vec<_>>(),
+            vec![22, 25, 30]
+        );
+        assert!(credit.available());
+        credit.acknowledge(30);
+        assert!(credit.pending.is_empty());
+    }
+
     #[test]
     fn telemetry_resumes_with_a_complete_baseline_after_queue_pressure() {
         let (tx, rx) = std::sync::mpsc::sync_channel(1);

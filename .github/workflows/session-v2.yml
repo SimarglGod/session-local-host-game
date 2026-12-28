@@ -108,6 +108,17 @@ jobs:
         run: node tests/finish-polish-debrief.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - run: node tests/finish-beta4-dense-network.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
         if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
+      - name: Verify bounded snapshot credits with a stalled peer and 2500 enemies
+        if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
+        env:
+          SESSION_BACKPRESSURE_DENSE: '1'
+        run: node tests/finish-polish-backpressure.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+      - name: Verify eight current-client receipt windows under dense load
+        if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
+        env:
+          SESSION_SNAPSHOT_CREDIT: '1'
+          SESSION_QA_OUTPUT: tests/_browser/polish-credit-dense
+        run: node tests/finish-beta4-dense-network.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - run: node tests/finish-polish-dense-codec.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
         if: ${{ !cancelled() && steps.package_ready.outcome == 'success' }}
       - run: node tests/finish-polish-event-codec.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
@@ -342,6 +353,8 @@ jobs:
             tests/_browser/beta4-lan-telemetry/
             tests/_browser/beta4-dense-network/
             tests/_browser/polish-event-codec/
+            tests/_browser/polish-backpressure/
+            tests/_browser/polish-credit-dense/
             tests/_browser/finish-rust/beta4-*.json
             tests/_browser/beta4-hud/
             tests/_browser/beta4-enemy-visuals/
@@ -477,6 +490,17 @@ jobs:
         id: tail_package
       - run: npm ci --prefix tests --ignore-scripts
       - run: node tests/node_modules/playwright/cli.js install chromium --only-shell
+      - name: Verify bounded snapshot credits with a stalled peer and 2500 enemies
+        if: ${{ !cancelled() && steps.tail_package.outcome == 'success' && contains(github.event.head_commit.message, '[credit-proof]') }}
+        env:
+          SESSION_BACKPRESSURE_DENSE: '1'
+        run: node tests/finish-polish-backpressure.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+      - name: Verify eight current-client receipt windows under dense load
+        if: ${{ !cancelled() && steps.tail_package.outcome == 'success' && contains(github.event.head_commit.message, '[credit-proof]') }}
+        env:
+          SESSION_SNAPSHOT_CREDIT: '1'
+          SESSION_QA_OUTPUT: tests/_browser/polish-credit-dense
+        run: node tests/finish-beta4-dense-network.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - name: Verify real tactical mark receipts
         if: ${{ !cancelled() && steps.tail_package.outcome == 'success' && (contains(github.event.head_commit.message, '[polish-critical]') || contains(github.event.head_commit.message, '[input-proof]') || contains(github.event.head_commit.message, '[coordination-proof]')) }}
         run: node tests/finish-polish-coordination.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
@@ -485,6 +509,12 @@ jobs:
         env:
           SESSION_COORDINATION_SMALL: '1'
           SESSION_QA_OUTPUT: tests/_browser/polish-coordination-compact
+        run: node tests/finish-polish-coordination.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
+      - name: Verify physical input edges with withheld application receipts
+        if: ${{ !cancelled() && steps.tail_package.outcome == 'success' && contains(github.event.head_commit.message, '[credit-proof]') }}
+        env:
+          SESSION_COORDINATION_HOLD_CREDIT: '1'
+          SESSION_QA_OUTPUT: tests/_browser/polish-credit-browser
         run: node tests/finish-polish-coordination.cjs 'Проверка сборки/session-server.exe' 'Проверка сборки'
       - name: Verify real mouse ability receipts and rendering
         if: ${{ !cancelled() && steps.tail_package.outcome == 'success' && contains(github.event.head_commit.message, '[polish-critical]') }}
@@ -562,6 +592,9 @@ jobs:
             tests/_browser/v2/
             tests/_browser/polish-coordination/
             tests/_browser/polish-coordination-compact/
+            tests/_browser/polish-backpressure/
+            tests/_browser/polish-credit-dense/
+            tests/_browser/polish-credit-browser/
             tests/_browser/live-cast-visuals/
             tests/_browser/polish-teacher-cues/
             tests/_browser/polish-rescue/
@@ -613,6 +646,15 @@ jobs:
       - run: node tests/node_modules/playwright/cli.js install chromium --only-shell --with-deps
       - run: node tests/v2.cjs server-v2/target/release/session-server .
       - run: node tests/finish-beta4-dense-network.cjs server-v2/target/release/session-server .
+      - name: Verify bounded snapshot credits with a stalled peer and 2500 enemies
+        env:
+          SESSION_BACKPRESSURE_DENSE: '1'
+        run: node tests/finish-polish-backpressure.cjs server-v2/target/release/session-server .
+      - name: Verify eight current-client receipt windows under dense load
+        env:
+          SESSION_SNAPSHOT_CREDIT: '1'
+          SESSION_QA_OUTPUT: tests/_browser/polish-credit-dense
+        run: node tests/finish-beta4-dense-network.cjs server-v2/target/release/session-server .
       - run: node tests/finish-polish-dense-codec.cjs server-v2/target/release/session-server .
       - run: node tests/finish-polish-event-codec.cjs server-v2/target/release/session-server .
       - name: Verify actual natural campaign tactical cooperation
@@ -662,6 +704,8 @@ jobs:
             tests/_browser/v2/eight-processes.json
             tests/_browser/beta4-dense-network/
             tests/_browser/polish-event-codec/
+            tests/_browser/polish-backpressure/
+            tests/_browser/polish-credit-dense/
             tests/_browser/polish-coordination-campaign/
             tests/_browser/v2/online-window-witness.json
             tests/_browser/hud-abba/hud-performance-abba.json

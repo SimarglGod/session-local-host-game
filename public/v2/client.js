@@ -139,6 +139,9 @@ function connect(){
       }
     }else if(packet.op==='welcome'){
       joined=true;
+      // Negotiate only when the server advertises support (old hosts
+      // continue to receive the original v8 hello and commands).
+      if(Number.isInteger(packet.snapshot_credit)&&packet.snapshot_credit>0)send({snapshot_ack:0});
       sessionStorage.setItem('v2.token',packet.token);
       setup(packet,socket);
     }else if(packet.op==='full'||packet.op==='delta'){
@@ -147,6 +150,8 @@ function connect(){
       if(!next){console.warn('Snapshot base mismatch',state?.snapshot_id,packet.base_id);socket.close();return;}
       const restored=performance.now();
       update(next);
+      // Acknowledge only after the actual packet has been restored/applied.
+      if(config.snapshot_credit)send({snapshot_ack:next.snapshot_id});
       cost.decode.push(restoreAt-arrived);
       cost.restore.push(restored-restoreAt);
 
@@ -559,7 +564,14 @@ window.addEventListener('auxclick',e=>{if(e.button===1&&e.target===G.render.canv
 window.addEventListener('mouseup',e=>{if(!e.button){fire=false;input();}else if(e.button===2){altFire=false;input();}});
 window.addEventListener('blur',()=>{clearInput();input();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){clearInput();input();}});
-setInterval(()=>{if(performance.now()-lastSent>25)input();},16);
+setInterval(()=>{
+  // Repeated unchanged heartbeat samples must not queue for seconds behind
+  // an unresponsive browser/socket. Physical press/release and one-shot
+  // abilities still use input() immediately, with their original sequence.
+  // Healthy LAN clients never approach this 12-input receipt window.
+  if(config?.snapshot_credit&&me&&seq-me.ack>=12)return;
+  if(performance.now()-lastSent>25)input();
+},16);
 let lastFrame=0;
 const samples=[],historySeconds=[],benchLog=[];
 const benchmark=query.has('bench');
