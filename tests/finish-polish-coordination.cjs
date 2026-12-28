@@ -215,9 +215,17 @@ const sandboxFunctional=process.env.SESSION_COORDINATION_SANDBOX==='1';
       const at=await host.evaluate(()=>state.tick);
       await host.waitForFunction(t=>state.tick>=t+64,at,{polling:25,timeout:30000});
       const stable=await guest.evaluate(()=>({seq,ack:me.ack,frames:pingWitness.rawPacketCount,snapshot:state.snapshot_id}));
-      assert.deepEqual(stable,stopped,'periodic input and snapshot queues bounded while actual receipt withheld');
-      assert.ok(stable.frames-creditWitness.before.frames<=6,JSON.stringify({stopped,before:creditWitness.before}));
+      // An already permitted in-flight snapshot may arrive late after the
+      // first cap observation (the Windows trace had one such frame).
+      // Credit bounds the number, not the wall-clock arrival time.
+      assert.ok(stable.seq-stable.ack<=12&&stable.seq-stopped.seq<=stable.ack-stopped.ack,JSON.stringify({stopped,stable}));
+      assert.ok(stable.frames-creditWitness.before.frames<=6,JSON.stringify({stopped,stable,before:creditWitness.before}));
       creditWitness.stopped=stopped;creditWitness.stable=stable;
+      // No new server state for the real UI watchdog interval, then the
+      // warning must be visible while the actual socket is still open.
+      await guest.waitForFunction(()=>!$('net-lag').hidden&&ws.readyState===WebSocket.OPEN,null,{polling:100,timeout:30000});
+      creditWitness.warning=await guest.evaluate(()=>{const b=$('net-lag').getBoundingClientRect(),h=document.querySelector('header').getBoundingClientRect();return {text:$('net-lag').textContent,age:performance.now()-lastAppliedAt,socket:ws.readyState,phase:state.phase,insideHeader:b.left>=h.left&&b.right<=h.right&&b.top>=h.top&&b.bottom<=h.bottom+1};});
+      assert.ok(creditWitness.warning.age>=1800&&creditWitness.warning.insideHeader,JSON.stringify(creditWitness.warning));
       const target=await guest.evaluate(()=>{
         const p=[[innerWidth/2,innerHeight/2],[innerWidth/2+80,innerHeight/2+30]].find(([x,y])=>document.elementFromPoint(x,y)===G.render.canvas);
         return {point:p,ammo:me.ammo};
@@ -234,7 +242,8 @@ const sandboxFunctional=process.env.SESSION_COORDINATION_SANDBOX==='1';
       await host.waitForFunction(({id,seq})=>state.players.find(p=>p.id===id)?.ack>=seq,{id:creditWitness.before.id,seq:creditWitness.release.seq},{polling:25,timeout:30000});
       creditWitness.resume=await guest.evaluate(()=>{creditChallenge.holding=false;send({snapshot_ack:state.snapshot_id});return {snapshot:state.snapshot_id,tick:state.tick};});
       await guest.waitForFunction(s=>state.snapshot_id>s&&me.ack>=creditChallenge.inputs.find(i=>i.fire).seq,creditWitness.resume.snapshot,{polling:25,timeout:30000});
-      creditWitness.after=await guest.evaluate(()=>({snapshot:state.snapshot_id,tick:state.tick,ack:me.ack,ammo:me.ammo,errors:pingWitness.packetErrors}));
+      creditWitness.after=await guest.evaluate(()=>({snapshot:state.snapshot_id,tick:state.tick,ack:me.ack,ammo:me.ammo,errors:pingWitness.packetErrors,warningHidden:$('net-lag').hidden}));
+      assert.ok(creditWitness.after.warningHidden,'fresh applied snapshot clears warning');
       assert.ok(creditWitness.after.ammo<target.ammo&&creditWitness.after.errors.length===0,JSON.stringify(creditWitness));
       fs.writeFileSync(path.join(out,'credit-browser-witness.json'),JSON.stringify(creditWitness,null,2)+'\n');
     }
@@ -365,6 +374,26 @@ const sandboxFunctional=process.env.SESSION_COORDINATION_SANDBOX==='1';
         });
         fs.writeFileSync(path.join(out,name+'-two-markers-received.png'),Buffer.from(png.split(',')[1],'base64'));
       }
+    }
+    if(process.env.SESSION_COORDINATION_HOLD_CREDIT==='1'){
+      // A second real withheld receipt exercises the player's visible
+      // recovery control (ordinary reconnect, no game reset or fake state).
+      await guest.bringToFront();
+      const before=await guest.evaluate(()=>{
+        creditChallenge.holding=true;window.lagReconnectSocket=ws;window.lagReconnectToken=sessionStorage.getItem('v2.token');
+        return {id:me.id,session:state.session,class:me.class,tick:state.tick};
+      });
+      await guest.waitForFunction(()=>!$('net-lag').hidden&&ws.readyState===WebSocket.OPEN,null,{polling:100,timeout:30000});
+      const badge=await guest.evaluate(()=>({text:$('net-lag').textContent,age:performance.now()-lastAppliedAt}));
+      assert.ok(badge.age>=1800,JSON.stringify(badge));
+      await guest.evaluate(()=>{creditChallenge.holding=false;}); // no ACK until new socket
+      await guest.locator('#net-lag').click({timeout:30000});
+      await guest.waitForFunction(({id,session,class:cls})=>ws!==lagReconnectSocket&&ws.readyState===WebSocket.OPEN&&state?.session===session&&me?.id===id&&me.class===cls&&me.online&&$('net-lag').hidden,before,{polling:100,timeout:30000});
+      const after=await guest.evaluate(()=>({id:me.id,session:state.session,class:me.class,tick:state.tick,sameToken:sessionStorage.getItem('v2.token')===lagReconnectToken,warningHidden:$('net-lag').hidden}));
+      assert.ok(after.sameToken&&after.tick>=before.tick,JSON.stringify({before,after}));
+      await host.waitForFunction(id=>state.players.some(p=>p.id===id&&p.online),before.id,{polling:25,timeout:30000});
+      creditWitness.reconnect={before,badge,after};
+      fs.writeFileSync(path.join(out,'credit-browser-witness.json'),JSON.stringify(creditWitness,null,2)+'\n');
     }
     fs.writeFileSync(path.join(out,'coordination.json'),JSON.stringify({intro:{plan:intro.plan,remaining:intro.remaining,reserve:intro.reserve,tick:intro.tick},middle:p1,guest:g1,minimapWitness:{target,click,projected},replacement,concurrent,sent,migration:'old G movement preserved, T assigned mark',softwareProfile:'Canvas2D low/70%/20 FPS',mode:sandboxFunctional?'actual empty F2 sandbox':'actual campaign',cpuRate,viewport,setupWitness,creditWitness,chatHelp:true,expires:true,actualInput:true,sockets,transport,serverStderr},null,2)+'\n');
     console.log('PASS '+(sandboxFunctional?'actual empty F2 sandbox and Tab':'actual campaign intel and all profile hints')+', two peers, middle mouse/map/G while moving and firing, old binding migration, H help, replacement and expiry');

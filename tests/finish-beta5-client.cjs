@@ -106,6 +106,17 @@ const html=fs.readFileSync(join(root,'index.html'),'utf8').replace(/<script[^>]*
     assert.deepEqual(await page.evaluate(()=>sent.filter(c=>c.op==='transfer').map(c=>c.to)),[3]);
     await page.evaluate(()=>ws.receive({op:'error',code:'recipient_offline'}));
     assert.match(await page.textContent('#status'),/Получатель не в сети/);
+    const lagCases=await page.evaluate(()=>{
+      const oldPhase=state.phase,oldPaused=state.paused;const now=performance.now()+4000;
+      lastAppliedAt=now-3000;state.phase='practice';state.paused=false;paintLag(now);
+      const active=!$('net-lag').hidden&&$('net-lag').textContent.includes('3 с');
+      state.paused=true;paintLag(now);const paused=$('net-lag').hidden;
+      state.paused=false;state.phase='lobby';paintLag(now);const lobby=$('net-lag').hidden;
+      state.phase='practice';lastAppliedAt=now;paintLag(now);const fresh=$('net-lag').hidden;
+      lastAppliedAt=0;state.phase=oldPhase;state.paused=oldPaused;
+      return {active,paused,lobby,fresh};
+    });
+    assert.deepEqual(lagCases,{active:true,paused:true,lobby:true,fresh:true});
     const metrics=await page.evaluate(()=>{
       config.local_bench=true;
       state.field={units:[],drones:[],fronts:[],echoes:[]};state.enemies=[];state.bullets=[];

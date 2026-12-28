@@ -5,7 +5,8 @@ const replay=query.has('replay');
 const encoder=new TextEncoder(),decoder=new TextDecoder();
 let decoded=0,packed=0,received=0;
 let ws,config,state,me,seq=0,fire=false,altFire=false,angle=0,lastSent=0,bytes=0,frames=0;
-let reconnectTimer=0,hudDirty=false,lastGaugeFrame=0;
+let reconnectTimer=0,hudDirty=false,lastGaugeFrame=0,lastAppliedAt=0;
+const STALE_FRAME_MS=1800;
 const arenaPacer=new FramePacer(),gaugePacer=new FramePacer();
 // Roster slots survive disconnects; benchmark only observed online peers.
 let measuredOnlineMin=null,measuredSocketContinuous=false;
@@ -85,6 +86,24 @@ function pingOnMinimap(e){
   if(x>=0&&x<=m.w&&y>=0&&y<=m.h)requestTacticalPing([x,y]);
 }
 $('minimap').addEventListener('click',pingOnMinimap);
+function paintLag(now=performance.now()){
+  const badge=$('net-lag');
+  if(!badge)return;
+  // This is applied-state age, not an RTT estimate or a claim that the
+  // server is disconnected. Simulation and controls are never paused here.
+  const age=now-lastAppliedAt;
+  const stale=!replay&&lastAppliedAt>0&&activePhase(state)&&!state.paused&&me?.online&&
+    ws?.readyState===WebSocket.OPEN&&!document.hidden&&age>=STALE_FRAME_MS;
+  const title=stale?'Нет обновлений '+Math.floor(age/1000)+' с · переподключиться':'';
+  if(stale&&badge.textContent!==title)badge.textContent=title;
+  if(badge.hidden===!!stale)badge.hidden=!stale;
+}
+$('net-lag').addEventListener('click',()=>{
+  if($('net-lag').hidden||ws?.readyState!==WebSocket.OPEN||performance.now()-lastAppliedAt<STALE_FRAME_MS)return;
+  // Keep the existing sessionStorage token and ordinary reconnect route.
+  // No forced reload, room reset, or automatic reconnect on momentary lag.
+  clearInput();$('net-lag').hidden=true;ws.close();
+});
 function connect(){
   // No command or paint may reuse the previous socket's base. A welcome
   // has maps, but no selected map or session until the first full snapshot.
@@ -94,6 +113,7 @@ function connect(){
   measuredSocketContinuous=false;
   measuredOnlineMin=null;
   hudDirty=false;
+  lastAppliedAt=0;paintLag();
   clearInput();
   const socket=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws');
   // config can belong to a previous connection until this socket joins.
@@ -107,6 +127,7 @@ function connect(){
   socket.onclose=()=>{
     if(ws!==socket)return;
     measuredSocketContinuous=false;
+    lastAppliedAt=0;paintLag();
     clearInput();
     BattleAudio.silence();
     status('Восстанавливаем соединение…');
@@ -150,6 +171,8 @@ function connect(){
       if(!next){console.warn('Snapshot base mismatch',state?.snapshot_id,packet.base_id);socket.close();return;}
       const restored=performance.now();
       update(next);
+      lastAppliedAt=performance.now();
+      if(!$('net-lag').hidden)paintLag(lastAppliedAt);
       // Acknowledge only after the actual packet has been restored/applied.
       if(config.snapshot_credit)send({snapshot_ack:next.snapshot_id});
       cost.decode.push(restoreAt-arrived);
@@ -622,6 +645,7 @@ function draw(t){
 requestAnimationFrame(draw);
 setInterval(()=>{
   const now=performance.now(),seconds=(now-measuredAt)/1000;
+  paintLag(now);
   if(config && state && seconds>0.25 && state.phase!=='lobby'){
     const tail=[...samples].sort((a,b)=>b-a).slice(0,Math.ceil(samples.length/100));
     const rate=Math.round(frames/seconds),low=tail.length?Math.round(tail.length*1000/tail.reduce((a,b)=>a+b,0)):0;
@@ -638,7 +662,7 @@ setInterval(()=>{
     const socketOpen=!replay&&ws?.readyState===WebSocket.OPEN&&!!me?.online;
     historySeconds.push({seconds,resumes,ms,at:Date.now(),session:state.session,mode:state.mode,map:state.map_id,
       wave:state.wave,phase:state.phase,host:me?.id===state.host,visible:!document.hidden,
-      activeGapMs:lastActive&&state.phase==='practice'&&!state.paused?Math.round(now-lastActive):null,server:timing??null,decodedBytesPerSecond:Math.round(decoded/seconds),packed,received,queue,heap,objects,quality:$('quality').value,tick:state.tick,paused:state.paused,fps:rate,low1:low,
+      activeGapMs:lastActive&&state.phase==='practice'&&!state.paused?Math.round(now-lastActive):null,stateAgeMs:lastAppliedAt&&activePhase(state)&&!state.paused?Math.round(now-lastAppliedAt):null,server:timing??null,decodedBytesPerSecond:Math.round(decoded/seconds),packed,received,queue,heap,objects,quality:$('quality').value,tick:state.tick,paused:state.paused,fps:rate,low1:low,
       bytesPerSecond:traffic,enemies:state.enemies.length,bullets:state.bullets.length,players:state.players.length,
       onlinePlayers,onlineMin:Math.min(measuredOnlineMin??onlinePlayers,onlinePlayers),socketOpen,socketContinuous:measuredSocketContinuous&&socketOpen});
     if(benchmark){

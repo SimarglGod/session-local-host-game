@@ -651,3 +651,10 @@ button:focus-visible,select:focus-visible,summary:focus-visible {outline:2px sol
   .boss-casts{height:12px;line-height:12px}
   .boss-shield-label{line-height:11px}
 }
+
+/* A stale state is visible without covering the arena, taking keyboard
+   focus or stopping the simulation. The header gap keeps the warning
+   away from arena, HP and battle menus; it disappears on the next applied frame. */
+#net-lag{position:absolute;bottom:0;left:var(--hud-edge,16px);z-index:5;min-height:20px;padding:1px 8px;gap:6px;border-radius:7px 7px 0 0;border-color:#c9954d;background:#31271df5;color:#ffdb9c;font-size:11px;line-height:16px;white-space:nowrap;box-shadow:0 2px 5px #0005;font-variant-numeric:tabular-nums}
+#net-lag:hover:enabled{background:#47351df5;border-color:#ffd17f}
+#net-lag:before{content:'●';color:#ffbd61;font-size:8px}
